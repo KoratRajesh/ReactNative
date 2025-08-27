@@ -23,9 +23,11 @@ import { Timer } from '../Offersnew';
 import { usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import OfferCountdown from './OfferCountdown';
 import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
-import { FlowScreenProductsResponse } from '@api/v1/products/types';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
 
 const metaData = {
   SUPERLIKE: {
@@ -36,10 +38,10 @@ const metaData = {
     title: '2 Compliments\n/ week',
     source: require('@assets/images/monetization/compliments_black.webp'),
   },
-  TWO_X_MEMES: {
-    title: '2x profiles\neveryday',
-    source: require('@assets/images/monetization/profiles_black.webp'),
-  },
+  // TWO_X_MEMES: {
+  //   title: '2x profiles\neveryday',
+  //   source: require('@assets/images/monetization/profiles_black.webp'),
+  // },
 };
 
 const OffersScreen = ({ navigation }: Props) => {
@@ -177,9 +179,9 @@ const OffersScreen = ({ navigation }: Props) => {
     //
   };
 
-  const [selectedPlan, setSelectedPlan] = useState<
-    'Week' | 'Month' | 'Lifetime'
-  >('Week');
+  // const [selectedPlan, setSelectedPlan] = useState<
+  //   'Week' | 'Month' | 'Lifetime'
+  // >('Week');
 
   const offPercentage = `${
     initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10
@@ -188,6 +190,46 @@ const OffersScreen = ({ navigation }: Props) => {
   const offerExpiryPosition =
     purchaseProducts?.templateDetails.otherMeta.offerExpiryPosition ?? '';
   const showOfferExpires = true;
+
+  const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
+  // const startPurchase = useCallback(async (plan: ProductDetails) => {
+  // AnalyticsManager.logEvent({
+  //   eventType: EventEnum.AIGiftOptionBottomSheet,
+  //   eventName: 'Purchase option selected',
+  //   properties: {
+  //     ai_gift_option: plan.basePlanIdentifier,
+  //     type_of_chat: currentPersona,
+  //     source: 'AI chatbot',
+  //   },
+  // });
+  // onPurchaseStart();
+  // setCurrentPlan(plan);
+  // setTimeout(() => {
+  //   initiatePurchase(plan.productSkuId);
+  // }, 100);
+  // }, []);
+
+  const validateCount = (count: string) => {
+    return count === 'inf' ? '\u221E' : count;
+  };
+
+  const renderedProducts = purchaseProducts?.productDetails?.map((plan) => {
+    return (
+      <PriceInfoCard
+        key={plan.basePlanIdentifier}
+        duration={plan.label}
+        offerPrice={plan.price}
+        originalPrice={plan.priceBeforeDiscount}
+        title={validateCount(plan.labelCount)}
+        isSelected={
+          selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
+        }
+        onPressCard={() => {
+          setSelectedBasePlan(plan);
+        }}
+      />
+    );
+  });
 
   return (
     <ScreenFrame screenName="OffersScreen">
@@ -230,12 +272,12 @@ const OffersScreen = ({ navigation }: Props) => {
                 start={{ x: 0, y: 0.5 }}
                 style={styles.gradient}
               >
-                {/* <StyledText style={{ color: colors.common.white }}>
+                <StyledText style={{ color: colors.common.white }}>
                   ⌛️ Offer expires in 05:29:14 Hrs
-                </StyledText> */}
-                <Show when={offerExpiryPosition === 'TOP'}>
+                </StyledText>
+                {/* <Show when={offerExpiryPosition === 'TOP'}>
                   <OfferCountdown />
-                </Show>
+                </Show> */}
               </LinearGradient>
             </Show>
           </LinearGradient>
@@ -245,11 +287,12 @@ const OffersScreen = ({ navigation }: Props) => {
             <OfferingInfo type="SUPERLIKE" />
             <View style={styles.divider} />
             <OfferingInfo type="COMPLIMENT" />
-            <View style={styles.divider} />
-            <OfferingInfo type="TWO_X_MEMES" />
+            {/* <View style={styles.divider} />
+            <OfferingInfo type="TWO_X_MEMES" /> */}
           </View>
           <View style={styles.plansWrap}>
-            <PriceInfoCard
+            {renderedProducts}
+            {/* <PriceInfoCard
               duration="Week"
               isSelected={selectedPlan === 'Week'}
               offerPrice={99}
@@ -278,7 +321,7 @@ const OffersScreen = ({ navigation }: Props) => {
               onPressCard={() => {
                 setSelectedPlan('Lifetime');
               }}
-            />
+            /> */}
           </View>
           <View style={styles.buttonWrap}>
             <PrimaryButton
@@ -341,7 +384,7 @@ const OfferingInfo = ({ type }: OfferingInfoProps) => {
   return (
     <View style={styles.offeringInfoWrap}>
       <FastImage source={metaData[type].source} style={styles.offeringIcon} />
-      <StyledText style={styles.offeringTitle} variant="b2-m">
+      <StyledText style={styles.offeringTitle} variant="c1-m">
         {metaData[type].title}
       </StyledText>
     </View>

@@ -1,12 +1,13 @@
 import {
-  BaseButton,
   Chip,
   Divider,
+  HighlightedText,
   OutlinedText,
+  PrimaryButton,
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
+import { useFetchFlowProducts, useOfferLimitMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
@@ -17,22 +18,42 @@ import {
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
 import {
+  generatePlanLabelInfoForFlow,
   getMetricsFromLabel,
-  getPurchaseButtonLabel,
-  getUniqueSkus,
+  getUniqueSkusForFlow,
 } from '../Monetization/utils';
 
 import FastImage from '@d11/react-native-fast-image';
-import { Baseplan } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
 import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
 import styles from './styles';
 import { Props } from './types';
+import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
+
+const flowNameMap = {
+  SUPERLIKE: ProductFlow.PurchaseDropOffFlow,
+  COMPLIMENT: ProductFlow.PurchaseDropOffFlow,
+  TWO_X_MEMES: ProductFlow.PurchaseDropOffFlow,
+  //TODO: add required flows
+};
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
-  const { data: offerProducts } = useFetchOfferProducts({});
+  // const { data: offerProducts } = useFetchOfferProducts({});
+  const { data: products } = useFetchFlowProducts({
+    flowName: flowNameMap[route.params.groupType],
+  });
+  const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
+    if (!products?.data) return null;
+    const flowData = products.data[flowNameMap[route.params.groupType]];
+    return flowData?.[0] ?? null;
+  }, [products?.data, route.params.groupType]);
+
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
   const firstTimeRef = useRef(true);
@@ -52,7 +73,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   // Reference to check if the user has purchased
   const purchasedRef = useRef(false);
 
-  const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
+  const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
   const [buttonLabel, setButtonLabel] = useState('');
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
@@ -70,11 +91,14 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
+  // const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
+  //   parentScreen: route.params.fromScreen,
+  // });
+  const { offerSignatures } = useOfferUtils({
     parentScreen: route.params.fromScreen,
   });
 
-  const titleElement = useMemo(() => {
+  /*const titleElement = useMemo(() => {
     let title: JSX.Element | null = null;
     switch (route.params.groupType) {
       case 'TWO_X_MEMES':
@@ -124,17 +148,20 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         break;
     }
     return title;
-  }, [route.params.groupType]);
+  }, [route.params.groupType]);*/
 
   const baseplans = useMemo(() => {
-    return getSubscriptionOfferBaseplans('SUBSCRIPTION');
-  }, [getSubscriptionOfferBaseplans]);
+    return purchaseProducts?.productDetails ?? [];
+  }, [purchaseProducts?.productDetails]);
+  // const baseplans = useMemo(() => {
+  //   return getSubscriptionOfferBaseplans('SUBSCRIPTION');
+  // }, [getSubscriptionOfferBaseplans]);
 
   const handlePopularBasePlan = useCallback(
-    (baseplan: Baseplan) => {
+    (baseplan: ProductDetails) => {
       if (baseplan.isPopular) {
         setSelectedBasePlan(baseplan);
-        const { label } = getPurchaseButtonLabel(
+        const { label } = generatePlanLabelInfoForFlow(
           baseplan,
           route.params.groupType !== 'SUBSCRIPTION',
           route.params.groupType
@@ -212,7 +239,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   );
 
   const onClickPlan = useCallback(
-    (plan: Baseplan, label: string) => {
+    (plan: ProductDetails, label: string) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
       setSelectedBasePlan(plan);
       setButtonLabel(label);
@@ -220,8 +247,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         validityCount,
         validityType,
         groupType: 'SUBSCRIPTION',
-        product_sku_id: plan.skuId,
-        base_pkan_identifier: plan.id,
+        product_sku_id: plan.productSkuId,
+        base_pkan_identifier: plan.basePlanIdentifier,
       });
     },
     [logPurchaseScreenEvents]
@@ -274,16 +301,16 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   }, [openSuccessModal, stopLoading]);
 
   useEffect(() => {
-    if (offerProducts) {
-      const uniqueSkus = getUniqueSkus(offerProducts.data);
+    if (purchaseProducts) {
+      const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
       getProducts({ skus: uniqueSkus.consumable });
     }
-  }, [offerProducts]);
+  }, [purchaseProducts]);
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
-      baseplanId: selectedBasePlan?.id ?? '',
-      skuId: selectedBasePlan?.skuId ?? '',
+      baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
+      skuId: selectedBasePlan?.productSkuId ?? '',
       skuType:
         selectedBasePlan?.validityType === 'Lifetime'
           ? 'CONSUMABLE'
@@ -295,9 +322,9 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   );
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    const skuId = selectedBasePlan?.skuId ?? '';
-    const basePlanId = selectedBasePlan?.id ?? '';
-    const offerId = selectedBasePlan?.selectedOfferId ?? '';
+    const skuId = selectedBasePlan?.productSkuId ?? '';
+    const basePlanId = selectedBasePlan?.basePlanIdentifier ?? '';
+    const offerId = selectedBasePlan?.offerIdentifier ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: 'SUBSCRIPTION',
@@ -351,7 +378,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     <Pressable style={styles.wrapper} onPress={navigateToPrevScreen}>
       <Pressable style={styles.innerWrapper}>
         <View style={styles.topWrapper}>
-          <OutlinedText style={styles.title}>Schmooze Premium</OutlinedText>
+          <OutlinedText style={styles.title}>
+            {purchaseProducts?.templateDetails?.headerText ??
+              'Schmooze Premium'}
+          </OutlinedText>
           <View style={styles.imageWrapper}>
             <FastImage
               resizeMode="contain"
@@ -367,13 +397,23 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
               />
             </View>
           </View>
-          {titleElement}
+          {/* {titleElement} */}
+          <HighlightedText
+            exactMatch
+            color={colors.primary.blueShadesBlue_4}
+            colorVariant="h4"
+            coloredWords={['2 compliments']}
+            style={styles.text}
+            text={'Premium users get up to 2 compliments per week'}
+            variant="h4"
+          />
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
         <View style={styles.bottomWrapper}>
           <View style={styles.priceWrapper}>
             <StyledText style={styles.priceTitle}>
-              Select subscription
+              {purchaseProducts?.templateDetails?.otherMeta?.itemSelectorText ??
+                'Select subscription'}
             </StyledText>
             <PlanSection
               baseplans={baseplans}
@@ -383,7 +423,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           </View>
           <PlanChip />
           <View style={{ marginHorizontal: dimensions[5] }}>
-            <BaseButton
+            <PrimaryButton
               isDisabled={loading || selectedBasePlan?.isDisabled}
               isLoading={loading}
               label={buttonLabel.split(' ').slice(0, -2).join(' ')}
@@ -463,7 +503,16 @@ const PlanChip = () => {
           style={styles.bulb}
         />
       </View>
-      <StyledText style={{ flex: 1 }} variant="b2-m">
+      <HighlightedText
+        exactMatch
+        color={colors.primary.blueShadesBlue_4}
+        colorVariant="b2-m"
+        coloredWords={['10x more']}
+        style={{ flex: 1 }}
+        text={'Premium users are 10x more likely to get matches'}
+        variant="b2-m"
+      />
+      {/* <StyledText style={{ flex: 1 }} variant="b2-m">
         Premium users are{' '}
         <StyledText
           style={{ color: colors.primary.blueShadesBlue_4 }}
@@ -472,7 +521,7 @@ const PlanChip = () => {
           10x more
         </StyledText>{' '}
         likely to get matches
-      </StyledText>
+      </StyledText> */}
     </View>
   );
 };

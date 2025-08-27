@@ -412,12 +412,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [initialIndex]);
 
   useEffect(() => {
-    const { selectedPlanIds } = getSelectedPlanIdsForFlow(
-      purchaseProducts.map((flow) => flow.productDetails)
-    );
-    if (!isDataTransformed.current) {
-      setSelectedPlans(selectedPlanIds);
-      isDataTransformed.current = true;
+    if (purchaseProducts.length > 0) {
+      const { selectedPlanIds } = getSelectedPlanIdsForFlow(
+        purchaseProducts.map((flow) => flow.productDetails)
+      );
+      if (!isDataTransformed.current) {
+        setSelectedPlans(selectedPlanIds);
+        isDataTransformed.current = true;
+      }
     }
   }, [purchaseProducts]);
 

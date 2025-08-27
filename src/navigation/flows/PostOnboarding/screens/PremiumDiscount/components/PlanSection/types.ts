@@ -1,7 +1,7 @@
-import { Baseplan } from '@types';
-export type OnClickPlan = (plan: Baseplan, label: string) => void;
+import { ProductDetails } from '@api/v1/products/types';
+export type OnClickPlan = (plan: ProductDetails, label: string) => void;
 export type Props = {
-  baseplans: Baseplan[];
-  selectedPlan: Baseplan | undefined;
+  baseplans: ProductDetails[];
+  selectedPlan: ProductDetails | undefined;
   onClickPlan: OnClickPlan;
 };

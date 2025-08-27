@@ -72,7 +72,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
     },
     ref
   ) => {
-    const { data: productsData } = useFetchProducts({});
+    const { data: productsData } = useFetchProducts({}); //TODO: not use anymore just confirm once
     const [currentPlan, setCurrentPlan] = useState<Baseplan>();
 
     const [expanded, setExpanded] = useState(true);

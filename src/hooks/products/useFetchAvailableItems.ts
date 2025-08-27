@@ -10,7 +10,8 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchAvailableItems } from '@api';
 import { useCallback } from 'react';
-import { useFetchProducts } from '.';
+import { useFetchFlowProducts } from '.';
+import { ProductFlow } from './useFetchFlowProducts';
 
 type APIResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type OfferEligibilityFn = () => boolean;
@@ -28,7 +29,10 @@ const useFetchAvailableItems = <T = QueryData>({
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
-  const { data: products } = useFetchProducts({});
+  // const { data: products } = useFetchProducts({});
+  const { data: products } = useFetchFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+  });
   const authToken = useAuth((auth) => auth.token);
   const fetchAvailableItemsQuery = useQuery({
     queryKey: QueryKeyGenerator.AvailableItems(),
@@ -65,8 +69,11 @@ const useFetchAvailableItems = <T = QueryData>({
 
   const checkForSubscriptionOfferEligibility: OfferEligibilityFn =
     useCallback(() => {
-      const isEligible = products?.data.SUBSCRIPTION.some((item) =>
-        item.baseplans.some((plan) => plan.offers.length > 0)
+      // const isEligible = products?.data.SUBSCRIPTION.some((item) =>
+      //   item.baseplans.some((plan) => plan.offers.length > 0)
+      // );
+      const isEligible = products?.data[ProductFlow.PurchaseFlow].some((item) =>
+        item.productDetails.some((plan) => plan.isOffer)
       );
       return Boolean(isEligible);
     }, [products]);

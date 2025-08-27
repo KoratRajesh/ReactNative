@@ -105,11 +105,11 @@ import {
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchFlowProducts,
   useFetchInitData,
   useFetchOfferProducts,
-  useFetchProducts,
   useForceUpdateQuery,
   useInitDataMutation,
   useNotificationChannelQuery,
@@ -435,7 +435,19 @@ const PostOnboardingFlow = () => {
   useFetchFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
-  useFetchProducts();
+  useFetchAllFlowsProducts({
+    flowNames: [
+      ProductFlow.PurchaseFlow,
+      ProductFlow.ExhaustionFlowCompliment,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.RantAiGift,
+      ProductFlow.RoastAiGift,
+      ProductFlow.SexualWellnessAiGift,
+      ProductFlow.WelcomeOffer,
+    ],
+  });
+  // useFetchProducts();
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);

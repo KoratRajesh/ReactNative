@@ -100,7 +100,8 @@ const styles = StyleSheet.create({
   },
   offerings: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: dimensions[4],
+    justifyContent: 'center',
     width: '100%',
   },
   originalPricePrice: {

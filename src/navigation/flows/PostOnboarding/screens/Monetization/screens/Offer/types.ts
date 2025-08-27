@@ -2,7 +2,7 @@ import { CompositeScreenProps } from '@react-navigation/native';
 import { MonetizationFlowStackParamList } from '../../types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { Baseplan } from '@types';
+import { ProductDetails } from '@api/v1/products/types';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<MonetizationFlowStackParamList, 'Offer'>,
@@ -11,7 +11,7 @@ export type Props = CompositeScreenProps<
 
 export type NavigationProp = Props['navigation'];
 
-export type OnClickPlan = (plan: Baseplan, label: string) => void;
+export type OnClickPlan = (plan: ProductDetails, label: string) => void;
 
 export type ErrorData = {
   message: string;

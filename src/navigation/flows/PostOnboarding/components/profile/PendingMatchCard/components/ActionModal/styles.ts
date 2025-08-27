@@ -71,7 +71,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   pendingWrapper: {
-    backgroundColor: colors.red,
     bottom: 0,
     justifyContent: 'flex-end',
     paddingBottom: 32,

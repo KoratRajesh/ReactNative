@@ -23,6 +23,7 @@ const OfferCard = ({
   selectedPlan,
   gifUri,
   title,
+  subtitle,
   selectedDiscount,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
@@ -33,10 +34,11 @@ const OfferCard = ({
   }, []);
 
   const renderedPlans = baseplans.map((item) => {
-    const isItemSelected = selectedPlan?.id === item.id;
+    const isItemSelected =
+      selectedPlan?.basePlanIdentifier === item.basePlanIdentifier;
 
     return (
-      <View key={item.id}>
+      <View key={item.basePlanIdentifier}>
         <PriceCard
           flow="offer"
           groupType={groupType}
@@ -54,18 +56,18 @@ const OfferCard = ({
     );
   });
 
-  const headerTitle = useMemo(() => {
-    if (groupType === 'SUBSCRIPTION' && isTodayBefore14Feb) {
-      return `WOMEN'S DAY SPECIAL`;
-    }
-    return `ONLY FOR YOU ❤️`;
-  }, [groupType, isTodayBefore14Feb]);
+  // const headerTitle = useMemo(() => {
+  //   if (groupType === 'SUBSCRIPTION' && isTodayBefore14Feb) {
+  //     return `WOMEN'S DAY SPECIAL`;
+  //   }
+  //   return `ONLY FOR YOU ❤️`;
+  // }, [groupType, isTodayBefore14Feb]);
 
   return (
     <ScrollView contentContainerStyle={{ paddingTop: 12 }}>
       <View style={styles.wrapper}>
         <StyledText style={styles.text} variant="b-ultra">
-          {headerTitle}
+          {title}
         </StyledText>
         <Show when={isTodayBefore14Feb ? groupType === 'SUBSCRIPTION' : false}>
           <LinearGradient
@@ -90,7 +92,7 @@ const OfferCard = ({
           </PaddedWrapper>
           <View>
             <PaddedWrapper>
-              <StyledText style={styles.text}>{title}</StyledText>
+              <StyledText style={styles.text}>{subtitle}</StyledText>
             </PaddedWrapper>
             <ScrollView
               bounces
