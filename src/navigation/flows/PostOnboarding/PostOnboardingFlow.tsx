@@ -2757,6 +2757,8 @@ const PostOnboardingFlow = () => {
               onFreeComplimentAdd(expireTime);
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
+            } else if (interventionData.type === 'WELCOME_OFFER') {
+              welcomeOfferFlow(interventionData);
             } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
@@ -3014,6 +3016,13 @@ const PostOnboardingFlow = () => {
         }
       );
     }, 8000);
+  };
+  const welcomeOfferFlow = async (interventionData: Intervention) => {
+    if (interventionData.subtype === 'TRIGGER') {
+      //refetch api data
+    } else if (interventionData.subtype === 'REMINDER') {
+      //refetch api data
+    }
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
