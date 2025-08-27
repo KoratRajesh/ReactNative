@@ -7,8 +7,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
 import { Props } from './types';
+import styles from './styles';
 
 const OFFER_END_DATE = '2025-03-08';
 const OFFER_END_DISPLAY_DATE = '08/03/25';
@@ -16,7 +16,6 @@ const OFFER_END_DISPLAY_DATE = '08/03/25';
 const OfferCard = ({
   baseplans,
   buttonLabel,
-  footerText,
   groupType,
   onClickPlan,
   onClickPurchase,
@@ -25,6 +24,7 @@ const OfferCard = ({
   title,
   subtitle,
   selectedDiscount,
+  footerText,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
   const isTodayBefore14Feb = useMemo(() => {

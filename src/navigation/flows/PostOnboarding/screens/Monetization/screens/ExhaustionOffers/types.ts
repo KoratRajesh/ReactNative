@@ -5,7 +5,7 @@ import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboardi
 import { ProductDetails } from '@api/v1/products/types';
 
 export type Props = CompositeScreenProps<
-  NativeStackScreenProps<MonetizationFlowStackParamList, 'Offer'>,
+  NativeStackScreenProps<MonetizationFlowStackParamList, 'ExhaustionOffers'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 

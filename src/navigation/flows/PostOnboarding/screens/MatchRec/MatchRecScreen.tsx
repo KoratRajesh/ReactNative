@@ -1205,7 +1205,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         hasOffers
       ) {
         navigation.navigate('Monetization', {
-          screen: 'Offer',
+          screen: 'ExhaustionOffers',
           params: {
             groupType: 'SUPERLIKE',
             flow: 'EXHAUSTION',

@@ -16,7 +16,7 @@ type MonetizationFlowStackParamList = {
     ) => void;
     source?: string;
   };
-  Offer: {
+  ExhaustionOffers: {
     groupType: PurchasableGroupTypes;
     flow: IOfferFlow;
     onSuccess?: (type: string, label: string) => void;

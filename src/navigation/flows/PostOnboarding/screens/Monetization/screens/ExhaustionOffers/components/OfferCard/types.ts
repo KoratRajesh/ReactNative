@@ -14,4 +14,5 @@ export type Props = {
   title: string;
   subtitle: string;
   footerText: string;
+  footerHighlightedWords: string[];
 };

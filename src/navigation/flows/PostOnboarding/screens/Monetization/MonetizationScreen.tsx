@@ -23,8 +23,8 @@ const MonetizationFlow = () => {
         }}
       />
       <MonetizationFlowStack.Screen
-        component={MonetizationScreens.OfferScreen}
-        name="Offer"
+        component={MonetizationScreens.ExhaustionOffers}
+        name="ExhaustionOffers"
         options={{
           animation: 'fade_from_bottom',
           animationDuration: 300,

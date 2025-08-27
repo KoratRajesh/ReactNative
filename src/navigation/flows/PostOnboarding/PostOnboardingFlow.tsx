@@ -2662,7 +2662,7 @@ const PostOnboardingFlow = () => {
               const isEligible = checkForSubscriptionOfferEligibility();
               if (isEligible) {
                 navigation.navigate('Monetization', {
-                  screen: 'Offer',
+                  screen: 'ExhaustionOffers',
                   params: {
                     groupType: groupType,
                     flow:
@@ -2800,7 +2800,7 @@ const PostOnboardingFlow = () => {
   const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
     if (flow === 'OFFER') {
       navigation.navigate('Monetization', {
-        screen: 'Offer',
+        screen: 'ExhaustionOffers',
         params: {
           groupType,
           flow: 'INTERVENTION',

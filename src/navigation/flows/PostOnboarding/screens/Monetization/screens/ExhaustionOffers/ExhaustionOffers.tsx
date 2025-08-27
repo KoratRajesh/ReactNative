@@ -33,8 +33,8 @@ import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OfferCard } from './components';
-import styles from './styles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import styles from './styles';
 
 // const purchasableGroupTypesMap = {
 //   SUPERLIKE: 'superlike',
@@ -474,8 +474,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
               //   ? subscriptionBaseplans
               //   : consumableBaseplans
             }
+            footerHighlightedWords={
+              purchaseProducts?.templateDetails?.otherMeta?.footerMeta
+                ?.highlightedWords ?? []
+            }
             footerText={
-              purchaseProducts?.templateDetails?.otherMeta?.footerText ?? ''
+              purchaseProducts?.templateDetails?.otherMeta?.footerMeta?.text ??
+              ''
             }
             subtitle={
               purchaseProducts?.templateDetails?.otherMeta?.itemSelectorText ??
