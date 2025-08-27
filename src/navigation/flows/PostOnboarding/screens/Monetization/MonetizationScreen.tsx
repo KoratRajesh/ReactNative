@@ -31,14 +31,6 @@ const MonetizationFlow = () => {
         }}
       />
       <MonetizationFlowStack.Screen
-        component={MonetizationScreens.WeekendOfferScreen}
-        name="WeekendOffer"
-        options={{
-          animation: 'fade',
-          animationDuration: 300,
-        }}
-      />
-      <MonetizationFlowStack.Screen
         component={MonetizationScreens.OffersScreen}
         name="OffersScreen"
         options={{

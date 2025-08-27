@@ -38,7 +38,7 @@ import { usePurchaseHandler } from '../../hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
-import { Timer } from '../Offersnew';
+import { Timer } from '../OffersScreen/OffersScreen';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';

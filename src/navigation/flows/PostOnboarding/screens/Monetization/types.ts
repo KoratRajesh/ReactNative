@@ -1,7 +1,7 @@
 import { IOfferFlow } from '@api/v1/products/types';
 import { PurchasableGroupTypes } from '@types';
 
-const MonetizationFlowRoutes = ['Pricing', 'WeekendOffer', 'Offer'] as const;
+const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
 
 type MonetizationFlowRoute = typeof MonetizationFlowRoutes[number];
 type MonetizationFlowStackParamList = {
@@ -22,7 +22,6 @@ type MonetizationFlowStackParamList = {
     onSuccess?: (type: string, label: string) => void;
     source?: string;
   };
-  WeekendOffer: undefined;
   OffersScreen: undefined;
 };
 

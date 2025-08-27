@@ -63,7 +63,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createSelector } from 'reselect';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { Timer } from '../../../Monetization/screens/Offersnew';
+import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
 
@@ -732,7 +732,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                   offerEndTime ? (
                     <Timer
                       color={colors.background.tidalGreen}
-                      colors={colors.background.tidalGreen}
                       prefix="Ends in "
                       timeInMs={offerEndTime - Date.now()}
                       onTimeEnd={dismissValentineOffer}

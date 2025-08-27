@@ -181,7 +181,6 @@ import {
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
 import Monetization from './screens/Monetization';
-import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
@@ -385,13 +384,6 @@ const screenConfig = [
   {
     name: 'BehaviorScore',
     component: BehaviorScoreScreen,
-  },
-  {
-    name: 'Offersnew',
-    component: Offersnew,
-    options: {
-      animation: 'slide_from_bottom',
-    },
   },
 ] as const;
 
@@ -3151,17 +3143,7 @@ const PostOnboardingFlow = () => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
-  /*useEffect(() => {
-    // navigation.navigate('Monetization', {
-    //   screen: 'Offer',
-    //   params: {
-    //     groupType: 'SUBSCRIPTION',
-    //     flow: 'PREMIUM_NUDGE',
-    //     source: 'Offer Intervention',
-    //   },
-    // });
-    navigation.navigate('Offersnew');
-  }, [])*/
+
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>

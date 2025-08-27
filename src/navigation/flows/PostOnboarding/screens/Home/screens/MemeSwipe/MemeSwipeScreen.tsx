@@ -265,11 +265,11 @@ const MemeSwipeScreen = () => {
         },
       });
       if (variant === 'SINGLE_PRODUCT') {
-        navigation.navigate('Monetization', {
-          screen: 'WeekendOffer',
-        });
+        // navigation.navigate('Monetization', {
+        //   screen: 'WeekendOffer',
+        // });
       } else {
-        navigation.navigate('Offersnew');
+        // navigation.navigate('Offersnew');
       }
 
       queryClient.setQueryData(
