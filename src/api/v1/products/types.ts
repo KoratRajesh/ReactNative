@@ -189,6 +189,7 @@ export type FlowScreenProductsResponseRaw = {
   screen_name: string;
   template_details: TemplateDetailsRaw;
   product_details: ProductDetailsRaw[];
+  ab_experiment?: AbExperimentRaw;
 };
 
 // type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
@@ -230,6 +231,13 @@ export type ProductDetailsRaw = {
   offer_code: string;
   offer_expires_at: string;
   available_on: string;
+  ab_experiment?: AbExperimentRaw;
+};
+
+export type AbExperimentRaw = {
+  ab_platform: string;
+  ab_exp_name: string;
+  ab_exp_variant: string;
 };
 
 export type FlowScreenProductsResponse =

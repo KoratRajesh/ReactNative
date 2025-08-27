@@ -12,6 +12,13 @@ const transformFlowProducts = (
     transformedData[key] = value.map((item) => {
       return {
         screenName: item.screen_name,
+        abExperiment: item.ab_experiment
+          ? {
+              abPlatform: item.ab_experiment.ab_platform,
+              abExpName: item.ab_experiment.ab_exp_name,
+              abExpVariant: item.ab_experiment.ab_exp_variant,
+            }
+          : undefined,
         templateDetails: {
           templateId: item.template_details.template_id,
           headerText: item.template_details.header_text,
@@ -57,6 +64,13 @@ const transformFlowProducts = (
               offerCode: product.offer_code,
               offerExpiresAt: product.offer_expires_at,
               availableOn: product.available_on,
+              abExperiment: product.ab_experiment
+                ? {
+                    abPlatform: product.ab_experiment.ab_platform,
+                    abExpName: product.ab_experiment.ab_exp_name,
+                    abExpVariant: product.ab_experiment.ab_exp_variant,
+                  }
+                : undefined,
             };
           }
         ),
