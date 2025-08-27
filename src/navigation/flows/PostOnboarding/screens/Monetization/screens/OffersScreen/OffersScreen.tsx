@@ -22,7 +22,7 @@ import { OfferingInfoProps, PriceCardInfoProps, Props } from './types';
 import { usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
   ProductDetails,

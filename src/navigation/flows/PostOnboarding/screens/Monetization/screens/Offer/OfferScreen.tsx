@@ -34,7 +34,7 @@ import { getProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OfferCard } from './components';
 import styles from './styles';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 // const purchasableGroupTypesMap = {
 //   SUPERLIKE: 'superlike',

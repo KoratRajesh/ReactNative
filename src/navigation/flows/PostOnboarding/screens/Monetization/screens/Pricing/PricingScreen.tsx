@@ -44,7 +44,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
   ProductDetails,

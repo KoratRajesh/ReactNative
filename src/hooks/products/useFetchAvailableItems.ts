@@ -11,7 +11,7 @@ import { useAuth, useSignInStatus } from '../auth';
 import { fetchAvailableItems } from '@api';
 import { useCallback } from 'react';
 import { useFetchFlowProducts } from '.';
-import { ProductFlow } from './useFetchFlowProducts';
+import { ProductFlow } from './useFetchAllFlowsProducts';
 
 type APIResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type OfferEligibilityFn = () => boolean;

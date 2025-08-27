@@ -8,7 +8,6 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchFlowProducts } from '@api';
-import { ProductFlow } from './useFetchFlowProducts';
 
 type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;
 type QueryData = {
@@ -26,6 +25,18 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
   flowNames: ProductFlow[];
+}
+
+//FLOW TYPE
+export enum ProductFlow {
+  PurchaseFlow = 'purchase_flow',
+  RoastAiGift = 'roast_ai_gift',
+  RantAiGift = 'rant_ai_gift',
+  SexualWellnessAiGift = 'sexual_wellness_ai_gift',
+  ExhaustionFlowSupervibe = 'exhaustion_supervibe',
+  ExhaustionFlowCompliment = 'exhaustion_compliment',
+  PurchaseDropOffFlow = 'purchase_drop_off_flow',
+  WelcomeOffer = 'welcome_offer',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(

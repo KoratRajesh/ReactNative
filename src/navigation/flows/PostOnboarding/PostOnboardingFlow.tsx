@@ -107,7 +107,6 @@ import {
   useBehaviourScore,
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
-  useFetchFlowProducts,
   useFetchInitData,
   useFetchOfferProducts,
   useForceUpdateQuery,
@@ -184,7 +183,7 @@ import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -424,11 +423,12 @@ const PostOnboardingFlow = () => {
   });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
-  useFetchFlowProducts({
-    flowName: ProductFlow.PurchaseFlow,
-  });
   useFetchAllFlowsProducts({
-    flowNames: [ProductFlow.RantAiGift, ProductFlow.RoastAiGift],
+    flowNames: [
+      ProductFlow.PurchaseFlow,
+      ProductFlow.RantAiGift,
+      ProductFlow.RoastAiGift,
+    ],
   });
   // useFetchProducts();
 

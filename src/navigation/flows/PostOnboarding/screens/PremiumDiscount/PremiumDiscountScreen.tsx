@@ -30,7 +30,7 @@ import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
 import styles from './styles';
 import { Props } from './types';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
   ProductDetails,

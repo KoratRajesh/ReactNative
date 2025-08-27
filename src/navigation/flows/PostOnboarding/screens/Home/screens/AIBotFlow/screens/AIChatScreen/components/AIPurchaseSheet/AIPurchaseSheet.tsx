@@ -9,7 +9,7 @@ import { StyledText } from '@components';
 import styles from './styles';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 import { ProductDetails } from '@api/v1/products/types';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getProducts } from 'react-native-iap';
 
 const flowNameMap = {

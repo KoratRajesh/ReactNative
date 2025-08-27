@@ -24,7 +24,7 @@ import {
 import { OfferSignature } from '@api/v1/iap/types';
 import { errorMessages } from './constants';
 import { getDeviceKey } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 type SelectedPlan = {
   baseplanId: string;
