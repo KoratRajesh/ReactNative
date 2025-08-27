@@ -12,14 +12,13 @@ import {
   PaymentSuccessModal,
 } from '../Pricing/components';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetchFlowProducts, useFetchInitData } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { OfferingInfoProps, PriceCardInfoProps, Props } from './types';
-import { Timer } from '../Offersnew';
 import { usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +27,7 @@ import {
   FlowScreenProductsResponse,
   ProductDetails,
 } from '@api/v1/products/types';
+import React from 'react';
 
 const metaData = {
   SUPERLIKE: {
@@ -425,3 +425,57 @@ const PriceInfoCard = ({
 };
 
 export default OffersScreen;
+
+export const Timer = React.memo(
+  ({
+    timeInMs,
+    onTimeEnd,
+    color,
+    prefix,
+  }: {
+    timeInMs: number;
+    onTimeEnd: () => void;
+    color?: string;
+    prefix?: string;
+  }) => {
+    const [remainingTime, setRemainingTime] = useState(timeInMs);
+    useEffect(() => {
+      setRemainingTime(timeInMs);
+    }, [timeInMs]);
+
+    useEffect(() => {
+      const interval = setInterval(() => {
+        setRemainingTime((prev) => {
+          const newTime = prev - 1000;
+          if (newTime <= 0) {
+            onTimeEnd && onTimeEnd();
+            return 0;
+          }
+          return newTime;
+        });
+      }, 1000);
+
+      return () => clearInterval(interval);
+    }, [onTimeEnd]);
+
+    const time = useMemo(() => {
+      const hours = Math.floor(remainingTime / 3600000);
+      const minutes = Math.floor((remainingTime % 3600000) / 60000);
+      const seconds = Math.floor((remainingTime % 60000) / 1000);
+      return { hours, minutes, seconds };
+    }, [remainingTime]);
+
+    const formatTime = (value: number) => value.toString().padStart(2, '0');
+
+    return (
+      <StyledText
+        style={{ color: color || colors.typography.onyx, textAlign: 'center' }}
+        variant="c1"
+      >
+        {prefix || '⏳ Offer ends in '}
+        {formatTime(time.hours)}:{formatTime(time.minutes)}:
+        {formatTime(time.seconds)} Hrs
+      </StyledText>
+    );
+  }
+);
