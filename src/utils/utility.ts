@@ -1,6 +1,7 @@
 // videoCache.js
-import { Message } from '@types';
+import { BotType, GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import * as FileSystem from 'expo-file-system';
+import * as Crypto from 'expo-crypto';
 
 // Helper function to generate a safe file name from a URL
 const getFileNameFromUrl = (url) => {
@@ -28,12 +29,21 @@ export const convertToProxy = async (url: string) => {
   }
 };
 
-export const getMessageModel = (message: string, type:string)=>{
-  const messageWithModel: Message = {
-    heading: '',
-    messageId: crypto.randomUUID(),
-    messages: [message],
-    type: type
+export const getMessageModel = (message: string, type:BotType, sender:number,parentMessageId: string, matchChatRoomId: string, createdChatRoomId: string)=>{
+  const messageWithModel: GenieMessageModelRaw = 
+  {
+    message_id: Crypto.randomUUID(),
+    message_type: type,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    content: {
+      heading: '',
+      messages: [{text:message}],
+    },
+    sender: sender,
+    parent_message_id: parentMessageId,
+    match_chatroom_id: matchChatRoomId,
+    chatroom_id: createdChatRoomId,
   }
   return messageWithModel;
 }

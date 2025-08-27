@@ -114,29 +114,60 @@ type SendReactionAPIPayload = {
 type SendReactionAPIResponse = { success: boolean };
 
 type SendGenieMessageParams = {
-  chatroom_id:string;
-  message:GenieMessageModel;
-  message_type:BotType;
-  parent_message_id?:string;
-  message_id:string;
-  other_user_id:number;
-}
-type BotType = 'EXPLAIN_MESSAGE' | 'CONVERSATION_STARTER' | 'PERSONALISED_MESSAGE' | 'REPLY_MESSAGE'
+  chatroom_id: string;
+  message: GenieMessageModel;
+  message_type: BotType;
+  parent_message_id?: string;
+  message_id: string;
+  other_user_id: number;
+};
+type BotType =
+  | 'EXPLAIN_MESSAGE'
+  | 'CONVERSATION_STARTER'
+  | 'PERSONALISED_MESSAGE'
+  | 'REPLY_MESSAGE';
 type GenieMessageModel = {
   messageId: string;
-  heading?: string;
-  messages:string[];
-  type?:string;
-}
+  messageType: BotType;
+  createdAt: number;
+  updatedAt: number;
+  content: {
+    heading: string;
+    messages: {text:string}[];
+  };
+  sender: number;
+  parentMessageId: string;
+  matchChatRoomId?: string;
+  chatroomId?: string;
+};
 type CreateGenieChatRoomParams = {
-  matchChatRoomId:string;
-}
+  matchChatRoomId: string;
+};
 type CreateGenieChatRoomResponse = {
-  success:boolean;
-  data:{
-    chatroom_id:string;
-  }
-}
+  success: boolean;
+  data: {
+    chatroom_id: string;
+  };
+};
+
+type GenieMessageModelRaw = {
+  message_id: string;
+  message_type: BotType;
+  created_at: number;
+  updated_at: number;
+  content: {
+    heading: string;
+    messages: [
+      {
+        text: string;
+      }
+    ];
+  };
+  sender: number;
+  parent_message_id: string;
+  match_chatroom_id?: string;
+  chatroom_id
+};
 export {
   ContentTypeRaw,
   MetaTypeRaw,
@@ -150,5 +181,7 @@ export {
   SendGenieMessageParams,
   CreateGenieChatRoomParams,
   CreateGenieChatRoomResponse,
-  GenieMessageModel
+  GenieMessageModel,
+  GenieMessageModelRaw,
+  BotType
 };

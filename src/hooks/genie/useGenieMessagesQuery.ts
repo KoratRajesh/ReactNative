@@ -3,10 +3,11 @@ import { InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-
 import { Message, MessageRaw, UserSentMessage } from "@types";
 import { Logger, QueryKeyGenerator } from "@utils";
 import {useEffect, useRef} from 'react'
-import { createSingleReadQuery } from "./createSingleReadQuery";
+import { createSingleReadQuery, getSessionId,getSnapshotQuery } from "./createSingleReadQuery";
 import Constants from "expo-constants";
 import { deleteMessageFromPages, transformRawMessage, updateMessageInPages } from "@hooks/chatData/utils";
-import firestore from '@react-native-firebase/firestore';
+import { transformGenieMessage } from "@hooks/chatData/utils/transformRawMessage";
+import { GenieMessageModelRaw } from "@api/v1/chat/send/types";
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount || 3;
 const MESSAGES_BATCH_SIZE: number =
@@ -16,35 +17,40 @@ export const useGenieChatMessagesQuery = ({ chatRoomId }: {chatRoomId:string}) =
     const messagesRef = useRef<Set<string>>(new Set<string>());
     const { isSignedIn } = useSignInStatus();
     const { data: userData } = useUserDetailsQuery();
+    const sessionId = useRef<string | null>(null);
     const chatMessagesQuery = useInfiniteQuery({
       queryKey: QueryKeyGenerator.GenieChatMessages(chatRoomId),
       queryFn: async ({ pageParam }) => {
-        const beforeMessage = pageParam as UserSentMessage | undefined;
-        const firestoreQuery = createSingleReadQuery({
-          beforeMessage,
-          chatRoomId,
-          requestedListSize: MESSAGES_BATCH_SIZE,
-          userId: userData?.userId?.toString() || '',
-        });
-  
-        const snapshot = await firestoreQuery.get();
-  
-        const parsedMessages: Message[] = [];
-        if (snapshot.metadata.fromCache) {
-          throw Error('getting from cache');
-        }
-        for (let index = 0; index < snapshot.docs.length; index++) {
-          const doc = snapshot.docs[index];
-          const messageRaw = doc.data() as MessageRaw;
-          const parsedMessage = transformRawMessage({
-            rawMessage: messageRaw,
+        try{
+          sessionId.current = await getSessionId(chatRoomId);
+
+          const beforeMessage = pageParam as UserSentMessage | undefined;
+          const firestoreQuery = createSingleReadQuery({
+            beforeMessage,
+            chatRoomId,
+            requestedListSize: MESSAGES_BATCH_SIZE,
+            sessionId: sessionId.current || ''
           });
-          if (parsedMessage) {
-            parsedMessages.push(parsedMessage);
-            messagesRef.current.add(parsedMessage.messageId);
+    
+          const snapshot = await firestoreQuery.get();
+          const parsedMessages: Message[] = [];
+          if (snapshot.metadata.fromCache) {
+            throw Error('getting from cache');
           }
+          for (let index = 0; index < snapshot.docs.length; index++) {
+            const doc = snapshot.docs[index];
+            const messageRaw = doc.data() as MessageRaw;
+            const parsedMessage = transformGenieMessage(messageRaw as GenieMessageModelRaw);
+            if (parsedMessage) {
+              parsedMessages.push(parsedMessage);
+              messagesRef.current.add(parsedMessage.messageId);
+            }
+          }
+          return parsedMessages ?? [];
+        }catch(err){
+          console.log(">>err",err.message)
+          return []
         }
-        return parsedMessages ?? [];
       },
       staleTime: 0,
   
@@ -71,12 +77,8 @@ export const useGenieChatMessagesQuery = ({ chatRoomId }: {chatRoomId:string}) =
     });
   
     useEffect(() => {
-        if (isSignedIn) {
-          const query = firestore()
-            .collection('genie-chatrooms')
-            .doc(chatRoomId)
-            .collection('chats')
-            .where('user_id', '==', userData?.userId);
+        if (isSignedIn && sessionId.current) {
+          const query = getSnapshotQuery(chatRoomId, sessionId.current)
           const unsubscribe = query.onSnapshot(async (snapshot) => {
             const queryKey = QueryKeyGenerator.GenieChatMessages(
               chatRoomId

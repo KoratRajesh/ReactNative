@@ -31,34 +31,26 @@ export default function useCreateGenieChatRoomMutation({
 }: Options = {}) {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
   const createChatRoomMutation = useMutation({
     mutationFn: async ({ matchChatRoomId }: MutationArgs) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      // Check if chat room already exists in Firestore
       try {
-        const chatRoomSnapshot = await firestore()
+        const chatRoomQuery = await firestore()
           .collection('genie-chatrooms')
-          .doc(matchChatRoomId)
+          .where('match_chatroom_id', '==', matchChatRoomId)
           .get();
-
-        if (chatRoomSnapshot.exists()) {
-          // Chat room already exists, return existing data
-          const existingData = chatRoomSnapshot.data();
+        if (chatRoomQuery.docs.length > 0) {
           return {
-            chatroom_id: matchChatRoomId,
-            ...existingData,
+            chatroom_id: chatRoomQuery.docs[0].id,
           };
         }
       } catch (error) {
         console.error('Error checking existing chat room:', error);
       }
 
-      // Create new chat room
-      console.log(`Creating new genie chat room with ID: ${matchChatRoomId}`);
       const payload: CreateGenieChatRoomParams = {
         matchChatRoomId,
       };
@@ -76,7 +68,7 @@ export default function useCreateGenieChatRoomMutation({
     onSuccess: (data, variables, context) => {
       // Invalidate relevant queries to refetch data
       const { matchChatRoomId } = variables;
-      
+
       // Invalidate genie messages query for this chat room
       queryClient.invalidateQueries({
         queryKey: QueryKeyGenerator.GenieChatMessages(matchChatRoomId),

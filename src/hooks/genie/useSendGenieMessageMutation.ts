@@ -1,10 +1,11 @@
 import { sendGenieMessage } from '@api';
-import { GenieMessageModel, SendGenieMessageParams } from '@api/v1/chat/send/types';
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import {  GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { useAuth } from '@hooks';
 import {
   addNewMessageToPages,
   updateMessageInPages,
 } from '@hooks/chatData/utils';
+import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import {
   InfiniteData,
   UseMutationOptions,
@@ -12,7 +13,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { Message } from '@types';
-import { QueryKeyGenerator, createTextMessage } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import {
   retryCondition,
   retryDelayCondition,
@@ -20,7 +21,7 @@ import {
 
 type MutationArgs = {
   chatRoomId: string;
-  message: GenieMessageModel;
+  message: GenieMessageModelRaw;
   botType: BotType;
   isRetry: boolean;
   parentMessageId: string;
@@ -53,34 +54,20 @@ export default function useSendGenieMessageMutation({
   ...options
 }: Options = {}) {
   const authToken = useAuth((auth) => auth.token);
-  const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
     mutationFn: async ({
-      chatRoomId,
       message,
-      botType,
       isRetry,
-      parentMessageId,
-      messageId,
-      otherUserId,
     }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const payload: SendGenieMessageParams = {
-        chatroom_id: chatRoomId,
-        message: message,
-        message_id: messageId,
-        message_type: botType,
-        parent_message_id: parentMessageId,
-        other_user_id: otherUserId,
-      };
       if (isRetry) {
         //TODO do something
       }
-      return await sendGenieMessage(payload);
+      return await sendGenieMessage(message);
     },
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
@@ -97,12 +84,8 @@ export default function useSendGenieMessageMutation({
       messageId,
       otherUserId,
     }): MutationContext => {
-      // Create the message object
-      const messageObj = createTextMessage({
-        content: message,
-        senderId: userData?.userId || -1,
-        type: 'text',
-      });
+   
+      const messageObj = transformGenieMessage(message)
 
       const query = QueryKeyGenerator.GenieChatMessages(chatRoomId);
 

@@ -1,31 +1,37 @@
-import { ArrowIcon, BaseButton, BotIcon, BottomModal, BottomModalRef, Chip, CrossIcon, LockIcon, StyledText } from "@components";
-import { FlatList, TouchableOpacity, View } from "react-native";
+import { ArrowIcon, BaseButton, BotIcon, BottomModal, BottomModalRef, Chip, CrossIcon, LockIcon, Show, StyledText } from "@components";
+import { Dimensions, FlatList, Pressable, TouchableOpacity, View } from "react-native";
 import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, AiListHeaderProps, AskAiLanguageBottomSheetProps } from "./types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { borderRadii, colors, dimensions } from "@foundation";
 import MagicWand from "@components/oasis/Icon/MagicWand";
-// import { useRealm } from "@realm/react";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FastImage from "@d11/react-native-fast-image";
 import { BlurView } from "expo-blur";
-import { LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
+import { AI_THINKING_LOTTIE, LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
 import AnimatedLottieView from 'lottie-react-native';
 import { useFetchInitData, useUserDetailsQuery } from "@hooks";
 import { useCreateGenieChatRoomMutation, useSendGenieMessageMutation } from "@hooks/genie";
 import { getMessageModel } from "@utils/utility";
 import { useGenieChatMessagesQuery } from "@hooks/genie/useGenieMessagesQuery";
-import { GenieMessageModel } from "@api/v1/chat/send/types";
-const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl }: NewGenieViewProps) => {
+import { BotType, GenieMessageModel } from "@api/v1/chat/send/types";
+import firestore from '@react-native-firebase/firestore';
+import { transformGenieMessage } from "@hooks/chatData/utils/transformRawMessage";
+import { GenieMessageModelRaw } from "@api/v1/chat/send/types";
+import { flushSync } from "react-dom";
+import LottieView from "lottie-react-native";
+import { RightAngleTriangle } from "@components/shapes/Triangle/Triangle";
+const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl, selectedMessage }: NewGenieViewProps) => {
     const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
     const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
     const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
     const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
     const { data: aiMessages, hasNextPage, fetchNextPage, isFetching } = useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId })
     const createChatRoomMutation = useCreateGenieChatRoomMutation();
-    const sendGenieMessageMutation = useSendGenieMessageMutation();
+    const [lastMessageDetails, setLastMessageDetails] = useState<GenieMessageModel | null>(null)
+    const { mutate: sendGenieMessageMutation } = useSendGenieMessageMutation();
     const { data: _selectedLanguages = [] } = useUserDetailsQuery({
         select: (data) => data.languages,
     });
+
     const [selectedLanguages, setSelectedLanguages] = useState<string[]>(_selectedLanguages);
     useEffect(() => {
         if (selectedTab == 1 && !aiMessages?.pages?.flat()?.length) {
@@ -44,6 +50,51 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             console.log(e)
         }
     }, [lastMessage, notRepliedToPreviousMesssage, selfId])
+
+
+    useEffect(() => {
+        if (!createdChatRoomId) return;
+
+        const getLastMessageDetails = async () => {
+            try {
+                const snapshot = await firestore()
+                    .collection('genie-chatrooms')
+                    .doc(createdChatRoomId)
+                    .get();
+
+                if (snapshot.exists()) {
+                    const chatroomData = snapshot.data();
+                    if (chatroomData?.last_message_details) {
+                        const lastMessageRaw = chatroomData.last_message_details as GenieMessageModelRaw;
+                        const lastMessageDetails = transformGenieMessage(lastMessageRaw);
+                        setLastMessageDetails(lastMessageDetails);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching last message details:', error);
+            }
+        }
+
+        getLastMessageDetails();
+
+        const chatroomRef = firestore().collection('genie-chatrooms').doc(createdChatRoomId);
+        const unsubscribe = chatroomRef.onSnapshot((doc) => {
+            if (!doc.exists()) return;
+
+            const chatroomData = doc.data();
+            if (!chatroomData) return;
+
+            if (chatroomData?.last_message_details) {
+                const lastMessageRaw = chatroomData.last_message_details as GenieMessageModelRaw;
+                const lastMessageDetails = transformGenieMessage(lastMessageRaw);
+                setLastMessageDetails(lastMessageDetails);
+            }
+        });
+
+        return () => {
+            unsubscribe();
+        };
+    }, [createdChatRoomId])
     const createGenieChatRoom = useCallback(async () => {
         try {
             const result = await createChatRoomMutation.mutateAsync({
@@ -51,8 +102,9 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             });
 
             if (result?.chatroom_id) {
-                setCreatedChatRoomId(result.chatroom_id);
-                console.log('Created chat room with ID:', result.chatroom_id);
+                flushSync(() => {
+                    setCreatedChatRoomId(result.chatroom_id);
+                });
                 return result.chatroom_id;
             }
             return null;
@@ -64,6 +116,7 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
 
     const sendMessage = useCallback((type: ActionType) => {
         let message = ''
+        let parentMessageId = ''
         switch (type) {
             case ActionType.START_CONVERSATION:
                 message = 'Hey, can you suggest conversation starter ideas for ' + otherUserData?.firstName
@@ -73,39 +126,63 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
                 break;
             case ActionType.EXPLAIN_MESSAGE:
                 message = `I didn’t understand the selected message. Can you explain it in simple words?`
+                parentMessageId = selectedMessage?.messageId || lastMessage?.messageId || ''
                 break;
             case ActionType.REPLY_TO_MESSAGE:
                 message = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`
+                parentMessageId = selectedMessage?.messageId || lastMessage?.messageId || ''
                 break;
             default:
                 break;
         }
-        const messageWithModel = getMessageModel(message, type)
-        sendGenieMessageMutation.mutate({
-            otherUserId: otherUserData?.userId || 0,
-            message: messageWithModel,
-            botType: type,
-            chatRoomId: createdChatRoomId,
-            messageId: messageWithModel.messageId,
-            parentMessageId: lastMessage?.messageId || '',
-            isRetry: false,
-        })
-    }, [createdChatRoomId, lastMessage?.messageId, otherUserData?.firstName, otherUserData?.userId, sendGenieMessageMutation])
+        setTimeout(() => {
+            const messageWithModel = getMessageModel(message, type as BotType, selfId || 0, parentMessageId, chatRoomId, createdChatRoomId)
+            sendGenieMessageMutation({
+                otherUserId: otherUserData?.userId || 0,
+                message: messageWithModel,
+                botType: type as BotType,
+                chatRoomId: createdChatRoomId,
+                messageId: messageWithModel.message_id,
+                parentMessageId: parentMessageId,
+                isRetry: false,
+            })
+        }, 500)
+    }, [chatRoomId, createdChatRoomId, lastMessage?.messageId, otherUserData?.firstName, otherUserData?.userId, selectedMessage?.messageId, selfId, sendGenieMessageMutation])
     const onActionSelected = useCallback(async (type: ActionType) => {
         await createGenieChatRoom();
         askAiBottomSheetRef.current?.dismiss();
-        sendMessage(type,);
+        sendMessage(type);
 
     }, [createGenieChatRoom, sendMessage])
     const keyExtractor = useCallback((item: GenieMessageModel) => {
         //todo revisit after api
         return item.messageId
     }, [])
-    const renderItem = useCallback(() => {
-        //Todo revisit after api
-        return null
-    }, [])
-    console.log(">>createdChatRoomId", createdChatRoomId)
+    const renderOtherUserMessage = useCallback((item)=>{
+        return null;
+    },[])
+    useEffect(()=>{
+        createGenieChatRoom()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    },[])
+    const renderItem = useCallback(({ item }) => {
+        if (!item) return null
+        const { content } = item;
+        return <View style={{ width: "100%", alignItems: "center" }}>
+            {item.sender == selfId && <View style={{ flex: 1, }} />}
+            {item.sender == selfId ? <Pressable style={{ borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, padding: dimensions[3], margin: dimensions[3], backgroundColor: colors.background.white, maxWidth: Dimensions.get('window').width * 0.8, alignSelf: "flex-end", borderRadius: borderRadii.sm }}>
+                <View style={{ position: "absolute", top: 3, right: -dimensions[2.5] }}>
+                    <RightAngleTriangle color={colors.background.white} size={dimensions[3]} />
+                </View>
+                {content?.messages?.map(({ text }: { text: string }) => <StyledText
+                    key={text}
+                    variant="b2-m">
+                    {text}
+                </StyledText>)}
+            </Pressable>:renderOtherUserMessage(item)}
+            {item.sender != selfId && <View style={{ flex: 1, }} />}
+        </View>
+    }, [renderOtherUserMessage, selfId])
     const onLangugageSave = useCallback(() => {
         console.log("onLangugageSave", selectedLanguages)
     }, [selectedLanguages])
@@ -114,6 +191,7 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             fetchNextPage()
         }
     }, [fetchNextPage, hasNextPage, isFetching])
+    console.log(">>aiMessages", aiMessages)
     return <View style={{ flex: 1 }}>
         <AiListHeader avatarUrl={avatarUrl} otherUserData={otherUserData} />
         <FlatList
@@ -125,8 +203,24 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             renderItem={renderItem}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
+            ListHeaderComponent={<Show
+                fallback={<View />}
+                when={
+                    !!lastMessageDetails &&
+                    lastMessageDetails?.sender == selfId
+                }
+            >
+                <LottieView
+                    autoPlay
+                    renderMode="HARDWARE"
+                    resizeMode="contain"
+                    source={{ uri: AI_THINKING_LOTTIE }}
+                    style={{ width: Dimensions.get('window').width * 0.5, height: 68 }}
+                />
+            </Show>}
             onEndReached={onEndReached}
         />
+
         <AskAiLanguageBottomSheet ref={askAiLanguageBottomSheetRef} selectedLanguages={selectedLanguages} onLanguageListChage={setSelectedLanguages} />
         <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages?.pages?.flat()?.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} onLangugageSave={onLangugageSave} />
         <FooterView bottomSheetRef={askAiBottomSheetRef} />
@@ -166,16 +260,16 @@ const AiListHeader = React.memo(({ otherUserData, avatarUrl }: AiListHeaderProps
     </View>
 })
 const FooterView = React.memo(({ bottomSheetRef }: FooterViewProps) => {
-    const { bottom } = useSafeAreaInsets();
     const onPress = useCallback(() => {
         bottomSheetRef?.current?.present()
     }, [bottomSheetRef])
     return <TouchableOpacity
         activeOpacity={0.8}
-        disabled={!bottomSheetRef?.current}
         hitSlop={dimensions[3]}
         style={{
-            position: "absolute", bottom: bottom, left: dimensions[4], right: dimensions[4], padding: dimensions[4], backgroundColor: colors.background.white, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.primary.yaleBlue, flexDirection: "row", alignItems: "center",
+            marginHorizontal: dimensions[4],
+
+            padding: dimensions[4], backgroundColor: colors.background.white, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.primary.yaleBlue, flexDirection: "row", alignItems: "center",
             justifyContent: "center",
         }}
         onPress={onPress}>

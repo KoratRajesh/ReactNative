@@ -10,10 +10,10 @@ type AskAiBottomSheetProps = {
 }
 
 export enum ActionType {
-    START_CONVERSATION = "START_CONVERSATION",
-    PERSONALIZE_TEXT = "PERSONALIZE_TEXT",
+    START_CONVERSATION = "CONVERSATION_STARTER",
+    PERSONALIZE_TEXT = "PERSONALISED_MESSAGE",
     EXPLAIN_MESSAGE = "EXPLAIN_MESSAGE",
-    REPLY_TO_MESSAGE = "REPLY_TO_MESSAGE"
+    REPLY_TO_MESSAGE = "REPLY_MESSAGE"
 }
 
 export type NewGenieViewProps = {
@@ -23,6 +23,7 @@ export type NewGenieViewProps = {
     selectedTab?:number;
     otherUserData?:ChatRoomUser;
     avatarUrl?:string;
+    selectedMessage?:Exclude<DBMessage,DateStampMessage>;
 }
 
 export type AiListHeaderProps = {

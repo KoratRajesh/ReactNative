@@ -25,6 +25,7 @@ import type {
   Compliment,
   ComplimentRaw,
 } from '@types';
+import { GenieMessageModel, GenieMessageModelRaw } from '@api/v1/chat/send/types';
 
 interface Args {
   isRepliedMessage?: boolean;
@@ -463,4 +464,19 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
   return transformedCompliment;
 };
 
+export const transformGenieMessage = (rawMessage: GenieMessageModelRaw): GenieMessageModel => {
+  const finalMessage: GenieMessageModel = {
+    messageId: rawMessage.message_id,
+    messageType: rawMessage.message_type,
+    createdAt: rawMessage.created_at,
+    updatedAt: rawMessage.updated_at,
+    content: {
+      heading: rawMessage.content.heading,
+      messages: rawMessage.content.messages,
+    },
+    sender: rawMessage.sender,
+    parentMessageId: rawMessage.parent_message_id,
+  }
+  return finalMessage
+}
 export default transformRawMessage;

@@ -1,10 +1,10 @@
 import {
-  SendGenieMessageParams,
   SendMessageAPIPayload,
   SendMessageAPIRawPayload,
   SendMessageAPIResponse,
   CreateGenieChatRoomParams,
   CreateGenieChatRoomResponse,
+  GenieMessageModelRaw,
 } from '../chat/send/types';
 import { fetcher, getHeaders } from '@api/utils';
 import {
@@ -279,8 +279,8 @@ export const getUserPromptFeedback = async ({
   return data;
 };
 
-const sendGenieMessage = async (payload:SendGenieMessageParams) => {
-  const {success,data} = await fetcher('/ai-bot/v1/genie/chatroom/send',{
+const sendGenieMessage = async (payload:GenieMessageModelRaw) => {
+  const {success,data} = await fetcher('/ai-bot/v1/genie/message/send',{
     method:'POST',
     body:JSON.stringify(payload),
   })
