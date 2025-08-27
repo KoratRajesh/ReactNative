@@ -31,6 +31,7 @@ import {
   useFetchFlowProducts,
   useFetchInitData,
   useFetchOfferProducts,
+  usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { usePurchaseHandler } from '../../hooks';
@@ -86,6 +87,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const shortcutScreen = useMemo(
+    () => profilesList?.pages?.[0]?.shortcutScreen ?? null,
+    [profilesList?.pages]
+  );
 
   // const { data, refetch: refetchProducts } = useFetchProducts({});
   const { data: products, refetch: refetchProducts } = useFetchFlowProducts({
@@ -96,8 +102,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const flowData = products?.data?.flowDetails;
     if (!flowData) return [];
     const flowDetails = flowData[ProductFlow.PurchaseFlow];
-    return flowDetails;
-  }, [products?.data]);
+    return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
+  }, [products?.data?.flowDetails, shortcutScreen]);
 
   // const flowProductsList = useMemo(() => {
   //   if (!flowProducts) return [];
@@ -587,7 +593,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         <View style={[styles.header, wrapperStyles]}>
           <Header
             navigateToPrevScreen={navigateToPrevScreen}
-            title={purchaseProducts[index].templateDetails.headerText}
+            title={purchaseProducts[index]?.templateDetails?.headerText ?? ''}
           />
         </View>
         <Show when={isCarouselSwipeable}>

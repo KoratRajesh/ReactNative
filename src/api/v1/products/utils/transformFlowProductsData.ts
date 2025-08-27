@@ -1,8 +1,82 @@
 import {
   FetchFlowProductsRawResponse,
   FetchFlowProductsResponse,
+  FlowScreenProductsResponseRaw,
   ProductDetailsRaw,
 } from '../types';
+
+export const transformFlowDetailItems = (
+  item: FlowScreenProductsResponseRaw
+) => {
+  return {
+    screenName: item.screen_name,
+    offerExpiresAt: item.offer_expires_at,
+    abExperiment: item.ab_experiment
+      ? {
+          abPlatform: item.ab_experiment.ab_platform,
+          abExpName: item.ab_experiment.ab_exp_name,
+          abExpVariant: item.ab_experiment.ab_exp_variant,
+        }
+      : undefined,
+    templateDetails: {
+      templateId: item.template_details.template_id,
+      headerText: item.template_details.header_text,
+      otherMeta: {
+        itemSelectorText: item.template_details?.other_meta?.item_selector_text,
+        footerMeta: item.template_details?.other_meta?.footer_meta
+          ? {
+              text: item.template_details?.other_meta?.footer_meta.text,
+              highlightedWords:
+                item.template_details?.other_meta?.footer_meta
+                  .highlighted_words,
+            }
+          : undefined,
+        offerExpiryPosition:
+          item.template_details?.other_meta?.offer_expiry_position,
+        body: item.template_details?.other_meta?.body,
+      },
+    },
+    productDetails: item.product_details.map((product: ProductDetailsRaw) => {
+      return {
+        productSkuId: product.product_sku_id,
+        basePlanIdentifier: product.base_plan_identifier,
+        type: product.type,
+        groupType: product.group_type,
+        validityType: product.validity_type,
+        validityCount: product.validity_count,
+        discountText: product.discount_text,
+        label: product.label,
+        labelCount: product.label_count,
+        itemDescUrl: product.item_desc_url,
+        items: product.items.map((i) => ({
+          itemLimitType: i.item_limit_type,
+          itemLimit: i.item_limit,
+          name: i.name,
+        })),
+        price: product.price,
+        pricePerUnit: product.price_per_unit,
+        pricePerUnitSuffix: product.price_per_unit_suffix,
+        priceBeforeDiscount: product.price_before_discount,
+        pricePerUnitBeforeDiscount: product.price_per_unit_before_discount,
+        discountPercentage: product.discount_percentage,
+        isPopular: product.is_popular,
+        isDisabled: product.is_disabled,
+        isDefaultSelected: product.is_default_selected,
+        isOffer: product.is_offer,
+        offerIdentifier: product.offer_identifier,
+        offerCode: product.offer_code,
+        availableOn: product.available_on,
+        abExperiment: product.ab_experiment
+          ? {
+              abPlatform: product.ab_experiment.ab_platform,
+              abExpName: product.ab_experiment.ab_exp_name,
+              abExpVariant: product.ab_experiment.ab_exp_variant,
+            }
+          : undefined,
+      };
+    }),
+  };
+};
 
 const transformFlowProducts = (
   data: FetchFlowProductsRawResponse['data']
@@ -21,73 +95,9 @@ const transformFlowProducts = (
     flowDetails: {},
   };
   Object.entries(data.flow_details).forEach(([key, value]) => {
-    transformedData.flowDetails[key] = value.map((item) => {
-      return {
-        screenName: item.screen_name,
-        abExperiment: item.ab_experiment
-          ? {
-              abPlatform: item.ab_experiment.ab_platform,
-              abExpName: item.ab_experiment.ab_exp_name,
-              abExpVariant: item.ab_experiment.ab_exp_variant,
-            }
-          : undefined,
-        templateDetails: {
-          templateId: item.template_details.template_id,
-          headerText: item.template_details.header_text,
-          otherMeta: {
-            itemSelectorText:
-              item.template_details?.other_meta?.item_selector_text,
-            footerText: item.template_details?.other_meta?.footer_text,
-            offerExpiryPosition:
-              item.template_details?.other_meta?.offer_expiry_position,
-            body: item.template_details?.other_meta?.body,
-          },
-        },
-        productDetails: item.product_details.map(
-          (product: ProductDetailsRaw) => {
-            return {
-              productSkuId: product.product_sku_id,
-              basePlanIdentifier: product.base_plan_identifier,
-              type: product.type,
-              groupType: product.group_type,
-              validityType: product.validity_type,
-              validityCount: product.validity_count,
-              discountText: product.discount_text,
-              label: product.label,
-              labelCount: product.label_count,
-              itemDescUrl: product.item_desc_url,
-              items: product.items.map((i) => ({
-                itemLimitType: i.item_limit_type,
-                itemLimit: i.item_limit,
-                name: i.name,
-              })),
-              price: product.price,
-              pricePerUnit: product.price_per_unit,
-              pricePerUnitSuffix: product.price_per_unit_suffix,
-              priceBeforeDiscount: product.price_before_discount,
-              pricePerUnitBeforeDiscount:
-                product.price_per_unit_before_discount,
-              discountPercentage: product.discount_percentage,
-              isPopular: product.is_popular,
-              isDisabled: product.is_disabled,
-              isDefaultSelected: product.is_default_selected,
-              isOffer: product.is_offer,
-              offerIdentifier: product.offer_identifier,
-              offerCode: product.offer_code,
-              offerExpiresAt: product.offer_expires_at,
-              availableOn: product.available_on,
-              abExperiment: product.ab_experiment
-                ? {
-                    abPlatform: product.ab_experiment.ab_platform,
-                    abExpName: product.ab_experiment.ab_exp_name,
-                    abExpVariant: product.ab_experiment.ab_exp_variant,
-                  }
-                : undefined,
-            };
-          }
-        ),
-      };
-    });
+    transformedData.flowDetails[key] = value.map((item) =>
+      transformFlowDetailItems(item)
+    );
   });
 
   return transformedData;

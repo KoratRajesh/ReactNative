@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Divider, Show, StyledText } from '@components';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
 
@@ -68,17 +68,14 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   }, [data]);
 
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const shortcutProducts: string[] = useMemo(() => {
-    const data = profilesList?.pages;
-    if (!data) return [];
-    const skuList = data[data.length - 1].shortcutProducts;
-    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
-  }, [profilesList]);
+  const isShortcutAvailable = useMemo(
+    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
+    [profilesList?.pages]
+  );
 
   const navigateToPricing = useCallback(
     (groupType) => {
-      if (groupType === 'SHORTCUT_PROFILE' && shortcutProducts.length === 0)
-        return;
+      if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -98,7 +95,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         },
       });
     },
-    [navigation, onSuccess, shortcutProducts.length]
+    [isShortcutAvailable, navigation, onSuccess]
   );
 
   const renderProductChips = chipsData.map((chip) => (
@@ -119,7 +116,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >
-        {shortcutProducts.length > 0 &&
+        {isShortcutAvailable &&
         (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
           <PremiumChip
             forShortcut

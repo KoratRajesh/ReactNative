@@ -27,7 +27,6 @@ import {
   Modal,
   Pressable,
   RefreshControl,
-  Platform,
 } from 'react-native';
 import { getAge, openNotificationSettings } from '@utils';
 import { PurchasableGroupTypes } from '@types';
@@ -323,12 +322,10 @@ const ShortcutProfilesScreen = () => {
     isRefetching,
   } = usePaginatedShortcutMatchQuery();
 
-  const shortcutProducts: string[] = useMemo(() => {
-    const data = profilesList?.pages;
-    if (!data) return [];
-    const skuList = data[data.length - 1].shortcutProducts;
-    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
-  }, [profilesList]);
+  const isShortcutAvailable = useMemo(
+    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
+    [profilesList?.pages]
+  );
 
   const blurredData: string[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
@@ -372,7 +369,7 @@ const ShortcutProfilesScreen = () => {
   };
 
   const renderFooter = () =>
-    shortcutProducts.length > 0 && totalProfiles === filteredData.length ? (
+    isShortcutAvailable && totalProfiles === filteredData.length ? (
       <View style={styles.listFooter}>
         <View style={styles.listFooterInside}>
           <FastImage
@@ -409,7 +406,7 @@ const ShortcutProfilesScreen = () => {
   };
 
   const openPaymentScreen = () => {
-    if (shortcutProducts.length === 0) return;
+    if (!isShortcutAvailable) return;
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {

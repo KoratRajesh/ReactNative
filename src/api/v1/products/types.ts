@@ -201,18 +201,22 @@ export type FlowScreenProductsResponseRaw = {
   template_details: TemplateDetailsRaw;
   product_details: ProductDetailsRaw[];
   ab_experiment?: AbExperimentRaw;
+  offer_expires_at?: string;
 };
 
 // type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
 
 export type TemplateDetailsRaw = {
-  template_id: string;
-  header_text: string;
+  template_id?: string;
+  header_text?: string;
   other_meta: {
-    body: string;
-    item_selector_text: string;
-    footer_text: string;
-    offer_expiry_position: string;
+    body?: string;
+    item_selector_text?: string;
+    footer_meta?: {
+      text: string;
+      highlighted_words: string[];
+    };
+    offer_expiry_position?: string;
   };
 };
 
@@ -240,15 +244,14 @@ export type ProductDetailsRaw = {
   is_offer: false;
   offer_identifier: string;
   offer_code: string;
-  offer_expires_at: string;
   available_on: string;
   ab_experiment?: AbExperimentRaw;
 };
 
 export type AbExperimentRaw = {
-  ab_platform: string;
-  ab_exp_name: string;
-  ab_exp_variant: string;
+  ab_platform?: string;
+  ab_exp_name?: string;
+  ab_exp_variant?: string;
 };
 
 export type FlowScreenProductsResponse =
