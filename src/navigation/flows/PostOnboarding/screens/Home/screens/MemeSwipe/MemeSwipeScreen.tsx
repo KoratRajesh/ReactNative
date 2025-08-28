@@ -417,6 +417,10 @@ const MemeSwipeScreen = () => {
       );
 
       if (isEquationSatisfied) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),

@@ -188,6 +188,10 @@ const ContentContainer = ({
           matchEquationData?.equation ?? [10, 10]
         )
       ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
