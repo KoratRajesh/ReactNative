@@ -10,8 +10,8 @@ import { colors, dimensions } from '@foundation';
 import { useFetchFlowProducts, useOfferLimitMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, View } from 'react-native';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
+import { Linking, Modal, Platform, Pressable, View } from 'react-native';
+import { usePurchaseHandler } from '../Monetization/hooks';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
@@ -44,7 +44,6 @@ const flowNameMap = {
 };
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
-  // const { data: offerProducts } = useFetchOfferProducts({});
   const { data: products } = useFetchFlowProducts({
     flowName: flowNameMap[route.params.groupType],
   });
@@ -92,13 +91,6 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     () => setSuccessModalVisivle(false),
     []
   );
-
-  // const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
-  //   parentScreen: route.params.fromScreen,
-  // });
-  const { offerSignatures } = useOfferUtils({
-    parentScreen: route.params.fromScreen,
-  });
 
   /*const titleElement = useMemo(() => {
     let title: JSX.Element | null = null;
@@ -336,23 +328,28 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: basePlanId,
     });
 
-    const iosOfferDetails =
-      Platform.OS === 'ios' && offerSignatures
-        ? offerSignatures[offerId]
-        : undefined;
-
     const isLifetime = validityType === 'Lifetime';
     startLoading();
     if (isLifetime) {
       initiatePurchase(skuId);
     } else {
-      initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
+      if (
+        Platform.OS === 'ios' &&
+        selectedBasePlan?.isOffer &&
+        selectedBasePlan.offerIdentifier &&
+        selectedBasePlan.offerCode
+      ) {
+        Linking.openURL(
+          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+        );
+      } else {
+        initiateSubscription(skuId, basePlanId, offerId);
+      }
     }
   }, [
     buttonLabel,
     selectedBasePlan,
     logPurchaseScreenEvents,
-    offerSignatures,
     startLoading,
     initiatePurchase,
     initiateSubscription,

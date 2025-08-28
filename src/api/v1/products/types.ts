@@ -58,6 +58,7 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+    items: { item_limit_type: string; item_limit: number; name: string }[];
   };
 };
 
@@ -104,6 +105,7 @@ export type AvailableItems = {
     autoRenewEnabled: boolean;
     renewalDate: string;
     skuId: string;
+    items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
 };

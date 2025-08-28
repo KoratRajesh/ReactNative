@@ -19,17 +19,30 @@ function formatTime(seconds: number) {
 
 const AnimatedStyledText = Animated.createAnimatedComponent(StyledText);
 
-const OfferCountdown = () => {
-  const [remaining, setRemaining] = useState(5 * 3600 + 29 * 60 + 14);
+const OfferCountdown = ({
+  timeInMs,
+  onTimeEnd,
+}: {
+  timeInMs: number;
+  onTimeEnd: () => void;
+  color?: string;
+  prefix?: string;
+}) => {
+  const [remainingTime, setRemainingTime] = useState(timeInMs);
+  useEffect(() => {
+    setRemainingTime(timeInMs);
+  }, [timeInMs]);
+
   const scale = useSharedValue(1);
   const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (remaining <= 0) return;
+    if (remainingTime <= 0) return;
     intervalRef.current = setInterval(() => {
-      setRemaining((r) => {
+      setRemainingTime((r) => {
         if (r <= 1 && intervalRef.current) {
           clearInterval(intervalRef.current);
+          onTimeEnd && onTimeEnd();
           return 0;
         }
         return r - 1;
@@ -43,7 +56,7 @@ const OfferCountdown = () => {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [remaining, scale]);
+  }, [onTimeEnd, remainingTime, scale]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -69,7 +82,7 @@ const OfferCountdown = () => {
           animatedStyle,
         ]}
       >
-        {formatTime(remaining)} Hrs
+        {formatTime(remainingTime)} Hrs
       </AnimatedStyledText>
     </View>
   );

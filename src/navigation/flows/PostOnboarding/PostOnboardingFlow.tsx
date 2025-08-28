@@ -425,14 +425,16 @@ const PostOnboardingFlow = () => {
 
   useFetchAllFlowsProducts({
     flowNames: [
-      ProductFlow.PurchaseFlow,
+      ProductFlow.WeekendOffer,
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
-      ProductFlow.WeekendOffer,
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.ExhaustionFlowCompliment,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.PurchaseFlow,
     ],
   });
-  // useFetchProducts();
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -3010,11 +3012,14 @@ const PostOnboardingFlow = () => {
     }, 8000);
   };
   const welcomeOfferFlow = async (interventionData: Intervention) => {
-    if (interventionData.subtype === 'TRIGGER') {
-      //refetch api data
-    } else if (interventionData.subtype === 'REMINDER') {
-      //refetch api data
-    }
+    //refetch welcome
+    navigation.navigate('Monetization', {
+      screen: 'OffersScreen',
+      params: {
+        flowName: ProductFlow.WelcomeOffer,
+        isTimerOnTop: interventionData.subtype === 'REMINDER',
+      },
+    });
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();

@@ -274,6 +274,7 @@ const MemeSwipeScreen = () => {
         screen: 'OffersScreen',
         params: {
           flowName: ProductFlow.WeekendOffer,
+          isTimerOnTop: false,
         },
       });
       queryClient.setQueryData(

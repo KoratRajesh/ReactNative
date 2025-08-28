@@ -6,10 +6,16 @@ import {
   useSaveOfferInteractionMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { OfferVisibleOn } from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Modal, Platform, View, ViewStyle } from 'react-native';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import {
+  AppState,
+  Linking,
+  Modal,
+  Platform,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { usePurchaseHandler } from '../../hooks';
 import {
   generatePlanLabelInfoForFlow,
   getMetricsFromLabel,
@@ -36,15 +42,6 @@ import { OfferCard } from './components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import styles from './styles';
 
-// const purchasableGroupTypesMap = {
-//   SUPERLIKE: 'superlike',
-//   COMPLIMENT: 'compliment',
-//   TWO_X_MEMES: 'twoXMemes',
-//   SUBSCRIPTION: 'subscription',
-//   READ_RECEIPT: 'readReceipt',
-//   SHORTCUT_PROFILE: 'shortcutProfile',
-// };
-
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
   COMPLIMENT: ProductFlow.ExhaustionFlowCompliment,
@@ -53,8 +50,6 @@ const flowNameMap = {
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  // const { data: offerProducts } = useFetchOfferProducts({});
-  // const { data: products } = useFetchProducts({});
   const { data: products } = useFetchFlowProducts({
     flowName: flowNameMap[route.params.groupType],
   });
@@ -171,14 +166,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
     {}
   );
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
-
-  const {
-    // getConsumableOfferBaseplans,
-    // getSubscriptionOfferBaseplans,
-    offerSignatures,
-  } = useOfferUtils({
-    parentScreen: OfferVisibleOn.MATCH_REC,
-  });
 
   const onSaveInteraction = useCallback(
     (
@@ -418,17 +405,22 @@ const OfferScreen = ({ navigation, route }: Props) => {
       route.params.groupType === 'SUBSCRIPTION' &&
       validityType !== 'Lifetime'
     ) {
-      const iosOfferDetails =
-        Platform.OS === 'ios' && offerSignatures
-          ? offerSignatures[offerId]
-          : undefined;
-
-      initiateSubscription(
-        selectedBasePlan?.productSkuId ?? '',
-        selectedBasePlan?.basePlanIdentifier ?? '',
-        offerId,
-        iosOfferDetails
-      );
+      if (
+        Platform.OS === 'ios' &&
+        selectedBasePlan?.isOffer &&
+        selectedBasePlan.offerIdentifier &&
+        selectedBasePlan.offerCode
+      ) {
+        Linking.openURL(
+          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+        );
+      } else {
+        initiateSubscription(
+          selectedBasePlan?.productSkuId ?? '',
+          selectedBasePlan?.basePlanIdentifier ?? '',
+          offerId
+        );
+      }
     } else {
       initiatePurchase(selectedBasePlan?.productSkuId ?? '');
     }
@@ -437,10 +429,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.offerIdentifier,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
+    selectedBasePlan?.isOffer,
+    selectedBasePlan?.offerCode,
     logPurchaseScreenEvents,
     route.params.groupType,
     startLoading,
-    offerSignatures,
     initiateSubscription,
     initiatePurchase,
   ]);

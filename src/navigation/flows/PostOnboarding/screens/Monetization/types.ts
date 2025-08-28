@@ -25,6 +25,7 @@ type MonetizationFlowStackParamList = {
   };
   OffersScreen: {
     flowName: ProductFlow;
+    isTimerOnTop: boolean;
   };
 };
 

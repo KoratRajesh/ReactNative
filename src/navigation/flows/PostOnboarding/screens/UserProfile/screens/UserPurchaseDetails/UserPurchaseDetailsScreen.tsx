@@ -20,7 +20,7 @@ import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import SubscriptionInfo from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/SubscriptionInfo';
 import { InfoSheet } from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/components';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const infoSheetRef = useRef<BottomSheetRef>(null);
@@ -38,6 +38,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
     });
   };
 
+  const items = useMemo(() => {
+    return data?.premiumDetails.items ?? [];
+  }, [data?.premiumDetails.items]);
+
   if (!data) {
     return <ScreenFrame />;
   }
@@ -52,6 +56,11 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
     logEvent('Manage subscription');
     navigation.navigate('UserPurchaseManage');
   };
+
+  const rowItems = items.filter(
+    (item) => item.name === 'SUPERVIBE' || item.name === 'COMPLIMENT'
+  );
+  const twoXMemes = items.find((item) => item.name === 'TWO_X_MEMES');
 
   return (
     <ScreenFrame>
@@ -94,75 +103,62 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 {data.premiumDetails?.subscriptionEndDate.split(',')[0]}
               </StyledText>
             </View>
-            <View style={styles.consumableWrapper}>
-              <View style={styles.consumableCard}>
-                <FastImage
-                  source={require('@images/user-profile/SuperlikeCircle.webp')}
-                  style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
-                />
-                <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
-                  <StyledText
-                    variant="b2-b"
-                    style={{
-                      color: colors.typography.vampireBlack,
-                    }}
-                  >
-                    Supervibe
-                  </StyledText>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.onyx,
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    {data.itemsAvailable.superlike < 10
-                      ? `0${data.itemsAvailable.superlike} left this week`
-                      : data.itemsAvailable.superlike + ' left this week'}
-                  </StyledText>
-                </View>
+            {rowItems.length > 0 && (
+              <View style={styles.consumableWrapper}>
+                {rowItems.map((item) => (
+                  <View key={item.name} style={styles.consumableCard}>
+                    <FastImage
+                      source={
+                        item.name === 'SUPERVIBE'
+                          ? require('@images/user-profile/SuperlikeCircle.webp')
+                          : require('@images/user-profile/SuperlikeCircle.webp')
+                      }
+                      style={{
+                        aspectRatio: 1,
+                        height: 32,
+                        alignSelf: 'center',
+                      }}
+                    />
+                    <View style={{ gap: 4, flex: 1 }}>
+                      <StyledText
+                        variant="b2-b"
+                        style={{
+                          color: colors.typography.vampireBlack,
+                        }}
+                      >
+                        {item.name === 'SUPERVIBE' ? `Superlike` : `Compliment`}
+                      </StyledText>
+                      <StyledText
+                        variant="b2-m"
+                        style={{
+                          color: colors.typography.onyx,
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        {item.itemLimit < 10
+                          ? `0${item.itemLimit} per week`
+                          : item.itemLimit + ' per week'}
+                      </StyledText>
+                    </View>
+                  </View>
+                ))}
               </View>
-              <View style={styles.consumableCard}>
+            )}
+            {twoXMemes ? (
+              <View style={[styles.validityWrapper, styles.twoXValidity]}>
                 <FastImage
-                  source={require('@images/user-profile/ThunderCircle.webp')}
-                  style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
+                  resizeMode="contain"
+                  source={require('@images/match-recommendation-screen/two-x-profile.webp')}
+                  style={{ aspectRatio: 1, height: 32 }}
                 />
-                <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
-                  <StyledText
-                    variant="b2-b"
-                    style={{
-                      color: colors.typography.vampireBlack,
-                    }}
-                  >
-                    Compliment
-                  </StyledText>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.onyx,
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    {data.itemsAvailable.compliment < 10
-                      ? `0${data.itemsAvailable.compliment} left this week`
-                      : data.itemsAvailable.compliment + ' left this week'}
-                  </StyledText>
-                </View>
+                <StyledText
+                  style={{ color: colors.typography.vampireBlack }}
+                  variant="b2-b"
+                >
+                  2x profiles everyday
+                </StyledText>
               </View>
-            </View>
-            <View style={[styles.validityWrapper, styles.twoXValidity]}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/match-recommendation-screen/two-x-profile.webp')}
-                style={{ aspectRatio: 1, height: 32 }}
-              />
-              <StyledText
-                style={{ color: colors.typography.vampireBlack }}
-                variant="b2-b"
-              >
-                2x profiles everyday
-              </StyledText>
-            </View>
+            ) : null}
           </View>
           <View style={{ alignSelf: 'center' }}>
             <TextButton

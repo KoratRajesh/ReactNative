@@ -6,7 +6,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Modal, Pressable, View } from 'react-native';
+import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import {
   PaymentPendingModal,
   PaymentSuccessModal,
@@ -28,6 +28,11 @@ import {
 } from '@api/v1/products/types';
 import React from 'react';
 import { PurchasableGroupTypes } from '@types';
+import {
+  purchaseErrorListener,
+  purchaseUpdatedListener,
+} from 'react-native-iap';
+import OfferCountdown from './OfferCountdown';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -67,6 +72,7 @@ const getMetaData = (
 
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
+  const isTimerOnTop = route.params.isTimerOnTop;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -74,7 +80,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
-  const { data: products } = useFetchFlowProducts({
+  const { data: products, refetch } = useFetchFlowProducts({
     flowName: flowName,
   });
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
@@ -96,6 +102,24 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+
+  useEffect(() => {
+    //TODO: check in live iOS App for check outside payment done
+    purchaseUpdatedListener((purchase) => {
+      console.log('purchase', purchase);
+    });
+    purchaseErrorListener((error) => {
+      console.log('error', error);
+    });
+  }, []);
+
+  const callRefetch = useRef(false);
+  useEffect(() => {
+    if (!callRefetch.current) {
+      callRefetch.current = true;
+      refetch();
+    }
+  }, [refetch]);
 
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -128,9 +152,9 @@ const OffersScreen = ({ navigation, route }: Props) => {
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
       skuId: selectedBasePlan?.productSkuId ?? '',
-      skuType: selectedBasePlan?.type ?? 'SUBSCRIPTION',
+      skuType: selectedBasePlan?.type ?? '',
     },
-    'offer',
+    selectedBasePlan?.isOffer ? 'offer' : 'normal',
     onSuccess,
     onError
   );
@@ -154,12 +178,23 @@ const OffersScreen = ({ navigation, route }: Props) => {
         source: 'Weekend Offer Screen',
       },
     });
-    startLoading();
-    await initiateSubscription(
-      selectedBasePlan?.productSkuId ?? '',
-      selectedBasePlan?.basePlanIdentifier ?? '',
-      selectedBasePlan?.offerIdentifier ?? ''
-    );
+    if (
+      Platform.OS === 'ios' &&
+      selectedBasePlan?.isOffer &&
+      selectedBasePlan.offerIdentifier &&
+      selectedBasePlan.offerCode
+    ) {
+      Linking.openURL(
+        `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+      );
+    } else {
+      startLoading();
+      await initiateSubscription(
+        selectedBasePlan?.productSkuId ?? '',
+        selectedBasePlan?.basePlanIdentifier ?? '',
+        selectedBasePlan?.offerIdentifier ?? ''
+      );
+    }
   };
 
   const onPressClose = () => {
@@ -289,21 +324,19 @@ const OffersScreen = ({ navigation, route }: Props) => {
                 Premium
               </StyledText>
             </Show>
-            {/* <Show when={showOfferExpires}> */}
-            {/* <LinearGradient
+            <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>
+              <LinearGradient
                 colors={['#FFFFFF00', '#FFFFFF4D', '#FFFFFF4D', '#FFFFFF00']}
                 end={{ x: 1, y: 0.5 }}
                 start={{ x: 0, y: 0.5 }}
                 style={styles.gradient}
-              > */}
-            {/* <StyledText style={{ color: colors.common.white }}>
-                  ⌛️ Offer expires in 05:29:14 Hrs
-                </StyledText> */}
-            {/* <Show when={offerExpiryPosition === 'TOP'}>
-                  <OfferCountdown />
-                </Show> */}
-            {/* </LinearGradient> */}
-            {/* </Show> */}
+              >
+                <OfferCountdown
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={onTimeEnd}
+                />
+              </LinearGradient>
+            </Show>
           </LinearGradient>
         </View>
         <View style={styles.bottomContainer}>
@@ -334,8 +367,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
               </View>
             </Show>
           </View>
-          {/* <Show when={offerExpiryPosition !== 'TOP'}> */}
-          <Show when={!!purchaseProducts?.offerExpiresAt}>
+          <Show when={!!purchaseProducts?.offerExpiresAt && !isTimerOnTop}>
             <Timer
               color={colors.common.white}
               timeInMs={offerEndTime - Date.now()}
