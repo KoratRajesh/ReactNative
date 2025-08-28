@@ -97,6 +97,8 @@ import AnimatedLottieView from 'lottie-react-native';
 import { LONG_PRESS_LOTTIE_URI, SHOW_COPILOT_VIEW_KEY } from '../../../Monetization/hooks/constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 const MIN_BOTTOM_PADDING = dimensions[5];
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
@@ -136,6 +138,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
+  const [showLinearGradientBg, setShowLinearGradientBg] = useState(false)
+  const [showBlurViewBg, setShowBlurViewBg] = useState(false)
   const inititalTab = useRef(route.params.selectedTab ?? 0);
   const [selectedTab, setSelectedTab] = useState(inititalTab.current);
 
@@ -1223,7 +1227,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   });
  },[chatRoomId])
  const onCopyMessage = useCallback((text:string)=>{
-  console.log(text)
   Clipboard.setString(text);
   pagerRef.current?.setPage(0);
   setPrefilledInput(text);
@@ -1238,10 +1241,42 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
  },[])
   return (
     <BottomSheetProvider>
+      {!!showBlurViewBg && <LinearGradient
+                end={{ x: 0.5, y: 1 }}
+                locations={[0, 0.1464, 0.3021, 0.65, 1]}
+                start={{ x: 0.5, y: 0 }}
+                style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }}
+                colors={[
+                    'rgba(7, 39, 63, 0.2208)',
+                    'rgba(7, 39, 63, 0.368)',
+                    'rgba(7, 39, 63, 0.552)',
+                    'rgba(5, 25, 40, 0.782)',
+                    'rgba(4, 20, 32, 0.92)',
+                ]}
+
+            >
+                <BlurView
+                    experimentalBlurMethod="dimezisBlurView"
+                    intensity={10} style={{ width: "100%", height: "100%" }} tint="default" />
+            </LinearGradient>}
+            {!!showLinearGradientBg && <LinearGradient
+                end={{ x: 0.5, y: 1 }}
+                locations={[0, 0.1464, 0.3021, 0.65, 1]}
+                start={{ x: 0.5, y: 0 }}
+                style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1, backgroundColor: colors.background.white }}
+                colors={[
+                    'rgba(7, 39, 63, 0.2208)',
+                    'rgba(7, 39, 63, 0.368)',
+                    'rgba(7, 39, 63, 0.552)',
+                    'rgba(5, 25, 40, 0.782)',
+                    'rgba(4, 20, 32, 0.92)',
+                ]}
+
+            />}
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={[styles.headerWrapper, wrapperTopStyle]}>
-            <View style={styles.headerInsideWrapper}>
+             <View style={styles.headerInsideWrapper}>
               <MessagesPageHeader
                 avatarUrl={
                   isDeleted
@@ -1279,8 +1314,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 onBackPress={navigateToPrevScreen}
                 onProfilePress={_onProfilePress}
               />
-            </View>
-            <Show when={showTimerHeader}>
+            </View> 
+             <Show when={showTimerHeader}>
               <View style={styles.timeLeftInfo}>
                 <TimerIcon />
                 <StyledText style={styles.timeHrInfo} variant="c1-m">
@@ -1290,14 +1325,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </StyledText>
                 </StyledText>
               </View>
-            </Show>
+            </Show> 
+          <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
             <FastImage
               source={require('@images/common/doodle-black.webp')}
               style={styles.doodle}
             />
-            <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
             <PagerView
               ref={pagerRef}
               initialPage={inititalTab.current}
@@ -1326,11 +1361,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               <NewGenieView 
                 actionType={actionType}
                 chatRoomId={chatRoomId}
-                lastMessage={lastMessage} 
+                lastMessage={lastMessage}
                 messageId={messageId}
-                otherUserData={otherUserData}
-                 selectedTab={selectedTab} 
-                 selfId={selfUserId} 
+                otherUserData={otherUserData} 
+                selectedTab={selectedTab}
+                selfId={selfUserId}
+                 setShowBlurViewBg={setShowBlurViewBg} 
+                 setShowLinearGradientBg={setShowLinearGradientBg} 
                  avatarUrl={
                   isDeleted
                     ? icon ?? ''
@@ -1650,7 +1687,7 @@ export default NonCSChatMessagesListScreen;
 
 const PagerViewHeader = React.memo(({ pagerRef, selectedTab }: { pagerRef: React.RefObject<PagerView>, selectedTab: number }) => {
   return (
-    <View style={{ width: "100%", borderBottomWidth: 2, borderBottomColor: colors.divider.dividerBlueDiv, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly" }}>
+    <View style={{ width: "100%", borderBottomWidth: 2, borderBottomColor: colors.divider.dividerBlueDiv, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly"}}>
       <TouchableOpacity style={{ paddingHorizontal: dimensions[3],paddingBottom:dimensions[3], borderBottomWidth: selectedTab === 0 ? 2 : 0, borderBottomColor: colors.primary.yaleBlue,marginBottom:-2 }} onPress={() => pagerRef.current?.setPage(0)}>
         <StyledText style={{ color: selectedTab === 0 ? colors.primary.yaleBlue : colors.typography.onyx }}>Chat</StyledText>
       </TouchableOpacity>

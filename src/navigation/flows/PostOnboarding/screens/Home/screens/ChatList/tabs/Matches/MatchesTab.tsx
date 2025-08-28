@@ -16,7 +16,7 @@ import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 import { LOTTIE_URI } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
-const MatchesTab = ({ maxVisibleConversations }: Props) => {
+const MatchesTab = ({ maxVisibleConversations,setShowLinearGradient }: Props) => {
   const [showAskAiFloatingButton,setShowAskAiFloatingButton] = useState(false)
   const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
@@ -81,7 +81,9 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   }, [refetchNewMatches, refreshConversations]);
   const openChatRoomsSheet = useCallback(() => {
     chatRoomSheetRef.current?.present()
-  }, [])
+    setShowLinearGradient?.(true)
+    
+  }, [setShowLinearGradient])
   const _setShowAskAiFloatingButton = useCallback((value: boolean)=>{
     if(value !== showAskAiFloatingButton){
       setShowAskAiFloatingButton(true)
@@ -108,6 +110,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       <ChatRoomSheet
         ref={chatRoomSheetRef}
         setShowAskAiFloatingButton={_setShowAskAiFloatingButton}
+        setShowLinearGradient={setShowLinearGradient}
       />
     </Show>
   );
@@ -115,7 +118,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
 
 export default MatchesTab;
 const filterId = 18868;
-const ChatRoomSheet = React.memo(({ ref,setShowAskAiFloatingButton }: { ref: React.RefObject<BottomModalRef>,setShowAskAiFloatingButton: (value: boolean) => void }) => {
+const ChatRoomSheet = React.memo(({ ref,setShowAskAiFloatingButton,setShowLinearGradient }: { setShowLinearGradient: (value: boolean) => void,ref: React.RefObject<BottomModalRef>,setShowAskAiFloatingButton: (value: boolean) => void }) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -202,6 +205,7 @@ const ChatRoomSheet = React.memo(({ ref,setShowAskAiFloatingButton }: { ref: Rea
   return (
     <BottomModal
       ref={ref}
+      onDismiss={()=>setShowLinearGradient?.(false)}
     >
       <View style={{height:52}}/>
       <AnimatedLottieView
@@ -231,7 +235,7 @@ const AskAiFloatingButton = React.memo(({ onPress }: { onPress: () => void }) =>
   return (
     <TouchableOpacity
       hitSlop={dimensions[4]}
-      style={{ paddingVertical: dimensions[1.5], paddingHorizontal: dimensions[3], position: 'absolute', bottom: dimensions[4], right: dimensions[4], backgroundColor: colors.primary.yaleBlue, borderRadius: borderRadii.md, flexDirection: 'row', alignItems: 'center', gap: dimensions[2] }} onPress={onPress}>
+      style={{ paddingVertical: dimensions[2], paddingHorizontal: dimensions[3], position: 'absolute', bottom: dimensions[4], right: dimensions[4], backgroundColor: colors.primary.yaleBlue, borderRadius: borderRadii.lg, flexDirection: 'row', alignItems: 'center', gap: dimensions[2] }} onPress={onPress}>
       <BotIcon color={colors.common.white} size={dimensions[4]} />
       <StyledText style={{ color: colors.common.white }} variant='b1-m'>
         Ask AI

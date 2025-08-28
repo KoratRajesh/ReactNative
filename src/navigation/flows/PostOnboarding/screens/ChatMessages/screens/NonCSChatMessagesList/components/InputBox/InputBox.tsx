@@ -3,7 +3,7 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Keyboard, LayoutChangeEvent, Modal, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
 import type {
   MediaMessage,
   POVReplyMessage,
@@ -101,7 +101,13 @@ const InputBox = ({
   useEffect(()=>{
     if(prefilledInput){
       textInputRef.current?.setText(prefilledInput)
-      textInputRef.current?.focus()
+      setTimeout(()=>{
+        try{
+          textInputRef.current?.focus()
+        }catch(err){
+          textInputRef.current?.focus()
+        }
+      },1000)
     }
   },[prefilledInput])
   const { mutate } = useSendMessageMutation({

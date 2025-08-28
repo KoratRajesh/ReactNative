@@ -10,6 +10,7 @@ type AskAiBottomSheetProps = {
     disableOverlayPress?:boolean;
     avatarUrl?:string;
     lastMessage?:Exclude<DBMessage,DateStampMessage>;
+    onDismiss:()=>void;
 }
 
 export enum ActionType {
@@ -30,6 +31,8 @@ export type NewGenieViewProps = {
     onCopyMessage?:(text:string)=>void;
     messageId?:string;
     actionType?:AIHelperCallbackEnum;
+    setShowLinearGradientBg?: (show: boolean) => void;
+    setShowBlurViewBg?: (show: boolean) => void;
 }
 
 export type AiListHeaderProps = {
@@ -37,7 +40,8 @@ export type AiListHeaderProps = {
     avatarUrl?:string
 }
 export type FooterViewProps = {
-    bottomSheetRef:BottomModalRef;
+    openAskAiBottomSheet:()=>void;
+    closeAskAiBottomSheet:()=>void;
 }
 export type AskAiLanguageBottomSheetProps = {
     ref:BottomModalRef;

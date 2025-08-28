@@ -1,4 +1,4 @@
-import { BackWithShaftIcon, BottomSheet, CenterModal, Chip, DeleteIcon, FeedbackIcon, LockIcon, OutlinedText, ScreenFrame, StyledText, TopNavIconButton } from "@components";
+import { BackWithShaftIcon, BottomSheet, CenterModal, Chip, DeleteIcon, FeedbackIcon, LanguageIcon, LockIcon, OutlinedText, ScreenFrame, StyledText, TopNavIconButton } from "@components";
 import { borderRadii, colors, dimensions } from "@foundation";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -68,7 +68,7 @@ const GenieSettingsScreen = () => {
           style={{ width: 60, height: 60, alignSelf: "center" }}
         />
         <View style={{ flexDirection: "row", alignItems: "center", gap: dimensions[2], marginTop: dimensions[8] }}>
-          <FastImage resizeMode="contain" source={require('@images/user-profile-edit-screen/language.webp')} style={{ width: dimensions[4], height: dimensions[4] }} />
+          <LanguageIcon/>
           <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
             Which languages do you talk in?
           </StyledText>
@@ -91,7 +91,7 @@ const GenieSettingsScreen = () => {
         <TouchableOpacity style={{ flexDirection: "row", alignItems: "center" }} onPress={()=>{
           confirmationModalRef.current?.present()
         }}>
-          <DeleteIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+          <DeleteIcon color={colors.primary.yaleBlue} size={dimensions[4]} strokeWidth={2} />
           <StyledText style={{ color: colors.primary.yaleBlue, marginLeft: dimensions[2] }} variant="b1-m">
             {"Clear <usename’s> AI chat history"}
           </StyledText>
@@ -107,7 +107,7 @@ const GenieSettingsScreen = () => {
         </TouchableOpacity>
       </View>
       <View style={{ flex: 1 }} />
-      <View style={{ marginHorizontal:dimensions[4],borderRadius: borderRadii.sm,flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: dimensions[4], paddingVertical: dimensions[3], gap: dimensions[2], marginTop: dimensions[4], backgroundColor: colors.primary.blueShadesBlue_10 }}>
+      <View style={{ marginHorizontal:dimensions[4],borderRadius: borderRadii.sm,flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: dimensions[4], paddingVertical: dimensions[3], gap: dimensions[2], marginTop: dimensions[4], backgroundColor: colors.primary.blueShadesBlue_10,marginBottom:dimensions[6] }}>
         <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           Schmooze AI may not be 100% accurate
         </StyledText>
@@ -128,7 +128,7 @@ const GenieSettingsScreen = () => {
         cancelText="No"
         confirmText="Yes"
           highlightWords={[]}
-          icon={<DeleteIcon color={colors.semantics.typoRed} size={28}/>}
+          icon={<DeleteIcon color={colors.semantics.typoRed} size={28} strokeWidth={2}/>}
           subtitle="This cannot be undone"
           title={`Are you sure you want to clear the full AI chat history?`}
           iconWrapperStyle={{
