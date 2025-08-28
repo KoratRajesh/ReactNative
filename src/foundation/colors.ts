@@ -25,6 +25,8 @@ const colors = {
     tidalGreen: '#EBFFAF',
     green: '#0E393C',
     blueDisabled: '#D6E5EF',
+    iconBackgorundPrimary: '#083858',
+    modalBackground: '#000000B3'
   },
   typography: {
     vampireBlack: '#050505',
@@ -65,6 +67,7 @@ const colors = {
   },
   primary: {
     yaleBlue: '#0F5E92',
+    blueShadesBlue_0: '#071C2C',
     blueShadesBlue_1: '#0D3B5C',
     blueShadesBlue_2: '#0C476F',
     blueShadesBlue_3: '#0E5E91',

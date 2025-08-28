@@ -9,14 +9,14 @@ import MagicWand from '@components/oasis/Icon/MagicWand';
 const _colors = ["#03253A", "#093B5D"]
 const start = { x: 0, y: 1 }
 const locations = [0, 1]
-const ReportMenuOption = ({ onPressReport, label, aiHelperCallback }: Props) => {
+const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props) => {
   const explainThisText = () => {
     aiHelperCallback?.(AIHelperCallbackEnum.EXPLAIN_TEXT)
   }
   const replyToMessage = () => {
     aiHelperCallback?.(AIHelperCallbackEnum.REPLY_TO_MESSAGE)
   }
-  if(!aiHelperCallback){
+  if(!aiHelperCallback || type !== 'text'){
     return <MenuOption
     label={label}
     labelColor={colors.semantics.cinnamonRed}

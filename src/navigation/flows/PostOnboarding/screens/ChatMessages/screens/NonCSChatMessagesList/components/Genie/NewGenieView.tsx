@@ -1,8 +1,8 @@
-import { ArrowIcon, BaseButton, BotIcon, BottomModal, BottomModalRef, Chip, CrossIcon, LockIcon, Show, StyledText } from "@components";
-import { Dimensions, FlatList, Pressable, TouchableOpacity, View } from "react-native";
+import { ArrowIcon, BaseButton, BotIcon, BottomModal, BottomModalRef, Chip, CopyIcon, CrossIcon, LockIcon, RefreshIcon, Show, StyledText } from "@components";
+import { Dimensions, FlatList, Keyboard, Pressable, TouchableOpacity, View } from "react-native";
 import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, AiListHeaderProps, AskAiLanguageBottomSheetProps } from "./types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { borderRadii, colors, dimensions } from "@foundation";
+import { borderRadii, colors, dimensions, gradients } from "@foundation";
 import MagicWand from "@components/oasis/Icon/MagicWand";
 import FastImage from "@d11/react-native-fast-image";
 import { BlurView } from "expo-blur";
@@ -18,8 +18,12 @@ import { transformGenieMessage } from "@hooks/chatData/utils/transformRawMessage
 import { GenieMessageModelRaw } from "@api/v1/chat/send/types";
 import { flushSync } from "react-dom";
 import LottieView from "lottie-react-native";
-import { RightAngleTriangle } from "@components/shapes/Triangle/Triangle";
-const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl, selectedMessage }: NewGenieViewProps) => {
+import { LeftAngleTriangle, LeftAngleTriangle2, RightAngleTriangle } from "@components/shapes/Triangle/Triangle";
+import { getSessionId } from "@hooks/genie/createSingleReadQuery";
+import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from 'expo-haptics';
+import { AIHelperCallbackEnum } from "../../../SelectedChatMessage/components/ReportMenuOption/types";
+const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl, selectedMessage,actionType,messageId }: NewGenieViewProps) => {
     const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
     const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
     const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
@@ -28,29 +32,80 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
     const createChatRoomMutation = useCreateGenieChatRoomMutation();
     const [lastMessageDetails, setLastMessageDetails] = useState<GenieMessageModel | null>(null)
     const { mutate: sendGenieMessageMutation } = useSendGenieMessageMutation();
+    const [coordinates, setCoordinates] = useState<({pageX:number,pageY:number,height:number,width:number})>({pageX:0,pageY:0,height:0,width:0})
+    const [copyCopilotChild, setCopyCopilotChild] = useState<React.ReactNode>(null)
+
+    const [showCopyCopilot, setShowCopyCopilot] = useState(false);
+    const messagesRef = useRef({})
+    const sessionId = useRef<string>('');
     const { data: _selectedLanguages = [] } = useUserDetailsQuery({
         select: (data) => data.languages,
     });
 
     const [selectedLanguages, setSelectedLanguages] = useState<string[]>(_selectedLanguages);
-    useEffect(() => {
-        if (selectedTab == 1 && !aiMessages?.pages?.flat()?.length) {
-            askAiBottomSheetRef.current?.present()
+
+    const sendMessage = useCallback((type: ActionType) => {
+        let message = ''
+        let parentMessageId = ''
+        switch (type) {
+            case ActionType.START_CONVERSATION:
+                message = 'Hey, can you suggest conversation starter ideas for ' + otherUserData?.firstName
+                break;
+            case ActionType.PERSONALIZE_TEXT:
+                message = `Can you suggest a personalised text ideas ${otherUserData?.firstName} profile`
+                break;
+            case ActionType.EXPLAIN_MESSAGE:
+                message = `I didn’t understand the selected message. Can you explain it in simple words?`
+                parentMessageId = messageId || selectedMessage?.messageId || lastMessage?.messageId || ''
+                break;
+            case ActionType.REPLY_TO_MESSAGE:
+                message = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`
+                parentMessageId = messageId || selectedMessage?.messageId || lastMessage?.messageId || ''
+                break;
+            default:
+                break;
         }
-
-    }, [selectedTab, aiMessages])
+        setTimeout(() => {
+            const messageWithModel = getMessageModel(message, type as BotType, selfId || 0, parentMessageId, chatRoomId, createdChatRoomId, sessionId.current, otherUserData?.userId || 0)
+            sendGenieMessageMutation({
+                otherUserId: otherUserData?.userId || 0,
+                message: messageWithModel,
+                botType: type as BotType,
+                chatRoomId: createdChatRoomId,
+                messageId: messageWithModel.message_id,
+                parentMessageId: parentMessageId,
+                isRetry: false,
+            })
+        }, 500)
+    }, [chatRoomId, createdChatRoomId, lastMessage?.messageId, messageId, otherUserData?.firstName, otherUserData?.userId, selectedMessage?.messageId, selfId, sendGenieMessageMutation])
+    useEffect(()=>{
+        if(actionType && messageId){
+            switch(actionType){
+                case AIHelperCallbackEnum.EXPLAIN_TEXT:
+                    sendMessage(ActionType.EXPLAIN_MESSAGE)
+                    break;
+                case AIHelperCallbackEnum.REPLY_TO_MESSAGE:
+                    sendMessage(ActionType.REPLY_TO_MESSAGE)
+                    break;
+            }
+        }
+    },[actionType, messageId, sendMessage])
+    useEffect(() => {
+       if(selectedTab == 1 && !aiMessages?.pages?.flat()?.length){
+            askAiBottomSheetRef.current?.present()
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft)
+        }
+    }, [aiMessages?.pages, selectedTab])
 
     useEffect(() => {
-        try {
+        try {   
             if (lastMessage && lastMessage.senderId != selfId && notRepliedToPreviousMesssage == false) {
                 setNotRepliedToPreviousMesssage(true)
             }
         } catch (e) {
-            //TODO send event to mixpanel
             console.log(e)
         }
     }, [lastMessage, notRepliedToPreviousMesssage, selfId])
-
 
     useEffect(() => {
         if (!createdChatRoomId) return;
@@ -105,6 +160,8 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
                 flushSync(() => {
                     setCreatedChatRoomId(result.chatroom_id);
                 });
+                const _sessionId = await getSessionId(result?.chatroom_id);
+                sessionId.current = _sessionId || '';
                 return result.chatroom_id;
             }
             return null;
@@ -113,41 +170,6 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             return null;
         }
     }, [chatRoomId, createChatRoomMutation]);
-
-    const sendMessage = useCallback((type: ActionType) => {
-        let message = ''
-        let parentMessageId = ''
-        switch (type) {
-            case ActionType.START_CONVERSATION:
-                message = 'Hey, can you suggest conversation starter ideas for ' + otherUserData?.firstName
-                break;
-            case ActionType.PERSONALIZE_TEXT:
-                message = `Can you suggest a personalised text ideas ${otherUserData?.firstName} profile`
-                break;
-            case ActionType.EXPLAIN_MESSAGE:
-                message = `I didn’t understand the selected message. Can you explain it in simple words?`
-                parentMessageId = selectedMessage?.messageId || lastMessage?.messageId || ''
-                break;
-            case ActionType.REPLY_TO_MESSAGE:
-                message = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`
-                parentMessageId = selectedMessage?.messageId || lastMessage?.messageId || ''
-                break;
-            default:
-                break;
-        }
-        setTimeout(() => {
-            const messageWithModel = getMessageModel(message, type as BotType, selfId || 0, parentMessageId, chatRoomId, createdChatRoomId)
-            sendGenieMessageMutation({
-                otherUserId: otherUserData?.userId || 0,
-                message: messageWithModel,
-                botType: type as BotType,
-                chatRoomId: createdChatRoomId,
-                messageId: messageWithModel.message_id,
-                parentMessageId: parentMessageId,
-                isRetry: false,
-            })
-        }, 500)
-    }, [chatRoomId, createdChatRoomId, lastMessage?.messageId, otherUserData?.firstName, otherUserData?.userId, selectedMessage?.messageId, selfId, sendGenieMessageMutation])
     const onActionSelected = useCallback(async (type: ActionType) => {
         await createGenieChatRoom();
         askAiBottomSheetRef.current?.dismiss();
@@ -155,17 +177,255 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
 
     }, [createGenieChatRoom, sendMessage])
     const keyExtractor = useCallback((item: GenieMessageModel) => {
-        //todo revisit after api
         return item.messageId
     }, [])
-    const renderOtherUserMessage = useCallback((item)=>{
-        return null;
-    },[])
-    useEffect(()=>{
+    const longPressHandler = useCallback((ref,copyCopilotChild) => {
+        Keyboard.dismiss();
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+        setTimeout(() => {
+          if (ref) {
+            ref.measure(
+              (_, __, width, height, pageX, pageY) => {
+               setCoordinates({pageX,pageY:pageY-165,width,height})
+               setCopyCopilotChild(copyCopilotChild)
+               setShowCopyCopilot(true)
+              }
+            );
+          }
+        }, 300);
+      }, []);
+    
+    const renderOtherUserMessage = useCallback((item,index,isCopilotView = false) => {
+        if (!item) {
+            return null;
+        }
+        switch (item.messageType) {
+            case ActionType.START_CONVERSATION:
+                var text = item?.content?.messages[0]?.text; //eslint-disable-line
+                if (!text) {
+                    return null;
+                }
+                return (
+                    <>
+                        <View style={{ position: 'absolute', left: 1, top: dimensions[4.5] }}>
+
+                            {isCopilotView?<LeftAngleTriangle size={dimensions[4]} />:<LeftAngleTriangle2 size={dimensions[4]} />}
+                        </View>
+                        <LinearGradient colors={gradients.extraDarkBlue}
+                            style={{
+                                borderWidth: 1,
+                                borderColor: colors.divider.dividerBlueDiv,
+                                padding: dimensions[3], margin: dimensions[3],
+                                backgroundColor: colors.background.white,
+                                maxWidth: Dimensions.get('window').width * 0.8,
+                                alignSelf: "flex-start", borderRadius: borderRadii.sm
+                            }}
+                        >
+                            <Pressable ref={ref=>messagesRef.current[index] = ref} disabled={isCopilotView} onLongPress={()=>longPressHandler(messagesRef.current[index],item)}>
+                            <TouchableOpacity
+                                style={{ position: 'absolute', top: dimensions[1], right: dimensions[1], zIndex: 1, backgroundColor: colors.background.iconBackgorundPrimary, width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.full, alignItems: "center", justifyContent: "center" }}
+                                onPress={() => onCopyMessage?.(text)}>
+                                <CopyIcon color={colors.background.tidalGreen} size={dimensions[4]} />
+                            </TouchableOpacity>
+
+
+                            <View style={{ padding: dimensions[2], backgroundColor: colors.primary.blueShadesBlue_0, borderRadius: borderRadii.sm }}>
+                                <StyledText style={{ color: colors.background.white }} variant="b1-m">
+                                    {text}
+                                </StyledText>
+                            </View>
+                            <View style={{ marginTop: dimensions[3] }}>
+                                <TouchableOpacity
+                                    style={{ alignSelf: 'flex-end', flexDirection: "row", alignItems: "center", paddingHorizontal: dimensions[2], borderWidth: 1, borderColor: colors.typography.onyx, borderRadius: borderRadii.sm, paddingVertical: dimensions[1] }}
+                                    onPress={() => {
+                                        //TOOD amir retry message here;
+                                    }}>
+                                    <RefreshIcon color={colors.background.tidalGreen} size={dimensions[3]} />
+                                    <StyledText style={{ color: colors.background.tidalGreen, marginLeft: dimensions[1] }} variant="b2-m">
+                                        Retry
+                                    </StyledText>
+                                </TouchableOpacity>
+                            </View>
+                            </Pressable>
+                        </LinearGradient>
+                    </>
+                )
+            case ActionType.PERSONALIZE_TEXT:
+                var header = item?.content?.header; //eslint-disable-line
+                var messages = item?.content?.messages; //eslint-disable-line
+                if (!messages?.length) {
+                    return null;
+                }
+                return <>
+                    <View style={{ position: 'absolute', left: 1, top: dimensions[4.5] }}>
+                    {isCopilotView?<LeftAngleTriangle size={dimensions[4]} />:<LeftAngleTriangle2 size={dimensions[4]} />}
+
+                    </View>
+                    <LinearGradient colors={gradients.extraDarkBlue}
+                        style={{
+                            borderWidth: 1,
+                            borderColor: colors.divider.dividerBlueDiv,
+                            padding: dimensions[3], margin: dimensions[3],
+                            backgroundColor: colors.background.white,
+                            maxWidth: Dimensions.get('window').width * 0.8,
+                            alignSelf: "flex-start", borderRadius: borderRadii.sm
+                        }}
+                    >
+                            <Pressable ref={ref=>messagesRef.current[index] = ref} disabled={isCopilotView} onLongPress={()=>longPressHandler(messagesRef.current[index],item)}>
+
+                        <StyledText style={{ color: colors.typography.blueDisabled }} variant="b2-m">
+                            {header}
+                        </StyledText>
+                        <View style={{ marginTop: dimensions[3] }}>
+                            {messages.map((message, index) => {
+                                return <View key={message.text + index} style={{ marginTop: index ? dimensions[2] : 0, backgroundColor: colors.primary.blueShadesBlue_0, padding: dimensions[2], borderRadius: borderRadii.sm, paddingRight: dimensions[4] }}>
+                                    <TouchableOpacity
+                                        style={{ position: 'absolute', top: -dimensions[1], right: -dimensions[1], zIndex: 1, backgroundColor: colors.background.iconBackgorundPrimary, width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.full, alignItems: "center", justifyContent: "center" }}
+                                        onPress={() => onCopyMessage?.(text)}>
+                                        <CopyIcon color={colors.background.tidalGreen} size={dimensions[4]} />
+                                    </TouchableOpacity>
+                                    <StyledText style={{ color: colors.background.arcticBlue }} variant="b2-m">
+                                        {message.text}
+                                    </StyledText>
+                                    <View style={{ marginTop: dimensions[3] }}>
+                                        <TouchableOpacity
+                                            style={{ alignSelf: 'flex-end', flexDirection: "row", alignItems: "center", paddingHorizontal: dimensions[2], borderWidth: 1, borderColor: colors.typography.onyx, borderRadius: borderRadii.sm, paddingVertical: dimensions[1] }}
+                                            onPress={() => {
+                                                //TOOD amir retry message here;
+                                            }}>
+                                            <RefreshIcon color={colors.background.tidalGreen} size={dimensions[3]} />
+                                            <StyledText style={{ color: colors.background.tidalGreen, marginLeft: dimensions[1] }} variant="b2-m">
+                                                Retry
+                                            </StyledText>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            })}
+                        </View>
+                        <View />
+                        </Pressable>
+                    </LinearGradient>
+                </>
+            case ActionType.EXPLAIN_MESSAGE:
+
+                var header = item?.content?.header; //eslint-disable-line
+                var messages = item?.content?.messages; //eslint-disable-line
+                if (!messages?.length) {
+                    return null;
+                }
+                return <>
+                    <View style={{ position: 'absolute', left: 1, top: dimensions[4.5] }}>
+
+                    {isCopilotView?<LeftAngleTriangle size={dimensions[4]} />:<LeftAngleTriangle2 size={dimensions[4]} />}
+
+                    </View>
+                    <LinearGradient colors={gradients.extraDarkBlue}
+                        style={{
+                            borderWidth: 1,
+                            borderColor: colors.divider.dividerBlueDiv,
+                            padding: dimensions[3], margin: dimensions[3],
+                            backgroundColor: colors.background.white,
+                            maxWidth: Dimensions.get('window').width * 0.8,
+                            alignSelf: "flex-start", borderRadius: borderRadii.sm
+                        }}
+                    >
+                                                    <Pressable ref={ref=>messagesRef.current[index] = ref} disabled={isCopilotView} onLongPress={()=>longPressHandler(messagesRef.current[index],item)}>
+
+
+                        {!!header && <StyledText style={{ color: colors.typography.blueDisabled }} variant="b2-m">
+                            {header}
+                        </StyledText>}
+                        <View>
+                            {messages.map((message, index) => {
+                                return <View key={message.text + index} style={{ marginTop:index?dimensions[4]:0, borderRadius: borderRadii.sm, paddingRight: dimensions[4] }}>
+                                  
+                                    {!!message.subHeader && <StyledText style={{ color: colors.typography.blueDisabled }} variant="b2-m">
+                                        {message.subHeader}
+                                    </StyledText>}
+                                    <View style={{height:dimensions[2]}}/>
+                                    <StyledText style={{ color: colors.background.white }} variant="b2-m">
+                                        {message.text}
+                                    </StyledText>
+                                   
+                                </View>
+                            })}
+                        </View>
+                        <View />
+                        </Pressable>
+                    </LinearGradient>
+                </>
+            case ActionType.REPLY_TO_MESSAGE:
+                var header = item?.content?.header; //eslint-disable-line
+                var messages = item?.content?.messages; //eslint-disable-line
+                if (!messages?.length) {
+                    return null;
+                }
+                return <>
+                    <View style={{ position: 'absolute', left: 1, top: dimensions[4.5] }}>
+
+                    {isCopilotView?<LeftAngleTriangle size={dimensions[4]} />:<LeftAngleTriangle2 size={dimensions[4]} />}
+
+                    </View>
+                    <LinearGradient colors={gradients.extraDarkBlue}
+                        style={{
+                            borderWidth: 1,
+                            borderColor: colors.divider.dividerBlueDiv,
+                            padding: dimensions[3], margin: dimensions[3],
+                            backgroundColor: colors.background.white,
+                            maxWidth: Dimensions.get('window').width * 0.8,
+                            alignSelf: "flex-start", borderRadius: borderRadii.sm
+                        }}
+                    >
+                            <Pressable ref={ref=>messagesRef.current[index] = ref} disabled={isCopilotView} onLongPress={()=>longPressHandler(messagesRef.current[index],item)}>
+
+                        {!!header && <StyledText style={{ color: colors.typography.blueDisabled }} variant="b2-m">
+                            {header}
+                        </StyledText>}
+                        <View>
+                            
+                            {messages.map((message, index) => {
+                                return <View key={message.text + index} style={{backgroundColor: colors.primary.blueShadesBlue_0, padding:dimensions[2],marginTop:index?dimensions[2]:dimensions[3], borderRadius: borderRadii.sm, paddingRight: dimensions[4] }}>
+                                  <TouchableOpacity
+                                        style={{ position: 'absolute', top: -dimensions[1], right: -dimensions[1], zIndex: 1, backgroundColor: colors.background.iconBackgorundPrimary, width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.full, alignItems: "center", justifyContent: "center" }}
+                                        onPress={() => onCopyMessage?.(text)}>
+                                        <CopyIcon color={colors.background.tidalGreen} size={dimensions[4]} />
+                                    </TouchableOpacity>
+                                    {!!message.subHeader && <StyledText style={{ color: colors.typography.blueDisabled }} variant="b2-m">
+                                        {message.subHeader}
+                                    </StyledText>}
+                                    
+                                    <StyledText style={{ color: colors.background.white }} variant="b2-m">
+                                        {message.text}
+                                    </StyledText>
+                                   
+                                </View>
+                            })}
+                        </View>
+                        <View />
+                        <View style={{ marginTop: dimensions[3] }}>
+                                        <TouchableOpacity
+                                            style={{ alignSelf: 'flex-end', flexDirection: "row", alignItems: "center", paddingHorizontal: dimensions[2], borderWidth: 1, borderColor: colors.typography.onyx, borderRadius: borderRadii.sm, paddingVertical: dimensions[1] }}
+                                            onPress={() => {
+                                                //TOOD amir retry message here;
+                                            }}>
+                                            <RefreshIcon color={colors.background.tidalGreen} size={dimensions[3]} />
+                                            <StyledText style={{ color: colors.background.tidalGreen, marginLeft: dimensions[1] }} variant="b2-m">
+                                                Retry
+                                            </StyledText>
+                                        </TouchableOpacity>
+                                    </View>
+                                    </Pressable>
+                    </LinearGradient>
+                </>;
+            default:
+                return null;
+        }
+    }, [longPressHandler, onCopyMessage])
+    useEffect(() => {
         createGenieChatRoom()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    },[])
-    const renderItem = useCallback(({ item }) => {
+    }, [])
+    const renderItem = useCallback(({ item,index }) => {
         if (!item) return null
         const { content } = item;
         return <View style={{ width: "100%", alignItems: "center" }}>
@@ -179,7 +439,7 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
                     variant="b2-m">
                     {text}
                 </StyledText>)}
-            </Pressable>:renderOtherUserMessage(item)}
+            </Pressable> : renderOtherUserMessage(item,index)}
             {item.sender != selfId && <View style={{ flex: 1, }} />}
         </View>
     }, [renderOtherUserMessage, selfId])
@@ -191,7 +451,6 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             fetchNextPage()
         }
     }, [fetchNextPage, hasNextPage, isFetching])
-    console.log(">>aiMessages", aiMessages)
     return <View style={{ flex: 1 }}>
         <AiListHeader avatarUrl={avatarUrl} otherUserData={otherUserData} />
         <FlatList
@@ -222,8 +481,69 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
         />
 
         <AskAiLanguageBottomSheet ref={askAiLanguageBottomSheetRef} selectedLanguages={selectedLanguages} onLanguageListChage={setSelectedLanguages} />
-        <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages?.pages?.flat()?.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} onLangugageSave={onLangugageSave} />
+        <AskAiBottomSheet
+         ref={askAiBottomSheetRef}
+          avatarUrl={avatarUrl} 
+          disableOverlayPress={!aiMessages?.pages?.flat()?.length}
+           lastMessage={lastMessage} 
+           notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} 
+           onActionSelected={onActionSelected}
+           onLangugageSave={onLangugageSave}
+           />
         <FooterView bottomSheetRef={askAiBottomSheetRef} />
+       {!!showCopyCopilot && <Pressable style={{position:'absolute',left:0,right:0,bottom:0, top:0,backgroundColor:colors.background.modalBackground,}} onPress={()=>{
+        setCoordinates({pageX:0,pageY:0,height:0, width:0})
+        setShowCopyCopilot(false)
+       }}>
+            <View style={{
+                width:200,
+                marginLeft:dimensions[4],
+                position:'absolute',
+                padding:dimensions[3],
+                top:copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE?Math.max(coordinates.pageY-100,0):Math.max(coordinates.pageY-50,0),
+                borderRadius:borderRadii.sm,backgroundColor:colors.background.white,zIndex:1}}>
+                <TouchableOpacity
+                style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}
+                onPress={()=>{
+                    console.log(copyCopilotChild)
+                    setShowCopyCopilot(false)
+                    let copyStr = copyCopilotChild?.content?.header || ""
+                    const messages = copyCopilotChild?.content?.messages
+                    if(copyStr){
+                        copyStr += " "
+                    }
+                    messages.forEach((message)=>{
+                        copyStr += message.subHeader || ""
+                        copyStr += " "
+                        copyStr += message.text || ""
+                        copyStr += " "
+                    })
+                    onCopyMessage?.(copyStr)
+                    }}>
+                    <StyledText>
+                        Copy
+                    </StyledText>
+                <CopyIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+                </TouchableOpacity>
+                {copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE && <View style={{backgroundColor:colors.divider.dividerBlueDiv,height:1,width:'100%',marginVertical:dimensions[2]}}/>}
+                {copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE && <TouchableOpacity 
+                style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}
+                onPress={()=>{
+                    // todo amir handle this after api
+                    setShowCopyCopilot(false)
+                }}>
+                    <StyledText>
+                        Retry
+                    </StyledText>
+                    <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+                </TouchableOpacity>}
+            </View>
+        <View style={{position:'absolute',top:coordinates.pageY}}>
+
+        {renderOtherUserMessage(copyCopilotChild,Math.random(),true)}
+        </View>
+        </Pressable>}
+      
     </View>
 };
 
@@ -281,7 +601,7 @@ const FooterView = React.memo(({ bottomSheetRef }: FooterViewProps) => {
     </TouchableOpacity>
 })
 
-const AskAiBottomSheet = React.memo(({ ref, userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress }: AskAiBottomSheetProps) => {
+const AskAiBottomSheet = React.memo(({ ref, userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress, avatarUrl, lastMessage }: AskAiBottomSheetProps) => {
     const dismissModal = useCallback(() => {
         ref?.current?.dismiss()
     }, [ref])

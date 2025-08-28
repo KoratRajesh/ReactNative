@@ -43,8 +43,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     height,
     isCommunityChat,
     enableNewLongPressUi,
+    _aiHelperCallback
   } = route.params;
-
   const screenHeight = Dimensions.get('screen').height;
   const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
   const isSentBySelf = message.senderId === data.userId;
@@ -207,12 +207,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     );
   };
   const aiHelperCallback = (type: AIHelperCallbackEnum) => {
-    //TODO amir complete this
-    if(type === AIHelperCallbackEnum.EXPLAIN_TEXT){
-      console.log("aiHelperCallback", type);
-    }else if(type === AIHelperCallbackEnum.REPLY_TO_MESSAGE){
-      console.log("aiHelperCallback", type);
-    }
+    _aiHelperCallback?.(type,message.messageId)
+    dismissScreen()
   }
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
@@ -362,6 +358,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     <ReportMenuOption
                       aiHelperCallback={aiHelperCallback}
                       label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                      type={message.type}
                       onPressReport={() => {
                         // AnalyticsManager.logEvent({
                         //   eventType: EventEnum.Chatroom,

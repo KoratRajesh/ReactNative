@@ -471,11 +471,12 @@ export const transformGenieMessage = (rawMessage: GenieMessageModelRaw): GenieMe
     createdAt: rawMessage.created_at,
     updatedAt: rawMessage.updated_at,
     content: {
-      heading: rawMessage.content.heading,
-      messages: rawMessage.content.messages,
+      header: rawMessage.content.header,
+      messages: (rawMessage.content.messages||[]).map(message=>({text:message.text,subHeader:message.sub_header})),
     },
     sender: rawMessage.sender,
     parentMessageId: rawMessage.parent_message_id,
+    otherUserId: rawMessage.other_user_id,
   }
   return finalMessage
 }

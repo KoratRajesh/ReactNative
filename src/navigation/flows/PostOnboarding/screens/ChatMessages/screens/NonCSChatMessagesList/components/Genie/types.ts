@@ -1,5 +1,6 @@
 import { BottomModalRef } from "@components";
 import { ChatRoomUser, DBMessage, DateStampMessage } from "@types";
+import { AIHelperCallbackEnum } from "../../../SelectedChatMessage/components/ReportMenuOption/types";
 
 type AskAiBottomSheetProps = {
     ref: BottomModalRef;
@@ -7,6 +8,8 @@ type AskAiBottomSheetProps = {
     notRepliedToPreviousMesssage?:boolean;
     onActionSelected?:(type:ActionType)=>void;
     disableOverlayPress?:boolean;
+    avatarUrl?:string;
+    lastMessage?:Exclude<DBMessage,DateStampMessage>;
 }
 
 export enum ActionType {
@@ -24,6 +27,9 @@ export type NewGenieViewProps = {
     otherUserData?:ChatRoomUser;
     avatarUrl?:string;
     selectedMessage?:Exclude<DBMessage,DateStampMessage>;
+    onCopyMessage?:(text:string)=>void;
+    messageId?:string;
+    actionType?:AIHelperCallbackEnum;
 }
 
 export type AiListHeaderProps = {

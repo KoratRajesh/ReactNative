@@ -9,6 +9,7 @@ import type {
 } from '@types';
 
 import { IPov } from '@api/v3/matches/types';
+import { AIHelperCallbackEnum } from './screens/SelectedChatMessage/components/ReportMenuOption/types';
 
 const ChatMessagesScreenRoutes = [
   'MessageMedia',
@@ -57,6 +58,7 @@ type InternalChatMessagesScreenStackParamList = {
     onReportProfile?: (mesasgeId: string) => void;
     isCommunityChat?: boolean;
     enableNewLongPressUi?: boolean;
+    _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
   };
   WebView: {
     url: string;

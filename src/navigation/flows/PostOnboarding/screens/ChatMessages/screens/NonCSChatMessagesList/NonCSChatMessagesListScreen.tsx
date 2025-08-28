@@ -36,6 +36,7 @@ import {
   TimerIcon,
   TopNavIconButton,
 } from '@components';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
 import {
   KeyboardAdjustableFrame,
@@ -95,6 +96,7 @@ import { emitDeepLink } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { LONG_PRESS_LOTTIE_URI, SHOW_COPILOT_VIEW_KEY } from '../../../Monetization/hooks/constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
@@ -102,6 +104,9 @@ const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pagerRef = useRef<PagerView>(null);
+  const [actionType,setActionType] = useState<AIHelperCallbackEnum>()
+  const [messageId,setMessageId] = useState<string>()
+  const [prefilledInput, setPrefilledInput] = useState('');
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -1214,7 +1219,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
  const onSettingsPress = useCallback(()=>{
   emitDeepLink({
     type: 'GenieSettings',
+    chatRoomId:chatRoomId
   });
+ },[chatRoomId])
+ const onCopyMessage = useCallback((text:string)=>{
+  console.log(text)
+  Clipboard.setString(text);
+  pagerRef.current?.setPage(0);
+  setPrefilledInput(text);
+ },[])
+ const _aiHelperCallback = useCallback((type:AIHelperCallbackEnum,messageId:string)=>{
+  
+  setActionType(type)
+  setMessageId(messageId)
+  setTimeout(()=>{
+    pagerRef.current?.setPage(1)
+  },1000)
  },[])
   return (
     <BottomSheetProvider>
@@ -1287,6 +1307,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
               <MessageList
                 ref={listRef}
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={otherUserData?.profilePicUrl ?? ''}
                 chatRoomId={chatRoomId}
                 isReadReceiptEnabled={isReadReceiptEnabled ?? false}
@@ -1303,11 +1324,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 }
               />
               <NewGenieView 
+                actionType={actionType}
                 chatRoomId={chatRoomId}
                 lastMessage={lastMessage} 
-                 otherUserData={otherUserData} 
+                messageId={messageId}
+                otherUserData={otherUserData}
                  selectedTab={selectedTab} 
-                 selfId={selfUserId}
+                 selfId={selfUserId} 
                  avatarUrl={
                   isDeleted
                     ? icon ?? ''
@@ -1317,6 +1340,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       )}`
                       : avatarUrl
                 }
+                 onCopyMessage={onCopyMessage}
                  />
             </PagerView>
             <Show when={otherUserData?.userId === 18868}>
@@ -1382,6 +1406,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                   <InputBox
                     chatRoomId={chatRoomId}
+                    prefilledInput={prefilledInput}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
                     onPressChatAssistant={onPressChatAssistant}

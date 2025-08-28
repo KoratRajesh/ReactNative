@@ -52,6 +52,7 @@ const InputBox = ({
   onPressChatAssistant,
   onShowKeyboard,
   onHideKeyboard,
+  prefilledInput,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
@@ -97,7 +98,12 @@ const InputBox = ({
       clearTimeout(timeOut)
     }
   },[])
-
+  useEffect(()=>{
+    if(prefilledInput){
+      textInputRef.current?.setText(prefilledInput)
+      textInputRef.current?.focus()
+    }
+  },[prefilledInput])
   const { mutate } = useSendMessageMutation({
     onMutate: clearReply,
   });

@@ -7,6 +7,7 @@ import type {
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -27,4 +28,5 @@ export interface Props {
   openPickupLineSheet: () => void;
   usermatchType?: MatchActionType;
   showAiPickupline?: boolean;
+  _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
 }

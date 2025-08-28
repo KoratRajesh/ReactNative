@@ -1,11 +1,11 @@
-import { useSignInStatus, useUserDetailsQuery } from "@hooks";
+import { useSignInStatus } from "@hooks";
 import { InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Message, MessageRaw, UserSentMessage } from "@types";
 import { Logger, QueryKeyGenerator } from "@utils";
 import {useEffect, useRef} from 'react'
-import { createSingleReadQuery, getSessionId,getSnapshotQuery } from "./createSingleReadQuery";
+import { createSingleReadQuery, getSessionId,getSnapShotQuery } from "./createSingleReadQuery";
 import Constants from "expo-constants";
-import { deleteMessageFromPages, transformRawMessage, updateMessageInPages } from "@hooks/chatData/utils";
+import {  updateMessageInPages } from "@hooks/chatData/utils";
 import { transformGenieMessage } from "@hooks/chatData/utils/transformRawMessage";
 import { GenieMessageModelRaw } from "@api/v1/chat/send/types";
 const REQUEST_RETRY_COUNT: number =
@@ -16,7 +16,6 @@ export const useGenieChatMessagesQuery = ({ chatRoomId }: {chatRoomId:string}) =
     const queryClient = useQueryClient();
     const messagesRef = useRef<Set<string>>(new Set<string>());
     const { isSignedIn } = useSignInStatus();
-    const { data: userData } = useUserDetailsQuery();
     const sessionId = useRef<string | null>(null);
     const chatMessagesQuery = useInfiniteQuery({
       queryKey: QueryKeyGenerator.GenieChatMessages(chatRoomId),
@@ -77,9 +76,11 @@ export const useGenieChatMessagesQuery = ({ chatRoomId }: {chatRoomId:string}) =
     });
   
     useEffect(() => {
+      console.log(">>sessionId",sessionId.current,isSignedIn)
         if (isSignedIn && sessionId.current) {
-          const query = getSnapshotQuery(chatRoomId, sessionId.current)
+          const query = getSnapShotQuery(chatRoomId, sessionId.current)
           const unsubscribe = query.onSnapshot(async (snapshot) => {
+            console.log(">>listner")
             const queryKey = QueryKeyGenerator.GenieChatMessages(
               chatRoomId
             );
@@ -90,35 +91,14 @@ export const useGenieChatMessagesQuery = ({ chatRoomId }: {chatRoomId:string}) =
             }
     
             let updatedPages = currentQueryData.pages;
-           
             if(snapshot.docChanges().length > 0){
                 for (const changedSnapshot of snapshot.docChanges()) {
                     const messageUpdateRaw = changedSnapshot.doc.data();
-                    const messageUpdate = transformRawMessage({
-                        rawMessage: messageUpdateRaw,
-                      });
-                      if(messageUpdate){
-                        const latestMessage = updatedPages[0][0];
-                        if (
-                            messageUpdate.isDeleted ||
-                            changedSnapshot.type === 'removed'
-                          ) {
-                            const { pages: updatedPagesList } = deleteMessageFromPages(
-                              messageUpdate.messageId,
-                              updatedPages
-                            );
-                            updatedPages = updatedPagesList;
-                          } else if (
-                            latestMessage &&
-                            latestMessage.type !== 'dateStamp' &&
-                            changedSnapshot.type === 'added'
-                          ){
-                            updatedPages = updateMessageInPages(
-                                messageUpdate,
-                                updatedPages
-                              );
-                          }
-                      }
+                    const parsedMessage = transformGenieMessage(messageUpdateRaw as GenieMessageModelRaw);
+                    updatedPages = updateMessageInPages(
+                      parsedMessage,
+                        updatedPages
+                      );
                 }
             }
             queryClient.setQueryData(queryKey, {
@@ -131,7 +111,8 @@ export const useGenieChatMessagesQuery = ({ chatRoomId }: {chatRoomId:string}) =
             unsubscribe();
           };
         }
-      }, [chatRoomId, isSignedIn, queryClient, userData?.userId]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [chatRoomId, isSignedIn, queryClient,sessionId.current]);
   
     return chatMessagesQuery;
   };

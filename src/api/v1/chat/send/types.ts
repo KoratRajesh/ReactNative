@@ -132,13 +132,15 @@ type GenieMessageModel = {
   createdAt: number;
   updatedAt: number;
   content: {
-    heading: string;
-    messages: {text:string}[];
+    header: string;
+    messages: {text:string,subHeader:string}[];
   };
   sender: number;
   parentMessageId: string;
   matchChatRoomId?: string;
   chatroomId?: string;
+  conversationId?:string;
+  otherUserId:number;
 };
 type CreateGenieChatRoomParams = {
   matchChatRoomId: string;
@@ -156,17 +158,20 @@ type GenieMessageModelRaw = {
   created_at: number;
   updated_at: number;
   content: {
-    heading: string;
+    header: string;
     messages: [
       {
         text: string;
+        sub_header:string;
       }
     ];
   };
   sender: number;
   parent_message_id: string;
   match_chatroom_id?: string;
-  chatroom_id
+  chatroom_id?:string;
+  conversation_id?:string;
+  other_user_id:number;
 };
 export {
   ContentTypeRaw,

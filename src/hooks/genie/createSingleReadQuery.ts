@@ -1,8 +1,9 @@
 import firestore, {
     FirebaseFirestoreTypes,
   } from '@react-native-firebase/firestore';
-  
+  import * as Crypto from 'expo-crypto';
   import type { UserSentMessage } from '@types';
+import { Alert } from 'react-native';
   
   interface Args {
     beforeMessage?: UserSentMessage;
@@ -25,7 +26,7 @@ import firestore, {
       
       if (chatRoomDoc.exists()) {
         const data = chatRoomDoc.data();
-        return data?.session_id || null;
+        return data?.conversation_id || null;
       }
       
       return null;
@@ -65,5 +66,19 @@ import firestore, {
     return query as FirebaseFirestoreTypes.Query<FirebaseFirestoreTypes.DocumentData>;
   }
 
-  export { createSingleReadQuery, getSessionId, getSnapShotQuery };
+
+  const clearSessionId = async (chatRoomId: string)=>{
+    try{
+      await firestore()
+                .collection('genie-chatrooms')
+                .doc(chatRoomId)
+                .update({
+                  conversation_id: Crypto.randomUUID(),
+                  last_message_details: null,
+                });
+    }catch(e){
+      Alert.alert('Something went wrong');
+    }
+  }
+  export { createSingleReadQuery, getSessionId, getSnapShotQuery ,clearSessionId};
   

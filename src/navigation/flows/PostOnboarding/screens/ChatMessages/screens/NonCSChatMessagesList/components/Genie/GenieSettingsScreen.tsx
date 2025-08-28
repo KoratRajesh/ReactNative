@@ -1,19 +1,26 @@
 import { BackWithShaftIcon, BottomSheet, CenterModal, Chip, DeleteIcon, FeedbackIcon, LockIcon, OutlinedText, ScreenFrame, StyledText, TopNavIconButton } from "@components";
 import { borderRadii, colors, dimensions } from "@foundation";
-import { useNavigation } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AnimatedLottieView from "lottie-react-native";
 import { LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
 import FastImage from "@d11/react-native-fast-image";
-import { useFetchInitData, useUserDetailsQuery } from "@hooks";
+import { useCreateGenieChatRoomMutation, useFetchInitData, useUserDetailsQuery } from "@hooks";
 import { ConfirmationModal } from "@navigation/flows/Onboarding/components";
 import { PIAccuracyFeedbackSheet } from "@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components";
+import { clearSessionId } from "@hooks/genie/createSingleReadQuery";
+import { useGenieChatMessagesQuery } from "@hooks/genie/useGenieMessagesQuery";
 
 const GenieSettingsScreen = () => {
   const { top, bottom } = useSafeAreaInsets()
   const confirmationModalRef = useRef(null)
+  const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('')
+  const params = useRoute<RouteProp<{params: {chatRoomId: string}}>>().params||{}
+   useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId })
+  const chatRoomId = params?.chatRoomId || ''
+  const createChatRoomMutation = useCreateGenieChatRoomMutation()
   const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
     select: (data) => data.frequentlySelectedLanguages,
   });
@@ -27,11 +34,16 @@ const GenieSettingsScreen = () => {
     console.log(">>onLanguageListChage", selectedLanguages)
   }, [])
   const onPressNo = useCallback(()=>{
-
+    confirmationModalRef.current?.dismiss()
   },[])
-  const onPressYes = useCallback(()=>{
-
-  },[])
+  const onPressYes = useCallback(async ()=>{
+    const result = await createChatRoomMutation.mutateAsync({
+      matchChatRoomId: chatRoomId
+  });
+    await clearSessionId(result.chatroom_id)
+    confirmationModalRef.current?.dismiss()
+    setCreatedChatRoomId(result.chatroom_id)
+  },[chatRoomId, createChatRoomMutation])
   useEffect(()=>{
   },[])
   const onSubmitFeedback = useCallback((feedback: string)=>{

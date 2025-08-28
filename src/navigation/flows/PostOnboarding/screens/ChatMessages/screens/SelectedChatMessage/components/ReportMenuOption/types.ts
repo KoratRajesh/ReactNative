@@ -2,6 +2,7 @@ export type Props = {
   onPressReport: () => void;
   label: string;
   aiHelperCallback?: (type: AIHelperCallbackEnum) => void;
+  type?:string;
 };
 
 export enum AIHelperCallbackEnum {
