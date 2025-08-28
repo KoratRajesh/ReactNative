@@ -14,7 +14,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchFlowProducts,
-  useFetchOfferProducts,
   useFinishTransactionMutation,
   useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
@@ -39,11 +38,9 @@ const usePurchaseHandler = (
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
-  // const { refetch: refetchProducts } = useFetchProducts({});
   const { refetch: refetchProducts } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
-  const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
   const transactionIdRef = useRef<string>();
 
@@ -72,13 +69,8 @@ const usePurchaseHandler = (
           default:
             break;
         }
-        if (flow === 'normal') {
+        if (flow === 'normal' || flow === 'offer') {
           refetchProducts();
-        } else if (flow === 'offer') {
-          refetchProducts();
-          refetchOfferProducts();
-        } else {
-          refetchOfferProducts();
         }
       },
       onError: () => {
@@ -119,8 +111,6 @@ const usePurchaseHandler = (
 
       if (flow === 'normal') {
         refetchProducts();
-      } else {
-        refetchOfferProducts();
       }
     },
     onError: () => {

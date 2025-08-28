@@ -30,7 +30,6 @@ import {
   useFetchAvailableItems,
   useFetchFlowProducts,
   useFetchInitData,
-  useFetchOfferProducts,
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -57,10 +56,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
-
-  // const { offerSignatures, getSubscriptionOfferBaseplans } = useOfferUtils({
-  //   parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
-  // });
 
   const itemsFetchRef = useRef(false);
 
@@ -93,7 +88,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [profilesList?.pages]
   );
 
-  // const { data, refetch: refetchProducts } = useFetchProducts({});
   const { data: products, refetch: refetchProducts } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -105,25 +99,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
   }, [products?.data?.flowDetails, shortcutScreen]);
 
-  // const flowProductsList = useMemo(() => {
-  //   if (!flowProducts) return [];
-  //   const grouped = flowProducts.data['purchase_flow'].productDetails.reduce(
-  //     (acc, product) => {
-  //       acc[product.groupType] = [...(acc[product.groupType] || []), product];
-  //       return acc;
-  //     },
-  //     {} as Record<string, ProductDetails[]>
-  //   );
-  //   const listToReturn: ProductDetails[][] = [];
-  //   Object.entries(grouped).forEach(([, products]) => {
-  //     listToReturn.push(products);
-  //   });
-  //   return listToReturn;
-  // }, [flowProducts]);
-
-  // const { data: offerProducts, refetch: refetchOfferProducts } =
-  //   useFetchOfferProducts({});
-  const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -159,12 +134,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const { data: initData, refetch: refetchInitData } = useFetchInitData({
-    select: (data) => ({
-      showPriceWhilePurchase: data.showPriceWhilePurchase,
-      isWomensDayCampaignActive: data.isWomensDayCampaignActive,
-    }),
-  });
+  const { data: initData } = useFetchInitData({});
 
   const [showPauseModal, setShowPauseModal] = useState(false);
 
@@ -207,21 +177,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     },
     [route.params.source]
   );
-
-  // const checkIfEligibleForIntroOffer = useCallback(
-  //   async (skuId: string) => {
-  //     if (Platform.OS !== 'ios') return true;
-  //     const sku = data?.data[route.params.groupType].find(
-  //       (sku) => sku.skuId === skuId
-  //     );
-  //     if (!sku || !sku.subscriptionGroupIdentifier) return true;
-  //     const isEligible = await IapIosSk2.isEligibleForIntroOffer(
-  //       sku.subscriptionGroupIdentifier
-  //     );
-  //     return isEligible;
-  //   },
-  //   [data, route.params.groupType]
-  // );
 
   const isPremiumNudgeVisible = useMemo(() => {
     const excludedNudgeGroupTypes: PurchasableGroupTypes[] = [
@@ -500,9 +455,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const invalidateProducts = useCallback(() => {
     refetchProducts();
-    refetchOfferProducts();
-    refetchInitData();
-  }, [refetchProducts, refetchOfferProducts, refetchInitData]);
+  }, [refetchProducts]);
+
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}

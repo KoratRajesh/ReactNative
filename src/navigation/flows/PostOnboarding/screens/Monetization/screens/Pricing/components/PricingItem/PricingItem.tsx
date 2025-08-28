@@ -81,7 +81,6 @@ const PricingItem = ({
       ? selectedplan[0]?.productDetails.isOffer
       : false;
   }, [selectedplan]);
-  console.log(isOfferActive);
 
   const offerTextNode = (isItemSelected: boolean) => {
     if (!isWomensDayCampaignActive || type === 'CONSUMABLE' || isOfferActive) {

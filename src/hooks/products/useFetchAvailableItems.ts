@@ -29,7 +29,6 @@ const useFetchAvailableItems = <T = QueryData>({
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
-  // const { data: products } = useFetchProducts({});
   const { data: products } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
@@ -69,9 +68,6 @@ const useFetchAvailableItems = <T = QueryData>({
 
   const checkForSubscriptionOfferEligibility: OfferEligibilityFn =
     useCallback(() => {
-      // const isEligible = products?.data.SUBSCRIPTION.some((item) =>
-      //   item.baseplans.some((plan) => plan.offers.length > 0)
-      // );
       const isEligible = products?.data[ProductFlow.PurchaseFlow].some((item) =>
         item.productDetails.some((plan) => plan.isOffer)
       );
