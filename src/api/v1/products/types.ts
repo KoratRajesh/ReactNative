@@ -211,6 +211,7 @@ export type TemplateDetailsRaw = {
   header_text?: string;
   other_meta: {
     body?: string;
+    bg_url?: string;
     item_selector_text?: string;
     footer_meta?: {
       text: string;

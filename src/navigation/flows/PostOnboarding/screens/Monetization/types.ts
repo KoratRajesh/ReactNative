@@ -1,4 +1,5 @@
 import { IOfferFlow } from '@api/v1/products/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { PurchasableGroupTypes } from '@types';
 
 const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
@@ -22,7 +23,9 @@ type MonetizationFlowStackParamList = {
     onSuccess?: (type: string, label: string) => void;
     source?: string;
   };
-  OffersScreen: undefined;
+  OffersScreen: {
+    flowName: ProductFlow;
+  };
 };
 
 export { MonetizationFlowRoutes };

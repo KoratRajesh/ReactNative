@@ -37,6 +37,7 @@ export enum ProductFlow {
   ExhaustionFlowCompliment = 'exhaustion_compliment',
   PurchaseDropOffFlow = 'purchase_drop_off_flow',
   WelcomeOffer = 'welcome_offer',
+  WeekendOffer = 'weekend_offer',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(

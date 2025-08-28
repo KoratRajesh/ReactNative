@@ -1,8 +1,8 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BaseButton,
   BottomSheet,
   BottomSheetRef,
+  PrimaryButton,
   ScreenFrame,
   ShareIcon,
   Show,
@@ -632,7 +632,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             onTimeEnd={invalidateProducts}
           />
         ) : null}
-        <BaseButton
+        <PrimaryButton
           isLoading={loading}
           label={buttonLabel ?? ''}
           icon={

@@ -58,10 +58,10 @@ import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
-import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -254,24 +254,28 @@ const MemeSwipeScreen = () => {
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
       AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
-      const variant =
-        remoteConfig().getString('offer_screen_variant') || 'SINGLE_PRODUCT';
-
+      // const variant =
+      //   remoteConfig().getString('offer_screen_variant') || 'SINGLE_PRODUCT';
       AnalyticsManager.logEvent({
         eventType: EventEnum.PremiumOfferScreen,
         eventName: 'Offer triggered',
         properties: {
-          variant,
+          // variant,
         },
       });
-      if (variant === 'SINGLE_PRODUCT') {
-        // navigation.navigate('Monetization', {
-        //   screen: 'WeekendOffer',
-        // });
-      } else {
-        // navigation.navigate('Offersnew');
-      }
-
+      // if (variant === 'SINGLE_PRODUCT') {
+      // navigation.navigate('Monetization', {
+      //   screen: 'WeekendOffer',
+      // });
+      // } else {
+      // navigation.navigate('Offersnew');
+      // }
+      navigation.navigate('Monetization', {
+        screen: 'OffersScreen',
+        params: {
+          flowName: ProductFlow.WeekendOffer,
+        },
+      });
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {

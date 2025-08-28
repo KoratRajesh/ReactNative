@@ -20,6 +20,8 @@ const gradientColors = [
   'rgba(0, 0, 0, 1)',
   'rgba(0, 0, 0, 1)',
 ];
+
+const borderColors = ['#A0AC7C', '#768253', '#4A542A'];
 const pendingGradient = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0)',
@@ -104,13 +106,12 @@ const ActionModal = ({
 
   const renderedPendingMatchRecButtons = useMemo(() => {
     return actionData.map(({ key, icon, functionCall }) => (
-      <Pressable
-        key={key}
-        style={styles.buttonWrap}
-        onPress={() => onPressButton(functionCall)}
-      >
-        <FastImage source={icon} style={styles.icon} />
-        <StyledText style={styles.buttonTitle}>{key}</StyledText>
+      <Pressable key={key} onPress={() => onPressButton(functionCall)}>
+        <LinearGradient colors={borderColors} style={styles.borderGradient} />
+        <View style={styles.buttonWrap}>
+          <FastImage source={icon} style={styles.icon} />
+          <StyledText style={styles.buttonTitle}>{key}</StyledText>
+        </View>
       </Pressable>
     ));
   }, [actionData, onPressButton]);
@@ -134,59 +135,60 @@ const ActionModal = ({
         </AnimatedGradient>
       }
     >
-      <AnimatedGradient
-        colors={pendingGradient}
-        locations={[0, 0.5, 0.74, 0.88, 1]}
-        style={actionModalStyle}
-      >
-        <View style={styles.pendingWrapper}>
-          <Reanimated.View
-            entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
-            style={styles.pendingMatchRecWrap}
-          >
-            <View style={styles.compSuperWrap}>
-              <View style={styles.makeImpressWrap}>
-                <LinearGradient
-                  colors={['#093B5D', '#03253A']}
-                  style={styles.bgGradient}
-                />
-                <StyledText
-                  variant="b2-m"
-                  style={{
-                    color: colors.divider.dividerDark,
-                    textAlign: 'center',
-                  }}
-                >
-                  Make an impression with
-                </StyledText>
-                <View style={styles.buttonsRow}>
-                  {renderedPendingMatchRecButtons}
-                </View>
-              </View>
+      <View style={styles.pendingWrapper}>
+        <Pressable style={styles.backgroundWrapper} onPress={onClose}>
+          <AnimatedGradient
+            colors={pendingGradient}
+            locations={[0, 0.5, 0.74, 0.88, 1]}
+            style={[actionModalStyle, styles.backgroundWrapper]}
+          />
+        </Pressable>
+        <Reanimated.View
+          entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
+          style={styles.pendingMatchRecWrap}
+        >
+          <View style={styles.compSuperWrap}>
+            <View style={styles.makeImpressWrap}>
+              <LinearGradient
+                colors={['#093B5D', '#03253A']}
+                style={styles.bgGradient}
+              />
               <StyledText
-                variant="c1-m"
+                variant="b2-m"
                 style={{
-                  color: colors.primary.blueShadesBlue_3,
+                  color: colors.divider.dividerDark,
                   textAlign: 'center',
                 }}
               >
-                3x{' '}
-                <StyledText
-                  style={{ color: colors.typography.onyx }}
-                  variant="c1-m"
-                >
-                  your chance of getting a match!
-                </StyledText>
+                Make an impression with
               </StyledText>
-            </View>
-            <Pressable style={styles.floatingButton} onPress={onCrossPress}>
-              <View style={styles.menuIcon}>
-                <CrossIcon color={colors.primary.yaleBlue} size={24} />
+              <View style={styles.buttonsRow}>
+                {renderedPendingMatchRecButtons}
               </View>
-            </Pressable>
-          </Reanimated.View>
-        </View>
-      </AnimatedGradient>
+            </View>
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.primary.blueShadesBlue_3,
+                textAlign: 'center',
+              }}
+            >
+              3x{' '}
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="c1-m"
+              >
+                your chance of getting a match!
+              </StyledText>
+            </StyledText>
+          </View>
+          <Pressable style={styles.floatingButton} onPress={onCrossPress}>
+            <View style={styles.menuIcon}>
+              <CrossIcon color={colors.primary.yaleBlue} size={24} />
+            </View>
+          </Pressable>
+        </Reanimated.View>
+      </View>
     </Show>
   );
 };

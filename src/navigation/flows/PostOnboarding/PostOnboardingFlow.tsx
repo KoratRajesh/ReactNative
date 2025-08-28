@@ -428,6 +428,8 @@ const PostOnboardingFlow = () => {
       ProductFlow.PurchaseFlow,
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
+      ProductFlow.SexualWellnessAiGift,
+      ProductFlow.WeekendOffer,
     ],
   });
   // useFetchProducts();
@@ -2754,16 +2756,15 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
             ) {
-              Platform.OS == 'android' &&
-                client.setQueryData(
-                  QueryKeyGenerator.Intervention(),
-                  (data: InterventionQueryData) => {
-                    return {
-                      ...data,
-                      showWeekendOffer: true,
-                    };
-                  }
-                );
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showWeekendOffer: true,
+                  };
+                }
+              );
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();

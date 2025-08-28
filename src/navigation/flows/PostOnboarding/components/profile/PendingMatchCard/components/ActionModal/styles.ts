@@ -1,9 +1,16 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet, Dimensions } from 'react-native';
 const height = Dimensions.get('screen').height;
+const bg_color = '#093B5D';
+
 const styles = StyleSheet.create({
+  backgroundWrapper: StyleSheet.absoluteFillObject,
   bgGradient: {
     ...StyleSheet.absoluteFillObject,
+  },
+  borderGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.sm,
   },
   btnWrapper: {
     alignItems: 'flex-end',
@@ -14,10 +21,10 @@ const styles = StyleSheet.create({
   },
   buttonTitle: { color: colors.greenShades.gShadesGreen_8 },
   buttonWrap: {
-    borderColor: colors.background.arcticBlue,
+    backgroundColor: bg_color,
     borderRadius: borderRadii.sm,
-    borderWidth: 1.2,
     gap: dimensions[4],
+    margin: 1.2,
     padding: dimensions[2],
     width: dimensions[30],
   },
@@ -72,10 +79,11 @@ const styles = StyleSheet.create({
   },
   pendingWrapper: {
     bottom: 0,
+    height: Dimensions.get('window').height,
     justifyContent: 'flex-end',
     paddingBottom: 32,
     position: 'absolute',
-    width: '100%',
+    width: Dimensions.get('window').width,
   },
   superbiveIcon: { aspectRatio: 1, height: dimensions[23] },
   wrapper: {

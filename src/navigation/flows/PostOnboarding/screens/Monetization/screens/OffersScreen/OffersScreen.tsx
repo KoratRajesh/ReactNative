@@ -18,33 +18,55 @@ import { useFetchFlowProducts, useFetchInitData } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { OfferingInfoProps, PriceCardInfoProps, Props } from './types';
+import { PriceCardInfoProps, Props } from './types';
 import { usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
 } from '@api/v1/products/types';
 import React from 'react';
+import { PurchasableGroupTypes } from '@types';
 
-const metaData = {
-  SUPERLIKE: {
-    title: '5 Supervibes\n/ week',
+const metaDataMap = {
+  SUPERVIBE: {
+    singular: 'Supervibe',
+    plural: 'Supervibes',
     source: require('@assets/images/monetization/supervibes_black.webp'),
   },
   COMPLIMENT: {
-    title: '2 Compliments\n/ week',
+    singular: 'Compliment',
+    plural: 'Compliments',
     source: require('@assets/images/monetization/compliments_black.webp'),
   },
-  // TWO_X_MEMES: {
-  //   title: '2x profiles\neveryday',
-  //   source: require('@assets/images/monetization/profiles_black.webp'),
-  // },
+  TWO_X_MEMES: {
+    singular: 'profile',
+    plural: 'profiles',
+    source: require('@assets/images/monetization/profiles_black.webp'),
+  },
+} as const;
+
+const getMetaData = (
+  name: PurchasableGroupTypes,
+  limit: number,
+  limitType: string
+) => {
+  const meta = metaDataMap[name];
+  if (!meta) return null;
+  const label = limit === 1 ? meta.singular : meta.plural;
+  const timeLabel = limitType === 'WEEKLY' ? '/ week' : 'everyday';
+  return {
+    title:
+      name === 'TWO_X_MEMES'
+        ? '2x profiles\neveryday'
+        : `${limit} ${label}\n${timeLabel}`,
+    source: meta.source,
+  };
 };
 
-const OffersScreen = ({ navigation }: Props) => {
+const OffersScreen = ({ navigation, route }: Props) => {
+  const flowName = route.params.flowName;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -52,16 +74,15 @@ const OffersScreen = ({ navigation }: Props) => {
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
-  // const { data: productsData } = useFetchProducts();
   const { data: products } = useFetchFlowProducts({
-    flowName: ProductFlow.WelcomeOffer,
+    flowName: flowName,
   });
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
     const flowData = products?.data?.flowDetails;
     if (!flowData) return null;
-    const flowDetails = flowData[ProductFlow.WelcomeOffer];
+    const flowDetails = flowData[flowName];
     return flowDetails?.[0] ?? null;
-  }, [products?.data]);
+  }, [flowName, products?.data?.flowDetails]);
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
@@ -75,26 +96,6 @@ const OffersScreen = ({ navigation }: Props) => {
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  // const weeklyProduct = useMemo(() => {
-  //   return productsData?.data.SUBSCRIPTION?.find(
-  //     (product) =>
-  //       product.skuId ===
-  //       initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-  //         ?.productSkuId
-  //   )
-  //     ?.baseplans.find(
-  //       (baseplan) =>
-  //         baseplan.id ===
-  //         initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-  //           ?.basePlanIdentifier
-  //     )
-  //     ?.offers?.find(
-  //       (offer) =>
-  //         offer.id ===
-  //         initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-  //           ?.offerIdentifier
-  //     );
-  // }, [productsData, initData]);
 
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -139,12 +140,8 @@ const OffersScreen = ({ navigation }: Props) => {
   );
 
   const offerEndTime = useMemo(() => {
-    return (
-      new Date(
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || ''
-      )?.getTime() || 0
-    );
-  }, [initData]);
+    return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
+  }, [purchaseProducts?.offerExpiresAt]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
@@ -163,6 +160,9 @@ const OffersScreen = ({ navigation }: Props) => {
     });
     startLoading();
     await initiateSubscription(
+      // selectedBasePlan?.productSkuId ?? '',
+      // selectedBasePlan?.basePlanIdentifier ?? '',
+      // selectedBasePlan?.offerIdentifier ?? ''
       initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
         ?.productSkuId || '',
       initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
@@ -175,22 +175,12 @@ const OffersScreen = ({ navigation }: Props) => {
   const onPressClose = () => {
     navigation.goBack();
   };
-
   const onTimeEnd = () => {
     //
   };
 
-  // const [selectedPlan, setSelectedPlan] = useState<
-  //   'Week' | 'Month' | 'Lifetime'
-  // >('Week');
-
-  const offPercentage = `${
-    initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10
-  }% OFF`;
-
-  const offerExpiryPosition =
-    purchaseProducts?.templateDetails.otherMeta.offerExpiryPosition ?? '';
-  const showOfferExpires = true;
+  // const offerExpiryPosition =
+  //   purchaseProducts?.templateDetails.otherMeta.offerExpiryPosition ?? '';
 
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
   // const startPurchase = useCallback(async (plan: ProductDetails) => {
@@ -214,6 +204,41 @@ const OffersScreen = ({ navigation }: Props) => {
     return count === 'inf' ? '\u221E' : count;
   };
 
+  const offPercentage = useMemo(
+    () => `${selectedBasePlan?.discountText ?? ''}`,
+    [selectedBasePlan?.discountText]
+  );
+  const isPremium = useMemo(
+    () => selectedBasePlan?.groupType === 'SUBSCRIPTION',
+    [selectedBasePlan?.groupType]
+  );
+
+  useEffect(() => {
+    if (
+      selectedBasePlan === undefined &&
+      purchaseProducts?.productDetails?.length
+    ) {
+      setSelectedBasePlan(purchaseProducts.productDetails[0]);
+    }
+  }, [purchaseProducts?.productDetails, selectedBasePlan]);
+
+  const renderedOffering = selectedBasePlan?.items?.map((item) => {
+    const data = getMetaData(
+      item.name as PurchasableGroupTypes,
+      item.itemLimit,
+      item.itemLimitType
+    );
+    if (!data) return null;
+    return (
+      <View key={item.name} style={styles.offeringInfoWrap}>
+        <FastImage source={data.source} style={styles.offeringIcon} />
+        <StyledText style={styles.offeringTitle} variant="c1-m">
+          {data.title}
+        </StyledText>
+      </View>
+    );
+  });
+
   const renderedProducts = purchaseProducts?.productDetails?.map((plan) => {
     return (
       <PriceInfoCard
@@ -232,18 +257,35 @@ const OffersScreen = ({ navigation }: Props) => {
     );
   });
 
+  const buttonLabel = useMemo(() => {
+    return (purchaseProducts?.productDetails?.length ?? 0) > 1
+      ? `Get ${validateCount(selectedBasePlan?.labelCount ?? '')} ${
+          selectedBasePlan?.label
+        } plan for ₹${selectedBasePlan?.price}`
+      : `Only ₹${selectedBasePlan?.price} / ${selectedBasePlan?.label}`;
+  }, [
+    purchaseProducts?.productDetails?.length,
+    selectedBasePlan?.label,
+    selectedBasePlan?.labelCount,
+    selectedBasePlan?.price,
+  ]);
+
   return (
     <ScreenFrame screenName="OffersScreen">
       <View style={styles.wrapper}>
         <View style={styles.headerWrapper}>
           <FastImage
             resizeMode="cover"
-            source={require('@images/monetization/offers-banner.webp')}
             style={styles.image}
+            source={{
+              uri: purchaseProducts?.templateDetails.otherMeta?.bgUrl ?? '',
+            }}
           />
           <View style={[styles.headerInside, wrapperStyle]}>
             <View style={styles.headerTitle}>
-              <StyledText style={styles.welcomeOffer}>WELCOME OFFER</StyledText>
+              <StyledText style={styles.welcomeOffer}>
+                {purchaseProducts?.templateDetails.headerText ?? ''}
+              </StyledText>
               <Pressable style={styles.crossIcon} onPress={onPressClose}>
                 <CrossIcon color={colors.common.white} size={16} />
               </Pressable>
@@ -263,72 +305,37 @@ const OffersScreen = ({ navigation }: Props) => {
             <StyledText style={styles.offText} variant="h-xxl">
               {offPercentage}
             </StyledText>
-            <StyledText style={styles.premiumText} variant="h-xxl">
-              Premium
-            </StyledText>
-            <Show when={showOfferExpires}>
-              <LinearGradient
+            <Show when={isPremium}>
+              <StyledText style={styles.premiumText} variant="h-xxl">
+                Premium
+              </StyledText>
+            </Show>
+            {/* <Show when={showOfferExpires}> */}
+            {/* <LinearGradient
                 colors={['#FFFFFF00', '#FFFFFF4D', '#FFFFFF4D', '#FFFFFF00']}
                 end={{ x: 1, y: 0.5 }}
                 start={{ x: 0, y: 0.5 }}
                 style={styles.gradient}
-              >
-                <StyledText style={{ color: colors.common.white }}>
+              > */}
+            {/* <StyledText style={{ color: colors.common.white }}>
                   ⌛️ Offer expires in 05:29:14 Hrs
-                </StyledText>
-                {/* <Show when={offerExpiryPosition === 'TOP'}>
+                </StyledText> */}
+            {/* <Show when={offerExpiryPosition === 'TOP'}>
                   <OfferCountdown />
                 </Show> */}
-              </LinearGradient>
-            </Show>
+            {/* </LinearGradient> */}
+            {/* </Show> */}
           </LinearGradient>
         </View>
         <View style={styles.bottomContainer}>
-          <View style={styles.offerings}>
-            <OfferingInfo type="SUPERLIKE" />
-            <View style={styles.divider} />
-            <OfferingInfo type="COMPLIMENT" />
-            {/* <View style={styles.divider} />
-            <OfferingInfo type="TWO_X_MEMES" /> */}
-          </View>
-          <View style={styles.plansWrap}>
-            {renderedProducts}
-            {/* <PriceInfoCard
-              duration="Week"
-              isSelected={selectedPlan === 'Week'}
-              offerPrice={99}
-              originalPrice={125}
-              title="1"
-              onPressCard={() => {
-                setSelectedPlan('Week');
-              }}
-            />
-            <PriceInfoCard
-              duration="Month"
-              isSelected={selectedPlan === 'Month'}
-              offerPrice={299}
-              originalPrice={375}
-              title="1"
-              onPressCard={() => {
-                setSelectedPlan('Month');
-              }}
-            />
-            <PriceInfoCard
-              duration="Lifetime"
-              isSelected={selectedPlan === 'Lifetime'}
-              offerPrice={999}
-              originalPrice={1250}
-              title="∞"
-              onPressCard={() => {
-                setSelectedPlan('Lifetime');
-              }}
-            /> */}
-          </View>
+          <View style={styles.offerings}>{renderedOffering}</View>
+          <Show when={(purchaseProducts?.productDetails.length ?? 0) > 1}>
+            <View style={styles.plansWrap}>{renderedProducts}</View>
+          </Show>
           <View style={styles.buttonWrap}>
             <PrimaryButton
               isLoading={loading}
-              // label={`Upgrade for ₹${weeklyProduct?.price} per week`}
-              label={`Upgrade for `}
+              label={buttonLabel}
               icon={
                 <FastImage
                   source={require('@images/monetization/crown-white.webp')}
@@ -337,17 +344,19 @@ const OffersScreen = ({ navigation }: Props) => {
               }
               onPress={onPressBuyButton}
             />
-            <View style={styles.originalPriceWrapper}>
-              <StyledText style={styles.originalPriceTitle} variant="c1-m">
-                Original price ₹
-                <StyledText style={styles.originalPricePrice} variant="c1-m">
-                  {/* {weeklyProduct?.priceBeforeDiscount} */}
-                  {'10'}
+            <Show when={(purchaseProducts?.productDetails.length ?? 0) === 1}>
+              <View style={styles.originalPriceWrapper}>
+                <StyledText style={styles.originalPriceTitle} variant="c1-m">
+                  Original price ₹
+                  <StyledText style={styles.originalPricePrice} variant="c1-m">
+                    {selectedBasePlan?.priceBeforeDiscount}
+                  </StyledText>
                 </StyledText>
-              </StyledText>
-            </View>
+              </View>
+            </Show>
           </View>
-          <Show when={offerExpiryPosition !== 'TOP'}>
+          {/* <Show when={offerExpiryPosition !== 'TOP'}> */}
+          <Show when={!!purchaseProducts?.offerExpiresAt}>
             <Timer
               color={colors.common.white}
               timeInMs={offerEndTime - Date.now()}
@@ -378,17 +387,6 @@ const OffersScreen = ({ navigation }: Props) => {
         />
       </Modal>
     </ScreenFrame>
-  );
-};
-
-const OfferingInfo = ({ type }: OfferingInfoProps) => {
-  return (
-    <View style={styles.offeringInfoWrap}>
-      <FastImage source={metaData[type].source} style={styles.offeringIcon} />
-      <StyledText style={styles.offeringTitle} variant="c1-m">
-        {metaData[type].title}
-      </StyledText>
-    </View>
   );
 };
 

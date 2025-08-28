@@ -11,6 +11,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
+  useFetchFlowProducts,
   useFetchInitData,
   useFetchUgcProfile,
   usePaginatedShortcutMatchQuery,
@@ -66,6 +67,7 @@ import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFil
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -143,14 +145,29 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: selectInitData, // Memoized selector
     staleTime: 5 * 60 * 1000,
   });
+
+  //OFFER PROFILE_LANDING_CONFIG
+  const { data: weekendOffer } = useFetchFlowProducts({
+    flowName: ProductFlow.WeekendOffer,
+  });
   const isOfferActive = useMemo(
     () =>
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+      weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.show ??
+      false
         ? availableItems?.hasPremium === false
         : false,
     [
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
       availableItems?.hasPremium,
+      weekendOffer?.data.profileLandingConfig?.premiumOfferBubbleMeta?.show,
+    ]
+  );
+  const offerdiscountPercentage = useMemo(
+    () =>
+      weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+        ?.discountPercentage,
+    [
+      weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+        ?.discountPercentage,
     ]
   );
 
@@ -537,13 +554,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [introShown, navigation]);
+
   const offerEndTime = useMemo(() => {
     return (
       new Date(
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate
+        weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+          ?.offerExpiresAt ?? 0
       )?.getTime() || 0
     );
-  }, [initData]);
+  }, [
+    weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+      ?.offerExpiresAt,
+  ]);
 
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
   const isShortcutAvailable = useMemo(
@@ -600,12 +622,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                     {PREMIUM_MAP.map((item) => (
                       <MonetizationCard
                         key={item.key}
+                        discount={offerdiscountPercentage}
                         icon={item.icon}
                         title={item.title}
-                        discount={
-                          initData?.purchaseScreenOffersMap?.SUBSCRIPTION
-                            ?.discount
-                        }
                         discountAvailable={
                           item.discountAvailable ? isOfferActive : false
                         }
@@ -676,10 +695,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               onPress={onPressValentineOffers}
             >
               <ValentineOfferCard
+                discount={offerdiscountPercentage}
                 dismissModal={dismissValentineOffer}
-                discount={
-                  initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount
-                }
                 subTitle={
                   offerEndTime ? (
                     <Timer
