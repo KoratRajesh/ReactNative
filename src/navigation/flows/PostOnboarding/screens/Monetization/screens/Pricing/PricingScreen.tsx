@@ -317,17 +317,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
       navigateToPrevScreen();
     }, 200);
   };
-  const isOfferActive = useMemo(
-    () =>
-      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.show ??
-      false
-        ? !hasPremium
-        : false,
-    [
-      hasPremium,
-      products?.data.profileLandingConfig?.premiumOfferBubbleMeta?.show,
-    ]
-  );
+
+  const offerEndTime = useMemo(() => {
+    return (
+      new Date(purchaseProducts[index]?.offerExpiresAt ?? '')?.getTime() || 0
+    );
+  }, [index, purchaseProducts]);
+
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
@@ -338,7 +334,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
         ? selectedPlans[index]?.productDetails?.type
         : '',
     },
-    isOfferActive ? 'offer' : 'normal',
+    selectedPlans.length > 0 && selectedPlans[index].productDetails.isOffer
+      ? 'offer'
+      : 'normal',
     onSuccess,
     onError
   );
@@ -359,49 +357,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   }, [index, navigation, route.params, selectedPlans]);
-
-  // const orderedList: SKU[][] = useMemo(() => {
-  //   if (!data) return [];
-  //   const listToReturn: SKU[][] = [];
-
-  //   const subscriptions = data.data['SUBSCRIPTION'];
-
-  //   const offerLifetime = offerProducts?.data['SUBSCRIPTION']?.find(
-  //     (item) => item.type === 'CONSUMABLE'
-  //   );
-  //   const normalLifeTimeIndex = subscriptions.findIndex(
-  //     (item) => item.type === 'CONSUMABLE'
-  //   );
-
-  //   if (
-  //     initData?.isWomensDayCampaignActive &&
-  //     offerLifetime &&
-  //     normalLifeTimeIndex !== -1
-  //   ) {
-  //     subscriptions[normalLifeTimeIndex] = offerLifetime;
-  //   } else if (isOfferActive) {
-  //     subscriptions[normalLifeTimeIndex] = offerLifetime;
-  //   }
-
-  //   const shortcutData = data.data['SHORTCUT_PROFILE']?.filter((item) =>
-  //     shortcutProducts.includes(item.skuId)
-  //   );
-  //   listToReturn.push(sortPlansByPopularity(subscriptions));
-
-  //   listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
-  //   listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
-  //   listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
-  //   listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-  //   if (shortcutData.length > 0)
-  //     listToReturn.push(sortPlansByPopularity(shortcutData));
-  //   return listToReturn;
-  // }, [
-  //   data,
-  //   offerProducts?.data,
-  //   initData?.isWomensDayCampaignActive,
-  //   isOfferActive,
-  //   shortcutProducts,
-  // ]);
 
   const initialIndex = useMemo(() => {
     return purchaseProducts.length > 0
@@ -542,17 +497,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       ? selectedPlans[index]?.label
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
-  const offerEndTime = useMemo(() => {
-    return (
-      new Date(
-        products?.data?.profileLandingConfig?.premiumOfferBubbleMeta
-          ?.offerExpiresAt ?? 0
-      )?.getTime() || 0
-    );
-  }, [
-    products?.data?.profileLandingConfig?.premiumOfferBubbleMeta
-      ?.offerExpiresAt,
-  ]);
+
   const invalidateProducts = useCallback(() => {
     refetchProducts();
     refetchOfferProducts();
@@ -577,7 +522,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
           renderItem={({ item }) => (
             <PricingItem
-              isOfferActive={isOfferActive}
               isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedState={selectedPlans}
               setHeight={setHeight}
@@ -631,9 +575,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-        {offerEndTime > Date.now() &&
-        isOfferActive &&
-        selectedPlans[index]?.productDetails?.groupType === 'SUBSCRIPTION' ? (
+        {purchaseProducts[index]?.offerExpiresAt &&
+        offerEndTime > Date.now() ? (
           <Timer
             timeInMs={offerEndTime - Date.now()}
             onTimeEnd={invalidateProducts}

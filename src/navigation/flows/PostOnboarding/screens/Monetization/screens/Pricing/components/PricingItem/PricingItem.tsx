@@ -53,7 +53,6 @@ const PricingItem = ({
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
-  isOfferActive,
   templateDetails,
 }: Props) => {
   const { data: isWomensDayCampaignActive } = useFetchInitData({
@@ -72,6 +71,17 @@ const PricingItem = ({
     paddingTop: Math.max(top, dimensions[24]),
     paddingBottom: 40,
   };
+
+  const selectedplan = selectedState.filter(
+    (item) => item?.productDetails?.groupType === groupType
+  );
+
+  const isOfferActive = useMemo(() => {
+    return selectedplan.length > 0
+      ? selectedplan[0]?.productDetails.isOffer
+      : false;
+  }, [selectedplan]);
+  console.log(isOfferActive);
 
   const offerTextNode = (isItemSelected: boolean) => {
     if (!isWomensDayCampaignActive || type === 'CONSUMABLE' || isOfferActive) {
@@ -129,9 +139,6 @@ const PricingItem = ({
     );
   });
 
-  const selectedplan = selectedState.filter(
-    (item) => item?.productDetails?.groupType === groupType
-  );
   const selectedplanHeaderImage =
     selectedplan.length > 0
       ? selectedplan[0]?.productDetails.itemDescUrl ?? ''
