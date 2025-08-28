@@ -219,6 +219,7 @@ export type TemplateDetailsRaw = {
       text: string;
       highlighted_words: string[];
     };
+    header_url?: string;
     offer_expiry_position?: string;
   };
 };

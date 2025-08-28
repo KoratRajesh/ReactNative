@@ -456,7 +456,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
         <View style={styles.innerWrapper}>
           <OfferCard
             buttonLabel={buttonLabel}
-            gifUri={''} //TODO: need to add from backend
             groupType={route.params.groupType}
             selectedDiscount={selectedDiscount}
             selectedPlan={selectedBasePlan}
@@ -474,6 +473,9 @@ const OfferScreen = ({ navigation, route }: Props) => {
             footerText={
               purchaseProducts?.templateDetails?.otherMeta?.footerMeta?.text ??
               ''
+            }
+            gifUri={
+              purchaseProducts?.templateDetails?.otherMeta?.headerUrl ?? ''
             }
             subtitle={
               purchaseProducts?.templateDetails?.otherMeta?.itemSelectorText ??

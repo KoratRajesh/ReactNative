@@ -35,6 +35,7 @@ export const transformFlowDetailItems = (
           item.template_details?.other_meta?.offer_expiry_position,
         body: item.template_details?.other_meta?.body,
         bgUrl: item.template_details?.other_meta?.bg_url,
+        headerUrl: item.template_details?.other_meta?.header_url,
       },
     },
     productDetails: item.product_details.map((product: ProductDetailsRaw) => {

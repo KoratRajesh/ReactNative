@@ -68,8 +68,11 @@ const useFetchAvailableItems = <T = QueryData>({
 
   const checkForSubscriptionOfferEligibility: OfferEligibilityFn =
     useCallback(() => {
-      const isEligible = products?.data[ProductFlow.PurchaseFlow].some((item) =>
-        item.productDetails.some((plan) => plan.isOffer)
+      const flowData = products?.data?.flowDetails;
+      if (!flowData) return false;
+      const flowDetails = flowData[ProductFlow.PurchaseFlow];
+      const isEligible = flowDetails?.some((item) =>
+        item?.productDetails?.some((plan) => plan?.isOffer)
       );
       return Boolean(isEligible);
     }, [products]);

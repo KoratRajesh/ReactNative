@@ -29,10 +29,12 @@ import {
 import React from 'react';
 import { PurchasableGroupTypes } from '@types';
 import {
+  getProducts,
   purchaseErrorListener,
   purchaseUpdatedListener,
 } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
+import { getUniqueSkusForFlow } from '../../utils';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -148,7 +150,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     },
     [stopLoading]
   );
-  const { initiateSubscription } = usePurchaseHandler(
+  const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
       skuId: selectedBasePlan?.productSkuId ?? '',
@@ -158,6 +160,13 @@ const OffersScreen = ({ navigation, route }: Props) => {
     onSuccess,
     onError
   );
+
+  useEffect(() => {
+    if (purchaseProducts) {
+      const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
+      getProducts({ skus: uniqueSkus.consumable });
+    }
+  }, [purchaseProducts]);
 
   const offerEndTime = useMemo(() => {
     return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
@@ -178,22 +187,26 @@ const OffersScreen = ({ navigation, route }: Props) => {
         source: 'Weekend Offer Screen',
       },
     });
-    if (
-      Platform.OS === 'ios' &&
-      selectedBasePlan?.isOffer &&
-      selectedBasePlan.offerIdentifier &&
-      selectedBasePlan.offerCode
-    ) {
-      Linking.openURL(
-        `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-      );
+    if (selectedBasePlan?.validityType !== 'LIFETIME') {
+      if (
+        Platform.OS === 'ios' &&
+        selectedBasePlan?.isOffer &&
+        selectedBasePlan.offerIdentifier &&
+        selectedBasePlan.offerCode
+      ) {
+        Linking.openURL(
+          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+        );
+      } else {
+        startLoading();
+        await initiateSubscription(
+          selectedBasePlan?.productSkuId ?? '',
+          selectedBasePlan?.basePlanIdentifier ?? '',
+          selectedBasePlan?.offerIdentifier ?? ''
+        );
+      }
     } else {
-      startLoading();
-      await initiateSubscription(
-        selectedBasePlan?.productSkuId ?? '',
-        selectedBasePlan?.basePlanIdentifier ?? '',
-        selectedBasePlan?.offerIdentifier ?? ''
-      );
+      initiatePurchase(selectedBasePlan?.productSkuId ?? '');
     }
   };
 

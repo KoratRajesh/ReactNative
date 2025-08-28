@@ -116,8 +116,6 @@ const ActionModal = ({
     ));
   }, [actionData, onPressButton]);
 
-  const onCrossPress = () => {};
-
   return (
     <Show
       when={isPendingMatchRec}
@@ -182,7 +180,7 @@ const ActionModal = ({
               </StyledText>
             </StyledText>
           </View>
-          <Pressable style={styles.floatingButton} onPress={onCrossPress}>
+          <Pressable style={styles.floatingButton} onPress={onClose}>
             <View style={styles.menuIcon}>
               <CrossIcon color={colors.primary.yaleBlue} size={24} />
             </View>

@@ -352,8 +352,20 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
 
-    const complimentMatch = async (floatingButton: boolean) => {
-      console.log(floatingButton);
+    const complimentMatch = () => {
+      if (show2xBlocker) {
+        if (onPressCompliment) onPressCompliment();
+      } else {
+        navigate('Compliment', {
+          startTime: Math.max(startTime - backgroundTime, 0),
+          section: 'PHOTO_DUMP',
+          index: 0,
+          nudgePrompted: profileNudgePrompted,
+          flow: 'normal',
+          profileID,
+          userProfile: forShortcut ? data : undefined,
+        });
+      }
     };
 
     const snoozeMatch = async (floatingButton: boolean) => {
@@ -610,7 +622,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
             onClose={hideActionModal}
-            onComplimentPress={() => complimentMatch(true)}
+            onComplimentPress={complimentMatch}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}
