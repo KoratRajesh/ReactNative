@@ -90,7 +90,7 @@ const PriceCard = ({
   }, [plan.discountPercentage, flow, isOfferActive]);
 
   const priceToRender = useMemo(() => {
-    if (!plan.pricePerUnit) return `₹ ${plan.price}`;
+    if (!plan.pricePerUnit) return `${plan.price}`;
     return plan.pricePerUnit >= 0 ? plan.pricePerUnit : plan.price;
   }, [plan.price, plan.pricePerUnit]);
 

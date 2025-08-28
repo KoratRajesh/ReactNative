@@ -167,7 +167,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
           <View style={{ alignSelf: 'center' }}>
             <TextButton
               colorScheme="blue"
-              icon={<ForwardIcon />}
+              icon={<ForwardIcon color={colors.primary.yaleBlue} size={14} />}
               label="Manage subscription"
               size="md"
               onPress={() => navigateToManageSubscriptionScreen()}
