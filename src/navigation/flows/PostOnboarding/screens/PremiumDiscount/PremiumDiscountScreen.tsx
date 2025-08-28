@@ -36,24 +36,24 @@ import {
   ProductDetails,
 } from '@api/v1/products/types';
 
-const flowNameMap = {
-  SUPERLIKE: ProductFlow.PurchaseDropOffFlow,
-  COMPLIMENT: ProductFlow.PurchaseDropOffFlow,
-  TWO_X_MEMES: ProductFlow.PurchaseDropOffFlow,
-  //TODO: add required flows
-};
+// const flowNameMap = {
+//   SUPERLIKE: ProductFlow.PurchaseDropOffFlow,
+//   COMPLIMENT: ProductFlow.PurchaseDropOffFlow,
+//   TWO_X_MEMES: ProductFlow.PurchaseDropOffFlow,
+//   //TODO: add required flows
+// };
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchFlowProducts({
-    flowName: flowNameMap[route.params.groupType],
+    flowName: ProductFlow.PurchaseDropOffFlow,
   });
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
     const flowData = products?.data?.flowDetails;
     if (!flowData) return null;
-    const flow = flowNameMap[route.params.groupType];
+    const flow = ProductFlow.PurchaseDropOffFlow;
     const flowDetails = flowData[flow];
     return flowDetails?.[0] ?? null;
-  }, [products?.data, route.params.groupType]);
+  }, [products?.data]);
 
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
@@ -92,64 +92,9 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  /*const titleElement = useMemo(() => {
-    let title: JSX.Element | null = null;
-    switch (route.params.groupType) {
-      case 'TWO_X_MEMES':
-        title = (
-          <StyledText style={styles.text} variant="h4">
-            Premium users get{' '}
-            <StyledText
-              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
-              variant="h4"
-            >
-              2x profiles
-            </StyledText>{' '}
-            everyday
-          </StyledText>
-        );
-        break;
-      case 'SUPERLIKE':
-        title = (
-          <StyledText style={styles.text} variant="h4">
-            Premium users get up to{' '}
-            <StyledText
-              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
-              variant="h4"
-            >
-              5 supervibes
-            </StyledText>{' '}
-            per week
-          </StyledText>
-        );
-        break;
-      case 'COMPLIMENT':
-        title = (
-          <StyledText style={styles.text} variant="h4">
-            Premium users get up to{' '}
-            <StyledText
-              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
-              variant="h4"
-            >
-              2 compliments
-            </StyledText>{' '}
-            per week
-          </StyledText>
-        );
-        break;
-
-      default:
-        break;
-    }
-    return title;
-  }, [route.params.groupType]);*/
-
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
   }, [purchaseProducts?.productDetails]);
-  // const baseplans = useMemo(() => {
-  //   return getSubscriptionOfferBaseplans('SUBSCRIPTION');
-  // }, [getSubscriptionOfferBaseplans]);
 
   const handlePopularBasePlan = useCallback(
     (baseplan: ProductDetails) => {
@@ -373,6 +318,32 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     handleInitialSelection();
   }, [handleInitialSelection]);
 
+  const getLabel = (groupType: string) => {
+    switch (groupType) {
+      case 'COMPLIMENT':
+        return 'Compliment';
+      case 'SUPERLIKE':
+      case 'SUPERVIBE':
+        return 'Supervibe';
+      default:
+        return groupType;
+    }
+  };
+  const screenTypeInfo = selectedBasePlan?.items.find(
+    (item) =>
+      item.name ===
+      (route.params.groupType === 'SUPERLIKE' ? 'SUPERVIBE' : 'COMPLIMENT')
+  );
+  const count =
+    screenTypeInfo != null
+      ? `${screenTypeInfo.itemLimit} ${
+          screenTypeInfo.itemLimit > 1
+            ? `${getLabel(route.params.groupType)}s`
+            : getLabel(route.params.groupType)
+        }`
+      : '';
+  const title = `Premium users get up to ${count} per week`;
+
   return (
     <Pressable style={styles.wrapper} onPress={navigateToPrevScreen}>
       <Pressable style={styles.innerWrapper}>
@@ -382,11 +353,20 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
               'Schmooze Premium'}
           </OutlinedText>
           <View style={styles.imageWrapper}>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/common/ten-percent-off.webp')}
-              style={styles.offImage}
-            />
+            <View style={styles.offDetails}>
+              <FastImage
+                source={require('@images/common/percent-off.webp')}
+                style={styles.offImage}
+              />
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/user-profile/PremiumCrown.webp')}
+                style={styles.crownIcon}
+              />
+              <StyledText variant="h2">
+                {selectedBasePlan?.discountText ?? ''}
+              </StyledText>
+            </View>
             <View style={styles.chip}>
               <Chip
                 colorScheme="blue"
@@ -401,9 +381,9 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
             exactMatch
             color={colors.primary.blueShadesBlue_4}
             colorVariant="h4"
-            coloredWords={['2 compliments']}
+            coloredWords={[count]}
             style={styles.text}
-            text={'Premium users get up to 2 compliments per week'}
+            text={title}
             variant="h4"
           />
         </View>
@@ -420,7 +400,16 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
               onClickPlan={onClickPlan}
             />
           </View>
-          <PlanChip />
+          <PlanChip
+            highlightedWords={
+              purchaseProducts?.templateDetails?.otherMeta?.footerMeta
+                ?.highlightedWords ?? []
+            }
+            text={
+              purchaseProducts?.templateDetails?.otherMeta?.footerMeta?.text ??
+              ''
+            }
+          />
           <View style={{ marginHorizontal: dimensions[5] }}>
             <PrimaryButton
               isDisabled={loading || selectedBasePlan?.isDisabled}
@@ -493,7 +482,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
 
 export default PremiumDiscountScreen;
 
-const PlanChip = () => {
+const PlanChip = ({
+  text,
+  highlightedWords,
+}: {
+  text: string;
+  highlightedWords: string[];
+}) => {
   return (
     <View style={styles.infoWrapper}>
       <View style={styles.bulbWrapper}>
@@ -506,21 +501,11 @@ const PlanChip = () => {
         exactMatch
         color={colors.primary.blueShadesBlue_4}
         colorVariant="b2-m"
-        coloredWords={['10x more']}
+        coloredWords={highlightedWords}
         style={{ flex: 1 }}
-        text={'Premium users are 10x more likely to get matches'}
+        text={text}
         variant="b2-m"
       />
-      {/* <StyledText style={{ flex: 1 }} variant="b2-m">
-        Premium users are{' '}
-        <StyledText
-          style={{ color: colors.primary.blueShadesBlue_4 }}
-          variant="b2-m"
-        >
-          10x more
-        </StyledText>{' '}
-        likely to get matches
-      </StyledText> */}
     </View>
   );
 };
