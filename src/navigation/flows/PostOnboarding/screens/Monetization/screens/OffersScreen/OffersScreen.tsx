@@ -13,7 +13,7 @@ import {
 } from '../Pricing/components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchFlowProducts, useFetchInitData } from '@hooks';
+import { useFetchFlowProducts } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -70,9 +70,9 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const { data: initData } = useFetchInitData();
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const successLottieRef = useRef<AnimatedLottieView>(null);
+  const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
   const { data: products } = useFetchFlowProducts({
     flowName: flowName,
@@ -126,13 +126,9 @@ const OffersScreen = ({ navigation, route }: Props) => {
   );
   const { initiateSubscription } = usePurchaseHandler(
     {
-      baseplanId:
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-          ?.basePlanIdentifier || '',
-      skuId:
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-          ?.productSkuId || '',
-      skuType: 'SUBSCRIPTION',
+      baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
+      skuId: selectedBasePlan?.productSkuId ?? '',
+      skuType: selectedBasePlan?.type ?? 'SUBSCRIPTION',
     },
     'offer',
     onSuccess,
@@ -160,15 +156,9 @@ const OffersScreen = ({ navigation, route }: Props) => {
     });
     startLoading();
     await initiateSubscription(
-      // selectedBasePlan?.productSkuId ?? '',
-      // selectedBasePlan?.basePlanIdentifier ?? '',
-      // selectedBasePlan?.offerIdentifier ?? ''
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-        ?.productSkuId || '',
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-        ?.basePlanIdentifier || '',
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
-        ?.offerIdentifier || ''
+      selectedBasePlan?.productSkuId ?? '',
+      selectedBasePlan?.basePlanIdentifier ?? '',
+      selectedBasePlan?.offerIdentifier ?? ''
     );
   };
 
@@ -181,25 +171,6 @@ const OffersScreen = ({ navigation, route }: Props) => {
 
   // const offerExpiryPosition =
   //   purchaseProducts?.templateDetails.otherMeta.offerExpiryPosition ?? '';
-
-  const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
-  // const startPurchase = useCallback(async (plan: ProductDetails) => {
-  // AnalyticsManager.logEvent({
-  //   eventType: EventEnum.AIGiftOptionBottomSheet,
-  //   eventName: 'Purchase option selected',
-  //   properties: {
-  //     ai_gift_option: plan.basePlanIdentifier,
-  //     type_of_chat: currentPersona,
-  //     source: 'AI chatbot',
-  //   },
-  // });
-  // onPurchaseStart();
-  // setCurrentPlan(plan);
-  // setTimeout(() => {
-  //   initiatePurchase(plan.productSkuId);
-  // }, 100);
-  // }, []);
-
   const validateCount = (count: string) => {
     return count === 'inf' ? '\u221E' : count;
   };
@@ -222,7 +193,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts?.productDetails, selectedBasePlan]);
 
-  const renderedOffering = selectedBasePlan?.items?.map((item) => {
+  const renderedOffering = selectedBasePlan?.items?.map((item, index) => {
     const data = getMetaData(
       item.name as PurchasableGroupTypes,
       item.itemLimit,
@@ -230,12 +201,17 @@ const OffersScreen = ({ navigation, route }: Props) => {
     );
     if (!data) return null;
     return (
-      <View key={item.name} style={styles.offeringInfoWrap}>
-        <FastImage source={data.source} style={styles.offeringIcon} />
-        <StyledText style={styles.offeringTitle} variant="c1-m">
-          {data.title}
-        </StyledText>
-      </View>
+      <React.Fragment key={item.name}>
+        <View style={styles.offeringInfoWrap}>
+          <FastImage source={data.source} style={styles.offeringIcon} />
+          <StyledText style={styles.offeringTitle} variant="c1-m">
+            {data.title}
+          </StyledText>
+        </View>
+        {index < selectedBasePlan.items.length - 1 && (
+          <View style={styles.divider} />
+        )}
+      </React.Fragment>
     );
   });
 
@@ -251,6 +227,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
           selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
         }
         onPressCard={() => {
+          if (loading) return;
           setSelectedBasePlan(plan);
         }}
       />
@@ -259,9 +236,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
 
   const buttonLabel = useMemo(() => {
     return (purchaseProducts?.productDetails?.length ?? 0) > 1
-      ? `Get ${validateCount(selectedBasePlan?.labelCount ?? '')} ${
-          selectedBasePlan?.label
-        } plan for ₹${selectedBasePlan?.price}`
+      ? `Get ${
+          selectedBasePlan?.labelCount === 'inf'
+            ? ''
+            : selectedBasePlan?.labelCount
+        } ${selectedBasePlan?.label} plan for ₹${selectedBasePlan?.price}`
       : `Only ₹${selectedBasePlan?.price} / ${selectedBasePlan?.label}`;
   }, [
     purchaseProducts?.productDetails?.length,

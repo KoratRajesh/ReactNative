@@ -111,7 +111,6 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   showRatingCard: data.showRatingCard,
   userAppConfig: data.userAppConfig,
   isWomensDayCampaignActive: data.isWomensDayCampaignActive,
-  purchaseScreenOffersMap: data.purchaseScreenOffersMap,
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {

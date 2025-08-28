@@ -163,7 +163,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       showPriceWhilePurchase: data.showPriceWhilePurchase,
       isWomensDayCampaignActive: data.isWomensDayCampaignActive,
-      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
     }),
   });
 
@@ -320,10 +319,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
   const isOfferActive = useMemo(
     () =>
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
-        ? hasPremium === false
+      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.show ??
+      false
+        ? !hasPremium
         : false,
-    [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, hasPremium]
+    [
+      hasPremium,
+      products?.data.profileLandingConfig?.premiumOfferBubbleMeta?.show,
+    ]
   );
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
@@ -542,10 +545,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const offerEndTime = useMemo(() => {
     return (
       new Date(
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || ''
+        products?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+          ?.offerExpiresAt ?? 0
       )?.getTime() || 0
     );
-  }, [initData]);
+  }, [
+    products?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+      ?.offerExpiresAt,
+  ]);
   const invalidateProducts = useCallback(() => {
     refetchProducts();
     refetchOfferProducts();
