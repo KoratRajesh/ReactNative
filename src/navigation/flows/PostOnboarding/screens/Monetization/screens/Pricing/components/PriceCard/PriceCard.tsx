@@ -114,10 +114,10 @@ const PriceCard = ({
   //TODO: update this logic
   const getofferItems = useCallback(() => {
     return {
-      priceBeforeDiscount: plan?.price,
+      priceBeforeDiscount: plan?.priceBeforeDiscount,
       price: plan?.pricePerUnit,
     };
-  }, [plan?.price, plan?.pricePerUnit]);
+  }, [plan?.priceBeforeDiscount, plan?.pricePerUnit]);
   // const getofferItems = useCallback(() => {
   //   if (isOfferActive && plan?.offers?.length > 0) {
   //     return {

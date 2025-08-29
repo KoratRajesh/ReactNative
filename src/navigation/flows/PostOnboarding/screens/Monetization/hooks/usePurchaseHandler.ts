@@ -13,7 +13,7 @@ import {
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  useFetchFlowProducts,
+  useFetchSingleFlowProducts,
   useFinishTransactionMutation,
   useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
@@ -38,7 +38,7 @@ const usePurchaseHandler = (
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
-  const { refetch: refetchProducts } = useFetchFlowProducts({
+  const { refetch: refetchProducts } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);

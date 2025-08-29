@@ -10,7 +10,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchAvailableItems } from '@api';
 import { useCallback } from 'react';
-import { useFetchFlowProducts } from '.';
+import { useFetchSingleFlowProducts } from '.';
 import { ProductFlow } from './useFetchAllFlowsProducts';
 
 type APIResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
@@ -29,7 +29,7 @@ const useFetchAvailableItems = <T = QueryData>({
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
-  const { data: products } = useFetchFlowProducts({
+  const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
   const authToken = useAuth((auth) => auth.token);

@@ -11,7 +11,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
-  useFetchFlowProducts,
+  useFetchSingleFlowProducts,
   useFetchInitData,
   useFetchUgcProfile,
   usePaginatedShortcutMatchQuery,
@@ -146,12 +146,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   });
 
   //OFFER PROFILE_LANDING_CONFIG
-  const { data: weekendOffer } = useFetchFlowProducts({
-    flowName: ProductFlow.WeekendOffer,
+  const { data: purchaseFlow } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
   });
   const premiumOfferBubbleMeta = useMemo(
-    () => weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
-    [weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+    () => purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
+    [purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
   );
   const isOfferActive = useMemo(
     () =>
@@ -551,12 +551,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const offerEndTime = useMemo(() => {
     return (
       new Date(
-        weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+        purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta
           ?.offerExpiresAt ?? 0
       )?.getTime() || 0
     );
   }, [
-    weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+    purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta
       ?.offerExpiresAt,
   ]);
 

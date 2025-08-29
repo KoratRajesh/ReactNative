@@ -32,7 +32,7 @@ import {
   useUserDetailsQuery,
   ShortcutProfilesQueryData,
   usePopulateChatInputQuery,
-  useFetchFlowProducts,
+  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -79,7 +79,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     select: (data) => data.isOffersFlowEnabled,
   });
 
-  const { data: products } = useFetchFlowProducts({
+  const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {

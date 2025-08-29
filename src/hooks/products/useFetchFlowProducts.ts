@@ -5,17 +5,20 @@ import {
   retryDelayCondition,
 } from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
-import { useAuth, useSignInStatus } from '../auth';
+import { useAuth } from '../auth';
 
 import { fetchFlowProducts } from '@api';
+import { useQueryClient } from '@providers';
 import { ProductFlow } from './useFetchAllFlowsProducts';
 
 type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;
 type QueryData = {
   data: APIResponse['data'];
-  //   freePremiumData: APIResponse['data'];
-  //   cardMeta: APIResponse['cardMeta'];
 };
+
+export type FlowProducts = Awaited<
+  ReturnType<typeof fetchFlowProducts>
+>['data'];
 
 interface Options<TData>
   extends Omit<
@@ -23,30 +26,63 @@ interface Options<TData>
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: QueryData) => TData;
-  flowName: ProductFlow;
+  flowNames: ProductFlow[];
+  flow: 'weekend' | 'welcome';
 }
 
 const useFetchFlowProducts = <T = QueryData>(
-  { flowName, onError, ...options }: Options<T> = {
-    flowName: ProductFlow.PurchaseFlow,
+  { flowNames, flow, onError, ...options }: Options<T> = {
+    flowNames: [ProductFlow.PurchaseFlow],
+    flow: 'weekend',
   }
 ) => {
-  const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
 
   const fetchProductQuery = useQuery({
-    queryKey: QueryKeyGenerator.FlowProducts(flowName),
+    queryKey: QueryKeyGenerator.OffersItems(flow),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      const data = await fetchFlowProducts({ flowNames });
 
-      const data = await fetchFlowProducts({
-        flowNames: [flowName],
+      Object.entries(data.data.flowDetails).forEach(([flowName, details]) => {
+        queryClient.setQueryData<QueryData>(
+          QueryKeyGenerator.FlowProducts(flowName as ProductFlow),
+          {
+            data: {
+              ...data.data,
+              flowDetails: { [flowName]: details },
+            },
+          }
+        );
       });
+      queryClient.setQueryData<QueryData>(
+        QueryKeyGenerator.AllFlowProducts(),
+        (oldData) => {
+          if (!oldData) return data;
+          return {
+            ...oldData,
+            data: {
+              ...oldData.data,
+              flowDetails: {
+                ...oldData.data.flowDetails,
+                ...data.data.flowDetails,
+              },
+              isIosSubscriptionOffersEnabled:
+                data.data.isIosSubscriptionOffersEnabled ??
+                oldData.data.isIosSubscriptionOffersEnabled,
+              profileLandingConfig:
+                data.data.profileLandingConfig ??
+                oldData.data.profileLandingConfig,
+            },
+          };
+        }
+      );
       return data;
     },
-    enabled: isSignedIn,
+    enabled: false,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {

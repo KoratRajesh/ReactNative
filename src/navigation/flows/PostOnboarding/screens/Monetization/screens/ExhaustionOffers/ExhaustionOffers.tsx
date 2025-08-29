@@ -1,7 +1,7 @@
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 import {
-  useFetchFlowProducts,
+  useFetchSingleFlowProducts,
   useOfferLimitMutation,
   useSaveOfferInteractionMutation,
 } from '@hooks';
@@ -50,7 +50,7 @@ const flowNameMap = {
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { data: products } = useFetchFlowProducts({
+  const { data: products } = useFetchSingleFlowProducts({
     flowName: flowNameMap[route.params.groupType],
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {

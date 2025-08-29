@@ -253,43 +253,110 @@ const MemeSwipeScreen = () => {
 
   const navigation = useNavigation<NavigationProp>();
 
-  const { refetch: refetchWeekendOffer } = useFetchFlowProducts({
-    flowName: ProductFlow.WeekendOffer,
+  const { refetch: refetchWelcomeOffers } = useFetchFlowProducts({
+    flow: 'welcome',
+    flowNames: [
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
+      ProductFlow.WelcomeOffer,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.ExhaustionFlowCompliment,
+    ],
   });
-  // const { refetch: refetchWelcomeOffer } = useFetchFlowProducts({
-  //   flowName: ProductFlow.WelcomeOffer,
-  // });
-  const openWeekendOffersScreen = useCallback(async () => {
-    await refetchWeekendOffer();
-    AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PremiumOfferScreen,
-      eventName: 'Offer triggered',
-      properties: {
-        // variant,
-      },
-    });
-    navigation.navigate('Monetization', {
-      screen: 'OffersScreen',
-      params: {
-        flowName: ProductFlow.WeekendOffer,
-        isTimerOnTop: false,
-      },
-    });
-    queryClient.setQueryData(
-      QueryKeyGenerator.Intervention(),
-      (data: InterventionQueryData) => {
-        return {
-          ...data,
-          showWeekendOffer: false,
-        };
+
+  const openWelcomeOffersScreen = useCallback(
+    async (isTimerOnTop: boolean) => {
+      const { data } = await refetchWelcomeOffers();
+      const flowDetails =
+        data?.data?.flowDetails?.[ProductFlow.WelcomeOffer] ?? [];
+      if (flowDetails.length > 0) {
+        const abExperiment = flowDetails[0]?.abExperiment;
+        AnalyticsManager.registerAdsEvent('trigger_welcome_offer');
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.PremiumOfferScreen,
+          eventName: 'Offer triggered',
+          properties: {
+            source: 'welcome_offer',
+            screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+            screen_ab_exp_name: abExperiment?.abExpName ?? '',
+            screen_ab_platform: abExperiment?.abPlatform ?? '',
+          },
+        });
+        navigation.navigate('Monetization', {
+          screen: 'OffersScreen',
+          params: {
+            flowName: ProductFlow.WelcomeOffer,
+            isTimerOnTop,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showWelcomeOffer: {
+                showIntervention: false,
+              },
+            };
+          }
+        );
       }
-    );
-  }, [navigation, queryClient, refetchWeekendOffer]);
+    },
+    [navigation, queryClient, refetchWelcomeOffers]
+  );
+
+  const { refetch: refetchWeekendOffers } = useFetchFlowProducts({
+    flow: 'weekend',
+    flowNames: [
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
+      ProductFlow.WeekendOffer,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.ExhaustionFlowCompliment,
+    ],
+  });
+
+  const openWeekendOffersScreen = useCallback(async () => {
+    const { data } = await refetchWeekendOffers();
+    const flowDetails =
+      data?.data?.flowDetails?.[ProductFlow.WeekendOffer] ?? [];
+    if (flowDetails.length > 0) {
+      const abExperiment = flowDetails[0]?.abExperiment;
+      AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Offer triggered',
+        properties: {
+          source: 'weekend_offer',
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+        },
+      });
+      navigation.navigate('Monetization', {
+        screen: 'OffersScreen',
+        params: {
+          flowName: ProductFlow.WeekendOffer,
+          isTimerOnTop: false,
+        },
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showWeekendOffer: false,
+          };
+        }
+      );
+    }
+  }, [navigation, queryClient, refetchWeekendOffers]);
 
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
       openWeekendOffersScreen();
+    } else if (interventionData?.showWelcomeOffer.showIntervention) {
+      openWelcomeOffersScreen(interventionData?.showWelcomeOffer.isForReminder);
     } else if (interventionData?.showTwoXMemeModalActive) {
       setShowTwoXMemeModal(true);
       queryClient.setQueryData(
@@ -360,6 +427,8 @@ const MemeSwipeScreen = () => {
     interventionData?.showTwoXMemeModalActive,
     interventionData?.showNudgeShortcutIntervention,
     openWeekendOffersScreen,
+    interventionData?.showWelcomeOffer,
+    openWelcomeOffersScreen,
   ]);
   //Finish Behavior Score Logic
 

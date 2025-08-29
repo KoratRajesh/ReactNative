@@ -35,6 +35,9 @@ const useFetchSingleFlowProducts = <T = QueryData>(
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+  const allFlows = queryClient.getQueryData<QueryData>(
+    QueryKeyGenerator.AllFlowProducts()
+  );
 
   const fetchProductQuery = useQuery({
     queryKey: QueryKeyGenerator.FlowProducts(flowName),
@@ -43,36 +46,13 @@ const useFetchSingleFlowProducts = <T = QueryData>(
         throw new Error('User not authenticated!');
       }
 
-      // ✅ Check if AllFlowProducts already cached
-      const allFlows = queryClient.getQueryData<QueryData>(
-        QueryKeyGenerator.AllFlowProducts()
-      );
-
-      const cachedFlow = allFlows?.data?.flowDetails?.[flowName];
-      if (cachedFlow) {
-        console.log('=======> cached data ===>');
-        return {
-          success: true,
-          data: {
-            isIosSubscriptionOffersEnabled:
-              allFlows?.data?.isIosSubscriptionOffersEnabled ?? false,
-            flowDetails: {
-              [flowName]: cachedFlow ?? [],
-            },
-            profileLandingConfig: allFlows?.data?.profileLandingConfig,
-          },
-        } as QueryData;
-      }
-
-      // ✅ Otherwise fetch only this single flow and cache it
-      console.log('=======> call single flow call ===>');
       const data = await fetchFlowProducts({
         flowNames: [flowName],
       });
 
       return data;
     },
-    enabled: isSignedIn,
+    enabled: isSignedIn && allFlows !== undefined,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => retryCondition(count, error),
@@ -83,6 +63,34 @@ const useFetchSingleFlowProducts = <T = QueryData>(
     onError: (error) => {
       onError?.(error);
       Logger.error({ error: error as Error });
+    },
+    onSuccess: (newData) => {
+      const typed = newData as QueryData;
+      queryClient.setQueryData<QueryData>(
+        QueryKeyGenerator.AllFlowProducts(),
+        (oldData) => {
+          if (!oldData) return typed;
+          return {
+            ...oldData,
+            data: {
+              ...oldData.data,
+              flowDetails: {
+                ...oldData.data.flowDetails,
+                [flowName]:
+                  typed.data?.flowDetails?.[flowName] ??
+                  oldData.data.flowDetails?.[flowName] ??
+                  [],
+              },
+              isIosSubscriptionOffersEnabled:
+                typed.data.isIosSubscriptionOffersEnabled ??
+                oldData.data.isIosSubscriptionOffersEnabled,
+              profileLandingConfig:
+                typed.data.profileLandingConfig ??
+                oldData.data.profileLandingConfig,
+            },
+          };
+        }
+      );
     },
     ...options,
   });

@@ -7,7 +7,7 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchFlowProducts, useOfferLimitMutation } from '@hooks';
+import { useFetchSingleFlowProducts, useOfferLimitMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
@@ -37,7 +37,7 @@ import {
 } from '@api/v1/products/types';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
-  const { data: products } = useFetchFlowProducts({
+  const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
@@ -49,6 +49,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       products?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ?? [];
     return flowDetails[0] ?? null;
   }, [products]);
+
+  const abExperiment = useMemo(() => {
+    return purchaseProducts?.abExperiment;
+  }, [purchaseProducts.abExperiment]);
 
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
@@ -309,11 +313,22 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         eventName: 'Screen Opened',
         properties: {
           source: route.params.source,
+          ...{
+            screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+            screen_ab_exp_name: abExperiment?.abExpName ?? '',
+            screen_ab_platform: abExperiment?.abPlatform ?? '',
+          },
         },
       });
       firstTimeRef.current = false;
     }
-  }, [markOfferLimit, route.params.source]);
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    markOfferLimit,
+    route.params.source,
+  ]);
 
   useEffect(() => {
     handleInitialSelection();

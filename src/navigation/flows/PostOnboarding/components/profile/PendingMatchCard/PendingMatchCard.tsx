@@ -10,7 +10,7 @@ import {
 } from '@components';
 import {
   useFetchAvailableItems,
-  useFetchFlowProducts,
+  useFetchSingleFlowProducts,
   useFetchInitData,
   useFetchOfferLimits,
   useInitDataMutation,
@@ -98,7 +98,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
-    const { data: products } = useFetchFlowProducts({
+    const { data: products } = useFetchSingleFlowProducts({
       flowName: ProductFlow.PurchaseDropOffFlow,
     });
     const isIosSubscriptionOffersEnabled = useMemo(() => {

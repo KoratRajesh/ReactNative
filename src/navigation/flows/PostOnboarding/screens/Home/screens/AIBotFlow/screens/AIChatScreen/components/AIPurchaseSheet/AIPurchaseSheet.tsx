@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFetchFlowProducts, useFetchInitData } from '@hooks';
+import { useFetchSingleFlowProducts, useFetchInitData } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
@@ -25,7 +25,7 @@ const AIPurchaseSheet = ({
   onPurchaseStart,
   onPurchaseSuccess,
 }: Props) => {
-  const { data: aiPlans } = useFetchFlowProducts({
+  const { data: aiPlans } = useFetchSingleFlowProducts({
     flowName: flowNameMap[currentPersona],
   });
   const aiProducts = useMemo(() => {

@@ -13,7 +13,7 @@ import {
 } from '../Pricing/components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchFlowProducts } from '@hooks';
+import { useFetchSingleFlowProducts } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -33,7 +33,7 @@ import {
   purchaseErrorListener,
   purchaseUpdatedListener,
 } from 'react-native-iap';
-import OfferCountdown from './OfferCountdown';
+// import OfferCountdown from './OfferCountdown';
 import { getUniqueSkusForFlow } from '../../utils';
 
 const metaDataMap = {
@@ -82,7 +82,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
-  const { data: products, refetch } = useFetchFlowProducts({
+  const { data: products } = useFetchSingleFlowProducts({
     flowName: flowName,
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
@@ -116,14 +116,6 @@ const OffersScreen = ({ navigation, route }: Props) => {
       console.log('error', error);
     });
   }, []);
-
-  const callRefetch = useRef(false);
-  useEffect(() => {
-    if (!callRefetch.current) {
-      callRefetch.current = true;
-      refetch();
-    }
-  }, [refetch]);
 
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -347,10 +339,15 @@ const OffersScreen = ({ navigation, route }: Props) => {
                 start={{ x: 0, y: 0.5 }}
                 style={styles.gradient}
               >
-                <OfferCountdown
+                <Timer
+                  color={colors.common.white}
                   timeInMs={offerEndTime - Date.now()}
                   onTimeEnd={onTimeEnd}
                 />
+                {/* <OfferCountdown
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={onTimeEnd}
+                /> */}
               </LinearGradient>
             </Show>
           </LinearGradient>

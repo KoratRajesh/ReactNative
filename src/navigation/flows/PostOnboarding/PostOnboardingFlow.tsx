@@ -423,7 +423,7 @@ const PostOnboardingFlow = () => {
   });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
-  useFetchAllFlowsProducts({
+  const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
       ProductFlow.ExhaustionFlowSupervibe,
@@ -2752,7 +2752,18 @@ const PostOnboardingFlow = () => {
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
             } else if (interventionData.type === 'WELCOME_OFFER') {
-              welcomeOfferFlow(interventionData);
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showWelcomeOffer: {
+                      showIntervention: true,
+                      isForReminder: interventionData.subtype === 'REMINDER',
+                    },
+                  };
+                }
+              );
             } else if (
               interventionData.type === 'PRODUCTS_API_V2' &&
               interventionData.subtype === 'REFETCH_ALL'
@@ -3014,19 +3025,6 @@ const PostOnboardingFlow = () => {
         }
       );
     }, 8000);
-  };
-  const refetchAllProducts = () => {
-    //
-  };
-  const welcomeOfferFlow = async (interventionData: Intervention) => {
-    //refetch welcome
-    navigation.navigate('Monetization', {
-      screen: 'OffersScreen',
-      params: {
-        flowName: ProductFlow.WelcomeOffer,
-        isTimerOnTop: interventionData.subtype === 'REMINDER',
-      },
-    });
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();

@@ -33,7 +33,7 @@ import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  useFetchFlowProducts,
+  useFetchSingleFlowProducts,
   useFetchInitData,
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
@@ -93,9 +93,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [profilesList?.pages]
   );
 
-  const { data: products, refetch: refetchProducts } = useFetchFlowProducts({
-    flowName: ProductFlow.PurchaseFlow,
-  });
+  const { data: products, refetch: refetchProducts } =
+    useFetchSingleFlowProducts({
+      flowName: ProductFlow.PurchaseFlow,
+    });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
@@ -105,6 +106,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
       products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
     return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
   }, [products, shortcutScreen]);
+
+  const abExperiment = useMemo(() => {
+    const info = purchaseProducts[0] ?? null;
+    return info?.abExperiment;
+  }, [purchaseProducts]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -242,10 +248,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
         validityCount,
         validityType,
         groupType: selectedPlans[index]?.productDetails?.groupType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
       },
     });
     openSuccessModal();
   }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
     index,
     openSuccessModal,
     refetchProfiles,
