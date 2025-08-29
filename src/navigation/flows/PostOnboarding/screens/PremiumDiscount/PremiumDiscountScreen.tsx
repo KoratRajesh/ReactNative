@@ -40,6 +40,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ?? [];
@@ -270,6 +274,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       initiatePurchase(skuId);
     } else {
       if (
+        isIosSubscriptionOffersEnabled &&
         Platform.OS === 'ios' &&
         selectedBasePlan?.isOffer &&
         selectedBasePlan.offerIdentifier &&
@@ -284,10 +289,15 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
   }, [
     buttonLabel,
-    selectedBasePlan,
+    selectedBasePlan?.offerCode,
+    selectedBasePlan?.productSkuId,
+    selectedBasePlan?.basePlanIdentifier,
+    selectedBasePlan?.offerIdentifier,
+    selectedBasePlan?.isOffer,
     logPurchaseScreenEvents,
     startLoading,
     initiatePurchase,
+    isIosSubscriptionOffersEnabled,
     initiateSubscription,
   ]);
 

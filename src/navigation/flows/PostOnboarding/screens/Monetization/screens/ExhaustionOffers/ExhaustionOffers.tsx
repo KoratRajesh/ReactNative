@@ -53,6 +53,10 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchFlowProducts({
     flowName: flowNameMap[route.params.groupType],
   });
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
     const flow = flowNameMap[route.params.groupType];
     const flowDetails = products?.data?.flowDetails?.[flow] ?? [];
@@ -404,6 +408,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       validityType !== 'Lifetime'
     ) {
       if (
+        isIosSubscriptionOffersEnabled &&
         Platform.OS === 'ios' &&
         selectedBasePlan?.isOffer &&
         selectedBasePlan.offerIdentifier &&
@@ -432,6 +437,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     logPurchaseScreenEvents,
     route.params.groupType,
     startLoading,
+    isIosSubscriptionOffersEnabled,
     initiateSubscription,
     initiatePurchase,
   ]);

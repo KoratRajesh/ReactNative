@@ -96,6 +96,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data: products, refetch: refetchProducts } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
   const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
@@ -402,6 +406,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
     if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
       if (
+        isIosSubscriptionOffersEnabled &&
         Platform.OS === 'ios' &&
         currentPlan?.productDetails.isOffer &&
         currentPlan?.productDetails.offerIdentifier &&
@@ -428,6 +433,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     initiateSubscription,
     logPurchaseScreenEvents,
     startLoading,
+    isIosSubscriptionOffersEnabled,
   ]);
 
   const buttonLabel = useMemo(() => {
