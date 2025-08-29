@@ -8,7 +8,6 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { PurchasableGroupTypes } from '@types';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import {
@@ -27,7 +26,6 @@ import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  useFetchAvailableItems,
   useFetchFlowProducts,
   useFetchInitData,
   usePaginatedShortcutMatchQuery,
@@ -98,10 +96,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const flowDetails = flowData[ProductFlow.PurchaseFlow];
     return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
   }, [products?.data?.flowDetails, shortcutScreen]);
-
-  const { data: hasPremium } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
-  });
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -177,21 +171,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     },
     [route.params.source]
   );
-
-  const isPremiumNudgeVisible = useMemo(() => {
-    const excludedNudgeGroupTypes: PurchasableGroupTypes[] = [
-      'SHORTCUT_PROFILE',
-      'READ_RECEIPT',
-    ];
-    return (
-      !isCarouselSwipeable &&
-      !hasPremium &&
-      selectedPlans[index] &&
-      !excludedNudgeGroupTypes.includes(
-        selectedPlans[index]?.productDetails?.groupType
-      )
-    );
-  }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
   const { sendEvents } = useSendAdEvents();
 
@@ -332,6 +311,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [initialIndex]);
 
   useEffect(() => {
+    setIsCarouselSwipeable(route.params.isSwipeable);
+  }, [route.params.isSwipeable]);
+
+  useEffect(() => {
     if (purchaseProducts.length > 0) {
       const { selectedPlanIds } = getSelectedPlanIdsForFlow(
         purchaseProducts.map((flow) => flow.productDetails)
@@ -350,15 +333,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
-
-  const onPressPremiumNudge = useCallback(() => {
-    logPurchaseScreenEvents('Open Premium Purchase Screen V2', {
-      via: selectedPlans[index]?.productDetails?.groupType,
-    });
-    setIsCarouselSwipeable(true);
-    carouselRef.current?.scrollTo({ index: 0 });
-    setIsCarouselSwipeable(true);
-  }, [index, logPurchaseScreenEvents, selectedPlans]);
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
@@ -476,12 +450,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
           renderItem={({ item }) => (
             <PricingItem
-              isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item.productDetails}
               templateDetails={item.templateDetails}
-              onPressNudge={onPressPremiumNudge}
               onSelectPlan={onSelectPlan}
             />
           )}

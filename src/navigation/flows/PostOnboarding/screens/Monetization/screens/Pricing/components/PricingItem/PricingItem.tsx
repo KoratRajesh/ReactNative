@@ -1,9 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 import { useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import FreePremiumCard from '../FreePremiumCard';
 import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';
 import PriceCard from '../PriceCard';
@@ -13,34 +12,6 @@ import styles from './styles';
 import { useFetchInitData } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const selectionText = {
-  SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
-  SUPERLIKE: {
-    title: 'Select quantity',
-    metaText: 'Premium users get 5 supervibes per week',
-    highlightedText: '5 supervibes',
-  },
-  COMPLIMENT: {
-    title: 'Select quantity',
-    metaText: 'Premium users get up to 2 compliments per week',
-    highlightedText: '2 compliments',
-  },
-  TWO_X_MEMES: {
-    title: 'Select days',
-    metaText: 'Premium users get 2x profiles everyday',
-    highlightedText: '2x profiles',
-  },
-  READ_RECEIPT: {
-    title: 'Select numbers of chatrooms',
-    metaText: '',
-    highlightedText: '',
-  },
-  SHORTCUT_PROFILE: {
-    title: 'Select a quantity',
-    metaText: '',
-    highlightedText: '',
-  },
-};
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
  * Needs refactoring with proper abstraction
@@ -51,8 +22,6 @@ const PricingItem = ({
   setHeight,
   onSelectPlan,
   selectedState,
-  isPremiumNudgeVisible,
-  onPressNudge,
   templateDetails,
 }: Props) => {
   const { data: isWomensDayCampaignActive } = useFetchInitData({
@@ -183,15 +152,6 @@ const PricingItem = ({
           >
             <View style={styles.plansWrapper}>{renderedPlans}</View>
           </ScrollView>
-          <Show when={isPremiumNudgeVisible}>
-            <Pressable style={styles.freeCardWrapper} onPress={onPressNudge}>
-              <FreePremiumCard
-                // highlightedText={selectionText[groupType]['highlightedText']}
-                highlightedText={'5 supervibes'}
-                text={selectionText[groupType]['metaText']}
-              />
-            </Pressable>
-          </Show>
         </View>
       </ScrollView>
     </>

@@ -10,8 +10,6 @@ export type Props = {
     label: string,
     productDetails: ProductDetails
   ) => void;
-  isPremiumNudgeVisible: boolean;
-  onPressNudge: () => void;
   selectedState: SelectedPlan[];
   isOfferActive?: boolean;
 };
