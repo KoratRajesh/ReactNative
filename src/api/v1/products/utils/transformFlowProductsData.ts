@@ -85,6 +85,8 @@ const transformFlowProducts = (
 ): FetchFlowProductsResponse => {
   const { premium_offer_bubble_meta } = data?.profile_landing_config ?? {};
   const transformedData: FetchFlowProductsResponse = {
+    isIosSubscriptionOffersEnabled:
+      data.is_ios_subscription_offers_enabled ?? false,
     profileLandingConfig: {
       premiumOfferBubbleMeta: premium_offer_bubble_meta
         ? {
@@ -98,7 +100,7 @@ const transformFlowProducts = (
     flowDetails: {},
   };
   Object.entries(data.flow_details).forEach(([key, value]) => {
-    transformedData.flowDetails[key] = value.map((item) =>
+    transformedData.flowDetails[key] = (value ?? []).map((item) =>
       transformFlowDetailItems(item)
     );
   });

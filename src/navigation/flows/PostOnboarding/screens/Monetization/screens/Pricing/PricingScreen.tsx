@@ -96,13 +96,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data: products, refetch: refetchProducts } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
   });
-
   const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
-    const flowData = products?.data?.flowDetails;
-    if (!flowData) return [];
-    const flowDetails = flowData[ProductFlow.PurchaseFlow];
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
     return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
-  }, [products?.data?.flowDetails, shortcutScreen]);
+  }, [products, shortcutScreen]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);

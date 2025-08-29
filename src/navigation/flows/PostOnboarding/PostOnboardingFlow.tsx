@@ -425,14 +425,13 @@ const PostOnboardingFlow = () => {
 
   useFetchAllFlowsProducts({
     flowNames: [
-      ProductFlow.WeekendOffer,
+      ProductFlow.ExhaustionFlowCompliment,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
-      ProductFlow.PurchaseDropOffFlow,
-      ProductFlow.ExhaustionFlowCompliment,
-      ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.PurchaseFlow,
     ],
   });
 
@@ -2755,6 +2754,11 @@ const PostOnboardingFlow = () => {
             } else if (interventionData.type === 'WELCOME_OFFER') {
               welcomeOfferFlow(interventionData);
             } else if (
+              interventionData.type === 'PRODUCTS_API_V2' &&
+              interventionData.subtype === 'REFETCH_ALL'
+            ) {
+              refetchAllProducts();
+            } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
             ) {
@@ -3010,6 +3014,9 @@ const PostOnboardingFlow = () => {
         }
       );
     }, 8000);
+  };
+  const refetchAllProducts = () => {
+    //
   };
   const welcomeOfferFlow = async (interventionData: Intervention) => {
     //refetch welcome

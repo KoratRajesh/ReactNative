@@ -25,6 +25,7 @@ import {
 } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
+  useFetchFlowProducts,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -251,41 +252,44 @@ const MemeSwipeScreen = () => {
   };
 
   const navigation = useNavigation<NavigationProp>();
+
+  const { refetch: refetchWeekendOffer } = useFetchFlowProducts({
+    flowName: ProductFlow.WeekendOffer,
+  });
+  // const { refetch: refetchWelcomeOffer } = useFetchFlowProducts({
+  //   flowName: ProductFlow.WelcomeOffer,
+  // });
+  const openWeekendOffersScreen = useCallback(async () => {
+    await refetchWeekendOffer();
+    AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PremiumOfferScreen,
+      eventName: 'Offer triggered',
+      properties: {
+        // variant,
+      },
+    });
+    navigation.navigate('Monetization', {
+      screen: 'OffersScreen',
+      params: {
+        flowName: ProductFlow.WeekendOffer,
+        isTimerOnTop: false,
+      },
+    });
+    queryClient.setQueryData(
+      QueryKeyGenerator.Intervention(),
+      (data: InterventionQueryData) => {
+        return {
+          ...data,
+          showWeekendOffer: false,
+        };
+      }
+    );
+  }, [navigation, queryClient, refetchWeekendOffer]);
+
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
-      AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
-      // const variant =
-      //   remoteConfig().getString('offer_screen_variant') || 'SINGLE_PRODUCT';
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
-        eventName: 'Offer triggered',
-        properties: {
-          // variant,
-        },
-      });
-      // if (variant === 'SINGLE_PRODUCT') {
-      // navigation.navigate('Monetization', {
-      //   screen: 'WeekendOffer',
-      // });
-      // } else {
-      // navigation.navigate('Offersnew');
-      // }
-      navigation.navigate('Monetization', {
-        screen: 'OffersScreen',
-        params: {
-          flowName: ProductFlow.WeekendOffer,
-          isTimerOnTop: false,
-        },
-      });
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showWeekendOffer: false,
-          };
-        }
-      );
+      openWeekendOffersScreen();
     } else if (interventionData?.showTwoXMemeModalActive) {
       setShowTwoXMemeModal(true);
       queryClient.setQueryData(
@@ -355,6 +359,7 @@ const MemeSwipeScreen = () => {
     interventionData?.showWeekendOffer,
     interventionData?.showTwoXMemeModalActive,
     interventionData?.showNudgeShortcutIntervention,
+    openWeekendOffersScreen,
   ]);
   //Finish Behavior Score Logic
 

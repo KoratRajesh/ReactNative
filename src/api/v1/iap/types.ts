@@ -27,6 +27,7 @@ interface PurchasedItemDetailsRaw {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+    items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
 }
 

@@ -58,7 +58,7 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
-    items: { item_limit_type: string; item_limit: number; name: string }[];
+    items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
 };
 
@@ -183,9 +183,10 @@ export type FetchOfferLimitsResponse =
 export type FetchFlowProductsRawResponse = {
   success: boolean;
   data: {
+    is_ios_subscription_offers_enabled: boolean;
     profile_landing_config?: ProfileLandingConfigRaw;
     flow_details: {
-      [key: string]: FlowScreenProductsResponseRaw[];
+      [key: string]: FlowScreenProductsResponseRaw[] | null;
     };
   };
 };
@@ -195,6 +196,7 @@ export type ProfileLandingConfigRaw = {
     show: boolean;
     discount_percentage: number;
     offer_expires_at: number;
+    offer_type: string;
   };
 };
 

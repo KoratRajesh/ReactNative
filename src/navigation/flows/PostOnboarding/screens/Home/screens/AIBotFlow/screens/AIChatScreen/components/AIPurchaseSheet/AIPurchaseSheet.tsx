@@ -29,12 +29,10 @@ const AIPurchaseSheet = ({
     flowName: flowNameMap[currentPersona],
   });
   const aiProducts = useMemo(() => {
-    const data = aiPlans?.data?.flowDetails;
-    if (!data) return null;
     const flow = flowNameMap[currentPersona];
-    const screen = data[flow];
-    return screen?.length > 0 ? screen[0].productDetails : null;
-  }, [aiPlans?.data, currentPersona]);
+    const screens = aiPlans?.data?.flowDetails?.[flow] ?? [];
+    return screens[0]?.productDetails ?? null;
+  }, [aiPlans, currentPersona]);
 
   const { data: aiBotData } = useFetchInitData({
     select: (data) => data.aiBotData,

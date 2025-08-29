@@ -41,12 +41,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
-    const flowData = products?.data?.flowDetails;
-    if (!flowData) return null;
-    const flow = ProductFlow.PurchaseDropOffFlow;
-    const flowDetails = flowData[flow];
-    return flowDetails?.[0] ?? null;
-  }, [products?.data]);
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ?? [];
+    return flowDetails[0] ?? null;
+  }, [products]);
 
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
@@ -363,7 +361,6 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
               />
             </View>
           </View>
-          {/* {titleElement} */}
           <HighlightedText
             exactMatch
             color={colors.primary.blueShadesBlue_4}

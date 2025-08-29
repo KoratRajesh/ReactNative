@@ -48,15 +48,18 @@ const useFetchSingleFlowProducts = <T = QueryData>(
         QueryKeyGenerator.AllFlowProducts()
       );
 
-      if (allFlows?.data?.flowDetails?.[flowName]) {
+      const cachedFlow = allFlows?.data?.flowDetails?.[flowName];
+      if (cachedFlow) {
         console.log('=======> cached data ===>');
         return {
           success: true,
           data: {
+            isIosSubscriptionOffersEnabled:
+              allFlows?.data?.isIosSubscriptionOffersEnabled ?? false,
             flowDetails: {
-              [flowName]: allFlows.data.flowDetails[flowName],
+              [flowName]: cachedFlow ?? [],
             },
-            profileLandingConfig: allFlows.data.profileLandingConfig,
+            profileLandingConfig: allFlows?.data?.profileLandingConfig,
           },
         } as QueryData;
       }

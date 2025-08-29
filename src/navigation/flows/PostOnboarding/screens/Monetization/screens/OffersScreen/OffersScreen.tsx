@@ -86,11 +86,9 @@ const OffersScreen = ({ navigation, route }: Props) => {
     flowName: flowName,
   });
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
-    const flowData = products?.data?.flowDetails;
-    if (!flowData) return null;
-    const flowDetails = flowData[flowName];
-    return flowDetails?.[0] ?? null;
-  }, [flowName, products?.data?.flowDetails]);
+    const flowDetails = products?.data?.flowDetails?.[flowName] ?? [];
+    return flowDetails[0] ?? null;
+  }, [flowName, products]);
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
