@@ -36,13 +36,6 @@ import {
   ProductDetails,
 } from '@api/v1/products/types';
 
-// const flowNameMap = {
-//   SUPERLIKE: ProductFlow.PurchaseDropOffFlow,
-//   COMPLIMENT: ProductFlow.PurchaseDropOffFlow,
-//   TWO_X_MEMES: ProductFlow.PurchaseDropOffFlow,
-//   //TODO: add required flows
-// };
-
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
@@ -318,28 +311,22 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     handleInitialSelection();
   }, [handleInitialSelection]);
 
-  const getLabel = (groupType: string) => {
-    switch (groupType) {
-      case 'COMPLIMENT':
-        return 'Compliment';
-      case 'SUPERLIKE':
-      case 'SUPERVIBE':
-        return 'Supervibe';
-      default:
-        return groupType;
-    }
+  const mappedGroupType =
+    route.params.groupType === 'SUPERLIKE' ? 'SUPERVIBE' : 'COMPLIMENT';
+  const LABELS: Record<string, string> = {
+    COMPLIMENT: 'Compliment',
+    SUPERLIKE: 'Supervibe',
+    SUPERVIBE: 'Supervibe',
   };
+  const getLabel = (groupType: string) => LABELS[groupType] ?? groupType;
   const screenTypeInfo = selectedBasePlan?.items.find(
-    (item) =>
-      item.name ===
-      (route.params.groupType === 'SUPERLIKE' ? 'SUPERVIBE' : 'COMPLIMENT')
+    (item) => item.name === mappedGroupType
   );
+  const label = getLabel(route.params.groupType);
   const count =
-    screenTypeInfo != null
-      ? `${screenTypeInfo.itemLimit} ${
-          screenTypeInfo.itemLimit > 1
-            ? `${getLabel(route.params.groupType)}s`
-            : getLabel(route.params.groupType)
+    screenTypeInfo?.itemLimit != null
+      ? `${screenTypeInfo.itemLimit} ${label}${
+          screenTypeInfo.itemLimit > 1 ? 's' : ''
         }`
       : '';
   const title = `Premium users get up to ${count} per week`;
