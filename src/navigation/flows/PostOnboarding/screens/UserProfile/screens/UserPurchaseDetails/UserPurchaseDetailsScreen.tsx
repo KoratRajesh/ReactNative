@@ -110,8 +110,8 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     <FastImage
                       source={
                         item.name === 'SUPERVIBE'
-                          ? require('@images/user-profile/SuperlikeCircle.webp')
-                          : require('@images/user-profile/SuperlikeCircle.webp')
+                          ? require('@images/user-profile/supervibe-v2.webp')
+                          : require('@images/user-profile/compliment-v2.webp')
                       }
                       style={{
                         aspectRatio: 1,
