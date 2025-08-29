@@ -83,6 +83,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 

@@ -35,6 +35,7 @@ import {
 } from 'react-native-iap';
 // import OfferCountdown from './OfferCountdown';
 import { getUniqueSkusForFlow } from '../../utils';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -86,6 +87,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     flowName: flowName,
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 
@@ -93,6 +95,10 @@ const OffersScreen = ({ navigation, route }: Props) => {
     const flowDetails = products?.data?.flowDetails?.[flowName] ?? [];
     return flowDetails[0] ?? null;
   }, [flowName, products]);
+
+  const abExperiment = useMemo(() => {
+    return purchaseProducts?.abExperiment;
+  }, [purchaseProducts?.abExperiment]);
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
@@ -178,7 +184,18 @@ const OffersScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Buy Button',
       properties: {
-        source: 'Weekend Offer Screen',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
+        source:
+          flowName === ProductFlow.WelcomeOffer
+            ? 'welcome_offer'
+            : 'weekend_offer',
       },
     });
     if (selectedBasePlan?.validityType !== 'LIFETIME') {
@@ -227,6 +244,33 @@ const OffersScreen = ({ navigation, route }: Props) => {
     [selectedBasePlan?.groupType]
   );
 
+  const firstTimeRef = useRef(true);
+  useEffect(() => {
+    if (firstTimeRef.current) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Screen Opened',
+        properties: {
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+          type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
+          source:
+            flowName === ProductFlow.WelcomeOffer
+              ? 'welcome_offer'
+              : 'weekend_offer',
+        },
+      });
+      firstTimeRef.current = false;
+    }
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    isTimerOnTop,
+  ]);
+
   useEffect(() => {
     if (
       selectedBasePlan === undefined &&
@@ -271,6 +315,24 @@ const OffersScreen = ({ navigation, route }: Props) => {
         }
         onPressCard={() => {
           if (loading) return;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PremiumOfferScreen,
+            eventName: 'Option Selected',
+            properties: {
+              option: plan.validityType,
+              screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+              screen_ab_exp_name: abExperiment?.abExpName ?? '',
+              screen_ab_platform: abExperiment?.abPlatform ?? '',
+              product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
+              product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
+              product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
+              type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
+              source:
+                flowName === ProductFlow.WelcomeOffer
+                  ? 'welcome_offer'
+                  : 'weekend_offer',
+            },
+          });
           setSelectedBasePlan(plan);
         }}
       />

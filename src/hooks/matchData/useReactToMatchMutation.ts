@@ -458,6 +458,9 @@ const useReactToMatchMutation = ({
             skuId: data.premiumDetails?.skuId
               ? data.premiumDetails?.skuId
               : oldData.premiumDetails?.skuId,
+            items: data.premiumDetails?.items
+              ? data.premiumDetails?.items
+              : oldData.premiumDetails?.items,
           };
           return {
             ...oldData,

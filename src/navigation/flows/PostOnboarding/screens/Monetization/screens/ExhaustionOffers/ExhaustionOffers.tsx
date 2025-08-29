@@ -54,6 +54,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     flowName: flowNameMap[route.params.groupType],
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 

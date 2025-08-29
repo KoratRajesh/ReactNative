@@ -153,6 +153,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     () => purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
     [purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
   );
+
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return purchaseFlow?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [purchaseFlow?.data.isIosSubscriptionOffersEnabled]);
+
   const isOfferActive = useMemo(
     () =>
       premiumOfferBubbleMeta?.show ?? false
@@ -617,6 +623,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                         key={item.key}
                         discount={offerdiscountPercentage}
                         icon={item.icon}
+                        showChip={isIosSubscriptionOffersEnabled}
                         title={item.title}
                         discountAvailable={
                           item.discountAvailable ? isOfferActive : false
@@ -678,7 +685,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               initData?.isWomensDayCampaignActive ||
-              (isOfferActive && Platform.OS == 'android')
+              (isOfferActive && isIosSubscriptionOffersEnabled)
                 ? isValentineOfferVisible
                 : null
             }

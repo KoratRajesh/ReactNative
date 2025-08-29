@@ -40,14 +40,14 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         label: `${Math.max(data.itemsAvailable.compliment, 0)} left`,
         source: require('@images/user-profile/ThunderCircle.webp'),
         groupType: 'COMPLIMENT',
-        isVisible: data.itemsAvailable.compliment > 0,
+        isVisible: data.itemsAvailable.compliment > 0 || hasPremium,
       },
       {
         id: 2,
         label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
         source: require('@images/user-profile/SuperlikeCircle.webp'),
         groupType: 'SUPERLIKE',
-        isVisible: data.itemsAvailable.superlike > 0,
+        isVisible: data.itemsAvailable.superlike > 0 || hasPremium,
       },
       {
         id: 3,
@@ -65,7 +65,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       },
     ];
     return chips;
-  }, [data]);
+  }, [data, hasPremium]);
 
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
   const isShortcutAvailable = useMemo(

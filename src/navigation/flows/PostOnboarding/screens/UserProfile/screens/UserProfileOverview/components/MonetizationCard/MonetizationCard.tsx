@@ -13,6 +13,7 @@ const MonetizationCard = ({
   onPress,
   discountAvailable,
   discount,
+  showChip,
 }: Props) => {
   const discountText =
     discountAvailable && discount ? `${discount}% OFF` : null;
@@ -26,7 +27,7 @@ const MonetizationCard = ({
       }}
       onPress={onPress}
     >
-      {!!discountText && Platform.OS == 'android' && (
+      {!!discountText && showChip ? (
         <LinearGradient
           colors={['#0C6267', '#05252C'].reverse()}
           end={{ x: 0.9, y: 1 }}
@@ -54,7 +55,7 @@ const MonetizationCard = ({
             </StyledText>
           ) : null}
         </LinearGradient>
-      )}
+      ) : null}
       {!!discountText && Platform.OS == 'android' && (
         <View style={{ width: dimensions[3] }} />
       )}

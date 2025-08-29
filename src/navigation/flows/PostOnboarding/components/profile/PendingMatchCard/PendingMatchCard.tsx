@@ -36,6 +36,7 @@ import {
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -102,6 +103,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       flowName: ProductFlow.PurchaseDropOffFlow,
     });
     const isIosSubscriptionOffersEnabled = useMemo(() => {
+      if (Platform.OS === 'android') return true;
       return products?.data.isIosSubscriptionOffersEnabled ?? false;
     }, [products?.data.isIosSubscriptionOffersEnabled]);
 

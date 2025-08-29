@@ -41,6 +41,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 
@@ -49,10 +50,6 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       products?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ?? [];
     return flowDetails[0] ?? null;
   }, [products]);
-
-  const abExperiment = useMemo(() => {
-    return purchaseProducts?.abExperiment;
-  }, [purchaseProducts.abExperiment]);
 
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
@@ -313,22 +310,11 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         eventName: 'Screen Opened',
         properties: {
           source: route.params.source,
-          ...{
-            screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-            screen_ab_exp_name: abExperiment?.abExpName ?? '',
-            screen_ab_platform: abExperiment?.abPlatform ?? '',
-          },
         },
       });
       firstTimeRef.current = false;
     }
-  }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    markOfferLimit,
-    route.params.source,
-  ]);
+  }, [markOfferLimit, route.params.source]);
 
   useEffect(() => {
     handleInitialSelection();
