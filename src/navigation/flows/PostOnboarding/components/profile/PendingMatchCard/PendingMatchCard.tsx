@@ -10,6 +10,7 @@ import {
 } from '@components';
 import {
   useFetchAvailableItems,
+  useFetchFlowProducts,
   useFetchInitData,
   useFetchOfferLimits,
   useInitDataMutation,
@@ -35,7 +36,6 @@ import {
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -59,6 +59,7 @@ import { PaymentInvoiceModal } from '../../monetization';
 import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 import { ActionModal } from './components';
 import styles from './styles';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -97,6 +98,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
+    const { data: products } = useFetchFlowProducts({
+      flowName: ProductFlow.PurchaseDropOffFlow,
+    });
+    const isIosSubscriptionOffersEnabled = useMemo(() => {
+      return products?.data.isIosSubscriptionOffersEnabled ?? false;
+    }, [products?.data.isIosSubscriptionOffersEnabled]);
 
     const { data: syCacheData } = useSchmoozedYouCache({
       select: (data) => ({
@@ -202,7 +209,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
             !purchasedItemsDetails?.hasPremium &&
-            Platform.OS !== 'ios' &&
+            isIosSubscriptionOffersEnabled &&
             isEligible
           ) {
             setTimeout(() => {
@@ -220,6 +227,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [
         checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
+        isIosSubscriptionOffersEnabled,
         navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,

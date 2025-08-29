@@ -32,6 +32,7 @@ import {
   useUserDetailsQuery,
   ShortcutProfilesQueryData,
   usePopulateChatInputQuery,
+  useFetchFlowProducts,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -50,6 +51,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -76,6 +78,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
   });
+
+  const { data: products } = useFetchFlowProducts({
+    flowName: ProductFlow.PurchaseDropOffFlow,
+  });
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
 
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
@@ -398,8 +407,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
-          isEligible &&
-          Platform.OS !== 'ios'
+          isIosSubscriptionOffersEnabled &&
+          isEligible
         ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
@@ -432,6 +441,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
+      isIosSubscriptionOffersEnabled,
       queryClient,
       navigation,
       onOfferPaymentSuccess,
