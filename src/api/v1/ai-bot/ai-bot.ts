@@ -5,6 +5,7 @@ import {
   CreateGenieChatRoomParams,
   CreateGenieChatRoomResponse,
   GenieMessageModelRaw,
+  RetryMessageParams,
 } from '../chat/send/types';
 import { fetcher, getHeaders } from '@api/utils';
 import {
@@ -298,6 +299,28 @@ const createChatRoom = async({
   console.log(">>data",data,success)
   return data;
 }
+
+const retryMessage = async(payload:RetryMessageParams) => {
+  const {success,data} = await fetcher('/ai-bot/v1/genie/message/retry',{
+    method:'POST',
+    body:JSON.stringify(payload),
+  })
+  return data;
+}
+
+const getGeneiResponseLanguage = async ()=>{
+  const {success,data} = await fetcher('/ai-bot/v1/genie/preferences',{
+    method:'GET',
+  })
+  return data;
+}
+const setGeneiResponseLanguage = async (payload:{languages: string[]})=>{
+  const {success,data} = await fetcher('/ai-bot/v1/genie/preferences',{
+    method:'POST',
+    body:JSON.stringify(payload),
+  })
+  return data;
+}
 export {
   sendFeedback,
   sendMessageToBot,
@@ -308,5 +331,8 @@ export {
   createAIBotChatroom,
   initBotApi,
   sendGenieMessage,
-  createChatRoom
+  createChatRoom,
+  retryMessage,
+  getGeneiResponseLanguage,
+  setGeneiResponseLanguage
 };

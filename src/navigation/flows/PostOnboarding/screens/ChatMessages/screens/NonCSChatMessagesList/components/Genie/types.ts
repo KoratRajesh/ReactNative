@@ -3,7 +3,6 @@ import { ChatRoomUser, DBMessage, DateStampMessage } from "@types";
 import { AIHelperCallbackEnum } from "../../../SelectedChatMessage/components/ReportMenuOption/types";
 
 type AskAiBottomSheetProps = {
-    ref: BottomModalRef;
     userName?:string;
     notRepliedToPreviousMesssage?:boolean;
     onActionSelected?:(type:ActionType)=>void;
@@ -48,5 +47,6 @@ export type AskAiLanguageBottomSheetProps = {
     onLanguageListChage?:(languages:string[])=>void;
     selectedLanguages?:string[];
     onLangugageSave?:()=>void;
+    isSettingLanguage?:boolean;
 }
 export type { AskAiBottomSheetProps };

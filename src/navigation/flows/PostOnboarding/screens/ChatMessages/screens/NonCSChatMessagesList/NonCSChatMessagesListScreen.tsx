@@ -91,6 +91,7 @@ import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NewGenieView } from './components/Genie';
+import { useSetGenieLanguage } from '@hooks/genie';
 import PagerView, { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 import { emitDeepLink } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
@@ -140,6 +141,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
   const [showLinearGradientBg, setShowLinearGradientBg] = useState(false)
   const [showBlurViewBg, setShowBlurViewBg] = useState(false)
+  const setGenieLanguageMutation = useSetGenieLanguage();
   const inititalTab = useRef(route.params.selectedTab ?? 0);
   const [selectedTab, setSelectedTab] = useState(inititalTab.current);
 
@@ -1241,38 +1243,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
  },[])
   return (
     <BottomSheetProvider>
-      {!!showBlurViewBg && <LinearGradient
-                end={{ x: 0.5, y: 1 }}
-                locations={[0, 0.1464, 0.3021, 0.65, 1]}
-                start={{ x: 0.5, y: 0 }}
-                style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }}
-                colors={[
-                    'rgba(7, 39, 63, 0.2208)',
-                    'rgba(7, 39, 63, 0.368)',
-                    'rgba(7, 39, 63, 0.552)',
-                    'rgba(5, 25, 40, 0.782)',
-                    'rgba(4, 20, 32, 0.92)',
-                ]}
-
-            >
-                <BlurView
-                    experimentalBlurMethod="dimezisBlurView"
-                    intensity={10} style={{ width: "100%", height: "100%" }} tint="default" />
-            </LinearGradient>}
-            {!!showLinearGradientBg && <LinearGradient
-                end={{ x: 0.5, y: 1 }}
-                locations={[0, 0.1464, 0.3021, 0.65, 1]}
-                start={{ x: 0.5, y: 0 }}
-                style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1, backgroundColor: colors.background.white }}
-                colors={[
-                    'rgba(7, 39, 63, 0.2208)',
-                    'rgba(7, 39, 63, 0.368)',
-                    'rgba(7, 39, 63, 0.552)',
-                    'rgba(5, 25, 40, 0.782)',
-                    'rgba(4, 20, 32, 0.92)',
-                ]}
-
-            />}
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={[styles.headerWrapper, wrapperTopStyle]}>
@@ -1326,7 +1296,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 </StyledText>
               </View>
             </Show> 
-          <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
+          {isDeleted?null:<PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />}
+          {!!showLinearGradientBg && <StyledText style={{textAlign:'center',marginVertical:dimensions[3],marginHorizontal:dimensions[4]}} variant='c1-m'>
+          Schmooze AI can help you craft messages
+          </StyledText>}
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
             <FastImage
@@ -1358,7 +1331,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
-              <NewGenieView 
+              {isDeleted?<View/>:<NewGenieView 
                 actionType={actionType}
                 chatRoomId={chatRoomId}
                 lastMessage={lastMessage}
@@ -1366,9 +1339,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 otherUserData={otherUserData} 
                 selectedTab={selectedTab}
                 selfId={selfUserId}
-                 setShowBlurViewBg={setShowBlurViewBg} 
-                 setShowLinearGradientBg={setShowLinearGradientBg} 
-                 avatarUrl={
+                setShowBlurViewBg={setShowBlurViewBg} 
+                setShowLinearGradientBg={setShowLinearGradientBg} 
+                avatarUrl={
                   isDeleted
                     ? icon ?? ''
                     : avatarUrl.includes('cloudinary')
@@ -1377,8 +1350,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       )}`
                       : avatarUrl
                 }
-                 onCopyMessage={onCopyMessage}
-                 />
+                onCopyMessage={onCopyMessage}
+                />}
             </PagerView>
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />

@@ -1,4 +1,4 @@
-import { BackWithShaftIcon, BottomSheet, CenterModal, Chip, DeleteIcon, FeedbackIcon, LanguageIcon, LockIcon, OutlinedText, ScreenFrame, StyledText, TopNavIconButton } from "@components";
+import { BackWithShaftIcon, BottomSheet, BottomModalRef, CenterModal, Chip, DeleteIcon, FeedbackIcon, LanguageIcon, LockIcon, OutlinedText, ScreenFrame, StyledText, TopNavIconButton } from "@components";
 import { borderRadii, colors, dimensions } from "@foundation";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -6,15 +6,16 @@ import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AnimatedLottieView from "lottie-react-native";
 import { LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
-import FastImage from "@d11/react-native-fast-image";
-import { useCreateGenieChatRoomMutation, useFetchInitData, useUserDetailsQuery } from "@hooks";
+import { useCreateGenieChatRoomMutation, useFetchInitData, useGetGenieLanguage, useSetGenieLanguage, useUserDetailsQuery } from "@hooks";
 import { ConfirmationModal } from "@navigation/flows/Onboarding/components";
 import { PIAccuracyFeedbackSheet } from "@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components";
 import { clearSessionId } from "@hooks/genie/createSingleReadQuery";
 import { useGenieChatMessagesQuery } from "@hooks/genie/useGenieMessagesQuery";
+import { AnalyticsManager, EventEnum } from "@managers";
 
 const GenieSettingsScreen = () => {
   const { top, bottom } = useSafeAreaInsets()
+  const {mutate:setGenieLanguageMutation} = useSetGenieLanguage()
   const confirmationModalRef = useRef(null)
   const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('')
   const params = useRoute<RouteProp<{params: {chatRoomId: string}}>>().params||{}
@@ -25,17 +26,23 @@ const GenieSettingsScreen = () => {
     select: (data) => data.frequentlySelectedLanguages,
   });
   const piAccuracyFeedbackSheetRef = useRef(null)
-  const { data: _selectedLanguages = [] } = useUserDetailsQuery({
-    select: (data) => data.languages,
-  });
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(_selectedLanguages);
+  const { data: genieLanguageData } = useGetGenieLanguage();
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const onLanguageListChage = useCallback((selectedLanguages: string[]) => {
+    setSelectedLanguages(selectedLanguages);
+    setGenieLanguageMutation({
+      languages: selectedLanguages
+    })
     //TODO amir complete this save language here
-    console.log(">>onLanguageListChage", selectedLanguages)
-  }, [])
+  }, [setGenieLanguageMutation])
   const onPressNo = useCallback(()=>{
     confirmationModalRef.current?.dismiss()
   },[])
+  useEffect(() => {
+    if (genieLanguageData?.languages?.length > 0) {
+        setSelectedLanguages(genieLanguageData?.languages);
+    }
+}, [genieLanguageData]);
   const onPressYes = useCallback(async ()=>{
     const result = await createChatRoomMutation.mutateAsync({
       matchChatRoomId: chatRoomId
@@ -47,7 +54,14 @@ const GenieSettingsScreen = () => {
   useEffect(()=>{
   },[])
   const onSubmitFeedback = useCallback((feedback: string)=>{
-    console.log('>>onSubmitFeedback', feedback)
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SendGenieFeeedback,
+      eventName: 'Send Genie Feeedback',
+      properties: {
+        feedback: feedback,
+      },
+    });
+    piAccuracyFeedbackSheetRef.current?.dismiss()
   },[])
   return <ScreenFrame >
     <View style={{ paddingTop: top, paddingBottom: bottom,flex:1 }}>

@@ -1,15 +1,15 @@
 import { ArrowIcon, BaseButton, BotIcon, BottomModal, BottomModalRef, Chip, CopyIcon, CrossIcon, LockIcon, RefreshIcon, Show, StyledText } from "@components";
-import { Dimensions, FlatList, Keyboard, Platform, Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Animated, Dimensions, FlatList, Keyboard, Platform, Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
 import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, AiListHeaderProps, AskAiLanguageBottomSheetProps } from "./types";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { borderRadii, colors, dimensions, gradients } from "@foundation";
 import MagicWand from "@components/oasis/Icon/MagicWand";
 import FastImage from "@d11/react-native-fast-image";
 import { BlurView } from "expo-blur";
-import { AI_THINKING_LOTTIE, LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
+import { AI_THINKING_LOTTIE, LOTTIE_URI, SHOW_LANGUAGE_SELECTION_KEY } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
 import AnimatedLottieView from 'lottie-react-native';
-import { useFetchInitData, useUserDetailsQuery } from "@hooks";
-import { useCreateGenieChatRoomMutation, useSendGenieMessageMutation } from "@hooks/genie";
+import { useFetchInitData } from "@hooks";
+import { useCreateGenieChatRoomMutation, useSendGenieMessageMutation, useSetGenieLanguage, useGetGenieLanguage } from "@hooks/genie";
 import { getMessageModel } from "@utils/utility";
 import { useGenieChatMessagesQuery } from "@hooks/genie/useGenieMessagesQuery";
 import { BotType, GenieMessageModel } from "@api/v1/chat/send/types";
@@ -24,8 +24,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from 'expo-haptics';
 import { AIHelperCallbackEnum } from "../../../SelectedChatMessage/components/ReportMenuOption/types";
 import { NewBotIcon } from "@components/oasis/Icon/Bot/BotIcon";
-const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl, selectedMessage, actionType, messageId,setShowBlurViewBg,setShowLinearGradientBg }: NewGenieViewProps) => {
-    const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
+import AsyncStorage from "@react-native-async-storage/async-storage";
+const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl, selectedMessage, actionType, messageId, setShowBlurViewBg, setShowLinearGradientBg }: NewGenieViewProps) => {
     const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
     const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
     const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
@@ -34,20 +34,43 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
     const [lastMessageDetails, setLastMessageDetails] = useState<GenieMessageModel | null>(null)
     const flatListRef = useRef<FlatList>(null);
     const { mutate: sendGenieMessageMutation } = useSendGenieMessageMutation();
+    const { mutate: setGenieLanguageMutation, isLoading: isSettingLanguage } = useSetGenieLanguage();
     const [coordinates, setCoordinates] = useState<({ pageX: number, pageY: number, height: number, width: number })>({ pageX: 0, pageY: 0, height: 0, width: 0 })
-    const [copyCopilotChild, setCopyCopilotChild] = useState<React.ReactNode>(null)
+    const [copyCopilotChild, setCopyCopilotChild] = useState(null)
     const [showAskAiBottomSheet, setShowAskAiBottomSheet] = useState(false)
-
     const [showCopyCopilot, setShowCopyCopilot] = useState(false);
     const messagesRef = useRef({})
     const sessionId = useRef<string>('');
-    const { data: _selectedLanguages = [] } = useUserDetailsQuery({
-        select: (data) => data.languages,
-    });
+    const { data: genieLanguageData } = useGetGenieLanguage();
+    const opacity = useRef(new Animated.Value(0)).current
+    const showSelectLanguageSheetRef = useRef(false)
+    const afterLanguageChangeCallback = useRef<() => void>(() => { })
+    const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
 
-    const [selectedLanguages, setSelectedLanguages] = useState<string[]>(_selectedLanguages);
+    useEffect(() => {
+        if (genieLanguageData?.languages?.length > 0) {
+            setSelectedLanguages(genieLanguageData?.languages);
+        }
+    }, [genieLanguageData]);
+    useEffect(() => {
+        AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY).then((value) => {
+            if (!value) {
+                showSelectLanguageSheetRef.current = true
+            }
+        })
+    }, [])
+    const disableLanguageSelectionForNextTime = useCallback(async () => {
+        showSelectLanguageSheetRef.current = false
+        AsyncStorage.setItem(SHOW_LANGUAGE_SELECTION_KEY, 'false')
+    }, [])
 
-    const sendMessage = useCallback((type: ActionType) => {
+    const sendMessage = useCallback((type: ActionType | null, isRetry: boolean = false, retryMessageId: string = '') => {
+        if (showSelectLanguageSheetRef.current) {
+            askAiLanguageBottomSheetRef.current?.present();
+            disableLanguageSelectionForNextTime();
+            afterLanguageChangeCallback.current = () => sendMessage(type, isRetry, retryMessageId)
+            return;
+        }
         let message = ''
         let parentMessageId = ''
         switch (type) {
@@ -66,6 +89,10 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                 parentMessageId = messageId || selectedMessage?.messageId || lastMessage?.messageId || ''
                 break;
             default:
+                if (isRetry && retryMessageId) {
+                    message = `Retry and suggest fresh conversation starter ideas similar to option <1>`
+                    parentMessageId = retryMessageId
+                }
                 break;
         }
         setTimeout(() => {
@@ -77,11 +104,11 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                 chatRoomId: createdChatRoomId,
                 messageId: messageWithModel.message_id,
                 parentMessageId: parentMessageId,
-                isRetry: false,
+                isRetry: isRetry,
             })
             flatListRef.current?.scrollToOffset({ offset: 0, animated: true })
         }, 500)
-    }, [chatRoomId, createdChatRoomId, lastMessage?.messageId, messageId, otherUserData?.firstName, otherUserData?.userId, selectedMessage?.messageId, selfId, sendGenieMessageMutation])
+    }, [chatRoomId, createdChatRoomId, disableLanguageSelectionForNextTime, lastMessage?.messageId, messageId, otherUserData?.firstName, otherUserData?.userId, selectedMessage?.messageId, selfId, sendGenieMessageMutation])
     useEffect(() => {
         if (actionType && messageId) {
             switch (actionType) {
@@ -95,13 +122,22 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
         }
     }, [actionType, messageId, sendMessage])
     const openAskAiBottomSheet = useCallback(() => {
-        askAiBottomSheetRef.current?.present()
         setShowAskAiBottomSheet(true)
-    }, [])
+        Animated.timing(opacity, {
+            toValue: 1,
+            duration: 300,
+            useNativeDriver: true
+        }).start()
+    }, [opacity])
     const closeAskAiBottomSheet = useCallback(() => {
-        askAiBottomSheetRef.current?.dismiss()
-        setShowAskAiBottomSheet(false)
-    }, [])
+        Animated.timing(opacity, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: true
+        }).start(() => {
+            setShowAskAiBottomSheet(false)
+        })
+    }, [opacity])
     useEffect(() => {
         if (selectedTab == 1 && !aiMessages?.pages?.flat()?.length && !isLoading) {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft)
@@ -198,7 +234,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
             if (ref) {
                 ref.measure(
                     (_, __, width, height, pageX, pageY) => {
-                        setCoordinates({ pageX, pageY: pageY - 165, width, height })
+                        setCoordinates({ pageX, pageY: pageY - 150, width, height })
                         setCopyCopilotChild(copyCopilotChild)
                         setShowCopyCopilot(true)
                     }
@@ -221,7 +257,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                     <>
                         <View style={{ position: 'absolute', left: 2.2, top: 11.8 / 2, zIndex: 1 }}>
 
-                            {isCopilotView ? <LeftAngleTriangle size={dimensions[3.5]} /> : <LeftAngleTriangle2 size={dimensions[3.5]} />}
+                            {isCopilotView ? <LeftAngleTriangle size={dimensions[3.3]} /> : <LeftAngleTriangle2 size={dimensions[3.5]} />}
                         </View>
                         <LinearGradient colors={gradients.extraDarkBlue}
                             style={{
@@ -230,7 +266,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                                 padding: dimensions[3],
                                 margin: dimensions[3],
                                 marginVertical: dimensions[1.5],
-                                backgroundColor: Platform.OS === 'ios' ? undefined: colors.background.white,
+                                backgroundColor: Platform.OS === 'ios' ? undefined : colors.background.white,
                                 maxWidth: Dimensions.get('window').width * 0.8,
                                 alignSelf: "flex-start", borderRadius: borderRadii.md,
                                 borderTopLeftRadius: 0
@@ -260,7 +296,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                                     <TouchableOpacity
                                         style={{ alignSelf: 'flex-end', flexDirection: "row", alignItems: "center", paddingHorizontal: dimensions[2], borderWidth: 1, borderColor: colors.typography.onyx, borderRadius: borderRadii.lg, paddingVertical: dimensions[1] }}
                                         onPress={() => {
-                                            //TOOD amir retry message here;
+                                            sendMessage(null, true, item.messageId)
                                         }}>
                                         <RefreshIcon color={colors.background.tidalGreen} size={dimensions[3]} />
                                         <StyledText style={{ color: colors.background.tidalGreen, marginLeft: dimensions[1] }} variant="b2-m">
@@ -289,7 +325,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                             borderWidth: 1,
                             borderColor: colors.divider.dividerBlueDiv,
                             padding: dimensions[3], margin: dimensions[3],
-                            backgroundColor: Platform.OS === 'ios' ? undefined: colors.background.white,
+                            backgroundColor: Platform.OS === 'ios' ? undefined : colors.background.white,
                             maxWidth: Dimensions.get('window').width * 0.8,
                             alignSelf: "flex-start", borderRadius: borderRadii.md,
                             borderTopLeftRadius: 0
@@ -318,7 +354,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                                     <TouchableOpacity
                                         style={{ alignSelf: 'flex-end', flexDirection: "row", alignItems: "center", paddingHorizontal: dimensions[2], borderWidth: 1, borderColor: colors.typography.onyx, borderRadius: borderRadii.lg, paddingVertical: dimensions[1] }}
                                         onPress={() => {
-                                            //TOOD amir retry message here;
+                                            sendMessage(null, true, item.messageId)
                                         }}>
                                         <RefreshIcon color={colors.background.tidalGreen} size={dimensions[3]} />
                                         <StyledText style={{ color: colors.background.tidalGreen, marginLeft: dimensions[1] }} variant="b2-m">
@@ -349,11 +385,10 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                             borderWidth: 1,
                             borderColor: colors.divider.dividerBlueDiv,
                             padding: dimensions[3], margin: dimensions[3],
-                            backgroundColor: Platform.OS === 'ios' ? undefined: colors.background.white,
+                            backgroundColor: Platform.OS === 'ios' ? undefined : colors.background.white,
                             maxWidth: Dimensions.get('window').width * 0.8,
                             alignSelf: "flex-start", borderRadius: borderRadii.md,
                             borderTopLeftRadius: 0,
-                             backgroundColor: Platform.OS === 'ios' ? undefined: colors.background.white,
                         }}
                     >
                         <Pressable ref={ref => messagesRef.current[index] = ref} disabled={isCopilotView} onLongPress={() => longPressHandler(messagesRef.current[index], item)}>
@@ -398,7 +433,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                             borderWidth: 1,
                             borderColor: colors.divider.dividerBlueDiv,
                             padding: dimensions[3], margin: dimensions[3],
-                            backgroundColor: Platform.OS === 'ios' ? undefined: colors.background.white,
+                            backgroundColor: Platform.OS === 'ios' ? undefined : colors.background.white,
                             maxWidth: Dimensions.get('window').width * 0.8,
                             alignSelf: "flex-start", borderRadius: borderRadii.md,
                             borderTopLeftRadius: 0
@@ -434,7 +469,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                                 <TouchableOpacity
                                     style={{ alignSelf: 'flex-end', flexDirection: "row", alignItems: "center", paddingHorizontal: dimensions[2], borderWidth: 1, borderColor: colors.typography.onyx, borderRadius: borderRadii.lg, paddingVertical: dimensions[1] }}
                                     onPress={() => {
-                                        //TOOD amir retry message here;
+                                        sendMessage(null, true, item.messageId)
                                     }}>
                                     <RefreshIcon color={colors.background.tidalGreen} size={dimensions[3]} />
                                     <StyledText style={{ color: colors.background.tidalGreen, marginLeft: dimensions[1] }} variant="b2-m">
@@ -448,7 +483,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
             default:
                 return null;
         }
-    }, [longPressHandler, onCopyMessage])
+    }, [longPressHandler, onCopyMessage, sendMessage])
     useEffect(() => {
         createGenieChatRoom()
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -473,8 +508,21 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
         </View>
     }, [renderOtherUserMessage, selfId])
     const onLangugageSave = useCallback(() => {
-        console.log("onLangugageSave", selectedLanguages)
-    }, [selectedLanguages])
+        if (selectedLanguages && selectedLanguages.length > 0 && setGenieLanguageMutation) {
+            setGenieLanguageMutation(
+                { languages: selectedLanguages },
+                {
+                    onSuccess: () => {
+                        typeof afterLanguageChangeCallback.current === 'function' && afterLanguageChangeCallback.current()
+                        askAiLanguageBottomSheetRef.current?.dismiss();
+                    },
+                    onError: (error) => {
+                        console.error('Failed to set genie language:', error);
+                    }
+                }
+            );
+        }
+    }, [selectedLanguages, setGenieLanguageMutation])
     const onEndReached = useCallback(() => {
         if (hasNextPage && !isFetching) {
             fetchNextPage()
@@ -483,21 +531,20 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
     const messages = useMemo(() => {
         return aiMessages?.pages?.flat() || []
     }, [aiMessages])
-    useEffect(()=>{
-     if(showAskAiBottomSheet && selectedTab==1){
-        if(messages.length){
+    useEffect(() => {
+        if (showAskAiBottomSheet && selectedTab == 1) {
+            if (messages.length) {
+                setShowLinearGradientBg?.(false)
+                setShowBlurViewBg?.(true)
+            } else {
+                setShowLinearGradientBg?.(true)
+                setShowBlurViewBg?.(false)
+            }
+        } else {
             setShowLinearGradientBg?.(false)
-            setShowBlurViewBg?.(true)
-        }else{
-            setShowLinearGradientBg?.(true)
             setShowBlurViewBg?.(false)
         }
-     }else{
-        setShowLinearGradientBg?.(false)
-        setShowBlurViewBg?.(false)
-     }
-    },[messages.length, showAskAiBottomSheet, setShowBlurViewBg, setShowLinearGradientBg, selectedTab])
-    console.log(">>showAskAiBottomSheet",showAskAiBottomSheet,selectedTab)
+    }, [messages.length, showAskAiBottomSheet, setShowBlurViewBg, setShowLinearGradientBg, selectedTab])
     return <View style={{ flex: 1 }}>
         <FlatList
             ref={flatListRef}
@@ -529,19 +576,39 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
             onEndReached={onEndReached}
         />
 
-        <AskAiLanguageBottomSheet ref={askAiLanguageBottomSheetRef} selectedLanguages={selectedLanguages} onLanguageListChage={setSelectedLanguages} />
-        <AskAiBottomSheet
-            ref={askAiBottomSheetRef}
-            avatarUrl={avatarUrl}
-            disableOverlayPress={messages.length === 0}
-            lastMessage={lastMessage}
-            notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
-            onActionSelected={onActionSelected}
-            onLangugageSave={onLangugageSave}
-            onDismiss={() => {
-                setShowAskAiBottomSheet(false)
-            }}
-        />
+        <AskAiLanguageBottomSheet
+            ref={askAiLanguageBottomSheetRef}
+            isSettingLanguage={isSettingLanguage} selectedLanguages={selectedLanguages} onLanguageListChage={setSelectedLanguages} onLangugageSave={onLangugageSave} />
+        {!!showAskAiBottomSheet && <LinearGradient
+            end={{ x: 0.5, y: 1 }}
+            locations={[0, 0.1464, 0.3021, 0.65, 1]}
+            start={{ x: 0.5, y: 0 }}
+            style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000 }}
+            colors={[
+                'rgba(7, 39, 63, 0.2208)',
+                'rgba(7, 39, 63, 0.368)',
+                'rgba(7, 39, 63, 0.552)',
+                'rgba(5, 25, 40, 0.782)',
+                'rgba(4, 20, 32, 0.92)',
+            ]}
+        >
+            {!!messages.length && <BlurView
+                experimentalBlurMethod="dimezisBlurView"
+                intensity={Platform.OS === 'ios' ? 10 : 1}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 }}
+                tint="default"
+            />}
+            <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, opacity: opacity }}>
+                <AskAiBottomSheet
+                    avatarUrl={avatarUrl}
+                    disableOverlayPress={messages.length === 0}
+                    lastMessage={lastMessage}
+                    notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
+                    onActionSelected={onActionSelected}
+                    onDismiss={closeAskAiBottomSheet}
+                />
+            </Animated.View>
+        </LinearGradient>}
 
         <FooterView closeAskAiBottomSheet={closeAskAiBottomSheet} openAskAiBottomSheet={openAskAiBottomSheet} />
         {!!showCopyCopilot && <Pressable style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 0, backgroundColor: colors.background.modalBackground, }} onPress={() => {
@@ -559,7 +626,6 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                 <TouchableOpacity
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                     onPress={() => {
-                        console.log(copyCopilotChild)
                         setShowCopyCopilot(false)
                         let copyStr = copyCopilotChild?.content?.header || ""
                         const messages = copyCopilotChild?.content?.messages
@@ -583,8 +649,8 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                 {copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE && <TouchableOpacity
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                     onPress={() => {
-                        // todo amir handle this after api
                         setShowCopyCopilot(false)
+                        sendMessage(null, true, copyCopilotChild.messageId)
                     }}>
                     <StyledText>
                         Retry
@@ -592,7 +658,7 @@ const NewGenieView = ({ onCopyMessage, chatRoomId, lastMessage, selfId, selected
                     <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
                 </TouchableOpacity>}
             </View>
-            <View style={{ position: 'absolute', top: coordinates.pageY }}>
+            <View style={{ position: 'absolute', top: Math.max(coordinates.pageY, 0),left:dimensions[2] }}>
 
                 {renderOtherUserMessage(copyCopilotChild, Math.random(), true)}
             </View>
@@ -664,123 +730,124 @@ const FooterView = React.memo(({ openAskAiBottomSheet }: FooterViewProps) => {
     </View>
 })
 
-const AskAiBottomSheet = React.memo(({ ref, userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress, onDismiss }: AskAiBottomSheetProps) => {
+const AskAiBottomSheet = React.memo(({ userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress, onDismiss }: AskAiBottomSheetProps) => {
+    return <Pressable disabled={disableOverlayPress} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, top: 0 }} onPress={onDismiss}>
+        <View style={{ position: "absolute", left: dimensions[4], right: dimensions[4], bottom: 0, backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
 
-    return <BottomModal ref={ref} transparent disableOverlayPress={disableOverlayPress} onDismiss={onDismiss}>
-        <View style={{ padding: dimensions[4], paddingTop: dimensions[52 / 4] }}>
-            <AnimatedLottieView
+            <View style={{ padding: dimensions[4], paddingTop: dimensions[52 / 4] }}>
+                <AnimatedLottieView
 
-                autoPlay
-                loop
-                cacheComposition={false}
-                source={{ uri: LOTTIE_URI }}
-                style={{ position: "absolute", top: -30, width: 60, height: 60, alignSelf: "center" }}
-            />
-            <StyledText variant="h4">
-                How can I help you talk to {userName}?
-            </StyledText>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%" }}>
-            <LinearGradient
-                    colors={['#E1EDF4', '#BDD5E5']}
-                    locations={[0, 1]}
-                    style={{ 
-                        padding:1.2, borderRadius: borderRadii.md,maxWidth:"48%"
-                    }}
-                >
-                <TouchableOpacity
-                    style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
-                    onPress={() => onActionSelected?.(ActionType.START_CONVERSATION)} >
-                       
-                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-                        Start a conversation
-                    </StyledText>
-                    <View style={{ flex: 1, alignItems: "space-between" }}>
-                        <View style={{ flex: 1 }} />
-                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
-                    </View>
-                </TouchableOpacity>
+                    autoPlay
+                    loop
+                    cacheComposition={false}
+                    source={{ uri: LOTTIE_URI }}
+                    style={{ position: "absolute", top: -30, width: 60, height: 60, alignSelf: "center" }}
+                />
+                <StyledText variant="h4">
+                    How can I help you talk to {userName}?
+                </StyledText>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%" }}>
+                    <LinearGradient
+                        colors={['#E1EDF4', '#BDD5E5']}
+                        locations={[0, 1]}
+                        style={{
+                            padding: 1.2, borderRadius: borderRadii.md, maxWidth: "48%"
+                        }}
+                    >
+                        <TouchableOpacity
+                            style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
+                            onPress={() => onActionSelected?.(ActionType.START_CONVERSATION)} >
+
+                            <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                                Start a conversation
+                            </StyledText>
+                            <View style={{ flex: 1, alignItems: "space-between" }}>
+                                <View style={{ flex: 1 }} />
+                                <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
+                            </View>
+                        </TouchableOpacity>
                     </LinearGradient>
-                <View style={{ width: dimensions[4] }} />
-                <LinearGradient
-                    colors={['#E1EDF4', '#BDD5E5']}
-                    locations={[0, 1]}
-                    style={{ 
-                        padding:1.2, borderRadius: borderRadii.md,maxWidth:"48%"
-                    }}
-                >
-                <TouchableOpacity
-                    style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
-                    onPress={() => onActionSelected?.(ActionType.PERSONALIZE_TEXT)} >
-                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-                        Personalize text for her
-                    </StyledText>
-                    <View style={{ flex: 1, alignItems: "space-between" }}>
-                        <View style={{ flex: 1 }} />
-                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
-                    </View>
-                </TouchableOpacity>
-                </LinearGradient>
+                    <View style={{ width: dimensions[4] }} />
+                    <LinearGradient
+                        colors={['#E1EDF4', '#BDD5E5']}
+                        locations={[0, 1]}
+                        style={{
+                            padding: 1.2, borderRadius: borderRadii.md, maxWidth: "48%"
+                        }}
+                    >
+                        <TouchableOpacity
+                            style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
+                            onPress={() => onActionSelected?.(ActionType.PERSONALIZE_TEXT)} >
+                            <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                                Personalize text for her
+                            </StyledText>
+                            <View style={{ flex: 1, alignItems: "space-between" }}>
+                                <View style={{ flex: 1 }} />
+                                <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
+                            </View>
+                        </TouchableOpacity>
+                    </LinearGradient>
+                </View>
+                <View style={{ opacity: notRepliedToPreviousMesssage ? 1 : 0.3, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%", marginTop: dimensions[4] }}>
+                    <LinearGradient
+                        colors={['#E1EDF4', '#BDD5E5']}
+                        locations={[0, 1]}
+                        style={{
+                            padding: 1.2, borderRadius: borderRadii.md, maxWidth: "48%"
+                        }}
+                    >
+                        <TouchableOpacity
+                            disabled={!notRepliedToPreviousMesssage}
+                            style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
+                            onPress={() => onActionSelected?.(ActionType.EXPLAIN_MESSAGE)} >
+                            <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                                Explain her message
+                            </StyledText>
+                            <View style={{ flex: 1, alignItems: "space-between" }}>
+                                <View style={{ flex: 1 }} />
+                                <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.primary.yaleBlue} strokeColor={colors.background.white} />
+                            </View>
+                        </TouchableOpacity>
+                    </LinearGradient>
+                    <View style={{ width: dimensions[4] }} />
+                    <LinearGradient
+                        colors={['#E1EDF4', '#BDD5E5']}
+                        locations={[0, 1]}
+                        style={{
+                            padding: 1.2, borderRadius: borderRadii.md, maxWidth: "48%"
+                        }}
+                    >
+                        <TouchableOpacity
+                            disabled={!notRepliedToPreviousMesssage}
+                            style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
+                            onPress={() => onActionSelected?.(ActionType.REPLY_TO_MESSAGE)} >
+                            <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                                Reply to her message
+                            </StyledText>
+                            <View style={{ flex: 1, alignItems: "space-between" }}>
+                                <View style={{ flex: 1 }} />
+                                <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
+                            </View>
+                        </TouchableOpacity>
+                    </LinearGradient>
+                </View>
             </View>
-            <View style={{ opacity: notRepliedToPreviousMesssage ? 1 : 0.3, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%", marginTop: dimensions[4] }}>
-            <LinearGradient
-                    colors={['#E1EDF4', '#BDD5E5']}
-                    locations={[0, 1]}
-                    style={{ 
-                        padding:1.2, borderRadius: borderRadii.md,maxWidth:"48%"
-                    }}
-                >
-               <TouchableOpacity
-                    disabled={!notRepliedToPreviousMesssage}
-                    style={{ height: 118, borderRadius: borderRadii.md, padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
-                    onPress={() => onActionSelected?.(ActionType.EXPLAIN_MESSAGE)} >
-                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-                        Explain her message
-                    </StyledText>
-                    <View style={{ flex: 1, alignItems: "space-between" }}>
-                        <View style={{ flex: 1 }} />
-                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.primary.yaleBlue} strokeColor={colors.background.white} />
-                    </View>
-                </TouchableOpacity>
-                </LinearGradient>
-                <View style={{ width: dimensions[4] }} />
-                <LinearGradient
-                    colors={['#E1EDF4', '#BDD5E5']}
-                    locations={[0, 1]}
-                    style={{ 
-                        padding:1.2, borderRadius: borderRadii.md,maxWidth:"48%"
-                    }}
-                >
-                <TouchableOpacity
-                    disabled={!notRepliedToPreviousMesssage}
-                    style={{ height: 118, borderRadius: borderRadii.md,  padding: dimensions[4], backgroundColor: colors.monoVariants.chillGrey_1 }}
-                    onPress={() => onActionSelected?.(ActionType.REPLY_TO_MESSAGE)} >
-                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-                        Reply to her message
-                    </StyledText>
-                    <View style={{ flex: 1, alignItems: "space-between" }}>
-                        <View style={{ flex: 1 }} />
-                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
-                    </View>
-                </TouchableOpacity>
-                </LinearGradient>
-            </View>
+            {!disableOverlayPress && <TouchableOpacity
+                style={{ flexDirection: "row", borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.primary.yaleBlue, paddingHorizontal: dimensions[2.5], paddingVertical: dimensions[2], margin: dimensions[4], alignItems: "center", justifyContent: "center", alignSelf: "center" }}
+                onPress={() => {
+                    onDismiss()
+                }}>
+                <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+                <View style={{ width: dimensions[2] }} />
+                <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                    Close
+                </StyledText>
+            </TouchableOpacity>}
         </View>
-        {!disableOverlayPress && <TouchableOpacity
-            style={{ flexDirection: "row", borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.primary.yaleBlue, paddingHorizontal: dimensions[2.5], paddingVertical: dimensions[2], margin: dimensions[4], alignItems: "center", justifyContent: "center", alignSelf: "center" }}
-            onPress={() => {
-                ref.current?.dismiss()
-                onDismiss()
-            }}>
-            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-            <View style={{ width: dimensions[2] }} />
-            <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-                Close
-            </StyledText>
-        </TouchableOpacity>}
-    </BottomModal>
+    </Pressable>
 })
 
-const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selectedLanguages, onLangugageSave }: AskAiLanguageBottomSheetProps) => {
+const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selectedLanguages, onLangugageSave, isSettingLanguage }: AskAiLanguageBottomSheetProps) => {
     const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
         select: (data) => data.frequentlySelectedLanguages,
     });
@@ -825,8 +892,8 @@ const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selecte
             <BaseButton
                 icon={<ArrowIcon color={colors.background.white} size={dimensions[4]} />}
                 iconPosition="right"
-                isDisabled={false}
-                isLoading={false}
+                isDisabled={isSettingLanguage || false}
+                isLoading={isSettingLanguage || false}
                 label="Save language"
                 onPress={onLangugageSave}
             />

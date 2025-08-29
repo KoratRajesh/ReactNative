@@ -77,6 +77,7 @@ import { Alert } from 'react-native';
                   last_message_details: null,
                 });
     }catch(e){
+      console.log(e.message)
       Alert.alert('Something went wrong');
     }
   }

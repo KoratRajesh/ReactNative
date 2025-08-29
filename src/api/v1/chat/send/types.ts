@@ -145,6 +145,9 @@ type GenieMessageModel = {
 type CreateGenieChatRoomParams = {
   matchChatRoomId: string;
 };
+type RetryMessageParams = GenieMessageModelRaw & {
+  retry_message_id: string;
+}
 type CreateGenieChatRoomResponse = {
   success: boolean;
   data: {
@@ -188,5 +191,6 @@ export {
   CreateGenieChatRoomResponse,
   GenieMessageModel,
   GenieMessageModelRaw,
-  BotType
+  BotType,
+  RetryMessageParams
 };

@@ -1,4 +1,4 @@
-import { sendGenieMessage } from '@api';
+import { retryMessage, sendGenieMessage } from '@api';
 import {  GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import { useAuth } from '@hooks';
 import {
@@ -65,7 +65,7 @@ export default function useSendGenieMessageMutation({
         throw new Error('User not authenticated!');
       }
       if (isRetry) {
-        //TODO do something
+        return await retryMessage({...message,retry_message_id:message.parent_message_id,parent_message_id:''})
       }
       return await sendGenieMessage(message);
     },

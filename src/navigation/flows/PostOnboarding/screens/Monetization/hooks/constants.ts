@@ -39,3 +39,4 @@ export const LOTTIE_URI = "https://drogon.schmooze.tech/v1/third-party/s3/assets
 export const LONG_PRESS_LOTTIE_URI = 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/long-press-chat-intro.json'
 export const AI_THINKING_LOTTIE = "https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/ai-thinking.json"
 export const SHOW_COPILOT_VIEW_KEY = 'SHOW_COPILOT_VIEW_KEY'
+export const SHOW_LANGUAGE_SELECTION_KEY = 'SHOW_LANGUAGE_SELECTION_KEY'

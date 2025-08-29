@@ -44,6 +44,7 @@ const QueryKeyGenerator = {
     'genieChatMessages',
     chatRoomId,
   ],
+  GenieLanguage: () => ['genie', 'language'],
   AIFlirtData: (chatroomId: string, sessionId: string) => [
     'ai',
     'flirt',

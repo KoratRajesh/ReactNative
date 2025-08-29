@@ -59,7 +59,7 @@ export enum EventEnum {
   Onboarding = 'Onboarding',
 
   EmailSecurity = 'Email Security',
-
+  SendGenieFeeedback = 'Send Genie Feeedback',
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
