@@ -91,6 +91,7 @@ const transformFlowProducts = (
             show: premium_offer_bubble_meta.show,
             discountPercentage: premium_offer_bubble_meta.discount_percentage,
             offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
+            offerType: premium_offer_bubble_meta.offer_type,
           }
         : undefined,
     },

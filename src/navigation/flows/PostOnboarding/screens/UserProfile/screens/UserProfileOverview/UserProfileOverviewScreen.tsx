@@ -164,6 +164,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     () => premiumOfferBubbleMeta?.discountPercentage,
     [premiumOfferBubbleMeta?.discountPercentage]
   );
+  const offerType = useMemo(
+    () => (isOfferActive ? premiumOfferBubbleMeta?.offerType ?? '' : 'none'),
+    [isOfferActive, premiumOfferBubbleMeta?.offerType]
+  );
 
   // Memoized purchasedAnyItems
   const purchasedAnyItems = useMemo(() => {
@@ -280,16 +284,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           eventName: 'Schmooze Premium',
           properties: {
             'clicked on': type,
-            offer_type: isOfferActive ? 'weekly' : 'none',
+            offer_type: offerType,
           },
         });
     },
-    [
-      initData?.isMonetizationEnabled,
-      navigation,
-      onPaymentSuccess,
-      isOfferActive,
-    ]
+    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess, offerType]
   );
 
   const navigateToOffers = useCallback(() => {
@@ -318,12 +317,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       eventName: 'Schmooze Premium',
       properties: {
         source: 'Premium Offer PIP',
-        offer_type: isOfferActive ? 'weekly' : 'none',
+        offer_type: offerType,
       },
     });
     navigateToOffers();
     dismissValentineOffer();
-  }, [navigateToOffers, dismissValentineOffer, isOfferActive]);
+  }, [offerType, navigateToOffers, dismissValentineOffer]);
 
   const onPressPremiumCard = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -331,7 +330,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       eventName: 'Schmooze Premium',
       properties: {
         'clicked on': 'chip',
-        offer_type: isOfferActive ? 'weekly' : 'none',
+        offer_type: offerType,
       },
     });
     AnalyticsManager.logEvent({
@@ -349,11 +348,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       navigateToPricing('SUBSCRIPTION');
     }
   }, [
+    offerType,
     initData?.isMonetizationEnabled,
     availableItems?.hasPremium,
     navigation,
     navigateToPricing,
-    isOfferActive,
   ]);
 
   const onDismissRatingReview = useCallback(() => {
