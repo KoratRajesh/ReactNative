@@ -9,7 +9,14 @@ import {
   StyledText,
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
+import {
+  Dimensions,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   Header,
   LoaderModal,
@@ -396,12 +403,23 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const currentPlan = selectedPlans[index];
 
     if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
-      initiateSubscription(
-        currentPlan?.productDetails?.productSkuId,
-        currentPlan?.id,
-        currentPlan?.selectedOfferId ?? undefined,
-        undefined
-      );
+      if (
+        Platform.OS === 'ios' &&
+        currentPlan?.productDetails.isOffer &&
+        currentPlan?.productDetails.offerIdentifier &&
+        currentPlan?.productDetails.offerCode
+      ) {
+        Linking.openURL(
+          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${currentPlan?.productDetails.offerCode}`
+        );
+      } else {
+        initiateSubscription(
+          currentPlan?.productDetails?.productSkuId,
+          currentPlan?.id,
+          currentPlan?.selectedOfferId ?? undefined,
+          undefined
+        );
+      }
     } else {
       initiatePurchase(currentPlan?.productDetails?.productSkuId);
     }
