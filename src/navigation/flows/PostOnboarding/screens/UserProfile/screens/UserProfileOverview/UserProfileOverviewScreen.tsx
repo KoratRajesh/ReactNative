@@ -149,25 +149,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: weekendOffer } = useFetchFlowProducts({
     flowName: ProductFlow.WeekendOffer,
   });
+  const premiumOfferBubbleMeta = useMemo(
+    () => weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
+    [weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
   const isOfferActive = useMemo(
     () =>
-      weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.show ??
-      false
+      premiumOfferBubbleMeta?.show ?? false
         ? availableItems?.hasPremium === false
         : false,
-    [
-      availableItems?.hasPremium,
-      weekendOffer?.data.profileLandingConfig?.premiumOfferBubbleMeta?.show,
-    ]
+    [availableItems?.hasPremium, premiumOfferBubbleMeta?.show]
   );
   const offerdiscountPercentage = useMemo(
-    () =>
-      weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
-        ?.discountPercentage,
-    [
-      weekendOffer?.data?.profileLandingConfig?.premiumOfferBubbleMeta
-        ?.discountPercentage,
-    ]
+    () => premiumOfferBubbleMeta?.discountPercentage,
+    [premiumOfferBubbleMeta?.discountPercentage]
   );
 
   // Memoized purchasedAnyItems
