@@ -29,16 +29,25 @@ export const convertToProxy = async (url: string) => {
   }
 };
 
-export const getMessageModel = (message: string, type:BotType, sender:number,parentMessageId: string, matchChatRoomId: string, createdChatRoomId: string,conversationId:string,otherUserId:number)=>{
-  const messageWithModel: GenieMessageModelRaw = 
-  {
+export const getMessageModel = (
+  message: string,
+  type: BotType,
+  sender: number,
+  parentMessageId: string,
+  matchChatRoomId: string,
+  createdChatRoomId: string,
+  conversationId: string,
+  otherUserId: number,
+  retryCount: number
+) => {
+  const messageWithModel: GenieMessageModelRaw = {
     message_id: Crypto.randomUUID(),
     message_type: type,
     created_at: Date.now(),
     updated_at: Date.now(),
     content: {
-      heading: '',
-      messages: [{text:message}],
+      header: '',
+      messages: [{ text: message, sub_header: '' }],
     },
     sender: sender,
     parent_message_id: parentMessageId,
@@ -46,8 +55,9 @@ export const getMessageModel = (message: string, type:BotType, sender:number,par
     chatroom_id: createdChatRoomId,
     conversation_id: conversationId,
     other_user_id: otherUserId,
-  }
+    retry_count: retryCount,
+  };
   return messageWithModel;
-}
+};
 
 export default convertToProxy;

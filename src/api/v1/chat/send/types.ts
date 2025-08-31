@@ -133,21 +133,22 @@ type GenieMessageModel = {
   updatedAt: number;
   content: {
     header: string;
-    messages: {text:string,subHeader:string}[];
+    messages: { text: string; subHeader: string }[];
   };
   sender: number;
   parentMessageId: string;
   matchChatRoomId?: string;
   chatroomId?: string;
-  conversationId?:string;
-  otherUserId:number;
+  conversationId?: string;
+  otherUserId: number;
+  retryCount?: number;
 };
 type CreateGenieChatRoomParams = {
   matchChatRoomId: string;
 };
 type RetryMessageParams = GenieMessageModelRaw & {
   retry_message_id: string;
-}
+};
 type CreateGenieChatRoomResponse = {
   success: boolean;
   data: {
@@ -165,16 +166,17 @@ type GenieMessageModelRaw = {
     messages: [
       {
         text: string;
-        sub_header:string;
+        sub_header: string;
       }
     ];
   };
   sender: number;
   parent_message_id: string;
   match_chatroom_id?: string;
-  chatroom_id?:string;
-  conversation_id?:string;
-  other_user_id:number;
+  chatroom_id?: string;
+  conversation_id?: string;
+  other_user_id: number;
+  retry_count?: number;
 };
 export {
   ContentTypeRaw,
@@ -192,5 +194,5 @@ export {
   GenieMessageModel,
   GenieMessageModelRaw,
   BotType,
-  RetryMessageParams
+  RetryMessageParams,
 };
