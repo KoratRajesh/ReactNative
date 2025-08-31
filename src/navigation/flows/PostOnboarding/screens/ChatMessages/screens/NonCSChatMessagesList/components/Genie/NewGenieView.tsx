@@ -73,6 +73,8 @@ import * as Haptics from 'expo-haptics';
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { getDeviceKey } from '@utils';
 const NewGenieView = ({
   onCopyMessage,
   chatRoomId,
@@ -145,7 +147,9 @@ const NewGenieView = ({
       type: ActionType | null,
       isRetry: boolean = false,
       retryMessageId: string = '',
-      retryCount?: number
+      retryCount?: number,
+      header?: string,
+      source?: 'long_press' | 'retries'
     ) => {
       if (showSelectLanguageSheetRef.current) {
         askAiLanguageBottomSheetRef.current?.present();
@@ -215,6 +219,17 @@ const NewGenieView = ({
         setLastMessageDetails(transformGenieMessage(messageWithModel));
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
       }, 500);
+      if (isRetry) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.DATING_COACH_V2,
+          eventName: 'Retry Button',
+          properties: {
+            flow: type,
+            category: header || '',
+            source,
+          },
+        });
+      }
     },
     [
       chatRoomId,
@@ -248,7 +263,14 @@ const NewGenieView = ({
       duration: 300,
       useNativeDriver: true,
     }).start();
-  }, [opacity]);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_V2,
+      eventName: ' Ask Schmooze AI',
+      properties: {
+        chatRoomId,
+      },
+    });
+  }, [chatRoomId, opacity]);
   const closeAskAiBottomSheet = useCallback(() => {
     Animated.timing(opacity, {
       toValue: 0,
@@ -257,7 +279,14 @@ const NewGenieView = ({
     }).start(() => {
       setShowAskAiBottomSheet(false);
     });
-  }, [opacity]);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_V2,
+      eventName: 'Close Button',
+      properties: {
+        chatRoomId,
+      },
+    });
+  }, [chatRoomId, opacity]);
   useEffect(() => {
     if (selectedTab == 1 && !aiMessages?.pages?.flat()?.length && !isLoading) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
@@ -351,12 +380,32 @@ const NewGenieView = ({
       await createGenieChatRoom();
       closeAskAiBottomSheet();
       sendMessage(type);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Option Selected',
+        properties: {
+          flow: type,
+        },
+      });
     },
     [closeAskAiBottomSheet, createGenieChatRoom, sendMessage]
   );
   const keyExtractor = useCallback((item: GenieMessageModel) => {
     return item.messageId;
   }, []);
+  const copyMessageAndSendEvent = useCallback(
+    (text: string, source: 'CTA' | 'long_press') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Copy Button',
+        properties: {
+          source,
+        },
+      });
+      onCopyMessage?.(text);
+    },
+    [onCopyMessage]
+  );
   const longPressHandler = useCallback((ref, copyCopilotChild) => {
     Keyboard.dismiss();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -370,6 +419,7 @@ const NewGenieView = ({
       }
     }, 300);
   }, []);
+
   const messages = useMemo(() => {
     return aiMessages?.pages?.flat() || [];
   }, [aiMessages]);
@@ -442,7 +492,7 @@ const NewGenieView = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
-                    onPress={() => onCopyMessage?.(text)}
+                    onPress={() => copyMessageAndSendEvent(text, 'CTA')}
                   >
                     <CopyIcon
                       color={colors.background.tidalGreen}
@@ -485,7 +535,9 @@ const NewGenieView = ({
                           null,
                           true,
                           item.messageId,
-                          item.retryCount
+                          item.retryCount,
+                          item.header,
+                          'retries'
                         );
                       }}
                     >
@@ -594,7 +646,7 @@ const NewGenieView = ({
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
-                            onPress={() => onCopyMessage?.(text)}
+                            onPress={() => copyMessageAndSendEvent(text, 'CTA')}
                           >
                             <CopyIcon
                               color={colors.background.tidalGreen}
@@ -630,7 +682,9 @@ const NewGenieView = ({
                             null,
                             true,
                             item.messageId,
-                            item.retryCount
+                            item.retryCount,
+                            item.header,
+                            'retries'
                           );
                         }}
                       >
@@ -833,7 +887,7 @@ const NewGenieView = ({
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
-                            onPress={() => onCopyMessage?.(text)}
+                            onPress={() => copyMessageAndSendEvent(text, 'CTA')}
                           >
                             <CopyIcon
                               color={colors.background.tidalGreen}
@@ -880,7 +934,9 @@ const NewGenieView = ({
                           null,
                           true,
                           item.messageId,
-                          item.retryCount
+                          item.retryCount,
+                          item.header,
+                          'retries'
                         );
                       }}
                     >
@@ -914,10 +970,10 @@ const NewGenieView = ({
       }
     },
     [
+      copyMessageAndSendEvent,
       lastMessageDetails,
-      lastUserMessage?.createdAt,
+      lastUserMessage.createdAt,
       longPressHandler,
-      onCopyMessage,
       selfId,
       sendMessage,
     ]
@@ -973,7 +1029,7 @@ const NewGenieView = ({
     },
     [renderOtherUserMessage, selfId]
   );
-  const onLangugageSave = useCallback(() => {
+  const onLangugageSave = useCallback(async () => {
     if (
       selectedLanguages &&
       selectedLanguages.length > 0 &&
@@ -992,6 +1048,14 @@ const NewGenieView = ({
           },
         }
       );
+      const { isNewUser } = await getDeviceKey();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Save Language',
+        properties: {
+          first_time_user: isNewUser ? 'yes' : 'no',
+        },
+      });
     }
   }, [selectedLanguages, setGenieLanguageMutation]);
   const onEndReached = useCallback(() => {
@@ -1019,6 +1083,7 @@ const NewGenieView = ({
     setShowLinearGradientBg,
     selectedTab,
   ]);
+
   return (
     <View style={{ flex: 1 }}>
       <FlatList
@@ -1175,7 +1240,7 @@ const NewGenieView = ({
                   copyStr += message.text || '';
                   copyStr += ' ';
                 });
-                onCopyMessage?.(copyStr);
+                copyMessageAndSendEvent(copyStr, 'long_press');
               }}
             >
               <StyledText>Copy</StyledText>
@@ -1204,7 +1269,9 @@ const NewGenieView = ({
                     null,
                     true,
                     copyCopilotChild?.messageId,
-                    copyCopilotChild?.retryCount
+                    copyCopilotChild?.retryCount,
+                    copyCopilotChild?.header,
+                    'long_press'
                   );
                 }}
               >

@@ -320,4 +320,10 @@ export enum EventEnum {
   // Shortcut: Gratification Nudge {“Which” : “single” , “multiple”}
   // Match Success Screen : CTA clicked {“type” : “Next profile” , “Start chatting” }
   // Match Success Screen : CTA clicked {“type” : “Next profile” , “Start chatting” }
+
+  //genei
+  CHAT_SCREEN = 'Chat Screen',
+  CHATROOM_SELECTION_BS = 'Chatroom Selection BS',
+  DATING_COACH_V2 = 'Dating Coach V2',
+  DATING_COACH_TOOLTIP = 'Dating Coach Tootlip',
 }

@@ -26,6 +26,7 @@ import { colors } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { AskAiTooltipProps } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { emitDeepLink } from '@utils';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -218,15 +219,11 @@ const NewMatchesSection = () => {
     if (dataToRender.length > 0) {
       const item = dataToRender[0];
       if (typeof item !== 'number') {
-        navigation.navigate('ChatMessages', {
-          screen: 'NonCSChatMessagesList',
-          params: {
-            chatRoomId: item.chatRoomId,
-            lastMessage: item.lastMessageDetails,
-            createdOn: item.createdOn,
-            usermatchType: item.u1MatchActionType ?? 'NORMAL',
-            openSchmoozeAI: true,
-          },
+        emitDeepLink({
+          type: 'chat',
+          chatRoomId: item.chatRoomId,
+          lastMessage: item.lastMessageDetails,
+          selectedTab: 1,
         });
       }
     }
@@ -297,7 +294,12 @@ const NewMatchesSection = () => {
 const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
   // const { data: userInfo } = useUserDetailsQuery();
   // const isFemale = userInfo?.gender === 'Female';
-
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_TOOLTIP,
+      eventName: 'Appeared',
+    });
+  }, []);
   return (
     <View style={{ top: -8 }}>
       <View style={{ left: 48 }}>

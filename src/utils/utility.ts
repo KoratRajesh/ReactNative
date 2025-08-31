@@ -38,7 +38,7 @@ export const getMessageModel = (
   createdChatRoomId: string,
   conversationId: string,
   otherUserId: number,
-  retryCount: number
+  retryCount?: number
 ) => {
   const messageWithModel: GenieMessageModelRaw = {
     message_id: Crypto.randomUUID(),
@@ -55,7 +55,7 @@ export const getMessageModel = (
     chatroom_id: createdChatRoomId,
     conversation_id: conversationId,
     other_user_id: otherUserId,
-    retry_count: retryCount,
+    retry_count: retryCount || 0,
   };
   return messageWithModel;
 };
