@@ -225,7 +225,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
             : 'weekend_offer',
       },
     });
-    if (selectedBasePlan?.validityType !== 'LIFETIME') {
+    if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       if (
         isIosSubscriptionOffersEnabled &&
         Platform.OS === 'ios' &&

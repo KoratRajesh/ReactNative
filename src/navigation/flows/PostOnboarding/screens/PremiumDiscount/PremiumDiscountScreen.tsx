@@ -246,10 +246,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
       skuId: selectedBasePlan?.productSkuId ?? '',
-      skuType:
-        selectedBasePlan?.validityType === 'Lifetime'
-          ? 'CONSUMABLE'
-          : 'SUBSCRIPTION',
+      skuType: selectedBasePlan?.type ?? '',
     },
     'premium-discount',
     onSuccess,
