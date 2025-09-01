@@ -1,4 +1,4 @@
-import { BaseButton, Show, StyledText } from '@components';
+import { HighlightedText, PrimaryButton, Show, StyledText } from '@components';
 import { PopularChip, PriceCard } from '../../../Pricing/components';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -25,6 +25,7 @@ const OfferCard = ({
   subtitle,
   selectedDiscount,
   footerText,
+  footerHighlightedWords,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
   const isTodayBefore14Feb = useMemo(() => {
@@ -104,7 +105,7 @@ const OfferCard = ({
             </ScrollView>
           </View>
           <PaddedWrapper>
-            <BaseButton
+            <PrimaryButton
               label={buttonLabel.split(' ').slice(0, -2).join(' ')}
               onPress={onClickPurchase}
             />
@@ -117,7 +118,14 @@ const OfferCard = ({
         </View>
       </View>
       <View style={styles.metaText}>
-        <StyledText variant="b2-m">*{footerText}</StyledText>
+        <HighlightedText
+          exactMatch
+          color={colors.primary.blueShadesBlue_4}
+          colorVariant="b2-m"
+          coloredWords={footerHighlightedWords}
+          text={`*${footerText}`}
+          variant="b2-m"
+        />
       </View>
     </ScrollView>
   );
