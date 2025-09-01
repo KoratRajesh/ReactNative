@@ -462,9 +462,19 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
+  const refetchDataCalled = useRef(false);
   const invalidateProducts = useCallback(() => {
-    refetchProducts();
-  }, [refetchProducts]);
+    if (refetchDataCalled.current) return;
+    refetchDataCalled.current = true;
+    setTimeout(() => {
+      refetchProducts().then(() => {
+        navigation.replace('Pricing', {
+          groupType: 'ALL',
+          isSwipeable: true,
+        });
+      });
+    }, 500);
+  }, [navigation, refetchProducts]);
 
   return (
     <ScreenFrame

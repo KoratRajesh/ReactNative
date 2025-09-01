@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 import { fetchFlowProducts } from '@api';
 import { ProductFlow } from './useFetchAllFlowsProducts';
+import { useQueryClient } from '@providers';
 
 type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;
 type QueryData = {
@@ -30,6 +31,7 @@ const useFetchSingleFlowProducts = <T = QueryData>(
 ) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
 
   const fetchProductQuery = useQuery({
     queryKey: QueryKeyGenerator.FlowProducts(flowName),
