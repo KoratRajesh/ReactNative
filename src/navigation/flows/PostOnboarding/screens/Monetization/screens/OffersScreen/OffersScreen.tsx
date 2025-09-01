@@ -131,13 +131,40 @@ const OffersScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
       properties: {
-        validityCount: 1,
-        validityType: 'WEEKLY',
-        groupType: 'SUBSCRIPTION',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
+        source:
+          flowName === ProductFlow.WelcomeOffer
+            ? 'welcome_offer'
+            : 'weekend_offer',
+        option: selectedBasePlan?.validityType,
+        validityCount: selectedBasePlan?.validityCount ?? '',
+        validityType: selectedBasePlan?.validityType,
+        groupType: selectedBasePlan?.groupType,
       },
     });
     openSuccessModal();
-  }, [openSuccessModal, stopLoading]);
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    isTimerOnTop,
+    openSuccessModal,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
+    selectedBasePlan?.groupType,
+    selectedBasePlan?.validityCount,
+    selectedBasePlan?.validityType,
+    stopLoading,
+  ]);
 
   const onError = useCallback(
     (error: string, pending: boolean) => {
