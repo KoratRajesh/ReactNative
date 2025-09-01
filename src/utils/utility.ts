@@ -38,7 +38,8 @@ export const getMessageModel = (
   createdChatRoomId: string,
   conversationId: string,
   otherUserId: number,
-  retryCount?: number
+  retryCount?: number,
+  sectionType?: string
 ) => {
   const messageWithModel: GenieMessageModelRaw = {
     message_id: Crypto.randomUUID(),
@@ -48,6 +49,7 @@ export const getMessageModel = (
     content: {
       header: '',
       messages: [{ text: message, sub_header: '' }],
+      section_type: sectionType,
     },
     sender: sender,
     parent_message_id: parentMessageId,

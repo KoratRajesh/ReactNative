@@ -12,7 +12,12 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { styles, getPlatformSpecificStyles, getDynamicCopyCopilotStyles, getRetryButtonStyles } from './styles';
+import {
+  styles,
+  getPlatformSpecificStyles,
+  getDynamicCopyCopilotStyles,
+  getRetryButtonStyles,
+} from './styles';
 import {
   Animated,
   Dimensions,
@@ -89,7 +94,9 @@ const NewGenieView = ({
   messageId,
 }: NewGenieViewProps) => {
   const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
-  const { data:fullOtherUserData } = useOtherUserDetailsQuery({ userId: otherUserData?.userId||0 });
+  const { data: fullOtherUserData } = useOtherUserDetailsQuery({
+    userId: otherUserData?.userId || 0,
+  });
   const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] =
     useState(false);
   const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
@@ -149,48 +156,58 @@ const NewGenieView = ({
       retryMessageId: string = '',
       retryCount?: number,
       header?: string,
-      source?: 'long_press' | 'retries'
+      source?: 'long_press' | 'retries',
+      sectionType?: string
     ) => {
       if (showSelectLanguageSheetRef.current) {
         askAiLanguageBottomSheetRef.current?.present();
         disableLanguageSelectionForNextTime();
         afterLanguageChangeCallback.current = () =>
-          sendMessage(type, isRetry, retryMessageId);
+          sendMessage(
+            type,
+            isRetry,
+            retryMessageId,
+            retryCount,
+            header,
+            source,
+            sectionType
+          );
         return;
       }
       let message = '';
       let parentMessageId = '';
-      switch (type) {
-        case ActionType.START_CONVERSATION:
-          message =
-            'Hey, can you suggest conversation starter ideas for ' +
-            otherUserData?.firstName;
-          break;
-        case ActionType.PERSONALIZE_TEXT:
-          message = `Can you suggest a personalised text ideas ${otherUserData?.firstName} profile`;
-          break;
-        case ActionType.EXPLAIN_MESSAGE:
-          message = `I didn’t understand the selected message. Can you explain it in simple words?`;
-          parentMessageId =
-            messageId ||
-            selectedMessage?.messageId ||
-            lastMessage?.messageId ||
-            '';
-          break;
-        case ActionType.REPLY_TO_MESSAGE:
-          message = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`;
-          parentMessageId =
-            messageId ||
-            selectedMessage?.messageId ||
-            lastMessage?.messageId ||
-            '';
-          break;
-        default:
-          if (isRetry && retryMessageId) {
-            message = `Retry and suggest fresh conversation starter ideas similar to option <1>`;
-            parentMessageId = retryMessageId;
-          }
-          break;
+      if (isRetry && retryMessageId) {
+        message = `Retry and suggest fresh conversation starter ideas similar to option <1>`;
+        parentMessageId = retryMessageId;
+      } else {
+        switch (type) {
+          case ActionType.START_CONVERSATION:
+            message =
+              'Hey, can you suggest conversation starter ideas for ' +
+              otherUserData?.firstName;
+            break;
+          case ActionType.PERSONALIZE_TEXT:
+            message = `Can you suggest a personalised text ideas ${otherUserData?.firstName} profile`;
+            break;
+          case ActionType.EXPLAIN_MESSAGE:
+            message = `I didn’t understand the selected message. Can you explain it in simple words?`;
+            parentMessageId =
+              messageId ||
+              selectedMessage?.messageId ||
+              lastMessage?.messageId ||
+              '';
+            break;
+          case ActionType.REPLY_TO_MESSAGE:
+            message = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`;
+            parentMessageId =
+              messageId ||
+              selectedMessage?.messageId ||
+              lastMessage?.messageId ||
+              '';
+            break;
+          default:
+            break;
+        }
       }
       setTimeout(() => {
         if (isRetry) {
@@ -205,7 +222,8 @@ const NewGenieView = ({
           createdChatRoomId,
           sessionId.current,
           otherUserData?.userId || 0,
-          retryCount
+          retryCount,
+          sectionType
         );
         sendGenieMessageMutation({
           otherUserId: otherUserData?.userId || 0,
@@ -471,10 +489,7 @@ const NewGenieView = ({
                   </TouchableOpacity>
 
                   <View style={styles.messageContent}>
-                    <StyledText
-                      style={styles.messageText}
-                      variant="b2-m"
-                    >
+                    <StyledText style={styles.messageText} variant="b2-m">
                       {text}
                     </StyledText>
                   </View>
@@ -484,12 +499,13 @@ const NewGenieView = ({
                       style={getRetryButtonStyles(isRetryDisabled).retryButton}
                       onPress={() => {
                         sendMessage(
-                          null,
+                          item.messageType,
                           true,
                           item.messageId,
                           item.retryCount,
                           item.header,
-                          'retries'
+                          'retries',
+                          item.content?.sectionType || ''
                         );
                       }}
                     >
@@ -502,8 +518,10 @@ const NewGenieView = ({
                         }
                       />
                       <StyledText
-                        style={getRetryButtonStyles(isRetryDisabled).retryButtonText}
                         variant="b2-m"
+                        style={
+                          getRetryButtonStyles(isRetryDisabled).retryButtonText
+                        }
                       >
                         Retry
                       </StyledText>
@@ -626,12 +644,13 @@ const NewGenieView = ({
                         }}
                         onPress={() => {
                           sendMessage(
-                            null,
+                            item.messageType,
                             true,
                             item.messageId,
                             item.retryCount,
                             item.header,
-                            'retries'
+                            'retries',
+                            item.content?.sectionType || ''
                           );
                         }}
                       >
@@ -878,12 +897,13 @@ const NewGenieView = ({
                       }}
                       onPress={() => {
                         sendMessage(
-                          null,
+                          item.messageType,
                           true,
                           item.messageId,
                           item.retryCount,
                           item.header,
-                          'retries'
+                          'retries',
+                          item.content?.sectionType || ''
                         );
                       }}
                     >
@@ -937,9 +957,7 @@ const NewGenieView = ({
         <View style={styles.messageContainer}>
           {item.sender == selfId && <View style={styles.flexSpacer} />}
           {item.sender == selfId ? (
-            <Pressable
-              style={styles.userMessageContainer}
-            >
+            <Pressable style={styles.userMessageContainer}>
               <View style={styles.userMessageTriangle}>
                 <RightAngleTriangle
                   color={colors.background.white}
@@ -999,7 +1017,6 @@ const NewGenieView = ({
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, isFetching]);
-
 
   return (
     <View style={styles.container}>
@@ -1118,7 +1135,10 @@ const NewGenieView = ({
           }}
         >
           <View
-            style={getDynamicCopyCopilotStyles(coordinates, copyCopilotChild).copyCopilotContainer}
+            style={
+              getDynamicCopyCopilotStyles(coordinates, copyCopilotChild)
+                .copyCopilotContainer
+            }
           >
             <TouchableOpacity
               style={styles.copyCopilotButton}
@@ -1150,12 +1170,13 @@ const NewGenieView = ({
                 onPress={() => {
                   setShowCopyCopilot(false);
                   sendMessage(
-                    null,
+                    copyCopilotChild?.messageType,
                     true,
                     copyCopilotChild?.messageId,
                     copyCopilotChild?.retryCount,
                     copyCopilotChild?.header,
-                    'long_press'
+                    'long_press',
+                    copyCopilotChild?.content?.sectionType || ''
                   );
                 }}
               >
@@ -1168,7 +1189,10 @@ const NewGenieView = ({
             )}
           </View>
           <View
-            style={getDynamicCopyCopilotStyles(coordinates, copyCopilotChild).copyCopilotMessageContainer}
+            style={
+              getDynamicCopyCopilotStyles(coordinates, copyCopilotChild)
+                .copyCopilotMessageContainer
+            }
           >
             {renderOtherUserMessage(copyCopilotChild, Math.random(), true)}
           </View>
@@ -1310,28 +1334,33 @@ const AskAiBottomSheet = React.memo(
     onDismiss,
     otherUserData,
   }: AskAiBottomSheetProps) => {
-    const getPronoun = useCallback(()=>{
-        let res = '';
-        if(otherUserData?.otherUserProfile?.pronouns?.length){
-            const firstPronoun = otherUserData?.otherUserProfile?.pronouns[0];
-            const [_, second] = firstPronoun.split('/'); // eslint-disable-line
-            if(second){
-                res = second;
-            }
+    const getPronoun = useCallback(() => {
+      let res = '';
+      if (otherUserData?.otherUserProfile?.pronouns?.length) {
+        const firstPronoun = otherUserData?.otherUserProfile?.pronouns[0];
+        const [_, second] = firstPronoun.split('/'); // eslint-disable-line
+        if (second) {
+          res = second;
         }
-      if(!res){
-       const gender = (otherUserData?.otherUserProfile?.gender || '').toLowerCase();
-       if(gender === 'male'){
-        res = 'him';
-       }else if(gender === 'female'){
-        res = 'her';
-       }else{
-        res = 'their'
-       }
       }
-      return (res||'').toLowerCase();
-    },[otherUserData?.otherUserProfile?.gender, otherUserData?.otherUserProfile?.pronouns])
-    console.log(">>otherUserdata",otherUserData)
+      if (!res) {
+        const gender = (
+          otherUserData?.otherUserProfile?.gender || ''
+        ).toLowerCase();
+        if (gender === 'male') {
+          res = 'him';
+        } else if (gender === 'female') {
+          res = 'her';
+        } else {
+          res = 'their';
+        }
+      }
+      return (res || '').toLowerCase();
+    }, [
+      otherUserData?.otherUserProfile?.gender,
+      otherUserData?.otherUserProfile?.pronouns,
+    ]);
+    console.log('>>otherUserdata', otherUserData);
     return (
       <Pressable
         disabled={disableOverlayPress}

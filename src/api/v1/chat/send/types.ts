@@ -133,6 +133,7 @@ type GenieMessageModel = {
   updatedAt: number;
   content: {
     header: string;
+    sectionType?: string;
     messages: { text: string; subHeader: string }[];
   };
   sender: number;
@@ -163,6 +164,7 @@ type GenieMessageModelRaw = {
   updated_at: number;
   content: {
     header: string;
+    section_type?: string;
     messages: [
       {
         text: string;
