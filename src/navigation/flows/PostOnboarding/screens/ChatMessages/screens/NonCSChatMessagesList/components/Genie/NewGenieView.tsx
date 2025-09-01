@@ -12,6 +12,7 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { styles, getPlatformSpecificStyles, getDynamicCopyCopilotStyles, getRetryButtonStyles } from './styles';
 import {
   Animated,
   Dimensions,
@@ -47,7 +48,7 @@ import {
   SHOW_LANGUAGE_SELECTION_KEY,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
 import AnimatedLottieView from 'lottie-react-native';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useOtherUserDetailsQuery } from '@hooks';
 import {
   useCreateGenieChatRoomMutation,
   useSendGenieMessageMutation,
@@ -86,10 +87,9 @@ const NewGenieView = ({
   selectedMessage,
   actionType,
   messageId,
-  setShowBlurViewBg,
-  setShowLinearGradientBg,
 }: NewGenieViewProps) => {
   const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
+  const { data:fullOtherUserData } = useOtherUserDetailsQuery({ userId: otherUserData?.userId||0 });
   const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] =
     useState(false);
   const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
@@ -433,7 +433,7 @@ const NewGenieView = ({
         (!!lastMessageDetails && lastMessageDetails?.sender == selfId) ||
         (item?.createdAt &&
           lastUserMessage?.createdAt &&
-          item.createdAt < lastUserMessage.createdAt);
+          item?.createdAt < lastUserMessage?.createdAt);
       switch (item.messageType) {
         case ActionType.START_CONVERSATION:
           var text = item?.content?.messages[0]?.text; //eslint-disable-line
@@ -442,14 +442,7 @@ const NewGenieView = ({
           }
           return (
             <>
-              <View
-                style={{
-                  position: 'absolute',
-                  left: 2.2,
-                  top: 11.8 / 2,
-                  zIndex: 1,
-                }}
-              >
+              <View style={styles.aiMessageTriangle}>
                 {isCopilotView ? (
                   <LeftAngleTriangle size={dimensions[3.3]} />
                 ) : (
@@ -458,19 +451,7 @@ const NewGenieView = ({
               </View>
               <LinearGradient
                 colors={gradients.extraDarkBlue}
-                style={{
-                  borderWidth: 1,
-                  borderColor: colors.divider.dividerBlueDiv,
-                  padding: dimensions[3],
-                  margin: dimensions[3],
-                  marginVertical: dimensions[1.5],
-                  backgroundColor:
-                    Platform.OS === 'ios' ? undefined : colors.background.white,
-                  maxWidth: Dimensions.get('window').width * 0.8,
-                  alignSelf: 'flex-start',
-                  borderRadius: borderRadii.md,
-                  borderTopLeftRadius: 0,
-                }}
+                style={getPlatformSpecificStyles(Platform).aiMessageGradient}
               >
                 <Pressable
                   ref={(ref) => (messagesRef.current[index] = ref)}
@@ -480,18 +461,7 @@ const NewGenieView = ({
                   }
                 >
                   <TouchableOpacity
-                    style={{
-                      position: 'absolute',
-                      top: -dimensions[1],
-                      right: -dimensions[1],
-                      zIndex: 1,
-                      backgroundColor: colors.background.iconBackgorundPrimary,
-                      width: dimensions[5],
-                      height: dimensions[5],
-                      borderRadius: borderRadii.full,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                    style={styles.copyButton}
                     onPress={() => copyMessageAndSendEvent(text, 'CTA')}
                   >
                     <CopyIcon
@@ -500,16 +470,9 @@ const NewGenieView = ({
                     />
                   </TouchableOpacity>
 
-                  <View
-                    style={{
-                      padding: dimensions[2],
-                      paddingRight: dimensions[3],
-                      backgroundColor: colors.primary.blueShadesBlue_0,
-                      borderRadius: borderRadii.sm,
-                    }}
-                  >
+                  <View style={styles.messageContent}>
                     <StyledText
-                      style={{ color: colors.background.arcticBlue }}
+                      style={styles.messageText}
                       variant="b2-m"
                     >
                       {text}
@@ -518,18 +481,7 @@ const NewGenieView = ({
                   <View style={{ marginTop: dimensions[3] }}>
                     <TouchableOpacity
                       disabled={isRetryDisabled}
-                      style={{
-                        alignSelf: 'flex-end',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        paddingHorizontal: dimensions[2],
-                        borderWidth: 1,
-                        borderColor: isRetryDisabled
-                          ? colors.primary.blueShadesBlue_2
-                          : colors.typography.onyx,
-                        borderRadius: borderRadii.lg,
-                        paddingVertical: dimensions[1],
-                      }}
+                      style={getRetryButtonStyles(isRetryDisabled).retryButton}
                       onPress={() => {
                         sendMessage(
                           null,
@@ -550,13 +502,8 @@ const NewGenieView = ({
                         }
                       />
                       <StyledText
+                        style={getRetryButtonStyles(isRetryDisabled).retryButtonText}
                         variant="b2-m"
-                        style={{
-                          color: isRetryDisabled
-                            ? colors.primary.blueShadesBlue_2
-                            : colors.background.tidalGreen,
-                          marginLeft: dimensions[1],
-                        }}
                       >
                         Retry
                       </StyledText>
@@ -972,7 +919,7 @@ const NewGenieView = ({
     [
       copyMessageAndSendEvent,
       lastMessageDetails,
-      lastUserMessage.createdAt,
+      lastUserMessage?.createdAt,
       longPressHandler,
       selfId,
       sendMessage,
@@ -987,24 +934,13 @@ const NewGenieView = ({
       if (!item) return null;
       const { content } = item;
       return (
-        <View style={{ width: '100%', alignItems: 'center' }}>
-          {item.sender == selfId && <View style={{ flex: 1 }} />}
+        <View style={styles.messageContainer}>
+          {item.sender == selfId && <View style={styles.flexSpacer} />}
           {item.sender == selfId ? (
             <Pressable
-              style={{
-                borderWidth: 1,
-                borderColor: colors.divider.dividerBlueDiv,
-                padding: dimensions[3],
-                margin: dimensions[3],
-                marginVertical: dimensions[1.5],
-                backgroundColor: colors.background.white,
-                maxWidth: Dimensions.get('window').width * 0.8,
-                alignSelf: 'flex-end',
-                borderRadius: borderRadii.md,
-                borderTopRightRadius: 0,
-              }}
+              style={styles.userMessageContainer}
             >
-              <View style={{ position: 'absolute', top: -1, right: 11 * -1 }}>
+              <View style={styles.userMessageTriangle}>
                 <RightAngleTriangle
                   color={colors.background.white}
                   size={dimensions[3]}
@@ -1063,33 +999,14 @@ const NewGenieView = ({
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, isFetching]);
-  useEffect(() => {
-    if (showAskAiBottomSheet && selectedTab == 1) {
-      if (messages.length) {
-        setShowLinearGradientBg?.(false);
-        setShowBlurViewBg?.(true);
-      } else {
-        setShowLinearGradientBg?.(true);
-        setShowBlurViewBg?.(false);
-      }
-    } else {
-      setShowLinearGradientBg?.(false);
-      setShowBlurViewBg?.(false);
-    }
-  }, [
-    messages.length,
-    showAskAiBottomSheet,
-    setShowBlurViewBg,
-    setShowLinearGradientBg,
-    selectedTab,
-  ]);
+
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.container}>
       <FlatList
         ref={flatListRef}
         inverted
-        contentContainerStyle={{ paddingHorizontal: dimensions[2] }}
+        contentContainerStyle={styles.flatListContentContainer}
         data={messages}
         keyExtractor={keyExtractor}
         keyboardShouldPersistTaps="handled"
@@ -1180,6 +1097,7 @@ const NewGenieView = ({
               disableOverlayPress={messages.length === 0}
               lastMessage={lastMessage}
               notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
+              otherUserData={fullOtherUserData}
               onActionSelected={onActionSelected}
               onDismiss={closeAskAiBottomSheet}
             />
@@ -1193,40 +1111,17 @@ const NewGenieView = ({
       />
       {!!showCopyCopilot && (
         <Pressable
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            top: 0,
-            backgroundColor: colors.background.modalBackground,
-          }}
+          style={styles.copyCopilotOverlay}
           onPress={() => {
             setCoordinates({ pageX: 0, pageY: 0, height: 0, width: 0 });
             setShowCopyCopilot(false);
           }}
         >
           <View
-            style={{
-              width: 200,
-              marginLeft: dimensions[4],
-              position: 'absolute',
-              padding: dimensions[3],
-              top:
-                copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE
-                  ? Math.max(coordinates.pageY - 100, 0)
-                  : Math.max(coordinates.pageY - 50, 0),
-              borderRadius: borderRadii.sm,
-              backgroundColor: colors.background.white,
-              zIndex: 1,
-            }}
+            style={getDynamicCopyCopilotStyles(coordinates, copyCopilotChild).copyCopilotContainer}
           >
             <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
+              style={styles.copyCopilotButton}
               onPress={() => {
                 setShowCopyCopilot(false);
                 let copyStr = copyCopilotChild?.content?.header || '';
@@ -1247,22 +1142,11 @@ const NewGenieView = ({
               <CopyIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
             </TouchableOpacity>
             {copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE && (
-              <View
-                style={{
-                  backgroundColor: colors.divider.dividerBlueDiv,
-                  height: 1,
-                  width: '100%',
-                  marginVertical: dimensions[2],
-                }}
-              />
+              <View style={styles.copyCopilotDivider} />
             )}
             {copyCopilotChild?.messageType !== ActionType.EXPLAIN_MESSAGE && (
               <TouchableOpacity
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
+                style={styles.copyCopilotButton}
                 onPress={() => {
                   setShowCopyCopilot(false);
                   sendMessage(
@@ -1284,11 +1168,7 @@ const NewGenieView = ({
             )}
           </View>
           <View
-            style={{
-              position: 'absolute',
-              top: Math.max(coordinates.pageY, 0),
-              left: dimensions[2],
-            }}
+            style={getDynamicCopyCopilotStyles(coordinates, copyCopilotChild).copyCopilotMessageContainer}
           >
             {renderOtherUserMessage(copyCopilotChild, Math.random(), true)}
           </View>
@@ -1428,7 +1308,30 @@ const AskAiBottomSheet = React.memo(
     onActionSelected,
     disableOverlayPress,
     onDismiss,
+    otherUserData,
   }: AskAiBottomSheetProps) => {
+    const getPronoun = useCallback(()=>{
+        let res = '';
+        if(otherUserData?.otherUserProfile?.pronouns?.length){
+            const firstPronoun = otherUserData?.otherUserProfile?.pronouns[0];
+            const [_, second] = firstPronoun.split('/'); // eslint-disable-line
+            if(second){
+                res = second;
+            }
+        }
+      if(!res){
+       const gender = (otherUserData?.otherUserProfile?.gender || '').toLowerCase();
+       if(gender === 'male'){
+        res = 'him';
+       }else if(gender === 'female'){
+        res = 'her';
+       }else{
+        res = 'their'
+       }
+      }
+      return (res||'').toLowerCase();
+    },[otherUserData?.otherUserProfile?.gender, otherUserData?.otherUserProfile?.pronouns])
+    console.log(">>otherUserdata",otherUserData)
     return (
       <Pressable
         disabled={disableOverlayPress}
@@ -1534,7 +1437,7 @@ const AskAiBottomSheet = React.memo(
                     style={{ color: colors.primary.yaleBlue }}
                     variant="b1-m"
                   >
-                    Personalize text for her
+                    Personalize text for {getPronoun()}
                   </StyledText>
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />
@@ -1581,7 +1484,7 @@ const AskAiBottomSheet = React.memo(
                     style={{ color: colors.primary.yaleBlue }}
                     variant="b1-m"
                   >
-                    Explain her message
+                    Explain {getPronoun()} message
                   </StyledText>
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />
@@ -1619,7 +1522,7 @@ const AskAiBottomSheet = React.memo(
                     style={{ color: colors.primary.yaleBlue }}
                     variant="b1-m"
                   >
-                    Reply to her message
+                    Reply to {getPronoun()} message
                   </StyledText>
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />

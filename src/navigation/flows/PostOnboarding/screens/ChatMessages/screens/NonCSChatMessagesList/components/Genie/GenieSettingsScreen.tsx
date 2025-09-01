@@ -15,7 +15,8 @@ import {
 import { borderRadii, colors, dimensions } from '@foundation';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
 import { LOTTIE_URI } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
@@ -91,68 +92,32 @@ const GenieSettingsScreen = () => {
   }, []);
   return (
     <ScreenFrame>
-      <View style={{ paddingTop: top, paddingBottom: bottom, flex: 1 }}>
+      <View style={[styles.settingsContainer, { paddingTop: top, paddingBottom: bottom }]}>
         <Header />
-        <View
-          style={{
-            borderRadius: borderRadii.sm,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: dimensions[4],
-            paddingVertical: dimensions[3],
-            gap: dimensions[2],
-            marginTop: dimensions[4],
-            backgroundColor: colors.primary.blueShadesBlue_10,
-            marginHorizontal: dimensions[4],
-          }}
-        >
+        <View style={styles.settingsInfoContainer}>
           <LockIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          <StyledText style={styles.settingsInfoText} variant="b2-m">
             This AI chatroom is visible only to you
           </StyledText>
         </View>
-        <View
-          style={{
-            marginHorizontal: dimensions[4],
-            marginTop: dimensions[4],
-            borderRadius: borderRadii.md,
-            backgroundColor: colors.background.white,
-            paddingHorizontal: dimensions[4],
-            paddingVertical: dimensions[6],
-          }}
-        >
+        <View style={styles.settingsMainContainer}>
           <AnimatedLottieView
             autoPlay
             cacheComposition
             loop
             source={{ uri: LOTTIE_URI }}
-            style={{ width: 60, height: 60, alignSelf: 'center' }}
+            style={styles.settingsLottie}
           />
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: dimensions[2],
-              marginTop: dimensions[8],
-            }}
-          >
+          <View style={styles.settingsLanguageHeader}>
             <LanguageIcon />
             <StyledText
-              style={{ color: colors.primary.yaleBlue }}
+              style={styles.settingsLanguageHeaderText}
               variant="b1-m"
             >
               Which languages do you talk in?
             </StyledText>
           </View>
-          <View
-            style={{
-              marginTop: dimensions[4],
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 12,
-            }}
-          >
+          <View style={styles.settingsLanguageChipsContainer}>
             {frequentlySelectedLanguages.map((language) => {
               const isSelected = selectedLanguages?.includes(language);
               return (
@@ -172,17 +137,9 @@ const GenieSettingsScreen = () => {
               );
             })}
           </View>
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.divider.dividerWhiteDiv,
-              width: '100%',
-              marginTop: dimensions[8],
-              marginBottom: dimensions[4],
-            }}
-          />
+          <View style={styles.settingsDivider} />
           <TouchableOpacity
-            style={{ flexDirection: 'row', alignItems: 'center' }}
+            style={styles.settingsActionButton}
             onPress={() => {
               confirmationModalRef.current?.present();
               AnalyticsManager.logEvent({
@@ -318,15 +275,4 @@ const Header = React.memo(() => {
 });
 export default React.memo(GenieSettingsScreen);
 
-const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[3],
-    paddingBottom: dimensions[3],
-    paddingHorizontal: dimensions[5],
-    width: '100%',
-  },
 
-  headerText: { flex: 1 },
-});

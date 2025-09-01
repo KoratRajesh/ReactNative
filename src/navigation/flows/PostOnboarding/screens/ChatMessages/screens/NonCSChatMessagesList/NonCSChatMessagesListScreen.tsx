@@ -1385,7 +1385,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   otherUserData={otherUserData}
                   selectedTab={selectedTab}
                   selfId={selfUserId}
-                  setShowBlurViewBg={setShowBlurViewBg}
                   setShowLinearGradientBg={setShowLinearGradientBg}
                   avatarUrl={
                     isDeleted
