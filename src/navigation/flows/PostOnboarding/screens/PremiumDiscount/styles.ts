@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
   text: { textAlign: 'center' },
   title: { alignSelf: 'center' },
   topWrapper: {
+    alignItems: 'center',
     gap: dimensions[5],
     paddingHorizontal: dimensions[4],
   },
