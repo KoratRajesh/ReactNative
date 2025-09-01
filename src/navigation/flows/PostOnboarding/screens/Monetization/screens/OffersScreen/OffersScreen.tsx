@@ -414,11 +414,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
               style={styles.crown}
             />
             <StyledText style={styles.offText} variant="h-xxl">
-              {offPercentage}
+              {isTimerOnTop ? 'Claim your' : offPercentage}
             </StyledText>
             <Show when={isPremium}>
               <StyledText style={styles.premiumText} variant="h-xxl">
-                Premium
+                {isTimerOnTop ? offPercentage : `Premium`}
               </StyledText>
             </Show>
             <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>

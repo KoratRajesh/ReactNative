@@ -79,8 +79,8 @@ const OfferCountdown = ({
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <StyledText style={{ color: colors.typography.vampireBlack }}>
-        {prefix || '⌛ Offer ends in'}
+      <StyledText style={{ color: colors.common.white }}>
+        {prefix || '⌛ Offer expires in'}
       </StyledText>
       <AnimatedStyledText
         style={[
