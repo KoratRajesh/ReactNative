@@ -33,7 +33,7 @@ import {
   purchaseErrorListener,
   purchaseUpdatedListener,
 } from 'react-native-iap';
-// import OfferCountdown from './OfferCountdown';
+import OfferCountdown from './OfferCountdown';
 import { getUniqueSkusForFlow } from '../../utils';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
@@ -226,7 +226,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     navigation.goBack();
   };
   const onTimeEnd = () => {
-    //
+    // navigation.goBack();
   };
 
   // const offerExpiryPosition =
@@ -401,15 +401,10 @@ const OffersScreen = ({ navigation, route }: Props) => {
                 start={{ x: 0, y: 0.5 }}
                 style={styles.gradient}
               >
-                <Timer
-                  color={colors.common.white}
+                <OfferCountdown
                   timeInMs={offerEndTime - Date.now()}
                   onTimeEnd={onTimeEnd}
                 />
-                {/* <OfferCountdown
-                  timeInMs={offerEndTime - Date.now()}
-                  onTimeEnd={onTimeEnd}
-                /> */}
               </LinearGradient>
             </Show>
           </LinearGradient>
