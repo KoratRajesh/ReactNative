@@ -62,7 +62,7 @@ import {
   InitData,
   Intervention,
   MemeSwipeableItem,
-  PurchasableGroupTypes,
+  // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -108,7 +108,7 @@ import {
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchOfferProducts,
+  // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
   useNotificationChannelQuery,
@@ -418,9 +418,9 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
-  });
+  // const { data: hasOffers } = useFetchOfferProducts({
+  //   select: (data) => data.hasOffers,
+  // });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
   const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
@@ -458,10 +458,10 @@ const PostOnboardingFlow = () => {
     select: (data) => data.pendingMatchList,
   });
 
-  const { data: isOffersFlowEnabled } = useFetchInitData({
-    select: (data) => data.isOffersFlowEnabled,
-    notifyOnChangeProps: ['data'],
-  });
+  // const { data: isOffersFlowEnabled } = useFetchInitData({
+  //   select: (data) => data.isOffersFlowEnabled,
+  //   notifyOnChangeProps: ['data'],
+  // });
 
   const { data: isReferralFlowEnabled } = useFetchInitData({
     select: (data) => data.isReferralFlowEnabled,
@@ -1054,7 +1054,7 @@ const PostOnboardingFlow = () => {
 
   const {
     refetch: refetchAvailableItems,
-    checkForSubscriptionOfferEligibility,
+    // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
@@ -2646,40 +2646,40 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 'first_install'
               );
-            } else if (
-              isOffersFlowEnabled &&
-              hasOffers &&
-              interventionData.type === 'OFFER_NUDGE'
-            ) {
-              const { api_type, fetch_api } = interventionData.api_fetch_meta;
-              fetchApiFromIntervention({ api_type, fetch_api });
-              const groupType =
-                interventionData.subtype as PurchasableGroupTypes;
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.PurchaseOfferScreen,
-                eventName: 'Nudge',
-                properties: {
-                  group_type: groupType,
-                },
-              });
-              const isEligible = checkForSubscriptionOfferEligibility();
-              if (isEligible) {
-                navigation.navigate('Monetization', {
-                  screen: 'ExhaustionOffers',
-                  params: {
-                    groupType: groupType,
-                    flow:
-                      groupType === 'SUBSCRIPTION'
-                        ? 'PREMIUM_NUDGE'
-                        : 'INTERVENTION',
-                    source: 'Offer Intervention',
-                  },
-                });
-              }
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: Date.now(),
-              });
+              // } else if (
+              //   isOffersFlowEnabled &&
+              //   hasOffers &&
+              //   interventionData.type === 'OFFER_NUDGE'
+              // ) {
+              //   const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              //   fetchApiFromIntervention({ api_type, fetch_api });
+              //   const groupType =
+              //     interventionData.subtype as PurchasableGroupTypes;
+              //   AnalyticsManager.logEvent({
+              //     eventType: EventEnum.PurchaseOfferScreen,
+              //     eventName: 'Nudge',
+              //     properties: {
+              //       group_type: groupType,
+              //     },
+              //   });
+              //   const isEligible = checkForSubscriptionOfferEligibility();
+              //   if (isEligible) {
+              //     navigation.navigate('Monetization', {
+              //       screen: 'ExhaustionOffers',
+              //       params: {
+              //         groupType: groupType,
+              //         flow:
+              //           groupType === 'SUBSCRIPTION'
+              //             ? 'PREMIUM_NUDGE'
+              //             : 'INTERVENTION',
+              //         source: 'Offer Intervention',
+              //       },
+              //     });
+              //   }
+              //   docChange.doc.ref.update({
+              //     is_consumed: true,
+              //     consumed_at: Date.now(),
+              //   });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({

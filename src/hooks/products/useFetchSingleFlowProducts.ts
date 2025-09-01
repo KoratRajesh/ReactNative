@@ -4,11 +4,7 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import {
-  UseQueryOptions,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 import { fetchFlowProducts } from '@api';
 import { ProductFlow } from './useFetchAllFlowsProducts';
@@ -34,10 +30,6 @@ const useFetchSingleFlowProducts = <T = QueryData>(
 ) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-  const queryClient = useQueryClient();
-  const allFlows = queryClient.getQueryData<QueryData>(
-    QueryKeyGenerator.AllFlowProducts()
-  );
 
   const fetchProductQuery = useQuery({
     queryKey: QueryKeyGenerator.FlowProducts(flowName),
@@ -52,7 +44,7 @@ const useFetchSingleFlowProducts = <T = QueryData>(
 
       return data;
     },
-    enabled: isSignedIn && allFlows !== undefined,
+    enabled: isSignedIn,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => retryCondition(count, error),

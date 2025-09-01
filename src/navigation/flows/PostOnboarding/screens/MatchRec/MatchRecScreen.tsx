@@ -19,7 +19,7 @@ import {
   useBlockUserMutation,
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchOfferProducts,
+  useFetchSingleFlowProducts,
   useInitDataMutation,
   useLocalComplimentData,
   useMatchFeedbackNudge,
@@ -74,6 +74,7 @@ import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import styles from './styles';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -459,9 +460,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
     navigation.dispatch(StackActions.pop(stepsToGoBack));
   }, [navigation, route.params.parent]);
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
+
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ExhaustionFlowSupervibe,
   });
+  const hasOffers = useMemo(() => {
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowSupervibe] ?? [];
+    return flowDetails.length > 0;
+  }, [products?.data?.flowDetails]);
 
   //Shortcut Continuous Flow
   const callNextProfileAction = useRef(false);

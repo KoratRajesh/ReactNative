@@ -99,13 +99,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
-    const { data: products } = useFetchSingleFlowProducts({
+    const { data: dropoffProducts } = useFetchSingleFlowProducts({
       flowName: ProductFlow.PurchaseDropOffFlow,
     });
     const isIosSubscriptionOffersEnabled = useMemo(() => {
       if (Platform.OS === 'android') return true;
-      return products?.data.isIosSubscriptionOffersEnabled ?? false;
-    }, [products?.data.isIosSubscriptionOffersEnabled]);
+      return dropoffProducts?.data.isIosSubscriptionOffersEnabled ?? false;
+    }, [dropoffProducts?.data.isIosSubscriptionOffersEnabled]);
+
+    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+    const checkForSubscriptionOfferEligibility = useCallback(() => {
+      const flowDetails =
+        dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+        [];
+      return flowDetails.some(
+        (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+      );
+    }, [dropoffProducts?.data?.flowDetails]);
 
     const { data: syCacheData } = useSchmoozedYouCache({
       select: (data) => ({
@@ -190,11 +200,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       []
     );
-
-    const {
-      data: purchasedItemsDetails,
-      checkForSubscriptionOfferEligibility,
-    } = useFetchAvailableItems();
 
     const onPaymentSuccess = useCallback(
       (

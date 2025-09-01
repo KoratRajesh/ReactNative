@@ -355,8 +355,10 @@ const MemeSwipeScreen = () => {
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
       openWeekendOffersScreen();
-    } else if (interventionData?.showWelcomeOffer.showIntervention) {
-      openWelcomeOffersScreen(interventionData?.showWelcomeOffer.isForReminder);
+    } else if (interventionData?.showWelcomeOffer?.showIntervention) {
+      openWelcomeOffersScreen(
+        interventionData?.showWelcomeOffer?.isForReminder
+      );
     } else if (interventionData?.showTwoXMemeModalActive) {
       setShowTwoXMemeModal(true);
       queryClient.setQueryData(

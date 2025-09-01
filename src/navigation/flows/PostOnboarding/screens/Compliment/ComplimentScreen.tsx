@@ -24,7 +24,6 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useFetchInitData,
-  useFetchOfferProducts,
   useLocalComplimentData,
   useFetchOfferLimits,
   useMatchFeedbackNudge,
@@ -63,8 +62,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     profileID,
     userProfile,
   } = route.params;
-  const { data: availableItems, checkForSubscriptionOfferEligibility } =
-    useFetchAvailableItems();
+  const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
@@ -80,16 +78,30 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ExhaustionFlowCompliment,
+  });
+  const { data: dropoffProducts } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
+  const checkForSubscriptionOfferEligibility = useCallback(() => {
+    const flowDetails =
+      dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+      [];
+    return flowDetails.some(
+      (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+    );
+  }, [dropoffProducts?.data?.flowDetails]);
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
-  });
+  const hasOffers = useMemo(() => {
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
+    return flowDetails.length > 0;
+  }, [products?.data?.flowDetails]);
 
   useEffect(() => {
     if (inputText) {

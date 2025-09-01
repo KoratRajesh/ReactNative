@@ -45,10 +45,9 @@ import styles from './styles';
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
   COMPLIMENT: ProductFlow.ExhaustionFlowCompliment,
-  //TODO: add required flows
 };
 
-const OfferScreen = ({ navigation, route }: Props) => {
+const ExhaustionOffers = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: products } = useFetchSingleFlowProducts({
     flowName: flowNameMap[route.params.groupType],
@@ -564,4 +563,4 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 };
 
-export default OfferScreen;
+export default ExhaustionOffers;
