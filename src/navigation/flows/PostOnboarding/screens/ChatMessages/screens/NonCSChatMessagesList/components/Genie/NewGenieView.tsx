@@ -953,6 +953,38 @@ const NewGenieView = ({
     ({ item, index }) => {
       if (!item) return null;
       const { content } = item;
+      const isLastMessage = index === 0;
+      if (isLastMessage && !!lastMessageDetails) {
+        return (
+          <AnimatedView key={item.messageId}>
+            <View style={styles.messageContainer}>
+              {item.sender == selfId && <View style={styles.flexSpacer} />}
+              {item.sender == selfId ? (
+                <Pressable style={styles.userMessageContainer}>
+                  <View style={styles.userMessageTriangle}>
+                    <RightAngleTriangle
+                      color={colors.background.white}
+                      size={dimensions[3]}
+                    />
+                  </View>
+                  {content?.messages?.map(({ text }: { text: string }) => (
+                    <StyledText
+                      key={text}
+                      style={{ color: colors.typography.vampireBlack }}
+                      variant="b2-m"
+                    >
+                      {text}
+                    </StyledText>
+                  ))}
+                </Pressable>
+              ) : (
+                renderOtherUserMessage(item, index)
+              )}
+              {item.sender != selfId && <View style={{ flex: 1 }} />}
+            </View>
+          </AnimatedView>
+        );
+      }
       return (
         <View style={styles.messageContainer}>
           {item.sender == selfId && <View style={styles.flexSpacer} />}
@@ -981,7 +1013,7 @@ const NewGenieView = ({
         </View>
       );
     },
-    [renderOtherUserMessage, selfId]
+    [lastMessageDetails, renderOtherUserMessage, selfId]
   );
   const onLangugageSave = useCallback(async () => {
     if (
@@ -1693,6 +1725,36 @@ const AskAiLanguageBottomSheet = React.memo(
           />
         </View>
       </BottomModal>
+    );
+  }
+);
+
+const AnimatedView = React.memo(
+  ({ children }: { children: React.ReactNode }) => {
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(120)).current;
+    useEffect(() => {
+      Animated.parallel([
+        Animated.spring(translateY, {
+          toValue: 0,
+          stiffness: 150,
+          damping: 15,
+          mass: 1,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }, [fadeAnim, translateY]);
+    return (
+      <Animated.View
+        style={{ opacity: fadeAnim, transform: [{ translateY: translateY }] }}
+      >
+        {children}
+      </Animated.View>
     );
   }
 );
