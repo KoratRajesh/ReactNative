@@ -1027,7 +1027,7 @@ const NewGenieView = ({
         data={messages}
         keyExtractor={keyExtractor}
         keyboardShouldPersistTaps="handled"
-        maxToRenderPerBatch={30}
+        maxToRenderPerBatch={20}
         renderItem={renderItem}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -1360,7 +1360,6 @@ const AskAiBottomSheet = React.memo(
       otherUserData?.otherUserProfile?.gender,
       otherUserData?.otherUserProfile?.pronouns,
     ]);
-    console.log('>>otherUserdata', otherUserData);
     return (
       <Pressable
         disabled={disableOverlayPress}
