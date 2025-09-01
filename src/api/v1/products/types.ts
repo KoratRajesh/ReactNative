@@ -1,4 +1,4 @@
-import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
+import { ProductsRaw, PurchasableGroupTypes } from '@types';
 
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
@@ -11,10 +11,10 @@ export type FetchProductsResponse = {
   success: boolean;
   data: ProductsRaw;
 };
-export type FetchOfferProductsResponse = {
-  success: boolean;
-  data: OfferProductsRaw;
-};
+// export type FetchOfferProductsResponse = {
+//   success: boolean;
+//   data: OfferProductsRaw;
+// };
 export type AvailableItemRaw = {
   items_allocated?: {
     compliment: number;

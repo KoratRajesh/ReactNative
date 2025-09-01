@@ -1,5 +1,5 @@
 export { default as useFetchProducts } from './useFetchProducts';
-export { default as useFetchOfferProducts } from './useFetchOfferProducts';
+// export { default as useFetchOfferProducts } from './useFetchOfferProducts';
 export {
   default as useFetchAvailableItems,
   QueryData as AvailableItemsQueryData,

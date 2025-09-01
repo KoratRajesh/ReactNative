@@ -7,7 +7,7 @@ import {
   FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
-  FetchOfferProductsResponse,
+  // FetchOfferProductsResponse,
   FetchProductsResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
@@ -19,7 +19,7 @@ import {
   transformConsumedAIProducts,
   transformFlowProducts,
   transformOfferLimits,
-  transformOfferProducts,
+  // transformOfferProducts,
   transformProductData,
 } from './utils';
 
@@ -60,23 +60,23 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
  *   hasOffers: boolean
  * }>} - A promise that resolves to an object containing the success status, platform data, compliments card metadata, and supervibes card metadata.
  */
-const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
-  const data = await fetcher<FetchOfferProductsResponse>(
-    `${PATH_PREFIX}/offers`,
-    {
-      method: 'GET',
-      headers: getHeaders({ authToken }),
-    },
-    API_ORIGIN
-  );
-  const productsData = transformOfferProducts(data.data);
-  return {
-    success: data.success,
-    data: productsData.platformData,
-    cardMeta: productsData.cardMeta,
-    hasOffers: productsData.hasOffers,
-  };
-};
+// const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
+//   const data = await fetcher<FetchOfferProductsResponse>(
+//     `${PATH_PREFIX}/offers`,
+//     {
+//       method: 'GET',
+//       headers: getHeaders({ authToken }),
+//     },
+//     API_ORIGIN
+//   );
+//   const productsData = transformOfferProducts(data.data);
+//   return {
+//     success: data.success,
+//     data: productsData.platformData,
+//     cardMeta: productsData.cardMeta,
+//     hasOffers: productsData.hasOffers,
+//   };
+// };
 
 /**
  * Fetches available items asynchronously.
@@ -245,7 +245,7 @@ export {
   fetchAllProducts,
   fetchAvailableItems,
   fetchConsumedAIProducts,
-  fetchOfferProducts,
+  // fetchOfferProducts,
   getOfferTriggerLimits,
   postOfferTriggerLimits,
   saveOfferInteraction,
