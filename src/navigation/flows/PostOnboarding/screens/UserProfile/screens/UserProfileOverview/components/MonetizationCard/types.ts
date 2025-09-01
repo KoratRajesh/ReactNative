@@ -6,4 +6,5 @@ export type Props = {
   onPress: () => void;
   discountAvailable?: boolean;
   discount?: number;
+  showChip: boolean;
 };

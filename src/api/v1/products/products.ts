@@ -4,9 +4,10 @@ import {
   CancelSubscriptionPayload,
   FetchAvailableItemsResponse,
   FetchConsumedAIProductsResponse,
+  FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
-  FetchOfferProductsResponse,
+  // FetchOfferProductsResponse,
   FetchProductsResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
@@ -16,8 +17,9 @@ import { fetcher, getHeaders } from '../../utils';
 import {
   transformAvailableItemsData,
   transformConsumedAIProducts,
+  transformFlowProducts,
   transformOfferLimits,
-  transformOfferProducts,
+  // transformOfferProducts,
   transformProductData,
 } from './utils';
 
@@ -58,23 +60,23 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
  *   hasOffers: boolean
  * }>} - A promise that resolves to an object containing the success status, platform data, compliments card metadata, and supervibes card metadata.
  */
-const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
-  const data = await fetcher<FetchOfferProductsResponse>(
-    `${PATH_PREFIX}/offers`,
-    {
-      method: 'GET',
-      headers: getHeaders({ authToken }),
-    },
-    API_ORIGIN
-  );
-  const productsData = transformOfferProducts(data.data);
-  return {
-    success: data.success,
-    data: productsData.platformData,
-    cardMeta: productsData.cardMeta,
-    hasOffers: productsData.hasOffers,
-  };
-};
+// const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
+//   const data = await fetcher<FetchOfferProductsResponse>(
+//     `${PATH_PREFIX}/offers`,
+//     {
+//       method: 'GET',
+//       headers: getHeaders({ authToken }),
+//     },
+//     API_ORIGIN
+//   );
+//   const productsData = transformOfferProducts(data.data);
+//   return {
+//     success: data.success,
+//     data: productsData.platformData,
+//     cardMeta: productsData.cardMeta,
+//     hasOffers: productsData.hasOffers,
+//   };
+// };
 
 /**
  * Fetches available items asynchronously.
@@ -225,13 +227,27 @@ const postOfferTriggerLimits = async ({
   };
 };
 
+const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
+  const queryParams = flowNames.map((f) => `flow_name=${f}`).join('&');
+  const data = await fetcher<FetchFlowProductsRawResponse>(
+    `${PATH_PREFIX}/screens?${queryParams}`,
+    {},
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformFlowProducts(data.data),
+  };
+};
+
 export {
   cancelSubscription,
   fetchAllProducts,
   fetchAvailableItems,
   fetchConsumedAIProducts,
-  fetchOfferProducts,
+  // fetchOfferProducts,
   getOfferTriggerLimits,
   postOfferTriggerLimits,
   saveOfferInteraction,
+  fetchFlowProducts,
 };

@@ -1,5 +1,4 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { BaseSuccessResponse } from '../products/types';
 
 interface BaseAPIPayload {
   abortSignal?: AbortSignal;
@@ -28,6 +27,7 @@ interface PurchasedItemDetailsRaw {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+    items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
 }
 
@@ -89,22 +89,6 @@ interface VerifyPendingPurchaseResponse {
   };
 }
 
-interface OfferSignatureResponseRaw extends BaseSuccessResponse {
-  data: {
-    signature_details: Record<string, OfferSignatureRaw>;
-  };
-}
-
-type OfferSignaturePayload = BaseAPIPayload & {
-  offer_details: OfferDetail[];
-};
-
-type OfferDetail = {
-  app_account_token: string;
-  offer_identifier: string;
-  product_sku_id: string;
-};
-
 type OfferSignatureRaw = {
   signature: string;
   nonce: string;
@@ -121,16 +105,11 @@ interface VerifyPurchaseResponse {
   };
 }
 
-type OfferSignatureResponse =
-  CamelCasedPropertiesDeep<OfferSignatureResponseRaw>;
 type OfferSignature = CamelCasedPropertiesDeep<OfferSignatureRaw>;
 
 export {
   FinishTransactionResponse,
-  OfferSignatureResponse,
-  OfferSignatureResponseRaw,
   OfferSignature,
-  OfferSignaturePayload,
   VerifyPendingPurchasePayload,
   VerifyPendingPurchaseResponse,
   VerifyPendingPurchasesAndroidPayload,

@@ -1,7 +1,7 @@
 import { colors, dimensions } from '@foundation';
 import { DesignSystem } from '@utils';
 import { StyleSheet } from 'react-native';
-const bg_color = '#063235';
+
 const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
   freeCardWrapper: {
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
 
   popularWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   premiumImage: {
-    backgroundColor: bg_color,
+    aspectRatio: 1.76,
     borderRadius: 12,
     width: designSystem.screenWidth - 40,
   },

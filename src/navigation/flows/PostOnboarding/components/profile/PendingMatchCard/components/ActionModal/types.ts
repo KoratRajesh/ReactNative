@@ -5,6 +5,7 @@ export type Props = {
   onClose: () => void;
   onSchmoozePress: () => void;
   onSupervibePress: () => void;
+  onComplimentPress: () => void;
   onSnoozePress: () => void;
   isPendingMatchRec: boolean;
 };

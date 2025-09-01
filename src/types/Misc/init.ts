@@ -454,21 +454,7 @@ interface InitDataPublicRaw {
 
 type InitData = CamelCasedPropertiesDeep<
   Omit<Init_Raw, 'purchase_screen_offers_map'>
-> & {
-  purchaseScreenOffersMap: {
-    [key in NormalPurchasableGroupTypes]: {
-      isOfferActive: boolean;
-      offerValidityDate?: Date;
-      discount?: number;
-      imageUrl?: string;
-      singleOfferScreenMeta?: {
-        productSkuId: string;
-        basePlanIdentifier: string;
-        offerIdentifier: string;
-      };
-    };
-  };
-};
+>;
 type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
 type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;

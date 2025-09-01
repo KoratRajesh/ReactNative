@@ -1,4 +1,4 @@
-import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
+import { ProductsRaw, PurchasableGroupTypes } from '@types';
 
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
@@ -11,10 +11,10 @@ export type FetchProductsResponse = {
   success: boolean;
   data: ProductsRaw;
 };
-export type FetchOfferProductsResponse = {
-  success: boolean;
-  data: OfferProductsRaw;
-};
+// export type FetchOfferProductsResponse = {
+//   success: boolean;
+//   data: OfferProductsRaw;
+// };
 export type AvailableItemRaw = {
   items_allocated?: {
     compliment: number;
@@ -58,6 +58,7 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+    items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
 };
 
@@ -104,6 +105,7 @@ export type AvailableItems = {
     autoRenewEnabled: boolean;
     renewalDate: string;
     skuId: string;
+    items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
 };
@@ -177,3 +179,92 @@ export type FetchOfferLimitsResponseRaw = {
 export type AIConsumptionData = CamelCasedPropertiesDeep<AIConsumptionDataRaw>;
 export type FetchOfferLimitsResponse =
   CamelCasedPropertiesDeep<FetchOfferLimitsResponseRaw>;
+
+export type FetchFlowProductsRawResponse = {
+  success: boolean;
+  data: {
+    is_ios_subscription_offers_enabled: boolean;
+    profile_landing_config?: ProfileLandingConfigRaw;
+    flow_details: {
+      [key: string]: FlowScreenProductsResponseRaw[] | null;
+    };
+  };
+};
+
+export type ProfileLandingConfigRaw = {
+  premium_offer_bubble_meta?: {
+    show: boolean;
+    discount_percentage: number;
+    offer_expires_at: number;
+    offer_type: string;
+  };
+};
+
+export type FlowScreenProductsResponseRaw = {
+  screen_name: string;
+  template_details: TemplateDetailsRaw;
+  product_details: ProductDetailsRaw[];
+  ab_experiment?: AbExperimentRaw;
+  offer_expires_at?: string;
+};
+
+// type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
+
+export type TemplateDetailsRaw = {
+  template_id?: string;
+  header_text?: string;
+  other_meta: {
+    body?: string;
+    bg_url?: string;
+    item_selector_text?: string;
+    footer_meta?: {
+      text: string;
+      highlighted_words: string[];
+    };
+    header_url?: string;
+    offer_expiry_position?: string;
+  };
+};
+
+export type ProductDetailsRaw = {
+  product_sku_id: string;
+  base_plan_identifier: string;
+  type: 'CONSUMABLE' | 'SUBSCRIPTION' | 'NON_CONSUMABLE';
+  group_type: PurchasableGroupTypes;
+  validity_type: string;
+  validity_count: number;
+  discount_text: string;
+  label: string;
+  label_count: string;
+  item_desc_url: string;
+  items: { item_limit_type: string; item_limit: number; name: string }[];
+  price: number;
+  price_per_unit: number;
+  price_per_unit_suffix: string;
+  price_before_discount: number;
+  price_per_unit_before_discount: number;
+  discount_percentage: number;
+  is_popular: false;
+  is_disabled: boolean;
+  is_default_selected: boolean;
+  is_offer: false;
+  offer_identifier: string;
+  offer_code: string;
+  available_on: string;
+  ab_experiment?: AbExperimentRaw;
+};
+
+export type AbExperimentRaw = {
+  ab_platform?: string;
+  ab_exp_name?: string;
+  ab_exp_variant?: string;
+};
+
+export type FlowScreenProductsResponse =
+  CamelCasedPropertiesDeep<FlowScreenProductsResponseRaw>;
+export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;
+export type TemplateDetails = CamelCasedPropertiesDeep<TemplateDetailsRaw>;
+
+export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
+  FetchFlowProductsRawResponse['data']
+>;

@@ -24,7 +24,6 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useFetchInitData,
-  useFetchOfferProducts,
   useLocalComplimentData,
   useFetchOfferLimits,
   useMatchFeedbackNudge,
@@ -32,6 +31,7 @@ import {
   useUserDetailsQuery,
   ShortcutProfilesQueryData,
   usePopulateChatInputQuery,
+  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -50,6 +50,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -61,8 +62,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     profileID,
     userProfile,
   } = route.params;
-  const { data: availableItems, checkForSubscriptionOfferEligibility } =
-    useFetchAvailableItems();
+  const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
@@ -77,9 +77,31 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     select: (data) => data.isOffersFlowEnabled,
   });
 
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ExhaustionFlowCompliment,
   });
+  const { data: dropoffProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseDropOffFlow,
+  });
+  const checkForSubscriptionOfferEligibility = useCallback(() => {
+    const flowDetails =
+      dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+      [];
+    return flowDetails.some(
+      (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+    );
+  }, [dropoffProducts?.data?.flowDetails]);
+
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
+  const hasOffers = useMemo(() => {
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
+    return flowDetails.length > 0;
+  }, [products?.data?.flowDetails]);
 
   useEffect(() => {
     if (inputText) {
@@ -133,7 +155,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           navigation.navigate('Monetization', {
-            screen: 'Offer',
+            screen: 'ExhaustionOffers',
             params: {
               groupType: 'COMPLIMENT',
               flow: 'EXHAUSTION',
@@ -407,8 +429,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
-          isEligible &&
-          Platform.OS !== 'ios'
+          isIosSubscriptionOffersEnabled &&
+          isEligible
         ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
@@ -441,6 +463,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
+      isIosSubscriptionOffersEnabled,
       queryClient,
       navigation,
       onOfferPaymentSuccess,

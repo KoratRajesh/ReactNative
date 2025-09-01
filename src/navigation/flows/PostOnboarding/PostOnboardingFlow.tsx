@@ -62,7 +62,7 @@ import {
   InitData,
   Intervention,
   MemeSwipeableItem,
-  PurchasableGroupTypes,
+  // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -105,10 +105,10 @@ import {
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchOfferProducts,
-  useFetchProducts,
+  // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
   useNotificationChannelQuery,
@@ -180,10 +180,10 @@ import {
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
 import Monetization from './screens/Monetization';
-import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -384,13 +384,6 @@ const screenConfig = [
     name: 'BehaviorScore',
     component: BehaviorScoreScreen,
   },
-  {
-    name: 'Offersnew',
-    component: Offersnew,
-    options: {
-      animation: 'slide_from_bottom',
-    },
-  },
 ] as const;
 
 const PostOnboardingFlow = () => {
@@ -425,12 +418,22 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
-  });
+  // const { data: hasOffers } = useFetchOfferProducts({
+  //   select: (data) => data.hasOffers,
+  // });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
-  useFetchProducts();
+  const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
+    flowNames: [
+      ProductFlow.ExhaustionFlowCompliment,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
+      ProductFlow.RantAiGift,
+      ProductFlow.RoastAiGift,
+      ProductFlow.SexualWellnessAiGift,
+    ],
+  });
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -455,10 +458,10 @@ const PostOnboardingFlow = () => {
     select: (data) => data.pendingMatchList,
   });
 
-  const { data: isOffersFlowEnabled } = useFetchInitData({
-    select: (data) => data.isOffersFlowEnabled,
-    notifyOnChangeProps: ['data'],
-  });
+  // const { data: isOffersFlowEnabled } = useFetchInitData({
+  //   select: (data) => data.isOffersFlowEnabled,
+  //   notifyOnChangeProps: ['data'],
+  // });
 
   const { data: isReferralFlowEnabled } = useFetchInitData({
     select: (data) => data.isReferralFlowEnabled,
@@ -1051,7 +1054,7 @@ const PostOnboardingFlow = () => {
 
   const {
     refetch: refetchAvailableItems,
-    checkForSubscriptionOfferEligibility,
+    // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
@@ -2643,40 +2646,40 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 'first_install'
               );
-            } else if (
-              isOffersFlowEnabled &&
-              hasOffers &&
-              interventionData.type === 'OFFER_NUDGE'
-            ) {
-              const { api_type, fetch_api } = interventionData.api_fetch_meta;
-              fetchApiFromIntervention({ api_type, fetch_api });
-              const groupType =
-                interventionData.subtype as PurchasableGroupTypes;
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.PurchaseOfferScreen,
-                eventName: 'Nudge',
-                properties: {
-                  group_type: groupType,
-                },
-              });
-              const isEligible = checkForSubscriptionOfferEligibility();
-              if (isEligible) {
-                navigation.navigate('Monetization', {
-                  screen: 'Offer',
-                  params: {
-                    groupType: groupType,
-                    flow:
-                      groupType === 'SUBSCRIPTION'
-                        ? 'PREMIUM_NUDGE'
-                        : 'INTERVENTION',
-                    source: 'Offer Intervention',
-                  },
-                });
-              }
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: Date.now(),
-              });
+              // } else if (
+              //   isOffersFlowEnabled &&
+              //   hasOffers &&
+              //   interventionData.type === 'OFFER_NUDGE'
+              // ) {
+              //   const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              //   fetchApiFromIntervention({ api_type, fetch_api });
+              //   const groupType =
+              //     interventionData.subtype as PurchasableGroupTypes;
+              //   AnalyticsManager.logEvent({
+              //     eventType: EventEnum.PurchaseOfferScreen,
+              //     eventName: 'Nudge',
+              //     properties: {
+              //       group_type: groupType,
+              //     },
+              //   });
+              //   const isEligible = checkForSubscriptionOfferEligibility();
+              //   if (isEligible) {
+              //     navigation.navigate('Monetization', {
+              //       screen: 'ExhaustionOffers',
+              //       params: {
+              //         groupType: groupType,
+              //         flow:
+              //           groupType === 'SUBSCRIPTION'
+              //             ? 'PREMIUM_NUDGE'
+              //             : 'INTERVENTION',
+              //         source: 'Offer Intervention',
+              //       },
+              //     });
+              //   }
+              //   docChange.doc.ref.update({
+              //     is_consumed: true,
+              //     consumed_at: Date.now(),
+              //   });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({
@@ -2748,20 +2751,37 @@ const PostOnboardingFlow = () => {
               onFreeComplimentAdd(expireTime);
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
+            } else if (interventionData.type === 'WELCOME_OFFER') {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showWelcomeOffer: {
+                      showIntervention: true,
+                      isForReminder: interventionData.subtype === 'REMINDER',
+                    },
+                  };
+                }
+              );
+            } else if (
+              interventionData.type === 'PRODUCTS_API_V2' &&
+              interventionData.subtype === 'REFETCH_ALL'
+            ) {
+              refetchAllProducts();
             } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
             ) {
-              Platform.OS == 'android' &&
-                client.setQueryData(
-                  QueryKeyGenerator.Intervention(),
-                  (data: InterventionQueryData) => {
-                    return {
-                      ...data,
-                      showWeekendOffer: true,
-                    };
-                  }
-                );
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showWeekendOffer: true,
+                  };
+                }
+              );
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
@@ -2798,7 +2818,7 @@ const PostOnboardingFlow = () => {
   const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
     if (flow === 'OFFER') {
       navigation.navigate('Monetization', {
-        screen: 'Offer',
+        screen: 'ExhaustionOffers',
         params: {
           groupType,
           flow: 'INTERVENTION',
@@ -3134,17 +3154,7 @@ const PostOnboardingFlow = () => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
-  /*useEffect(() => {
-    // navigation.navigate('Monetization', {
-    //   screen: 'Offer',
-    //   params: {
-    //     groupType: 'SUBSCRIPTION',
-    //     flow: 'PREMIUM_NUDGE',
-    //     source: 'Offer Intervention',
-    //   },
-    // });
-    navigation.navigate('Offersnew');
-  }, [])*/
+
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>

@@ -38,6 +38,10 @@ export type QueryData = {
     oldScore: number;
   };
   showWeekendOffer: boolean;
+  showWelcomeOffer: {
+    showIntervention: boolean;
+    isForReminder: boolean;
+  };
   showTwoXMemeModalActive: boolean;
   showNudgeShortcutIntervention: boolean;
 };

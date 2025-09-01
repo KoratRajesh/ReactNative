@@ -11,6 +11,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
+  useFetchSingleFlowProducts,
   useFetchInitData,
   useFetchUgcProfile,
   usePaginatedShortcutMatchQuery,
@@ -63,9 +64,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createSelector } from 'reselect';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { Timer } from '../../../Monetization/screens/Offersnew';
+import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -109,7 +111,6 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   showRatingCard: data.showRatingCard,
   userAppConfig: data.userAppConfig,
   isWomensDayCampaignActive: data.isWomensDayCampaignActive,
-  purchaseScreenOffersMap: data.purchaseScreenOffersMap,
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
@@ -143,15 +144,35 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: selectInitData, // Memoized selector
     staleTime: 5 * 60 * 1000,
   });
+
+  //OFFER PROFILE_LANDING_CONFIG
+  const { data: purchaseFlow } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+  });
+  const premiumOfferBubbleMeta = useMemo(
+    () => purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
+    [purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return purchaseFlow?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [purchaseFlow?.data.isIosSubscriptionOffersEnabled]);
+
   const isOfferActive = useMemo(
     () =>
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+      premiumOfferBubbleMeta?.show ?? false
         ? availableItems?.hasPremium === false
         : false,
-    [
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
-      availableItems?.hasPremium,
-    ]
+    [availableItems?.hasPremium, premiumOfferBubbleMeta?.show]
+  );
+  const offerdiscountPercentage = useMemo(
+    () => premiumOfferBubbleMeta?.discountPercentage,
+    [premiumOfferBubbleMeta?.discountPercentage]
+  );
+  const offerType = useMemo(
+    () => (isOfferActive ? premiumOfferBubbleMeta?.offerType ?? '' : 'none'),
+    [isOfferActive, premiumOfferBubbleMeta?.offerType]
   );
 
   // Memoized purchasedAnyItems
@@ -269,16 +290,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           eventName: 'Schmooze Premium',
           properties: {
             'clicked on': type,
-            offer_type: isOfferActive ? 'weekly' : 'none',
+            offer_type: offerType,
           },
         });
     },
-    [
-      initData?.isMonetizationEnabled,
-      navigation,
-      onPaymentSuccess,
-      isOfferActive,
-    ]
+    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess, offerType]
   );
 
   const navigateToOffers = useCallback(() => {
@@ -307,12 +323,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       eventName: 'Schmooze Premium',
       properties: {
         source: 'Premium Offer PIP',
-        offer_type: isOfferActive ? 'weekly' : 'none',
+        offer_type: offerType,
       },
     });
     navigateToOffers();
     dismissValentineOffer();
-  }, [navigateToOffers, dismissValentineOffer, isOfferActive]);
+  }, [offerType, navigateToOffers, dismissValentineOffer]);
 
   const onPressPremiumCard = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -320,7 +336,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       eventName: 'Schmooze Premium',
       properties: {
         'clicked on': 'chip',
-        offer_type: isOfferActive ? 'weekly' : 'none',
+        offer_type: offerType,
       },
     });
     AnalyticsManager.logEvent({
@@ -338,11 +354,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       navigateToPricing('SUBSCRIPTION');
     }
   }, [
+    offerType,
     initData?.isMonetizationEnabled,
     availableItems?.hasPremium,
     navigation,
     navigateToPricing,
-    isOfferActive,
   ]);
 
   const onDismissRatingReview = useCallback(() => {
@@ -537,37 +553,39 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [introShown, navigation]);
+
   const offerEndTime = useMemo(() => {
     return (
       new Date(
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate
+        purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+          ?.offerExpiresAt ?? 0
       )?.getTime() || 0
     );
-  }, [initData]);
+  }, [
+    purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta
+      ?.offerExpiresAt,
+  ]);
 
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const shortcutProducts: string[] = useMemo(() => {
-    const data = profilesList?.pages;
-    if (!data) return [];
-    const skuList = data[data.length - 1].shortcutProducts;
-    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
-  }, [profilesList]);
+  const isShortcutAvailable = useMemo(
+    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
+    [profilesList?.pages]
+  );
 
   useEffect(() => {
-    const hasShortcutInApi = shortcutProducts.length > 0;
     const shortcutIndex = PREMIUM_MAP.findIndex(
       (item) => item.key === 'SHORTCUT_PROFILE'
     );
-    if (hasShortcutInApi && shortcutIndex === -1) {
+    if (isShortcutAvailable && shortcutIndex === -1) {
       PREMIUM_MAP.unshift({
         title: 'Shortcut',
         icon: require('@images/shortcut/purchase-shortcut.webp'),
         key: 'SHORTCUT_PROFILE',
       });
-    } else if (!hasShortcutInApi && shortcutIndex !== -1) {
+    } else if (!isShortcutAvailable && shortcutIndex !== -1) {
       PREMIUM_MAP.splice(shortcutIndex, 1);
     }
-  }, [shortcutProducts.length]);
+  }, [isShortcutAvailable]);
 
   return (
     <BottomSheetProvider>
@@ -603,12 +621,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                     {PREMIUM_MAP.map((item) => (
                       <MonetizationCard
                         key={item.key}
+                        discount={offerdiscountPercentage}
                         icon={item.icon}
+                        showChip={isIosSubscriptionOffersEnabled}
                         title={item.title}
-                        discount={
-                          initData?.purchaseScreenOffersMap?.SUBSCRIPTION
-                            ?.discount
-                        }
                         discountAvailable={
                           item.discountAvailable ? isOfferActive : false
                         }
@@ -662,51 +678,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                   onSuccess={onPaymentSuccess}
                 />
               </View>
-              {/* <Show
-                fallback={
-                  <View style={styles.purchaseCardWrap}>
-                    <StyledText
-                      style={styles.yoursubscriptionTitle}
-                      variant="h4"
-                    >
-                      Your subscription
-                    </StyledText>
-                    <PurchaseCard
-                      navigateToSubscriptionDetails={onPressPremiumCard}
-                      onSuccess={onPaymentSuccess}
-                    />
-                  </View>
-                }
-                when={
-                  availableItems?.hasPremium === false &&
-                  shortcutProducts.length > 0 &&
-                  (availableItems?.itemsAvailable.shortcutProfile ?? 0) === 0 
-                }
-              >
-                <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
-                  <StyledText style={styles.yoursubscriptionTitle} variant="h4">
-                    Your subscription
-                  </StyledText>
-                  <ScrollView
-                    horizontal
-                    contentContainerStyle={{ flexDirection: 'row' }}
-                    showsHorizontalScrollIndicator={false}
-                  >
-                    <MonetizationCard
-                      key={'SHORTCUT_PROFILE'}
-                      icon={require('@images/shortcut/purchase-shortcut.webp')}
-                      title={'Shortcut'}
-                      onPress={() => navigateToPricing('SHORTCUT_PROFILE')}
-                    />
-                    <View style={styles.purchaseCardWrap}>
-                      <PurchaseCard
-                        navigateToSubscriptionDetails={onPressPremiumCard}
-                        onSuccess={onPaymentSuccess}
-                      />
-                    </View>
-                  </ScrollView>
-                </View>
-              </Show> */}
             </Show>
             {cardList}
             <FooterCard />
@@ -714,7 +685,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               initData?.isWomensDayCampaignActive ||
-              (isOfferActive && Platform.OS == 'android')
+              (isOfferActive && isIosSubscriptionOffersEnabled)
                 ? isValentineOfferVisible
                 : null
             }
@@ -724,15 +695,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               onPress={onPressValentineOffers}
             >
               <ValentineOfferCard
+                discount={offerdiscountPercentage}
                 dismissModal={dismissValentineOffer}
-                discount={
-                  initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount
-                }
                 subTitle={
                   offerEndTime ? (
                     <Timer
                       color={colors.background.tidalGreen}
-                      colors={colors.background.tidalGreen}
                       prefix="Ends in "
                       timeInMs={offerEndTime - Date.now()}
                       onTimeEnd={dismissValentineOffer}

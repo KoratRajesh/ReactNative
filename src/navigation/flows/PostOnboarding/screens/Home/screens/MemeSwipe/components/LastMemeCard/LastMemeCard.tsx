@@ -1,15 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PrimaryButton, StyledText, UnlockIcon } from '@components';
-import { Modal, Platform, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import {
-  useAppAssets,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useUserDetailsQuery,
-} from '@hooks';
+import { PurchasableGroupTypes } from '@types';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useEffect, useMemo, useState } from 'react';
 
 import CardFrame from '../CardFrame';
@@ -95,22 +89,22 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const { data: offerLimits } = useFetchOfferLimits();
-  const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
-  const onOfferPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    didBuyAnything: boolean
-  ) => {
-    if (!didBuyAnything) return;
-    setIsInvoiceModalVisible(true);
-    setType(type);
-    setInvoiceTitle(label);
-    queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.SwipeableMemes(),
-    });
-  };
+  // const { data: offerLimits } = useFetchOfferLimits();
+  // const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
+  // const onOfferPaymentSuccess = (
+  //   type: PurchasableGroupTypes | '',
+  //   label: string,
+  //   didBuyAnything: boolean
+  // ) => {
+  //   if (!didBuyAnything) return;
+  //   setIsInvoiceModalVisible(true);
+  //   setType(type);
+  //   setInvoiceTitle(label);
+  //   queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+  //   queryClient.invalidateQueries({
+  //     queryKey: QueryKeyGenerator.SwipeableMemes(),
+  //   });
+  // };
 
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
@@ -126,23 +120,23 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
-      const isEligible = checkForSubscriptionOfferEligibility();
-      if (
-        (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-        isEligible &&
-        Platform.OS !== 'ios'
-      ) {
-        setTimeout(() => {
-          navigation.navigate('PremiumDiscount', {
-            groupType: 'TWO_X_MEMES',
-            fromScreen: OfferVisibleOn.MEME_SWIPE,
-            matchId: -1,
-            onSuccess: onOfferPaymentSuccess,
-            source:
-              'Subscription Offer Bottom Sheet (Meme Exhaustion drop off)',
-          });
-        }, 1000);
-      }
+      // const isEligible = checkForSubscriptionOfferEligibility();
+      // if (
+      //   (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+      //   isEligible &&
+      //   Platform.OS !== 'ios'
+      // ) {
+      //   setTimeout(() => {
+      //     navigation.navigate('PremiumDiscount', {
+      //       groupType: 'TWO_X_MEMES',
+      //       fromScreen: OfferVisibleOn.MEME_SWIPE,
+      //       matchId: -1,
+      //       onSuccess: onOfferPaymentSuccess,
+      //       source:
+      //         'Subscription Offer Bottom Sheet (Meme Exhaustion drop off)',
+      //     });
+      //   }, 1000);
+      // }
     }
   };
 

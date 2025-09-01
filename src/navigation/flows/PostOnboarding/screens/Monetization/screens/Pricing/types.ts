@@ -3,7 +3,7 @@ import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { MonetizationFlowStackParamList } from '../../types';
 import { Dispatch, SetStateAction } from 'react';
-import { SKU } from '@types';
+import { ProductDetails } from '@api/v1/products/types';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<MonetizationFlowStackParamList, 'Pricing'>,
@@ -20,7 +20,7 @@ export type ContextData = {
 export type SelectedPlan = {
   id: string;
   label: string;
-  sku: SKU;
+  productDetails: ProductDetails;
   isDisabled: boolean;
   price: number;
   selectedOfferId?: string;

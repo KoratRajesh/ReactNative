@@ -47,6 +47,11 @@ const transformAvailableItemsData = (
       renewalDate: rawData.premium_details?.renewal_date ?? '',
       subscriptionName: rawData.premium_details?.subscription_name ?? '',
       skuId: rawData.premium_details?.sku_id ?? '',
+      items: rawData.premium_details?.items?.map((i) => ({
+        itemLimitType: i.item_limit_type,
+        itemLimit: i.item_limit,
+        name: i.name,
+      })),
     },
     hasPremium: rawData.premium_details ? true : false,
   };
