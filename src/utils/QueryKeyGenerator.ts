@@ -164,6 +164,7 @@ const QueryKeyGenerator = {
 
   // Products
   AllProducts: () => ['products', 'all'],
+  // AllDiscountedProducts: () => ['products', 'all', 'discounted'],
   AvailableItems: () => ['products', 'available', 'purchased'],
   AIConsumedProducts: () => ['products', 'ai', 'consumed'],
   FlowProducts: (flowName: string) => ['products', 'flow', flowName],
