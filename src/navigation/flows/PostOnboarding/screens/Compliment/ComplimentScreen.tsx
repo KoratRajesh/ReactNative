@@ -372,10 +372,19 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           ...commonMixPanelProperties,
           ...(properties ?? {}),
           time_spent,
+          compliment_balance: availableItems?.itemsAvailable?.compliment ?? 0,
+          has_compliment_balance:
+            (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+          ai_compliment: aiComplimentString.current,
         },
       });
     },
-    [commonMixPanelProperties, startTime, totalBackgroundTime]
+    [
+      availableItems?.itemsAvailable?.compliment,
+      commonMixPanelProperties,
+      startTime,
+      totalBackgroundTime,
+    ]
   );
 
   const logEvents = useCallback(
