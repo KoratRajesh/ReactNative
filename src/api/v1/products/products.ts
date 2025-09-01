@@ -23,7 +23,7 @@ import {
   transformProductData,
 } from './utils';
 
-const API_ORIGIN = 'https://vhagar.schmooze.tech';
+const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
 
 /**
