@@ -53,7 +53,11 @@ import {
   SHOW_LANGUAGE_SELECTION_KEY,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
 import AnimatedLottieView from 'lottie-react-native';
-import { useFetchInitData, useOtherUserDetailsQuery } from '@hooks';
+import {
+  useChatMessagesQuery,
+  useFetchInitData,
+  useOtherUserDetailsQuery,
+} from '@hooks';
 import {
   useCreateGenieChatRoomMutation,
   useSendGenieMessageMutation,
@@ -81,6 +85,7 @@ import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey } from '@utils';
+const THRESHOLD_MESSAGES = 50;
 const NewGenieView = ({
   onCopyMessage,
   chatRoomId,
@@ -131,7 +136,36 @@ const NewGenieView = ({
   const showSelectLanguageSheetRef = useRef(false);
   const afterLanguageChangeCallback = useRef<() => void>(() => {});
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
-
+  const {
+    data: chatMessages,
+    isLoading: isLoadingChatMessages,
+    hasNextPage: hasNextPageChatMessages,
+    fetchNextPage: fetchNextPageChatMessages,
+  } = useChatMessagesQuery({
+    chatRoomId,
+  });
+  const topChatMessages = useMemo(() => {
+    return chatMessages?.pages?.flat() || [];
+  }, [chatMessages]);
+  useEffect(() => {
+    if (
+      hasNextPageChatMessages &&
+      !isLoadingChatMessages &&
+      topChatMessages.length < THRESHOLD_MESSAGES
+    ) {
+      fetchNextPageChatMessages();
+    }
+  }, [
+    hasNextPageChatMessages,
+    fetchNextPageChatMessages,
+    topChatMessages,
+    isLoadingChatMessages,
+  ]);
+  const lastTextMessage = useMemo(() => {
+    return topChatMessages.find(
+      (message) => message?.type === 'text' && message?.senderId != selfId
+    );
+  }, [selfId, topChatMessages]);
   useEffect(() => {
     if (genieLanguageData?.languages?.length > 0) {
       setSelectedLanguages(genieLanguageData?.languages);
@@ -194,6 +228,7 @@ const NewGenieView = ({
             parentMessageId =
               messageId ||
               selectedMessage?.messageId ||
+              lastTextMessage?.messageId ||
               lastMessage?.messageId ||
               '';
             break;
@@ -202,6 +237,7 @@ const NewGenieView = ({
             parentMessageId =
               messageId ||
               selectedMessage?.messageId ||
+              lastTextMessage?.messageId ||
               lastMessage?.messageId ||
               '';
             break;
@@ -254,6 +290,7 @@ const NewGenieView = ({
       createdChatRoomId,
       disableLanguageSelectionForNextTime,
       lastMessage?.messageId,
+      lastTextMessage?.messageId,
       messageId,
       otherUserData?.firstName,
       otherUserData?.userId,
@@ -314,21 +351,16 @@ const NewGenieView = ({
 
   useEffect(() => {
     try {
-      if (
-        lastMessage &&
-        lastMessage.senderId != selfId &&
-        notRepliedToPreviousMesssage == false
-      ) {
+      if (lastTextMessage && lastTextMessage.senderId != selfId) {
         setNotRepliedToPreviousMesssage(true);
       }
     } catch (e) {
       console.log(e);
     }
-  }, [lastMessage, notRepliedToPreviousMesssage, selfId]);
+  }, [lastTextMessage, selfId]);
 
   useEffect(() => {
     if (!createdChatRoomId) return;
-
     const getLastMessageDetails = async () => {
       try {
         const snapshot = await firestore()
@@ -1145,6 +1177,7 @@ const NewGenieView = ({
               avatarUrl={avatarUrl}
               disableOverlayPress={messages.length === 0}
               lastMessage={lastMessage}
+              lastTextMessage={lastTextMessage}
               notRepliedToPreviousMesssage={notRepliedToPreviousMesssage}
               otherUserData={fullOtherUserData}
               onActionSelected={onActionSelected}
@@ -1365,6 +1398,8 @@ const AskAiBottomSheet = React.memo(
     disableOverlayPress,
     onDismiss,
     otherUserData,
+    avatarUrl,
+    lastTextMessage,
   }: AskAiBottomSheetProps) => {
     const getPronoun = useCallback(() => {
       let res = '';
@@ -1499,6 +1534,28 @@ const AskAiBottomSheet = React.memo(
                   >
                     Personalize text for {getPronoun()}
                   </StyledText>
+                  {!!notRepliedToPreviousMesssage && !!lastTextMessage && (
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <FastImage
+                        source={{ uri: avatarUrl }}
+                        style={{
+                          width: dimensions[5],
+                          height: dimensions[5],
+                          borderRadius: borderRadii.full,
+                          marginRight: dimensions[1],
+                          marginTop: dimensions[2],
+                        }}
+                      />
+                      <StyledText
+                        style={{ color: colors.typography.tDisabled }}
+                        variant="c1-m"
+                      >
+                        {lastTextMessage?.content}
+                      </StyledText>
+                    </View>
+                  )}
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />
                     <MagicWand
@@ -1512,7 +1569,6 @@ const AskAiBottomSheet = React.memo(
             </View>
             <View
               style={{
-                opacity: notRepliedToPreviousMesssage ? 1 : 0.3,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -1525,7 +1581,7 @@ const AskAiBottomSheet = React.memo(
                 colors={['#E1EDF4', '#BDD5E5']}
                 locations={[0, 1]}
                 style={{
-                  padding: 1.2,
+                  padding: notRepliedToPreviousMesssage ? 1.2 : 0,
                   borderRadius: borderRadii.md,
                   maxWidth: '48%',
                 }}
@@ -1536,13 +1592,21 @@ const AskAiBottomSheet = React.memo(
                     height: 118,
                     borderRadius: borderRadii.md,
                     padding: dimensions[4],
-                    backgroundColor: colors.monoVariants.chillGrey_1,
+                    backgroundColor: notRepliedToPreviousMesssage
+                      ? colors.monoVariants.chillGrey_1
+                      : colors.background.white,
+                    borderWidth: notRepliedToPreviousMesssage ? 0 : 1.2,
+                    borderColor: colors.divider.dividerWhiteDiv,
                   }}
                   onPress={() => onActionSelected?.(ActionType.EXPLAIN_MESSAGE)}
                 >
                   <StyledText
-                    style={{ color: colors.primary.yaleBlue }}
                     variant="b1-m"
+                    style={{
+                      color: notRepliedToPreviousMesssage
+                        ? colors.primary.yaleBlue
+                        : colors.divider.dividerBlueDiv,
+                    }}
                   >
                     Explain {getPronoun()} message
                   </StyledText>
@@ -1550,8 +1614,21 @@ const AskAiBottomSheet = React.memo(
                     <View style={{ flex: 1 }} />
                     <MagicWand
                       showBackground
-                      fillColor={colors.background.white}
-                      strokeColor={colors.background.white}
+                      backgroundColor={
+                        notRepliedToPreviousMesssage
+                          ? colors.primary.yaleBlue
+                          : colors.primary.blueShadesBlue_10
+                      }
+                      fillColor={
+                        notRepliedToPreviousMesssage
+                          ? colors.background.white
+                          : colors.divider.dividerBlueDiv
+                      }
+                      strokeColor={
+                        notRepliedToPreviousMesssage
+                          ? colors.background.white
+                          : colors.divider.dividerBlueDiv
+                      }
                     />
                   </View>
                 </TouchableOpacity>
@@ -1561,7 +1638,7 @@ const AskAiBottomSheet = React.memo(
                 colors={['#E1EDF4', '#BDD5E5']}
                 locations={[0, 1]}
                 style={{
-                  padding: 1.2,
+                  padding: notRepliedToPreviousMesssage ? 1.2 : 0,
                   borderRadius: borderRadii.md,
                   maxWidth: '48%',
                 }}
@@ -1572,24 +1649,67 @@ const AskAiBottomSheet = React.memo(
                     height: 118,
                     borderRadius: borderRadii.md,
                     padding: dimensions[4],
-                    backgroundColor: colors.monoVariants.chillGrey_1,
+                    backgroundColor: notRepliedToPreviousMesssage
+                      ? colors.monoVariants.chillGrey_1
+                      : colors.background.white,
+                    borderWidth: notRepliedToPreviousMesssage ? 0 : 1.2,
+                    borderColor: colors.divider.dividerWhiteDiv,
                   }}
                   onPress={() =>
                     onActionSelected?.(ActionType.REPLY_TO_MESSAGE)
                   }
                 >
                   <StyledText
-                    style={{ color: colors.primary.yaleBlue }}
                     variant="b1-m"
+                    style={{
+                      color: notRepliedToPreviousMesssage
+                        ? colors.primary.yaleBlue
+                        : colors.divider.dividerBlueDiv,
+                    }}
                   >
                     Reply to {getPronoun()} message
                   </StyledText>
+                  {!!notRepliedToPreviousMesssage && !!lastTextMessage && (
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <FastImage
+                        source={{ uri: avatarUrl }}
+                        style={{
+                          width: dimensions[5],
+                          height: dimensions[5],
+                          borderRadius: borderRadii.full,
+                          marginRight: dimensions[1],
+                          marginTop: dimensions[2],
+                        }}
+                      />
+                      <StyledText
+                        style={{ color: colors.typography.tDisabled }}
+                        variant="c1-m"
+                      >
+                        {lastTextMessage?.content}
+                      </StyledText>
+                    </View>
+                  )}
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />
                     <MagicWand
                       showBackground
-                      fillColor={colors.background.white}
-                      strokeColor={colors.background.white}
+                      backgroundColor={
+                        notRepliedToPreviousMesssage
+                          ? colors.primary.yaleBlue
+                          : colors.primary.blueShadesBlue_10
+                      }
+                      fillColor={
+                        notRepliedToPreviousMesssage
+                          ? colors.background.white
+                          : colors.divider.dividerBlueDiv
+                      }
+                      strokeColor={
+                        notRepliedToPreviousMesssage
+                          ? colors.background.white
+                          : colors.divider.dividerBlueDiv
+                      }
                     />
                   </View>
                 </TouchableOpacity>

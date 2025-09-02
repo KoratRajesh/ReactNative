@@ -1,51 +1,56 @@
-import { BottomModalRef } from "@components";
-import { ChatRoomUser, DBMessage, DateStampMessage, OtherProfile } from "@types";
-import { AIHelperCallbackEnum } from "../../../SelectedChatMessage/components/ReportMenuOption/types";
+import { BottomModalRef } from '@components';
+import {
+  ChatRoomUser,
+  DBMessage,
+  DateStampMessage,
+  OtherProfile,
+} from '@types';
+import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 
 type AskAiBottomSheetProps = {
-    userName?:string;
-    notRepliedToPreviousMesssage?:boolean;
-    onActionSelected?:(type:ActionType)=>void;
-    disableOverlayPress?:boolean;
-    avatarUrl?:string;
-    lastMessage?:Exclude<DBMessage,DateStampMessage>;
-    onDismiss:()=>void;
-    otherUserData?:OtherProfile;
-}
+  userName?: string;
+  notRepliedToPreviousMesssage?: boolean;
+  onActionSelected?: (type: ActionType) => void;
+  disableOverlayPress?: boolean;
+  avatarUrl?: string;
+  lastTextMessage?: Exclude<DBMessage, DateStampMessage>;
+  onDismiss: () => void;
+  otherUserData?: OtherProfile;
+};
 
 export enum ActionType {
-    START_CONVERSATION = "CONVERSATION_STARTER",
-    PERSONALIZE_TEXT = "PERSONALISED_MESSAGE",
-    EXPLAIN_MESSAGE = "EXPLAIN_MESSAGE",
-    REPLY_TO_MESSAGE = "REPLY_MESSAGE"
+  START_CONVERSATION = 'CONVERSATION_STARTER',
+  PERSONALIZE_TEXT = 'PERSONALISED_MESSAGE',
+  EXPLAIN_MESSAGE = 'EXPLAIN_MESSAGE',
+  REPLY_TO_MESSAGE = 'REPLY_MESSAGE',
 }
 
 export type NewGenieViewProps = {
-    chatRoomId:string;
-    lastMessage?:Exclude<DBMessage,DateStampMessage>;
-    selfId:number;
-    selectedTab?:number;
-    otherUserData?:ChatRoomUser;
-    avatarUrl?:string;
-    selectedMessage?:Exclude<DBMessage,DateStampMessage>;
-    onCopyMessage?:(text:string)=>void;
-    messageId?:string;
-    actionType?:AIHelperCallbackEnum;
-}
+  chatRoomId: string;
+  lastMessage?: Exclude<DBMessage, DateStampMessage>;
+  selfId: number;
+  selectedTab?: number;
+  otherUserData?: ChatRoomUser;
+  avatarUrl?: string;
+  selectedMessage?: Exclude<DBMessage, DateStampMessage>;
+  onCopyMessage?: (text: string) => void;
+  messageId?: string;
+  actionType?: AIHelperCallbackEnum;
+};
 
 export type AiListHeaderProps = {
-    otherUserData?:ChatRoomUser;
-    avatarUrl?:string
-}
+  otherUserData?: ChatRoomUser;
+  avatarUrl?: string;
+};
 export type FooterViewProps = {
-    openAskAiBottomSheet:()=>void;
-    closeAskAiBottomSheet:()=>void;
-}
+  openAskAiBottomSheet: () => void;
+  closeAskAiBottomSheet: () => void;
+};
 export type AskAiLanguageBottomSheetProps = {
-    ref:BottomModalRef;
-    onLanguageListChage?:(languages:string[])=>void;
-    selectedLanguages?:string[];
-    onLangugageSave?:()=>void;
-    isSettingLanguage?:boolean;
-}
+  ref: BottomModalRef;
+  onLanguageListChage?: (languages: string[]) => void;
+  selectedLanguages?: string[];
+  onLangugageSave?: () => void;
+  isSettingLanguage?: boolean;
+};
 export type { AskAiBottomSheetProps };

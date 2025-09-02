@@ -17,30 +17,30 @@ export const styles = StyleSheet.create({
     maxWidth: screenWidth * 0.8,
     padding: dims[3],
   },
-  
+
   aiMessageTriangle: {
     left: 2.2,
     position: 'absolute',
     top: 11.8 / 2,
     zIndex: 1,
   },
-  
+
   // Main container styles
   container: {
     flex: 1,
   },
-  
+
   // FlatList styles
   flatListContentContainer: {
     paddingHorizontal: dims[2],
   },
-  
+
   // Message container styles
   messageContainer: {
     alignItems: 'center',
     width: '100%',
   },
-  
+
   // User message styles
   userMessageContainer: {
     alignSelf: 'flex-end',
@@ -54,14 +54,15 @@ export const styles = StyleSheet.create({
     maxWidth: screenWidth * 0.8,
     padding: dims[3],
   },
-  
+
   userMessageTriangle: {
     position: 'absolute',
     right: 11 * -1,
     top: -1,
   },
-  
+
   // Copy button styles
+  //eslint-disable-next-line
   copyButton: {
     alignItems: 'center',
     backgroundColor: colors.background.iconBackgorundPrimary,
@@ -74,7 +75,7 @@ export const styles = StyleSheet.create({
     width: dims[5],
     zIndex: 1,
   },
-  
+
   // Message content styles
   messageContent: {
     backgroundColor: colors.primary.blueShadesBlue_0,
@@ -82,11 +83,11 @@ export const styles = StyleSheet.create({
     padding: dims[2],
     paddingRight: dims[3],
   },
-  
+
   messageText: {
     color: colors.background.arcticBlue,
   },
-  
+
   // Retry button styles
   retryButton: {
     alignItems: 'center',
@@ -97,16 +98,16 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dims[2],
     paddingVertical: dims[1],
   },
-  
+
   retryButtonText: {
     marginLeft: dims[1],
   },
-  
+
   // Personalize text message styles
   personalizeMessageContainer: {
     marginTop: dims[3],
   },
-  
+
   personalizeMessageItem: {
     backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.sm,
@@ -114,7 +115,7 @@ export const styles = StyleSheet.create({
     padding: dims[2],
     paddingRight: dims[4],
   },
-  
+
   personalizeMessageItemWithMargin: {
     backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.sm,
@@ -122,32 +123,32 @@ export const styles = StyleSheet.create({
     padding: dims[2],
     paddingRight: dims[4],
   },
-  
+
   // Explain message styles
   explainMessageItem: {
     borderRadius: borderRadii.sm,
     marginTop: 0,
     paddingRight: dims[4],
   },
-  
+
   explainMessageItemWithMargin: {
     borderRadius: borderRadii.sm,
     marginTop: dims[4],
     paddingRight: dims[4],
   },
-  
+
   explainMessageSubHeader: {
     color: colors.typography.blueDisabled,
   },
-  
+
   explainMessageText: {
     color: colors.background.white,
   },
-  
+
   explainMessageSpacer: {
     height: dims[2],
   },
-  
+
   // Reply message styles
   replyMessageItem: {
     backgroundColor: colors.primary.blueShadesBlue_0,
@@ -156,7 +157,7 @@ export const styles = StyleSheet.create({
     padding: dims[2],
     paddingRight: dims[4],
   },
-  
+
   replyMessageItemWithMargin: {
     backgroundColor: colors.primary.blueShadesBlue_0,
     borderRadius: borderRadii.sm,
@@ -164,53 +165,53 @@ export const styles = StyleSheet.create({
     padding: dims[2],
     paddingRight: dims[4],
   },
-  
+
   // Header text styles
   headerText: {
     color: colors.typography.blueDisabled,
   },
-  
+
   // AI List Header styles
   aiListHeaderContainer: {
     marginBottom: dims[1.5],
     marginTop: dims[3],
     width: '100%',
   },
-  
+
   aiListHeaderRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
   },
-  
+
   aiListHeaderAvatar: {
     borderRadius: borderRadii.full,
     height: dims[5],
     width: dims[5],
   },
-  
+
   aiListHeaderBotIcon: {
     backgroundColor: colors.background.white,
     borderRadius: dims[4],
     marginLeft: dims[1] * -1,
     padding: dims[1],
   },
-  
+
   aiListHeaderSpacer: {
     width: dims[1],
   },
-  
+
   aiListHeaderNameContainer: {
     borderRadius: borderRadii.md,
     overflow: 'hidden',
     paddingHorizontal: dims[2],
     paddingVertical: dims[0.5],
   },
-  
+
   aiListHeaderNameText: {
     color: colors.typography.onyx,
   },
-  
+
   aiListHeaderInfoContainer: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -221,20 +222,20 @@ export const styles = StyleSheet.create({
     marginTop: dims[3],
     paddingVertical: dims[2],
   },
-  
+
   aiListHeaderInfoSpacer: {
     width: dims[1],
   },
-  
+
   aiListHeaderInfoText: {
     color: colors.typography.onyx,
   },
-  
+
   // Footer styles
   footerContainer: {
     backgroundColor: colors.background.arcticBlue,
   },
-  
+
   footerButton: {
     alignItems: 'center',
     backgroundColor: colors.background.white,
@@ -247,15 +248,15 @@ export const styles = StyleSheet.create({
     marginTop: dims[2],
     padding: dims[4],
   },
-  
+
   footerButtonText: {
     color: colors.primary.yaleBlue,
   },
-  
+
   footerButtonSpacer: {
     width: dims[1],
   },
-  
+
   // Ask AI Bottom Sheet styles
   askAiBottomSheetOverlay: {
     bottom: 0,
@@ -264,7 +265,7 @@ export const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  
+
   askAiBottomSheetContainer: {
     backgroundColor: colors.background.white,
     borderRadius: borderRadii.md,
@@ -273,12 +274,12 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     right: dims[4],
   },
-  
+
   askAiBottomSheetContent: {
     padding: dims[4],
     paddingTop: dims[52 / 4],
   },
-  
+
   askAiBottomSheetLottie: {
     alignSelf: 'center',
     height: 60,
@@ -286,11 +287,11 @@ export const styles = StyleSheet.create({
     top: -30,
     width: 60,
   },
-  
+
   askAiBottomSheetTitle: {
     // No specific styles needed
   },
-  
+
   askAiBottomSheetOptionsRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -298,38 +299,38 @@ export const styles = StyleSheet.create({
     marginTop: dims[4],
     width: '100%',
   },
-  
+
   askAiBottomSheetGradient: {
     borderRadius: borderRadii.md,
     maxWidth: '48%',
     padding: 1.2,
   },
-  
+
   askAiBottomSheetOption: {
     backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: borderRadii.md,
     height: 118,
     padding: dims[4],
   },
-  
+
   askAiBottomSheetOptionText: {
     color: colors.primary.yaleBlue,
   },
-  
+
   askAiBottomSheetOptionContent: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'space-between',
   },
-  
+
   askAiBottomSheetOptionSpacer: {
     flex: 1,
   },
-  
+
   askAiBottomSheetOptionsSpacer: {
     width: dims[4],
   },
-  
+
   askAiBottomSheetDisabledRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -338,7 +339,7 @@ export const styles = StyleSheet.create({
     opacity: 0.3,
     width: '100%',
   },
-  
+
   askAiBottomSheetCloseButton: {
     alignItems: 'center',
     alignSelf: 'center',
@@ -351,22 +352,22 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dims[2.5],
     paddingVertical: dims[2],
   },
-  
+
   askAiBottomSheetCloseButtonText: {
     color: colors.primary.yaleBlue,
   },
-  
+
   askAiBottomSheetCloseButtonSpacer: {
     width: dims[2],
   },
-  
+
   // Language Bottom Sheet styles
   languageBottomSheetContent: {
     paddingBottom: dims[25],
     paddingHorizontal: dims[4],
     paddingTop: dims[52 / 4],
   },
-  
+
   languageBottomSheetLottie: {
     alignSelf: 'center',
     height: 60,
@@ -374,29 +375,29 @@ export const styles = StyleSheet.create({
     top: -30,
     width: 60,
   },
-  
+
   languageBottomSheetHeader: {
     alignItems: 'center',
     flexDirection: 'row',
   },
-  
+
   languageBottomSheetHeaderIcon: {
     height: dims[4],
     marginRight: dims[2],
     width: dims[4],
   },
-  
+
   languageBottomSheetHeaderText: {
     color: colors.primary.yaleBlue,
   },
-  
+
   languageBottomSheetChipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
     marginTop: dims[4],
   },
-  
+
   languageBottomSheetSaveButton: {
     alignSelf: 'center',
     bottom: dims[8],
@@ -404,7 +405,7 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     right: dims[4],
   },
-  
+
   // Copy Copilot styles
   copyCopilotOverlay: {
     backgroundColor: colors.background.modalBackground,
@@ -414,7 +415,7 @@ export const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  
+
   copyCopilotContainer: {
     backgroundColor: colors.background.white,
     borderRadius: borderRadii.sm,
@@ -424,26 +425,26 @@ export const styles = StyleSheet.create({
     width: 200,
     zIndex: 1,
   },
-  
+
   copyCopilotButton: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  
+
   copyCopilotDivider: {
     backgroundColor: colors.divider.dividerBlueDiv,
     height: 1,
     marginVertical: dims[2],
     width: '100%',
   },
-  
+
   copyCopilotMessageContainer: {
     left: dims[2],
     position: 'absolute',
     top: 0,
   },
-  
+
   // Linear Gradient Overlay styles
   linearGradientOverlay: {
     bottom: 0,
@@ -453,7 +454,7 @@ export const styles = StyleSheet.create({
     top: 0,
     zIndex: 1000,
   },
-  
+
   blurView: {
     bottom: 0,
     left: 0,
@@ -462,7 +463,7 @@ export const styles = StyleSheet.create({
     top: 0,
     zIndex: -1,
   },
-  
+
   animatedOverlay: {
     bottom: 0,
     left: 0,
@@ -470,28 +471,28 @@ export const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  
+
   // Lottie styles
   aiThinkingLottie: {
     height: 68 * 1.02,
     width: 176 * 1.02,
   },
-  
+
   // Empty view styles
   emptyView: {
     // No specific styles needed
   },
-  
+
   // Flex spacer styles
   flexSpacer: {
     flex: 1,
   },
-  
+
   // Genie Settings Screen styles
   settingsContainer: {
     flex: 1,
   },
-  
+
   settingsInfoContainer: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -504,11 +505,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dims[4],
     paddingVertical: dims[3],
   },
-  
+
   settingsInfoText: {
     color: colors.typography.onyx,
   },
-  
+
   settingsMainContainer: {
     backgroundColor: colors.background.white,
     borderRadius: borderRadii.md,
@@ -517,49 +518,48 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dims[4],
     paddingVertical: dims[6],
   },
-  
+
   settingsLottie: {
     alignSelf: 'center',
     height: 60,
     width: 60,
   },
-  
+
   settingsLanguageHeader: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dims[2],
     marginTop: dims[8],
   },
-  
+
   settingsLanguageHeaderText: {
     color: colors.primary.yaleBlue,
   },
-  
+
   settingsLanguageChipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
     marginTop: dims[4],
   },
-  
+
   settingsDivider: {
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: 1,
-    marginBottom: dims[4],
-    marginTop: dims[8],
+    marginVertical: dims[5],
     width: '100%',
   },
-  
+
   settingsActionButton: {
     alignItems: 'center',
     flexDirection: 'row',
   },
-  
+
   settingsActionButtonText: {
     color: colors.primary.yaleBlue,
     marginLeft: dims[2],
   },
-  
+
   settingsBottomInfoContainer: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -573,11 +573,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dims[4],
     paddingVertical: dims[3],
   },
-  
+
   settingsBottomInfoText: {
     color: colors.typography.onyx,
   },
-  
+
   confirmationModalIconWrapper: {
     alignItems: 'center',
     backgroundColor: colors.semantics.cinnamonRedRed_2,
@@ -586,7 +586,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 60,
   },
-  
+
   // Header styles
   header: {
     alignItems: 'center',
@@ -596,7 +596,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dims[5],
     width: '100%',
   },
-  
+
   headerText: {
     flex: 1,
   },
@@ -606,7 +606,8 @@ export const styles = StyleSheet.create({
 export const getPlatformSpecificStyles = (Platform: { OS: string }) => ({
   aiMessageGradient: {
     ...styles.aiMessageGradient,
-    backgroundColor: Platform.OS === 'ios' ? undefined : colors.background.white,
+    backgroundColor:
+      Platform.OS === 'ios' ? undefined : colors.background.white,
   },
   blurView: {
     ...styles.blurView,
@@ -621,9 +622,10 @@ export const getDynamicCopyCopilotStyles = (
 ) => ({
   copyCopilotContainer: {
     ...styles.copyCopilotContainer,
-    top: copyCopilotChild?.messageType !== 'EXPLAIN_MESSAGE'
-      ? Math.max(coordinates.pageY - 100, 0)
-      : Math.max(coordinates.pageY - 50, 0),
+    top:
+      copyCopilotChild?.messageType !== 'EXPLAIN_MESSAGE'
+        ? Math.max(coordinates.pageY - 100, 0)
+        : Math.max(coordinates.pageY - 50, 0),
   },
   copyCopilotMessageContainer: {
     ...styles.copyCopilotMessageContainer,

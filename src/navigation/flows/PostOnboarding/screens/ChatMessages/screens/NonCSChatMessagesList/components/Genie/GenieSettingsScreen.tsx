@@ -14,7 +14,13 @@ import {
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,12 +37,15 @@ import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screen
 import { clearSessionId } from '@hooks/genie/createSingleReadQuery';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
-
+import * as Haptics from 'expo-haptics';
 const GenieSettingsScreen = () => {
+  const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
+  const { data: aiMessages, refetch: refetchAiMessages } =
+    useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId });
   const { top, bottom } = useSafeAreaInsets();
   const { mutate: setGenieLanguageMutation } = useSetGenieLanguage();
   const confirmationModalRef = useRef(null);
-  const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
+  const [showToast, setShowToast] = useState(false);
   const params =
     useRoute<RouteProp<{ params: { chatRoomId: string } }>>().params || {};
   useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId });
@@ -58,6 +67,22 @@ const GenieSettingsScreen = () => {
     },
     [setGenieLanguageMutation]
   );
+  const createGenieChatRoom = useCallback(async () => {
+    try {
+      const result = await createChatRoomMutation.mutateAsync({
+        matchChatRoomId: chatRoomId,
+      });
+
+      if (result?.chatroom_id) {
+        setCreatedChatRoomId(result.chatroom_id);
+      }
+    } catch (error) {
+      console.error('Error creating genie chat room:', error);
+    }
+  }, [chatRoomId, createChatRoomMutation]);
+  useEffect(() => {
+    createGenieChatRoom();
+  }, [createGenieChatRoom]);
   const onPressNo = useCallback(() => {
     confirmationModalRef.current?.dismiss();
   }, []);
@@ -67,18 +92,28 @@ const GenieSettingsScreen = () => {
     }
   }, [genieLanguageData]);
   const onPressYes = useCallback(async () => {
-    const result = await createChatRoomMutation.mutateAsync({
-      matchChatRoomId: chatRoomId,
-    });
+    try {
+      const result = await createChatRoomMutation.mutateAsync({
+        matchChatRoomId: chatRoomId,
+      });
 
-    await clearSessionId(result.chatroom_id);
-    confirmationModalRef.current?.dismiss();
-    setCreatedChatRoomId(result.chatroom_id);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DATING_COACH_V2,
-      eventName: 'Clear History - Yes',
-    });
-  }, [chatRoomId, createChatRoomMutation]);
+      await clearSessionId(result.chatroom_id);
+      confirmationModalRef.current?.dismiss();
+      setCreatedChatRoomId(result.chatroom_id);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Clear History - Yes',
+      });
+      setShowToast(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setTimeout(() => {
+        setShowToast(false);
+        refetchAiMessages();
+      }, 4000);
+    } catch (err) {
+      console.log(err);
+    }
+  }, [chatRoomId, createChatRoomMutation, refetchAiMessages]);
   useEffect(() => {}, []);
   const onSubmitFeedback = useCallback((feedback: string) => {
     AnalyticsManager.logEvent({
@@ -90,15 +125,24 @@ const GenieSettingsScreen = () => {
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
   }, []);
+  const messages = useMemo(() => {
+    return aiMessages?.pages?.flat() || [];
+  }, [aiMessages]);
   return (
     <ScreenFrame>
-      <View style={[styles.settingsContainer, { paddingTop: top, paddingBottom: bottom }]}>
+      <View
+        style={[
+          styles.settingsContainer,
+          { paddingTop: top, paddingBottom: bottom },
+        ]}
+      >
         <Header />
         <View style={styles.settingsInfoContainer}>
           <LockIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           <StyledText style={styles.settingsInfoText} variant="b2-m">
             This AI chatroom is visible only to you
           </StyledText>
+          {!!showToast && <Toast message="AI chat history cleared!" />}
         </View>
         <View style={styles.settingsMainContainer}>
           <AnimatedLottieView
@@ -138,40 +182,34 @@ const GenieSettingsScreen = () => {
             })}
           </View>
           <View style={styles.settingsDivider} />
-          <TouchableOpacity
-            style={styles.settingsActionButton}
-            onPress={() => {
-              confirmationModalRef.current?.present();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.DATING_COACH_V2,
-                eventName: 'Clear History',
-              });
-            }}
-          >
-            <DeleteIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[4]}
-              strokeWidth={2}
-            />
-            <StyledText
-              variant="b1-m"
-              style={{
-                color: colors.primary.yaleBlue,
-                marginLeft: dimensions[2],
+          {!!messages?.length && (
+            <TouchableOpacity
+              style={styles.settingsActionButton}
+              onPress={() => {
+                confirmationModalRef.current?.present();
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DATING_COACH_V2,
+                  eventName: 'Clear History',
+                });
               }}
             >
-              {'Clear <usename’s> AI chat history'}
-            </StyledText>
-          </TouchableOpacity>
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.divider.dividerWhiteDiv,
-              width: '100%',
-              marginTop: dimensions[4],
-              marginBottom: dimensions[4],
-            }}
-          />
+              <DeleteIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[4]}
+                strokeWidth={2}
+              />
+              <StyledText
+                variant="b1-m"
+                style={{
+                  color: colors.primary.yaleBlue,
+                  marginLeft: dimensions[2],
+                }}
+              >
+                {'Clear <usename’s> AI chat history'}
+              </StyledText>
+            </TouchableOpacity>
+          )}
+          {!!messages?.length && <View style={styles.settingsDivider} />}
           <TouchableOpacity
             style={{ flexDirection: 'row', alignItems: 'center' }}
             onPress={() => {
@@ -261,11 +299,11 @@ const Header = React.memo(() => {
   return (
     <View style={styles.header}>
       <TopNavIconButton
-        icon={<BackWithShaftIcon size={dimensions[4]} />}
+        icon={<BackWithShaftIcon size={dimensions[5]} />}
         size="md"
         onPress={onBackPress}
       />
-      <View style={styles.headerText}>
+      <View>
         <OutlinedText shadowVariant="sm" variant="h2-pro">
           Schmooze AI settings
         </OutlinedText>
@@ -275,4 +313,31 @@ const Header = React.memo(() => {
 });
 export default React.memo(GenieSettingsScreen);
 
-
+const Toast = ({ message }: { message: string }) => {
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 0,
+        zIndex: 9999,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <View
+        style={{
+          backgroundColor: colors.typography.vampireBlack,
+          paddingHorizontal: dimensions[2],
+          paddingVertical: dimensions[1],
+          borderRadius: borderRadii.xs,
+        }}
+      >
+        <StyledText style={{ color: colors.common.white }} variant="b1-m">
+          {message}
+        </StyledText>
+      </View>
+    </View>
+  );
+};
