@@ -135,18 +135,34 @@ const PiFiltersList = ({
   }, [activeIndex, filteredData.length]);
 
   useEffect(() => {
+    // Only enable screenshot detection if there are insights to track
+    if (filteredData.length === 0) return;
+
     const userDidScreenshot = () => {
-      if (activeIndex - 1 < filteredData.length) {
-        const insightID = filteredData[activeIndex - 1]?.id;
-        if (insightID != undefined) {
-          mutate({
-            insightId: insightID,
-            shareUrl: '',
-            type: 'screenshot',
+      const currentInsight = filteredData[activeIndex - 1];
+      if (currentInsight?.id != undefined) {
+        // Use requestIdleCallback for better performance
+        if (typeof requestIdleCallback !== 'undefined') {
+          requestIdleCallback(() => {
+            mutate({
+              insightId: currentInsight.id,
+              shareUrl: '',
+              type: 'screenshot',
+            });
           });
+        } else {
+          // Fallback for environments without requestIdleCallback
+          setTimeout(() => {
+            mutate({
+              insightId: currentInsight.id,
+              shareUrl: '',
+              type: 'screenshot',
+            });
+          }, 0);
         }
       }
     };
+
     const unsubscribe = addScreenshotListener(userDidScreenshot);
     return () => {
       unsubscribe();

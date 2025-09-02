@@ -24,12 +24,14 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useFetchInitData,
-  useFetchOfferProducts,
   useLocalComplimentData,
   useFetchOfferLimits,
   useMatchFeedbackNudge,
   useInitDataMutation,
   useUserDetailsQuery,
+  ShortcutProfilesQueryData,
+  usePopulateChatInputQuery,
+  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -47,6 +49,8 @@ import { ReactToMatchData } from '@api/v1/matches/types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -58,8 +62,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     profileID,
     userProfile,
   } = route.params;
-  const { data: availableItems, checkForSubscriptionOfferEligibility } =
-    useFetchAvailableItems();
+  const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
@@ -67,14 +70,44 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { data: offerLimits } = useFetchOfferLimits();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
+  const { data: inputText } = usePopulateChatInputQuery();
+  const aiComplimentString = useRef<string>('');
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
   });
 
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ExhaustionFlowCompliment,
   });
+  const { data: dropoffProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseDropOffFlow,
+  });
+  const checkForSubscriptionOfferEligibility = useCallback(() => {
+    const flowDetails =
+      dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+      [];
+    return flowDetails.some(
+      (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+    );
+  }, [dropoffProducts?.data?.flowDetails]);
+
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
+  const hasOffers = useMemo(() => {
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
+    return flowDetails.length > 0;
+  }, [products?.data?.flowDetails]);
+
+  useEffect(() => {
+    if (inputText) {
+      aiComplimentString.current = inputText.text;
+    }
+  }, [inputText, queryClient]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -122,7 +155,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           navigation.navigate('Monetization', {
-            screen: 'Offer',
+            screen: 'ExhaustionOffers',
             params: {
               groupType: 'COMPLIMENT',
               flow: 'EXHAUSTION',
@@ -151,6 +184,32 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
+  const normalizedWordSimilarity = (str1: string, str2: string): number => {
+    const normalize = (str: string) =>
+      str
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .trim();
+
+    const normalized1 = normalize(str1);
+    const normalized2 = normalize(str2);
+
+    if (normalized1 === normalized2) return 1.0;
+
+    const words1 = normalized1.split(/\s+/).filter((word) => word.length > 0);
+    const words2 = normalized2.split(/\s+/).filter((word) => word.length > 0);
+
+    if (words1.length === 0 && words2.length === 0) return 1.0;
+    if (words1.length === 0 || words2.length === 0) return 0.0;
+
+    // Calculate word-level Jaccard similarity
+    const set1 = new Set(words1);
+    const set2 = new Set(words2);
+    const intersection = new Set([...set1].filter((word) => set2.has(word)));
+    const union = new Set([...set1, ...set2]);
+
+    return Math.round((intersection.size / union.size) * 100) / 100;
+  };
   const localMatch = useMemo(() => {
     if (matchList && matchList.length > 0) {
       return matchList[0];
@@ -313,10 +372,19 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           ...commonMixPanelProperties,
           ...(properties ?? {}),
           time_spent,
+          compliment_balance: availableItems?.itemsAvailable?.compliment ?? 0,
+          has_compliment_balance:
+            (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+          ai_compliment: aiComplimentString.current,
         },
       });
     },
-    [commonMixPanelProperties, startTime, totalBackgroundTime]
+    [
+      availableItems?.itemsAvailable?.compliment,
+      commonMixPanelProperties,
+      startTime,
+      totalBackgroundTime,
+    ]
   );
 
   const logEvents = useCallback(
@@ -361,8 +429,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
-          isEligible &&
-          Platform.OS !== 'ios'
+          isIosSubscriptionOffersEnabled &&
+          isEligible
         ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
@@ -395,6 +463,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
+      isIosSubscriptionOffersEnabled,
       queryClient,
       navigation,
       onOfferPaymentSuccess,
@@ -424,13 +493,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       } else {
         if (compliment.message.length > 0) {
           const compliments: Compliment[] = [];
-
+          if (aiComplimentString.current) {
+            compliment.aiMessage = aiComplimentString.current;
+            const similarity = normalizedWordSimilarity(
+              compliment.message,
+              aiComplimentString.current
+            );
+            compliment.aiMessageSimilarityScore = similarity;
+          }
           compliments.push(compliment);
           Keyboard.dismiss();
           successSheetRef.current?.present();
-          setTimeout(() => {
-            navigation.dispatch(StackActions.popToTop());
-          }, 2500);
+          if (userProfile === undefined) {
+            setTimeout(() => {
+              navigation.dispatch(StackActions.popToTop());
+            }, 2500);
+          }
           setCompliments(compliments);
         }
       }
@@ -442,6 +520,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       navigation,
       onPaymentSuccess,
       route.params.nudgePrompted,
+      userProfile,
     ]
   );
 
@@ -473,7 +552,91 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  //TODO: get complimented_field from queryClient
+  //Shortcut Continuous Flow
+  const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
+    number | null
+  >(null);
+  const callNextProfileAction = useRef(false);
+  const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
+    );
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
+
+  useEffect(() => {
+    if (userProfile === undefined) return;
+    findShortcutProfileIndex();
+  }, [findShortcutProfileIndex, userProfile]);
+
+  const navigateBack = useCallback(() => {
+    navigation.dispatch(StackActions.popToTop());
+  }, [navigation]);
+
+  const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) {
+      return navigateBack();
+    }
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
+    );
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
+    if (nextIndex >= filterList.length) {
+      return navigateBack();
+    }
+    const nextMatch = filterList[nextIndex];
+    const isSameProfile =
+      nextMatch?.otherUserProfile?.userId ===
+      userProfile?.otherUserProfile?.userId;
+    if (!nextMatch || isSameProfile) {
+      return navigateBack();
+    }
+    const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    if (isSchmooze) {
+      navigation.replace('ReactToMatch', {
+        from: 'shortcut',
+        item: nextMatch,
+        indexOfMatch: nextIndex,
+      });
+    } else {
+      navigation.replace('ShortcutMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: nextMatch,
+      });
+    }
+  }, [
+    navigateBack,
+    navigation,
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
+
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
@@ -622,6 +785,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+          navigateToShortcutNextProfile={navigateToShortcutNextProfile}
+          showClose={userProfile !== undefined}
           userId={localMatch.otherUserProfile.userId}
           photoUrl={
             localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''

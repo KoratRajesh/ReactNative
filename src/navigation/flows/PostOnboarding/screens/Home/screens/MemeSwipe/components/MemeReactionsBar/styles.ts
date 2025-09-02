@@ -14,26 +14,16 @@ const styles = StyleSheet.create({
     gap: dimensions[6],
     marginLeft: 'auto',
   },
-  buttonIcon: {
-    aspectRatio: 1,
-    height: 26,
-  },
   buttonWrapper: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.common.black + convertBase100ToHex(20),
+    backgroundColor: colors.common.black + convertBase100ToHex(10),
     borderRadius: borderRadii.full,
     justifyContent: 'center',
     padding: dimensions[2],
   },
-  countText: {
-    color: colors.common.white,
-    textShadowColor: colors.common.black + convertBase100ToHex(50),
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 2.8,
-  },
-  lottie: {
-    height: dimensions[7],
+  icon: {
+    aspectRatio: 1,
     width: dimensions[7],
   },
 });

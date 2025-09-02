@@ -13,8 +13,7 @@ import {
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  useFetchOfferProducts,
-  useFetchProducts,
+  useFetchSingleFlowProducts,
   useFinishTransactionMutation,
   useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
@@ -24,6 +23,7 @@ import {
 import { OfferSignature } from '@api/v1/iap/types';
 import { errorMessages } from './constants';
 import { getDeviceKey } from '@utils';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -38,8 +38,9 @@ const usePurchaseHandler = (
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
-  const { refetch: refetchProducts } = useFetchProducts({});
-  const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
+  const { refetch: refetchProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+  });
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
   const transactionIdRef = useRef<string>();
 
@@ -68,13 +69,8 @@ const usePurchaseHandler = (
           default:
             break;
         }
-        if (flow === 'normal') {
+        if (flow === 'normal' || flow === 'offer') {
           refetchProducts();
-        } else if (flow === 'offer') {
-          refetchProducts();
-          refetchOfferProducts();
-        } else {
-          refetchOfferProducts();
         }
       },
       onError: () => {
@@ -115,8 +111,6 @@ const usePurchaseHandler = (
 
       if (flow === 'normal') {
         refetchProducts();
-      } else {
-        refetchOfferProducts();
       }
     },
     onError: () => {

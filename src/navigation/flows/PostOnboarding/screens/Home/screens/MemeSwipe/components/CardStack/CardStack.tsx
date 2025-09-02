@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, Platform, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -43,6 +43,7 @@ import { ShortcutProfilesQueryData } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
+import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -271,22 +272,17 @@ const MemoizedCard = memo(
       switch (itemData.bucket) {
         case 'two_x_memes_exhausted':
           {
-            let list: string[] = [];
             const previousData =
               queryClient.getQueryData<ShortcutProfilesQueryData>(
                 QueryKeyGenerator.ShortcutPendingMatches()
               );
-            const data = previousData?.pages;
-            if (data) {
-              const skuList = data[data.length - 1].shortcutProducts;
-              list = Platform.OS === 'ios' ? skuList.ios : skuList.android;
-            }
-            renderedCard =
-              list.length > 0 ? (
-                <MemeExhaustionShortcutCard isFirstCard={isFirstCard} />
-              ) : (
-                <TwoXExhaustedCard isFirstCard={isFirstCard} />
-              );
+            const isAvailable =
+              previousData?.pages?.at(-1)?.shortcutScreen !== undefined;
+            renderedCard = isAvailable ? (
+              <MemeExhaustionShortcutCard isFirstCard={isFirstCard} />
+            ) : (
+              <TwoXExhaustedCard isFirstCard={isFirstCard} />
+            );
           }
           break;
         case 'exhaustion_with_enough_profiles':
@@ -342,6 +338,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <ShortcutIntroCard isFirstCard={isFirstCard} />;
+          break;
+        case 'expand_match_filter_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <ExpandMatchFilterCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

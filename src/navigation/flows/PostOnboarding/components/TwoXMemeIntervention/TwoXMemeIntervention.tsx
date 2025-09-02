@@ -10,7 +10,7 @@ const TwoXMemeIntervention = ({ body1, title, onClose }: Props) => {
     <View style={styles.wrapper}>
       <FastImage
         resizeMode="contain"
-        source={require('@images/user-profile/two-x-profile.webp')}
+        source={require('@images/match-recommendation-screen/two-x-profile.webp')}
         style={styles.image}
       />
       <View style={styles.textWrapper}>

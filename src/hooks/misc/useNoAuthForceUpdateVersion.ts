@@ -36,7 +36,8 @@ const useNoAuthForceUpdateVersion = ({
           numeric: true,
         }) === 1
       ) {
-        return { show: false, header: data.header, moreText: data.more_text };
+        //WARNING: DO NOT CHANGE THIS TO FALSE EVEN IN DEV MODE. CREATE A NEW DEV BUILD WITH A HIGHER VERSION.
+        return { show: true, header: data.header, moreText: data.more_text };
       } else {
         return { show: false, header: data.header, moreText: data.more_text };
       }

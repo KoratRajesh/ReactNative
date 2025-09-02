@@ -80,40 +80,35 @@ const StackCardsSliderView = ({
   cardsLengthRef.current = cards.length;
   isVisibleRef.current = isPovCardVisible;
 
-  const style0 = useAnimatedStyle(
-    () => ({
-      transform: [
-        { translateY: animation.value * ((MAX_CARDS - 1) * SPACING) },
-        { scale: 1 },
-      ],
-      zIndex: MAX_CARDS,
-    }),
-    [animation]
-  );
+  const translateYMultiplier = (MAX_CARDS - 1) * SPACING;
+  const offsetY1 = -SPACING;
+  const offsetY2 = -2 * SPACING;
+  const scale1 = 1 - SCALE_DIFF;
+  const scale2 = 1 - 2 * SCALE_DIFF;
 
-  const style1 = useAnimatedStyle(() => {
-    const offsetY = -SPACING;
-    const scale = 1 - SCALE_DIFF;
-    return {
-      transform: [
-        { translateY: offsetY + animation.value * SPACING },
-        { scale: scale + animation.value * SCALE_DIFF },
-      ],
-      zIndex: MAX_CARDS - 1,
-    };
-  }, [animation]);
+  const style0 = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: animation.value * translateYMultiplier },
+      { scale: 1 },
+    ],
+    zIndex: MAX_CARDS,
+  }));
 
-  const style2 = useAnimatedStyle(() => {
-    const offsetY = -2 * SPACING;
-    const scale = 1 - 2 * SCALE_DIFF;
-    return {
-      transform: [
-        { translateY: offsetY + animation.value * SPACING },
-        { scale: scale + animation.value * SCALE_DIFF },
-      ],
-      zIndex: MAX_CARDS - 2,
-    };
-  }, [animation]);
+  const style1 = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: offsetY1 + animation.value * SPACING },
+      { scale: scale1 + animation.value * SCALE_DIFF },
+    ],
+    zIndex: MAX_CARDS - 1,
+  }));
+
+  const style2 = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: offsetY2 + animation.value * SPACING },
+      { scale: scale2 + animation.value * SCALE_DIFF },
+    ],
+    zIndex: MAX_CARDS - 2,
+  }));
 
   const animatedStyles = useMemo(
     () => [style0, style1, style2],
@@ -167,23 +162,27 @@ const StackCardsSliderView = ({
       return;
 
     cycleRef.current = setInterval(() => {
+      if (animation.value !== 0) return;
+
       bgColorRef.current = cardColors[cardColors.length - 1];
       setStartTyping(false);
       logEvent(true);
       progressAnim.setValue(100);
 
+      // Use requestAnimationFrame for better performance
       RN.Animated.timing(progressAnim, PROGRESS_ANIMATION_CONFIG).start();
 
-      animation.value = withTiming(1, TIMING_CONFIG, (finished) => {
-        if (finished) {
-          runOnJS(moveCardToBack)();
-        }
-      });
-
+      // Use requestAnimationFrame instead of setTimeout for smoother animations
       requestAnimationFrame(() => {
-        setTimeout(() => {
-          animation.value = 0;
-        }, RESET_DURATION);
+        animation.value = withTiming(1, TIMING_CONFIG, (finished) => {
+          if (finished) {
+            runOnJS(moveCardToBack)();
+            // Reset animation value after completion
+            requestAnimationFrame(() => {
+              animation.value = 0;
+            });
+          }
+        });
       });
     }, CARD_CHANGE_TIME);
   }, [logEvent, progressAnim, animation, moveCardToBack]);
@@ -208,6 +207,7 @@ const StackCardsSliderView = ({
       if (!isPovCardVisible) {
         setStartTyping(false);
         progressRef.current?.reset();
+        progressAnim.stopAnimation();
         cleanup();
       } else {
         logEvent(false);
@@ -215,7 +215,7 @@ const StackCardsSliderView = ({
         startCycle();
       }
     }
-  }, [isPovCardVisible, logEvent, startCycle, cleanup]);
+  }, [isPovCardVisible, logEvent, startCycle, cleanup, progressAnim]);
 
   const cardIndices = useMemo(() => {
     if (cards.length >= 3) return [0, 1, 2];
@@ -290,6 +290,7 @@ const StackCardsSliderView = ({
                   <AnimatedLottieView
                     ref={progressRef}
                     autoPlay
+                    cacheComposition
                     loop={false}
                     source={require('@lottie/common/progress.json')}
                     style={styles.progressBar}
@@ -301,8 +302,8 @@ const StackCardsSliderView = ({
                 fallback={
                   <AnimatedLottieView
                     autoPlay
+                    cacheComposition
                     loop
-                    cacheComposition={false}
                     source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
                     style={styles.shimmerLottie}
                   />

@@ -15,7 +15,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const MAX_PROMPTS = 2;
 
 const PromptsScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
@@ -114,7 +114,12 @@ const PromptsScreen = ({ navigation }: Props) => {
         </View>
         {renderPrompts}
         {renderAddCards}
-        <View style={styles.buttonWrapper}>
+        <View
+          style={[
+            styles.buttonWrapper,
+            { paddingBottom: bottom + dimensions[4] },
+          ]}
+        >
           <Show when={totalPrompts > 0}>
             <StyledText style={styles.bottomText} variant="b2-m">
               You can always update these later!

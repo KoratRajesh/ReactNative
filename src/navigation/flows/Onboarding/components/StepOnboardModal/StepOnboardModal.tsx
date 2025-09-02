@@ -58,7 +58,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
   }, [placeholder, userData]);
 
   const steps = useMemo(() => {
-    const hasDatingPreference = (userData?.matchWithGenders.length ?? 0) > 0;
+    const hasDatingPreference = !!userData?.datingIntentions;
     const hasMemePreference = memeVibeSeeds.some((category) =>
       category.topics.some((topic) => topic.isFollowed)
     );
@@ -76,7 +76,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
         isCompleted: hasMemePreference,
       },
     ];
-  }, [memeVibeSeeds, photoDetails.hasPhoto, userData?.matchWithGenders.length]);
+  }, [memeVibeSeeds, photoDetails.hasPhoto, userData?.datingIntentions]);
 
   const renderSteps = steps.map((step, index) => {
     return (

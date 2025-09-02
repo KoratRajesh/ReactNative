@@ -21,7 +21,7 @@ import { Props, SectionRef } from './types';
 const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+  const buttonWrapperStyle = { paddingBottom: bottom + dimensions[4] };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();

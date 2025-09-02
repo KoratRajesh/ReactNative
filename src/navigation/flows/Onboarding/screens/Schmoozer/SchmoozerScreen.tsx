@@ -21,7 +21,7 @@ import { getAge } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const SchmoozerScreen = ({ navigation, route }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -96,7 +96,12 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
           />
         </View>
 
-        <View style={styles.buttonWrapper}>
+        <View
+          style={[
+            styles.buttonWrapper,
+            { paddingBottom: bottom + dimensions[4] },
+          ]}
+        >
           <PrimaryButton label={"Let's go"} onPress={onSubmit} />
         </View>
       </View>

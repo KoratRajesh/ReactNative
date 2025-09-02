@@ -1,9 +1,10 @@
-import { Baseplan, PurchasableGroupTypes } from '@types';
+import { ProductDetails } from '@api/v1/products/types';
+import { PurchasableGroupTypes } from '@types';
 
 export type Props = {
-  plan: Baseplan;
+  plan: ProductDetails;
   type: 'CONSUMABLE' | 'SUBSCRIPTION' | 'NON_CONSUMABLE';
-  setButtonLabel: (plan: Baseplan, label: string) => void;
+  setButtonLabel: (plan: ProductDetails, label: string) => void;
   isSelected: boolean;
   groupType: PurchasableGroupTypes;
   flow: 'pricing' | 'premium-discount' | 'offer' | 'offer-new';

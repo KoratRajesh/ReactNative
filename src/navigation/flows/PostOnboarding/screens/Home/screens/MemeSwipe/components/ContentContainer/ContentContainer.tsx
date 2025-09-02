@@ -188,6 +188,10 @@ const ContentContainer = ({
           matchEquationData?.equation ?? [10, 10]
         )
       ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
@@ -383,6 +387,8 @@ const ContentContainer = ({
         });
       } else if (bucket === 'shortcut_intro_card') {
         //
+      } else if (bucket === 'expand_match_filter_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -421,7 +427,8 @@ const ContentContainer = ({
         if (
           args.data.bucket === 'free_compliment_card' ||
           args.data.bucket === 'profile_rating_intro_card' ||
-          args.data.bucket === 'shortcut_intro_card'
+          args.data.bucket === 'shortcut_intro_card' ||
+          args.data.bucket === 'expand_match_filter_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
@@ -442,7 +449,7 @@ const ContentContainer = ({
           });
         }
         //Logic for shortcut feature tooltip
-        if (memeSwipeCountAfterShortcut < 2) {
+        if (memeSwipeCountAfterShortcut < 3) {
           updateMemeSwipeShortcutCount(memeSwipeCountAfterShortcut + 1);
         }
 

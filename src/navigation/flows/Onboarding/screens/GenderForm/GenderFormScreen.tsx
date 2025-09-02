@@ -36,7 +36,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
   const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+  const buttonWrapperStyle = { paddingBottom: bottom + dimensions[4] };
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });

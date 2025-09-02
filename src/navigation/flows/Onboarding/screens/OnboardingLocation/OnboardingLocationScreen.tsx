@@ -17,8 +17,11 @@ import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { dimensions } from '@foundation';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
+  const { bottom } = useSafeAreaInsets();
   const { isDeviceGpsOn } = useLocation();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {
@@ -181,7 +184,12 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           </View>
         </View>
       </View>
-      <View style={styles.buttonWrapper}>
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
         <PrimaryButton
           isDisabled={loading && !isPaused}
           isLoading={loading && !isPaused}
