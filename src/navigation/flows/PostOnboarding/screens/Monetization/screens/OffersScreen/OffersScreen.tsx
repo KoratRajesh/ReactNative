@@ -19,7 +19,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PriceCardInfoProps, Props } from './types';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -85,6 +85,10 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: flowName,
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: flowName,
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -202,7 +206,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const onPressBuyButton = async () => {
+  const callBuyButtonEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Buy Button',
@@ -218,26 +222,55 @@ const OffersScreen = ({ navigation, route }: Props) => {
         source: flowName,
       },
     });
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    isTimerOnTop,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
+  ]);
+
+  const onPressBuyButton = async () => {
+    callBuyButtonEvent();
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+      const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        if (
+          selectedBasePlan?.isOffer &&
+          selectedBasePlan?.offerCode &&
+          selectedBasePlan?.offerType === 'CUSTOM_CODE'
+        ) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+          );
+        } else if (
+          selectedBasePlan?.offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            selectedBasePlan?.productSkuId ?? '',
+            selectedBasePlan?.basePlanIdentifier ?? '',
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
         startLoading();
-        await initiateSubscription(
+        initiateSubscription(
           selectedBasePlan?.productSkuId ?? '',
           selectedBasePlan?.basePlanIdentifier ?? '',
-          selectedBasePlan?.offerIdentifier ?? ''
+          offerIdentifier,
+          undefined
         );
       }
     } else {
+      startLoading();
       initiatePurchase(selectedBasePlan?.productSkuId ?? '');
     }
   };

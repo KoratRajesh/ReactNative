@@ -15,7 +15,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import {
   generatePlanLabelInfoForFlow,
   getMetricsFromLabel,
@@ -52,6 +52,10 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: flowNameMap[route.params.groupType],
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: flowNameMap[route.params.groupType],
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -113,18 +117,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
-
-  // const assetMeta: CardMetaItem = useMemo(() => {
-  //   if (!offerProducts)
-  //     return {
-  //       footerText: '',
-  //       titleDesc: '',
-  //       itemDescUrl: '',
-  //     };
-  //   return offerProducts.cardMeta[
-  //     purchasableGroupTypesMap[route.params.groupType]
-  //   ];
-  // }, [offerProducts, route.params.groupType]);
 
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
@@ -303,20 +295,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     return findSku(purchaseProducts?.productDetails ?? []);
   }, [purchaseProducts?.productDetails, selectedBasePlan?.productSkuId]);
 
-  // const selectedSku: SKU | undefined = useMemo(() => {
-  //   const findSku = (data?: Record<string, SKU[]>) =>
-  //     data?.[route.params.groupType]?.find(
-  //       (item) => item?.skuId === selectedBasePlan?.skuId
-  //     );
-
-  //   return findSku(offerProducts?.data) ?? findSku(products?.data);
-  // }, [
-  //   offerProducts,
-  //   products,
-  //   route.params.groupType,
-  //   selectedBasePlan?.skuId,
-  // ]);
-
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
@@ -327,16 +305,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     onSuccess,
     onError
   );
-
-  // const consumableBaseplans: Baseplan[] = useMemo(() => {
-  //   const plans = getConsumableOfferBaseplans(route.params.groupType);
-  //   return plans;
-  // }, [getConsumableOfferBaseplans, route.params.groupType]);
-
-  // const subscriptionBaseplans: Baseplan[] = useMemo(() => {
-  //   const plans = getSubscriptionOfferBaseplans(route.params.groupType);
-  //   return plans;
-  // }, [getSubscriptionOfferBaseplans, route.params.groupType]);
 
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
@@ -392,7 +360,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   const onPressPurchase = useCallback(async () => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
-    const offerId = selectedBasePlan?.offerIdentifier ?? '';
     setHasInitiatedPurchase(true);
 
     logPurchaseScreenEvents('Buy Button', {
@@ -402,29 +369,42 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       product_sku_id: selectedBasePlan?.productSkuId ?? '',
       base_pkan_identifier: selectedBasePlan?.basePlanIdentifier ?? '',
     });
-    startLoading();
-    if (
-      route.params.groupType === 'SUBSCRIPTION' &&
-      validityType !== 'Lifetime'
-    ) {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+    if (route.params.groupType === 'SUBSCRIPTION') {
+      const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        if (
+          selectedBasePlan?.isOffer &&
+          selectedBasePlan?.offerCode &&
+          selectedBasePlan?.offerType === 'CUSTOM_CODE'
+        ) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+          );
+        } else if (
+          selectedBasePlan?.offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            selectedBasePlan?.productSkuId ?? '',
+            selectedBasePlan?.basePlanIdentifier ?? '',
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
+        startLoading();
         initiateSubscription(
           selectedBasePlan?.productSkuId ?? '',
           selectedBasePlan?.basePlanIdentifier ?? '',
-          offerId
+          offerIdentifier,
+          undefined
         );
       }
     } else {
+      startLoading();
       initiatePurchase(selectedBasePlan?.productSkuId ?? '');
     }
   }, [
@@ -434,10 +414,12 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     selectedBasePlan?.basePlanIdentifier,
     selectedBasePlan?.isOffer,
     selectedBasePlan?.offerCode,
+    selectedBasePlan?.offerType,
     logPurchaseScreenEvents,
     route.params.groupType,
     startLoading,
     isIosSubscriptionOffersEnabled,
+    offerSignatures,
     initiateSubscription,
     initiatePurchase,
   ]);

@@ -11,7 +11,7 @@ import { useFetchSingleFlowProducts, useOfferLimitMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
-import { usePurchaseHandler } from '../Monetization/hooks';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
@@ -40,6 +40,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: ProductFlow.PurchaseDropOffFlow,
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -256,45 +260,61 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     const skuId = selectedBasePlan?.productSkuId ?? '';
     const basePlanId = selectedBasePlan?.basePlanIdentifier ?? '';
-    const offerId = selectedBasePlan?.offerIdentifier ?? '';
+    const offerIdentifier = selectedBasePlan?.offerIdentifier;
 
     logPurchaseScreenEvents('Buy Button', {
-      groupType: 'SUBSCRIPTION',
+      groupType: 'SUBSCRIPTION', //selectedBasePlan?.groupType ?? ''
       validityCount,
       validityType,
       product_sku_id: skuId,
       base_pkan_identifier: basePlanId,
     });
-
-    const isLifetime = validityType === 'Lifetime';
-    startLoading();
-    if (isLifetime) {
-      initiatePurchase(skuId);
-    } else {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+    if (selectedBasePlan?.type === 'SUBSCRIPTION') {
+      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        if (
+          selectedBasePlan?.isOffer &&
+          selectedBasePlan?.offerCode &&
+          selectedBasePlan?.offerType === 'CUSTOM_CODE'
+        ) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+          );
+        } else if (
+          selectedBasePlan?.offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            skuId,
+            basePlanId,
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
-        initiateSubscription(skuId, basePlanId, offerId);
+        startLoading();
+        initiateSubscription(skuId, basePlanId, offerIdentifier, undefined);
       }
+    } else {
+      startLoading();
+      initiatePurchase(skuId);
     }
   }, [
     buttonLabel,
+    // selectedBasePlan?.groupType,
     selectedBasePlan?.offerCode,
+    selectedBasePlan?.type,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
     selectedBasePlan?.offerIdentifier,
     selectedBasePlan?.isOffer,
+    selectedBasePlan?.offerType,
     logPurchaseScreenEvents,
     startLoading,
     initiatePurchase,
+    offerSignatures,
     isIosSubscriptionOffersEnabled,
     initiateSubscription,
   ]);

@@ -6,7 +6,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Baseplan, SKU, VisibleOn } from '@types';
+import { Baseplan, SKU } from '@types';
 import RNAnimated, {
   FadeInDown,
   FadeInUp,
@@ -16,7 +16,6 @@ import RNAnimated, {
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -30,16 +29,14 @@ import { StyleSheet } from 'react-native';
 import { borderRadii } from '@foundation/borders';
 import colors from '@foundation/colors';
 import { convertBase100ToHex } from '@utils';
-import { getProducts } from 'react-native-iap';
-import { useFetchProducts } from '@hooks';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 
-const personaVisibleOnMap = {
-  rant: 'RANT_AI_PAYWALL',
-  roast: 'ROAST_AI_PAYWALL',
-  cupid: 'CUPID_AI_PAYWALL',
-  sexualWellness: 'SEXUAL_WELLNESS_AI_PAYWALL',
-};
+// const personaVisibleOnMap = {
+//   rant: 'RANT_AI_PAYWALL',
+//   roast: 'ROAST_AI_PAYWALL',
+//   cupid: 'CUPID_AI_PAYWALL',
+//   sexualWellness: 'SEXUAL_WELLNESS_AI_PAYWALL',
+// };
 
 export interface MessagePaywallRef {
   collapse: () => void;
@@ -72,7 +69,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
     },
     ref
   ) => {
-    const { data: productsData } = useFetchProducts({}); //TODO: not use anymore just confirm once
+    // const { data: productsData } = useFetchProducts({}); //TODO: not use anymore just confirm once
     const [currentPlan, setCurrentPlan] = useState<Baseplan>();
 
     const [expanded, setExpanded] = useState(true);
@@ -129,25 +126,28 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       onPurchaseFailure
     );
     const chatroomProducts: SKU[] = useMemo(() => {
-      if (!productsData || !currentPersona) return [];
-      const selectedPersona: VisibleOn = personaVisibleOnMap[currentPersona];
-      if (!selectedPersona) return [];
-      const skus = Object.values(productsData.data)
-        .flat()
-        .filter(
-          (item) =>
-            item.visibleOn.includes(selectedPersona) &&
-            item.groupType === 'AI_MESSAGE' &&
-            paywallSkuIds.includes(item.skuId)
-        );
+      return [];
+      // if (!productsData || !currentPersona) return [];
+      // const selectedPersona: VisibleOn = personaVisibleOnMap[currentPersona];
+      // if (!selectedPersona) return [];
+      // const skus = Object.values(productsData.data)
+      //   .flat()
+      //   .filter(
+      //     (item) =>
+      //       item.visibleOn.includes(selectedPersona) &&
+      //       item.groupType === 'AI_MESSAGE' &&
+      //       paywallSkuIds.includes(item.skuId)
+      //   );
 
-      return skus;
-    }, [currentPersona, productsData, paywallSkuIds]);
-    useEffect(() => {
-      if (productsData && chatroomProducts) {
-        getProducts({ skus: chatroomProducts.map((item) => item.skuId) });
-      }
-    }, [chatroomProducts, productsData]);
+      // return skus;
+      // }, [currentPersona, productsData, paywallSkuIds]);
+    }, []);
+
+    // useEffect(() => {
+    //   if (productsData && chatroomProducts) {
+    //     getProducts({ skus: chatroomProducts.map((item) => item.skuId) });
+    //   }
+    // }, [chatroomProducts, productsData]);
 
     const baseplans = useMemo(() => {
       if (!chatroomProducts) return [];

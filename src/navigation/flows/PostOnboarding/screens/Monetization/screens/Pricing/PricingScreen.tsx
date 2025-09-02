@@ -418,9 +418,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       product_sku_id: productDetails?.productSkuId,
       base_pkan_identifier: id,
     });
-    startLoading();
     const currentPlan = selectedPlans[index];
-
     if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
       if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
         const offerIdentifier = currentPlan?.productDetails.offerIdentifier;
@@ -429,7 +427,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           currentPlan?.productDetails.offerCode &&
           currentPlan?.productDetails.offerType === 'CUSTOM_CODE'
         ) {
-          stopLoading();
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${currentPlan?.productDetails.offerCode}`
           );
@@ -439,6 +436,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           offerSignatures
         ) {
           const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
           initiateSubscription(
             currentPlan?.productDetails?.productSkuId,
             currentPlan?.id,
@@ -447,6 +445,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           );
         }
       } else {
+        startLoading();
         initiateSubscription(
           currentPlan?.productDetails?.productSkuId,
           currentPlan?.id,
@@ -455,6 +454,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         );
       }
     } else {
+      startLoading();
       initiatePurchase(currentPlan?.productDetails?.productSkuId);
     }
   }, [
@@ -464,7 +464,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     startLoading,
     isIosSubscriptionOffersEnabled,
     offerSignatures,
-    stopLoading,
     initiateSubscription,
     initiatePurchase,
   ]);
