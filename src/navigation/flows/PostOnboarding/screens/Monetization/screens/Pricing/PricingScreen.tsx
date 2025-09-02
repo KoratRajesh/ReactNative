@@ -485,7 +485,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .slice(0, -2)
       .join(' ');
     return isSchmoozePremium
-      ? slicedLabel.replace('Get', 'Renew')
+      ? slicedLabel?.replace('Get', 'Renew') ?? ''
       : initData?.showPriceWhilePurchase
       ? selectedPlans[index]?.label
       : slicedLabel;
