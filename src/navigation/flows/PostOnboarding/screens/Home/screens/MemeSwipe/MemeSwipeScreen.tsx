@@ -25,7 +25,6 @@ import {
 } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
-  useFetchFlowProducts,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -63,6 +62,7 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { useOfferinterventionHandler } from './hooks';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -253,112 +253,38 @@ const MemeSwipeScreen = () => {
 
   const navigation = useNavigation<NavigationProp>();
 
-  const { refetch: refetchWelcomeOffers } = useFetchFlowProducts({
-    flow: 'welcome',
-    flowNames: [
-      ProductFlow.PurchaseDropOffFlow,
-      ProductFlow.PurchaseFlow,
-      ProductFlow.WelcomeOffer,
-      ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.ExhaustionFlowCompliment,
-    ],
-  });
+  const { openOfferScreen: openWeekendOffersScreen } =
+    useOfferinterventionHandler({
+      flow: 'weekend',
+      flowName: ProductFlow.WeekendOffer,
+      interventionKey: 'showWeekendOffer',
+    });
 
-  const openWelcomeOffersScreen = useCallback(
-    async (isTimerOnTop: boolean) => {
-      const { data } = await refetchWelcomeOffers();
-      const flowDetails =
-        data?.data?.flowDetails?.[ProductFlow.WelcomeOffer] ?? [];
-      if (flowDetails.length > 0) {
-        const abExperiment = flowDetails[0]?.abExperiment;
-        AnalyticsManager.registerAdsEvent('trigger_welcome_offer');
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.PremiumOfferScreen,
-          eventName: 'Offer triggered',
-          properties: {
-            source: 'welcome_offer',
-            screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-            screen_ab_exp_name: abExperiment?.abExpName ?? '',
-            screen_ab_platform: abExperiment?.abPlatform ?? '',
-          },
-        });
-        navigation.navigate('Monetization', {
-          screen: 'OffersScreen',
-          params: {
-            flowName: ProductFlow.WelcomeOffer,
-            isTimerOnTop,
-          },
-        });
-        queryClient.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showWelcomeOffer: {
-                showIntervention: false,
-              },
-            };
-          }
-        );
-      }
-    },
-    [navigation, queryClient, refetchWelcomeOffers]
-  );
+  const { openOfferScreen: openWelcomeOffersScreen } =
+    useOfferinterventionHandler({
+      flow: 'welcome',
+      flowName: ProductFlow.WelcomeOffer,
+      interventionKey: 'showWelcomeOffer',
+    });
 
-  const { refetch: refetchWeekendOffers } = useFetchFlowProducts({
-    flow: 'weekend',
-    flowNames: [
-      ProductFlow.PurchaseDropOffFlow,
-      ProductFlow.PurchaseFlow,
-      ProductFlow.WeekendOffer,
-      ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.ExhaustionFlowCompliment,
-    ],
-  });
-
-  const openWeekendOffersScreen = useCallback(async () => {
-    const { data } = await refetchWeekendOffers();
-    const flowDetails =
-      data?.data?.flowDetails?.[ProductFlow.WeekendOffer] ?? [];
-    if (flowDetails.length > 0) {
-      const abExperiment = flowDetails[0]?.abExperiment;
-      AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
-        eventName: 'Offer triggered',
-        properties: {
-          source: 'weekend_offer',
-          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-          screen_ab_exp_name: abExperiment?.abExpName ?? '',
-          screen_ab_platform: abExperiment?.abPlatform ?? '',
-        },
-      });
-      navigation.navigate('Monetization', {
-        screen: 'OffersScreen',
-        params: {
-          flowName: ProductFlow.WeekendOffer,
-          isTimerOnTop: false,
-        },
-      });
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showWeekendOffer: false,
-          };
-        }
-      );
-    }
-  }, [navigation, queryClient, refetchWeekendOffers]);
+  const { openOfferScreen: openRenewalOffersScreen } =
+    useOfferinterventionHandler({
+      flow: 'renewal',
+      flowName: ProductFlow.RenewalOffer,
+      interventionKey: 'showRenewalOffer',
+    });
 
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
-      openWeekendOffersScreen();
+      openWeekendOffersScreen({ isTimerOnTop: false });
     } else if (interventionData?.showWelcomeOffer?.showIntervention) {
-      openWelcomeOffersScreen(
-        interventionData?.showWelcomeOffer?.isForReminder
-      );
+      openWelcomeOffersScreen({
+        isTimerOnTop: interventionData?.showWelcomeOffer?.isForReminder,
+      });
+    } else if (interventionData?.showRenewalOffer) {
+      openRenewalOffersScreen({
+        isTimerOnTop: false,
+      });
     } else if (interventionData?.showTwoXMemeModalActive) {
       setShowTwoXMemeModal(true);
       queryClient.setQueryData(
@@ -431,6 +357,8 @@ const MemeSwipeScreen = () => {
     openWeekendOffersScreen,
     interventionData?.showWelcomeOffer,
     openWelcomeOffersScreen,
+    interventionData?.showRenewalOffer,
+    openRenewalOffersScreen,
   ]);
   //Finish Behavior Score Logic
 

@@ -7,8 +7,6 @@ import {
   FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
-  // FetchOfferProductsResponse,
-  FetchProductsResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
   SaveOfferInteractionPayload,
@@ -19,64 +17,10 @@ import {
   transformConsumedAIProducts,
   transformFlowProducts,
   transformOfferLimits,
-  // transformOfferProducts,
-  transformProductData,
 } from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
-
-/**
- * Fetches all products asynchronously.
- *
- * @param {BaseFetchPayload} authToken - The authentication token.
- * @return {object} An object containing success status, platform data, free premium data, and subscription card metadata.
- */
-const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
-  const data = await fetcher<FetchProductsResponse>(
-    `${PATH_PREFIX}/all`,
-    {
-      method: 'GET',
-      headers: getHeaders({ authToken }),
-    },
-    API_ORIGIN
-  );
-  const productsData = transformProductData(data.data);
-  return {
-    success: data.success,
-    data: productsData.platformData,
-    freePremiumData: productsData.freePremiumData,
-    cardMeta: productsData.cardMeta,
-  };
-};
-/**
- * Fetches offer products asynchronously.
- *
- * @param {BaseFetchPayload} payload - The payload containing the authentication token.
- * @return {Promise<{
- *   success: boolean,
- *   data: PlatformData,
- *   cardMeta: CardMeta,
- *   hasOffers: boolean
- * }>} - A promise that resolves to an object containing the success status, platform data, compliments card metadata, and supervibes card metadata.
- */
-// const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
-//   const data = await fetcher<FetchOfferProductsResponse>(
-//     `${PATH_PREFIX}/offers`,
-//     {
-//       method: 'GET',
-//       headers: getHeaders({ authToken }),
-//     },
-//     API_ORIGIN
-//   );
-//   const productsData = transformOfferProducts(data.data);
-//   return {
-//     success: data.success,
-//     data: productsData.platformData,
-//     cardMeta: productsData.cardMeta,
-//     hasOffers: productsData.hasOffers,
-//   };
-// };
 
 /**
  * Fetches available items asynchronously.
@@ -242,10 +186,8 @@ const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
 
 export {
   cancelSubscription,
-  fetchAllProducts,
   fetchAvailableItems,
   fetchConsumedAIProducts,
-  // fetchOfferProducts,
   getOfferTriggerLimits,
   postOfferTriggerLimits,
   saveOfferInteraction,

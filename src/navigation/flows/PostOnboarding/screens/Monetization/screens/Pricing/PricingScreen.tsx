@@ -37,8 +37,9 @@ import {
   useFetchInitData,
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
+  useFetchAvailableItems,
 } from '@hooks';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
@@ -97,6 +98,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
     useFetchSingleFlowProducts({
       flowName: ProductFlow.PurchaseFlow,
     });
+  const { offerSignatures } = useOfferUtils({
+    flowName: ProductFlow.PurchaseFlow,
+  });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -418,16 +422,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const currentPlan = selectedPlans[index];
 
     if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        currentPlan?.productDetails.isOffer &&
-        currentPlan?.productDetails.offerIdentifier &&
-        currentPlan?.productDetails.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${currentPlan?.productDetails.offerCode}`
-        );
+      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerIdentifier = currentPlan?.productDetails.offerIdentifier;
+        if (
+          currentPlan?.productDetails.isOffer &&
+          currentPlan?.productDetails.offerCode &&
+          currentPlan?.productDetails.offerType === 'CUSTOM_CODE'
+        ) {
+          stopLoading();
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${currentPlan?.productDetails.offerCode}`
+          );
+        } else if (
+          currentPlan?.productDetails.offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          initiateSubscription(
+            currentPlan?.productDetails?.productSkuId,
+            currentPlan?.id,
+            currentPlan?.selectedOfferId ?? undefined,
+            iosOfferDetails
+          );
+        }
       } else {
         initiateSubscription(
           currentPlan?.productDetails?.productSkuId,
@@ -440,14 +458,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
       initiatePurchase(currentPlan?.productDetails?.productSkuId);
     }
   }, [
-    index,
     selectedPlans,
-    initiatePurchase,
-    initiateSubscription,
+    index,
     logPurchaseScreenEvents,
     startLoading,
     isIosSubscriptionOffersEnabled,
+    offerSignatures,
+    stopLoading,
+    initiateSubscription,
+    initiatePurchase,
   ]);
+
+  const { data: purchasedItemsDetails } = useFetchAvailableItems();
+  const isSchmoozePremium = useMemo(() => {
+    return (
+      purchaseProducts[index]?.templateDetails?.headerText?.toLowerCase() ===
+        'schmooze premium' && purchasedItemsDetails?.hasPremium
+    );
+  }, [index, purchaseProducts, purchasedItemsDetails?.hasPremium]);
 
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {
@@ -457,10 +485,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .split(' ')
       .slice(0, -2)
       .join(' ');
-    return initData?.showPriceWhilePurchase
+    return isSchmoozePremium
+      ? slicedLabel.replace('Get', 'Renew')
+      : initData?.showPriceWhilePurchase
       ? selectedPlans[index]?.label
       : slicedLabel;
-  }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
+  }, [
+    index,
+    initData?.showPriceWhilePurchase,
+    isSchmoozePremium,
+    selectedPlans,
+  ]);
 
   const refetchDataCalled = useRef(false);
   const invalidateProducts = useCallback(() => {

@@ -25,34 +25,9 @@ export interface CardMetaItemRaw {
   title_desc: string;
 }
 
-export interface ProductsRaw {
-  google_playstore: StoreRaw;
-  apple_appstore: StoreRaw;
-  free_premium: StoreRaw;
-  card_meta: {
-    subscription?: ProductCardMetaRaw;
-    superlike?: ProductCardMetaRaw;
-    compliment?: ProductCardMetaRaw;
-    two_x_memes?: ProductCardMetaRaw;
-    read_receipt?: ProductCardMetaRaw;
-    shortcut_profile?: ProductCardMetaRaw;
-  };
-}
 export type ProductCardMetaRaw = {
   item_desc_url: string;
 };
-export interface OfferProductsRaw {
-  google_playstore: StoreRaw;
-  apple_appstore: StoreRaw;
-  card_meta: {
-    compliment?: CardMetaItemRaw;
-    superlike?: CardMetaItemRaw;
-    subscription?: CardMetaItemRaw;
-    two_x_memes?: CardMetaItemRaw;
-    read_receipt?: CardMetaItemRaw;
-    shortcut_profile?: CardMetaItemRaw;
-  };
-}
 
 export interface StoreRaw {
   consumable: SKURaw[];
@@ -120,10 +95,6 @@ export type BaseplanOfferRaw = {
   price_per_unit_before_discount: number;
 };
 
-export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
-export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw> & {
-  hasOffers: boolean;
-};
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type BaseplanOffer = CamelCasedPropertiesDeep<BaseplanOfferRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;

@@ -1,4 +1,4 @@
-import { CrossIcon, HighlightedText, StyledText } from '@components';
+import { CrossIcon, StyledText } from '@components';
 import { colors, gradients } from '@foundation';
 import { Pressable, View } from 'react-native';
 import Animated, {
@@ -17,7 +17,7 @@ import { Props } from './types';
 
 const ROTATION_DURATION = 6500;
 
-const ValentineOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
+const DiscountOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
   const rotation = useSharedValue(0);
   useEffect(() => {
     rotation.value = withRepeat(
@@ -41,19 +41,8 @@ const ValentineOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
         <StyledText style={styles.title} variant="h3">
           {`${discount ? discount + '%' : '10%'}`} off premium
         </StyledText>
-        {subTitle || (
-          <HighlightedText
-            color={colors.background.tidalGreen}
-            colorVariant="b2-m"
-            coloredWords={['8-Mar-25']}
-            normalColor={colors.common.white}
-            style={styles.title}
-            text="Women's Day special offer till 8-Mar-25"
-            variant="b2-m"
-          />
-        )}
+        {subTitle}
       </View>
-
       <Animated.View style={[animatedStyle, styles.bgImage]}>
         <FastImage
           source={require('@images/user-profile/rays.webp')}
@@ -71,4 +60,4 @@ const ValentineOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
   );
 };
 
-export default ValentineOfferCard;
+export default DiscountOfferCard;

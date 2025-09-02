@@ -2770,6 +2770,19 @@ const PostOnboardingFlow = () => {
             ) {
               refetchAllProducts();
             } else if (
+              interventionData.type === 'RENEWAL_OFFER' &&
+              interventionData.subtype === 'TRIGGER'
+            ) {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showRenewalOffer: true,
+                  };
+                }
+              );
+            } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
             ) {

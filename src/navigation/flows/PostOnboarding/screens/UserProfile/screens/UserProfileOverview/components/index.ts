@@ -9,7 +9,7 @@ export { default as AppRatingCard } from './AppRatingCard';
 export { default as FooterCard } from './FooterCard';
 export { default as PurchaseCard } from './PurchaseCard';
 export { default as InviteYourCrushCard } from './InviteYourCrushCard';
-export { default as ValentineOfferCard } from './ValentineOfferCard';
+export { default as DiscountOfferCard } from './DiscountOfferCard';
 export { default as BehaviorScoreCard } from './BehaviorScoreCard';
 export { default as ProfileInfoCard } from './ProfileInfoCard';
 export { default as GradientBorderCircle } from './GradientBorderCircle';

@@ -1,5 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
 import { StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -17,6 +17,10 @@ const MonetizationCard = ({
 }: Props) => {
   const discountText =
     discountAvailable && discount ? `${discount}% OFF` : null;
+  const wrapperStyle: ViewStyle =
+    Platform.OS === 'ios' && !!discountText && showChip
+      ? { marginLeft: 10 }
+      : {};
   return (
     <Pressable
       style={{
@@ -59,7 +63,7 @@ const MonetizationCard = ({
       {!!discountText && Platform.OS == 'android' && (
         <View style={{ width: dimensions[3] }} />
       )}
-      <View style={styles.wrapper}>
+      <View style={[styles.wrapper, wrapperStyle]}>
         <FastImage resizeMode="contain" source={icon} style={styles.image} />
         <StyledText variant="b2-m">{title}</StyledText>
       </View>

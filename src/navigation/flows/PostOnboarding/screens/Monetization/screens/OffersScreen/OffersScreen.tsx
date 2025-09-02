@@ -35,7 +35,6 @@ import {
 } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
 import { getUniqueSkusForFlow } from '../../utils';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -139,10 +138,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source:
-          flowName === ProductFlow.WelcomeOffer
-            ? 'welcome_offer'
-            : 'weekend_offer',
+        source: flowName,
         option: selectedBasePlan?.validityType,
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
@@ -219,10 +215,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source:
-          flowName === ProductFlow.WelcomeOffer
-            ? 'welcome_offer'
-            : 'weekend_offer',
+        source: flowName,
       },
     });
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
@@ -282,10 +275,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-          source:
-            flowName === ProductFlow.WelcomeOffer
-              ? 'welcome_offer'
-              : 'weekend_offer',
+          source: flowName,
         },
       });
       firstTimeRef.current = false;
@@ -354,10 +344,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
               product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
               product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
               type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-              source:
-                flowName === ProductFlow.WelcomeOffer
-                  ? 'welcome_offer'
-                  : 'weekend_offer',
+              source: flowName,
             },
           });
           setSelectedBasePlan(plan);

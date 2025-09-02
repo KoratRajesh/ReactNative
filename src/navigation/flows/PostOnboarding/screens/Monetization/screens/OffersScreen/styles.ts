@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   welcomeOffer: {
     color: colors.divider.dividerGreenDiv,
     fontFamily: GTMaruFont.Medium,
-    fontSize: 17,
+    fontSize: 14,
     letterSpacing: 1.5,
     lineHeight: 24,
   },

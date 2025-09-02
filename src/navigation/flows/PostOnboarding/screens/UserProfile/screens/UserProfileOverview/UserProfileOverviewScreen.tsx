@@ -53,7 +53,7 @@ import {
   MonetizationCard,
   ProfileInfoCard,
   PurchaseCard,
-  ValentineOfferCard,
+  DiscountOfferCard,
 } from './components';
 import type { PremiumMap, Props } from './types';
 
@@ -124,7 +124,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isValentineOfferVisible, setIsValentineOfferVisible] = useState(false);
+  const [isDiscountOfferVisible, setIsDiscountOfferVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[15]),
@@ -309,8 +309,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     });
   }, [navigation, onPaymentSuccess]);
 
-  const dismissValentineOffer = useCallback(() => {
-    setIsValentineOfferVisible(false);
+  const dismissDiscountOffer = useCallback(() => {
+    setIsDiscountOfferVisible(false);
     primitiveStorage.set(
       MetaInfoStorageKeys.ValentineOfferDismissTs,
       Date.now()
@@ -327,8 +327,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
     });
     navigateToOffers();
-    dismissValentineOffer();
-  }, [offerType, navigateToOffers, dismissValentineOffer]);
+    dismissDiscountOffer();
+  }, [offerType, navigateToOffers, dismissDiscountOffer]);
 
   const onPressPremiumCard = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -428,7 +428,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       !valentineOfferDismissTs ||
       now - valentineOfferDismissTs > twentyFourHours
     ) {
-      setIsValentineOfferVisible(true);
+      setIsDiscountOfferVisible(true);
     }
   }, [
     availableItems?.hasPremium,
@@ -686,7 +686,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             when={
               initData?.isWomensDayCampaignActive ||
               (isOfferActive && isIosSubscriptionOffersEnabled)
-                ? isValentineOfferVisible
+                ? isDiscountOfferVisible
                 : null
             }
           >
@@ -694,16 +694,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               style={styles.valentineOfferWrapper}
               onPress={onPressValentineOffers}
             >
-              <ValentineOfferCard
+              <DiscountOfferCard
                 discount={offerdiscountPercentage}
-                dismissModal={dismissValentineOffer}
+                dismissModal={dismissDiscountOffer}
                 subTitle={
                   offerEndTime ? (
                     <Timer
                       color={colors.background.tidalGreen}
                       prefix="Ends in "
                       timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={dismissValentineOffer}
+                      onTimeEnd={dismissDiscountOffer}
                     />
                   ) : null
                 }

@@ -20,6 +20,8 @@ export type FlowProducts = Awaited<
   ReturnType<typeof fetchFlowProducts>
 >['data'];
 
+export type OffersFlowType = 'weekend' | 'welcome' | 'renewal';
+
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -27,7 +29,7 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
   flowNames: ProductFlow[];
-  flow: 'weekend' | 'welcome';
+  flow: OffersFlowType;
 }
 
 const useFetchFlowProducts = <T = QueryData>(
