@@ -557,19 +557,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         ]}
       >
-        <Show when={showAnimatedHeader}>
-          <AnimatedPicTileHeader
-            isSuperliked={data.matchUserActions.isSuperliked}
-            name={data.otherUserProfile.firstName}
-            variant={variant}
-            compliment={
-              data.matchUserActions.compliments.length > 0
-                ? data.matchUserActions.compliments[0]
-                : null
-            }
-            onPressHeader={onPressHeader}
-          />
-        </Show>
         <Show when={showFreeCompliment}>
           <Pressable
             style={styles.freeComplimentHeader}
@@ -600,6 +587,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onScrollEndDrag={onScrollEndDrag}
           onTouchStart={hideActionModal}
         >
+          <Show when={showAnimatedHeader}>
+            <AnimatedPicTileHeader
+              isSuperliked={data.matchUserActions.isSuperliked}
+              name={data.otherUserProfile.firstName}
+              variant={variant}
+              compliment={
+                data.matchUserActions.compliments.length > 0
+                  ? data.matchUserActions.compliments[0]
+                  : null
+              }
+              onPressHeader={onPressHeader}
+            />
+          </Show>
           <CardContent
             backgroundTime={backgroundTime}
             data={data}
