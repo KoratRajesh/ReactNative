@@ -12,6 +12,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { CrossIcon, Show, StyledText, TrapezoidButton } from '@components';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -110,9 +111,25 @@ const ActionModal = ({
     ));
   }, [actionData, onPressButton]);
 
+  const callEvent = (section: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ProfileRec,
+      eventName: 'quick action',
+      properties: {
+        section,
+      },
+    });
+  };
+
   const renderedPendingMatchRecButtons = useMemo(() => {
     return actionData.map(({ key, icon, functionCall }) => (
-      <Pressable key={key} onPress={() => onPressButton(functionCall)}>
+      <Pressable
+        key={key}
+        onPress={() => {
+          callEvent(key);
+          onPressButton(functionCall);
+        }}
+      >
         <LinearGradient colors={borderColors} style={styles.borderGradient} />
         <View style={styles.buttonWrap}>
           <LinearGradient colors={bgColors} style={styles.optionBgGradient} />
