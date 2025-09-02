@@ -22,6 +22,7 @@ import {
   Animated,
   Dimensions,
   FlatList,
+  Image,
   Keyboard,
   Platform,
   Pressable,
@@ -50,7 +51,9 @@ import { BlurView } from 'expo-blur';
 import {
   AI_THINKING_LOTTIE,
   LOTTIE_URI,
+  RETRY_SUGESSTION_KEY,
   SHOW_LANGUAGE_SELECTION_KEY,
+  SUGESSTION_KEY,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
 import AnimatedLottieView from 'lottie-react-native';
 import {
@@ -64,7 +67,7 @@ import {
   useSetGenieLanguage,
   useGetGenieLanguage,
 } from '@hooks/genie';
-import { getMessageModel } from '@utils/utility';
+import { cleanText, getMessageModel } from '@utils/utility';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
 import firestore from '@react-native-firebase/firestore';
@@ -134,8 +137,10 @@ const NewGenieView = ({
   const { data: genieLanguageData } = useGetGenieLanguage();
   const opacity = useRef(new Animated.Value(0)).current;
   const showSelectLanguageSheetRef = useRef(false);
-  const afterLanguageChangeCallback = useRef<() => void>(() => {});
+  const afterLanguageChangeCallback = useRef<() => void>(() => { });
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [showRetryHint, setShowRetryHint] = useState(false);
+  const [showNormalHint, setShowNormalHint] = useState(false);
   const {
     data: chatMessages,
     isLoading: isLoadingChatMessages,
@@ -193,6 +198,9 @@ const NewGenieView = ({
       source?: 'long_press' | 'retries',
       sectionType?: string
     ) => {
+      if (header) {
+        header = cleanText(header);
+      }
       if (showSelectLanguageSheetRef.current) {
         askAiLanguageBottomSheetRef.current?.present();
         disableLanguageSelectionForNextTime();
@@ -210,8 +218,28 @@ const NewGenieView = ({
       }
       let message = '';
       let parentMessageId = '';
+      AsyncStorage.getItem(SUGESSTION_KEY).then(res => {
+        let suggestionCount = parseInt(res || '0') || 0;
+        suggestionCount = suggestionCount + 1;
+        AsyncStorage.setItem(SUGESSTION_KEY, suggestionCount.toString());
+      });
       if (isRetry && retryMessageId) {
-        message = `Retry and suggest fresh conversation starter ideas similar to option <1>`;
+        AsyncStorage.getItem(RETRY_SUGESSTION_KEY).then(res => {
+          let retryCount = parseInt(res || '0') || 0;
+          retryCount = retryCount + 1;
+          AsyncStorage.setItem(RETRY_SUGESSTION_KEY, retryCount.toString());
+        });
+        const retryMessageIdIndex = messages.findIndex(message => message?.messageId === retryMessageId);
+        switch (type) {
+          case ActionType.START_CONVERSATION:
+            message = `Retry and suggest fresh conversation starter ideas similar to option ${retryMessageIdIndex + 1}`;
+            break;
+          case ActionType.REPLY_TO_MESSAGE:
+            message = `Retry and suggest fresh ideas on how to reply to ${otherUserData?.firstName} recent text`;
+            break;
+          default:
+            message = `Retry and suggest fresh ${header?.toLowerCase()} based text ideas for ${otherUserData?.firstName} profile`;
+        }
         parentMessageId = retryMessageId;
       } else {
         switch (type) {
@@ -285,19 +313,7 @@ const NewGenieView = ({
         });
       }
     },
-    [
-      chatRoomId,
-      createdChatRoomId,
-      disableLanguageSelectionForNextTime,
-      lastMessage?.messageId,
-      lastTextMessage?.messageId,
-      messageId,
-      otherUserData?.firstName,
-      otherUserData?.userId,
-      selectedMessage?.messageId,
-      selfId,
-      sendGenieMessageMutation,
-    ]
+    [chatRoomId, createdChatRoomId, disableLanguageSelectionForNextTime, lastMessage?.messageId, lastTextMessage?.messageId, messageId, messages, otherUserData?.firstName, otherUserData?.userId, selectedMessage?.messageId, selfId, sendGenieMessageMutation]
   );
   useEffect(() => {
     if (actionType && messageId) {
@@ -425,18 +441,24 @@ const NewGenieView = ({
       return null;
     }
   }, [chatRoomId, createChatRoomMutation]);
+  const askAiBottomSheetRef = useRef<number>(null);
   const onActionSelected = useCallback(
-    async (type: ActionType) => {
-      await createGenieChatRoom();
-      closeAskAiBottomSheet();
-      sendMessage(type);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.DATING_COACH_V2,
-        eventName: 'Option Selected',
-        properties: {
-          flow: type,
-        },
-      });
+    (type: ActionType) => {
+      if (askAiBottomSheetRef.current) {
+        clearTimeout(askAiBottomSheetRef.current);
+      }
+      askAiBottomSheetRef.current = setTimeout(async () => {
+        closeAskAiBottomSheet();
+        await createGenieChatRoom();
+        sendMessage(type);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.DATING_COACH_V2,
+          eventName: 'Option Selected',
+          properties: {
+            flow: type,
+          },
+        });
+      }, 500);
     },
     [closeAskAiBottomSheet, createGenieChatRoom, sendMessage]
   );
@@ -473,6 +495,31 @@ const NewGenieView = ({
   const messages = useMemo(() => {
     return aiMessages?.pages?.flat() || [];
   }, [aiMessages]);
+  useEffect(() => {
+    const getRetrySuggestion = async () => {
+      const firstMessage = messages?.[0];
+      if (firstMessage?.sender == selfId) {
+        setShowRetryHint(false);
+        setShowNormalHint(false);
+        return
+      }
+      const promises = [AsyncStorage.getItem(RETRY_SUGESSTION_KEY), AsyncStorage.getItem(SUGESSTION_KEY)]
+      let [retrySuggestion, normalSuggestion] = await Promise.all(promises)
+      retrySuggestion = parseInt(retrySuggestion || '0') || 0;
+      normalSuggestion = parseInt(normalSuggestion || '0') || 0;
+      if (retrySuggestion < 1) {
+        setShowRetryHint(true);
+      } else {
+        setShowRetryHint(false);
+      }
+      if (normalSuggestion <= 4) {
+        setShowNormalHint(true);
+      } else {
+        setShowNormalHint(false);
+      }
+    }
+    getRetrySuggestion()
+  }, [messages, selfId])
   const renderOtherUserMessage = useCallback(
     (item, index, isCopilotView = false) => {
       if (!item) {
@@ -494,7 +541,7 @@ const NewGenieView = ({
             <>
               <View style={styles.aiMessageTriangle}>
                 {isCopilotView ? (
-                  <LeftAngleTriangle size={dimensions[3.3]} />
+                 <Image source={require('@assets/images/darkArrow.webp')} style={{width:dimensions[3],height:dimensions[3],marginTop:0.2}}/>
                 ) : (
                   <LeftAngleTriangle2 size={dimensions[3.5]} />
                 )}
@@ -506,6 +553,7 @@ const NewGenieView = ({
                 <Pressable
                   ref={(ref) => (messagesRef.current[index] = ref)}
                   disabled={isCopilotView}
+                  onPress={() => copyMessageAndSendEvent(text, 'CTA')}
                   onLongPress={() =>
                     longPressHandler(messagesRef.current[index], item)
                   }
@@ -580,7 +628,7 @@ const NewGenieView = ({
                 }}
               >
                 {isCopilotView ? (
-                  <LeftAngleTriangle size={dimensions[3.5]} />
+                 <Image source={require('@assets/images/darkArrow.webp')} style={{width:dimensions[3],height:dimensions[3],marginTop:0.2}}/>
                 ) : (
                   <LeftAngleTriangle2 size={dimensions[3.5]} />
                 )}
@@ -617,10 +665,9 @@ const NewGenieView = ({
                   <View style={{ marginTop: dimensions[3] }}>
                     {messages.map((message, index) => {
                       return (
-                        <View
-                          key={`${message.text}-${index}-${
-                            message.subHeader || ''
-                          }`}
+                        <TouchableOpacity
+                          key={`${message.text}-${index}-${message.subHeader || ''
+                            }`}
                           style={{
                             marginTop: index ? dimensions[2] : 0,
                             backgroundColor: colors.primary.blueShadesBlue_0,
@@ -628,6 +675,7 @@ const NewGenieView = ({
                             borderRadius: borderRadii.sm,
                             paddingRight: dimensions[4],
                           }}
+                          onPress={() => copyMessageAndSendEvent(message.text, 'CTA')}
                         >
                           <TouchableOpacity
                             style={{
@@ -656,7 +704,7 @@ const NewGenieView = ({
                           >
                             {message.text}
                           </StyledText>
-                        </View>
+                        </TouchableOpacity>
                       );
                     })}
                     <View style={{ marginTop: dimensions[3] }}>
@@ -680,7 +728,7 @@ const NewGenieView = ({
                             true,
                             item.messageId,
                             item.retryCount,
-                            item.header,
+                            item.content?.header,
                             'retries',
                             item.content?.sectionType || ''
                           );
@@ -730,7 +778,7 @@ const NewGenieView = ({
                 }}
               >
                 {isCopilotView ? (
-                  <LeftAngleTriangle size={dimensions[3.5]} />
+                 <Image source={require('@assets/images/darkArrow.webp')} style={{width:dimensions[3],height:dimensions[3],marginTop:0.2}}/>
                 ) : (
                   <LeftAngleTriangle2 size={dimensions[3.5]} />
                 )}
@@ -770,9 +818,8 @@ const NewGenieView = ({
                     {messages.map((message, index) => {
                       return (
                         <View
-                          key={`${message.text}-${index}-${
-                            message.subHeader || ''
-                          }`}
+                          key={`${message.text}-${index}-${message.subHeader || ''
+                            }`}
                           style={{
                             marginTop: index ? dimensions[4] : 0,
                             borderRadius: borderRadii.sm,
@@ -820,7 +867,7 @@ const NewGenieView = ({
                 }}
               >
                 {isCopilotView ? (
-                  <LeftAngleTriangle size={dimensions[3.5]} />
+                 <Image source={require('@assets/images/darkArrow.webp')} style={{width:dimensions[3],height:dimensions[3],marginTop:0.2}}/>
                 ) : (
                   <LeftAngleTriangle2 size={dimensions[3.5]} />
                 )}
@@ -858,11 +905,13 @@ const NewGenieView = ({
                   )}
                   <View>
                     {messages.map((message, index) => {
+                      if (!message) {
+                        return null;
+                      }
                       return (
-                        <View
-                          key={`${message.text}-${index}-${
-                            message.subHeader || ''
-                          }`}
+                        <TouchableOpacity
+                          key={`${message.text}-${index}-${message.subHeader || ''
+                            }`}
                           style={{
                             backgroundColor: colors.primary.blueShadesBlue_0,
                             padding: dimensions[2],
@@ -870,6 +919,7 @@ const NewGenieView = ({
                             borderRadius: borderRadii.sm,
                             paddingRight: dimensions[4],
                           }}
+                          onPress={() => copyMessageAndSendEvent(message.text, 'CTA')}
                         >
                           <TouchableOpacity
                             style={{
@@ -885,7 +935,7 @@ const NewGenieView = ({
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
-                            onPress={() => copyMessageAndSendEvent(text, 'CTA')}
+                            onPress={() => copyMessageAndSendEvent(message.text, 'CTA')}
                           >
                             <CopyIcon
                               color={colors.background.tidalGreen}
@@ -907,7 +957,7 @@ const NewGenieView = ({
                           >
                             {message.text}
                           </StyledText>
-                        </View>
+                        </TouchableOpacity>
                       );
                     })}
                   </View>
@@ -1081,7 +1131,30 @@ const NewGenieView = ({
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, isFetching]);
-
+  const getFooterFallback = useCallback(() => {
+    if (!lastMessageDetails) {
+      return null
+    }
+    if (showRetryHint && lastMessageDetails?.messageType !== ActionType.EXPLAIN_MESSAGE) {
+      return <StyledText style={{ color: colors.typography.blueDivText, marginLeft: dimensions[4], marginVertical: dimensions[3] }} variant='c1-m'>
+        Try
+        <StyledText style={{ color: colors.primary.blueShadesBlue_1 }} variant='c1-m'>
+          {" retry 🔄 "}
+        </StyledText>
+        for more suggestions
+      </StyledText>
+    }
+    if (showNormalHint) {
+      return <StyledText style={{ color: colors.typography.blueDivText, marginLeft: dimensions[4], marginVertical: dimensions[3] }} variant='c1-m'>
+        <StyledText style={{ color: colors.primary.blueShadesBlue_1 }} variant='c1-m'>
+          “Ask Schmooze AI” {" "}
+        </StyledText>
+        for other questions
+      </StyledText>
+    }
+ 
+    return <View />
+  }, [lastMessageDetails, showNormalHint, showRetryHint])
   return (
     <View style={styles.container}>
       <FlatList
@@ -1104,7 +1177,7 @@ const NewGenieView = ({
         }
         ListHeaderComponent={
           <Show
-            fallback={<View />}
+            fallback={getFooterFallback()}
             when={!!lastMessageDetails && lastMessageDetails?.sender == selfId}
           >
             <LottieView
@@ -1112,7 +1185,7 @@ const NewGenieView = ({
               renderMode="HARDWARE"
               resizeMode="cover"
               source={{ uri: AI_THINKING_LOTTIE }}
-              style={{ height: 68 * 1.02, width: 176 * 1.02 }}
+              style={{ height: 68 * 1.02, width: 176 * 1.02, marginBottom: dimensions[3] }}
             />
           </Show>
         }
@@ -1392,7 +1465,6 @@ const FooterView = React.memo(({ openAskAiBottomSheet }: FooterViewProps) => {
 
 const AskAiBottomSheet = React.memo(
   ({
-    userName,
     notRepliedToPreviousMesssage,
     onActionSelected,
     disableOverlayPress,
@@ -1401,32 +1473,20 @@ const AskAiBottomSheet = React.memo(
     avatarUrl,
     lastTextMessage,
   }: AskAiBottomSheetProps) => {
-    const getPronoun = useCallback(() => {
-      let res = '';
-      if (otherUserData?.otherUserProfile?.pronouns?.length) {
-        const firstPronoun = otherUserData?.otherUserProfile?.pronouns[0];
-        const [_, second] = firstPronoun.split('/'); // eslint-disable-line
-        if (second) {
-          res = second;
-        }
-      }
-      if (!res) {
-        const gender = (
-          otherUserData?.otherUserProfile?.gender || ''
-        ).toLowerCase();
-        if (gender === 'male') {
-          res = 'him';
-        } else if (gender === 'female') {
-          res = 'her';
-        } else {
-          res = 'their';
-        }
-      }
-      return (res || '').toLowerCase();
-    }, [
-      otherUserData?.otherUserProfile?.gender,
-      otherUserData?.otherUserProfile?.pronouns,
-    ]);
+    const getPossessivePronoun = useCallback(() => {
+      const gender = (otherUserData?.otherUserProfile?.gender || '').toLowerCase();
+      if (gender === 'male') return 'his';
+      if (gender === 'female') return 'her';
+      return 'their';
+    }, [otherUserData?.otherUserProfile?.gender]);
+
+    const getObjectPronoun = useCallback(() => {
+      const gender = (otherUserData?.otherUserProfile?.gender || '').toLowerCase();
+      if (gender === 'male') return 'him';
+      if (gender === 'female') return 'her';
+      return 'them';
+    }, [otherUserData?.otherUserProfile?.gender]);
+
     return (
       <Pressable
         disabled={disableOverlayPress}
@@ -1460,7 +1520,7 @@ const AskAiBottomSheet = React.memo(
               }}
             />
             <StyledText variant="h4">
-              How can I help you talk to {userName}?
+              How can I help you talk to {otherUserData?.otherUserProfile?.firstName}?
             </StyledText>
             <View
               style={{
@@ -1482,7 +1542,7 @@ const AskAiBottomSheet = React.memo(
               >
                 <TouchableOpacity
                   style={{
-                    height: 118,
+                    height: 130,
                     borderRadius: borderRadii.md,
                     padding: dimensions[4],
                     backgroundColor: colors.monoVariants.chillGrey_1,
@@ -1519,7 +1579,7 @@ const AskAiBottomSheet = React.memo(
               >
                 <TouchableOpacity
                   style={{
-                    height: 118,
+                    height: 130,
                     borderRadius: borderRadii.md,
                     padding: dimensions[4],
                     backgroundColor: colors.monoVariants.chillGrey_1,
@@ -1532,30 +1592,8 @@ const AskAiBottomSheet = React.memo(
                     style={{ color: colors.primary.yaleBlue }}
                     variant="b1-m"
                   >
-                    Personalize text for {getPronoun()}
+                    {`Personalize text for ${getObjectPronoun()}`}
                   </StyledText>
-                  {!!notRepliedToPreviousMesssage && !!lastTextMessage && (
-                    <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}
-                    >
-                      <FastImage
-                        source={{ uri: avatarUrl }}
-                        style={{
-                          width: dimensions[5],
-                          height: dimensions[5],
-                          borderRadius: borderRadii.full,
-                          marginRight: dimensions[1],
-                          marginTop: dimensions[2],
-                        }}
-                      />
-                      <StyledText
-                        style={{ color: colors.typography.tDisabled }}
-                        variant="c1-m"
-                      >
-                        {lastTextMessage?.content}
-                      </StyledText>
-                    </View>
-                  )}
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />
                     <MagicWand
@@ -1589,7 +1627,7 @@ const AskAiBottomSheet = React.memo(
                 <TouchableOpacity
                   disabled={!notRepliedToPreviousMesssage}
                   style={{
-                    height: 118,
+                    height: 130,
                     borderRadius: borderRadii.md,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
@@ -1608,8 +1646,9 @@ const AskAiBottomSheet = React.memo(
                         : colors.divider.dividerBlueDiv,
                     }}
                   >
-                    Explain {getPronoun()} message
+                    {`Explain ${getPossessivePronoun()} message`}
                   </StyledText>
+
                   <View style={{ flex: 1, alignItems: 'space-between' }}>
                     <View style={{ flex: 1 }} />
                     <MagicWand
@@ -1646,7 +1685,7 @@ const AskAiBottomSheet = React.memo(
                 <TouchableOpacity
                   disabled={!notRepliedToPreviousMesssage}
                   style={{
-                    height: 118,
+                    height: 130,
                     borderRadius: borderRadii.md,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
@@ -1667,7 +1706,7 @@ const AskAiBottomSheet = React.memo(
                         : colors.divider.dividerBlueDiv,
                     }}
                   >
-                    Reply to {getPronoun()} message
+                    {`Reply to ${getPossessivePronoun()} message`}
                   </StyledText>
                   {!!notRepliedToPreviousMesssage && !!lastTextMessage && (
                     <View
@@ -1684,7 +1723,8 @@ const AskAiBottomSheet = React.memo(
                         }}
                       />
                       <StyledText
-                        style={{ color: colors.typography.tDisabled }}
+                        numberOfLines={1}
+                        style={{ color: colors.typography.tDisabled, marginTop: dimensions[1], maxWidth: "75%" }}
                         variant="c1-m"
                       >
                         {lastTextMessage?.content}
@@ -1720,7 +1760,7 @@ const AskAiBottomSheet = React.memo(
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
-                borderRadius: borderRadii.md,
+                borderRadius: borderRadii.lg,
                 borderWidth: 1,
                 borderColor: colors.primary.yaleBlue,
                 paddingHorizontal: dimensions[2.5],
@@ -1729,6 +1769,7 @@ const AskAiBottomSheet = React.memo(
                 alignItems: 'center',
                 justifyContent: 'center',
                 alignSelf: 'center',
+                backgroundColor: colors.primary.blueShadesBlue_11,
               }}
               onPress={() => {
                 onDismiss();
@@ -1851,7 +1892,6 @@ const AskAiLanguageBottomSheet = React.memo(
 
 const AnimatedView = React.memo(
   ({ children }: { children: React.ReactNode }) => {
-    const fadeAnim = useRef(new Animated.Value(0)).current;
     const translateY = useRef(new Animated.Value(120)).current;
     useEffect(() => {
       Animated.parallel([
@@ -1862,16 +1902,11 @@ const AnimatedView = React.memo(
           mass: 1,
           useNativeDriver: true,
         }),
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
       ]).start();
-    }, [fadeAnim, translateY]);
+    }, [translateY]);
     return (
       <Animated.View
-        style={{ opacity: fadeAnim, transform: [{ translateY: translateY }] }}
+        style={{ transform: [{ translateY: translateY }] }}
       >
         {children}
       </Animated.View>

@@ -1,13 +1,14 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { ReportIcon, StyledText } from '@components';
+import { BotIcon, ReportIcon, StyledText } from '@components';
 
 import MenuOption from '../MenuOption';
 import { AIHelperCallbackEnum, type Props } from './types';
 import { Dimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import MagicWand from '@components/oasis/Icon/MagicWand';
-const _colors = ["#03253A", "#093B5D"]
-const start = { x: 0, y: 1 }
+const _colors = ["#03253A", "#093B5D"].reverse()
+const start = { x: 0, y: 0 }
+const end = { x: 0, y: 1 }
 const locations = [0, 1]
 const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props) => {
   const explainThisText = () => {
@@ -29,23 +30,28 @@ const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props
   return (
     <View style={{alignItems:"center",justifyContent:"center"}}>
       <MenuOption
-        iconPosition='left'
         label={label}
         labelColor={colors.semantics.cinnamonRed}
         icon={
-          <View style={{marginRight:dimensions[2]}}><ReportIcon color={colors.semantics.cinnamonRed} size={dimensions[4]}  /></View>
+          <View style={{marginLeft:dimensions[2]}}><ReportIcon color={colors.semantics.cinnamonRed} size={dimensions[4]}  /></View>
         }
         onPress={onPressReport}
       />
         <View style={{ height: 2, backgroundColor: colors.divider.dividerWhiteDiv, width: "100%", marginBottom: dimensions[4]}} />
         <LinearGradient
           colors={_colors}
+          end={end}
           locations={locations}
           start={start}
+          
           style={{ alignItems: "center", justifyContent: "space-between", borderRadius: borderRadii.md,padding:dimensions[2] }}>
-          <StyledText style={{ color: colors.typography.blueDivText }} >
+         
+         <View style={{flexDirection:"row",alignItems:"center"}}>
+          <BotIcon color={colors.typography.blueDivText} size={dimensions[4]}/>
+          <StyledText style={{ color: colors.typography.blueDivText,marginLeft:dimensions[1] }} >
             AI help!
           </StyledText>
+          </View> 
           <View style={{ height: dimensions[2] }} />
           <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
 
@@ -57,16 +63,16 @@ const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props
             start={{ x: 0, y: 1 }} // 0deg = bottom → top
             style={{
               padding: 1.2,
-              minHeight: 80,
-              borderRadius: borderRadii.md,
-              width:Dimensions.get('window').width *0.3
+              minHeight: 92,
+              borderRadius: borderRadii.sm,
+              width:Dimensions.get('window').width *0.3,
             }}
           >
             <LinearGradient
               colors={_colors}
               locations={locations}
               start={start}
-              style={{ flex: 1, padding: dimensions[3], borderRadius: borderRadii.md }}
+              style={{ flex: 1, padding: dimensions[3], borderRadius: borderRadii.sm }}
             >
               <StyledText style={{ color: colors.greenShades.gShadesGreen_9 }} variant='b2-m' onPress={explainThisText}>
                 Explain this text
@@ -76,7 +82,7 @@ const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props
                 end={{ x: 0.5, y: 0 }}
                 start={{ x: 0.5, y: 1 }}   // 0deg → bottom to top
 
-                style={{ position: "absolute", bottom: dimensions[2], right: dimensions[2], padding: 2, borderRadius: borderRadii.full, overflow: "hidden" }}>
+                style={{ position: "absolute", bottom: dimensions[1], right: dimensions[1], padding: 2, borderRadius: borderRadii.full, overflow: "hidden" }}>
                 <LinearGradient colors={_colors}
                   locations={locations}
                   start={start}
@@ -104,15 +110,16 @@ const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props
             start={{ x: 0, y: 1 }} // 0deg = bottom → top
             style={{
               padding: 1.2,
-              minHeight: 80,
-              borderRadius: borderRadii.md
+              minHeight: 92,
+              borderRadius: borderRadii.sm
             }}
           >
             <LinearGradient
               colors={_colors}
+              end={end}
               locations={locations}
               start={start}
-              style={{ flex: 1, padding: dimensions[3], borderRadius: borderRadii.md,width:Dimensions.get('window').width *0.3 }}
+              style={{ flex: 1, padding: dimensions[3], borderRadius: borderRadii.sm,width:Dimensions.get('window').width *0.3 }}
             >
               <StyledText style={{ color: colors.greenShades.gShadesGreen_9 }} variant='b2-m' onPress={replyToMessage}> 
               Reply to her message?
@@ -122,7 +129,7 @@ const ReportMenuOption = ({ onPressReport, label, aiHelperCallback,type }: Props
                 end={{ x: 0.5, y: 0 }}
                 start={{ x: 0.5, y: 1 }}   // 0deg → bottom to top
 
-                style={{ position: "absolute", bottom: dimensions[2], right: dimensions[2], padding: 2, borderRadius: borderRadii.full, overflow: "hidden" }}>
+                style={{ position: "absolute", bottom: dimensions[1], right: dimensions[1], padding: 2, borderRadius: borderRadii.full, overflow: "hidden" }}>
                 <LinearGradient colors={_colors}
                   locations={locations}
                   start={start}

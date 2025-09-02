@@ -62,4 +62,7 @@ export const getMessageModel = (
   return messageWithModel;
 };
 
+export const cleanText = (input: string) => {
+  return input.replace(/[^\p{L}\p{N}\p{Z}]/gu, '');
+};
 export default convertToProxy;

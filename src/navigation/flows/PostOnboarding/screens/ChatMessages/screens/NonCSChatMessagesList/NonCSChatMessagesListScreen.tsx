@@ -70,6 +70,7 @@ import {
   useArchiveChatRoomMutation,
   useAskAssistantMutation,
   useBlockUserMutation,
+  useChatMessagesQuery,
   useChatRoomDetailsQuery,
   useFetchAvailableItems,
   useFetchInitData,
@@ -113,6 +114,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import {
   LONG_PRESS_LOTTIE_URI,
   SHOW_COPILOT_VIEW_KEY,
+  USER_CAME_COUNT,
 } from '../../../Monetization/hooks/constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
@@ -1190,7 +1192,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       ]
     );
   }, [aiAssistantSessionId, chatRoomId]);
-
+  useEffect(()=>{
+    AsyncStorage.getItem(USER_CAME_COUNT).then((count)=>{
+      if(count){
+        AsyncStorage.setItem(USER_CAME_COUNT, (parseInt(count) + 1).toString());
+      }else{
+        AsyncStorage.setItem(USER_CAME_COUNT, '1');
+      }
+    })
+  },[])
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       navigation.dispatch(StackActions.pop(2));
@@ -1698,7 +1708,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </BottomSheet>
-      <LongPressCopilotView />
+      {!!chatRoomId && <LongPressCopilotView chatRoomId={chatRoomId} />}
     </BottomSheetProvider>
   );
 };
@@ -1771,29 +1781,41 @@ const PagerViewHeader = React.memo(
   }
 );
 
-const LongPressCopilotView = React.memo(() => {
+const LongPressCopilotView = React.memo(({ chatRoomId }: { chatRoomId: string }) => {
+  const {
+    data: chatMessages,
+  } = useChatMessagesQuery({
+    chatRoomId,
+  });
+  const messages = useMemo(() => chatMessages?.pages?.flat() ?? [], [chatMessages]);
   const ref = useRef(null);
   useEffect(() => {
-    setTimeout(() => {
-      const showCopilotView = AsyncStorage.getItem(SHOW_COPILOT_VIEW_KEY);
-      if (!showCopilotView) {
-        ref.current?.present();
-      }
-    }, 1000);
-  }, []);
+    if(messages.length > 0) {
+      setTimeout(async() => {
+        const showCopilotView = await AsyncStorage.getItem(SHOW_COPILOT_VIEW_KEY);
+        if (!showCopilotView) {
+          ref.current?.present()
+        }
+      }, 1000);
+    }
+  }, [messages]);
   return (
     <CenterModal
       ref={ref}
-      dismissible={false}
-      style={{ alignItems: 'center', justifyContent: 'center' }}
+      dismissible
+      onDismiss={()=>{
+        AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
+      }}
     >
+      <View style={{justifyContent:"center",alignItems:"center"}}>
+
       <AnimatedLottieView
         autoPlay
         loop
         cacheComposition={false}
         source={{ uri: LONG_PRESS_LOTTIE_URI }}
         style={{ width: Dimensions.get('window').width * 0.7, height: 369 }}
-      />
+        />
       <TouchableOpacity
         style={{
           alignItems: 'center',
@@ -1804,16 +1826,18 @@ const LongPressCopilotView = React.memo(() => {
           justifyContent: 'center',
           alignSelf: 'center',
           paddingHorizontal: dimensions[3],
+          marginTop:dimensions[4]
         }}
         onPress={() => {
           AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
           ref.current?.dismiss();
         }}
-      >
+        >
         <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
           Ok, got it
         </StyledText>
       </TouchableOpacity>
+        </View>
     </CenterModal>
   );
 });

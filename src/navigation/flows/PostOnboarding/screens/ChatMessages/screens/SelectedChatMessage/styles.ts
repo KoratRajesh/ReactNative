@@ -6,7 +6,7 @@ import {
   stroke,
 } from '@foundation';
 
-import { Dimensions, StyleSheet } from 'react-native';
+import {  StyleSheet } from 'react-native';
 import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
@@ -17,11 +17,12 @@ const styles = StyleSheet.create({
   },
   menu: {
     backgroundColor: colors.monoVariants.chillGrey_1,
-    borderRadius: borderRadii['md'],
+    borderRadius: borderRadii['lg'],
     // position: 'absolute',
     // width: dimensions[48],
     // width:Dimensions.get('window').width *0.75,
-    padding:dimensions[3]
+    padding:dimensions[2],
+    paddingTop:dimensions[3]
   },
   messageWrapper: {
     maxWidth: gridSystem.screenGrid.getWidthByColumns(6),

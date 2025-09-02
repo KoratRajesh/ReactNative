@@ -65,7 +65,7 @@ export default function useSendGenieMessageMutation({
         throw new Error('User not authenticated!');
       }
       if (isRetry) {
-        return await retryMessage({...message,retry_message_id:message.parent_message_id,parent_message_id:''})
+        return await retryMessage({...message,retry_message_id:message.parent_message_id})
       }
       return await sendGenieMessage(message);
     },

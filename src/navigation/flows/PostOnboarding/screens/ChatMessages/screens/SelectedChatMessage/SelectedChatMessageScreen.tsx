@@ -109,7 +109,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   };
 
   const menuStyle = useAnimatedStyle(() => {
-    const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
+    const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
 
     return {
       bottom: !isInsideTopArea ? '100%' : undefined,
@@ -117,6 +117,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       top: isInsideTopArea ? '100%' : undefined,
       transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
       position: 'absolute',
+      justifyContent: isInsideTopArea ? 'flex-start' : 'flex-end',
       gap: 8,
       flexDirection: 'column',
     };

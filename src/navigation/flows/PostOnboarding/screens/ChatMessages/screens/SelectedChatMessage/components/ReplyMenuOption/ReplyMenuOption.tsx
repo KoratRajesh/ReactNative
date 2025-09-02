@@ -42,7 +42,7 @@ const ReplyMenuOption = ({
     return (
       <View style={{flexDirection:"row",gap:dimensions[2],alignItems:"center",justifyContent:"space-evenly"}}>
       <MenuOption
-        icon={<View style={{marginRight:dimensions[2]}}><ReplyIcon color={colors.primary.yaleBlue} size={dimensions[5]} /></View>}
+        icon={<View style={{marginRight:dimensions[2]}}><ReplyIcon color={colors.primary.yaleBlue} size={dimensions[5]} strokeWidth={1.4} /></View>}
         iconPosition='left'
         label="Reply"
         onPress={replyMessage}

@@ -31,6 +31,7 @@ import {
   useFetchInitData,
   useGetGenieLanguage,
   useSetGenieLanguage,
+  useUserDetailsQuery,
 } from '@hooks';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
@@ -42,6 +43,7 @@ const GenieSettingsScreen = () => {
   const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
   const { data: aiMessages, refetch: refetchAiMessages } =
     useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId });
+  const {data: userData} = useUserDetailsQuery()
   const { top, bottom } = useSafeAreaInsets();
   const { mutate: setGenieLanguageMutation } = useSetGenieLanguage();
   const confirmationModalRef = useRef(null);
@@ -205,7 +207,7 @@ const GenieSettingsScreen = () => {
                   marginLeft: dimensions[2],
                 }}
               >
-                {'Clear <usename’s> AI chat history'}
+                {`Clear ${userData?.firstName}'s AI chat history`}
               </StyledText>
             </TouchableOpacity>
           )}

@@ -18,6 +18,7 @@ import {
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import {
   useChatAssistantDetailsQuery,
+  useChatMessagesQuery,
   usePopulateChatInputQuery,
   useSendAIBotMessageMutation,
   useSendMessageMutation,
@@ -42,6 +43,7 @@ import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { USER_CAME_COUNT } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -61,6 +63,9 @@ const InputBox = ({
   onHideKeyboard,
   prefilledInput,
 }: Props) => {
+  const {data: chatMessages} = useChatMessagesQuery({
+    chatRoomId,
+  });
   // const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
@@ -90,13 +95,17 @@ const InputBox = ({
   }, [client, data]);
   useEffect(() => {
     const checkNudge = async () => {
-      const res = await AsyncStorage.getItem('showNudge');
-      aiRef.current?.measure((x, y, width, height, pageX, pageY) => {
-        nudgeY.current = pageY - height * 2;
-        if (!res) {
-          setShowNudge(true);
-        }
-      });
+      const messages = chatMessages?.pages?.flat() || [];
+      const didUserReplied = messages.some((message) => message?.senderId === selfUserId);
+      if(didUserReplied) return;
+
+      const [showNudge, userCameCount] = await Promise.all([AsyncStorage.getItem('showNudge'), AsyncStorage.getItem(USER_CAME_COUNT)]);
+      if(!showNudge && userCameCount && parseInt(userCameCount) ==1){
+        aiRef.current?.measure((x, y, width, height, pageX, pageY) => {
+          nudgeY.current = pageY - height * 2;
+            setShowNudge(true);
+        });
+      }
     };
     const timeOut = setTimeout(() => {
       checkNudge();
@@ -104,7 +113,7 @@ const InputBox = ({
     return () => {
       clearTimeout(timeOut);
     };
-  }, []);
+  }, [chatMessages?.pages, selfUserId]);
   useEffect(() => {
     if (prefilledInput) {
       textInputRef.current?.setText(prefilledInput);
