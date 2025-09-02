@@ -50,6 +50,7 @@ import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
@@ -62,7 +63,6 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -287,6 +287,7 @@ const MemeSwipeScreen = () => {
           params: {
             flowName: ProductFlow.WelcomeOffer,
             isTimerOnTop,
+            source: 'Welcome Offer',
           },
         });
         queryClient.setQueryData(
@@ -338,6 +339,7 @@ const MemeSwipeScreen = () => {
         params: {
           flowName: ProductFlow.WeekendOffer,
           isTimerOnTop: false,
+          source: 'Weekend Offer',
         },
       });
       queryClient.setQueryData(
