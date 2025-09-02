@@ -3,12 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 
-import {
- 
-  PrimaryButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import { useProfileProgress } from '../../hooks';
@@ -20,14 +15,18 @@ import { useRef, useState } from 'react';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import SearchTermProvider from './providers/SearchTermValueContext';
-import { useOnboardingStepsCompletion, useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const { mutate } = useUserDetailsMutation();
   const { data: userData } = useUserDetailsQuery();
   const artistRef = useRef<ArtistPreferenceRef>(null);
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const [watchlistLength, setWatchlistLength] = useState(0);
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const increaseProgress = useProfileProgress(
@@ -84,15 +83,24 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
               onSuccess={onDataUploadSuccess}
             />
           </View>
-          <View style={[styles.buttonWrapper,{flexDirection:"column",flex:1,paddingBottom:bottom+dimensions[4]}]}>
-          <StyledText>{watchlistLength} of 4 selected</StyledText>
-          <View style={{width:"100%",marginTop:dimensions[3]}}>
-          <PrimaryButton
-            label="Continue"
-            size='xl'
-            onPress={onPressContinue}
-          />
-          </View>
+          <View
+            style={[
+              styles.buttonWrapper,
+              {
+                flexDirection: 'column',
+                flex: 1,
+                paddingBottom: bottom + dimensions[4],
+              },
+            ]}
+          >
+            <StyledText>{watchlistLength} of 4 selected</StyledText>
+            <View style={{ width: '100%', marginTop: dimensions[3] }}>
+              <PrimaryButton
+                label="Continue"
+                size="xl"
+                onPress={onPressContinue}
+              />
+            </View>
             {/* <View style={styles.leftIcon}>
               <IconButton
                 isDisabled

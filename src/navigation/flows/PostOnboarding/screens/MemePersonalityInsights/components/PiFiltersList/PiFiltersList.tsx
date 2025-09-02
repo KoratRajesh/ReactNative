@@ -137,7 +137,7 @@ const PiFiltersList = ({
   useEffect(() => {
     // Only enable screenshot detection if there are insights to track
     if (filteredData.length === 0) return;
-    
+
     const userDidScreenshot = () => {
       const currentInsight = filteredData[activeIndex - 1];
       if (currentInsight?.id != undefined) {
@@ -162,7 +162,7 @@ const PiFiltersList = ({
         }
       }
     };
-    
+
     const unsubscribe = addScreenshotListener(userDidScreenshot);
     return () => {
       unsubscribe();

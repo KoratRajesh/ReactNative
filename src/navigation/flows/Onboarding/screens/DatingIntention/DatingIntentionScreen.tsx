@@ -16,7 +16,7 @@ import { DatingGoals, DatingIntentionTile } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const DatingIntentionScreen = ({ navigation }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -104,7 +104,12 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             data={data}
             renderItem={renderItem}
           />
-          <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+          <View
+            style={[
+              styles.buttonWrapper,
+              { paddingBottom: bottom + dimensions[4] },
+            ]}
+          >
             <PrimaryButton
               isDisabled={!selectedIntention}
               isLoading={isLoading}

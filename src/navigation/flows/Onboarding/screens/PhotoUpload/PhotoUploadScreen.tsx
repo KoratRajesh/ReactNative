@@ -2,10 +2,11 @@ import { Dispatch, SetStateAction } from 'react';
 
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
 import type { Props } from './types';
-import { useFetchInitData } from '@hooks';
+
+// import { useFetchInitData } from '@hooks';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
-  const { data: configData } = useFetchInitData({});
+  // const { data: configData } = useFetchInitData({});
   const navigateToMediaPicker = ({
     maxLimit,
     onSelectPhotos,
@@ -34,7 +35,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     });
   };
   const navigateToNextScreen = () => {
-   /* if (configData?.isMovieTvMusicEnabledInOnboarding) {
+    /* if (configData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.navigate('ArtistPreferences');
     } else {
     }*/

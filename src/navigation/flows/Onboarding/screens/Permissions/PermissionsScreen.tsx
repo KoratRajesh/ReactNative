@@ -76,7 +76,12 @@ const PermissionsScreen = ({ navigation }: Props) => {
           </View>
         </View>
       </View>
-      <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
         <PrimaryButton label="Get started" onPress={onPressSchmooze} />
       </View>
     </ScreenFrame>

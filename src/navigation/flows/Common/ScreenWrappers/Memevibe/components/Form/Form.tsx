@@ -27,7 +27,7 @@ const MIN_MEME_VIBE_SELECTIONS: number =
 
 const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const bottomMenuStyle = { paddingBottom: bottom+dimensions[4] };
+  const bottomMenuStyle = { paddingBottom: bottom + dimensions[4] };
   const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
   const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
@@ -335,21 +335,27 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         />
       </View>
       <Show when={selectedTopics.length > 0}>
-        <View style={[styles.bottomMenu, bottomMenuStyle,{flexDirection:"column"}]}>
-        <StyledText>
-              {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
-                ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
-                : `${selectedTopics.length} Selected`}
-            </StyledText>
-          <View style={{width:"100%",marginTop:dimensions[3]}}>
-          <PrimaryButton
-            isDisabled={isDisabled}
-            label="Continue"
-            size='xl'
-            onPress={saveMemeSeeds}
-          />
+        <View
+          style={[
+            styles.bottomMenu,
+            bottomMenuStyle,
+            { flexDirection: 'column' },
+          ]}
+        >
+          <StyledText>
+            {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
+              ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
+              : `${selectedTopics.length} Selected`}
+          </StyledText>
+          <View style={{ width: '100%', marginTop: dimensions[3] }}>
+            <PrimaryButton
+              isDisabled={isDisabled}
+              label="Continue"
+              size="xl"
+              onPress={saveMemeSeeds}
+            />
           </View>
-            {/* <View style={styles.bottomMenuLeftPlaceholder} />
+          {/* <View style={styles.bottomMenuLeftPlaceholder} />
             <StyledText>
               {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
                 ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`

@@ -9,7 +9,11 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchInitData, useVerificationPoseQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useScreenCapture,
+  useVerificationPoseQuery,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
@@ -36,7 +40,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
       isRekogFaceLivenessEnabled: data.isRekogFaceLivenessEnabled,
     }),
   });
-  // useScreenCapture();
+  useScreenCapture();
 
   client.invalidateQueries({ queryKey: QueryKeyGenerator.VerificationPose() });
   const navigateToPreviousScreen = () => {
