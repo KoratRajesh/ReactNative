@@ -22,6 +22,12 @@ const gradientColors = [
 ];
 
 const borderColors = ['#A0AC7C', '#768253', '#4A542A'];
+const bgColors = [
+  'rgba(256, 256, 256, 0)',
+  'rgba(256, 256, 256, 0)',
+  'rgba(256, 256, 256, 0.5)',
+  'rgba(256, 256, 256, 1)',
+];
 const pendingGradient = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0)',
@@ -109,8 +115,11 @@ const ActionModal = ({
       <Pressable key={key} onPress={() => onPressButton(functionCall)}>
         <LinearGradient colors={borderColors} style={styles.borderGradient} />
         <View style={styles.buttonWrap}>
+          <LinearGradient colors={bgColors} style={styles.optionBgGradient} />
           <FastImage source={icon} style={styles.icon} />
-          <StyledText style={styles.buttonTitle}>{key}</StyledText>
+          <StyledText style={styles.buttonTitle} variant="b2-m">
+            {key}
+          </StyledText>
         </View>
       </Pressable>
     ));
