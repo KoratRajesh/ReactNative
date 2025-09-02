@@ -35,6 +35,7 @@ import {
 } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
 import { getUniqueSkusForFlow } from '../../utils';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -75,6 +76,7 @@ const getMetaData = (
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
   const isTimerOnTop = route.params.isTimerOnTop;
+  const showClaimText = isTimerOnTop || flowName === ProductFlow.RenewalOffer;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -434,11 +436,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
               style={styles.crown}
             />
             <StyledText style={styles.offText} variant="h-xxl">
-              {isTimerOnTop ? 'Claim your' : offPercentage}
+              {showClaimText ? 'Claim your' : offPercentage}
             </StyledText>
             <Show when={isPremium}>
               <StyledText style={styles.premiumText} variant="h-xxl">
-                {isTimerOnTop ? offPercentage : `Premium`}
+                {showClaimText ? offPercentage : `Premium`}
               </StyledText>
             </Show>
             <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>

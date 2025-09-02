@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'center',
+    paddingTop: dimensions[3],
     width: '100%',
   },
   originalPricePrice: {
