@@ -36,6 +36,8 @@ const getSessionId = async (chatRoomId: string): Promise<string | null> => {
   }
 };
 
+const date = Date.now();
+
 const createSingleReadQuery = ({
   chatRoomId,
   beforeMessage,
@@ -68,7 +70,8 @@ const getSnapShotQuery = (chatRoomId: string, sessionId: string) => {
       .collection('genie-chatrooms')
       .doc(chatRoomId)
       .collection('chats')
-      .where('conversation_id', '==', sessionId);
+      .where('conversation_id', '==', sessionId)
+      .where('updated_at', '>', date);
   return query as FirebaseFirestoreTypes.Query<FirebaseFirestoreTypes.DocumentData>;
 };
 

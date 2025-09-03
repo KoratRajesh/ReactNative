@@ -67,7 +67,7 @@ export const useGenieChatMessagesQuery = ({
         return [];
       }
     },
-    staleTime: 0,
+    staleTime: Infinity,
 
     enabled: isSignedIn && !!chatRoomId,
     refetchOnWindowFocus: false,

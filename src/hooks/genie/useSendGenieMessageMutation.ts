@@ -1,10 +1,7 @@
 import { retryMessage, sendGenieMessage } from '@api';
-import {  GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import { useAuth } from '@hooks';
-import {
-  addNewMessageToPages,
-  updateMessageInPages,
-} from '@hooks/chatData/utils';
+import { updateMessageInPages } from '@hooks/chatData/utils';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import {
   InfiniteData,
@@ -57,15 +54,15 @@ export default function useSendGenieMessageMutation({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({
-      message,
-      isRetry,
-    }) => {
+    mutationFn: async ({ message, isRetry }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       if (isRetry) {
-        return await retryMessage({...message,retry_message_id:message.parent_message_id})
+        return await retryMessage({
+          ...message,
+          retry_message_id: message.parent_message_id,
+        });
       }
       return await sendGenieMessage(message);
     },
@@ -84,12 +81,9 @@ export default function useSendGenieMessageMutation({
       messageId,
       otherUserId,
     }): MutationContext => {
-   
-      const messageObj = transformGenieMessage(message)
+      const messageObj = transformGenieMessage(message);
 
       const query = QueryKeyGenerator.GenieChatMessages(chatRoomId);
-
-      queryClient.cancelQueries({ queryKey: query });
 
       const previousData =
         queryClient.getQueryData<InfiniteData<Message[]>>(query);
@@ -102,9 +96,7 @@ export default function useSendGenieMessageMutation({
           };
         }
 
-        const updatedPages = isRetry
-          ? updateMessageInPages(messageObj, data.pages)
-          : addNewMessageToPages(messageObj, data.pages);
+        const updatedPages = updateMessageInPages(messageObj, data.pages);
 
         return { ...data, pages: updatedPages };
       });
