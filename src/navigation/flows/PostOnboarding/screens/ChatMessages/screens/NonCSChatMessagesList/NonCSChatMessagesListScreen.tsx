@@ -1799,7 +1799,7 @@ const LongPressCopilotView = React.memo(
     );
     const ref = useRef(null);
     useEffect(() => {
-      if (messages.length > 0) {
+      if (messages.length >= 10) {
         setTimeout(async () => {
           const showCopilotView = await AsyncStorage.getItem(
             SHOW_COPILOT_VIEW_KEY

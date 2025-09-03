@@ -118,11 +118,9 @@ export const useGenieChatMessagesQuery = ({
   }, [chatMessagesQuery.data?.pages]);
 
   useEffect(() => {
-    console.log('>>sessionId', sessionId.current, isSignedIn);
     if (isSignedIn && sessionId.current) {
       const query = getSnapShotQuery(chatRoomId, sessionId.current);
-      const unsubscribe = query.onSnapshot(async (snapshot) => {
-        console.log('>>listner');
+      query.onSnapshot(async (snapshot) => {
         const queryKey = QueryKeyGenerator.GenieChatMessages(chatRoomId);
         const currentQueryData =
           queryClient.getQueryData<InfiniteData<Message[]>>(queryKey);
@@ -145,10 +143,6 @@ export const useGenieChatMessagesQuery = ({
           pages: updatedPages,
         });
       });
-
-      return () => {
-        unsubscribe();
-      };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomId, isSignedIn, queryClient, sessionId.current]);

@@ -34,6 +34,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import _Toast from 'react-native-toast-message';
 const GenieSettingsScreen = () => {
   const queryClient = useQueryClient();
   const { data: userData } = useUserDetailsQuery();
@@ -88,18 +89,18 @@ const GenieSettingsScreen = () => {
       });
       setShowToast(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.GenieChatMessages(result.chatroom_id),
+      });
       setTimeout(() => {
         setShowToast(false);
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.GenieChatMessages(result.chatroom_id),
-        });
         navigation.goBack();
       }, 4000);
     } catch (err) {
       console.log(err);
     }
   }, [chatRoomId, createChatRoomMutation, navigation, queryClient]);
-  useEffect(() => {}, []);
+
   const onSubmitFeedback = useCallback((feedback: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SendGenieFeeedback,
@@ -109,6 +110,11 @@ const GenieSettingsScreen = () => {
       },
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
+    _Toast.show({
+      type: 'successToast',
+      text1: 'Submitted!',
+      text2: 'Thanks for your feedback',
+    });
   }, []);
   const messages = params?.getMessages?.() || [];
   return (
@@ -238,7 +244,9 @@ const GenieSettingsScreen = () => {
 
       <BottomSheet ref={piAccuracyFeedbackSheetRef}>
         <PIAccuracyFeedbackSheet
+          baseButtonLabel="Send feedback"
           isLoading={false}
+          placeholder="Help us improve"
           showSubtitle={false}
           title="Share your feedback on schmooze AI"
           titleVariant={'h4'}

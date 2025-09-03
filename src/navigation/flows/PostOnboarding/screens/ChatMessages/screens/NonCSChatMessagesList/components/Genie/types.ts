@@ -37,6 +37,7 @@ export type NewGenieViewProps = {
   messageId?: string;
   actionType?: AIHelperCallbackEnum;
   clearAiHelperCallback?: () => void;
+  setShowLinearGradientBg?: (show: boolean) => void;
 };
 
 export type AiListHeaderProps = {
@@ -46,6 +47,7 @@ export type AiListHeaderProps = {
 export type FooterViewProps = {
   openAskAiBottomSheet: () => void;
   closeAskAiBottomSheet: () => void;
+  disabled: boolean;
 };
 export type AskAiLanguageBottomSheetProps = {
   ref: BottomModalRef;

@@ -110,6 +110,7 @@ const NewGenieView = forwardRef<
       actionType,
       messageId,
       clearAiHelperCallback,
+      setShowLinearGradientBg,
     },
     ref
   ) => {
@@ -369,15 +370,10 @@ const NewGenieView = forwardRef<
         }
       }
     }, [actionType, messageId, sendMessage]);
-    console.log('>>items', {
-      selectedMessage,
-      actionType,
-      messageId,
-      lastMessage,
-      lastTextMessage,
-    });
+
     const openAskAiBottomSheet = useCallback(() => {
       setShowAskAiBottomSheet(true);
+      !messages?.length && setShowLinearGradientBg?.(true);
       Animated.timing(opacity, {
         toValue: 1,
         duration: 300,
@@ -390,7 +386,7 @@ const NewGenieView = forwardRef<
           chatRoomId,
         },
       });
-    }, [chatRoomId, opacity]);
+    }, [chatRoomId, messages?.length, opacity, setShowLinearGradientBg]);
     const closeAskAiBottomSheet = useCallback(() => {
       Animated.timing(opacity, {
         toValue: 0,
@@ -398,6 +394,7 @@ const NewGenieView = forwardRef<
         useNativeDriver: true,
       }).start(() => {
         setShowAskAiBottomSheet(false);
+        setShowLinearGradientBg?.(false);
       });
       AnalyticsManager.logEvent({
         eventType: EventEnum.DATING_COACH_V2,
@@ -406,7 +403,7 @@ const NewGenieView = forwardRef<
           chatRoomId,
         },
       });
-    }, [chatRoomId, opacity]);
+    }, [chatRoomId, opacity, setShowLinearGradientBg]);
     useEffect(() => {
       if (
         selectedTab == 1 &&
@@ -1404,6 +1401,9 @@ const NewGenieView = forwardRef<
         <FooterView
           closeAskAiBottomSheet={closeAskAiBottomSheet}
           openAskAiBottomSheet={openAskAiBottomSheet}
+          disabled={
+            !!lastMessageDetails && lastMessageDetails?.sender == selfId
+          }
         />
         {!!showCopyCopilot && (
           <Pressable
@@ -1575,36 +1575,53 @@ const AiListHeader = React.memo(
     );
   }
 );
-const FooterView = React.memo(({ openAskAiBottomSheet }: FooterViewProps) => {
-  return (
-    <View style={{ backgroundColor: colors.background.arcticBlue }}>
-      <TouchableOpacity
-        activeOpacity={0.8}
-        hitSlop={dimensions[3]}
-        style={{
-          marginHorizontal: dimensions[5],
 
-          padding: dimensions[4],
-          backgroundColor: colors.background.white,
-          borderRadius: borderRadii.md,
-          borderWidth: 2,
-          borderColor: colors.primary.yaleBlue,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginTop: dimensions[2],
-        }}
-        onPress={openAskAiBottomSheet}
-      >
-        <NewBotIcon />
-        <View style={{ width: dimensions[1] }} />
-        <StyledText style={{ color: colors.primary.yaleBlue }} variant="h4">
-          Ask Schmooze AI
-        </StyledText>
-      </TouchableOpacity>
-    </View>
-  );
-});
+const FooterView = React.memo(
+  ({ openAskAiBottomSheet, disabled }: FooterViewProps) => {
+    return (
+      <View style={{ backgroundColor: colors.background.arcticBlue }}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          disabled={disabled}
+          hitSlop={dimensions[3]}
+          style={{
+            marginHorizontal: dimensions[5],
+
+            padding: dimensions[4],
+            backgroundColor: colors.background.white,
+            borderRadius: borderRadii.md,
+            borderWidth: 2,
+            borderColor: disabled
+              ? colors.divider.dividerBlueDiv
+              : colors.primary.yaleBlue,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginTop: dimensions[2],
+          }}
+          onPress={openAskAiBottomSheet}
+        >
+          <NewBotIcon
+            color={
+              disabled ? colors.divider.dividerBlueDiv : colors.primary.yaleBlue
+            }
+          />
+          <View style={{ width: dimensions[1] }} />
+          <StyledText
+            variant="h4"
+            style={{
+              color: disabled
+                ? colors.divider.dividerBlueDiv
+                : colors.primary.yaleBlue,
+            }}
+          >
+            Ask Schmooze AI
+          </StyledText>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+);
 
 const AskAiBottomSheet = React.memo(
   ({
