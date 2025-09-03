@@ -35,9 +35,6 @@ import {
   TopNavIconButton,
 } from '@components';
 import { ChatRoomUser, PurchasableGroupTypes } from '@types';
-import MessagePaywall, {
-  MessagePaywallRef,
-} from './components/MessagePaywall/MessagePaywall';
 import {
   PaymentErrorModal,
   PaymentSuccessModal,
@@ -501,7 +498,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     }
     handledAvailableItemsRef.current = true;
   }, [availableItems?.itemsAvailable, data?.botType, sendGiftMessage]);
-  const messagePaywallRef = useRef<MessagePaywallRef>(null);
   useEffect(() => {
     checkForUnusedGifts();
   }, [checkForUnusedGifts]);
@@ -542,13 +538,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               onPurchaseFailure={onPurchaseFailure}
               onPurchaseStart={onPurchaseStart}
               onPurchaseSuccess={onPurchaseSuccess}
-              onReachTop={() => {
-                if (!messagePaywallRef.current?.isExpanded)
-                  messagePaywallRef.current?.expand();
-              }}
-              onScrollStart={() => {
-                messagePaywallRef.current?.collapse();
-              }}
+              onReachTop={() => {}}
+              onScrollStart={() => {}}
             />
           </Show>
           <Show
@@ -598,29 +589,17 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               />
             }
           </Show>
-          {showPaywall ? (
-            <MessagePaywall
-              ref={messagePaywallRef}
-              botImage={avatarUrl}
-              currentPersona={data?.botType ?? ''}
-              paywallSkuIds={data?.paywallDetails?.skuIds[Platform.OS] ?? []}
-              onPurchaseFailure={onPurchaseFailure}
-              onPurchaseStart={onPurchaseStart}
-              onPurchaseSuccess={onPurchaseSuccess}
-            />
-          ) : (
-            <InputBox
-              ref={textInputRef}
-              isBotChatroom
-              botType={data?.botType ?? ''}
-              chatRoomId={chatRoomId}
-              conversationId={data?.currentConversationId ?? ''}
-              isGiftEnabled={data?.isGiftEnabled ?? false}
-              selfUserId={selfData?.userId ?? 0}
-              onPressGift={() => onPressGift('bottom')}
-              onSendMessage={onSendMessage}
-            />
-          )}
+          <InputBox
+            ref={textInputRef}
+            isBotChatroom
+            botType={data?.botType ?? ''}
+            chatRoomId={chatRoomId}
+            conversationId={data?.currentConversationId ?? ''}
+            isGiftEnabled={data?.isGiftEnabled ?? false}
+            selfUserId={selfData?.userId ?? 0}
+            onPressGift={() => onPressGift('bottom')}
+            onSendMessage={onSendMessage}
+          />
         </KeyboardAdjustableFrame>
         <BottomModal ref={bottomModalRef}>
           <MoreOptionsBottomSheet
