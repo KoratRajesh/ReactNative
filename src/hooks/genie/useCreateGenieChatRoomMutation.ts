@@ -1,6 +1,6 @@
 import { createChatRoom } from '@api';
 import { CreateGenieChatRoomParams } from '@api/v1/chat/send/types';
-import { useAuth } from '@hooks';
+import { useAuth, useUserDetailsQuery } from '@hooks';
 import {
   UseMutationOptions,
   useMutation,
@@ -30,6 +30,7 @@ export default function useCreateGenieChatRoomMutation({
   ...options
 }: Options = {}) {
   const authToken = useAuth((auth) => auth.token);
+  const { data: userData } = useUserDetailsQuery();
   const queryClient = useQueryClient();
   const createChatRoomMutation = useMutation({
     mutationFn: async ({ matchChatRoomId }: MutationArgs) => {
@@ -41,6 +42,7 @@ export default function useCreateGenieChatRoomMutation({
         const chatRoomQuery = await firestore()
           .collection('genie-chatrooms')
           .where('match_chatroom_id', '==', matchChatRoomId)
+          .where('user_id', '==', userData?.userId)
           .get();
         if (chatRoomQuery.docs.length > 0) {
           return {
