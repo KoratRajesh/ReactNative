@@ -43,6 +43,11 @@ class MainActivity : ReactActivity() {
 //    setTheme(R.style.SplashTheme);
     overridePendingTransition(0, 0);
     super.onCreate(null)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val lp = window.attributes
+        lp.preferredRefreshRate = 60f
+        window.attributes = lp
+    }
     
     // Launch splash overlay only on cold start
     if (!isSplashShown) {

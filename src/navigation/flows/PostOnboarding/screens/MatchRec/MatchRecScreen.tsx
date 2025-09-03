@@ -644,6 +644,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       : matchProfileData?.otherUserProfile;
     if (!profileData) return {};
     return {
+      screen: 'MatchRec Screen',
       myUserId: userDetails?.userId ?? -1,
       myGender: userDetails?.gender ?? '',
       otherUserId: profileData.userId ?? -1,
@@ -855,6 +856,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     closeShortcutModal();
   }, [logEvent, navigation, onPaymentSuccess]);
 
+  const callSchmoozeEvent = useCallback(() => {
+    logEvent(EventEnum.MatchRecCard, 'Schmooze Sent');
+  }, [logEvent]);
+
   //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -862,6 +867,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     isPopularOrFreeModalShown.current = true;
     setIsFreeComModalVisible(true);
   }, [logEvent]);
+
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (show2XBlocker) {
@@ -964,6 +970,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
         const nudgeShown = localComplimentMeta?.nudgeShown;
 
+        if (type === 'schmooze') {
+          callSchmoozeEvent();
+        }
         mutate({
           matchId:
             localMatchData?.otherUserProfile?.userId ??
@@ -1029,6 +1038,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       updateInitData,
       findShortcutProfileIndex,
       navigateToShortcutNextProfile,
+      callSchmoozeEvent,
     ]
   );
   const navigateToCompliment = useCallback(

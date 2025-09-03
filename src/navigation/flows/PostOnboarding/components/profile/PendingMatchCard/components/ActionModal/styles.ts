@@ -1,7 +1,7 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet, Dimensions } from 'react-native';
 const height = Dimensions.get('screen').height;
-const bg_color = '#093B5D';
+const bg_color = '#062D47';
 
 const styles = StyleSheet.create({
   backgroundWrapper: StyleSheet.absoluteFillObject,
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
     gap: dimensions[2],
-    marginBottom: 80,
+    marginBottom: 68,
     marginLeft: 'auto',
     marginRight: dimensions[4],
     padding: dimensions[2],
@@ -72,6 +72,11 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     height: dimensions[15],
     justifyContent: 'center',
+  },
+  optionBgGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.sm,
+    opacity: 0.12,
   },
   pendingMatchRecWrap: {
     paddingBottom: 16,

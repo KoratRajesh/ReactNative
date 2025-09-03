@@ -218,6 +218,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
           selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        option: selectedBasePlan?.validityType ?? '',
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
