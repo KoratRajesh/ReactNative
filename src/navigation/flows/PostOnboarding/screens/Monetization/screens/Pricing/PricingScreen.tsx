@@ -325,12 +325,38 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : -1;
   }, [purchaseProducts, route.params.groupType]);
 
+  const onIndexChange = (i: number) => {
+    if (index !== i) {
+      const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
+      logPurchaseScreenEvents('Scroll through Options', {
+        screen,
+      });
+    }
+  };
+
+  const calledOpenEven = useRef(false);
+  const callOpenEvent = useCallback(
+    (ind: number) => {
+      const screenIndex = ind >= 0 ? ind : 0;
+      if (!calledOpenEven.current && purchaseProducts.length > 0) {
+        const screen =
+          purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
+        calledOpenEven.current = true;
+        logPurchaseScreenEvents('Opened', {
+          screen,
+        });
+      }
+    },
+    [logPurchaseScreenEvents, purchaseProducts]
+  );
+
   // Set initial index for buying a particular item [compliment,read-receipt etc]
   useEffect(() => {
     if (initialIndex >= 0) {
       setIndex(initialIndex);
     }
-  }, [initialIndex]);
+    callOpenEvent(initialIndex);
+  }, [callOpenEvent, initialIndex]);
 
   useEffect(() => {
     setIsCarouselSwipeable(route.params.isSwipeable);
@@ -502,6 +528,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               onSelectPlan={onSelectPlan}
             />
           )}
+          onSnapToItem={onIndexChange}
           onProgressChange={(_, absoluteProgress: number) => {
             if (
               carouselRef.current &&

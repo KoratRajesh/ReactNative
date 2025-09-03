@@ -317,4 +317,7 @@ export enum EventEnum {
   Shortcut = 'Shortcut',
   MemeCard = 'Meme card',
   MemeFeed = 'Meme Feed',
+
+  //Profile rec
+  ProfileRec = 'Profile_rec',
 }
