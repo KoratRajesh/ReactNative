@@ -21,6 +21,11 @@ const styles = StyleSheet.create({
     paddingRight: dimensions[5],
     paddingTop: 4,
   },
+  offerWrapper: {
+    bottom: 28,
+    left: 20,
+    position: 'absolute',
+  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.transparent,
@@ -58,11 +63,6 @@ const styles = StyleSheet.create({
   },
   spacingView: {
     height: 28,
-  },
-  valentineOfferWrapper: {
-    bottom: 28,
-    left: 20,
-    position: 'absolute',
   },
   viewHeight: {
     height: 20,

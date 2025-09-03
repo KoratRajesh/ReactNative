@@ -10,7 +10,6 @@ import { colors, dimensions } from '@foundation';
 import { getChatTabs } from '../../tabs';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = ({
   selectedTab,
@@ -29,10 +28,6 @@ const Header = ({
   };
 
   const navigateToProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Opened',
-    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },

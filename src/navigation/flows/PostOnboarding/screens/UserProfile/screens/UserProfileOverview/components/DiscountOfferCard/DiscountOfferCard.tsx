@@ -32,31 +32,36 @@ const DiscountOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
   return (
-    <LinearGradient colors={gradients.premiumGradient} style={styles.wrapper}>
-      <View style={styles.innerWrapper}>
-        <FastImage
-          source={require('@images/common/golden-crown.webp')}
-          style={styles.premiumLogo}
-        />
-        <StyledText style={styles.title} variant="h3">
-          {`${discount ? discount + '%' : '10%'}`} off premium
-        </StyledText>
-        {subTitle}
-      </View>
-      <Animated.View style={[animatedStyle, styles.bgImage]}>
-        <FastImage
-          source={require('@images/user-profile/rays.webp')}
-          style={styles.bgImage}
-        />
-      </Animated.View>
-      <Pressable
-        hitSlop={32}
-        style={styles.crossIconWrapper}
-        onPress={dismissModal}
+    <View style={styles.wrapper}>
+      <LinearGradient
+        colors={gradients.premiumGradient}
+        style={styles.insideWrapper}
       >
-        <CrossIcon color={colors.common.white} size={16} />
-      </Pressable>
-    </LinearGradient>
+        <View style={styles.innerWrapper}>
+          <FastImage
+            source={require('@images/common/golden-crown.webp')}
+            style={styles.premiumLogo}
+          />
+          <StyledText style={styles.title} variant="h3">
+            {`${discount ? discount + '%' : '10%'}`} off premium
+          </StyledText>
+          {subTitle}
+        </View>
+        <Animated.View style={[animatedStyle, styles.bgImage]}>
+          <FastImage
+            source={require('@images/user-profile/rays.webp')}
+            style={styles.bgImage}
+          />
+        </Animated.View>
+        <Pressable
+          hitSlop={32}
+          style={styles.crossIconWrapper}
+          onPress={dismissModal}
+        >
+          <CrossIcon color={colors.common.white} size={16} />
+        </Pressable>
+      </LinearGradient>
+    </View>
   );
 };
 
