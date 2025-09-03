@@ -258,16 +258,17 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   );
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    const skuId = selectedBasePlan?.productSkuId ?? '';
-    const basePlanId = selectedBasePlan?.basePlanIdentifier ?? '';
+
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
     const offerIdentifier = selectedBasePlan?.offerIdentifier;
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: 'SUBSCRIPTION', //selectedBasePlan?.groupType ?? ''
       validityCount,
       validityType,
-      product_sku_id: skuId,
-      base_pkan_identifier: basePlanId,
+      product_sku_id: productSkuId,
+      base_pkan_identifier: basePlanIdentifier,
     });
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
@@ -287,19 +288,24 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           const iosOfferDetails = offerSignatures[offerIdentifier];
           startLoading();
           initiateSubscription(
-            skuId,
-            basePlanId,
+            productSkuId,
+            basePlanIdentifier,
             offerIdentifier,
             iosOfferDetails
           );
         }
       } else {
         startLoading();
-        initiateSubscription(skuId, basePlanId, offerIdentifier, undefined);
+        initiateSubscription(
+          productSkuId,
+          basePlanIdentifier,
+          offerIdentifier,
+          undefined
+        );
       }
     } else {
       startLoading();
-      initiatePurchase(skuId);
+      initiatePurchase(productSkuId);
     }
   }, [
     buttonLabel,

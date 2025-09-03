@@ -234,31 +234,37 @@ const OffersScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.abExperiment?.abExpName,
     selectedBasePlan?.abExperiment?.abExpVariant,
     selectedBasePlan?.abExperiment?.abPlatform,
+    selectedBasePlan?.validityType,
   ]);
 
   const onPressBuyButton = async () => {
     callBuyButtonEvent();
+
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
+      const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
       const offerIdentifier = selectedBasePlan?.offerIdentifier;
+
       if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-        if (
-          selectedBasePlan?.isOffer &&
-          selectedBasePlan?.offerCode &&
-          selectedBasePlan?.offerType === 'CUSTOM_CODE'
-        ) {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+        const isOffer = selectedBasePlan?.isOffer;
+
+        if (isOffer && offerCode && offerType === 'CUSTOM_CODE') {
           Linking.openURL(
-            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
         } else if (
-          selectedBasePlan?.offerType === 'PROMOTIONAL' &&
+          offerType === 'PROMOTIONAL' &&
           offerIdentifier &&
           offerSignatures
         ) {
           const iosOfferDetails = offerSignatures[offerIdentifier];
           startLoading();
           initiateSubscription(
-            selectedBasePlan?.productSkuId ?? '',
-            selectedBasePlan?.basePlanIdentifier ?? '',
+            productSkuId,
+            basePlanIdentifier,
             offerIdentifier,
             iosOfferDetails
           );
@@ -266,15 +272,15 @@ const OffersScreen = ({ navigation, route }: Props) => {
       } else {
         startLoading();
         initiateSubscription(
-          selectedBasePlan?.productSkuId ?? '',
-          selectedBasePlan?.basePlanIdentifier ?? '',
+          productSkuId,
+          basePlanIdentifier,
           offerIdentifier,
           undefined
         );
       }
     } else {
       startLoading();
-      initiatePurchase(selectedBasePlan?.productSkuId ?? '');
+      initiatePurchase(productSkuId);
     }
   };
 

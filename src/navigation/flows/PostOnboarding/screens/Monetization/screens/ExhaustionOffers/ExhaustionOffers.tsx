@@ -362,34 +362,37 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
     setHasInitiatedPurchase(true);
 
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
+
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
       validityCount,
       validityType,
-      product_sku_id: selectedBasePlan?.productSkuId ?? '',
-      base_pkan_identifier: selectedBasePlan?.basePlanIdentifier ?? '',
+      product_sku_id: productSkuId,
+      base_pkan_identifier: basePlanIdentifier,
     });
     if (route.params.groupType === 'SUBSCRIPTION') {
       const offerIdentifier = selectedBasePlan?.offerIdentifier;
       if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-        if (
-          selectedBasePlan?.isOffer &&
-          selectedBasePlan?.offerCode &&
-          selectedBasePlan?.offerType === 'CUSTOM_CODE'
-        ) {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+        const isOffer = selectedBasePlan?.isOffer;
+
+        if (isOffer && offerCode && offerType === 'CUSTOM_CODE') {
           Linking.openURL(
-            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
         } else if (
-          selectedBasePlan?.offerType === 'PROMOTIONAL' &&
+          offerType === 'PROMOTIONAL' &&
           offerIdentifier &&
           offerSignatures
         ) {
           const iosOfferDetails = offerSignatures[offerIdentifier];
           startLoading();
           initiateSubscription(
-            selectedBasePlan?.productSkuId ?? '',
-            selectedBasePlan?.basePlanIdentifier ?? '',
+            productSkuId,
+            basePlanIdentifier,
             offerIdentifier,
             iosOfferDetails
           );
@@ -397,15 +400,15 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       } else {
         startLoading();
         initiateSubscription(
-          selectedBasePlan?.productSkuId ?? '',
-          selectedBasePlan?.basePlanIdentifier ?? '',
+          productSkuId,
+          basePlanIdentifier,
           offerIdentifier,
           undefined
         );
       }
     } else {
       startLoading();
-      initiatePurchase(selectedBasePlan?.productSkuId ?? '');
+      initiatePurchase(productSkuId);
     }
   }, [
     buttonLabel,
