@@ -109,7 +109,6 @@ import { NewGenieView } from './components/Genie';
 import PagerView, {
   PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
-import { emitDeepLink } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import {
   LONG_PRESS_LOTTIE_URI,
@@ -179,7 +178,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       return true;
     },
   });
-
+  const newGenieViewRef = useRef<{ getMessages: () => unknown }>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -1192,15 +1191,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       ]
     );
   }, [aiAssistantSessionId, chatRoomId]);
-  useEffect(()=>{
-    AsyncStorage.getItem(USER_CAME_COUNT).then((count)=>{
-      if(count){
+  useEffect(() => {
+    AsyncStorage.getItem(USER_CAME_COUNT).then((count) => {
+      if (count) {
         AsyncStorage.setItem(USER_CAME_COUNT, (parseInt(count) + 1).toString());
-      }else{
+      } else {
         AsyncStorage.setItem(USER_CAME_COUNT, '1');
       }
-    })
-  },[])
+    });
+  }, []);
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       navigation.dispatch(StackActions.pop(2));
@@ -1252,11 +1251,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.DATING_COACH_V2,
       eventName: 'Settings',
     });
-    emitDeepLink({
-      type: 'GenieSettings',
+    navigation.navigate('GenieSettings', {
       chatRoomId: chatRoomId,
+      getMessages: newGenieViewRef.current?.getMessages,
     });
-  }, [chatRoomId]);
+  }, [chatRoomId, navigation]);
   const onCopyMessage = useCallback((text: string) => {
     Clipboard.setString(text);
     pagerRef.current?.setPage(0);
@@ -1388,6 +1387,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 <View />
               ) : (
                 <NewGenieView
+                  ref={newGenieViewRef}
                   actionType={actionType}
                   chatRoomId={chatRoomId}
                   lastMessage={lastMessage}
@@ -1781,63 +1781,70 @@ const PagerViewHeader = React.memo(
   }
 );
 
-const LongPressCopilotView = React.memo(({ chatRoomId }: { chatRoomId: string }) => {
-  const {
-    data: chatMessages,
-  } = useChatMessagesQuery({
-    chatRoomId,
-  });
-  const messages = useMemo(() => chatMessages?.pages?.flat() ?? [], [chatMessages]);
-  const ref = useRef(null);
-  useEffect(() => {
-    if(messages.length > 0) {
-      setTimeout(async() => {
-        const showCopilotView = await AsyncStorage.getItem(SHOW_COPILOT_VIEW_KEY);
-        if (!showCopilotView) {
-          ref.current?.present()
-        }
-      }, 1000);
-    }
-  }, [messages]);
-  return (
-    <CenterModal
-      ref={ref}
-      dismissible
-      onDismiss={()=>{
-        AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
-      }}
-    >
-      <View style={{justifyContent:"center",alignItems:"center"}}>
-
-      <AnimatedLottieView
-        autoPlay
-        loop
-        cacheComposition={false}
-        source={{ uri: LONG_PRESS_LOTTIE_URI }}
-        style={{ width: Dimensions.get('window').width * 0.7, height: 369 }}
-        />
-      <TouchableOpacity
-        style={{
-          alignItems: 'center',
-          borderColor: colors.primary.yaleBlue,
-          borderRadius: borderRadii['full'],
-          borderWidth: borderWidths['medium'],
-          height: 36,
-          justifyContent: 'center',
-          alignSelf: 'center',
-          paddingHorizontal: dimensions[3],
-          marginTop:dimensions[4]
-        }}
-        onPress={() => {
+const LongPressCopilotView = React.memo(
+  ({ chatRoomId }: { chatRoomId: string }) => {
+    const { data: chatMessages } = useChatMessagesQuery({
+      chatRoomId,
+    });
+    const messages = useMemo(
+      () => chatMessages?.pages?.flat() ?? [],
+      [chatMessages]
+    );
+    const ref = useRef(null);
+    useEffect(() => {
+      if (messages.length > 0) {
+        setTimeout(async () => {
+          const showCopilotView = await AsyncStorage.getItem(
+            SHOW_COPILOT_VIEW_KEY
+          );
+          if (!showCopilotView) {
+            ref.current?.present();
+          }
+        }, 1000);
+      }
+    }, [messages]);
+    return (
+      <CenterModal
+        ref={ref}
+        dismissible
+        onDismiss={() => {
           AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
-          ref.current?.dismiss();
         }}
-        >
-        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-          Ok, got it
-        </StyledText>
-      </TouchableOpacity>
+      >
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={{ uri: LONG_PRESS_LOTTIE_URI }}
+            style={{ width: Dimensions.get('window').width * 0.7, height: 369 }}
+          />
+          <TouchableOpacity
+            style={{
+              alignItems: 'center',
+              borderColor: colors.primary.yaleBlue,
+              borderRadius: borderRadii['full'],
+              borderWidth: borderWidths['medium'],
+              height: 36,
+              justifyContent: 'center',
+              alignSelf: 'center',
+              paddingHorizontal: dimensions[3],
+              marginTop: dimensions[4],
+            }}
+            onPress={() => {
+              AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
+              ref.current?.dismiss();
+            }}
+          >
+            <StyledText
+              style={{ color: colors.primary.yaleBlue }}
+              variant="b1-m"
+            >
+              Ok, got it
+            </StyledText>
+          </TouchableOpacity>
         </View>
-    </CenterModal>
-  );
-});
+      </CenterModal>
+    );
+  }
+);

@@ -14,13 +14,7 @@ import {
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,21 +30,24 @@ import {
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { clearSessionId } from '@hooks/genie/createSingleReadQuery';
-import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 const GenieSettingsScreen = () => {
-  const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
-  const { data: aiMessages, refetch: refetchAiMessages } =
-    useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId });
-  const {data: userData} = useUserDetailsQuery()
+  const queryClient = useQueryClient();
+  const { data: userData } = useUserDetailsQuery();
   const { top, bottom } = useSafeAreaInsets();
   const { mutate: setGenieLanguageMutation } = useSetGenieLanguage();
   const confirmationModalRef = useRef(null);
   const [showToast, setShowToast] = useState(false);
   const params =
-    useRoute<RouteProp<{ params: { chatRoomId: string } }>>().params || {};
-  useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId });
+    useRoute<
+      RouteProp<{
+        params: { chatRoomId: string; getMessages: () => [unknown] };
+      }>
+    >().params || {};
+  const navigation = useNavigation();
   const chatRoomId = params?.chatRoomId || '';
   const createChatRoomMutation = useCreateGenieChatRoomMutation();
   const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
@@ -69,22 +66,6 @@ const GenieSettingsScreen = () => {
     },
     [setGenieLanguageMutation]
   );
-  const createGenieChatRoom = useCallback(async () => {
-    try {
-      const result = await createChatRoomMutation.mutateAsync({
-        matchChatRoomId: chatRoomId,
-      });
-
-      if (result?.chatroom_id) {
-        setCreatedChatRoomId(result.chatroom_id);
-      }
-    } catch (error) {
-      console.error('Error creating genie chat room:', error);
-    }
-  }, [chatRoomId, createChatRoomMutation]);
-  useEffect(() => {
-    createGenieChatRoom();
-  }, [createGenieChatRoom]);
   const onPressNo = useCallback(() => {
     confirmationModalRef.current?.dismiss();
   }, []);
@@ -101,7 +82,6 @@ const GenieSettingsScreen = () => {
 
       await clearSessionId(result.chatroom_id);
       confirmationModalRef.current?.dismiss();
-      setCreatedChatRoomId(result.chatroom_id);
       AnalyticsManager.logEvent({
         eventType: EventEnum.DATING_COACH_V2,
         eventName: 'Clear History - Yes',
@@ -110,12 +90,15 @@ const GenieSettingsScreen = () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setTimeout(() => {
         setShowToast(false);
-        refetchAiMessages();
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.GenieChatMessages(result.chatroom_id),
+        });
+        navigation.goBack();
       }, 4000);
     } catch (err) {
       console.log(err);
     }
-  }, [chatRoomId, createChatRoomMutation, refetchAiMessages]);
+  }, [chatRoomId, createChatRoomMutation, navigation, queryClient]);
   useEffect(() => {}, []);
   const onSubmitFeedback = useCallback((feedback: string) => {
     AnalyticsManager.logEvent({
@@ -127,9 +110,7 @@ const GenieSettingsScreen = () => {
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
   }, []);
-  const messages = useMemo(() => {
-    return aiMessages?.pages?.flat() || [];
-  }, [aiMessages]);
+  const messages = params?.getMessages?.() || [];
   return (
     <ScreenFrame>
       <View
