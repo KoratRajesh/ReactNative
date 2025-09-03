@@ -1263,6 +1263,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, []);
   const _aiHelperCallback = useCallback(
     (type: AIHelperCallbackEnum, messageId: string) => {
+      console.log('>>here', type, messageId);
       AnalyticsManager.logEvent({
         eventType: EventEnum.DATING_COACH_V2,
         eventName: 'Long Press - Option Selected',
@@ -1278,6 +1279,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     },
     []
   );
+  const clearAiHelperCallback = useCallback(() => {
+    setActionType(undefined);
+    setMessageId(undefined);
+    console.log('>>clearAiHelperCallback');
+  }, []);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1390,6 +1396,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   ref={newGenieViewRef}
                   actionType={actionType}
                   chatRoomId={chatRoomId}
+                  clearAiHelperCallback={clearAiHelperCallback}
                   lastMessage={lastMessage}
                   messageId={messageId}
                   otherUserData={otherUserData}

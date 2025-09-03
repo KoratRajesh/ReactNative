@@ -109,6 +109,7 @@ const NewGenieView = forwardRef<
       selectedMessage,
       actionType,
       messageId,
+      clearAiHelperCallback,
     },
     ref
   ) => {
@@ -203,7 +204,9 @@ const NewGenieView = forwardRef<
       showSelectLanguageSheetRef.current = false;
       AsyncStorage.setItem(SHOW_LANGUAGE_SELECTION_KEY, 'false');
     }, []);
-
+    const messages = useMemo(() => {
+      return aiMessages?.pages?.flat() || [];
+    }, [aiMessages]);
     const sendMessage = useCallback(
       (
         type: ActionType | null,
@@ -214,6 +217,7 @@ const NewGenieView = forwardRef<
         source?: 'long_press' | 'retries',
         sectionType?: string
       ) => {
+        if (!type) return;
         if (header) {
           header = cleanText(header);
         }
@@ -322,6 +326,7 @@ const NewGenieView = forwardRef<
           });
           setLastMessageDetails(transformGenieMessage(messageWithModel));
           flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+          clearAiHelperCallback?.();
         }, 500);
         if (isRetry) {
           AnalyticsManager.logEvent({
@@ -337,6 +342,7 @@ const NewGenieView = forwardRef<
       },
       [
         chatRoomId,
+        clearAiHelperCallback,
         createdChatRoomId,
         disableLanguageSelectionForNextTime,
         lastMessage?.messageId,
@@ -352,6 +358,7 @@ const NewGenieView = forwardRef<
     );
     useEffect(() => {
       if (actionType && messageId) {
+        console.log('>>here', actionType);
         switch (actionType) {
           case AIHelperCallbackEnum.EXPLAIN_TEXT:
             sendMessage(ActionType.EXPLAIN_MESSAGE);
@@ -362,6 +369,13 @@ const NewGenieView = forwardRef<
         }
       }
     }, [actionType, messageId, sendMessage]);
+    console.log('>>items', {
+      selectedMessage,
+      actionType,
+      messageId,
+      lastMessage,
+      lastTextMessage,
+    });
     const openAskAiBottomSheet = useCallback(() => {
       setShowAskAiBottomSheet(true);
       Animated.timing(opacity, {
@@ -531,9 +545,6 @@ const NewGenieView = forwardRef<
       }, 300);
     }, []);
 
-    const messages = useMemo(() => {
-      return aiMessages?.pages?.flat() || [];
-    }, [aiMessages]);
     useEffect(() => {
       const getRetrySuggestion = async () => {
         const firstMessage = messages?.[0];
