@@ -19,6 +19,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -53,6 +54,9 @@ const App = () => {
   ) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
+  useEffect(() => {
+    getGenieChatroomsCountAndSendAnalytics(userData?.userId);
+  }, [userData?.userId]);
   useEffect(() => {
     const initGrowthBook = async () => {
       growthbook.init({ streaming: true });

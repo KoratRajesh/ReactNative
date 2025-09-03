@@ -4,6 +4,7 @@ import firestore, {
 import * as Crypto from 'expo-crypto';
 import type { UserSentMessage } from '@types';
 import { Alert } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 interface Args {
   beforeMessage?: UserSentMessage;
@@ -87,9 +88,32 @@ const clearSessionId = async (chatRoomId: string) => {
     throw new Error(e.message);
   }
 };
+const getGenieChatroomsCountAndSendAnalytics = async (userId) => {
+  if (!userId) {
+    return;
+  }
+  try {
+    const countSnap = await firestore()
+      .collection('genie-chatrooms')
+      .where('user_id', '==', userId)
+      .count()
+      .get();
+    const count = countSnap.data().count;
+    AnalyticsManager.logEvent({
+      eventName: 'Number of chatrooms',
+      eventType: EventEnum.GENEI_CHATROOMS_COUNT,
+      properties: {
+        no_of_genie_chatrooms: count,
+      },
+    });
+  } catch (err) {
+    console.error(err.message);
+  }
+};
 export {
   createSingleReadQuery,
   getSessionId,
   getSnapShotQuery,
   clearSessionId,
+  getGenieChatroomsCountAndSendAnalytics,
 };

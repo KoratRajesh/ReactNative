@@ -29,6 +29,7 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  GENEI_CHATROOMS_COUNT = 'GENEI_CHATROOMS_COUNT',
   GrowthBookExperimentStarted = 'GROWTHBOOK_EXPERIMENT_STARTED',
   RotateRefreshTokenFailed = 'ROTATE_REFRESH_TOKEN_FAILED',
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
