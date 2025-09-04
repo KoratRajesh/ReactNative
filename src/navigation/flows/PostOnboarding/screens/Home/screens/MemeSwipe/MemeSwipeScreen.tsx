@@ -20,7 +20,12 @@ import {
   ReportPostBottomSheet,
 } from './components';
 import {
+  InsightIntroTooltip,
+  InsightIntroduction,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
   InterventionQueryData,
+  useFetchFlowProducts,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -40,16 +45,14 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
-import {
-  InsightIntroduction,
-  InsightIntroTooltip,
-} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
@@ -59,8 +62,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
-import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -201,9 +203,11 @@ const MemeSwipeScreen = () => {
   const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
     useState(false);
   const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  const [swipeDirection, setSwipeDirection] = useState<
-    'left' | 'right' | 'relate'
-  >('right');
+  const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
+    title: string;
+    info: string;
+    highlightedWords: string[];
+  }>({ title: '', info: '', highlightedWords: [] });
   const [oldScore, setOldScore] = useState(0);
   const openHowToUseSchmooze = () => {
     setIsUniDirectionalSwipeDetected(false);
@@ -248,10 +252,93 @@ const MemeSwipeScreen = () => {
   };
 
   const navigation = useNavigation<NavigationProp>();
-  useEffect(() => {
-    if (interventionData?.showWeekendOffer) {
+
+  const { refetch: refetchWelcomeOffers } = useFetchFlowProducts({
+    flow: 'welcome',
+    flowNames: [
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
+      ProductFlow.WelcomeOffer,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.ExhaustionFlowCompliment,
+    ],
+  });
+
+  const openWelcomeOffersScreen = useCallback(
+    async (isTimerOnTop: boolean) => {
+      const { data } = await refetchWelcomeOffers();
+      const flowDetails =
+        data?.data?.flowDetails?.[ProductFlow.WelcomeOffer] ?? [];
+      if (flowDetails.length > 0) {
+        const abExperiment = flowDetails[0]?.abExperiment;
+        AnalyticsManager.registerAdsEvent('trigger_welcome_offer');
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.PremiumOfferScreen,
+          eventName: 'Offer triggered',
+          properties: {
+            source: 'welcome_offer',
+            screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+            screen_ab_exp_name: abExperiment?.abExpName ?? '',
+            screen_ab_platform: abExperiment?.abPlatform ?? '',
+          },
+        });
+        navigation.navigate('Monetization', {
+          screen: 'OffersScreen',
+          params: {
+            flowName: ProductFlow.WelcomeOffer,
+            isTimerOnTop,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showWelcomeOffer: {
+                showIntervention: false,
+              },
+            };
+          }
+        );
+      }
+    },
+    [navigation, queryClient, refetchWelcomeOffers]
+  );
+
+  const { refetch: refetchWeekendOffers } = useFetchFlowProducts({
+    flow: 'weekend',
+    flowNames: [
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
+      ProductFlow.WeekendOffer,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.ExhaustionFlowCompliment,
+    ],
+  });
+
+  const openWeekendOffersScreen = useCallback(async () => {
+    const { data } = await refetchWeekendOffers();
+    const flowDetails =
+      data?.data?.flowDetails?.[ProductFlow.WeekendOffer] ?? [];
+    if (flowDetails.length > 0) {
+      const abExperiment = flowDetails[0]?.abExperiment;
+      AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Offer triggered',
+        properties: {
+          source: 'weekend_offer',
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+        },
+      });
       navigation.navigate('Monetization', {
-        screen: 'WeekendOffer',
+        screen: 'OffersScreen',
+        params: {
+          flowName: ProductFlow.WeekendOffer,
+          isTimerOnTop: false,
+        },
       });
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -261,6 +348,16 @@ const MemeSwipeScreen = () => {
             showWeekendOffer: false,
           };
         }
+      );
+    }
+  }, [navigation, queryClient, refetchWeekendOffers]);
+
+  useEffect(() => {
+    if (interventionData?.showWeekendOffer) {
+      openWeekendOffersScreen();
+    } else if (interventionData?.showWelcomeOffer?.showIntervention) {
+      openWelcomeOffersScreen(
+        interventionData?.showWelcomeOffer?.isForReminder
       );
     } else if (interventionData?.showTwoXMemeModalActive) {
       setShowTwoXMemeModal(true);
@@ -303,9 +400,12 @@ const MemeSwipeScreen = () => {
     } else if (
       interventionData?.showUnidirectionalSwipeDetected?.showIntervention
     ) {
-      setSwipeDirection(
-        interventionData?.showUnidirectionalSwipeDetected.direction
-      );
+      setUnidirectionalInfo({
+        title: interventionData?.showUnidirectionalSwipeDetected.title,
+        info: interventionData?.showUnidirectionalSwipeDetected.info,
+        highlightedWords:
+          interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
+      });
       setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
       setIsUniDirectionalSwipeDetected(true);
       queryClient.setQueryData(
@@ -328,6 +428,9 @@ const MemeSwipeScreen = () => {
     interventionData?.showWeekendOffer,
     interventionData?.showTwoXMemeModalActive,
     interventionData?.showNudgeShortcutIntervention,
+    openWeekendOffersScreen,
+    interventionData?.showWelcomeOffer,
+    openWelcomeOffersScreen,
   ]);
   //Finish Behavior Score Logic
 
@@ -395,6 +498,10 @@ const MemeSwipeScreen = () => {
       );
 
       if (isEquationSatisfied) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
@@ -856,8 +963,10 @@ const MemeSwipeScreen = () => {
         visible={isUniDirectionalSwipeDetected ? isFocused : false}
       >
         <UniDirectionalSwipeDetected
-          direction={swipeDirection}
+          highlightedWords={unidirectionalInfo.highlightedWords}
+          info={unidirectionalInfo.info}
           oldScore={oldScore}
+          title={unidirectionalInfo.title}
           onPressHowToUse={openHowToUseSchmooze}
           onClose={() => {
             setIsUniDirectionalSwipeDetected(false);

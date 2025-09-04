@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     padding: dimensions[1],
   },
   chip: { alignSelf: 'center', position: 'absolute', top: -dimensions[3] },
+  crownIcon: { aspectRatio: 1, height: dimensions[12] },
   imageWrapper: { alignSelf: 'center', marginTop: dimensions[2] },
   infoWrapper: {
     alignItems: 'center',
@@ -35,7 +36,15 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
     paddingVertical: dimensions[5],
   },
-  offImage: { aspectRatio: 2.275, height: dimensions[20] },
+  offDetails: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[5],
+  },
+  offImage: { ...StyleSheet.absoluteFillObject, borderRadius: dimensions[3] },
   priceTitle: {
     paddingHorizontal: dimensions[5],
   },
@@ -45,6 +54,7 @@ const styles = StyleSheet.create({
   text: { textAlign: 'center' },
   title: { alignSelf: 'center' },
   topWrapper: {
+    alignItems: 'center',
     gap: dimensions[5],
     paddingHorizontal: dimensions[4],
   },

@@ -233,7 +233,12 @@ const createRequestSignature = (
   const method = config.method?.toUpperCase() || 'GET';
 
   const sortedSearchParams = Array.from(url.searchParams.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([k1, v1], [k2, v2]) => {
+      if (k1 === k2) {
+        return v1.localeCompare(v2);
+      }
+      return k1.localeCompare(k2);
+    })
     .map(
       ([key, value]) =>
         `${decodeURIComponent(key)}=${decodeURIComponent(value)}`
@@ -306,7 +311,7 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
-    apiOrigin = 'https://vhagar.schmooze.tech'
+    apiOrigin = 'https://vhagar.schmooze.tech';
     apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>

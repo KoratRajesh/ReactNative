@@ -3,10 +3,6 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
-  lottie: {
-    height: dimensions[8],
-    width: dimensions[8],
-  },
   overlay: StyleSheet.absoluteFillObject,
   reactionLottieWrapper: {
     alignItems: 'center',
@@ -19,7 +15,7 @@ const styles = StyleSheet.create({
     padding: dimensions[2],
   },
   reactionText: {
-    color: colors.common.white,
+    color: colors.background.tidalGreen,
     textAlign: 'center',
   },
   relateLottieWrapper: {
@@ -29,7 +25,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     flexDirection: 'column',
-    gap: dimensions[3],
+    gap: dimensions[1.5],
     justifyContent: 'center',
     paddingHorizontal: dimensions[8],
     paddingVertical: dimensions[3],
@@ -40,43 +36,19 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: borderRadii.full,
     paddingEnd: dimensions[15],
   },
-  schmoozeUnselectedLottieWrap: {
-    backgroundColor: colors.common.black + convertBase100ToHex(16),
-  },
   schmoozeWrape: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
   },
-  selectedLottie: {
+  selectedIcon: {
     aspectRatio: 1,
     height: dimensions[11],
-  },
-  sliderContainer: {
-    backgroundColor: colors.background.white,
-    borderRadius: borderRadii.full,
-    overflow: 'hidden',
-    paddingVertical: dimensions[1.5],
-    width: dimensions[3],
-  },
-  sliderItem: {
-    borderRadius: 10,
-    height: dimensions[0.5],
-    marginVertical: 2,
-    width: dimensions[1.5],
-  },
-  sliderList: {
-    alignItems: 'center',
-    flexGrow: 1,
-    justifyContent: 'space-between',
   },
   snoozeLottieWrapper: {
     borderBottomRightRadius: borderRadii.full,
     borderEndWidth: borderWidths.normal,
     borderTopRightRadius: borderRadii.full,
     paddingStart: dimensions[12],
-  },
-  snoozeUnselectedLottieWrap: {
-    backgroundColor: colors.common.black + convertBase100ToHex(16),
   },
   snoozeWrape: {
     flexDirection: 'row',

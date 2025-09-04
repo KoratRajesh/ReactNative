@@ -1,4 +1,3 @@
-export { default as FreePremiumCard } from './FreePremiumCard';
 export { default as Header } from './Header';
 export { default as LoaderModal } from './LoaderModal';
 export { default as Pagination } from './Pagination';

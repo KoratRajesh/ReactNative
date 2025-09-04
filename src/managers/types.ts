@@ -318,9 +318,9 @@ export enum EventEnum {
   Shortcut = 'Shortcut',
   MemeCard = 'Meme card',
   MemeFeed = 'Meme Feed',
-  // Shortcut: Gratification Nudge {“Which” : “single” , “multiple”}
-  // Match Success Screen : CTA clicked {“type” : “Next profile” , “Start chatting” }
-  // Match Success Screen : CTA clicked {“type” : “Next profile” , “Start chatting” }
+
+  //Profile rec
+  ProfileRec = 'Profile_rec',
 
   //genei
   CHAT_SCREEN = 'Chat Screen',

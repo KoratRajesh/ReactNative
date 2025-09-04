@@ -40,10 +40,7 @@ const QueryKeyGenerator = {
     chatRoomId,
     conversationId,
   ],
-  GenieChatMessages: (chatRoomId: string) => [
-    'genieChatMessages',
-    chatRoomId,
-  ],
+  GenieChatMessages: (chatRoomId: string) => ['genieChatMessages', chatRoomId],
   GenieLanguage: () => ['genie', 'language'],
   AIFlirtData: (chatroomId: string, sessionId: string) => [
     'ai',
@@ -168,9 +165,12 @@ const QueryKeyGenerator = {
 
   // Products
   AllProducts: () => ['products', 'all'],
-  AllDiscountedProducts: () => ['products', 'all', 'discounted'],
+  // AllDiscountedProducts: () => ['products', 'all', 'discounted'],
   AvailableItems: () => ['products', 'available', 'purchased'],
   AIConsumedProducts: () => ['products', 'ai', 'consumed'],
+  FlowProducts: (flowName: string) => ['products', 'flow', flowName],
+  AllFlowProducts: () => ['all', 'flow', 'products'],
+  OffersItems: (flowName: string) => ['products', 'flow', flowName],
 
   // Referral
   ReferralCard: () => ['referral', 'card'],

@@ -188,6 +188,10 @@ const ContentContainer = ({
           matchEquationData?.equation ?? [10, 10]
         )
       ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
@@ -445,7 +449,7 @@ const ContentContainer = ({
           });
         }
         //Logic for shortcut feature tooltip
-        if (memeSwipeCountAfterShortcut < 2) {
+        if (memeSwipeCountAfterShortcut < 3) {
           updateMemeSwipeShortcutCount(memeSwipeCountAfterShortcut + 1);
         }
 

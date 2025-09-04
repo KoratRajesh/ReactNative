@@ -10,6 +10,7 @@ import {
 } from '@components';
 import {
   useFetchAvailableItems,
+  useFetchSingleFlowProducts,
   useFetchInitData,
   useFetchOfferLimits,
   useInitDataMutation,
@@ -59,6 +60,7 @@ import { PaymentInvoiceModal } from '../../monetization';
 import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 import { ActionModal } from './components';
 import styles from './styles';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -97,6 +99,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
+    const { data: dropoffProducts } = useFetchSingleFlowProducts({
+      flowName: ProductFlow.PurchaseDropOffFlow,
+    });
+    const isIosSubscriptionOffersEnabled = useMemo(() => {
+      if (Platform.OS === 'android') return true;
+      return dropoffProducts?.data.isIosSubscriptionOffersEnabled ?? false;
+    }, [dropoffProducts?.data.isIosSubscriptionOffersEnabled]);
+
+    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+    const checkForSubscriptionOfferEligibility = useCallback(() => {
+      const flowDetails =
+        dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+        [];
+      return flowDetails.some(
+        (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+      );
+    }, [dropoffProducts?.data?.flowDetails]);
 
     const { data: syCacheData } = useSchmoozedYouCache({
       select: (data) => ({
@@ -153,6 +172,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             : matchType === 'pending'
             ? 'match_rec'
             : 'u1_match_rec',
+        from_shortcut: forShortcut,
       };
     }, [
       recentMatches,
@@ -164,6 +184,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       userDetails?.gender,
       profileNudgePrompted,
       matchType,
+      forShortcut,
     ]);
 
     const onOfferPaymentSuccess = useCallback(
@@ -180,11 +201,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
-    const {
-      data: purchasedItemsDetails,
-      checkForSubscriptionOfferEligibility,
-    } = useFetchAvailableItems();
-
     const onPaymentSuccess = useCallback(
       (
         type: PurchasableGroupTypes | '',
@@ -200,7 +216,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
             !purchasedItemsDetails?.hasPremium &&
-            Platform.OS !== 'ios' &&
+            isIosSubscriptionOffersEnabled &&
             isEligible
           ) {
             setTimeout(() => {
@@ -218,6 +234,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [
         checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
+        isIosSubscriptionOffersEnabled,
         navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,
@@ -349,6 +366,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
+
+    const complimentMatch = () => {
+      if (show2xBlocker) {
+        if (onPressCompliment) onPressCompliment();
+      } else {
+        navigate('Compliment', {
+          startTime: Math.max(startTime - backgroundTime, 0),
+          section: 'PHOTO_DUMP',
+          index: 0,
+          nudgePrompted: profileNudgePrompted,
+          flow: 'normal',
+          profileID,
+          userProfile: forShortcut ? data : undefined,
+        });
+      }
+    };
 
     const snoozeMatch = async (floatingButton: boolean) => {
       logMatchEvent('Snooze Button', {
@@ -524,19 +557,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         ]}
       >
-        <Show when={showAnimatedHeader}>
-          <AnimatedPicTileHeader
-            isSuperliked={data.matchUserActions.isSuperliked}
-            name={data.otherUserProfile.firstName}
-            variant={variant}
-            compliment={
-              data.matchUserActions.compliments.length > 0
-                ? data.matchUserActions.compliments[0]
-                : null
-            }
-            onPressHeader={onPressHeader}
-          />
-        </Show>
         <Show when={showFreeCompliment}>
           <Pressable
             style={styles.freeComplimentHeader}
@@ -567,6 +587,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onScrollEndDrag={onScrollEndDrag}
           onTouchStart={hideActionModal}
         >
+          <Show when={showAnimatedHeader}>
+            <AnimatedPicTileHeader
+              isSuperliked={data.matchUserActions.isSuperliked}
+              name={data.otherUserProfile.firstName}
+              variant={variant}
+              compliment={
+                data.matchUserActions.compliments.length > 0
+                  ? data.matchUserActions.compliments[0]
+                  : null
+              }
+              onPressHeader={onPressHeader}
+            />
+          </Show>
           <CardContent
             backgroundTime={backgroundTime}
             data={data}
@@ -604,6 +637,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
             onClose={hideActionModal}
+            onComplimentPress={complimentMatch}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}

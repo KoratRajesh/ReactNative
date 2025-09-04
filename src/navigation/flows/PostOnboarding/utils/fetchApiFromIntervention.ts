@@ -1,6 +1,6 @@
 import {
   useFetchAvailableItems,
-  useFetchOfferProducts,
+  // useFetchOfferProducts,
   useFetchReferralCard,
 } from '@hooks';
 
@@ -19,7 +19,7 @@ const useFetchApiFromIntervention = () => {
   const { refetch: refetchReferralCard } = useFetchReferralCard();
 
   // Fetch discouts data
-  const { refetch: refetchDiscounts } = useFetchOfferProducts();
+  // const { refetch: refetchDiscounts } = useFetchOfferProducts();
 
   /**
    * Fetch API data based on intervention API parameters.
@@ -42,7 +42,7 @@ const useFetchApiFromIntervention = () => {
         refetchReferralCard();
         break;
       case 'DISCOUNTED_PRODUCTS_API':
-        refetchDiscounts();
+        // refetchDiscounts();
         break;
       default:
         break;

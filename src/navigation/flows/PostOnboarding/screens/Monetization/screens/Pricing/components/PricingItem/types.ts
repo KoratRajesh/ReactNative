@@ -1,17 +1,15 @@
-import { Baseplan, PurchasableGroupTypes, SKU } from '@types';
 import { SelectedPlan } from '../../types';
+import { ProductDetails, TemplateDetails } from '@api/v1/products/types';
 
 export type Props = {
-  skus: SKU[];
+  templateDetails: TemplateDetails;
+  skus: ProductDetails[];
   setHeight: (height: number) => void;
-  onSelectPlan: (plan: Baseplan, label: string, sku: SKU) => void;
-  isPremiumNudgeVisible: boolean;
-  onPressNudge: () => void;
-  selectedIndex: number;
+  onSelectPlan: (
+    plan: ProductDetails,
+    label: string,
+    productDetails: ProductDetails
+  ) => void;
   selectedState: SelectedPlan[];
-  getSubscriptionOfferBaseplans: (
-    groupType: PurchasableGroupTypes,
-    includeLifetime: boolean
-  ) => Baseplan[];
   isOfferActive?: boolean;
 };

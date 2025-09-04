@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Platform, StyleSheet } from 'react-native';
 
@@ -11,6 +11,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  avatar: {
+    aspectRatio: 26 / 36,
+    borderRadius: borderRadii.xs,
+    height: 36,
+  },
+  avatarCircle: {
+    aspectRatio: 1,
+    borderColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.medium,
+    height: dimensions[6],
+  },
+  avatarRow: {
+    flexDirection: 'row',
+  },
+  avatarWrapper: { flexDirection: 'row', gap: 4 },
   blurListWrap: {
     paddingBottom: 600,
     paddingHorizontal: dimensions[5],
@@ -59,6 +75,20 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: 220,
   },
+  gratification: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginTop: dimensions[6],
+    paddingLeft: dimensions[2],
+    paddingRight: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  gratificationAvtar: {
+    alignItems: 'center',
+  },
   header: {
     alignItems: 'center',
     backgroundColor: colors.background.arcticBlue,
@@ -75,10 +105,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.32,
     shadowRadius: 8,
   },
-  headerEmptyImage: {
-    bottom: 28,
-    height: dimensions[40],
-  },
   headerImage: {
     height: 66,
   },
@@ -88,6 +114,12 @@ const styles = StyleSheet.create({
   },
   headingWrapper: {
     flex: 1,
+  },
+  iconWrap: {
+    aspectRatio: 1,
+    bottom: -4,
+    height: 18,
+    position: 'absolute',
   },
   imageOverlay: {
     bottom: 0,
@@ -159,6 +191,8 @@ const styles = StyleSheet.create({
   },
   nameText: { color: colors.common.white },
   notifyMeWrap: { alignSelf: 'center', width: 180 },
+  photo1: { transform: [{ rotate: '-8deg' }] },
+  photo2: { transform: [{ rotate: '8deg' }] },
   profileImage: {
     height: '100%',
     width: '100%',

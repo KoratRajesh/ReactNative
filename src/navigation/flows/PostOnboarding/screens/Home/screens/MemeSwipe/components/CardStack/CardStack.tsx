@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, Platform, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -272,22 +272,17 @@ const MemoizedCard = memo(
       switch (itemData.bucket) {
         case 'two_x_memes_exhausted':
           {
-            let list: string[] = [];
             const previousData =
               queryClient.getQueryData<ShortcutProfilesQueryData>(
                 QueryKeyGenerator.ShortcutPendingMatches()
               );
-            const data = previousData?.pages;
-            if (data) {
-              const skuList = data[data.length - 1].shortcutProducts;
-              list = Platform.OS === 'ios' ? skuList.ios : skuList.android;
-            }
-            renderedCard =
-              list.length > 0 ? (
-                <MemeExhaustionShortcutCard isFirstCard={isFirstCard} />
-              ) : (
-                <TwoXExhaustedCard isFirstCard={isFirstCard} />
-              );
+            const isAvailable =
+              previousData?.pages?.at(-1)?.shortcutScreen !== undefined;
+            renderedCard = isAvailable ? (
+              <MemeExhaustionShortcutCard isFirstCard={isFirstCard} />
+            ) : (
+              <TwoXExhaustedCard isFirstCard={isFirstCard} />
+            );
           }
           break;
         case 'exhaustion_with_enough_profiles':

@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 
 import { colors } from '@foundation';
-import { getPurchaseButtonLabel } from '../../../../utils';
+import { generatePlanLabelInfoForFlow } from '../../../../utils';
 import styles from './styles';
 import { Props } from './types';
 
@@ -23,7 +23,7 @@ const PriceCard = ({
   }, [type]);
 
   const isPremiumDiscount = flow === 'premium-discount';
-  const { label, validityCount } = getPurchaseButtonLabel(
+  const { label, validityCount } = generatePlanLabelInfoForFlow(
     plan,
     isConsumable,
     groupType
@@ -90,7 +90,7 @@ const PriceCard = ({
   }, [plan.discountPercentage, flow, isOfferActive]);
 
   const priceToRender = useMemo(() => {
-    if (!plan.pricePerUnit) return `₹ ${plan.price}`;
+    if (!plan.pricePerUnit) return `${plan.price}`;
     return plan.pricePerUnit >= 0 ? plan.pricePerUnit : plan.price;
   }, [plan.price, plan.pricePerUnit]);
 
@@ -111,16 +111,24 @@ const PriceCard = ({
     validityCount,
   ]);
 
+  //TODO: update this logic
   const getofferItems = useCallback(() => {
-    if (isOfferActive && plan?.offers?.length > 0) {
-      return {
-        priceBeforeDiscount: plan?.offers[0]?.pricePerUnitBeforeDiscount,
-        price: plan?.offers[0]?.pricePerUnit,
-      };
-    }
+    return {
+      priceBeforeDiscount: plan?.pricePerUnitBeforeDiscount,
+      price: plan?.pricePerUnit,
+    };
+  }, [plan?.pricePerUnitBeforeDiscount, plan?.pricePerUnit]);
+  // const getofferItems = useCallback(() => {
+  //   if (isOfferActive && plan?.offers?.length > 0) {
+  //     return {
+  //       priceBeforeDiscount: plan?.offers[0]?.pricePerUnitBeforeDiscount,
+  //       price: plan?.offers[0]?.pricePerUnit,
+  //     };
+  //   }
 
-    return null;
-  }, [isOfferActive, plan?.offers]);
+  //   return null;
+  // }, [isOfferActive, plan?.offers]);
+
   const hasDiscountedPrice = (value: string | number): boolean =>
     (typeof value === 'number' && value > 0) ||
     (typeof value === 'string' && value.trim() !== '');
