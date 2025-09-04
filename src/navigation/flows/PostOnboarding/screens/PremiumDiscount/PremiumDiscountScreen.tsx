@@ -264,24 +264,24 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     const offerIdentifier = selectedBasePlan?.offerIdentifier;
 
     logPurchaseScreenEvents('Buy Button', {
-      groupType: 'SUBSCRIPTION', //selectedBasePlan?.groupType ?? ''
+      groupType: selectedBasePlan?.groupType ?? '',
       validityCount,
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: basePlanIdentifier,
     });
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-        if (
-          selectedBasePlan?.isOffer &&
-          selectedBasePlan?.offerCode &&
-          selectedBasePlan?.offerType === 'CUSTOM_CODE'
-        ) {
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
           Linking.openURL(
-            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
         } else if (
-          selectedBasePlan?.offerType === 'PROMOTIONAL' &&
+          offerType === 'PROMOTIONAL' &&
           offerIdentifier &&
           offerSignatures
         ) {
@@ -309,7 +309,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
   }, [
     buttonLabel,
-    // selectedBasePlan?.groupType,
+    selectedBasePlan?.groupType,
     selectedBasePlan?.offerCode,
     selectedBasePlan?.type,
     selectedBasePlan?.productSkuId,

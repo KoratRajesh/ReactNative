@@ -245,13 +245,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
       const offerIdentifier = selectedBasePlan?.offerIdentifier;
-
-      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
         const offerCode = selectedBasePlan?.offerCode;
         const offerType = selectedBasePlan?.offerType;
-        const isOffer = selectedBasePlan?.isOffer;
-
-        if (isOffer && offerCode && offerType === 'CUSTOM_CODE') {
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
           Linking.openURL(
             `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );

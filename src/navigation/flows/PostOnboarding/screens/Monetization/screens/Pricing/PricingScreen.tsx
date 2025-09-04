@@ -438,56 +438,55 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(async () => {
-    const { productDetails, id } = selectedPlans[index];
+    const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
     setHasInitiatedPurchase(true);
-    const { validityCount, validityType } = getMetricsFromLabel(
-      selectedPlans[index].label
-    );
+    const { validityCount, validityType } = getMetricsFromLabel(label);
+    const productSkuId = productDetails?.productSkuId ?? '';
     logPurchaseScreenEvents('Buy Button', {
-      groupType: selectedPlans[index]?.productDetails?.groupType,
+      groupType: productDetails?.groupType,
       validityCount,
       validityType,
-      product_sku_id: productDetails?.productSkuId,
+      product_sku_id: productSkuId,
       base_pkan_identifier: id,
     });
-    const currentPlan = selectedPlans[index];
-    if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
-      if (isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-        const offerIdentifier = currentPlan?.productDetails.offerIdentifier;
-        if (
-          currentPlan?.productDetails.isOffer &&
-          currentPlan?.productDetails.offerCode &&
-          currentPlan?.productDetails.offerType === 'CUSTOM_CODE'
-        ) {
+    // const currentPlan = selectedPlans[index];
+    if (productDetails?.type === 'SUBSCRIPTION') {
+      const isOffer = productDetails.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerIdentifier = productDetails.offerIdentifier;
+        const offerCode = productDetails.offerCode;
+        const offerType = productDetails.offerType;
+
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
           Linking.openURL(
-            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${currentPlan?.productDetails.offerCode}`
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
           );
         } else if (
-          currentPlan?.productDetails.offerType === 'PROMOTIONAL' &&
+          offerType === 'PROMOTIONAL' &&
           offerIdentifier &&
           offerSignatures
         ) {
           const iosOfferDetails = offerSignatures[offerIdentifier];
           startLoading();
           initiateSubscription(
-            currentPlan?.productDetails?.productSkuId,
-            currentPlan?.id,
-            currentPlan?.selectedOfferId ?? undefined,
+            productSkuId,
+            id,
+            selectedOfferId ?? undefined,
             iosOfferDetails
           );
         }
       } else {
         startLoading();
         initiateSubscription(
-          currentPlan?.productDetails?.productSkuId,
-          currentPlan?.id,
-          currentPlan?.selectedOfferId ?? undefined,
+          productSkuId,
+          id,
+          selectedOfferId ?? undefined,
           undefined
         );
       }
     } else {
       startLoading();
-      initiatePurchase(currentPlan?.productDetails?.productSkuId);
+      initiatePurchase(productSkuId);
     }
   }, [
     selectedPlans,
