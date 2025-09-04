@@ -50,7 +50,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import {
+  ProductFlow,
+  ProductScreenName,
+} from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
@@ -278,11 +281,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const offerEndTime = useMemo(() => {
-    return (
-      new Date(purchaseProducts[index]?.offerExpiresAt ?? '')?.getTime() || 0
-    );
+  const offerExpiresAt = useMemo(() => {
+    return purchaseProducts[index]?.offerExpiresAt;
   }, [index, purchaseProducts]);
+
+  const offerEndTime = useMemo(() => {
+    return new Date(offerExpiresAt ?? '')?.getTime() || 0;
+  }, [offerExpiresAt]);
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
@@ -405,7 +410,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
           productDetails,
           isDisabled: plan.isDisabled,
           price: plan.price,
-          selectedOfferId: plan.offerIdentifier, // If we are rendering offers, we always select the offer
+          selectedOfferId: plan.offerIdentifier,
+          validityType: plan.validityType,
         };
         return newData;
       });
@@ -497,10 +503,21 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data: purchasedItemsDetails } = useFetchAvailableItems();
   const isSchmoozePremium = useMemo(() => {
     return (
-      purchaseProducts[index]?.templateDetails?.headerText?.toLowerCase() ===
-        'schmooze premium' && purchasedItemsDetails?.hasPremium
+      purchaseProducts[index]?.screenName ===
+        ProductScreenName.PURCHASE_FLOW__SUBSCRIPTION &&
+      purchasedItemsDetails?.hasPremium &&
+      offerExpiresAt &&
+      purchasedItemsDetails?.premiumDetails.validityType ===
+        selectedPlans[index]?.validityType
     );
-  }, [index, purchaseProducts, purchasedItemsDetails?.hasPremium]);
+  }, [
+    index,
+    offerExpiresAt,
+    purchaseProducts,
+    purchasedItemsDetails?.hasPremium,
+    purchasedItemsDetails?.premiumDetails.validityType,
+    selectedPlans,
+  ]);
 
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {
