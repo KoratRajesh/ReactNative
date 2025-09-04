@@ -434,6 +434,7 @@ const transformInitData = (rawData: Init_Raw) => {
       emptyStateImages: rawData.insights_config?.empty_state_images,
     },
     isAiComplimentEnabled: rawData.is_ai_compliment_enabled ?? false,
+    newMatchExpiryTimeHours: rawData.new_match_expiry_time_hours,
   };
   return transformedData;
 };
