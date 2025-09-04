@@ -37,7 +37,6 @@ import {
   useFetchInitData,
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
-  useFetchAvailableItems,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
@@ -50,10 +49,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import {
-  ProductFlow,
-  ProductScreenName,
-} from '@hooks/products/useFetchAllFlowsProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
@@ -499,25 +495,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     initiatePurchase,
   ]);
 
-  const { data: purchasedItemsDetails } = useFetchAvailableItems();
-  const isSchmoozePremium = useMemo(() => {
-    return (
-      purchaseProducts[index]?.screenName ===
-        ProductScreenName.PURCHASE_FLOW__SUBSCRIPTION &&
-      purchasedItemsDetails?.hasPremium &&
-      offerExpiresAt &&
-      purchasedItemsDetails?.premiumDetails.validityType ===
-        selectedPlans[index]?.validityType
-    );
-  }, [
-    index,
-    offerExpiresAt,
-    purchaseProducts,
-    purchasedItemsDetails?.hasPremium,
-    purchasedItemsDetails?.premiumDetails.validityType,
-    selectedPlans,
-  ]);
-
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {
       return 'Your plan is currently active';
@@ -526,17 +503,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .split(' ')
       .slice(0, -2)
       .join(' ');
-    return isSchmoozePremium
-      ? slicedLabel?.replace('Get', 'Renew') ?? ''
-      : initData?.showPriceWhilePurchase
+    return initData?.showPriceWhilePurchase
       ? selectedPlans[index]?.label
       : slicedLabel;
-  }, [
-    index,
-    initData?.showPriceWhilePurchase,
-    isSchmoozePremium,
-    selectedPlans,
-  ]);
+  }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
   const refetchDataCalled = useRef(false);
   const invalidateProducts = useCallback(() => {
