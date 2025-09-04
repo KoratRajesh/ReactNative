@@ -814,7 +814,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     roomType,
     unmatchMutate,
   ]);
-
+  const onChatIdeaPress = useCallback(() => {
+    setActionType(AIHelperCallbackEnum.PERSONALIZE_TEXT);
+    setTimeout(() => {
+      pagerRef.current?.setPage(1);
+    }, 1000);
+  }, []);
   const navigateToMatchProfileScreen = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
@@ -827,9 +832,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         navigation.navigate('MatchProfile', {
           chatRoomId,
           userId: otherUserData.userId,
+          chatIdeaCallback: onChatIdeaPress,
         });
     }
-  }, [otherUserData, navigation, chatRoomId, data?.isInputDisabled]);
+  }, [
+    otherUserData,
+    data?.isInputDisabled,
+    navigation,
+    chatRoomId,
+    onChatIdeaPress,
+  ]);
 
   const onReportCallback = useCallback(
     async (
@@ -1252,7 +1264,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, []);
   const _aiHelperCallback = useCallback(
     (type: AIHelperCallbackEnum, messageId: string) => {
-      console.log('>>here', type, messageId);
       AnalyticsManager.logEvent({
         eventType: EventEnum.DATING_COACH_V2,
         eventName: 'Long Press - Option Selected',
@@ -1271,8 +1282,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const clearAiHelperCallback = useCallback(() => {
     setActionType(undefined);
     setMessageId(undefined);
-    console.log('>>clearAiHelperCallback');
   }, []);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>

@@ -365,36 +365,6 @@ const NewGenieView = forwardRef<
         sendGenieMessageMutation,
       ]
     );
-    useEffect(() => {
-      if (actionType && messageId) {
-        console.log('>>here', actionType);
-        switch (actionType) {
-          case AIHelperCallbackEnum.EXPLAIN_TEXT:
-            sendMessage(ActionType.EXPLAIN_MESSAGE);
-            break;
-          case AIHelperCallbackEnum.REPLY_TO_MESSAGE:
-            sendMessage(ActionType.REPLY_TO_MESSAGE);
-            break;
-        }
-      }
-    }, [actionType, messageId, sendMessage]);
-
-    const openAskAiBottomSheet = useCallback(() => {
-      setShowAskAiBottomSheet(true);
-      !messages?.length && setShowLinearGradientBg?.(true);
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.DATING_COACH_V2,
-        eventName: ' Ask Schmooze AI',
-        properties: {
-          chatRoomId,
-        },
-      });
-    }, [chatRoomId, messages?.length, opacity, setShowLinearGradientBg]);
     const closeAskAiBottomSheet = useCallback(() => {
       Animated.timing(opacity, {
         toValue: 0,
@@ -412,6 +382,41 @@ const NewGenieView = forwardRef<
         },
       });
     }, [chatRoomId, opacity, setShowLinearGradientBg]);
+    useEffect(() => {
+      if (actionType && messageId) {
+        switch (actionType) {
+          case AIHelperCallbackEnum.EXPLAIN_TEXT:
+            sendMessage(ActionType.EXPLAIN_MESSAGE);
+            break;
+          case AIHelperCallbackEnum.REPLY_TO_MESSAGE:
+            sendMessage(ActionType.REPLY_TO_MESSAGE);
+            break;
+        }
+      } else if (actionType) {
+        if (actionType == AIHelperCallbackEnum.PERSONALIZE_TEXT) {
+          sendMessage(ActionType.PERSONALIZE_TEXT);
+        }
+      }
+      closeAskAiBottomSheet();
+    }, [actionType, closeAskAiBottomSheet, messageId, sendMessage]);
+
+    const openAskAiBottomSheet = useCallback(() => {
+      setShowAskAiBottomSheet(true);
+      !messages?.length && setShowLinearGradientBg?.(true);
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: ' Ask Schmooze AI',
+        properties: {
+          chatRoomId,
+        },
+      });
+    }, [chatRoomId, messages?.length, opacity, setShowLinearGradientBg]);
+
     useEffect(() => {
       if (
         selectedTab == 1 &&
@@ -2018,6 +2023,24 @@ const AskAiLanguageBottomSheet = React.memo(
                   isSelected={isSelected || false}
                   label={language}
                   onPress={() => {
+                    if (
+                      language?.toLowerCase() === 'english' &&
+                      selectedLanguages?.findIndex(
+                        (lang) => lang?.toLowerCase() === 'english'
+                      ) !== -1
+                    ) {
+                      return;
+                    }
+                    if (
+                      selectedLanguages &&
+                      selectedLanguages?.length >= 2 &&
+                      selectedLanguages?.findIndex(
+                        (lang) =>
+                          lang?.toLowerCase() === language?.toLowerCase()
+                      ) === -1
+                    ) {
+                      return;
+                    }
                     const newSelectedLanguages = selectedLanguages?.includes(
                       language
                     )

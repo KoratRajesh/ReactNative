@@ -11,4 +11,5 @@ export type Props = {
 export enum AIHelperCallbackEnum {
   EXPLAIN_TEXT = 'EXPLAIN_TEXT',
   REPLY_TO_MESSAGE = 'REPLY_TO_MESSAGE',
+  PERSONALIZE_TEXT = 'PERSONALISED_MESSAGE',
 }

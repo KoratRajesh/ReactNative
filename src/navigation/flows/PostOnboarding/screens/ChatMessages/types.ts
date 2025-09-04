@@ -78,6 +78,7 @@ type InternalChatMessagesScreenStackParamList = {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
     from?: string;
+    onChatIdeaPress?: () => void;
   };
 };
 

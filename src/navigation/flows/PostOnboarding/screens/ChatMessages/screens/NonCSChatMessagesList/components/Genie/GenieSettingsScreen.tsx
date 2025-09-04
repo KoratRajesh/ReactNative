@@ -159,6 +159,23 @@ const GenieSettingsScreen = () => {
                   isSelected={isSelected || false}
                   label={language}
                   onPress={() => {
+                    if (
+                      language?.toLowerCase() === 'english' &&
+                      selectedLanguages?.findIndex(
+                        (lang) => lang?.toLowerCase() === 'english'
+                      ) !== -1
+                    ) {
+                      return;
+                    }
+                    if (
+                      selectedLanguages?.length >= 2 &&
+                      selectedLanguages?.findIndex(
+                        (lang) =>
+                          lang?.toLowerCase() === language?.toLowerCase()
+                      ) === -1
+                    ) {
+                      return;
+                    }
                     const newSelectedLanguages = selectedLanguages?.includes(
                       language
                     )
