@@ -122,7 +122,7 @@ const GenieSettingsScreen = () => {
       <View
         style={[
           styles.settingsContainer,
-          { paddingTop: top, paddingBottom: bottom },
+          { paddingTop: Math.max(dimensions[12], top), paddingBottom: bottom },
         ]}
       >
         <Header />

@@ -23,7 +23,6 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Keyboard,
   Platform,
   Pressable,
   TouchableOpacity,
@@ -147,7 +146,7 @@ const NewGenieView = forwardRef<
       height: number;
       width: number;
     }>({ pageX: 0, pageY: 0, height: 0, width: 0 });
-    const [copyCopilotChild, setCopyCopilotChild] = useState(null);
+    const [copyCopilotChild, setCopyCopilotChild] = useState(null); // eslint-disable-line
     const [showAskAiBottomSheet, setShowAskAiBottomSheet] = useState(false);
     const [showCopyCopilot, setShowCopyCopilot] = useState(false);
     const messagesRef = useRef({});
@@ -253,19 +252,28 @@ const NewGenieView = forwardRef<
           const retryMessageIdIndex = messages.findIndex(
             (message) => message?.messageId === retryMessageId
           );
+          let leatestUserMessageIndex = 0;
+          for (let i = 0; i <= retryMessageIdIndex; i++) {
+            if (messages[i]?.sender === selfId) {
+              leatestUserMessageIndex = i;
+            }
+          }
+          const indexDiff = Math.abs(
+            retryMessageIdIndex - leatestUserMessageIndex
+          );
           switch (type) {
             case ActionType.START_CONVERSATION:
               message = `Retry and suggest fresh conversation starter ideas similar to option ${
-                retryMessageIdIndex + 1
+                indexDiff + 1
               }`;
               break;
             case ActionType.REPLY_TO_MESSAGE:
               message = `Retry and suggest fresh ideas on how to reply to ${otherUserData?.firstName} recent text`;
               break;
             default:
-              message = `Retry and suggest fresh ${header?.toLowerCase()} based text ideas for ${
-                otherUserData?.firstName
-              } profile`;
+              message = `Retry and suggest fresh ${
+                header?.toLowerCase() || 'profile'
+              } based text ideas for ${otherUserData?.firstName} profile`;
           }
           parentMessageId = retryMessageId;
         } else {
@@ -528,7 +536,8 @@ const NewGenieView = forwardRef<
       },
       [onCopyMessage]
     );
-    const longPressHandler = useCallback((ref, copyCopilotChild) => {
+    //we may need this later
+    /*const longPressHandler = useCallback((ref, copyCopilotChild) => {
       Keyboard.dismiss();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setTimeout(() => {
@@ -540,7 +549,7 @@ const NewGenieView = forwardRef<
           });
         }
       }, 300);
-    }, []);
+    }, []);*/
 
     useEffect(() => {
       const getRetrySuggestion = async () => {
@@ -611,9 +620,6 @@ const NewGenieView = forwardRef<
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
                     onPress={() => copyMessageAndSendEvent(text, 'CTA')}
-                    onLongPress={() =>
-                      longPressHandler(messagesRef.current[index], item)
-                    }
                   >
                     <TouchableOpacity
                       style={styles.copyButton}
@@ -721,9 +727,6 @@ const NewGenieView = forwardRef<
                   <Pressable
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
-                    onLongPress={() =>
-                      longPressHandler(messagesRef.current[index], item)
-                    }
                   >
                     <StyledText
                       style={{ color: colors.typography.blueDisabled }}
@@ -764,7 +767,7 @@ const NewGenieView = forwardRef<
                                 justifyContent: 'center',
                               }}
                               onPress={() =>
-                                copyMessageAndSendEvent(text, 'CTA')
+                                copyMessageAndSendEvent(message.text, 'CTA')
                               }
                             >
                               <CopyIcon
@@ -885,9 +888,6 @@ const NewGenieView = forwardRef<
                   <Pressable
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
-                    onLongPress={() =>
-                      longPressHandler(messagesRef.current[index], item)
-                    }
                   >
                     {!!header && (
                       <StyledText
@@ -986,9 +986,6 @@ const NewGenieView = forwardRef<
                   <Pressable
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
-                    onLongPress={() =>
-                      longPressHandler(messagesRef.current[index], item)
-                    }
                   >
                     {!!header && (
                       <StyledText
@@ -1124,7 +1121,6 @@ const NewGenieView = forwardRef<
         copyMessageAndSendEvent,
         lastMessageDetails,
         lastUserMessage?.createdAt,
-        longPressHandler,
         selfId,
         sendMessage,
       ]

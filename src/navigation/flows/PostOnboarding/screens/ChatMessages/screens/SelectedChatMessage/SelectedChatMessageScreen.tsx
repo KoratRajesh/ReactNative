@@ -43,7 +43,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     height,
     isCommunityChat,
     enableNewLongPressUi,
-    _aiHelperCallback
+    _aiHelperCallback,
   } = route.params;
   const screenHeight = Dimensions.get('screen').height;
   const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
@@ -77,7 +77,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     `${hour}:${minute}` + (givenDate.getHours() > 12 ? ' pm' : ' am');
 
   let isLikedMessage = false;
-  let reactionId: Reaction['reactionId'] | null = null;
+  let reactionId: Reaction['reactionId'] | null = null; //eslint-disable-line
   if (!isSentBySelf) {
     message.reactions.forEach((reaction) => {
       isLikedMessage = reaction.sender === data.userId;
@@ -208,9 +208,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     );
   };
   const aiHelperCallback = (type: AIHelperCallbackEnum) => {
-    _aiHelperCallback?.(type,message.messageId)
-    dismissScreen()
-  }
+    _aiHelperCallback?.(type, message.messageId);
+    dismissScreen();
+  };
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
       <View
@@ -264,20 +264,17 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 }}
               />
             ) : null}
-            <View style={styles.menu}>
+            <View style={isSentBySelf ? styles.selfUserMenu : styles.menu}>
               <Show when={isSentBySelf}>
-                <DeleteMenuOption
-                  chatRoomId={chatRoomId}
-                  isCommunityChat={isCommunityChat}
-                  messageId={message.messageId}
-                  isNotSent={
-                    message.sendStatus === 'failed' ||
-                    message.sendStatus === 'sending'
-                  }
-                  onDelete={() => {
+                <ReplyMenuOption
+                  isCommunityChat={isCommunityChat ?? false}
+                  message={message}
+                  messageSenderName={senderName}
+                  onCopy={enableNewLongPressUi ? copyMessage : undefined}
+                  onReply={() => {
                     // AnalyticsManager.logEvent({
                     //   eventType: EventEnum.Chatroom,
-                    //   eventName: 'Message Selected : Delete Option',
+                    //   eventName: 'Message Selected : Reply Option',
                     //   properties: {
                     //     chatroomId: chatRoomId,
                     //     messageId: message.messageId,
@@ -295,9 +292,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     data.isVerified ? (
                       <View style={styles.divider} />
                     ) : null
-                  ) : (
-                    null
-                  )}
+                  ) : null}
                   {isCommunityChat ? (
                     data.isVerified ? (
                       <ReplyMenuOption
@@ -319,12 +314,12 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                         }}
                       />
                     ) : null
-                  ) : (
+                  ) : !isSentBySelf ? (
                     <ReplyMenuOption
                       isCommunityChat={isCommunityChat ?? false}
                       message={message}
                       messageSenderName={senderName}
-                      onCopy = {enableNewLongPressUi ? copyMessage : undefined}
+                      onCopy={enableNewLongPressUi ? copyMessage : undefined}
                       onReply={() => {
                         // AnalyticsManager.logEvent({
                         //   eventType: EventEnum.Chatroom,
@@ -339,13 +334,45 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                         dismissScreen();
                       }}
                     />
+                  ) : (
+                    <View
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderTopWidth: 1,
+                        borderTopColor: colors.divider.dividerWhiteDiv,
+                      }}
+                    >
+                      <DeleteMenuOption
+                        chatRoomId={chatRoomId}
+                        isCommunityChat={isCommunityChat}
+                        messageId={message.messageId}
+                        isNotSent={
+                          message.sendStatus === 'failed' ||
+                          message.sendStatus === 'sending'
+                        }
+                        onDelete={() => {
+                          // AnalyticsManager.logEvent({
+                          //   eventType: EventEnum.Chatroom,
+                          //   eventName: 'Message Selected : Delete Option',
+                          //   properties: {
+                          //     chatroomId: chatRoomId,
+                          //     messageId: message.messageId,
+                          //     senderId: message.senderId,
+                          //     isSentBySelf,
+                          //   },
+                          // });
+                          dismissScreen();
+                        }}
+                      />
+                    </View>
                   )}
                   {isCommunityChat ? (
                     data.isVerified ? (
                       <View style={styles.divider} />
                     ) : null
                   ) : (
-                    <View style={styles.divider} />
+                    <View style={isSentBySelf ? {} : styles.divider} />
                   )}
                   <Show
                     when={
@@ -359,6 +386,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     <ReportMenuOption
                       aiHelperCallback={aiHelperCallback}
                       label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                      message={message}
                       type={message.type}
                       onPressReport={() => {
                         // AnalyticsManager.logEvent({
