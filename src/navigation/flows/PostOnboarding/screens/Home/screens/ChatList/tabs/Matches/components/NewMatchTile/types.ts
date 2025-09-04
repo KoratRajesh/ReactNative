@@ -6,6 +6,7 @@ export interface Props {
   onPress?: () => void;
   matchtype?: MatchActionType;
   expireAfter?: number;
+  totalTime: number;
 }
 
 export interface RingProps {

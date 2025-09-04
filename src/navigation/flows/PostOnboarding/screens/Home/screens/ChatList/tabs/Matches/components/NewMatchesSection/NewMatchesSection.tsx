@@ -31,6 +31,9 @@ const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
   const { data: initData } = useFetchInitData();
+  const totalTime = useMemo(() => {
+    return initData?.newMatchExpiryTimeHours ?? 24;
+  }, [initData?.newMatchExpiryTimeHours]);
 
   const isFocused = useIsFocused();
 
@@ -132,6 +135,7 @@ const NewMatchesSection = () => {
         expireAfter={chatRoomDetails.expireAfter}
         matchtype={chatRoomDetails.u1MatchActionType}
         profilePicUrl={matchDetails.profilePicUrl}
+        totalTime={totalTime}
         onPress={navigateToChatScreen}
       />
     );
@@ -161,6 +165,7 @@ const NewMatchesSection = () => {
             expireAfter={chatRoomDetails.expireAfter}
             matchtype={chatRoomDetails.u1MatchActionType}
             profilePicUrl={matchDetails.profilePicUrl}
+            totalTime={totalTime}
             onPress={navigateToChatScreen}
           />
         </View>
