@@ -211,9 +211,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return Math.round((intersection.size / union.size) * 100) / 100;
   };
   const localMatch = useMemo(() => {
-    if (matchList && matchList.length > 0) {
-      return matchList[0];
-    } else if (userProfile) {
+    if (userProfile) {
       return userProfile;
     } else if (profileID) {
       const twoXMemePendingMatchs =
@@ -225,6 +223,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         return user?.otherUserProfile?.userId === profileID;
       });
       return selectedProfile;
+    } else if (matchList && matchList.length > 0) {
+      return matchList[0];
     }
     return null;
   }, [matchList, userProfile, profileID, queryClient]);
