@@ -14,9 +14,11 @@ const NewMatchTile = ({
   profilePicUrl,
   onPress,
   matchtype,
+  expireAfter,
 }: Props) => {
-  const msLeft = createdAt + MS_IN_TWO_DAYS - Date.now();
-  const percentLeft = (msLeft * 100) / MS_IN_TWO_DAYS;
+  const expireTime = expireAfter ?? MS_IN_TWO_DAYS;
+  const msLeft = createdAt + expireTime - Date.now();
+  const percentLeft = (msLeft * 100) / expireTime;
   const showTile = msLeft > 0;
   const badgeSource: Source | null = useMemo(() => {
     switch (matchtype) {

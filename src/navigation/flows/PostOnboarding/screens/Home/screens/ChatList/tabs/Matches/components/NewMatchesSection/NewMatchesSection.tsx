@@ -120,6 +120,7 @@ const NewMatchesSection = () => {
           lastMessage: item.lastMessageDetails,
           createdOn: item.createdOn,
           usermatchType: chatRoomDetails.u1MatchActionType,
+          expireAfter: chatRoomDetails.expireAfter,
         },
       });
     };
@@ -128,6 +129,7 @@ const NewMatchesSection = () => {
       <NewMatchTile
         key={matchDetails.userId}
         createdAt={chatRoomDetails.createdOn}
+        expireAfter={chatRoomDetails.expireAfter}
         matchtype={chatRoomDetails.u1MatchActionType}
         profilePicUrl={matchDetails.profilePicUrl}
         onPress={navigateToChatScreen}
@@ -156,6 +158,7 @@ const NewMatchesSection = () => {
           <NewMatchTile
             key={matchDetails.userId}
             createdAt={chatRoomDetails.createdOn}
+            expireAfter={chatRoomDetails.expireAfter}
             matchtype={chatRoomDetails.u1MatchActionType}
             profilePicUrl={matchDetails.profilePicUrl}
             onPress={navigateToChatScreen}

@@ -40,6 +40,7 @@ type InternalChatMessagesScreenStackParamList = {
     createdOn?: number;
     usermatchType?: MatchActionType;
     openSchmoozeAI?: boolean;
+    expireAfter?: number;
   };
   SelectedChatMessage: {
     chatRoomId: string;

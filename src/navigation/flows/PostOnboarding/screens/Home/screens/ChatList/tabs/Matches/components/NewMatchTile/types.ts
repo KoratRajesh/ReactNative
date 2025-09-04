@@ -5,6 +5,7 @@ export interface Props {
   profilePicUrl: string;
   onPress?: () => void;
   matchtype?: MatchActionType;
+  expireAfter?: number;
 }
 
 export interface RingProps {

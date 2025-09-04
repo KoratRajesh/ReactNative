@@ -1162,7 +1162,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     return () => listener.remove();
   }, [navigation]);
-  const msLeft = (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
+
+  const msLeft =
+    (route.params.createdOn ?? 0) +
+    (route.params.expireAfter ?? MS_IN_TWO_DAYS) -
+    Date.now();
   const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
   const showTimerHeader = hoursLeft > 0 && data?.lastMessageDetails === null;
 
