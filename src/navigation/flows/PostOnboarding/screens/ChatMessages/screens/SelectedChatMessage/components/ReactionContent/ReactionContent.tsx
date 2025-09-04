@@ -109,6 +109,12 @@ const ReactionContent = ({
       }
     } else {
       if (!isReactedByUser) {
+        console.log(
+          '🎯 Sending reaction:',
+          emoji.unified.split('-')[0],
+          'to message:',
+          messageId
+        );
         mutateLike({
           chatRoomId: chatroomId,
           messageId: messageId,

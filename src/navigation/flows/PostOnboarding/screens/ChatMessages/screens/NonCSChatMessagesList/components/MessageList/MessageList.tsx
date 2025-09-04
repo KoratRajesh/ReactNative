@@ -80,6 +80,10 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         });
       setMessages(filteredObjects as unknown as DBMessage[]);
       filteredObjects.addListener((collection) => {
+        console.log(
+          '🔄 Realm listener fired - messages updated:',
+          collection.length
+        );
         markedSeenRef.current = false;
         hasOtherUserSentMessage.current = false;
         setMessages(collection as unknown as DBMessage[]);
@@ -495,7 +499,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return item.createdAt.toString();
         }
       }
-    },[])
+    }, []);
 
     const reportProfile = useCallback(
       (data: ReportFnProps) => {
@@ -531,40 +535,47 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [currMessageId, messages, onReportProfile]
     );
-    const _onScroll = useCallback((event) => {
-      if (
-        isclosetobottom({
-          contentoffset: event.nativeEvent.contentOffset,
-          contentsize: event.nativeEvent.contentSize,
-          layoutmeasurement: event.nativeEvent.layoutMeasurement,
-        })
-      ) {
-        if (!isFetching && hasNextPage) {
-          fetchNextPage();
+    const _onScroll = useCallback(
+      (event) => {
+        if (
+          isclosetobottom({
+            contentoffset: event.nativeEvent.contentOffset,
+            contentsize: event.nativeEvent.contentSize,
+            layoutmeasurement: event.nativeEvent.layoutMeasurement,
+          })
+        ) {
+          if (!isFetching && hasNextPage) {
+            fetchNextPage();
+          }
         }
-      }
-    },[fetchNextPage, hasNextPage, isFetching])
-    const _onScrollToIndexFailed = useCallback((info) => {
-      scrollToIndexOrOffset({
-        offset: info.averageItemLength * info.index,
-      });
-      setTimeout(() => {
-        if (messages.length !== 0 && listRef !== null) {
-          scrollToIndexOrOffset({
-            index: info.index,
-          });
-        }
-      }, 100);
-    },[listRef, messages.length, scrollToIndexOrOffset])
-    const _onViewableItemsChanged = useCallback(({ viewableItems }) => {
-      if (
-        viewableItems.map((i) => i.index).includes(highlightIndex)
-      ) {
+      },
+      [fetchNextPage, hasNextPage, isFetching]
+    );
+    const _onScrollToIndexFailed = useCallback(
+      (info) => {
+        scrollToIndexOrOffset({
+          offset: info.averageItemLength * info.index,
+        });
         setTimeout(() => {
-          setHighlightIndex(-1);
-        }, 500);
-      }
-    },[highlightIndex])
+          if (messages.length !== 0 && listRef !== null) {
+            scrollToIndexOrOffset({
+              index: info.index,
+            });
+          }
+        }, 100);
+      },
+      [listRef, messages.length, scrollToIndexOrOffset]
+    );
+    const _onViewableItemsChanged = useCallback(
+      ({ viewableItems }) => {
+        if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
+          setTimeout(() => {
+            setHighlightIndex(-1);
+          }, 500);
+        }
+      },
+      [highlightIndex]
+    );
     useEffect(() => {
       const handleAppStateChange = (nextAppState: AppStateStatus) => {
         setAppState(nextAppState);

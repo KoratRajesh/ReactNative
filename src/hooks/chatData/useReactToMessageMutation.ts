@@ -92,6 +92,10 @@ const useReactToMessageMutation = ({
                 sender: userDetails?.userId ?? -1,
               },
             ];
+            console.log(
+              '🚀 Optimistic update - reactions count:',
+              messageToUpdate.reactions.length
+            );
             // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
             const updatedPages = updateMessageInPages(
               messageToUpdate,
@@ -122,6 +126,18 @@ const useReactToMessageMutation = ({
       }
 
       return localReactionId;
+    },
+    onSuccess: (data, { chatRoomId }) => {
+      console.log(
+        '🎉 Reaction success - invalidating queries for:',
+        chatRoomId
+      );
+
+      // Force refresh by invalidating the query completely
+      const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      queryClient.invalidateQueries({ queryKey: query });
+
+      console.log('🔄 Query invalidated, should trigger re-fetch');
     },
     onError: (error, { chatRoomId, messageId, reaction }, localReactionId) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);

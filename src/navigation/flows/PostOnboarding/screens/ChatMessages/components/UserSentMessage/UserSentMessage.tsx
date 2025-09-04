@@ -1,7 +1,7 @@
 import { LinkIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCommunityMessageReactionQuery, useFetchInitData } from '@hooks';
-import { forwardRef, useState } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
 
@@ -55,7 +55,20 @@ const UserSentMessage = forwardRef<View, Props>(
     const queryClient = useQueryClient();
     const hasReaction = isCommunityChat
       ? communityReactions && communityReactions?.length > 0
-      : message.reactions.length > 0;
+      : 'reactions' in message &&
+        message.reactions &&
+        message.reactions.length > 0;
+
+    // Debug logging for reaction visibility
+    const reactionCount =
+      'reactions' in message ? message.reactions?.length : 0;
+    React.useEffect(() => {
+      if ('reactions' in message && message.reactions) {
+        console.log(
+          `💬 Message ${message.messageId} has ${message.reactions.length} reactions, hasReaction: ${hasReaction}`
+        );
+      }
+    }, [message, hasReaction, reactionCount]);
 
     const navigation = useNavigation<NavigationProp>();
 
@@ -247,7 +260,7 @@ const UserSentMessage = forwardRef<View, Props>(
           )}
         </Show>
 
-        <Show when={hasReaction}>
+        <Show when={hasReaction || false}>
           <Pressable
             style={[
               styles.reactionWrapper,
@@ -263,7 +276,9 @@ const UserSentMessage = forwardRef<View, Props>(
                     return {
                       reactions: isCommunityChat
                         ? communityReactions ?? []
-                        : message.reactions,
+                        : 'reactions' in message
+                        ? message.reactions
+                        : [],
                       messageId: message.messageId,
                     };
                   }
@@ -271,11 +286,16 @@ const UserSentMessage = forwardRef<View, Props>(
             }}
           >
             <BubbleReaction
+              key={`${message.messageId}-${
+                'reactions' in message ? message.reactions?.length || 0 : 0
+              }`}
               userSent={isSentBySelf}
               reactions={
                 communityReactions && communityReactions.length > 0
                   ? communityReactions
-                  : message.reactions
+                  : 'reactions' in message
+                  ? message.reactions || []
+                  : []
               }
             />
           </Pressable>

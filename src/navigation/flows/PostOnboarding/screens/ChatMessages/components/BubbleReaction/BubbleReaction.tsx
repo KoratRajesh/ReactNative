@@ -15,6 +15,10 @@ const BubbleReaction = ({
   reactions: Reaction[];
   isCommunityChat?: boolean;
 }) => {
+  if (!reactions || reactions.length === 0) {
+    return null;
+  }
+
   const isOldReaction = reactions[0].reaction === '+1';
 
   if (isOldReaction) {
