@@ -506,7 +506,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           successSheetRef.current?.present();
           if (userProfile === undefined) {
             setTimeout(() => {
-              navigation.dispatch(StackActions.popToTop());
+              navigation.dispatch(StackActions.pop());
             }, 2500);
           }
           setCompliments(compliments);
@@ -580,7 +580,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [findShortcutProfileIndex, userProfile]);
 
   const navigateBack = useCallback(() => {
-    navigation.dispatch(StackActions.popToTop());
+    navigation.dispatch(StackActions.pop());
   }, [navigation]);
 
   const navigateToShortcutNextProfile = useCallback(() => {
@@ -616,6 +616,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return navigateBack();
     }
     const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    navigateBack();
     if (isSchmooze) {
       navigation.replace('ReactToMatch', {
         from: 'shortcut',
@@ -785,9 +786,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
-          navigateToShortcutNextProfile={navigateToShortcutNextProfile}
           showClose={userProfile !== undefined}
           userId={localMatch.otherUserProfile.userId}
+          navigateToShortcutNextProfile={
+            userProfile ? navigateToShortcutNextProfile : undefined
+          }
           photoUrl={
             localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
           }
