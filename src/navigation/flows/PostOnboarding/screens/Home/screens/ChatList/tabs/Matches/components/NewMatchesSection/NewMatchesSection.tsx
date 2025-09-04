@@ -27,6 +27,9 @@ import Tip from '@components/oasis/Tooltip/Tip';
 import { AskAiTooltipProps } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const MS_IN_HOUR = 3600000;
+const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
+
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
@@ -52,30 +55,24 @@ const NewMatchesSection = () => {
       true
     );
 
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
+    const filterNotExpired = (objects) => {
+      return objects
+        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+        .filter((chatroom) => {
+          const createdAt = chatroom.createdOn ?? 0;
+          const expireAfter = chatroom.expireAfter;
+          const expiryAt = expireAfter ?? createdAt + MS_IN_TWO_DAYS;
+          const msLeft = expiryAt - Date.now();
+          return msLeft > 0;
+        });
+    };
+    setChatrooms(sortChatRoomList(filterNotExpired(filteredObjects)));
     filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
+      setChatrooms(sortChatRoomList(filterNotExpired(collection)));
     });
     return () => {
       filteredObjects.removeAllListeners();
     };
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
   }, [realm]);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -98,7 +95,7 @@ const NewMatchesSection = () => {
 
   const isEmpty = chatrooms ? chatrooms.length === 0 : true;
   const dataToRender = useMemo(() => {
-    if (!chatrooms || !selfUserId) return [1, 2, 3]; // To show 3 empty tiles
+    if (!chatrooms || !selfUserId) return [];
     return chatrooms;
   }, [chatrooms, selfUserId]);
 
