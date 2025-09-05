@@ -11,10 +11,10 @@ import { useCallback, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useViewProfileMutation } from '@hooks';
 import { BlurView } from 'expo-blur';
-import { LOTTIE_URI } from '../Monetization/hooks/constants';
 import AnimatedLottieView from 'lottie-react-native';
 import MagicWand from '@components/oasis/Icon/MagicWand';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LOTTIE_URI } from '../ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();

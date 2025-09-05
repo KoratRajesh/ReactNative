@@ -19,7 +19,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { LOTTIE_URI } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
+import { LOTTIE_URI } from './constants';
 import {
   useCreateGenieChatRoomMutation,
   useFetchInitData,
@@ -136,7 +136,7 @@ const GenieSettingsScreen = () => {
         <View style={styles.settingsMainContainer}>
           <AnimatedLottieView
             autoPlay
-            cacheComposition
+            // cacheComposition
             loop
             source={{ uri: LOTTIE_URI }}
             style={styles.settingsLottie}
