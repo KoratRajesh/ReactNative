@@ -118,7 +118,7 @@ const MatchesTab = ({
       eventType: EventEnum.CHAT_SCREEN,
       eventName: 'Ask AI CTA click',
       properties: {
-        first_time_user: value ? 'yes' : 'no',
+        first_time_user: !value ? 'yes' : 'no',
       },
     });
   }, [setShowLinearGradient]);
@@ -239,7 +239,7 @@ const ChatRoomSheet = React.memo(
           eventType: EventEnum.CHATROOM_SELECTION_BS,
           eventName: 'Select Chatroom',
           properties: {
-            first_time_user: value ? 'yes' : 'no',
+            first_time_user: !value ? 'yes' : 'no',
           },
         });
       },

@@ -24,6 +24,7 @@ import {
   Dimensions,
   Keyboard,
   Modal,
+  Platform,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -1292,7 +1293,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setActionType(undefined);
     setMessageId(undefined);
   }, []);
-
+  useEffect(() => {
+    if (selectedTab === 1) {
+      setPrefilledInput('');
+    }
+  }, [selectedTab]);
+  const isSchmoozeStoriesChatRoom = useMemo(() => {
+    return otherUserData?.userId === 18868;
+  }, [otherUserData?.userId]);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1353,7 +1361,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 </StyledText>
               </View>
             </Show>
-            {isDeleted ? null : (
+            {isDeleted || isSchmoozeStoriesChatRoom ? null : (
               <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
             )}
             {!!showLinearGradientBg && (
@@ -1374,12 +1382,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               source={require('@images/common/doodle-black.webp')}
               style={styles.doodle}
             />
-            <PagerView
-              ref={pagerRef}
-              initialPage={inititalTab.current}
-              style={{ flex: 1 }}
-              onPageSelected={onPageChange}
-            >
+            {isDeleted || isSchmoozeStoriesChatRoom ? (
               <MessageList
                 ref={listRef}
                 _aiHelperCallback={_aiHelperCallback}
@@ -1398,9 +1401,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
-              {isDeleted ? (
-                <View />
-              ) : (
+            ) : (
+              <PagerView
+                ref={pagerRef}
+                initialPage={inititalTab.current}
+                scrollEnabled={Platform.OS !== 'ios'}
+                style={{ flex: 1 }}
+                onPageSelected={onPageChange}
+              >
+                <MessageList
+                  ref={listRef}
+                  _aiHelperCallback={_aiHelperCallback}
+                  avatarUrl={otherUserData?.profilePicUrl ?? ''}
+                  chatRoomId={chatRoomId}
+                  isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                  lastMessage={lastMessage}
+                  lastReadTime={otherUserData?.lastReadTime ?? 0}
+                  openPickupLineSheet={_openPickupLineSheet}
+                  otherUserName={otherUserData?.firstName ?? ''}
+                  scrollToIndexOrOffset={scrollToIndexOrOffset}
+                  selfId={selfUserId}
+                  showAiPickupline={false}
+                  usermatchType={route.params.usermatchType}
+                  onReportProfile={(data, meta) =>
+                    onReportCallback(data, 'message', meta)
+                  }
+                />
+
                 <NewGenieView
                   ref={newGenieViewRef}
                   actionType={actionType}
@@ -1423,8 +1450,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   }
                   onCopyMessage={onCopyMessage}
                 />
-              )}
-            </PagerView>
+              </PagerView>
+            )}
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />
             </Show>

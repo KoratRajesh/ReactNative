@@ -118,7 +118,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               flexDirection: 'row',
               alignItems: 'center',
               padding: dimensions[3],
-              backgroundColor: colors.background.blueDisabled,
+              backgroundColor: colors.background.white,
               borderRadius: borderRadii.md,
             }}
             onPress={onChatIdeaPress}

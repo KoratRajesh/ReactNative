@@ -96,20 +96,17 @@ const InputBox = ({
   useEffect(() => {
     const checkNudge = async () => {
       const messages = chatMessages?.pages?.flat() || [];
-      const didUserReplied = messages.some(
-        (message) => message?.senderId === selfUserId
-      );
-      if (didUserReplied) return;
-
-      const [showNudge, userCameCount] = await Promise.all([
-        AsyncStorage.getItem('showNudge'),
-        AsyncStorage.getItem(USER_CAME_COUNT),
-      ]);
-      if (!showNudge && userCameCount && parseInt(userCameCount) == 2) {
-        aiRef.current?.measure((x, y, width, height, pageX, pageY) => {
-          nudgeY.current = pageY - height * 2;
-          setShowNudge(true);
-        });
+      if (messages.length <= 1) {
+        const [showNudge, userCameCount] = await Promise.all([
+          AsyncStorage.getItem('showNudge'),
+          AsyncStorage.getItem(USER_CAME_COUNT),
+        ]);
+        if (!showNudge && userCameCount && parseInt(userCameCount) == 2) {
+          aiRef.current?.measure((x, y, width, height, pageX, pageY) => {
+            nudgeY.current = pageY - height * 1.1;
+            setShowNudge(true);
+          });
+        }
       }
     };
     const timeOut = setTimeout(() => {
@@ -335,13 +332,17 @@ const InputBox = ({
             : false
         }
       >
-        <TopNavIconButton
-          withBackground
-          colorScheme="blue"
-          icon={<BotIcon size={24} />}
-          size="xl"
-          onPress={onPressChatAssistant}
-        />
+        {showNudge ? (
+          <View style={{ height: 24, width: 30 }} />
+        ) : (
+          <TopNavIconButton
+            withBackground
+            colorScheme="blue"
+            icon={<BotIcon size={24} />}
+            size="xl"
+            onPress={onPressChatAssistant}
+          />
+        )}
       </Show>
       <Modal
         transparent

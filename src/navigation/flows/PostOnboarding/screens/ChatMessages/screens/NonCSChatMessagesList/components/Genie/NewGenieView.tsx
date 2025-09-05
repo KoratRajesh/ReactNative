@@ -251,20 +251,13 @@ const NewGenieView = forwardRef<
           const retryMessageIdIndex = messages.findIndex(
             (message) => message?.messageId === retryMessageId
           );
-          let leatestUserMessageIndex = 0;
-          for (let i = 0; i <= retryMessageIdIndex; i++) {
-            if (messages[i]?.sender === selfId) {
-              leatestUserMessageIndex = i;
-            }
-          }
-          const indexDiff = Math.abs(
-            retryMessageIdIndex - leatestUserMessageIndex
+          const latestUserMessageIndex = messages.findIndex(
+            (message) => message?.sender === selfId
           );
+          const indexDiff = latestUserMessageIndex - retryMessageIdIndex;
           switch (type) {
             case ActionType.START_CONVERSATION:
-              message = `Retry and suggest fresh conversation starter ideas similar to option ${
-                indexDiff + 1
-              }`;
+              message = `Retry and suggest fresh conversation starter ideas similar to option ${indexDiff}`;
               break;
             case ActionType.REPLY_TO_MESSAGE:
               message = `Retry and suggest fresh ideas on how to reply to ${otherUserData?.firstName} recent text`;
@@ -344,7 +337,7 @@ const NewGenieView = forwardRef<
               flow: type,
               category: header || '',
               source,
-              retries: retryCount || 0,
+              retries: retryCount ? retryCount + 1 : 1,
             },
           });
         }
@@ -404,15 +397,13 @@ const NewGenieView = forwardRef<
     }, [messages?.length, opacity, setShowLinearGradientBg]);
 
     useEffect(() => {
-      if (
-        selectedTab == 1 &&
-        !aiMessages?.pages?.flat()?.length &&
-        !isLoading
-      ) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
-        openAskAiBottomSheet();
+      if (selectedTab == 1 && !messages?.length && !isLoading) {
+        setTimeout(() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
+          openAskAiBottomSheet();
+        }, 1000);
       }
-    }, [aiMessages?.pages, selectedTab, isLoading, openAskAiBottomSheet]);
+    }, [selectedTab, isLoading, openAskAiBottomSheet, messages]);
 
     useEffect(() => {
       try {
@@ -576,7 +567,7 @@ const NewGenieView = forwardRef<
           return null;
         }
         const isRetryDisabled =
-          (item.retryCount && item.retryCount > 3) ||
+          (item.retryCount && item.retryCount >= 3) ||
           (!!lastMessageDetails && lastMessageDetails?.sender == selfId) ||
           (item?.createdAt &&
             lastUserMessage?.createdAt &&
@@ -1670,8 +1661,8 @@ const AskAiBottomSheet = React.memo(
           >
             <AnimatedLottieView
               autoPlay
+              cacheComposition
               loop
-              cacheComposition={false}
               source={{ uri: LOTTIE_URI }}
               style={{
                 position: 'absolute',
