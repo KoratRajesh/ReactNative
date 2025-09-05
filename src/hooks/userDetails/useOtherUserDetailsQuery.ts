@@ -33,7 +33,7 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      if (userId) {
+      if (!userId) {
         throw new Error('Invalid user ID');
       }
 

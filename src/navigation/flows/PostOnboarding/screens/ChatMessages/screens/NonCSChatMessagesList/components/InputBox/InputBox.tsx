@@ -43,7 +43,7 @@ import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { USER_CAME_COUNT } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
+import { USER_CAME_COUNT } from '../Genie/constants';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -268,7 +268,7 @@ const InputBox = ({
       eventType: EventEnum.DATING_COACH_TOOLTIP,
       eventName: 'Clicked',
       properties: {
-        souce: 'chatroom',
+        source: 'chatroom',
       },
     });
     removeNudge();
@@ -290,7 +290,7 @@ const InputBox = ({
         eventType: EventEnum.DATING_COACH_TOOLTIP,
         eventName: 'Appeared',
         properties: {
-          souce: 'chatroom',
+          source: 'chatroom',
         },
       });
     }

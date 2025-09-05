@@ -55,7 +55,7 @@ import {
   RETRY_SUGESSTION_KEY,
   SHOW_LANGUAGE_SELECTION_KEY,
   SUGESSTION_KEY,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
+} from './constants';
 import AnimatedLottieView from 'lottie-react-native';
 import {
   useChatMessagesQuery,

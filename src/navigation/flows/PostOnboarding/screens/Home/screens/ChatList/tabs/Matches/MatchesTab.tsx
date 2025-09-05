@@ -38,10 +38,11 @@ import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
+
 import {
-  LOTTIE_URI,
   SHOW_LANGUAGE_SELECTION_KEY,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
+  LOTTIE_URI,
+} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const MatchesTab = ({

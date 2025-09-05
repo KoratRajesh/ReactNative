@@ -112,11 +112,12 @@ import PagerView, {
   PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
 import AnimatedLottieView from 'lottie-react-native';
+
 import {
   LONG_PRESS_LOTTIE_URI,
   SHOW_COPILOT_VIEW_KEY,
   USER_CAME_COUNT,
-} from '../../../Monetization/hooks/constants';
+} from './components/Genie/constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];

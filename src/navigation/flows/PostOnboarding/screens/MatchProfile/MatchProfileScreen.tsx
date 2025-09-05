@@ -58,7 +58,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.DATING_COACH_TOOLTIP,
       eventName: 'Clicked',
       properties: {
-        souce: 'u2_profile',
+        source: 'u2_profile',
       },
     });
   }, [chatIdeaCallback, navigation]);
@@ -69,7 +69,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.DATING_COACH_TOOLTIP,
         eventName: 'Appeared',
         properties: {
-          souce: 'u2_profile',
+          source: 'u2_profile',
         },
       });
     }

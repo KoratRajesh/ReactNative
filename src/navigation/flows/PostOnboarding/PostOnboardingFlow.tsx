@@ -185,6 +185,7 @@ import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -511,6 +512,9 @@ const PostOnboardingFlow = () => {
     user?.humanFaceReviewState,
     user?.shouldForceVerify,
   ]);
+  useEffect(() => {
+    getGenieChatroomsCountAndSendAnalytics(user?.userId);
+  }, [user?.userId]);
 
   useEffect(() => {
     if (showForceVerifyModal || isBlockerModalVisible) {

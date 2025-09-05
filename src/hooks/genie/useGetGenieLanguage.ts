@@ -1,10 +1,7 @@
 import { getGeneiResponseLanguage } from '@api';
 import { useAuth } from '@hooks';
 import { queryClient } from '@providers/QueryProvider';
-import {
-  UseQueryOptions,
-  useQuery,
-} from '@tanstack/react-query';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
 import {
   retryCondition,
@@ -26,7 +23,7 @@ export default function useGetGenieLanguage({
   const authToken = useAuth((auth) => auth.token);
 
   const getLanguageQuery = useQuery({
-    queryKey: ['genie-language-preferences'],
+    queryKey: QueryKeyGenerator.GenieLanguagePreferences(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -40,8 +37,8 @@ export default function useGetGenieLanguage({
       return retryDelayCondition(failureCount, error);
     },
     enabled: !!authToken,
-    onError,    
-    onSuccess:(data)=>{
+    onError,
+    onSuccess: (data) => {
       queryClient.setQueryData(QueryKeyGenerator.GenieLanguage(), data);
       onSuccess?.(data);
     },
