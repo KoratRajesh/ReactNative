@@ -14,6 +14,7 @@ import { BlurView } from 'expo-blur';
 import { LOTTIE_URI } from '../Monetization/hooks/constants';
 import AnimatedLottieView from 'lottie-react-native';
 import MagicWand from '@components/oasis/Icon/MagicWand';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -26,6 +27,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   const matchId = route.params.userId;
   const from = route.params.from;
   const chatIdeaCallback = route.params.chatIdeaCallback;
+  const otherUserPronoun = route.params.otherUserPronoun;
   const { mutate } = useViewProfileMutation({});
 
   useEffect(() => {
@@ -52,7 +54,26 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
     chatIdeaCallback?.();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_TOOLTIP,
+      eventName: 'Clicked',
+      properties: {
+        souce: 'u2_profile',
+      },
+    });
   }, [chatIdeaCallback, navigation]);
+
+  useEffect(() => {
+    if (typeof chatIdeaCallback === 'function') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_TOOLTIP,
+        eventName: 'Appeared',
+        properties: {
+          souce: 'u2_profile',
+        },
+      });
+    }
+  }, [chatIdeaCallback]);
   return (
     <ChatRoomIdProvider chatRoomId={matchChatRoomId}>
       <BottomSheetProvider>
@@ -116,7 +137,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
                 marginLeft: dimensions[1],
               }}
             >
-              Want chat idea’s based on her profile?
+              Want chat idea’s based on {otherUserPronoun || ''} profile?
             </StyledText>
 
             <View

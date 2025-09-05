@@ -103,8 +103,8 @@ const GenieSettingsScreen = () => {
 
   const onSubmitFeedback = useCallback((feedback: string) => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.SendGenieFeeedback,
-      eventName: 'Send Genie Feeedback',
+      eventType: EventEnum.DATING_COACH_V2,
+      eventName: 'Submit feedback',
       properties: {
         feedback: feedback,
       },

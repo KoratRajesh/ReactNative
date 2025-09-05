@@ -38,9 +38,12 @@ import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
-import { LOTTIE_URI } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
+import {
+  LOTTIE_URI,
+  SHOW_LANGUAGE_SELECTION_KEY,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getDeviceKey } from '@utils';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const MatchesTab = ({
   maxVisibleConversations,
   setShowLinearGradient,
@@ -110,12 +113,12 @@ const MatchesTab = ({
   const openChatRoomsSheet = useCallback(async () => {
     chatRoomSheetRef.current?.present();
     setShowLinearGradient?.(true);
-    const { isNewUser } = await getDeviceKey();
+    const value = await AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY);
     AnalyticsManager.logEvent({
       eventType: EventEnum.CHAT_SCREEN,
       eventName: 'Ask AI CTA click',
       properties: {
-        first_time_user: isNewUser ? 'yes' : 'no',
+        first_time_user: value ? 'yes' : 'no',
       },
     });
   }, [setShowLinearGradient]);
@@ -231,12 +234,12 @@ const ChatRoomSheet = React.memo(
           lastMessage: data.lastMessage,
           selectedTab: 1,
         });
-        const { isNewUser } = await getDeviceKey();
+        const value = await AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY);
         AnalyticsManager.logEvent({
           eventType: EventEnum.CHATROOM_SELECTION_BS,
           eventName: 'Select Chatroom',
           properties: {
-            first_time_user: isNewUser ? 'yes' : 'no',
+            first_time_user: value ? 'yes' : 'no',
           },
         });
       },

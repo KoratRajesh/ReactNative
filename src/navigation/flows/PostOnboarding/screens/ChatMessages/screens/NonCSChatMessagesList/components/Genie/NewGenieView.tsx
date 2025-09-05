@@ -87,7 +87,6 @@ import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/Re
 import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getDeviceKey } from '@utils';
 import { Message } from '@types';
 const THRESHOLD_MESSAGES = 50;
 const NewGenieView = forwardRef<
@@ -214,7 +213,7 @@ const NewGenieView = forwardRef<
         retryMessageId: string = '',
         retryCount?: number,
         header?: string,
-        source?: 'long_press' | 'retries',
+        source?: 'long_press' | 'CTA',
         sectionType?: string
       ) => {
         if (!type) return;
@@ -345,6 +344,7 @@ const NewGenieView = forwardRef<
               flow: type,
               category: header || '',
               source,
+              retries: retryCount || 0,
             },
           });
         }
@@ -374,14 +374,7 @@ const NewGenieView = forwardRef<
         setShowAskAiBottomSheet(false);
         setShowLinearGradientBg?.(false);
       });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.DATING_COACH_V2,
-        eventName: 'Close Button',
-        properties: {
-          chatRoomId,
-        },
-      });
-    }, [chatRoomId, opacity, setShowLinearGradientBg]);
+    }, [opacity, setShowLinearGradientBg]);
     useEffect(() => {
       if (actionType && messageId) {
         switch (actionType) {
@@ -408,14 +401,7 @@ const NewGenieView = forwardRef<
         duration: 300,
         useNativeDriver: true,
       }).start();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.DATING_COACH_V2,
-        eventName: ' Ask Schmooze AI',
-        properties: {
-          chatRoomId,
-        },
-      });
-    }, [chatRoomId, messages?.length, opacity, setShowLinearGradientBg]);
+    }, [messages?.length, opacity, setShowLinearGradientBg]);
 
     useEffect(() => {
       if (
@@ -654,7 +640,7 @@ const NewGenieView = forwardRef<
                             item.messageId,
                             item.retryCount,
                             item.header,
-                            'retries',
+                            'CTA',
                             item.content?.sectionType || ''
                           );
                         }}
@@ -811,7 +797,7 @@ const NewGenieView = forwardRef<
                               item.messageId,
                               item.retryCount,
                               item.content?.header,
-                              'retries',
+                              'CTA',
                               item.content?.sectionType || ''
                             );
                           }}
@@ -1088,7 +1074,7 @@ const NewGenieView = forwardRef<
                             item.messageId,
                             item.retryCount,
                             item.header,
-                            'retries',
+                            'CTA',
                             item.content?.sectionType || ''
                           );
                         }}
@@ -1219,12 +1205,11 @@ const NewGenieView = forwardRef<
             },
           }
         );
-        const { isNewUser } = await getDeviceKey();
         AnalyticsManager.logEvent({
           eventType: EventEnum.DATING_COACH_V2,
           eventName: 'Save Language',
           properties: {
-            first_time_user: isNewUser ? 'yes' : 'no',
+            first_time_user: 'yes',
           },
         });
       }
@@ -1387,6 +1372,7 @@ const NewGenieView = forwardRef<
             >
               <AskAiBottomSheet
                 avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
                 disableOverlayPress={messages.length === 0}
                 lastMessage={lastMessage}
                 lastTextMessage={lastTextMessage}
@@ -1400,6 +1386,7 @@ const NewGenieView = forwardRef<
         )}
 
         <FooterView
+          chatRoomId={chatRoomId}
           closeAskAiBottomSheet={closeAskAiBottomSheet}
           openAskAiBottomSheet={openAskAiBottomSheet}
           disabled={
@@ -1578,7 +1565,7 @@ const AiListHeader = React.memo(
 );
 
 const FooterView = React.memo(
-  ({ openAskAiBottomSheet, disabled }: FooterViewProps) => {
+  ({ openAskAiBottomSheet, disabled, chatRoomId }: FooterViewProps) => {
     return (
       <View style={{ backgroundColor: colors.background.arcticBlue }}>
         <TouchableOpacity
@@ -1600,7 +1587,16 @@ const FooterView = React.memo(
             justifyContent: 'center',
             marginTop: dimensions[2],
           }}
-          onPress={openAskAiBottomSheet}
+          onPress={() => {
+            openAskAiBottomSheet();
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.DATING_COACH_V2,
+              eventName: ' Ask Schmooze AI',
+              properties: {
+                chatRoomId,
+              },
+            });
+          }}
         >
           <NewBotIcon
             color={
@@ -1633,6 +1629,7 @@ const AskAiBottomSheet = React.memo(
     otherUserData,
     avatarUrl,
     lastTextMessage,
+    chatRoomId,
   }: AskAiBottomSheetProps) => {
     const getPossessivePronoun = useCallback(() => {
       const gender = (
@@ -1943,6 +1940,13 @@ const AskAiBottomSheet = React.memo(
               }}
               onPress={() => {
                 onDismiss();
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DATING_COACH_V2,
+                  eventName: 'Close Button',
+                  properties: {
+                    chatRoomId: chatRoomId,
+                  },
+                });
               }}
             >
               <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />

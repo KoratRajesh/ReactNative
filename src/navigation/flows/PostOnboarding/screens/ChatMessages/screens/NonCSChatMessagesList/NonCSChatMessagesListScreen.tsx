@@ -77,6 +77,7 @@ import {
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
+  useOtherUserDetailsQuery,
   useSendSwiggyValentineRewardsMessage,
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
@@ -820,19 +821,26 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       pagerRef.current?.setPage(1);
     }, 1000);
   }, []);
+  const { data: fullOtherUserData } = useOtherUserDetailsQuery({
+    userId: otherUserData?.userId || 0,
+  });
+  const getPossessivePronoun = useCallback(() => {
+    const gender = (
+      fullOtherUserData?.otherUserProfile?.gender || ''
+    ).toLowerCase();
+    if (gender === 'male') return 'his';
+    if (gender === 'female') return 'her';
+    return 'their';
+  }, [fullOtherUserData?.otherUserProfile?.gender]);
   const navigateToMatchProfileScreen = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.Chatroom,
-      //   eventName: 'Profile Opened',
-      //   properties: { otherUserId: otherUserData.userId, openedVia: from },
-      // });
       if (otherUserData.userId !== 18868 && !(data?.isInputDisabled ?? false))
         navigation.navigate('MatchProfile', {
           chatRoomId,
           userId: otherUserData.userId,
           chatIdeaCallback: onChatIdeaPress,
+          otherUserPronoun: getPossessivePronoun(),
         });
     }
   }, [
@@ -841,6 +849,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     navigation,
     chatRoomId,
     onChatIdeaPress,
+    getPossessivePronoun,
   ]);
 
   const onReportCallback = useCallback(

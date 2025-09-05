@@ -16,6 +16,7 @@ type AskAiBottomSheetProps = {
   lastTextMessage?: Exclude<DBMessage, DateStampMessage>;
   onDismiss: () => void;
   otherUserData?: OtherProfile;
+  chatRoomId?: string;
 };
 
 export enum ActionType {
@@ -48,6 +49,7 @@ export type FooterViewProps = {
   openAskAiBottomSheet: () => void;
   closeAskAiBottomSheet: () => void;
   disabled: boolean;
+  chatRoomId?: string;
 };
 export type AskAiLanguageBottomSheetProps = {
   ref: BottomModalRef;
