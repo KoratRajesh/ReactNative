@@ -1219,9 +1219,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     return () => listener.remove();
   }, [navigation]);
-  const msLeft = (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
-  const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
-  const showTimerHeader = hoursLeft > 0 && data?.lastMessageDetails === null;
+
+  const createdOn = route.params.createdOn ?? 0;
+  const expiryAt = route.params.expireAfter ?? createdOn + MS_IN_TWO_DAYS;
+  const msLeft = expiryAt - Date.now();
+  const hoursLeft = Math.floor(msLeft / MS_IN_HOUR);
+  const showTimerHeader = msLeft > 0 && data?.lastMessageDetails === null;
 
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();

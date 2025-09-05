@@ -241,6 +241,7 @@ interface Init_Raw {
   };
   free_compliment_screen_max_view: number;
   is_ai_compliment_enabled: boolean;
+  new_match_expiry_time_hours: number;
 }
 
 interface UgcPublishSection {

@@ -8,8 +8,8 @@ import type {
   UserSentMessage,
 } from '@types';
 
-import { IPov } from '@api/v3/matches/types';
 import { AIHelperCallbackEnum } from './screens/SelectedChatMessage/components/ReportMenuOption/types';
+import { IPov } from '@api/v3/matches/types';
 
 const ChatMessagesScreenRoutes = [
   'MessageMedia',
@@ -42,6 +42,7 @@ type InternalChatMessagesScreenStackParamList = {
     usermatchType?: MatchActionType;
     openSchmoozeAI?: boolean;
     selectedTab?: number;
+    expireAfter?: number;
   };
   SelectedChatMessage: {
     chatRoomId: string;
