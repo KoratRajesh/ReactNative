@@ -80,7 +80,12 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
         <ScreenFrame screenName="Chat-Other user profile screen">
           <View style={[styles.wrapper, wrapperStyle]}>
             <Header onBackPress={navigateToPrevScreen} />
-            <Card userId={matchId} />
+            <Card
+              userId={matchId}
+              paddingBottom={
+                typeof chatIdeaCallback === 'function' ? 112 : undefined
+              }
+            />
           </View>
         </ScreenFrame>
       </BottomSheetProvider>
