@@ -1,4 +1,4 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
   EditIcon,
@@ -31,6 +31,7 @@ import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ToPoke } from '../PokeSection';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -47,6 +48,9 @@ const NoSchmoozedYouMatchesLayer = () => {
     select: (data) => data.hasPremium,
   });
 
+  const [pokeProfilesAvailable,setPokeProfilesAvailable] = useState(true)
+  const translateY = useRef(new Animated.Value(Dimensions.get('window').height)).current;
+  const carouselTransaltionY = useRef(new Animated.Value(0)).current
   const isProfileComplete = useMemo(() => {
     return (userData?.profileCompletionPercentage ?? 0) == 100;
   }, [userData?.profileCompletionPercentage]);
@@ -80,6 +84,41 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
+
+  useEffect(() => {
+    if(pokeProfilesAvailable){
+      Animated.parallel([
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(carouselTransaltionY,{
+          toValue: 264/2*-1,
+          duration: 500,
+          useNativeDriver: true,
+        })
+      ])
+      .start();
+    }
+  }, [translateY,carouselTransaltionY,pokeProfilesAvailable]);
+  const hidePokeProfiles = useCallback(()=>{
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: Dimensions.get('window').height,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(carouselTransaltionY,{
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      })
+    ])
+    .start(()=>{
+      setPokeProfilesAvailable(false)
+    });
+  },[carouselTransaltionY, translateY])
 
   useEffect(() => {
     const cards: SyEmptySectionEnum[] = [];
@@ -236,9 +275,9 @@ const NoSchmoozedYouMatchesLayer = () => {
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-          <View style={styles.cardWrapper}>
-            <Carousel
-              ref={carouselRef}
+            <Animated.View style={[styles.cardWrapper,{transform: [{translateY: carouselTransaltionY}]}]}>
+              <Carousel
+                ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
               autoPlayInterval={5000}
               data={nudgeCards}
@@ -268,8 +307,28 @@ const NoSchmoozedYouMatchesLayer = () => {
                 ))}
               </View>
             )}
-          </View>
+          </Animated.View>
         </View>
+       {!!pokeProfilesAvailable && <Animated.View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            top: 0,
+            transform: [{ translateY }],
+          }}
+        >
+          <Pressable 
+          style={{
+            flex: 1,
+            alignItems: 'flex-end',
+            justifyContent: 'flex-end'
+          }}
+          onPress={hidePokeProfiles}>
+            <ToPoke/>
+          </Pressable>
+        </Animated.View>}
       </Show>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal

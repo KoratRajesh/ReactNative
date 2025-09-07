@@ -2,6 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
+  CrossIcon,
   FlashIcon,
   HeartIcon,
   OutlinedText,
@@ -31,11 +32,13 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
+  Dimensions,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
   SectionList,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import {
@@ -51,7 +54,7 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import {
   JSX,
@@ -75,6 +78,8 @@ import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/comp
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { HeaderProfileButton } from '../../components';
+import { PokedYou, ToPoke } from './components/PokeSection';
+import FastImage from '@d11/react-native-fast-image';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -726,7 +731,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       allFilterCount > 500 ? `500+` : allFilterCount.toString()
     } more matches are waiting, start explore now`;
   }, [allFilterCount]);
+  const onNotifyPress = useCallback(()=>{
 
+  },[])
+  const onNotifyDismiss = useCallback(()=>{
+
+  },[])
   return (
     <>
       <ScreenFrame>
@@ -780,7 +790,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       renderItem={renderSection}
                       renderSectionHeader={renderSectionHeader}
                       scrollEventThrottle={16}
-                      sections={syGrid}
+                      sections={syGrid || []}
                       showsVerticalScrollIndicator={false}
                       stickySectionHeadersEnabled={false}
                       keyExtractor={(item) =>
@@ -844,3 +854,33 @@ const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
 };
 
 export default SchmoozedYouScreenWithContext;
+
+const WINDOW_WIDTH = Dimensions.get('window').width
+const NotifyMeNudge = ({isDisabled,onNotifyPress,onNotifyDismiss}:{isDisabled:boolean,onNotifyPress:()=>void,onNotifyDismiss:()=>void}) => {
+  return (
+    <View style={{position:'absolute',left:dimensions[5],right:dimensions[5],bottom:dimensions[4],padding:dimensions[3],borderRadius:borderRadii.md,backgroundColor:colors.primary.blueShadesBlue_11}}>
+      <View style={{flexDirection:"row"}}>
+      <View style={{flexDirection:"row",alignItems:"center",maxWidth:WINDOW_WIDTH *0.78}}>
+    <FastImage source={require('@images/poke/PokeWithBg.webp')} style={{width:44,aspectRatio:1, marginRight:dimensions[3]}}/>
+    <StyledText numberOfLines={0} style={{color:colors.typography.onyx,flexShrink:1}} variant='b2-m'>
+    No profiles to Poke at this time. Check back later!
+    </StyledText>
+</View>
+    <View style={{flex:1}}/>
+    <TouchableOpacity onPress={onNotifyDismiss}>
+
+    <CrossIcon color={colors.typography.onyx} size={dimensions[3]}/>
+    </TouchableOpacity>
+      </View>
+      {isDisabled?<View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.divider.dividerBlueDiv,alignSelf:'flex-end'}}>
+      <StyledText style={{color:colors.divider.dividerBlueDiv}} variant='b2-m'>
+      Notifications ON
+      </StyledText>
+      </View>:<TouchableOpacity style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.primary.yaleBlue,alignSelf:'flex-end'}} onPress={onNotifyPress}>
+        <StyledText style={{color:colors.primary.yaleBlue}} variant='b2-m'>
+        Notify me
+        </StyledText>
+        </TouchableOpacity>}
+    </View>
+  );
+};

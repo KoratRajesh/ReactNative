@@ -3,9 +3,11 @@ const colors = {
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   common: {
+    white_11:'#FFFFFF1C',
     white: '#FFFFFF',
     black: '#000000',
     transparent: 'transparent',
+    black_80:'#050505CC'
   },
   others: {
     paleBlue: '#D9EEFB',
