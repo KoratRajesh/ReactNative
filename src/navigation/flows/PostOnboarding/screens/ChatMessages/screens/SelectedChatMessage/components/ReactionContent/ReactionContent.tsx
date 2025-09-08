@@ -8,7 +8,7 @@ import {
   StyledText,
 } from '@components';
 import { Platform, Pressable, View, Image } from 'react-native';
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useCommunityMessageReactionQuery,
   useReactToMessageMutation,
@@ -25,6 +25,7 @@ import { emojis } from 'rn-emoji-picker/dist/data';
 import { useRef } from 'react';
 import { EmojiPopup } from 'react-native-emoji-popup';
 import { getSafeEmoji } from '@utils';
+import { BlurView } from 'expo-blur';
 
 const ReactionContent = ({
   chatroomId,
@@ -134,13 +135,13 @@ const ReactionContent = ({
           padding: 10,
           borderRadius: borderRadii.full,
           flexDirection: 'row',
-          backgroundColor: colors.common.white,
           alignContent: 'center',
           alignItems: 'center',
-
+          overflow:'hidden',
           gap: 4,
         }}
       >
+        <BlurView intensity={100} style={{position:'absolute', top:0, left:0, right:0, bottom:0,zIndex:-1}} tint='dark' />
         {defaultEmojis.map((a) => {
           return (
             <Pressable
@@ -205,8 +206,8 @@ const ReactionContent = ({
         })}
         {Platform.OS === 'ios' ? (
           <IconButton
-            colorScheme="blue"
-            icon={<PlusIcon />}
+            colorScheme="white"
+            icon={<PlusIcon color={colors.primary.yaleBlue} size={16}/>}
             onPress={onPressMore}
           />
         ) : (
@@ -235,11 +236,11 @@ const ReactionContent = ({
               onSelectEmoji({ unified: emoji } as Emoji)
             }
           >
-            <Image
-              resizeMode="contain"
-              source={require('@assets/images/common/add-button-icon.webp')}
-              style={{ width: 24, height: 24 }}
-            />
+           <IconButton
+            colorScheme="white"
+            icon={<PlusIcon color={colors.primary.yaleBlue} size={16}/>}
+            onPress={onPressMore}
+          />
           </EmojiPopup>
         )}
       </View>
