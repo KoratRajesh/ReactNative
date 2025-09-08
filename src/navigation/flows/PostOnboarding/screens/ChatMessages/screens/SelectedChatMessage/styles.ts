@@ -24,6 +24,13 @@ const styles = StyleSheet.create({
     padding: dimensions[2],
     paddingTop: dimensions[3],
   },
+  menuCommunity: {
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderRadius: borderRadii['md'],
+    paddingHorizontal: dimensions[3],
+    // position: 'absolute',
+    width: dimensions[48],
+  },
   messageWrapper: {
     maxWidth: gridSystem.screenGrid.getWidthByColumns(6),
     position: 'absolute',

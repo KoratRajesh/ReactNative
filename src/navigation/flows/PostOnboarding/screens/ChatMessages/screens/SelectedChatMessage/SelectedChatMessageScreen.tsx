@@ -19,7 +19,7 @@ import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
 import styles from './styles';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 import { AIHelperCallbackEnum } from './components/ReportMenuOption/types';
 
@@ -211,6 +211,108 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     _aiHelperCallback?.(type, message.messageId);
     dismissScreen();
   };
+  const CommunityChatView = useMemo(
+    () => (
+      <Animated.View style={menuStyle}>
+        {!isSentBySelf ? (
+          <ReactionContent
+            chatroomId={chatRoomId}
+            chatroomIdentifier={chatroomIdentifier}
+            isCommunityMessage={!!isCommunityChat}
+            messageId={message.messageId}
+            reactions={message.reactions}
+            onSendReaction={() => {
+              navigation.goBack();
+            }}
+          />
+        ) : null}
+        <View style={styles.menuCommunity}>
+          <Show when={message.senderId !== 18868}>
+            <>
+              {isCommunityChat ? (
+                data.isVerified ? (
+                  <View style={styles.divider} />
+                ) : null
+              ) : (
+                <View style={styles.divider} />
+              )}
+              {isCommunityChat ? (
+                data.isVerified ? (
+                  <ReplyMenuOption
+                    isCommunityChat={isCommunityChat ?? false}
+                    message={message}
+                    messageSenderName={senderName}
+                    onReply={() => {
+                      dismissScreen();
+                    }}
+                  />
+                ) : null
+              ) : (
+                <ReplyMenuOption
+                  isCommunityChat={isCommunityChat ?? false}
+                  message={message}
+                  messageSenderName={senderName}
+                  onReply={() => {
+                    dismissScreen();
+                  }}
+                />
+              )}
+              {isCommunityChat ? (
+                data.isVerified ? (
+                  <View style={styles.divider} />
+                ) : null
+              ) : (
+                <View style={styles.divider} />
+              )}
+              <Show
+                when={
+                  !isSentBySelf
+                    ? isCommunityChat
+                      ? data.isVerified
+                      : true
+                    : false
+                }
+              >
+                <ReportMenuOption
+                  label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                  onPressReport={() => {
+                    onPressReport();
+                  }}
+                />
+              </Show>
+            </>
+          </Show>
+          <Show when={isSentBySelf}>
+            <DeleteMenuOption
+              chatRoomId={chatRoomId}
+              isCommunityChat={isCommunityChat}
+              messageId={message.messageId}
+              isNotSent={
+                message.sendStatus === 'failed' ||
+                message.sendStatus === 'sending'
+              }
+              onDelete={() => {
+                dismissScreen();
+              }}
+            />
+          </Show>
+        </View>
+      </Animated.View>
+    ),
+    [
+      chatRoomId,
+      chatroomIdentifier,
+      data.isVerified,
+      dismissScreen,
+      isCommunityChat,
+      isSentBySelf,
+      menuStyle,
+      message,
+      navigation,
+      onPressReport,
+      senderName,
+    ]
+  );
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
       <View
@@ -235,7 +337,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           </CommunityBubble>
         ) : null}
 
-        {isAIBotChatroom ? (
+        {isCommunityChat ? (
+          CommunityChatView
+        ) : isAIBotChatroom ? (
           <Animated.View style={[styles.menu, menuStyle]}>
             <AskCupidMenuOption
               message={message}
