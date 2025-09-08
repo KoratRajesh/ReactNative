@@ -32,6 +32,7 @@ import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ToPoke } from '../PokeSection';
+import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -41,6 +42,7 @@ const disablePressStates = new Set([
 ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
+  const { data: pokeProfiles, isLoading } = useToPokeProfiles();
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
@@ -48,7 +50,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     select: (data) => data.hasPremium,
   });
 
-  const [pokeProfilesAvailable,setPokeProfilesAvailable] = useState(true)
+  const [pokeProfilesAvailable,setPokeProfilesAvailable] = useState(false)
   const translateY = useRef(new Animated.Value(Dimensions.get('window').height)).current;
   const carouselTransaltionY = useRef(new Animated.Value(0)).current
   const isProfileComplete = useMemo(() => {
@@ -84,7 +86,11 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
-
+  useEffect(()=>{
+    if(pokeProfiles?.length && !isLoading){
+      setPokeProfilesAvailable(true)
+    }
+  },[pokeProfiles,isLoading])
   useEffect(() => {
     if(pokeProfilesAvailable){
       Animated.parallel([
@@ -323,7 +329,8 @@ const NoSchmoozedYouMatchesLayer = () => {
           style={{
             flex: 1,
             alignItems: 'flex-end',
-            justifyContent: 'flex-end'
+            justifyContent: 'flex-end',
+            zIndex:-1
           }}
           onPress={hidePokeProfiles}>
             <ToPoke/>

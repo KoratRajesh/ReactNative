@@ -1,0 +1,1 @@
+export {default as useToPokeProfiles} from './useToPokeProfiles';

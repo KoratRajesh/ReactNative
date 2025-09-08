@@ -24,6 +24,7 @@ export interface Props {
   crushDetails?: InviteYourCrushDetails | null;
   activityStatus?: string | null;
   likeSectionButton?: JSX.Element;
+  isPokeProfile?: boolean;
 }
 
 export interface MatchRecToolTipProps {

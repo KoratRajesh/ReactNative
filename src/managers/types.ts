@@ -320,4 +320,6 @@ export enum EventEnum {
 
   //Profile rec
   ProfileRec = 'Profile_rec',
+
+  Poke = 'Poke'
 }

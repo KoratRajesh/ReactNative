@@ -49,7 +49,7 @@ import { CardContent, Fab, FreeComplimentSheet } from './components';
 import type { PendingMatchRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
@@ -83,6 +83,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onSupervibePress,
       profileID,
       forShortcut = false,
+      isPokeProfile
     },
     ref
   ) => {
@@ -523,8 +524,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     ]);
     const [showFreeCompliment, setShowFreeCompliment] = useState(false);
     useEffect(() => {
-      setShowFreeCompliment(variant === 'green' && showHeader);
-    }, [showHeader, variant]);
+      setShowFreeCompliment(variant === 'green' && showHeader && !isPokeProfile);
+    }, [isPokeProfile, showHeader, variant]);
 
     const onPressCloseFreeComp = () => {
       setShowFreeCompliment(false);
@@ -577,6 +578,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <ScrollView
           ref={scrollRef}
           bounces={false}
+          contentContainerStyle={{paddingBottom:isPokeProfile?dimensions[10]:undefined}}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
           onLayout={_setContentHeight}
@@ -604,6 +606,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             backgroundTime={backgroundTime}
             data={data}
             forShortcut={forShortcut}
+            isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}

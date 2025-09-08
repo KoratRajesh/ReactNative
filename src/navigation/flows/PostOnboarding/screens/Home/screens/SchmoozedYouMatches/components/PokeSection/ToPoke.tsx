@@ -1,108 +1,219 @@
 import { ArrowIcon, BaseButton, BotIcon, EyeIcon, StyledText } from "@components";
 import FastImage from "@d11/react-native-fast-image";
-import {  colors, dimensions } from "@foundation";
-import React, { Component } from "react";
+import { colors, dimensions } from "@foundation";
+import React, { useCallback } from "react";
 import { Dimensions, ImageBackground, ScrollView, TouchableOpacity, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles, gradientColors, gradientProps } from "./styles";
+import { useToPokeProfiles } from "@hooks/poke";
+import { MatchProfile } from "@api/v3/matches/types";
+import { AnalyticsManager } from "@managers";
+import { EventEnum } from "@managers";
+import { CompositeScreenProps, useNavigation } from "@react-navigation/native";
+import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import { HomeScreenTabParamList } from "@navigation/flows/PostOnboarding/screens";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { PostOnboardingFlowStackParamList } from "@navigation/flows/PostOnboarding/types";
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
-export default React.memo(class ToPoke extends Component {
-    constructor(props){
-        super(props)
-    }
-    onPressButton= ()=>{
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<HomeScreenTabParamList, 'MemeSwipe'>,
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>
+>;
+type NavigationProp = Props['navigation'];
+const ToPoke = React.memo(() => {
+    const navigation = useNavigation<NavigationProp>()
+    const { data: pokeProfiles, isLoading } = useToPokeProfiles();
+    const onPressButton = useCallback((item:MatchProfile) => {
+        if(
+            !item
+        ) {
+            return
+        }
+            const isComplimented = item?.matchUserActions?.compliments.length > 0;
+            const isSuperLiked = item?.matchUserActions?.isSuperliked;
+            const isSchmooze = item?.matchDetails?.otherUserStatus ?? false;
+            if(isSchmooze) return;
+            AnalyticsManager.logEvent({ 
+              eventType: EventEnum.Poke,
+              eventName: 'Clicked profile',
+              properties: {
+                type: isSuperLiked
+                  ? 'Supervibed'
+                  : isComplimented
+                  ? 'Complimented'
+                  : isSchmooze
+                  ? 'Schmoozed'
+                  : 'normal',
+              },
+            });
+              navigation.navigate('PokeProfile', {
+                type: 'pending',
+                parent: 'meme-swipe',
+                pokeProfile: item,
+              });
+            
+    }, [navigation]);
 
+    const onKnowMorePress = useCallback(() => {
+
+    }, []);
+    if (isLoading || !pokeProfiles?.length) {
+        return null;
     }
-    onKnowMorePress = ()=>{
+    return (<View>
+        <HeaderBackgroundSvg />
+
+
+
+        <LinearGradient
+            colors={gradientColors.main}
+            {...gradientProps.main}
+            style={styles.gradientContainer}
+        >
+            <StyledText style={styles.titleText} variant="h4-i">
+                They checked you out but didn’t react
+            </StyledText>
+            <View style={styles.spacer} />
+            <ScrollView horizontal contentContainerStyle={styles.horizontalScrollContent} showsHorizontalScrollIndicator={false}>
+                {
+                    pokeProfiles.map((item:MatchProfile,index:number)=>{
+                        if(!item){
+                            return null;
+                        }
+                        return (
+                            <View key={(item?.otherUserProfile?.bio+item?.otherUserProfile?.userId)+index.toString()} style={styles.cardContainer}>
+                            <View style={styles.headerSection}>
+                                <EyeIcon color={colors.primary.yaleBlue} fillColor={colors.primary.blueShadesBlue_9} size={dimensions[3]} />
+                                <StyledText style={styles.headerText} variant="c1-m">
+                                    Saw your profile yesterday
+                                </StyledText>
+                            </View>
         
-    }
-    render() {
-        return (<View>
-            <HeaderBackgroundSvg />
-
-
-
-            <LinearGradient
-                colors={gradientColors.main}
-                {...gradientProps.main}
-                style={styles.gradientContainer}
-            >
-                <StyledText style={styles.titleText} variant="h4-i">
-                    They checked you out but didn’t react
-                </StyledText>
-                <View style={styles.spacer} />
-                <ScrollView horizontal contentContainerStyle={styles.horizontalScrollContent} showsHorizontalScrollIndicator={false}>
-                    <View style={styles.cardContainer}>
-                        <View style={styles.headerSection}>
-                            <EyeIcon color={colors.primary.yaleBlue} fillColor={colors.primary.blueShadesBlue_9} size={dimensions[3]} />
-                            <StyledText style={styles.headerText} variant="c1-m">
-                                Saw your profile yesterday
-                            </StyledText>
-                        </View>
-
-
-
-                        <ImageBackground
-                            source={{ uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_40fa6a8a-10b5-4fdd-9654-448455eaac47.jpg' }}
-                            style={styles.imageBackground}
-                        >
-                            <LinearGradient
-                                {...gradientProps.image}
-                                colors={gradientColors.image}
-                                style={styles.imageGradient}
+        
+        
+                            <ImageBackground
+                                source={{ uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_40fa6a8a-10b5-4fdd-9654-448455eaac47.jpg' }}
+                                style={styles.imageBackground}
                             >
-                                <View style={styles.imageSpacer} />
-                                <View style={styles.nameSection}>
-
-                                    <StyledText style={styles.nameText} variant="h3">
-                                        Yamini, 20
-                                    </StyledText>
-                                    <FastImage source={require('@images/profile-verification-screen/verified-icon.webp')} />
-                                </View>
-                            </LinearGradient>
-                        </ImageBackground>
-                        {/* footer section */}
-                        <View style={styles.footerSection}>
-                            <ScrollView 
-                                horizontal 
-                                nestedScrollEnabled 
-                                contentContainerStyle={styles.tagsScrollContent}
-                                scrollEventThrottle={16}
-                                showsHorizontalScrollIndicator={false}
-                            >
-                                {[
-                                    {text:"active now", icon:<BotIcon size={dimensions[3]} />}, 
-                                    {text:"ranchi", icon:<BotIcon size={dimensions[3]} />},
-                                    {text:"lwskdskda sdjsj", icon:<BotIcon size={dimensions[3]} />},
-                                    {text:"sdjksdjk", icon:<BotIcon size={dimensions[3]} />},
-                                    {text:"sdjksjk", icon:<BotIcon size={dimensions[3]} />}
-                                ].map((item, index) => {
-                                    return <View key={index} style={[styles.tagItem, !index ? styles.tagItemFirst : styles.tagItemNotFirst]}>
-                                        {item.icon}
-                                        <StyledText style={styles.tagText} variant="c1-m">{item.text}</StyledText>
+                                <LinearGradient
+                                    {...gradientProps.image}
+                                    colors={gradientColors.image}
+                                    style={styles.imageGradient}
+                                >
+                                    <View style={styles.imageSpacer} />
+                                    <View style={styles.nameSection}>
+        
+                                        <StyledText style={styles.nameText} variant="h3">
+                                            Yamini, 20
+                                        </StyledText>
+                                        <FastImage source={require('@images/profile-verification-screen/verified-icon.webp')} />
                                     </View>
-                                })}
-                            </ScrollView>
-                            <View style={styles.buttonContainer}>
-                                <BaseButton icon={<FastImage source={require('@images/poke/poke.webp')} style={styles.pokeIcon}/>} label={'Poke'} size="lg" onPress={this.onPressButton} />
+                                </LinearGradient>
+                            </ImageBackground>
+                            {/* footer section */}
+                            <View style={styles.footerSection}>
+                                <ScrollView
+                                    horizontal
+                                    nestedScrollEnabled
+                                    contentContainerStyle={styles.tagsScrollContent}
+                                    scrollEventThrottle={16}
+                                    showsHorizontalScrollIndicator={false}
+                                >
+                                    {[
+                                        { text: "active now", icon: <BotIcon size={dimensions[3]} /> },
+                                        { text: "ranchi", icon: <BotIcon size={dimensions[3]} /> },
+                                        { text: "lwskdskda sdjsj", icon: <BotIcon size={dimensions[3]} /> },
+                                        { text: "sdjksdjk", icon: <BotIcon size={dimensions[3]} /> },
+                                        { text: "sdjksjk", icon: <BotIcon size={dimensions[3]} /> }
+                                    ].map((item, index) => {
+                                        return <View key={`tag-${item.text}`} style={[styles.tagItem, !index ? styles.tagItemFirst : styles.tagItemNotFirst]}>
+                                            {item.icon}
+                                            <StyledText style={styles.tagText} variant="c1-m">{item.text}</StyledText>
+                                        </View>
+                                    })}
+                                </ScrollView>
+                                <View style={styles.buttonContainer}>
+                                    <BaseButton icon={<FastImage source={require('@images/poke/poke.webp')} style={styles.pokeIcon} />} label={'Poke'} size="lg" onPress={()=>{
+                                        onPressButton(item)
+                                    }} />
+                                </View>
                             </View>
                         </View>
+                        )
+                    })
+                }
+                <View style={styles.cardContainer}>
+                    <View style={styles.headerSection}>
+                        <EyeIcon color={colors.primary.yaleBlue} fillColor={colors.primary.blueShadesBlue_9} size={dimensions[3]} />
+                        <StyledText style={styles.headerText} variant="c1-m">
+                            Saw your profile yesterday
+                        </StyledText>
                     </View>
-                </ScrollView>
-                <TouchableOpacity
+
+
+
+                    <ImageBackground
+                        source={{ uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_40fa6a8a-10b5-4fdd-9654-448455eaac47.jpg' }}
+                        style={styles.imageBackground}
+                    >
+                        <LinearGradient
+                            {...gradientProps.image}
+                            colors={gradientColors.image}
+                            style={styles.imageGradient}
+                        >
+                            <View style={styles.imageSpacer} />
+                            <View style={styles.nameSection}>
+
+                                <StyledText style={styles.nameText} variant="h3">
+                                    Yamini, 20
+                                </StyledText>
+                                <FastImage source={require('@images/profile-verification-screen/verified-icon.webp')} />
+                            </View>
+                        </LinearGradient>
+                    </ImageBackground>
+                    {/* footer section */}
+                    <View style={styles.footerSection}>
+                        <ScrollView
+                            horizontal
+                            nestedScrollEnabled
+                            contentContainerStyle={styles.tagsScrollContent}
+                            scrollEventThrottle={16}
+                            showsHorizontalScrollIndicator={false}
+                        >
+                            {[
+                                { text: "active now", icon: <BotIcon size={dimensions[3]} /> },
+                                { text: "ranchi", icon: <BotIcon size={dimensions[3]} /> },
+                                { text: "lwskdskda sdjsj", icon: <BotIcon size={dimensions[3]} /> },
+                                { text: "sdjksdjk", icon: <BotIcon size={dimensions[3]} /> },
+                                { text: "sdjksjk", icon: <BotIcon size={dimensions[3]} /> }
+                            ].map((item, index) => {
+                                return <View key={`tag-${item.text}`} style={[styles.tagItem, !index ? styles.tagItemFirst : styles.tagItemNotFirst]}>
+                                    {item.icon}
+                                    <StyledText style={styles.tagText} variant="c1-m">{item.text}</StyledText>
+                                </View>
+                            })}
+                        </ScrollView>
+                        <View style={styles.buttonContainer}>
+                            <BaseButton icon={<FastImage source={require('@images/poke/poke.webp')} style={styles.pokeIcon} />} label={'Poke'} size="lg" onPress={onPressButton} />
+                        </View>
+                    </View>
+                </View>
+            </ScrollView>
+            <TouchableOpacity
                 style={styles.knowMoreButton}
-                onPress={this.onKnowMorePress}>
-                    <StyledText style={styles.knowMoreText} variant="b2-m">
-                        Know more
-                    </StyledText>
-                    <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
-                </TouchableOpacity>
-            </LinearGradient>
-        </View>)
-    }
-})
+                onPress={onKnowMorePress}>
+                <StyledText style={styles.knowMoreText} variant="b2-m">
+                    Know more
+                </StyledText>
+                <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            </TouchableOpacity>
+        </LinearGradient>
+    </View>);
+});
+
+export default ToPoke;
 
 const HeaderBackgroundSvg = React.memo(() => {
     return (

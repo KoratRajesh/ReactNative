@@ -228,7 +228,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [isPokeProfile, setIsPokeProfile] = useState(false)
+  const pokeProfile = route.params.pokeProfile
+  console.log(`pokeProfile`, pokeProfile)
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -1359,7 +1360,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, []);
 
   useEffect(() => {
-    if (profileId && twoXMemeProfile) {
+      if(pokeProfile){
+        setLocalMatchData(pokeProfile)
+      } else if (profileId && twoXMemeProfile) {
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
       setLocalMatchData(shortcutProfile);
@@ -1370,7 +1373,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
       setLocalMatchData(matchProfileData);
     }
-  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile]);
+  }, [matchProfileData, profileId, pokeProfile, route.params.userProfile, shortcutProfile, twoXMemeProfile]);
 
   const callViewProfile = useRef(false);
   useEffect(() => {
@@ -1442,8 +1445,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   );
 
   const onPokeDismiss = useCallback(()=>{
-
-  },[])
+    navigateBack()
+  },[navigateBack])
   const onPokePress = useCallback(()=>{
 
   },[])
@@ -1458,6 +1461,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               isOnTop
               backgroundTime={totalBackgroundTime}
               forShortcut={shortcutProfile !== undefined}
+              isPokeProfile={!!pokeProfile}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
@@ -1521,7 +1525,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onPressSupervibe={onPressSendSupervibe}
           />
         </Modal>
-       {!!isPokeProfile && <PokeFooter gender={localMatchData?.otherUserProfile.gender} name={localMatchData?.otherUserProfile.firstName} onPokeDismiss={onPokeDismiss} onPokePress={onPokePress}/>}
+       {!!pokeProfile && <PokeFooter gender={localMatchData?.otherUserProfile.gender} name={localMatchData?.otherUserProfile.firstName} onPokeDismiss={onPokeDismiss} onPokePress={onPokePress}/>}
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}

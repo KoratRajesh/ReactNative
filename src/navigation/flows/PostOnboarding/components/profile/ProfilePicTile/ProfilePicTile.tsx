@@ -56,6 +56,7 @@ const ProfilePicTile = ({
   onPressMatchRec,
   likeSectionButton,
   activityStatus,
+  isPokeProfile=false
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -85,7 +86,7 @@ const ProfilePicTile = ({
     select: (data) => data.other['ugc-fc-badge'],
   });
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending';
+  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const showMatchRecNudge = useMemo(() => {
     if (compliment) return false;
