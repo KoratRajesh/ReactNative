@@ -25,7 +25,7 @@ import type { CardWithDataProps, Props } from './types';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { JSX, useCallback, useMemo, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
@@ -81,7 +81,7 @@ const CardContent = ({ userData }: Props) => {
       }
     },
   });
-  const variant = useMemo(() => 'blue', []);
+  const variant: 'blue' | 'green' = useMemo(() => 'blue', []);
   const isBFF = useMemo(() => matchDetails.isBffMatch, [matchDetails]);
   const profession = useMemo(
     () => ({
@@ -161,10 +161,13 @@ const CardContent = ({ userData }: Props) => {
   ) : (
     <View style={styles.wrapper}>
       <Animated.ScrollView
-        contentContainerStyle={{ gap: dimensions[9] }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
+        contentContainerStyle={{
+          gap: dimensions[9],
+          paddingBottom: dimensions[5],
+        }}
         onLayout={_setContentHeight}
         onScroll={updateScrollPercent}
       >

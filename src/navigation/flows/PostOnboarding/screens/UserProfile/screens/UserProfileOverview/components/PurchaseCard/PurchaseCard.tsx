@@ -63,6 +63,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         source: require('@images/common/read-receipt-icon.webp'),
         isVisible: data.itemsAvailable.readReceipt > 0,
       },
+      {
+        id: 5,
+        groupType: 'REMATCH',
+        label: `${Math.max(data.itemsAvailable.rematch, 0)} left`,
+        source: require('@images/common/re-match.webp'),
+        isVisible: data.itemsAvailable.rematch > 0,
+      },
     ];
     return chips;
   }, [data, hasPremium]);

@@ -55,7 +55,21 @@ const NewMatchesSection = () => {
       true
     );
 
-    const filterNotExpired = (objects) => {
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) =>
+          JSON.parse(m.chatroom as string)
+        ) as ChatRoom[]
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
+      );
+    });
+    /*const filterNotExpired = (objects) => {
       return objects
         .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
         .filter((chatroom) => {
@@ -69,7 +83,7 @@ const NewMatchesSection = () => {
     setChatrooms(sortChatRoomList(filterNotExpired(filteredObjects)));
     filteredObjects.addListener((collection) => {
       setChatrooms(sortChatRoomList(filterNotExpired(collection)));
-    });
+    });*/
     return () => {
       filteredObjects.removeAllListeners();
     };
@@ -113,16 +127,31 @@ const NewMatchesSection = () => {
     }
 
     const navigateToChatScreen = () => {
-      navigation.navigate('ChatMessages', {
-        screen: 'NonCSChatMessagesList',
-        params: {
-          chatRoomId: item.chatRoomId,
-          lastMessage: item.lastMessageDetails,
-          createdOn: item.createdOn,
-          usermatchType: chatRoomDetails.u1MatchActionType,
-          expireAfter: chatRoomDetails.expireAfter,
-        },
-      });
+      const msLeft =
+        (item.expireAfter ?? (item.createdOn ?? 0) + MS_IN_TWO_DAYS) -
+        Date.now();
+      if (msLeft > 0) {
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId: item.chatRoomId,
+            lastMessage: item.lastMessageDetails,
+            createdOn: item.createdOn,
+            usermatchType: chatRoomDetails.u1MatchActionType,
+          },
+        });
+      } else {
+        const matchDetails = chatRoomDetails?.userList?.find(
+          (userData) => userData.userId !== selfUserId
+        );
+        if (matchDetails && matchDetails.userId !== 18868) {
+          navigation.navigate('MatchProfile', {
+            chatRoomId: item.chatRoomId,
+            userId: matchDetails.userId,
+            showRematch: true,
+          });
+        }
+      }
     };
 
     return (

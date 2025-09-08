@@ -1,0 +1,35 @@
+import { View, Pressable } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { CrossIcon, StyledText } from '@components';
+import { colors } from '@foundation';
+import { Props } from './types';
+import styles from './styles';
+
+const RematchPurchaseSuccess = ({ onDismiss, label }: Props) => {
+  const title = `${label}. Start exploring now`;
+
+  return (
+    <View style={styles.wrapper}>
+      <Pressable style={styles.bgWrapper} onPress={onDismiss} />
+      <View style={styles.innerWrapper}>
+        <Pressable style={styles.closeButton} onPress={onDismiss}>
+          <CrossIcon
+            color={colors.primary.yaleBlue}
+            size={24}
+            strokeWidth={1.6}
+          />
+        </Pressable>
+        <View style={styles.infoWrap}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/re-match.webp')}
+            style={styles.rematchIcon}
+          />
+          <StyledText style={styles.infoText}>{title}</StyledText>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default RematchPurchaseSuccess;

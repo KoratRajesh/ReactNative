@@ -22,6 +22,7 @@ export type AvailableItemRaw = {
     two_x_memes: number;
     read_receipt: number;
     shortcut_profile: number;
+    rematch: number;
     candle: number;
     chocolate: number;
     crown: number;
@@ -38,6 +39,7 @@ export type AvailableItemRaw = {
     two_x_memes: number;
     read_receipt: number;
     shortcut_profile: number;
+    rematch: number;
     candle: number;
     chocolate: number;
     crown: number;
@@ -78,6 +80,7 @@ export type AvailableItems = {
     rose: number;
     aiMessage: number;
     shortcutProfile: number;
+    rematch: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -94,6 +97,7 @@ export type AvailableItems = {
     rose: number;
     aiMessage: number;
     shortcutProfile: number;
+    rematch: number;
   };
   premiumDetails: {
     validityType: string;

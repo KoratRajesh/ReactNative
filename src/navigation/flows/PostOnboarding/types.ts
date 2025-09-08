@@ -126,6 +126,7 @@ type PostOnboardingFlowStackParamList = {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
     from?: string;
+    showRematch?: boolean;
   };
   MatchFeedback: {
     userId: number;
