@@ -44,6 +44,7 @@ import { useReply } from '../../../../providers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { USER_CAME_COUNT } from '../Genie/constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -66,14 +67,12 @@ const InputBox = ({
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
   });
-  // const { bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
   const [showNudge, setShowNudge] = useState(false);
-  const aiRef = useRef<View>(null);
-  const nudgeY = useRef(0);
   const client = useQueryClient();
   const clearReply = () => dispatchReply({ type: 'clear' });
   const wrapperStyle = {
@@ -102,10 +101,7 @@ const InputBox = ({
           AsyncStorage.getItem(USER_CAME_COUNT),
         ]);
         if (!showNudge && userCameCount && parseInt(userCameCount) == 2) {
-          aiRef.current?.measure((x, y, width, height, pageX, pageY) => {
-            nudgeY.current = pageY - height * 1.1;
-            setShowNudge(true);
-          });
+          setShowNudge(true);
         }
       }
     };
@@ -297,7 +293,6 @@ const InputBox = ({
   }, [showNudge]);
   return (
     <View
-      ref={aiRef}
       style={[
         styles.wrapper,
         wrapperStyle,
@@ -345,6 +340,7 @@ const InputBox = ({
         )}
       </Show>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={showNudge}
@@ -356,10 +352,10 @@ const InputBox = ({
         >
           <View
             style={{
-              position: 'absolute',
-              top: nudgeY.current,
-              left: dimensions[4],
-              right: dimensions[4],
+              justifyContent: 'flex-end',
+              paddingHorizontal: dimensions[3],
+              paddingBottom: Math.max(28, bottom),
+              flex: 1,
             }}
           >
             <View
@@ -403,7 +399,7 @@ const InputBox = ({
                   withBackground
                   colorScheme="blue"
                   icon={<BotIcon size={24} />}
-                  size="xl"
+                  size="lg"
                   onPress={removeNudgeAndOpenAiChat}
                 />
               </View>
