@@ -51,7 +51,7 @@ interface MatchChatRoom extends ChatRoomBase, MatchChatRoomAttributes {
   matchReasonList: MatchReason[];
   u1MatchActionType?: MatchActionType;
   expireAfter?: number;
-  activatedRematch?: Record<number, number>;
+  activatedRematch?: Record<string, number>;
 }
 
 export type { MatchChatRoom };

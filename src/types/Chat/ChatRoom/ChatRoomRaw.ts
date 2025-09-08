@@ -107,7 +107,7 @@ interface ChatRoomRaw {
   is_input_disabled?: boolean;
   u1_match_action_type?: MatchActionType;
   expire_after?: number;
-  activated_rematch?: Record<number, number>;
+  activated_rematch?: Record<string, number>;
 }
 
 export type { ChatRoomRaw };
