@@ -95,6 +95,7 @@ function transformRawChatRoom(
         humorMatchPercentage: rawChatRoom.humor_match_percentage,
         u1MatchActionType: rawChatRoom.u1_match_action_type,
         expireAfter: rawChatRoom.expire_after,
+        activatedRematch: rawChatRoom.activated_rematch,
         matchReasonList: rawChatRoom.match_reasons
           ? transformMatchReason(rawChatRoom.match_reasons)
           : [],

@@ -46,7 +46,7 @@ const metaData = {
   },
   REMATCH: {
     source: require('@images/common/re-match.webp'),
-    metaText: `Know when your messages have been read with Read Receipts.`,
+    metaText: `You can use rematch to DM your expired matches`,
   },
 };
 const PaymentInvoiceModal = ({
