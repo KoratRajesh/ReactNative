@@ -20,10 +20,15 @@ import {
   ReportPostBottomSheet,
 } from './components';
 import {
+  InsightIntroTooltip,
+  InsightIntroduction,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
   InterventionQueryData,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   useShortcutTabVisible,
@@ -40,16 +45,14 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
-import {
-  InsightIntroduction,
-  InsightIntroTooltip,
-} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
@@ -59,8 +62,6 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
-import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -94,10 +95,15 @@ const MemeSwipeScreen = () => {
   }, [isFocused]);
   const appState = useRef(AppState.currentState);
 
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
+  const { data: userProfileData } = useUserDetailsQuery({
+    select: (data) => ({
+      percentageComplete: data.profileCompletionPercentage ?? 0,
+      userId: data.userId,
+    }),
   });
-
+  const { processNextIntervention } = useInterventionQueue(
+    userProfileData?.userId ?? 0
+  );
   const client = useQueryClient();
 
   /**
@@ -119,7 +125,10 @@ const MemeSwipeScreen = () => {
       const status = await NotificationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
       if (isPermissionGranted) {
-        if (!config.editProfileInterventionShownAt && percentComplete < 80) {
+        if (
+          !config.editProfileInterventionShownAt &&
+          (userProfileData?.percentageComplete ?? 0) < 80
+        ) {
           client.setQueryData(
             QueryKeyGenerator.Intervention(),
             (data: InterventionQueryData) => {
@@ -163,7 +172,10 @@ const MemeSwipeScreen = () => {
         }
       }
     } else if (config.matchRecCount === 2) {
-      if (!config.editProfileInterventionShownAt && percentComplete < 80) {
+      if (
+        !config.editProfileInterventionShownAt &&
+        (userProfileData?.percentageComplete ?? 0) < 80
+      ) {
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -190,7 +202,12 @@ const MemeSwipeScreen = () => {
         }
       }
     }
-  }, [client, config, hasSignedUpViaEmail, percentComplete]);
+  }, [
+    client,
+    config,
+    hasSignedUpViaEmail,
+    userProfileData?.percentageComplete,
+  ]);
 
   useEffect(() => {
     handleInterventions();
@@ -904,7 +921,10 @@ const MemeSwipeScreen = () => {
         visible={showTwoXMemeModal}
       >
         <TwoxProfilesActivatedModal
-          onDismiss={() => setShowTwoXMemeModal(false)}
+          onDismiss={() => {
+            setShowTwoXMemeModal(false);
+            processNextIntervention();
+          }}
         />
       </Modal>
     </MemeShareSheetProvider>
