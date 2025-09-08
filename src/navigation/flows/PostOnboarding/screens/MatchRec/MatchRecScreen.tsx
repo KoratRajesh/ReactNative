@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import {
+  BaseButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -9,6 +10,7 @@ import {
   OutlinedText,
   ScreenFrame,
   Show,
+  StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -37,6 +39,7 @@ import ReportProfileSheets, {
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type {
+  Gender,
   InitData,
   Interest,
   MatchReaction,
@@ -225,7 +228,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-
+  const [isPokeProfile, setIsPokeProfile] = useState(false)
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -1438,6 +1441,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [profileId, shortcutProfile]
   );
 
+  const onPokeDismiss = useCallback(()=>{
+
+  },[])
+  const onPokePress = useCallback(()=>{
+
+  },[])
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
@@ -1512,6 +1521,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onPressSupervibe={onPressSendSupervibe}
           />
         </Modal>
+       {!!isPokeProfile && <PokeFooter gender={localMatchData?.otherUserProfile.gender} name={localMatchData?.otherUserProfile.firstName} onPokeDismiss={onPokeDismiss} onPokePress={onPokePress}/>}
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}
@@ -1671,7 +1681,33 @@ const Header = React.memo(
     );
   }
 );
-
+const WINDOW_WIDTH = Dimensions.get('window').width
+const PokeFooter = React.memo(({gender,onPokePress,onPokeDismiss,name}:{gender?:Gender,onPokePress:()=>void,onPokeDismiss:()=>void,name?:string}) => {
+  const {bottom} = useSafeAreaInsets()
+  const getPronoun = useCallback((gender?:Gender)=>{
+    if(!gender){
+      return ''
+    }
+    return gender?.toLowerCase()=='female'?'her':gender?.toLowerCase()=='male'?'his':'their'
+  },[])
+  return <View style={{width:WINDOW_WIDTH,paddingTop:dimensions[3], paddingBottom:bottom,paddingHorizontal:dimensions[4],backgroundColor:colors.typography.vampireBlack}}>
+    <StyledText style={{color:colors.common.white,textAlign:'center'}} variant='b2'>
+      {`You can poke ${name} and move to the top of ${getPronoun(gender)} matches!`}
+    </StyledText>
+      <View style={{height:dimensions[4]}}/>
+      <BaseButton
+          label={`Poke ${getPronoun(gender)}`}
+          icon={
+            <FastImage source={require('@images/poke/poke.webp')} style={{width:dimensions[4],aspectRatio:1}}/>
+          }
+          onPress={onPokePress}
+        />
+         <View style={{height:dimensions[4]}}/>
+         <StyledText style={{color:colors.semantics.cinnamonRedRed_1,textAlign:'center'}} variant='b1-m' onPress={onPokeDismiss}>
+         Don’t want to Poke
+         </StyledText>
+  </View>
+});
 const ModalProvider = React.memo(
   ({
     isPopularModalVisible,
