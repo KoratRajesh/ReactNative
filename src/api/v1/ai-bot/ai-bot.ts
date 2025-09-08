@@ -280,47 +280,48 @@ export const getUserPromptFeedback = async ({
   return data;
 };
 
-const sendGenieMessage = async (payload:GenieMessageModelRaw) => {
-  const {success,data} = await fetcher('/ai-bot/v1/genie/message/send',{
-    method:'POST',
-    body:JSON.stringify(payload),
-  })
-  console.log(">>data",data,success)
+const sendGenieMessage = async (payload: GenieMessageModelRaw) => {
+  const { data } = await fetcher('/ai-bot/v1/genie/message/send', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
   return data;
-}
+};
 
-const createChatRoom = async({
+const createChatRoom = async ({
   matchChatRoomId,
-}:CreateGenieChatRoomParams) => {
-  const {success,data} = await fetcher<CreateGenieChatRoomResponse>('/ai-bot/v1/genie/chatroom/create',{
-    method:'POST',
-    body:JSON.stringify({match_chatroom_id:matchChatRoomId}),
-  })
-  console.log(">>data",data,success)
+}: CreateGenieChatRoomParams) => {
+  const { data } = await fetcher<CreateGenieChatRoomResponse>(
+    '/ai-bot/v1/genie/chatroom/create',
+    {
+      method: 'POST',
+      body: JSON.stringify({ match_chatroom_id: matchChatRoomId }),
+    }
+  );
   return data;
-}
+};
 
-const retryMessage = async(payload:RetryMessageParams) => {
-  const {success,data} = await fetcher('/ai-bot/v1/genie/message/retry',{
-    method:'POST',
-    body:JSON.stringify(payload),
-  })
+const retryMessage = async (payload: RetryMessageParams) => {
+  const { data } = await fetcher('/ai-bot/v1/genie/message/retry', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
   return data;
-}
+};
 
-const getGeneiResponseLanguage = async ()=>{
-  const {success,data} = await fetcher('/ai-bot/v1/genie/preferences',{
-    method:'GET',
-  })
+const getGeneiResponseLanguage = async () => {
+  const { data } = await fetcher('/ai-bot/v1/genie/preferences', {
+    method: 'GET',
+  });
   return data;
-}
-const setGeneiResponseLanguage = async (payload:{languages: string[]})=>{
-  const {success,data} = await fetcher('/ai-bot/v1/genie/preferences',{
-    method:'POST',
-    body:JSON.stringify(payload),
-  })
+};
+const setGeneiResponseLanguage = async (payload: { languages: string[] }) => {
+  const { data } = await fetcher('/ai-bot/v1/genie/preferences', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
   return data;
-}
+};
 export {
   sendFeedback,
   sendMessageToBot,
@@ -334,5 +335,5 @@ export {
   createChatRoom,
   retryMessage,
   getGeneiResponseLanguage,
-  setGeneiResponseLanguage
+  setGeneiResponseLanguage,
 };
