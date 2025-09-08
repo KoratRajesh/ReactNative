@@ -19,6 +19,7 @@ import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
+import { addDeepLinkListener, removeDeepLinkListener, type DeepLinkData } from '@utils/deepLinkingUtils';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -46,6 +47,7 @@ export type TimeRef = {
   time: number;
   name: string;
 };
+
 const DeepLinking = ({ children }: Props) => {
   useEmbrace({
     ios: {
@@ -157,6 +159,41 @@ const DeepLinking = ({ children }: Props) => {
       time: new Date().getTime(),
     };
   }, [queryClient]);
+
+  // saperate useeffect hook for Deep linking event listener 
+  useEffect(() => {
+    const deepLinkListener = addDeepLinkListener((data: DeepLinkData) => {
+      
+      if (data?.type === 'chat' && data?.chatRoomId) {
+        if (navigationRef.current) {
+          const navigation = navigationRef.current;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (navigation as any).navigate('ChatMessages', {
+            screen: 'NonCSChatMessagesList',
+            params: {
+              chatRoomId: data.chatRoomId,
+              lastMessage: data.lastMessage || null,
+              selectedTab: data.selectedTab
+            },
+          });
+        }
+      }else if(data?.type === 'GenieSettings'){
+        if (navigationRef.current) {
+          const navigation = navigationRef.current;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (navigation as any).navigate('GenieSettings', {
+            chatRoomId: data.chatRoomId
+          });
+        }
+      }
+    });
+
+    return () => {
+      if (typeof deepLinkListener === 'string') {
+        removeDeepLinkListener(deepLinkListener);
+      }
+    };
+  }, []);
 
   return (
     <NavigationContainer

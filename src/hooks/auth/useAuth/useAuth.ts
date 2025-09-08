@@ -22,6 +22,7 @@ import crashlytics from '@react-native-firebase/crashlytics';
 import { create } from 'zustand';
 import { queryClient } from '@providers';
 import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -583,6 +584,7 @@ const useAuth = create<Auth>((set, get) => ({
       await auth().signOut();
       primitiveStorage.clearAll();
       primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
+      AsyncStorage.clear();
       AnalyticsManager.sendAppEventToAdjust(
         AdjustEventTokenEnum.DeletedAccount
       );

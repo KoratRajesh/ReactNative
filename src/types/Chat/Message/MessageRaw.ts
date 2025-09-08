@@ -2,6 +2,7 @@ import { AskAQuestionRaw, IceBreakerRaw, ReactionRaw } from '../MessageMeta';
 
 import { MatchUserActionsRaw } from '@api/v3/matches/types';
 import { MediaRaw } from '../Content';
+import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
 
 interface MessageBaseRaw {
   /** @description Epoch timestamp at which the message was sent by the user. */
@@ -266,6 +267,7 @@ type MessageRaw =
   | AIGiftNudgeRaw
   | LinkActionMessageRaw
   | POVReplyMessageRaw
-  | CsQueryInitiationMessageRaw;
+  | CsQueryInitiationMessageRaw
+  | GenieMessageModelRaw;
 
 export type { MessageRaw };
