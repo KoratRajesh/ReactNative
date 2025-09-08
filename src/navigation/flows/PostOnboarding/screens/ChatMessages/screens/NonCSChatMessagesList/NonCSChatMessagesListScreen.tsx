@@ -343,6 +343,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
 
+  const rematchInfo = useMemo(() => {
+    const activatedRematch = data?.activatedRematch as
+      | Record<string, number>
+      | undefined;
+    if (!activatedRematch) return undefined;
+    const { userId } = Object.entries(activatedRematch).reduce(
+      (latest, [userId, ts]) =>
+        ts > latest.ts ? { userId: Number(userId), ts } : latest,
+      { userId: null as number | null, ts: -Infinity }
+    );
+    return userId === selfUserId
+      ? `You rematched with ${otherUserData?.firstName ?? ''}`
+      : `${otherUserData?.firstName ?? ''} rematched with you`;
+  }, [data?.activatedRematch, otherUserData?.firstName, selfUserId]);
+
   const isReadReceiptEnabled =
     data &&
     data.activatedReadReceipts &&
@@ -1267,6 +1282,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               lastReadTime={otherUserData?.lastReadTime ?? 0}
               openPickupLineSheet={_openPickupLineSheet}
               otherUserName={otherUserData?.firstName ?? ''}
+              rematchInfo={rematchInfo}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
               showAiPickupline={showAiPickupline}

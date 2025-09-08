@@ -22,6 +22,7 @@ interface Props {
   isCommunityChat?: boolean;
   chatroomIdentifier?: string;
   usermatchType?: MatchActionType;
+  rematchInfo?: string;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

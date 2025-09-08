@@ -46,6 +46,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       openPickupLineSheet,
       usermatchType,
       showAiPickupline,
+      rematchInfo,
     },
     listRef
   ) => {
@@ -302,6 +303,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 data={{
@@ -319,6 +321,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 data={jsonMessage}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 onClickAppAction={onClickAppAction}
@@ -397,6 +400,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               data={jsonMessage}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
+              rematchInfo={rematchInfo}
               selfUserId={selfId}
               usermatchType={usermatchType}
               onClickAppAction={onClickAppAction}
@@ -475,6 +479,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
+        rematchInfo,
         usermatchType,
         openReportSheets,
         showAiPickupline,
@@ -495,7 +500,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return item.createdAt.toString();
         }
       }
-    },[])
+    }, []);
 
     const reportProfile = useCallback(
       (data: ReportFnProps) => {
@@ -531,40 +536,47 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [currMessageId, messages, onReportProfile]
     );
-    const _onScroll = useCallback((event) => {
-      if (
-        isclosetobottom({
-          contentoffset: event.nativeEvent.contentOffset,
-          contentsize: event.nativeEvent.contentSize,
-          layoutmeasurement: event.nativeEvent.layoutMeasurement,
-        })
-      ) {
-        if (!isFetching && hasNextPage) {
-          fetchNextPage();
+    const _onScroll = useCallback(
+      (event) => {
+        if (
+          isclosetobottom({
+            contentoffset: event.nativeEvent.contentOffset,
+            contentsize: event.nativeEvent.contentSize,
+            layoutmeasurement: event.nativeEvent.layoutMeasurement,
+          })
+        ) {
+          if (!isFetching && hasNextPage) {
+            fetchNextPage();
+          }
         }
-      }
-    },[fetchNextPage, hasNextPage, isFetching])
-    const _onScrollToIndexFailed = useCallback((info) => {
-      scrollToIndexOrOffset({
-        offset: info.averageItemLength * info.index,
-      });
-      setTimeout(() => {
-        if (messages.length !== 0 && listRef !== null) {
-          scrollToIndexOrOffset({
-            index: info.index,
-          });
-        }
-      }, 100);
-    },[listRef, messages.length, scrollToIndexOrOffset])
-    const _onViewableItemsChanged = useCallback(({ viewableItems }) => {
-      if (
-        viewableItems.map((i) => i.index).includes(highlightIndex)
-      ) {
+      },
+      [fetchNextPage, hasNextPage, isFetching]
+    );
+    const _onScrollToIndexFailed = useCallback(
+      (info) => {
+        scrollToIndexOrOffset({
+          offset: info.averageItemLength * info.index,
+        });
         setTimeout(() => {
-          setHighlightIndex(-1);
-        }, 500);
-      }
-    },[highlightIndex])
+          if (messages.length !== 0 && listRef !== null) {
+            scrollToIndexOrOffset({
+              index: info.index,
+            });
+          }
+        }, 100);
+      },
+      [listRef, messages.length, scrollToIndexOrOffset]
+    );
+    const _onViewableItemsChanged = useCallback(
+      ({ viewableItems }) => {
+        if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
+          setTimeout(() => {
+            setHighlightIndex(-1);
+          }, 500);
+        }
+      },
+      [highlightIndex]
+    );
     useEffect(() => {
       const handleAppStateChange = (nextAppState: AppStateStatus) => {
         setAppState(nextAppState);
@@ -681,6 +693,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     data={lastMessage!}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
+                    rematchInfo={rematchInfo}
                     selfUserId={selfId}
                     usermatchType={usermatchType}
                     onReportProfile={openReportSheets}
