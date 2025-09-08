@@ -1,12 +1,17 @@
 import { View, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { CrossIcon, StyledText } from '@components';
+import { ChatIcon, CrossIcon, PrimaryButton, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
 
-const RematchPurchaseSuccess = ({ onDismiss, label }: Props) => {
-  const title = `${label}. Start exploring now`;
+const RematchPurchaseSuccess = ({
+  onDismiss,
+  label,
+  name,
+  onPressRematch,
+}: Props) => {
+  const title = `${label}. ${`DM💬 ${name} now!`}`;
 
   return (
     <View style={styles.wrapper}>
@@ -26,6 +31,12 @@ const RematchPurchaseSuccess = ({ onDismiss, label }: Props) => {
             style={styles.rematchIcon}
           />
           <StyledText style={styles.infoText}>{title}</StyledText>
+          <PrimaryButton
+            icon={<ChatIcon color={colors.common.white} size={16} />}
+            label={`Rematch ${name}`}
+            size="lg"
+            onPress={onPressRematch}
+          />
         </View>
       </View>
     </View>

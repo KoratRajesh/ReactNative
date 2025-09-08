@@ -13,4 +13,5 @@ export type RematchViewProps = {
   isLoading: boolean;
   totalTime: number;
   availableRematch: number;
+  name: string;
 };

@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.black,
-    opacity: 0.75,
+    opacity: 0.6,
   },
   closeButton: {
     alignSelf: 'flex-end',
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
-  infoWrap: { gap: 24 },
+  infoWrap: { gap: dimensions[6] },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,

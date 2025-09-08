@@ -14,7 +14,10 @@ import type {
 } from './screens';
 import type {
   ChatRoom,
+  DateStampMessage,
   Intervention,
+  MatchActionType,
+  Message,
   OfferVisibleOn,
   PurchasableGroupTypes,
 } from '@types';
@@ -127,6 +130,11 @@ type PostOnboardingFlowStackParamList = {
     userId: number;
     from?: string;
     showRematch?: boolean;
+    name?: string;
+    lastMessage?: Exclude<Message, DateStampMessage> | null;
+    usermatchType?: MatchActionType;
+    createdOn?: number;
+    showDeletedModal?: () => void;
   };
   MatchFeedback: {
     userId: number;

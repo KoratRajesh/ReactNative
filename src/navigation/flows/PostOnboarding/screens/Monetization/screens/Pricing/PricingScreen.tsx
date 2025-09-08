@@ -21,7 +21,7 @@ import {
   Header,
   LoaderModal,
   Pagination,
-  PaymentErrorModal,
+  PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessModal,
   ReadReceiptsInfoSheet,
@@ -55,6 +55,7 @@ import {
   ProductDetails,
 } from '@api/v1/products/types';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
+import { PurchasableGroupTypes } from '@types';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -68,7 +69,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the error animation
-  const errorLottieRef = useRef<AnimatedLottieView>(null);
+  // const errorLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
@@ -141,8 +142,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const [bulletYOffset, setBulletYOffset] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [errorCode, setErrorCode] = useState<string>();
+  // const [errorMessage, setErrorMessage] = useState<string>();
+  // const [errorCode, setErrorCode] = useState<string>();
+  const [currentGroupType, setCurrentGroupType] =
+    useState<PurchasableGroupTypes>();
 
   const { data: initData } = useFetchInitData({});
 
@@ -203,8 +206,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
           });
           return;
         }
-        setErrorMessage(error);
-        setErrorCode(errorCode);
+        // setErrorMessage(error);
+        // setErrorCode(errorCode);
         logErrorEvents('Appeared', {
           groupType: selectedPlans[index]?.productDetails?.groupType,
           reason: error ?? '',
@@ -215,8 +218,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         } else {
           purchaseTrackerRef.current = false;
           setErrorModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
+          // setErrorMessage(undefined);
+          // setErrorCode(undefined);
         }
       }
     },
@@ -430,6 +433,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onPressPurchase = useCallback(async () => {
     const { productDetails, id } = selectedPlans[index];
     setHasInitiatedPurchase(true);
+    setCurrentGroupType(productDetails?.groupType);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -657,13 +661,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
             groupType: selectedPlans[index]?.productDetails?.groupType,
           });
           setPendingModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
+          // setErrorMessage(undefined);
+          // setErrorCode(undefined);
         }}
       />
 
       {/* error modal */}
-      <PaymentErrorModal
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={errorModalVisivle ? hasInitiatedPurchase : false}
+      >
+        <PaymentFailedModal
+          groupType={currentGroupType ?? 'SUBSCRIPTION'}
+          onClose={() => {
+            setErrorModalVisivle(false);
+          }}
+        />
+      </Modal>
+      {/* <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
         isModalVisible={errorModalVisivle ? hasInitiatedPurchase : false}
@@ -679,7 +696,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           setErrorMessage(undefined);
           setErrorCode(undefined);
         }}
-      />
+      /> */}
 
       {/* success modal */}
       <Modal

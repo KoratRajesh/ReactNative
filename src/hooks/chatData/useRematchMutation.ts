@@ -1,8 +1,15 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { rematch } from '@api';
 import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
+import { AvailableItemsQueryData } from '@hooks/products';
 
 type Remath = typeof rematch;
 type ApiParams = Parameters<Remath>[0];
@@ -22,6 +29,7 @@ const useRematchMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
 
   const rematchMutation = useMutation({
     mutationFn: async ({ chatRoomId }) => {
@@ -51,6 +59,20 @@ const useRematchMutation = ({
       if (onSuccess) {
         onSuccess(data, variables, context);
       }
+      queryClient.setQueryData(
+        QueryKeyGenerator.AvailableItems(),
+        (old: AvailableItemsQueryData) => {
+          return {
+            ...old,
+            itemsAvailable: {
+              ...old.itemsAvailable,
+              rematch:
+                data.updated_purchase_details?.items_available.rematch ??
+                old.itemsAvailable?.rematch,
+            },
+          };
+        }
+      );
     },
     onError: (error, data, deletedMessages) => {
       Logger.error({ error: error as Error });

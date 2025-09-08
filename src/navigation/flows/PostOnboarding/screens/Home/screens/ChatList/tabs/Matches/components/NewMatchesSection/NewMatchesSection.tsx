@@ -26,6 +26,7 @@ import { colors } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { AskAiTooltipProps } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import RematchUserDeleteModal from '../RematchUserDeleteModal';
 
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
@@ -89,6 +90,9 @@ const NewMatchesSection = () => {
     };
   }, [realm]);
 
+  const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
+  const [userName, setUserName] = useState('');
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isViewLoaded, setIsViewLoaded] = useState(false);
   const [listCoordinateY, setListCoordinateY] = useState(0);
@@ -126,6 +130,10 @@ const NewMatchesSection = () => {
       return null;
     }
 
+    const onUserDeleted = () => {
+      setShowDeleteUserModal(true);
+    };
+
     const navigateToChatScreen = () => {
       const msLeft =
         (item.expireAfter ?? (item.createdOn ?? 0) + MS_IN_TWO_DAYS) -
@@ -145,10 +153,17 @@ const NewMatchesSection = () => {
           (userData) => userData.userId !== selfUserId
         );
         if (matchDetails && matchDetails.userId !== 18868) {
+          const name = matchDetails.firstName ?? '';
+          setUserName(name);
           navigation.navigate('MatchProfile', {
             chatRoomId: item.chatRoomId,
             userId: matchDetails.userId,
             showRematch: true,
+            name: name,
+            lastMessage: item.lastMessageDetails,
+            createdOn: item.createdOn,
+            usermatchType: chatRoomDetails.u1MatchActionType,
+            showDeletedModal: onUserDeleted,
           });
         }
       }
@@ -323,6 +338,19 @@ const NewMatchesSection = () => {
             />
           </View>
         </MatchTimerModal>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showDeleteUserModal ? isFocused : false}
+      >
+        <RematchUserDeleteModal
+          name={userName}
+          onDismiss={() => {
+            setShowDeleteUserModal(false);
+          }}
+        />
       </Modal>
     </>
   );

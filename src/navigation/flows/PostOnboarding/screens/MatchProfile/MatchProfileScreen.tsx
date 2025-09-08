@@ -1,5 +1,6 @@
 import {
   BottomSheetProvider,
+  ChatIcon,
   PrimaryButton,
   RefreshIcon,
   ScreenFrame,
@@ -12,7 +13,7 @@ import { ChatRoomIdProvider } from './providers';
 import type { Props, RematchViewProps } from './types';
 import { StackActions } from '@react-navigation/native';
 import { Modal, Pressable, View } from 'react-native';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,6 +44,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   const matchChatRoomId = route.params.chatRoomId;
   const matchId = route.params.userId;
   const from = route.params.from;
+  const name = route.params.name ?? '';
   const showRematch = route.params.showRematch ?? false;
   const { mutate } = useViewProfileMutation({});
   const navigateBack = useCallback(() => {
@@ -51,15 +53,41 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation]);
 
+  const navigateChat = useCallback(() => {
+    navigation.replace('ChatMessages', {
+      screen: 'NonCSChatMessagesList',
+      params: {
+        chatRoomId: matchChatRoomId,
+        lastMessage: route.params.lastMessage,
+        createdOn: route.params.createdOn,
+        usermatchType: route.params.usermatchType,
+      },
+    });
+  }, [
+    matchChatRoomId,
+    navigation,
+    route.params.createdOn,
+    route.params.lastMessage,
+    route.params.usermatchType,
+  ]);
+
   const { mutateAsync: deleteChatroom } = useBlockUserMutation({
     onSuccess: navigateBack,
   });
 
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
-    onSuccess: navigateBack,
+    onSuccess: (data) => {
+      if (data.is_activated_now) {
+        navigateChat();
+      } else {
+        if (route.params.showDeletedModal) route.params.showDeletedModal();
+        navigateBack();
+      }
+    },
   });
 
-  //Rematch payment
+  // ⚠️ When adding new GroupType payments to this screen,
+  // ensure the success modal is handled correctly based on the payment type.
   // const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -78,8 +106,12 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     },
     []
   );
+  const onDismissModal = () => {
+    setIsInvoiceModalVisible(false);
+  };
 
   const onPressRematch = async () => {
+    onDismissModal();
     if (availableRematch > 0) {
       rematch({ chatRoomId: matchChatRoomId });
     } else {
@@ -131,6 +163,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               <RematchView
                 availableRematch={availableRematch}
                 isLoading={isRemathcing}
+                name={name}
                 totalTime={totalTime}
                 onPressDeleteChatroom={onPressDeleteChatroom}
                 onPressRematch={onPressRematch}
@@ -145,7 +178,9 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
           >
             <RematchPurchaseSuccess
               label={invoiceTitle}
-              onDismiss={() => setIsInvoiceModalVisible(false)}
+              name={name}
+              onDismiss={onDismissModal}
+              onPressRematch={onPressRematch}
             />
           </Modal>
         </ScreenFrame>
@@ -160,6 +195,7 @@ const RematchView = ({
   isLoading,
   availableRematch,
   totalTime,
+  name,
 }: RematchViewProps) => {
   const { bottom } = useSafeAreaInsets();
   const bottomStyle = {
@@ -178,12 +214,16 @@ const RematchView = ({
       <View style={styles.buttonsWrap}>
         <PrimaryButton
           isLoading={isLoading}
-          label="Rematch"
+          label={availableRematch > 0 ? `Rematch ${name}` : `Rematch`}
           size="lg"
           icon={
-            <View style={styles.refreshIcon}>
-              <RefreshIcon />
-            </View>
+            availableRematch ? (
+              <ChatIcon color={colors.common.white} size={16} />
+            ) : (
+              <View style={styles.refreshIcon}>
+                <RefreshIcon />
+              </View>
+            )
           }
           onPress={onPressRematch}
         />
