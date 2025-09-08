@@ -143,7 +143,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
-  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+  const { data, isLoading: chatRoomDetailsLoading } = useChatRoomDetailsQuery({
+    roomId: chatRoomId,
+  });
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -1365,7 +1367,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 </StyledText>
               </View>
             </Show>
-            {isDeleted || isSchmoozeStoriesChatRoom ? null : (
+            {isDeleted ||
+            isSchmoozeStoriesChatRoom ||
+            chatRoomDetailsLoading ? null : (
               <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
             )}
             {!!showLinearGradientBg && (
@@ -1386,7 +1390,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               source={require('@images/common/doodle-black.webp')}
               style={styles.doodle}
             />
-            {isDeleted || isSchmoozeStoriesChatRoom ? (
+            {isDeleted ||
+            isSchmoozeStoriesChatRoom ||
+            chatRoomDetailsLoading ? (
               <MessageList
                 ref={listRef}
                 _aiHelperCallback={_aiHelperCallback}

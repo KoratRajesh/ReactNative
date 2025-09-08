@@ -193,7 +193,11 @@ const ChatRoomSheet = React.memo(
           filteredObjects
             .map((m) => JSON.parse(m.chatroom as string))
             .filter(
-              (chatroom) => !chatroom.userIds?.includes(filterId)
+              (chatroom) =>
+                !chatroom.userIds?.includes(filterId) &&
+                !chatroom?.invisibleToUserIds?.length &&
+                !chatroom?.isDeleted &&
+                !chatroom?.isClosed
             ) as ChatRoom[]
         )
       );
@@ -203,7 +207,11 @@ const ChatRoomSheet = React.memo(
             collection
               .map((m) => JSON.parse(m.chatroom as string))
               .filter(
-                (chatroom) => !chatroom.userIds?.includes(filterId)
+                (chatroom) =>
+                  !chatroom.userIds?.includes(filterId) &&
+                  !chatroom?.invisibleToUserIds?.length &&
+                  !chatroom?.isDeleted &&
+                  !chatroom?.isClosed
               ) as ChatRoom[]
           )
         );
