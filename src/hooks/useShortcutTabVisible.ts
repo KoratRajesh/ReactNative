@@ -1,9 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
-import { EventEmitter } from 'events';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { usePaginatedShortcutMatchQuery } from './matchData';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useEffect, useMemo, useState } from 'react';
+
+import { EventEmitter } from 'events';
 import { useInitDataMutation } from './misc';
+import { usePaginatedShortcutMatchQuery } from './matchData';
 
 const storageEvents = new EventEmitter();
 const setStorageValue = (key: string, value: boolean) => {
@@ -31,7 +32,7 @@ const useShortcutTabVisible = (): boolean => {
   // Compute eligibility
   const isEligibleForShortcut = useMemo(() => {
     const lastPage = shortcutData?.pages?.[shortcutData.pages.length - 1];
-    if (!lastPage) return undefined;
+    if (!lastPage) return false;
     return (
       lastPage.isEligibleForShortcutV2 ||
       (lastPage.pendingMatchesTotalCount ?? 0) > 0
@@ -40,7 +41,7 @@ const useShortcutTabVisible = (): boolean => {
 
   // Sync state & storage
   useEffect(() => {
-    if (isEligibleForShortcut === undefined) return;
+    // if (isEligibleForShortcut === undefined) return;
     if (!visible && isEligibleForShortcut) {
       setStorageValue(MetaInfoStorageKeys.isEligibleForShortcut, true);
       setVisible(true);

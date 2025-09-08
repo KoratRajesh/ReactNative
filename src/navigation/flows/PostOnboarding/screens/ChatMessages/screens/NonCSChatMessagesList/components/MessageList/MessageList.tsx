@@ -47,6 +47,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       usermatchType,
       showAiPickupline,
       rematchInfo,
+      _aiHelperCallback,
     },
     listRef
   ) => {
@@ -299,6 +300,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return (
             <View style={messageWrapperStyle}>
               <Message
+                enableNewLongPressUi
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
@@ -316,6 +319,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onRetry={onRetry}
               />
               <Message
+                enableNewLongPressUi
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 data={jsonMessage}
@@ -395,6 +400,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         return (
           <View style={messageWrapperStyle}>
             <Message
+              enableNewLongPressUi
+              _aiHelperCallback={_aiHelperCallback}
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
               data={jsonMessage}
@@ -475,6 +482,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         highlightIndex,
         selfId,
         messages,
+        _aiHelperCallback,
         avatarUrl,
         chatRoomId,
         isDeleted,

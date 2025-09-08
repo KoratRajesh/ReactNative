@@ -12,15 +12,17 @@ const MenuOption = ({
   label,
   onPress,
   labelColor = colors.typography.vampireBlack,
+  iconPosition = 'right',
 }: Props) => {
   const labelStyle = { color: labelColor };
 
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
+      {iconPosition === 'left' && icon}
       <StyledText style={labelStyle} variant="b2-m">
         {label}
       </StyledText>
-      {icon}
+      {iconPosition === 'right' && icon}
     </Pressable>
   );
 };

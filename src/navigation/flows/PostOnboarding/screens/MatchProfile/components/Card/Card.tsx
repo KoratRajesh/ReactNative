@@ -31,7 +31,7 @@ import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
 import styles from './styles';
 
-const Card = ({ userId }: CardWithDataProps) => {
+const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
   // useScreenCapture();
@@ -51,12 +51,12 @@ const Card = ({ userId }: CardWithDataProps) => {
         </View>
       }
     >
-      <CardContent userData={data!} />
+      <CardContent paddingBottom={paddingBottom} userData={data!} />
     </Show>
   );
 };
 
-const CardContent = ({ userData }: Props) => {
+const CardContent = ({ userData, paddingBottom }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
@@ -166,7 +166,7 @@ const CardContent = ({ userData }: Props) => {
         style={styles.card}
         contentContainerStyle={{
           gap: dimensions[9],
-          paddingBottom: dimensions[5],
+          paddingBottom: paddingBottom || dimensions[5],
         }}
         onLayout={_setContentHeight}
         onScroll={updateScrollPercent}

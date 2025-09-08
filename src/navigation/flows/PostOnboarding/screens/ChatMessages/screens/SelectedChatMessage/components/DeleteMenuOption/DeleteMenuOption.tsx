@@ -8,7 +8,7 @@ import { DeleteIcon } from '@components';
 import MenuOption from '../MenuOption';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
-
+import { View } from 'react-native';
 const DeleteMenuOption = ({
   chatRoomId,
   messageId,
@@ -41,10 +41,16 @@ const DeleteMenuOption = ({
 
   return (
     <MenuOption
+      iconPosition="left"
       label="Delete"
       labelColor={colors.semantics.cinnamonRed}
       icon={
-        <DeleteIcon color={colors.semantics.cinnamonRed} size={dimensions[5]} />
+        <View style={{ marginRight: dimensions[2] }}>
+          <DeleteIcon
+            color={colors.semantics.cinnamonRed}
+            size={dimensions[5]}
+          />
+        </View>
       }
       onPress={deleteMessage}
     />

@@ -55,6 +55,8 @@ const Message = ({
   isCommunityChat,
   usermatchType,
   rematchInfo,
+  enableNewLongPressUi,
+  _aiHelperCallback,
   ...props
 }: Props) => {
   // const navigation = useNavigation<NavigationProp>();
@@ -73,7 +75,9 @@ const Message = ({
     case 'povReply':
       return (
         <UserSentMessageWithGesture
+          _aiHelperCallback={_aiHelperCallback}
           chatRoomId={chatRoomId}
+          enableNewLongPressUi={enableNewLongPressUi}
           isBotChatroom={isAIBotChatroom}
           isCommunityChat={isCommunityChat}
           message={data}
@@ -136,8 +140,10 @@ const Message = ({
       } else {
         return (
           <UserSentMessageWithGesture
+            _aiHelperCallback={_aiHelperCallback}
             chatRoomId={chatRoomId}
             chatroomIdentifier={chatroomIdentifier}
+            enableNewLongPressUi={enableNewLongPressUi}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -237,6 +243,7 @@ const UserSentMessageWithGesture = ({
   isDeletedChatroom,
   matchProfilePhoto,
   message,
+  enableNewLongPressUi,
   onClickAppAction,
   onPressFeedback,
   onPressReply,
@@ -244,6 +251,7 @@ const UserSentMessageWithGesture = ({
   otherUserName,
   selfUserId,
   isCommunityChat,
+  _aiHelperCallback,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -273,6 +281,8 @@ const UserSentMessageWithGesture = ({
             navigation.navigate('SelectedChatMessage', {
               chatRoomId,
               message,
+              enableNewLongPressUi,
+              _aiHelperCallback,
               otherUserName,
               chatroomIdentifier,
               isAIBotChatroom: isBotChatroom,
@@ -290,8 +300,10 @@ const UserSentMessageWithGesture = ({
       }
     }, 300);
   }, [
+    _aiHelperCallback,
     chatRoomId,
     chatroomIdentifier,
+    enableNewLongPressUi,
     isBotChatroom,
     isCommunityChat,
     message,

@@ -135,6 +135,8 @@ type PostOnboardingFlowStackParamList = {
     usermatchType?: MatchActionType;
     createdOn?: number;
     showDeletedModal?: () => void;
+    chatIdeaCallback?: () => void;
+    otherUserPronoun?: string;
   };
   MatchFeedback: {
     userId: number;
