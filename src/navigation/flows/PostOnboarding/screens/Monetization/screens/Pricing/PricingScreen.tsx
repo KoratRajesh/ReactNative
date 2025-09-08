@@ -252,9 +252,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
         validityCount,
         validityType,
         groupType: selectedPlans[index]?.productDetails?.groupType,
+        product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
+        base_plan_identifier:
+          selectedPlans[index]?.productDetails?.basePlanIdentifier,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        source: route.params.source,
       },
     });
     openSuccessModal();
@@ -265,6 +269,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     index,
     openSuccessModal,
     refetchProfiles,
+    route.params.source,
     selectedPlans,
     sendEvents,
     stopLoading,
