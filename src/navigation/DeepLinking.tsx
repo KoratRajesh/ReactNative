@@ -13,13 +13,16 @@ import {
   useSessionDetailMutation,
 } from '@hooks';
 
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, SimpleFrameTracker } from '@managers';
 import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
 import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
-import { addDeepLinkListener, removeDeepLinkListener, type DeepLinkData } from '@utils/deepLinkingUtils';
+import {
+  addDeepLinkListener,
+  removeDeepLinkListener,
+} from '@utils/deepLinkingUtils';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -65,10 +68,14 @@ const DeepLinking = ({ children }: Props) => {
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
+      const currentRouteName =
+        navigationRef.current.getCurrentRoute()?.name || '';
       routeNameRef.current = {
-        name: navigationRef.current.getCurrentRoute()?.name || '',
+        name: currentRouteName,
         time: new Date().getTime(),
       };
+      // Start frame tracking for the initial screen
+      SimpleFrameTracker.getInstance().startTracking(currentRouteName);
     }
   }, []);
   const inValidateQuery = useCallback(() => {
@@ -81,6 +88,12 @@ const DeepLinking = ({ children }: Props) => {
         primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
         onReady();
         inValidateQuery();
+        // Resume frame tracking when app becomes active
+        if (routeNameRef.current.name) {
+          SimpleFrameTracker.getInstance().startTracking(
+            routeNameRef.current.name
+          );
+        }
       }
       if (appState.current === 'active' && nextAppState === 'background') {
         logTimeOnMixpanel({
@@ -92,7 +105,10 @@ const DeepLinking = ({ children }: Props) => {
           sendEventToMixpanel:
             data?.sendSessionTimeTrackingEventToMixpanel ?? true,
         });
+        // Stop frame tracking when app goes to background
+        SimpleFrameTracker.getInstance().stopTracking();
       }
+      appState.current = nextAppState;
     },
     [
       data?.sendSessionTimeTrackingEventToBackend,
@@ -153,6 +169,11 @@ const DeepLinking = ({ children }: Props) => {
         MetaInfoStorageKeys.SessionTimeInfo,
         JSON.stringify(newData)
       );
+
+      // Update frame tracking for new screen
+      if (currentRouteName) {
+        SimpleFrameTracker.getInstance().updateScreen(currentRouteName);
+      }
     }
     routeNameRef.current = {
       name: currentRouteName || '',
@@ -160,10 +181,9 @@ const DeepLinking = ({ children }: Props) => {
     };
   }, [queryClient]);
 
-  // saperate useeffect hook for Deep linking event listener 
+  // saperate useeffect hook for Deep linking event listener
   useEffect(() => {
     const deepLinkListener = addDeepLinkListener((data: DeepLinkData) => {
-      
       if (data?.type === 'chat' && data?.chatRoomId) {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
@@ -173,16 +193,16 @@ const DeepLinking = ({ children }: Props) => {
             params: {
               chatRoomId: data.chatRoomId,
               lastMessage: data.lastMessage || null,
-              selectedTab: data.selectedTab
+              selectedTab: data.selectedTab,
             },
           });
         }
-      }else if(data?.type === 'GenieSettings'){
+      } else if (data?.type === 'GenieSettings') {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (navigation as any).navigate('GenieSettings', {
-            chatRoomId: data.chatRoomId
+            chatRoomId: data.chatRoomId,
           });
         }
       }
