@@ -333,7 +333,10 @@ const NoSchmoozedYouMatchesLayer = () => {
             zIndex:-1
           }}
           onPress={hidePokeProfiles}>
+            <Pressable>
+
             <ToPoke/>
+            </Pressable>
           </Pressable>
         </Animated.View>}
       </Show>

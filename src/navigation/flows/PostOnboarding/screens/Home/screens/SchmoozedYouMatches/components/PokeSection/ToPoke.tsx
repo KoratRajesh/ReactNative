@@ -2,7 +2,7 @@ import { ArrowIcon, BaseButton, BotIcon, EyeIcon, StyledText } from "@components
 import FastImage from "@d11/react-native-fast-image";
 import { colors, dimensions } from "@foundation";
 import React, { useCallback } from "react";
-import { Dimensions, ImageBackground, ScrollView, TouchableOpacity, View } from "react-native";
+import { Dimensions, ImageBackground, Pressable, ScrollView, TouchableOpacity, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles, gradientColors, gradientProps } from "./styles";
@@ -83,7 +83,11 @@ const ToPoke = React.memo(() => {
                             return null;
                         }
                         return (
-                            <View key={(item?.otherUserProfile?.bio+item?.otherUserProfile?.userId)+index.toString()} style={styles.cardContainer}>
+                            <Pressable 
+                            key={(item?.otherUserProfile?.bio+item?.otherUserProfile?.userId)+index.toString()}
+                            style={styles.cardContainer} onPress={()=>{
+                                onPressButton(item)
+                            }}>
                             <View style={styles.headerSection}>
                                 <EyeIcon color={colors.primary.yaleBlue} fillColor={colors.primary.blueShadesBlue_9} size={dimensions[3]} />
                                 <StyledText style={styles.headerText} variant="c1-m">
@@ -140,7 +144,7 @@ const ToPoke = React.memo(() => {
                                     }} />
                                 </View>
                             </View>
-                        </View>
+                        </Pressable>
                         )
                     })
                 }

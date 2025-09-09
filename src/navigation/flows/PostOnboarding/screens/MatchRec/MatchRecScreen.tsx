@@ -28,6 +28,7 @@ import {
   useMemeSwipeEditProfileHandler,
   usePendingMatches,
   useReactToMatchMutation,
+  useSendPoke,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
@@ -134,6 +135,7 @@ const MatchSuccessModal = lazy(() =>
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
+  const {mutate: sendPokeMutation}  = useSendPoke();
 
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -229,7 +231,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const pokeProfile = route.params.pokeProfile
-  console.log(`pokeProfile`, pokeProfile)
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -1448,8 +1449,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigateBack()
   },[navigateBack])
   const onPokePress = useCallback(()=>{
-
-  },[])
+    sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: 'Poke from Match Rec Screen'})
+  },[localMatchData?.otherUserProfile.userId, sendPokeMutation])
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">

@@ -149,13 +149,30 @@ const sendShortcutsNotifyMe = async ({ authToken }: BasePayload) => {
   return success;
 };
 const getPokeProfiles = async()=>{
+  try{
+    
+  
   const { data } = await fetcher<{data: MatchRaw[]}>(
-    `/v1/matches/poke-suggestions`,
+    `/v1/matches/poke/suggestions`,
     {
       method: 'GET',
     }
   );
  return transformMatchList(data)
+}catch(err){
+//   return transformMatchList(testData.data)
+  throw new Error(err)
+}
+}
+const sendPoke = async ({otherUserId, pokeNote}:{otherUserId: number, pokeNote: string})=>{
+    const { success } = await fetcher<{success: boolean}>(
+        `/v1/matches/poke`,
+        {
+            method: 'POST',
+            body: JSON.stringify({ other_user_id: otherUserId, poke_note: pokeNote }),
+        }
+    );
+    return success;
 }
 export {
   getAllMatches,
@@ -165,6 +182,7 @@ export {
   getShortcutPendingMatches,
   sendShortcutsNotifyMe,
   getPokeProfiles,
+  sendPoke
 };
 
 const testData = {
