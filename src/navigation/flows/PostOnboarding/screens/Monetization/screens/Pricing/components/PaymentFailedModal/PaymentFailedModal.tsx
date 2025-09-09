@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 
 const metaData = {
   COMPLIMENT: 'Compliments',
-  READ_RECEIPT: 'Read receipt',
+  READ_RECEIPT: 'Read receipts',
   SUBSCRIPTION: 'Schmooze premium',
   SUPERLIKE: 'Supervibes',
   SHORTCUT_PROFILE: 'Shortcut',
