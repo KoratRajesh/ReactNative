@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import MagicWand from '@components/oasis/Icon/MagicWand';
 import { useCallback } from 'react';
 import { UserSentMessage } from '@types';
+import { useOtherUserDetailsQuery } from '@hooks';
 const _colors = ['#03253A', '#093B5D'].reverse();
 const start = { x: 0, y: 0 };
 const end = { x: 0, y: 1 };
@@ -19,6 +20,9 @@ const ReportMenuOption = ({
   type,
   message,
 }: Props) => {
+  const { data: otherUserData } = useOtherUserDetailsQuery({
+    userId: message?.senderId || 0,
+  });
   const explainThisText = () => {
     aiHelperCallback?.(AIHelperCallbackEnum.EXPLAIN_TEXT);
   };
@@ -199,7 +203,15 @@ const ReportMenuOption = ({
                 variant="b2-m"
                 onPress={replyToMessage}
               >
-                Reply to her message?
+                Reply to{' '}
+                {otherUserData?.otherUserProfile?.gender?.toLowerCase() ==
+                'male'
+                  ? 'his'
+                  : otherUserData?.otherUserProfile?.gender?.toLowerCase() ==
+                    'female'
+                  ? 'her'
+                  : 'their'}{' '}
+                message?
               </StyledText>
               <LinearGradient
                 colors={['#0D3B5C', '#0E5E91']}
