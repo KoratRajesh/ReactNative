@@ -63,6 +63,8 @@ const SchmoozedYouSheet = ({
         });
         navigateToShortcutNextProfile();
       }
+    } else if(action=='poke'){
+        navigateToShortcutNextProfile?.();
     } else {
       AnalyticsManager.logEvent({
         eventType: EventEnum.SchmoozedYouScreen,
@@ -98,11 +100,11 @@ const SchmoozedYouSheet = ({
   useEffect(() => {
     // Start the progress animation
     progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
-      if (isFinished && forShortcut && navigateToShortcutNextProfile) {
+      if (isFinished && (forShortcut||action=='poke') && navigateToShortcutNextProfile) {
         runOnJS(navigateToShortcutNextProfile)();
       }
     });
-  }, [forShortcut, navigateToShortcutNextProfile, progress]);
+  }, [action, forShortcut, navigateToShortcutNextProfile, progress]);
 
   return (
     <ScreenFrame colors={BACKGROUND}>
@@ -121,10 +123,10 @@ const SchmoozedYouSheet = ({
               </Pressable>
             </Show>
             <OutlinedText shadowVariant="lg" variant="h2-pro">
-              {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
+              {action === 'superlike' ? 'Supervibed' : action=='poke'?'Poked': 'Schmoozed'}
             </OutlinedText>
           </View>
-          <Show when={forShortcut}>
+          <Show when={forShortcut || action=='poke'}>
             <ProgressBar
               backgroundColor={colors.greenShades.gShadesGreen_10}
               borderRadius={0}
@@ -142,7 +144,7 @@ const SchmoozedYouSheet = ({
           <>
             <View style={{ gap: 20, flexDirection: 'column' }}>
               <StyledText style={{ textAlign: 'center' }} variant="h3">
-                You {action === 'superlike' ? 'supervibed with' : 'schmoozed'}{' '}
+                You {action === 'superlike' ? 'supervibed with' : action=='poke'?'poked':'schmoozed'}{' '}
                 {name}
               </StyledText>
               <AnimatedRings colorScheme="green">
@@ -192,10 +194,10 @@ const SchmoozedYouSheet = ({
           <View style={{ flex: 1 }}>
             <PrimaryButton
               iconPosition="right"
-              label={forShortcut ? 'See next profile' : 'Swipe Memes'}
+              label={(forShortcut || action=='poke') ? 'See next profile' : 'Swipe Memes'}
               size="lg"
               icon={
-                forShortcut ? (
+                (forShortcut||action=='poke') ? (
                   <ArrowIcon color={colors.common.white} size={12} />
                 ) : null
               }

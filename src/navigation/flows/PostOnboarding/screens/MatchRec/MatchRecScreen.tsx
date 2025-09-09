@@ -79,6 +79,7 @@ import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types
 import styles from './styles';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -135,7 +136,11 @@ const MatchSuccessModal = lazy(() =>
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
-  const {mutate: sendPokeMutation}  = useSendPoke();
+  const {mutate: sendPokeMutation}  = useSendPoke({
+    onSuccess:()=>{
+      schmoozedYouRef.current?.present();
+    }
+  });
 
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -494,6 +499,26 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const navigateToShortcutNextProfile = useCallback(() => {
     if (callNextProfileAction.current) return;
     callNextProfileAction.current = true;
+    if(action=='poke'){
+      const queryKey = QueryKeyGenerator.PokeProfiles()
+      const data = queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey)
+      const filterList =  data ?? []
+      const liveIndex = filterList.findIndex(
+        (p) => p?.otherUserProfile?.userId === localMatchData?.otherUserProfile?.userId
+      )
+      const nextProfile = filterList[liveIndex + 1]
+      if(nextProfile){
+        navigation.replace('PokeProfile', {
+          type: 'pending',
+          parent: 'meme-swipe',
+          pokeProfile: nextProfile,
+        });
+      }else{
+        navigateBack()
+      }
+      return
+    }  
+    
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
@@ -538,13 +563,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         userProfile: nextMatch,
       });
     }
-  }, [
-    navigateBack,
-    navigation,
-    queryClient,
-    shortcutProfile?.otherUserProfile?.userId,
-    shortcutProfileIndex,
-  ]);
+  }, [action, navigateBack, navigation, queryClient, shortcutProfile?.otherUserProfile?.userId, shortcutProfileIndex]);
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
@@ -1363,6 +1382,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
       if(pokeProfile){
         setLocalMatchData(pokeProfile)
+        setAction('poke')
       } else if (profileId && twoXMemeProfile) {
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
@@ -1450,6 +1470,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   },[navigateBack])
   const onPokePress = useCallback(()=>{
     sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: 'Poke from Match Rec Screen'})
+    setAction('poke');
   },[localMatchData?.otherUserProfile.userId, sendPokeMutation])
   return (
     <BottomSheetProvider>
