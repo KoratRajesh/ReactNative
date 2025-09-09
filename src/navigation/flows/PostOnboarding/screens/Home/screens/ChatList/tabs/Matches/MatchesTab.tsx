@@ -3,15 +3,54 @@ import {
   MatchesEmptyStates,
   NewMatchesSection,
 } from './components';
-import { RefreshControl, ScrollView } from 'react-native';
-import { Show } from '@components';
-import { useCallback, useEffect, useState } from 'react';
-import { useChatListQuery } from '@hooks';
+import {
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  BotIcon,
+  BottomModal,
+  BottomModalRef,
+  Show,
+  StyledText,
+} from '@components';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  sortChatRoomList,
+  useAppAssets,
+  useChatListQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import type { Props } from './types';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { ChatRoom } from '@types';
+import FastImage from '@d11/react-native-fast-image';
+import AnimatedLottieView from 'lottie-react-native';
+import { emitDeepLink } from '@utils/deepLinkingUtils';
 
-const MatchesTab = ({ maxVisibleConversations }: Props) => {
+import {
+  SHOW_LANGUAGE_SELECTION_KEY,
+  LOTTIE_URI,
+} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import { AnalyticsManager, EventEnum } from '@managers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+const MatchesTab = ({
+  maxVisibleConversations,
+  setShowLinearGradient,
+}: Props) => {
+  const [showAskAiFloatingButton, setShowAskAiFloatingButton] = useState(false);
+  const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
     hasOutreach: false,
@@ -72,7 +111,26 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       setRefreshing(false);
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
-
+  const openChatRoomsSheet = useCallback(async () => {
+    chatRoomSheetRef.current?.present();
+    setShowLinearGradient?.(true);
+    const value = await AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CHAT_SCREEN,
+      eventName: 'Ask AI CTA click',
+      properties: {
+        first_time_user: !value ? 'yes' : 'no',
+      },
+    });
+  }, [setShowLinearGradient]);
+  const _setShowAskAiFloatingButton = useCallback(
+    (value: boolean) => {
+      if (value !== showAskAiFloatingButton) {
+        setShowAskAiFloatingButton(true);
+      }
+    },
+    [showAskAiFloatingButton]
+  );
   return (
     <Show
       when={chatRoomBooleans.hasMatches}
@@ -90,8 +148,211 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <NewMatchesSection />
         <ConversationsSection maxVisibleCount={maxVisibleConversations} />
       </ScrollView>
+      {!!showAskAiFloatingButton && (
+        <AskAiFloatingButton onPress={openChatRoomsSheet} />
+      )}
+      <ChatRoomSheet
+        ref={chatRoomSheetRef}
+        setShowAskAiFloatingButton={_setShowAskAiFloatingButton}
+        setShowLinearGradient={setShowLinearGradient}
+      />
     </Show>
   );
 };
 
 export default MatchesTab;
+const filterId = 18868;
+const ChatRoomSheet = React.memo(
+  ({
+    ref,
+    setShowAskAiFloatingButton,
+    setShowLinearGradient,
+  }: {
+    setShowLinearGradient: (value: boolean) => void;
+    ref: React.RefObject<BottomModalRef>;
+    setShowAskAiFloatingButton: (value: boolean) => void;
+  }) => {
+    const { data: userId = -1 } = useUserDetailsQuery({
+      select: (data) => data.userId,
+      notifyOnChangeProps: ['data'],
+    });
+    const { data: icon } = useAppAssets({
+      select: (data) => data.other['new-contact-icon'],
+    });
+    const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+    const realm = useRealm();
+    useEffect(() => {
+      const messageObject = realm.objects('Chatroom');
+      const filteredObjects = messageObject.filtered(
+        'type IN $0 AND isArchived != true AND isDeleted != true',
+        ['MATCH', 'OUTREACH', 'EXTERNAL', 'REWARDS']
+      );
+
+      setChatrooms(
+        sortChatRoomList(
+          filteredObjects
+            .map((m) => JSON.parse(m.chatroom as string))
+            .filter(
+              (chatroom) =>
+                !chatroom.userIds?.includes(filterId) &&
+                !chatroom?.invisibleToUserIds?.length &&
+                !chatroom?.isDeleted &&
+                !chatroom?.isClosed
+            ) as ChatRoom[]
+        )
+      );
+      filteredObjects.addListener((collection) => {
+        setChatrooms(
+          sortChatRoomList(
+            collection
+              .map((m) => JSON.parse(m.chatroom as string))
+              .filter(
+                (chatroom) =>
+                  !chatroom.userIds?.includes(filterId) &&
+                  !chatroom?.invisibleToUserIds?.length &&
+                  !chatroom?.isDeleted &&
+                  !chatroom?.isClosed
+              ) as ChatRoom[]
+          )
+        );
+      });
+    }, [realm]);
+    useEffect(() => {
+      if (chatrooms.length) {
+        setShowAskAiFloatingButton(true);
+      } else {
+        setShowAskAiFloatingButton(false);
+      }
+    }, [chatrooms.length, setShowAskAiFloatingButton]);
+    const keyExtractor = (item: ChatRoom) => item.chatRoomId.toString();
+    const profileImageSource = useMemo(
+      () => (profilePicUrl: string) =>
+        profilePicUrl?.includes('cloudinary')
+          ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+              profilePicUrl
+            )}`
+          : profilePicUrl,
+      []
+    );
+    const navigateToChatRoom = useCallback(
+      async (data) => {
+        ref.current?.dismiss();
+        emitDeepLink({
+          type: 'chat',
+          chatRoomId: data.chatRoomId,
+          lastMessage: data.lastMessage,
+          selectedTab: 1,
+        });
+        const value = await AsyncStorage.getItem(SHOW_LANGUAGE_SELECTION_KEY);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.CHATROOM_SELECTION_BS,
+          eventName: 'Select Chatroom',
+          properties: {
+            first_time_user: !value ? 'yes' : 'no',
+          },
+        });
+      },
+      [ref]
+    );
+    const renderItem = ({ item: chatRoomDetails }) => {
+      const chatroom = chatRoomDetails;
+      if (!chatroom) {
+        return null;
+      }
+      const isDeleted =
+        (chatroom.invisibleToUserIds?.length ?? 0) > 0 || chatroom.isClosed;
+      const otherUser = chatroom.userList.find((user) => {
+        return user.userId !== userId;
+      });
+      return (
+        <TouchableOpacity
+          hitSlop={dimensions[4]}
+          style={{
+            width: 40,
+            margin: dimensions[2],
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onPress={() => navigateToChatRoom(chatroom)}
+        >
+          <FastImage
+            source={{
+              uri: isDeleted
+                ? icon ?? ''
+                : profileImageSource(otherUser?.profilePicUrl) ?? '',
+            }}
+            style={{
+              width: dimensions[10],
+              height: dimensions[10],
+              borderRadius: borderRadii.full,
+            }}
+          />
+          <StyledText
+            numberOfLines={1}
+            style={{ color: colors.primary.yaleBlue, marginTop: dimensions[2] }}
+            variant="c1-m"
+          >
+            {otherUser?.firstName}
+          </StyledText>
+        </TouchableOpacity>
+      );
+    };
+    return (
+      <BottomModal ref={ref} onDismiss={() => setShowLinearGradient?.(false)}>
+        <View style={{ height: 52 }} />
+        <AnimatedLottieView
+          autoPlay
+          loop
+          cacheComposition={false}
+          source={{ uri: LOTTIE_URI }}
+          style={{
+            position: 'absolute',
+            top: -30,
+            width: 60,
+            height: 60,
+            alignSelf: 'center',
+          }}
+        />
+        <View style={{ padding: dimensions[3], overflow: 'hidden' }}>
+          <StyledText style={{ marginBottom: dimensions[3] }} variant="h4">
+            Select which match needs AI’s help
+          </StyledText>
+          <FlatList
+            horizontal
+            data={chatrooms}
+            keyExtractor={keyExtractor}
+            renderItem={renderItem}
+            showsHorizontalScrollIndicator={false}
+          />
+        </View>
+      </BottomModal>
+    );
+  }
+);
+const AskAiFloatingButton = React.memo(
+  ({ onPress }: { onPress: () => void }) => {
+    return (
+      <TouchableOpacity
+        hitSlop={dimensions[4]}
+        style={{
+          paddingVertical: dimensions[2],
+          paddingHorizontal: dimensions[3],
+          position: 'absolute',
+          bottom: dimensions[4],
+          right: dimensions[4],
+          backgroundColor: colors.primary.yaleBlue,
+          borderRadius: borderRadii.lg,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: dimensions[2],
+        }}
+        onPress={onPress}
+      >
+        <BotIcon color={colors.common.white} size={dimensions[4]} />
+        <StyledText style={{ color: colors.common.white }} variant="b1-m">
+          Ask AI
+        </StyledText>
+      </TouchableOpacity>
+    );
+  }
+);

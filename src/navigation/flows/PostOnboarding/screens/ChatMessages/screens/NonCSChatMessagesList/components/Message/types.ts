@@ -5,6 +5,7 @@ import type { InternalChatMessagesScreenStackParamList } from '../../../../types
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import type { UserSentMessageProps } from '../../../../components';
+import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 
 interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -22,12 +23,16 @@ interface Props {
   isCommunityChat?: boolean;
   chatroomIdentifier?: string;
   usermatchType?: MatchActionType;
+  enableNewLongPressUi?: boolean;
+  _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
   chatRoomId: ChatRoom['chatRoomId'];
   chatroomIdentifier?: string;
   isDeletedChatroom?: boolean;
+  enableNewLongPressUi?: boolean;
+  _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
 }
 
 type NavigationProp = CompositeScreenProps<

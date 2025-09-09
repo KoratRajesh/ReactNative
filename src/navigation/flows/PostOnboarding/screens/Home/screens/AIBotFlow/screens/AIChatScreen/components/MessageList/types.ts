@@ -2,6 +2,7 @@ import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { AIHelperCallbackEnum } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components/ReportMenuOption/types';
 
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -32,4 +33,5 @@ export interface Props {
   ) => void;
   onScrollStart: () => void;
   onReachTop: () => void;
+  _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
 }

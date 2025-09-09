@@ -29,6 +29,7 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  GENIE_CHATROOMS_COUNT = 'GENIE_CHATROOMS_COUNT',
   GrowthBookExperimentStarted = 'GROWTHBOOK_EXPERIMENT_STARTED',
   RotateRefreshTokenFailed = 'ROTATE_REFRESH_TOKEN_FAILED',
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
@@ -59,7 +60,7 @@ export enum EventEnum {
   Onboarding = 'Onboarding',
 
   EmailSecurity = 'Email Security',
-
+  SendGenieFeeedback = 'Send Genie Feeedback',
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
@@ -320,6 +321,12 @@ export enum EventEnum {
 
   //Profile rec
   ProfileRec = 'Profile_rec',
+
+  //genei
+  CHAT_SCREEN = 'Chat Screen',
+  CHATROOM_SELECTION_BS = 'Chatroom Selection BS',
+  DATING_COACH_V2 = 'Dating Coach V2',
+  DATING_COACH_TOOLTIP = 'Dating Coach Nudge',
 
   Poke = 'Poke'
 }

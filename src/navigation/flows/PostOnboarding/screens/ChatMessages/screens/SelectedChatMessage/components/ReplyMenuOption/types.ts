@@ -5,4 +5,5 @@ export interface Props {
   messageSenderName: string;
   onReply: () => void;
   isCommunityChat: boolean;
+  onCopy?:()=>void;
 }

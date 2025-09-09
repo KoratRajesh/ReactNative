@@ -13,6 +13,7 @@ export * from './referral';
 export * from './third-party';
 export * from './notifications';
 export * from './ai-bot';
+export * from './genie';
 export * from './communities';
 export * from './notificationCenter';
 export * from './rewards';
