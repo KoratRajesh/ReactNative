@@ -18,7 +18,16 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-import { Alert, BackHandler, Keyboard, Modal, View } from 'react-native';
+import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -26,14 +35,17 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  CenterModal,
   LoadingModal,
   MenuHorizontalIcon,
   ScreenFrame,
+  SettingsIcon,
   Show,
   StyledText,
   TimerIcon,
   TopNavIconButton,
 } from '@components';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
 import {
   KeyboardAdjustableFrame,
@@ -51,7 +63,7 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
@@ -59,17 +71,25 @@ import {
   useArchiveChatRoomMutation,
   useAskAssistantMutation,
   useBlockUserMutation,
+  useChatMessagesQuery,
   useChatRoomDetailsQuery,
   useFetchAvailableItems,
   useFetchInitData,
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
+  useOtherUserDetailsQuery,
   useSendSwiggyValentineRewardsMessage,
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
@@ -87,13 +107,29 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NewGenieView } from './components/Genie';
+import PagerView, {
+  PagerViewOnPageSelectedEvent,
+} from 'react-native-pager-view';
+import AnimatedLottieView from 'lottie-react-native';
 
+import {
+  LONG_PRESS_LOTTIE_URI,
+  SHOW_COPILOT_VIEW_KEY,
+  USER_CAME_COUNT,
+} from './components/Genie/constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
+  const pagerRef = useRef<PagerView>(null);
+  const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
+  const [messageId, setMessageId] = useState<string>();
+  const [prefilledInput, setPrefilledInput] = useState('');
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -107,7 +143,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
-  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+  const { data, isLoading: chatRoomDetailsLoading } = useChatRoomDetailsQuery({
+    roomId: chatRoomId,
+  });
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -123,6 +161,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
+  const [showLinearGradientBg, setShowLinearGradientBg] = useState(false);
+  const inititalTab = useRef(route.params.selectedTab ?? 0);
+  const [selectedTab, setSelectedTab] = useState(inititalTab.current);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -142,7 +183,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       return true;
     },
   });
-
+  const newGenieViewRef = useRef<{ getMessages: () => unknown }>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -325,17 +366,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         (user) => user.userId === selfData?.userId
       ) as ChatRoomUser[],
     [userList, selfData]
-  );
-  const selfUserInfo = useMemo(() => selfUserData?.[0], [selfUserData]);
-
-  const isFirstTimeOpen =
-    !selfUserInfo ||
-    !selfUserInfo.lastReadTime ||
-    selfUserInfo.lastReadTime <= 0;
-  const isMatchFirstTimeOpen = useRef(isFirstTimeOpen);
-  const showAiPickupline = useMemo(
-    () => !isMatchFirstTimeOpen.current && (data?.isEmpty ?? false),
-    [data?.isEmpty]
   );
 
   const selfUserId = selfData?.userId ?? -1;
@@ -789,22 +819,42 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     roomType,
     unmatchMutate,
   ]);
-
+  const onChatIdeaPress = useCallback(() => {
+    setActionType(AIHelperCallbackEnum.PERSONALIZE_TEXT);
+    setTimeout(() => {
+      pagerRef.current?.setPage(1);
+    }, 1000);
+  }, []);
+  const { data: fullOtherUserData } = useOtherUserDetailsQuery({
+    userId: otherUserData?.userId || 0,
+  });
+  const getPossessivePronoun = useCallback(() => {
+    const gender = (
+      fullOtherUserData?.otherUserProfile?.gender || ''
+    ).toLowerCase();
+    if (gender === 'male') return 'his';
+    if (gender === 'female') return 'her';
+    return 'their';
+  }, [fullOtherUserData?.otherUserProfile?.gender]);
   const navigateToMatchProfileScreen = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.Chatroom,
-      //   eventName: 'Profile Opened',
-      //   properties: { otherUserId: otherUserData.userId, openedVia: from },
-      // });
       if (otherUserData.userId !== 18868 && !(data?.isInputDisabled ?? false))
         navigation.navigate('MatchProfile', {
           chatRoomId,
           userId: otherUserData.userId,
+          chatIdeaCallback: onChatIdeaPress,
+          otherUserPronoun: getPossessivePronoun(),
         });
     }
-  }, [otherUserData, navigation, chatRoomId, data?.isInputDisabled]);
+  }, [
+    otherUserData,
+    data?.isInputDisabled,
+    navigation,
+    chatRoomId,
+    onChatIdeaPress,
+    getPossessivePronoun,
+  ]);
 
   const onReportCallback = useCallback(
     async (
@@ -938,16 +988,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, [chatRoomId]);
 
   const onPressChatAssistant = useCallback(() => {
-    markSeenPickupLineNudge();
-    coachBottomSheetRef.current?.present();
+    pagerRef.current?.setPage(1);
+    // markSeenPickupLineNudge();
+    // coachBottomSheetRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
-      eventName: 'Dating AI Coach Button',
+      eventName: 'Dating Coach V2 Button',
       properties: {
         chatroomId: chatRoomId,
       },
     });
-  }, [chatRoomId, markSeenPickupLineNudge]);
+  }, [chatRoomId]);
 
   const onPressActivateReadReceipt = useCallback(async () => {
     setShowPaymentModal(false);
@@ -1154,7 +1205,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       ]
     );
   }, [aiAssistantSessionId, chatRoomId]);
-
+  useEffect(() => {
+    AsyncStorage.getItem(USER_CAME_COUNT).then((count) => {
+      if (count) {
+        AsyncStorage.setItem(USER_CAME_COUNT, (parseInt(count) + 1).toString());
+      } else {
+        AsyncStorage.setItem(USER_CAME_COUNT, '1');
+      }
+    });
+  }, []);
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       navigation.dispatch(StackActions.pop(2));
@@ -1201,6 +1260,53 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const onPressDelete = useCallback(() => {
     onUnmatch({ isDelete: true });
   }, [onUnmatch]);
+  const onPageChange = (e: PagerViewOnPageSelectedEvent) => {
+    setSelectedTab(e.nativeEvent.position);
+  };
+  const onSettingsPress = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_V2,
+      eventName: 'Settings',
+    });
+    navigation.navigate('GenieSettings', {
+      chatRoomId: chatRoomId,
+      getMessages: newGenieViewRef.current?.getMessages,
+    });
+  }, [chatRoomId, navigation]);
+  const onCopyMessage = useCallback((text: string) => {
+    Clipboard.setString(text);
+    pagerRef.current?.setPage(0);
+    setPrefilledInput(text);
+  }, []);
+  const _aiHelperCallback = useCallback(
+    (type: AIHelperCallbackEnum, messageId: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Long Press - Option Selected',
+        properties: {
+          flow: type,
+        },
+      });
+      setActionType(type);
+      setMessageId(messageId);
+      setTimeout(() => {
+        pagerRef.current?.setPage(1);
+      }, 1000);
+    },
+    []
+  );
+  const clearAiHelperCallback = useCallback(() => {
+    setActionType(undefined);
+    setMessageId(undefined);
+  }, []);
+  useEffect(() => {
+    if (selectedTab === 1) {
+      setPrefilledInput('');
+    }
+  }, [selectedTab]);
+  const isSchmoozeStoriesChatRoom = useMemo(() => {
+    return otherUserData?.userId === 18868;
+  }, [otherUserData?.userId]);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1227,12 +1333,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       <TopNavIconButton
                         size="md"
                         icon={
-                          <MenuHorizontalIcon
-                            color={colors.primary.yaleBlue}
-                            size={dimensions[5]}
-                          />
+                          !selectedTab ? (
+                            <MenuHorizontalIcon
+                              color={colors.primary.yaleBlue}
+                              size={dimensions[5]}
+                            />
+                          ) : (
+                            <SettingsIcon
+                              color={colors.primary.yaleBlue}
+                              size={dimensions[5]}
+                            />
+                          )
                         }
-                        onPress={onNavIconPress}
+                        onPress={
+                          !selectedTab ? onNavIconPress : onSettingsPress
+                        }
                       />
                     </View>
                   )
@@ -1252,123 +1367,174 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 </StyledText>
               </View>
             </Show>
+            {isDeleted ||
+            isSchmoozeStoriesChatRoom ||
+            chatRoomDetailsLoading ? null : (
+              <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
+            )}
+            {!!showLinearGradientBg && (
+              <StyledText
+                variant="c1-m"
+                style={{
+                  textAlign: 'center',
+                  marginVertical: dimensions[3],
+                  marginHorizontal: dimensions[4],
+                }}
+              >
+                Schmooze AI can help you craft messages
+              </StyledText>
+            )}
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
             <FastImage
               source={require('@images/common/doodle-black.webp')}
               style={styles.doodle}
             />
-            <MessageList
-              ref={listRef}
-              avatarUrl={otherUserData?.profilePicUrl ?? ''}
-              chatRoomId={chatRoomId}
-              isReadReceiptEnabled={isReadReceiptEnabled ?? false}
-              lastMessage={lastMessage}
-              lastReadTime={otherUserData?.lastReadTime ?? 0}
-              openPickupLineSheet={_openPickupLineSheet}
-              otherUserName={otherUserData?.firstName ?? ''}
-              scrollToIndexOrOffset={scrollToIndexOrOffset}
-              selfId={selfUserId}
-              showAiPickupline={showAiPickupline}
-              usermatchType={route.params.usermatchType}
-              onReportProfile={(data, meta) =>
-                onReportCallback(data, 'message', meta)
-              }
-            />
+            {isDeleted ||
+            isSchmoozeStoriesChatRoom ||
+            chatRoomDetailsLoading ? (
+              <MessageList
+                ref={listRef}
+                _aiHelperCallback={_aiHelperCallback}
+                avatarUrl={otherUserData?.profilePicUrl ?? ''}
+                chatRoomId={chatRoomId}
+                isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                lastMessage={lastMessage}
+                lastReadTime={otherUserData?.lastReadTime ?? 0}
+                openPickupLineSheet={_openPickupLineSheet}
+                otherUserName={otherUserData?.firstName ?? ''}
+                scrollToIndexOrOffset={scrollToIndexOrOffset}
+                selfId={selfUserId}
+                showAiPickupline={false}
+                usermatchType={route.params.usermatchType}
+                onReportProfile={(data, meta) =>
+                  onReportCallback(data, 'message', meta)
+                }
+              />
+            ) : (
+              <PagerView
+                ref={pagerRef}
+                initialPage={inititalTab.current}
+                scrollEnabled={Platform.OS !== 'ios'}
+                style={{ flex: 1 }}
+                onPageSelected={onPageChange}
+              >
+                <MessageList
+                  ref={listRef}
+                  _aiHelperCallback={_aiHelperCallback}
+                  avatarUrl={otherUserData?.profilePicUrl ?? ''}
+                  chatRoomId={chatRoomId}
+                  isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                  lastMessage={lastMessage}
+                  lastReadTime={otherUserData?.lastReadTime ?? 0}
+                  openPickupLineSheet={_openPickupLineSheet}
+                  otherUserName={otherUserData?.firstName ?? ''}
+                  scrollToIndexOrOffset={scrollToIndexOrOffset}
+                  selfId={selfUserId}
+                  showAiPickupline={false}
+                  usermatchType={route.params.usermatchType}
+                  onReportProfile={(data, meta) =>
+                    onReportCallback(data, 'message', meta)
+                  }
+                />
 
+                <NewGenieView
+                  ref={newGenieViewRef}
+                  actionType={actionType}
+                  chatRoomId={chatRoomId}
+                  clearAiHelperCallback={clearAiHelperCallback}
+                  lastMessage={lastMessage}
+                  messageId={messageId}
+                  otherUserData={otherUserData}
+                  selectedTab={selectedTab}
+                  selfId={selfUserId}
+                  setShowLinearGradientBg={setShowLinearGradientBg}
+                  avatarUrl={
+                    isDeleted
+                      ? icon ?? ''
+                      : avatarUrl.includes('cloudinary')
+                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                          avatarUrl
+                        )}`
+                      : avatarUrl
+                  }
+                  onCopyMessage={onCopyMessage}
+                />
+              </PagerView>
+            )}
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />
             </Show>
-            <Show
-              fallback={
-                <StyledText
-                  style={{
-                    alignSelf: 'center',
-                    backgroundColor: colors.background.arcticBlue,
-                    width: '100%',
-                    paddingTop: 12,
-                    textAlign: 'center',
-                  }}
-                >
-                  {!isDeleted
-                    ? ''
-                    : `${otherUserData?.firstName} left the chat`}
-                </StyledText>
-              }
-              when={
-                !isDeleted &&
-                otherUserData?.userId !== 18868 &&
-                !(data?.isInputDisabled ?? false)
-              }
-            >
+            {!selectedTab && (
               <Show
                 fallback={
-                  <SuspiciousActivityPrompt
-                    onClickIgnore={onClickIgnore}
-                    onClickReport={onReportCatfish}
-                  />
+                  <StyledText
+                    style={{
+                      alignSelf: 'center',
+                      backgroundColor: colors.background.arcticBlue,
+                      width: '100%',
+                      paddingTop: 12,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {!isDeleted
+                      ? ''
+                      : `${otherUserData?.firstName} left the chat`}
+                  </StyledText>
                 }
                 when={
-                  !(
-                    (selfUserData &&
-                      (selfUserData[0]?.showSuspiciousActivityPrompt ??
-                        false)) ??
-                    false
-                  )
+                  !isDeleted &&
+                  otherUserData?.userId !== 18868 &&
+                  !(data?.isInputDisabled ?? false)
                 }
               >
-                <View style={{ marginBottom: 4 }}>
-                  <Show
-                    when={
-                      showReadReceiptContainer || showSecondReadReceiptNudge
-                    }
-                  >
-                    <ReadReceiptContainer
-                      onPressCrossIcon={onPressReadReceiptCross}
-                      onPressGetReadReceipt={onPressGetReadReceipt}
+                <Show
+                  fallback={
+                    <SuspiciousActivityPrompt
+                      onClickIgnore={onClickIgnore}
+                      onClickReport={onReportCatfish}
                     />
-                  </Show>
-                  <Show
-                    when={
-                      !showReadReceiptContainer && !showSecondReadReceiptNudge
-                    }
-                  >
-                    <SchmoozeSafetyBox
-                      navigateToCsChatroom={navigateToCsChatroom}
+                  }
+                  when={
+                    !(
+                      (selfUserData &&
+                        (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                          false)) ??
+                      false
+                    )
+                  }
+                >
+                  <View style={{ marginBottom: 4 }}>
+                    <Show
+                      when={
+                        showReadReceiptContainer || showSecondReadReceiptNudge
+                      }
+                    >
+                      <ReadReceiptContainer
+                        onPressCrossIcon={onPressReadReceiptCross}
+                        onPressGetReadReceipt={onPressGetReadReceipt}
+                      />
+                    </Show>
+                    <Show
+                      when={
+                        !showReadReceiptContainer && !showSecondReadReceiptNudge
+                      }
+                    >
+                      <SchmoozeSafetyBox
+                        navigateToCsChatroom={navigateToCsChatroom}
+                      />
+                    </Show>
+                    <InputBox
+                      chatRoomId={chatRoomId}
+                      prefilledInput={prefilledInput}
+                      scrollToBottom={scrollToBottom}
+                      selfUserId={selfUserId}
+                      onPressChatAssistant={onPressChatAssistant}
                     />
-                  </Show>
-                  <InputBox
-                    chatRoomId={chatRoomId}
-                    scrollToBottom={scrollToBottom}
-                    selfUserId={selfUserId}
-                    onPressChatAssistant={onPressChatAssistant}
-                  />
-                  {/* <Show
-                    when={
-                      !!data &&
-                      !data?.seenPickupLineNudge?.includes(selfUserId) &&
-                      !keyboardVisible &&
-                      !data.lastMessageDetails
-                    }
-                  >
-                    <GenieTooltip
-                      onDismiss={markSeenPickupLineNudge}
-                      onPress={() => {
-                        markSeenPickupLineNudge();
-                        coachBottomSheetRef.current?.present();
-                        AnalyticsManager.logEvent({
-                          eventName: 'Ask Genie - Tool tip button',
-                          eventType: EventEnum.Chatroom,
-                          properties: {
-                            chatroom_id: chatRoomId,
-                          },
-                        });
-                      }}
-                    />
-                  </Show> */}
-                </View>
+                  </View>
+                </Show>
               </Show>
-            </Show>
+            )}
           </KeyboardAdjustableFrame>
         </View>
         <BottomModal ref={bottomMenuSheetRef}>
@@ -1595,8 +1761,143 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </BottomSheet>
+      {!!chatRoomId && <LongPressCopilotView chatRoomId={chatRoomId} />}
     </BottomSheetProvider>
   );
 };
 
 export default NonCSChatMessagesListScreen;
+
+const PagerViewHeader = React.memo(
+  ({
+    pagerRef,
+    selectedTab,
+  }: {
+    pagerRef: React.RefObject<PagerView>;
+    selectedTab: number;
+  }) => {
+    return (
+      <View
+        style={{
+          width: '100%',
+          borderBottomWidth: 2,
+          borderBottomColor: colors.divider.dividerBlueDiv,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-evenly',
+        }}
+      >
+        <TouchableOpacity
+          style={{
+            paddingHorizontal: dimensions[3],
+            paddingBottom: dimensions[3],
+            borderBottomWidth: selectedTab === 0 ? 2 : 0,
+            borderBottomColor: colors.primary.yaleBlue,
+            marginBottom: -2,
+          }}
+          onPress={() => pagerRef.current?.setPage(0)}
+        >
+          <StyledText
+            style={{
+              color:
+                selectedTab === 0
+                  ? colors.primary.yaleBlue
+                  : colors.typography.onyx,
+            }}
+          >
+            Chat
+          </StyledText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            paddingHorizontal: dimensions[3],
+            paddingBottom: dimensions[3],
+            borderBottomWidth: selectedTab === 1 ? 2 : 0,
+            borderBottomColor: colors.primary.yaleBlue,
+            marginBottom: -2,
+          }}
+          onPress={() => pagerRef.current?.setPage(1)}
+        >
+          <StyledText
+            style={{
+              color:
+                selectedTab === 1
+                  ? colors.primary.yaleBlue
+                  : colors.typography.onyx,
+            }}
+          >
+            Ask AI
+          </StyledText>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+);
+
+const LongPressCopilotView = React.memo(
+  ({ chatRoomId }: { chatRoomId: string }) => {
+    const { data: chatMessages } = useChatMessagesQuery({
+      chatRoomId,
+    });
+    const messages = useMemo(
+      () => chatMessages?.pages?.flat() ?? [],
+      [chatMessages]
+    );
+    const ref = useRef(null);
+    useEffect(() => {
+      if (messages.length >= 10) {
+        setTimeout(async () => {
+          const showCopilotView = await AsyncStorage.getItem(
+            SHOW_COPILOT_VIEW_KEY
+          );
+          if (!showCopilotView) {
+            ref.current?.present();
+          }
+        }, 1000);
+      }
+    }, [messages]);
+    return (
+      <CenterModal
+        ref={ref}
+        dismissible
+        onDismiss={() => {
+          AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
+        }}
+      >
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={{ uri: LONG_PRESS_LOTTIE_URI }}
+            style={{ width: Dimensions.get('window').width * 0.7, height: 369 }}
+          />
+          <TouchableOpacity
+            style={{
+              alignItems: 'center',
+              borderColor: colors.primary.yaleBlue,
+              borderRadius: borderRadii['full'],
+              borderWidth: borderWidths['medium'],
+              height: 36,
+              justifyContent: 'center',
+              alignSelf: 'center',
+              paddingHorizontal: dimensions[3],
+              marginTop: dimensions[4],
+            }}
+            onPress={() => {
+              AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
+              ref.current?.dismiss();
+            }}
+          >
+            <StyledText
+              style={{ color: colors.primary.yaleBlue }}
+              variant="b1-m"
+            >
+              Ok, got it
+            </StyledText>
+          </TouchableOpacity>
+        </View>
+      </CenterModal>
+    );
+  }
+);

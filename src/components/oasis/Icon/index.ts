@@ -111,5 +111,5 @@ export { default as SupervibeIcon } from './Supervibe';
 export { default as SwipeIcon } from './Swipe';
 export { default as InsightIcon } from './Insight';
 export type { Props as IconProps } from './types';
-
+export { default as LanguageIcon } from './LanguageIcon';
 export * from './Send';

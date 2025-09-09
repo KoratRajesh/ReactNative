@@ -6,6 +6,7 @@ const colors = {
     white: '#FFFFFF',
     black: '#000000',
     transparent: 'transparent',
+    lowOpacityBlack: '#00000099',
   },
   others: {
     paleBlue: '#D9EEFB',
@@ -24,6 +25,8 @@ const colors = {
     tidalGreen: '#EBFFAF',
     green: '#0E393C',
     blueDisabled: '#D6E5EF',
+    iconBackgorundPrimary: '#083858',
+    modalBackground: '#000000B3',
   },
   typography: {
     vampireBlack: '#050505',
@@ -33,6 +36,7 @@ const colors = {
     blueDisabled: '#9CC3DE',
     blueDisabled_2: '#7DAECE',
     typoWhite: '#FFFFFF',
+    blueDivText: '#4080AA',
   },
   divider: {
     dividerWhiteDiv: '#E1EDF4',
@@ -65,6 +69,7 @@ const colors = {
   },
   primary: {
     yaleBlue: '#0F5E92',
+    blueShadesBlue_0: '#071C2C',
     blueShadesBlue_1: '#0D3B5C',
     blueShadesBlue_2: '#0C476F',
     blueShadesBlue_3: '#0E5E91',
