@@ -110,6 +110,7 @@ const ShortcutScreen = () => {
         fallback={
           <ShortcutIntroView
             canScheduleReminder={canScheduleReminder}
+            isShortcutMinPostsInteracted={isShortcutMinPostsInteracted}
             matchAvailable={isShortcutMatchAvailable}
           />
         }
@@ -123,6 +124,7 @@ const ShortcutScreen = () => {
 const ShortcutIntroView = ({
   matchAvailable,
   canScheduleReminder,
+  isShortcutMinPostsInteracted,
 }: IntroProps) => {
   const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
@@ -134,7 +136,7 @@ const ShortcutIntroView = ({
 
   const [showSwipeInfo, setShowSwipeInfo] = useState(false);
   const authToken = useAuth((auth) => auth.token);
-  const [isNotifyClicked, setIsNotifyClicked] = useState(canScheduleReminder);
+  const [isNotifyClicked, setIsNotifyClicked] = useState(!canScheduleReminder);
   const { mutateAsync } = useShortcutNotifyMe({});
 
   useFocusEffect(
@@ -189,17 +191,21 @@ const ShortcutIntroView = ({
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (configData?.userAppConfig?.showShortcutIntro === false) {
       initMutate({ showShortcutIntro: true });
-    } else {
-      setShowSwipeInfo(true);
-      translateY.value = withTiming(showSwipeInfo ? -height : 0, {
-        duration: 400,
-      });
     }
+    setShowSwipeInfo(true);
+    translateY.value = withTiming(showSwipeInfo ? -height : 0, {
+      duration: 400,
+    });
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
   }));
+
+  const showIntro =
+    matchAvailable ||
+    !isShortcutMinPostsInteracted ||
+    configData?.userAppConfig?.showShortcutIntro === false;
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
@@ -243,7 +249,7 @@ const ShortcutIntroView = ({
         />
       </View>
       <Show
-        when={matchAvailable}
+        when={showIntro}
         fallback={
           <View style={styles.infoWrap}>
             <View style={{ gap: 12 }}>

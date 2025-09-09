@@ -17,6 +17,7 @@ export type { ShortcutScreenNavigationProp, Props };
 export interface IntroProps {
   matchAvailable: boolean;
   canScheduleReminder: boolean;
+  isShortcutMinPostsInteracted: boolean;
 }
 
 export interface GratificationViewProps {
