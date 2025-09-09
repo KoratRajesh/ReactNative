@@ -11,7 +11,13 @@ import { Card, Header, RematchPurchaseSuccess } from './components';
 import { ChatRoomIdProvider } from './providers';
 import type { Props, RematchViewProps } from './types';
 import { StackActions } from '@react-navigation/native';
-import { Modal, Pressable, View, TouchableOpacity } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  View,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { colors, dimensions, borderRadii } from '@foundation';
 import styles from './styles';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -79,9 +85,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.usermatchType,
   ]);
 
-  const { mutateAsync: deleteChatroom } = useBlockUserMutation({
-    onSuccess: navigateBack,
-  });
+  const { mutateAsync: deleteChatroom, isLoading: isDeleting } =
+    useBlockUserMutation({
+      onSuccess: navigateBack,
+    });
 
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
     onSuccess: (data) => {
@@ -226,6 +233,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
             <Show when={showRematch}>
               <RematchView
                 availableRematch={availableRematch}
+                isDeleting={isDeleting}
                 isLoading={isRemathcing}
                 name={name}
                 totalTime={totalTime}
@@ -330,6 +338,7 @@ const RematchView = React.memo(
     onPressRematch,
     onPressDeleteChatroom,
     isLoading,
+    isDeleting,
     availableRematch,
     totalTime,
     name,
@@ -368,6 +377,9 @@ const RematchView = React.memo(
             style={styles.deleteChatroom}
             onPress={onPressDeleteChatroom}
           >
+            <Show when={isDeleting}>
+              <ActivityIndicator color={colors.semantics.cinnamonRedRed_1} />
+            </Show>
             <StyledText style={styles.deleteChatroomTitle}>
               Delete chatroom
             </StyledText>
