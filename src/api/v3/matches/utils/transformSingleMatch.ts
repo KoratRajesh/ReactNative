@@ -5,6 +5,13 @@ import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const { match_details, match_user_actions, other_user_profile } = match;
   const transformedMatch: MatchProfile = {
+    pokeSuggestionMeta: match.poke_suggestion_meta ? {
+      lastViewedStr: match.poke_suggestion_meta.last_viewed_str,
+      profileHighlights: match.poke_suggestion_meta?.profile_highlights?.length?match.poke_suggestion_meta.profile_highlights.map((text) => ({
+        iconUrl: text.icon_url,
+        text: text.text,
+      })):[],
+    } : undefined,
     inviteYourCrushDetails: match.invite_your_crush_details
       ? {
           description: match.invite_your_crush_details.description,

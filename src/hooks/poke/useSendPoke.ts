@@ -4,11 +4,14 @@ import {
 } from '@tanstack/react-query';
 import {
   Logger,
+  QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
 import { sendPoke } from '@api';
 import { useAuth } from '../auth';
+import { ToPokeProfilesQueryData } from './useToPokeProfiles';
+import { queryClient } from '@providers';
 
 type SendPokeApi = typeof sendPoke;
 type ApiParams = Parameters<SendPokeApi>[0];
@@ -30,7 +33,7 @@ const useSendPoke = ({
   const authToken = useAuth((auth) => auth.token);
 
   const sendPokeMutation = useMutation({
-    mutationFn: ({ otherUserId, pokeNote }) => {
+    mutationFn: ({ otherUserId, pokeNote,isHidden }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -38,6 +41,7 @@ const useSendPoke = ({
       return sendPoke({
         otherUserId,
         pokeNote,
+        isHidden
       });
     },
     retry: (count: number, error: Error) => {
@@ -53,6 +57,11 @@ const useSendPoke = ({
       onError?.(error, variables, context);
     },
     onSuccess: (data, variables, context) => {
+      const queryKey = QueryKeyGenerator.PokeProfiles()
+      const cachedData = queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey)  
+      const filterList =  (cachedData || []).filter(item => item?.otherUserProfile?.userId !== variables.otherUserId)
+      
+      queryClient.setQueryData(queryKey, filterList);
       
       onSuccess?.(data, variables, context);
     },

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { Dimensions } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
 
   buttonContainer: {
     padding: dimensions[3],
-    width: '100%',
+    width: '100%'
   },
   
   cardContainer: {
@@ -224,6 +224,73 @@ export const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
     textAlign: 'center',
   },
+
+  // PokeMessage Component Styles
+  pokeMessageContainer: {
+    flex: 1,
+  },
+
+  pokeMessageContent: {
+    // Main content wrapper
+  },
+
+  pokeMessageGradient: {
+    borderTopLeftRadius: borderRadii.md,
+    borderTopRightRadius: borderRadii.md,
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[3],
+  },
+
+  pokeMessageHeader: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  pokeMessageHeaderText: {
+    color: colors.greenShades.gShadesGreen_10,
+  },
+
+  pokeMessageTextInput: {
+    backgroundColor: colors.primary.blueShadesBlue_9,
+    borderRadius: borderRadii.md,
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 14,
+    letterSpacing: 0,
+    lineHeight: 19,
+    marginTop: dimensions[3],
+    minHeight: 90,
+    padding: dimensions[3],
+  },
+
+  pokeMessageFooter: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.neonGreen,
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
+    borderTopColor: colors.primary.blueShades_12,
+    borderTopWidth: 1,
+    flexDirection: "row",
+    padding: dimensions[3],
+    width: "100%",
+  },
+
+  pokeMessageFooterSpacer: {
+    flex: 1,
+  },
+
+  pokeMessageRetrySection: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+
+  pokeMessageRetryText: {
+    color: colors.background.tidalGreen,
+    marginRight: dimensions[2],
+  },
+
+  pokeMessageButtonSpacer: {
+    width: dimensions[5],
+  },
 });
 
 export const gradientColors = {
@@ -245,6 +312,7 @@ export const gradientColors = {
     "rgba(0,0,0,0)",
     "rgba(0,0,0,0)"
   ] as const,
+  pokeMessage: ["#0C6267", "#052F34", "#04242A"] as const,
 };
 
 export const gradientProps = {
@@ -267,5 +335,10 @@ export const gradientProps = {
     end: { x: 0.5, y: 0 },
     locations: [0, 0.1117, 0.2098, 0.2834, 0.4004, 0.5028, 1] as const,
     start: { x: 0.5, y: 1 },
+  },
+  pokeMessage: {
+    end: { x: 0.5, y: 1 },
+    locations: [0.053, 0.5078, 0.9579] as const,
+    start: { x: 0.5, y: 0 },
   },
 };

@@ -1,7 +1,30 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    gap: dimensions[4],
+  },
+  image: {
+    borderRadius: borderRadii.full,
+    height: 60,
+    width: 60,
+  },
+  primaryButtonContainer: {
+    borderRadius: borderRadii.xl,
+    overflow: 'hidden',
+    width: '95%',
+  },
+  secondaryText: {
+    color: colors.semantics.cinnamonRed,
+  },
+  spacer: {
+    height: dimensions[1],
+  },
+  title: {
+    textAlign: 'center',
+  },
   wrapper: {
     alignItems: 'center',
     alignSelf: 'center',

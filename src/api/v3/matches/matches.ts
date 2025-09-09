@@ -164,12 +164,12 @@ const getPokeProfiles = async()=>{
   throw new Error(err)
 }
 }
-const sendPoke = async ({otherUserId, pokeNote}:{otherUserId: number, pokeNote: string})=>{
+const sendPoke = async ({otherUserId, pokeNote, isHidden}:{otherUserId: number, pokeNote?: string,isHidden?:boolean})=>{
     const { success } = await fetcher<{success: boolean}>(
         `/v1/matches/poke`,
         {
             method: 'POST',
-            body: JSON.stringify({ other_user_id: otherUserId, poke_note: pokeNote }),
+            body: JSON.stringify({ other_user_id: otherUserId, poke_note: pokeNote, is_hidden: isHidden }),
         }
     );
     return success;

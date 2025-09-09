@@ -155,7 +155,7 @@ const SchmoozedYouSheet = ({
                     source={
                       action === 'superlike'
                         ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
-                        : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                        : action=='poke'? require('@images/match-recommendation-screen/pokedBadge.webp'):require('@images/match-recommendation-screen/schmoozeBadge.webp')
                     }
                   />
                 </Animated.View>

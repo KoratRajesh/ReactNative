@@ -129,6 +129,12 @@ export interface MatchRaw {
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
   match_user_actions: MatchUserActionsRaw;
+  poke_suggestion_meta?: PokeSuggestionMetaRaw;
+}
+
+export interface PokeSuggestionMetaRaw {
+  last_viewed_str: string
+  profile_highlights: {icon_url:string, text: string}[];
 }
 
 export interface InviteYourCrushDetailsRaw {

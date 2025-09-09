@@ -15,6 +15,7 @@ import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { HomeScreenTabParamList } from "@navigation/flows/PostOnboarding/screens";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { PostOnboardingFlowStackParamList } from "@navigation/flows/PostOnboarding/types";
+import { getAge } from "@utils";
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 type Props = CompositeScreenProps<
@@ -88,17 +89,17 @@ const ToPoke = React.memo(() => {
                             style={styles.cardContainer} onPress={()=>{
                                 onPressButton(item)
                             }}>
-                            <View style={styles.headerSection}>
+                            {!!item.pokeSuggestionMeta?.lastViewedStr && <View style={styles.headerSection}>
                                 <EyeIcon color={colors.primary.yaleBlue} fillColor={colors.primary.blueShadesBlue_9} size={dimensions[3]} />
                                 <StyledText style={styles.headerText} variant="c1-m">
-                                    Saw your profile yesterday
+                                   {item.pokeSuggestionMeta.lastViewedStr}
                                 </StyledText>
-                            </View>
+                            </View>}
         
         
         
                             <ImageBackground
-                                source={{ uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_40fa6a8a-10b5-4fdd-9654-448455eaac47.jpg' }}
+                                source={{ uri: item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? ''}}
                                 style={styles.imageBackground}
                             >
                                 <LinearGradient
@@ -110,7 +111,7 @@ const ToPoke = React.memo(() => {
                                     <View style={styles.nameSection}>
         
                                         <StyledText style={styles.nameText} variant="h3">
-                                            Yamini, 20
+                                            {item?.otherUserProfile?.firstName}, {getAge(new Date(item?.otherUserProfile?.dob || Date.now))}
                                         </StyledText>
                                         <FastImage source={require('@images/profile-verification-screen/verified-icon.webp')} />
                                     </View>
@@ -118,28 +119,24 @@ const ToPoke = React.memo(() => {
                             </ImageBackground>
                             {/* footer section */}
                             <View style={styles.footerSection}>
-                                <ScrollView
+                                {!!item.pokeSuggestionMeta?.profileHighlights?.length && <ScrollView
                                     horizontal
                                     nestedScrollEnabled
                                     contentContainerStyle={styles.tagsScrollContent}
                                     scrollEventThrottle={16}
                                     showsHorizontalScrollIndicator={false}
                                 >
-                                    {[
-                                        { text: "active now", icon: <BotIcon size={dimensions[3]} /> },
-                                        { text: "ranchi", icon: <BotIcon size={dimensions[3]} /> },
-                                        { text: "lwskdskda sdjsj", icon: <BotIcon size={dimensions[3]} /> },
-                                        { text: "sdjksdjk", icon: <BotIcon size={dimensions[3]} /> },
-                                        { text: "sdjksjk", icon: <BotIcon size={dimensions[3]} /> }
-                                    ].map((item, index) => {
-                                        return <View key={`tag-${item.text}`} style={[styles.tagItem, !index ? styles.tagItemFirst : styles.tagItemNotFirst]}>
-                                            {item.icon}
+                                    {item.pokeSuggestionMeta.profileHighlights.map((item, index) => {
+                                        return <Pressable key={`tag-${item.text}`} style={[styles.tagItem, !index ? styles.tagItemFirst : styles.tagItemNotFirst]}>
+                                            {!!item.iconUrl && <FastImage source={{ uri: item.iconUrl }} style={{ height:item?.text?.toLowerCase()?.includes('active')?dimensions[3/2]:dimensions[3],resizeMode:'contain',width:item?.text?.toLowerCase()?.includes('active')?dimensions[3/2]:dimensions[3],marginRight:dimensions[1]}} />}
                                             <StyledText style={styles.tagText} variant="c1-m">{item.text}</StyledText>
-                                        </View>
+                                        </Pressable>
                                     })}
-                                </ScrollView>
+                                </ScrollView>}
                                 <View style={styles.buttonContainer}>
-                                    <BaseButton icon={<FastImage source={require('@images/poke/poke.webp')} style={styles.pokeIcon} />} label={'Poke'} size="lg" onPress={()=>{
+                                    <BaseButton 
+                                    icon={<FastImage source={require('@images/poke/poke.webp')} style={styles.pokeIcon} />}
+                                    label={'Poke'} size={'mdStreach'} onPress={()=>{
                                         onPressButton(item)
                                     }} />
                                 </View>
@@ -148,62 +145,7 @@ const ToPoke = React.memo(() => {
                         )
                     })
                 }
-                <View style={styles.cardContainer}>
-                    <View style={styles.headerSection}>
-                        <EyeIcon color={colors.primary.yaleBlue} fillColor={colors.primary.blueShadesBlue_9} size={dimensions[3]} />
-                        <StyledText style={styles.headerText} variant="c1-m">
-                            Saw your profile yesterday
-                        </StyledText>
-                    </View>
-
-
-
-                    <ImageBackground
-                        source={{ uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_40fa6a8a-10b5-4fdd-9654-448455eaac47.jpg' }}
-                        style={styles.imageBackground}
-                    >
-                        <LinearGradient
-                            {...gradientProps.image}
-                            colors={gradientColors.image}
-                            style={styles.imageGradient}
-                        >
-                            <View style={styles.imageSpacer} />
-                            <View style={styles.nameSection}>
-
-                                <StyledText style={styles.nameText} variant="h3">
-                                    Yamini, 20
-                                </StyledText>
-                                <FastImage source={require('@images/profile-verification-screen/verified-icon.webp')} />
-                            </View>
-                        </LinearGradient>
-                    </ImageBackground>
-                    {/* footer section */}
-                    <View style={styles.footerSection}>
-                        <ScrollView
-                            horizontal
-                            nestedScrollEnabled
-                            contentContainerStyle={styles.tagsScrollContent}
-                            scrollEventThrottle={16}
-                            showsHorizontalScrollIndicator={false}
-                        >
-                            {[
-                                { text: "active now", icon: <BotIcon size={dimensions[3]} /> },
-                                { text: "ranchi", icon: <BotIcon size={dimensions[3]} /> },
-                                { text: "lwskdskda sdjsj", icon: <BotIcon size={dimensions[3]} /> },
-                                { text: "sdjksdjk", icon: <BotIcon size={dimensions[3]} /> },
-                                { text: "sdjksjk", icon: <BotIcon size={dimensions[3]} /> }
-                            ].map((item, index) => {
-                                return <View key={`tag-${item.text}`} style={[styles.tagItem, !index ? styles.tagItemFirst : styles.tagItemNotFirst]}>
-                                    {item.icon}
-                                    <StyledText style={styles.tagText} variant="c1-m">{item.text}</StyledText>
-                                </View>
-                            })}
-                        </ScrollView>
-                        <View style={styles.buttonContainer}>
-                            <BaseButton icon={<FastImage source={require('@images/poke/poke.webp')} style={styles.pokeIcon} />} label={'Poke'} size="lg" onPress={onPressButton} />
-                        </View>
-                    </View>
-                </View>
+               
             </ScrollView>
             <TouchableOpacity
                 style={styles.knowMoreButton}
