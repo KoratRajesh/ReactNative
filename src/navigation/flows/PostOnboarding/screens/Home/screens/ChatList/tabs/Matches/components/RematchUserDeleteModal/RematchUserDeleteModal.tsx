@@ -4,9 +4,21 @@ import { colors } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
+import { useEffect, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const RematchUserDeleteDialog = ({ onDismiss, name }: Props) => {
   const deleteInfo = `${name} deleted the account, but you can still use rematch to text other expired matches`;
+
+  const callEvent = useRef(false);
+  useEffect(() => {
+    if (callEvent.current) return;
+    callEvent.current = true;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RematchPopup,
+      eventName: 'Expired Match Appeared',
+    });
+  }, []);
 
   return (
     <View style={styles.wrapper}>

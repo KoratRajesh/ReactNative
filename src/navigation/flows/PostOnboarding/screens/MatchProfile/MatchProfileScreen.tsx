@@ -97,6 +97,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   // ⚠️ When adding new GroupType payments to this screen,
   // ensure the success modal is handled correctly based on the payment type.
   // const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const [rematchesBought, setRematchesBought] = useState<number>(0);
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
 
@@ -109,6 +110,9 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
       if (didBuyAnything) {
         // setType(type);
         setInvoiceTitle(label);
+        const match = label.match(/\b(\d+)\b/);
+        const quantity = match ? parseInt(match[1], 10) : 0;
+        setRematchesBought(quantity);
         setIsInvoiceModalVisible(true);
       }
     },
@@ -118,8 +122,27 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     setIsInvoiceModalVisible(false);
   };
 
-  const onPressRematch = async () => {
+  const onPressModalRematch = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RematchPopup,
+      eventName: 'Rematch',
+      properties: {
+        rematches_bought: rematchesBought,
+      },
+    });
     onDismissModal();
+    callRematch();
+  };
+
+  const onPressRematch = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchesTab,
+      eventName: 'Rematch',
+    });
+    callRematch();
+  };
+
+  const callRematch = async () => {
     if (availableRematch > 0) {
       rematch({ chatRoomId: matchChatRoomId });
     } else {
@@ -136,6 +159,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressDeleteChatroom = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchesTab,
+      eventName: 'Delete Chatroom',
+    });
     deleteChatroom({
       userId: matchId,
       reportedFromFlow: 'expired_match',
@@ -217,7 +244,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               label={invoiceTitle}
               name={name}
               onDismiss={onDismissModal}
-              onPressRematch={onPressRematch}
+              onPressRematch={onPressModalRematch}
             />
           </Modal>
         </ScreenFrame>

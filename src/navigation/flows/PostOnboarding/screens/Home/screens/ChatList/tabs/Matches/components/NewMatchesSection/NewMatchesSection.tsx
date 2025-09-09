@@ -6,7 +6,14 @@ import {
   useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import {
   useFocusEffect,
   useIsFocused,
@@ -44,6 +51,38 @@ const NewMatchesSection = () => {
 
   const realm = useRealm();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const { active_matches, expired_matches } = useMemo(() => {
+    const now = Date.now();
+    let active = 0;
+    let inactive = 0;
+    for (const chatroom of chatrooms) {
+      const createdAt = chatroom.createdOn ?? 0;
+      const expireAfter = chatroom.expireAfter;
+      const expiryAt = expireAfter ?? createdAt + MS_IN_TWO_DAYS;
+      const msLeft = expiryAt - now;
+      if (msLeft > 0) {
+        active++;
+      } else {
+        inactive++;
+      }
+    }
+    return { active_matches: active, expired_matches: inactive };
+  }, [chatrooms]);
+
+  const logProfileClickedEvent = useCallback(
+    (msLeft: number) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsScreen,
+        eventName: 'Profile Clicked',
+        properties: {
+          match_state: msLeft > 0 ? 'active' : 'expired',
+          active_matches,
+          expired_matches,
+        },
+      });
+    },
+    [active_matches, expired_matches]
+  );
 
   const shownAskAiTooltipInNewMatch = useMemo(() => {
     return initData?.userAppConfig?.shownAskAiTooltipInNewMatch ?? false;
@@ -139,6 +178,7 @@ const NewMatchesSection = () => {
       const msLeft =
         (item.expireAfter ?? (item.createdOn ?? 0) + MS_IN_TWO_DAYS) -
         Date.now();
+      logProfileClickedEvent(msLeft);
       if (msLeft > 0) {
         navigation.navigate('ChatMessages', {
           screen: 'NonCSChatMessagesList',
@@ -354,8 +394,6 @@ const NewMatchesSection = () => {
 };
 
 const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
-  // const { data: userInfo } = useUserDetailsQuery();
-  // const isFemale = userInfo?.gender === 'Female';
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DATING_COACH_TOOLTIP,

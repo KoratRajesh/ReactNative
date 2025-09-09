@@ -327,4 +327,7 @@ export enum EventEnum {
   CHATROOM_SELECTION_BS = 'Chatroom Selection BS',
   DATING_COACH_V2 = 'Dating Coach V2',
   DATING_COACH_TOOLTIP = 'Dating Coach Nudge',
+
+  //Re-match
+  RematchPopup = 'Rematch Popup',
 }
