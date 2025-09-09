@@ -1247,8 +1247,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     return Math.floor(msLeft / MS_IN_HOUR);
   }, [msLeft]);
   const showTimerHeader = useMemo(() => {
-    return msLeft > 0 && data?.lastMessageDetails === null;
-  }, [data?.lastMessageDetails, msLeft]);
+    const isDeleted =
+      (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
+    return msLeft > 0 && data?.lastMessageDetails === null && !isDeleted;
+  }, [
+    data?.invisibleToUserIds?.length,
+    data?.isClosed,
+    data?.lastMessageDetails,
+    msLeft,
+  ]);
 
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();
