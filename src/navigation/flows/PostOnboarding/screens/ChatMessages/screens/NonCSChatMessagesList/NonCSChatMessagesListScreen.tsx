@@ -1237,11 +1237,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     return () => listener.remove();
   }, [navigation]);
 
-  const msLeft =
-    (data?.expireAfter ?? (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS) -
-    Date.now();
-  const hoursLeft = Math.floor(msLeft / MS_IN_HOUR);
-  const showTimerHeader = msLeft > 0 && data?.lastMessageDetails === null;
+  const msLeft = useMemo(() => {
+    return (
+      (data?.expireAfter ?? (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS) -
+      Date.now()
+    );
+  }, [data?.expireAfter, route.params.createdOn]);
+  const hoursLeft = useMemo(() => {
+    return Math.floor(msLeft / MS_IN_HOUR);
+  }, [msLeft]);
+  const showTimerHeader = useMemo(() => {
+    return msLeft > 0 && data?.lastMessageDetails === null;
+  }, [data?.lastMessageDetails, msLeft]);
 
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();
@@ -1385,7 +1392,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             {isDeleted ||
             isSchmoozeStoriesChatRoom ||
             chatRoomDetailsLoading ? null : (
-              <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
+              <View style={{ marginTop: showTimerHeader ? 6 : 0 }}>
+                <PagerViewHeader
+                  pagerRef={pagerRef}
+                  selectedTab={selectedTab}
+                />
+              </View>
             )}
             {!!showLinearGradientBg && (
               <StyledText
