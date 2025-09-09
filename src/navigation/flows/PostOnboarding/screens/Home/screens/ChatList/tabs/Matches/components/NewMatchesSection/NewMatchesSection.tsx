@@ -296,6 +296,10 @@ const NewMatchesSection = () => {
     };
   }, [chatrooms, userAppConfig]);
 
+  const onUserDeleted = () => {
+    setShowDeleteUserModal(true);
+  };
+
   const onPressAskAI = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -304,16 +308,37 @@ const NewMatchesSection = () => {
         matches_in_queue: dataToRender.length,
       },
     });
-    onPressCloseAskAI();
     if (dataToRender.length > 0) {
       const item = dataToRender[0];
-      if (typeof item !== 'number') {
+      const msLeft =
+        (item?.expireAfter ?? (item?.createdOn ?? 0) + MS_IN_TWO_DAYS) -
+        Date.now();
+      if (msLeft > 0) {
+        onPressCloseAskAI();
         emitDeepLink({
           type: 'chat',
           chatRoomId: item.chatRoomId,
           lastMessage: item.lastMessageDetails,
           selectedTab: 1,
         });
+      } else {
+        const matchDetails = item?.userList?.find(
+          (userData) => userData.userId !== selfUserId
+        );
+        if (matchDetails && matchDetails.userId !== 18868) {
+          const name = matchDetails.firstName ?? '';
+          setUserName(name);
+          navigation.navigate('MatchProfile', {
+            chatRoomId: item.chatRoomId,
+            userId: matchDetails.userId,
+            showRematch: true,
+            name: name,
+            lastMessage: item.lastMessageDetails,
+            createdOn: item.createdOn,
+            usermatchType: item.u1MatchActionType,
+            showDeletedModal: onUserDeleted,
+          });
+        }
       }
     }
   };

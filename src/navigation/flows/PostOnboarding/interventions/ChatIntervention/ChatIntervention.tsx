@@ -35,7 +35,9 @@ const ChatInterventionContent = ({
     (user) => user.userId !== userId
   )[0];
 
-  const msLeft = (chatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
+  const msLeft =
+    chatroom?.expireAfter ??
+    (chatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
 
   const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
 
