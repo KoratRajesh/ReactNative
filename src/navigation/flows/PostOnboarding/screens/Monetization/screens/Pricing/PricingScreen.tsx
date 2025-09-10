@@ -27,24 +27,24 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
-import { getProducts } from 'react-native-iap';
 import type { Props, SelectedPlan } from './types';
 import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  useFetchSingleFlowProducts,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
 import { Timer } from '../OffersScreen/OffersScreen';
+import { getProducts } from 'react-native-iap';
 import styles from './styles';
+import { usePurchaseHandler } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 import { useQueryClient } from '@providers';
@@ -302,7 +302,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       ? 'offer'
       : 'normal',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
 
   const setHeight = useCallback((height: number) => {

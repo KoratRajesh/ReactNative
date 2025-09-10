@@ -46,6 +46,7 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
+    staleTime: Infinity,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
     },
