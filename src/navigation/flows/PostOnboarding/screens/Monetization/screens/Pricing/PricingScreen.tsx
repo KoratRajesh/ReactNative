@@ -92,6 +92,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
     () => profilesList?.pages?.[0]?.shortcutScreen ?? null,
     [profilesList?.pages]
   );
+  const formatProfiles = (profiles: ProductDetails[]): string => {
+    const counts = profiles
+      .map((p) => Number(p.labelCount))
+      .filter((c) => !isNaN(c) && c > 0);
+    if (counts.length === 0) return '';
+
+    const countStrings = counts.map((c) => `${c} profile${c > 1 ? 's' : ''}`);
+    if (countStrings.length === 1) return countStrings[0];
+    return `${countStrings.slice(0, -1).join(', ')} and ${
+      countStrings[countStrings.length - 1]
+    }`;
+  };
+  const shortcutScreenOptions = useMemo(
+    () => formatProfiles(shortcutScreen?.productDetails ?? []),
+    [shortcutScreen?.productDetails]
+  );
 
   const { data: products, refetch: refetchProducts } =
     useFetchSingleFlowProducts({
@@ -340,15 +356,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
     (ind: number) => {
       const screenIndex = ind >= 0 ? ind : 0;
       if (!calledOpenEven.current && purchaseProducts.length > 0) {
+        const isShortcut = route.params.groupType === 'SHORTCUT_PROFILE';
         const screen =
           purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
         calledOpenEven.current = true;
         logPurchaseScreenEvents('Opened', {
           screen,
+          ...(isShortcut && { option: shortcutScreenOptions }),
         });
       }
     },
-    [logPurchaseScreenEvents, purchaseProducts]
+    [
+      logPurchaseScreenEvents,
+      purchaseProducts,
+      route.params.groupType,
+      shortcutScreenOptions,
+    ]
   );
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]

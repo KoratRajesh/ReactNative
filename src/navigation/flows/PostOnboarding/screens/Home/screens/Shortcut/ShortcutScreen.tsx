@@ -51,6 +51,7 @@ import {
 } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { ProductDetails } from '@api/v1/products/types';
 
 const height = 20;
 const gradientColors = [
@@ -92,6 +93,26 @@ const ShortcutScreen = () => {
     return data[data.length - 1].pendingMatchesTotalCount;
   }, [profilesList]);
 
+  const formatProfiles = (profiles: ProductDetails[]): string => {
+    const counts = profiles
+      .map((p) => Number(p.labelCount))
+      .filter((c) => !isNaN(c) && c > 0);
+    if (counts.length === 0) return '';
+
+    const countStrings = counts.map((c) => `${c} profile${c > 1 ? 's' : ''}`);
+    if (countStrings.length === 1) return countStrings[0];
+    return `${countStrings.slice(0, -1).join(', ')} and ${
+      countStrings[countStrings.length - 1]
+    }`;
+  };
+  const shortcutPlanOptions = useMemo(
+    () =>
+      formatProfiles(
+        profilesList?.pages?.at(-1)?.shortcutScreen?.productDetails ?? []
+      ),
+    [profilesList?.pages]
+  );
+
   const showListState = useMemo(
     () =>
       isShortcutMinPostsInteracted &&
@@ -114,10 +135,11 @@ const ShortcutScreen = () => {
             canScheduleReminder={canScheduleReminder}
             isShortcutMinPostsInteracted={isShortcutMinPostsInteracted}
             matchAvailable={isShortcutMatchAvailable}
+            shortcutPlanOptions={shortcutPlanOptions}
           />
         }
       >
-        <ShortcutProfilesScreen />
+        <ShortcutProfilesScreen shortcutPlanOptions={shortcutPlanOptions} />
       </Show>
     </ScreenFrame>
   );
@@ -127,6 +149,7 @@ const ShortcutIntroView = ({
   matchAvailable,
   canScheduleReminder,
   isShortcutMinPostsInteracted,
+  shortcutPlanOptions,
 }: IntroProps) => {
   const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
@@ -192,6 +215,9 @@ const ShortcutIntroView = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Intro CTA clicked',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (configData?.userAppConfig?.showShortcutIntro === false) {
@@ -316,7 +342,11 @@ const ShortcutIntroView = ({
   );
 };
 
-const ShortcutProfilesScreen = () => {
+const ShortcutProfilesScreen = ({
+  shortcutPlanOptions,
+}: {
+  shortcutPlanOptions: string;
+}) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -404,6 +434,9 @@ const ShortcutProfilesScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Buy again CTA',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     openPaymentScreen();
   };
@@ -412,6 +445,9 @@ const ShortcutProfilesScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Get Shortcut Clicked',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     openPaymentScreen();
   };
@@ -483,6 +519,9 @@ const ShortcutProfilesScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Blurred profile Clicked',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     openPaymentScreen();
   };

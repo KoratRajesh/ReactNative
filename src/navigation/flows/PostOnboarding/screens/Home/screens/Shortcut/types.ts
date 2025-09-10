@@ -18,6 +18,7 @@ export interface IntroProps {
   matchAvailable: boolean;
   canScheduleReminder: boolean;
   isShortcutMinPostsInteracted: boolean;
+  shortcutPlanOptions: string;
 }
 
 export interface GratificationViewProps {
