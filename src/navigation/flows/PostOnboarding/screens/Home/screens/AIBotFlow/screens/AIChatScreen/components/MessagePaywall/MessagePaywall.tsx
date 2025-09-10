@@ -126,7 +126,8 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       },
       'ai',
       () => onPurchaseSuccess('AI_MESSAGE'),
-      onPurchaseFailure
+      onPurchaseFailure,
+      'AI chatbot paywall'
     );
     const chatroomProducts: SKU[] = useMemo(() => {
       if (!productsData || !currentPersona) return [];
