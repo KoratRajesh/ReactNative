@@ -111,6 +111,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
   }, [products, shortcutScreen]);
 
+  const offerType = useMemo(
+    () =>
+      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.offerType ??
+      '',
+    [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+
   const abExperiment = useMemo(() => {
     const info = purchaseProducts[0] ?? null;
     return info?.abExperiment;
@@ -182,13 +189,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           ? {
               ...properties,
               source: route.params.source,
+              offerType,
             }
           : {
               source: route.params.source,
+              offerType,
             },
       });
     },
-    [route.params.source]
+    [offerType, route.params.source]
   );
 
   const { sendEvents } = useSendAdEvents();
