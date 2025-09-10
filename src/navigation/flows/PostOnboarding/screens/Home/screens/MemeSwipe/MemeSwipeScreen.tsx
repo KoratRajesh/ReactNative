@@ -49,6 +49,7 @@ import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
@@ -61,7 +62,6 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { useOfferinterventionHandler } from './hooks';
 
 const MIN_MEMES_COUNT: number =

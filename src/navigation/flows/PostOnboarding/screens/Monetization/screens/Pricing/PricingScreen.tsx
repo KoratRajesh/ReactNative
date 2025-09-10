@@ -18,6 +18,10 @@ import {
   View,
 } from 'react-native';
 import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
+import {
   Header,
   LoaderModal,
   Pagination,
@@ -27,34 +31,30 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
-import { getProducts } from 'react-native-iap';
 import type { Props, SelectedPlan } from './types';
 import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  useFetchSingleFlowProducts,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { QueryKeyGenerator } from '@utils';
 import { Timer } from '../OffersScreen/OffersScreen';
+import { getProducts } from 'react-native-iap';
+import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import styles from './styles';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
-import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -299,7 +299,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       ? 'offer'
       : 'normal',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
 
   const setHeight = useCallback((height: number) => {

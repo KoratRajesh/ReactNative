@@ -46,6 +46,7 @@ interface VerifyPurchasePlayStorePayload extends BaseAPIPayload {
       purchase_token: string | undefined;
       purchase_time: number;
     };
+    purchased_from?: string;
   };
 }
 
@@ -57,6 +58,7 @@ interface VerifyPurchaseAppStorePayload extends BaseAPIPayload {
       product_id: string;
       transaction_date: number;
     };
+    purchased_from?: string;
   };
 }
 interface VerifyPendingPurchasePayload extends BaseAPIPayload {

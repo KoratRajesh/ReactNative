@@ -1,3 +1,31 @@
+import * as Haptics from 'expo-haptics';
+
+import {
+  AI_THINKING_LOTTIE,
+  LOTTIE_URI,
+  RETRY_SUGESSTION_KEY,
+  SHOW_LANGUAGE_SELECTION_KEY,
+  SUGESSTION_KEY,
+} from './constants';
+import {
+  ActionType,
+  AiListHeaderProps,
+  AskAiBottomSheetProps,
+  AskAiLanguageBottomSheetProps,
+  FooterViewProps,
+  NewGenieViewProps,
+} from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  Image,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   ArrowIcon,
   BaseButton,
@@ -12,51 +40,28 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
 import {
-  styles,
-  getPlatformSpecificStyles,
-  getDynamicCopyCopilotStyles,
-  getRetryButtonStyles,
-} from './styles';
-import {
-  Animated,
-  Dimensions,
-  FlatList,
-  Image,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
-  AskAiBottomSheetProps,
-  ActionType,
-  NewGenieViewProps,
-  FooterViewProps,
-  AiListHeaderProps,
-  AskAiLanguageBottomSheetProps,
-} from './types';
+  LeftAngleTriangle2,
+  RightAngleTriangle,
+} from '@components/shapes/Triangle/Triangle';
 import React, {
+  forwardRef,
   useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
-  forwardRef,
 } from 'react';
 import { borderRadii, colors, dimensions, gradients } from '@foundation';
-import MagicWand from '@components/oasis/Icon/MagicWand';
-import FastImage from '@d11/react-native-fast-image';
-import { BlurView } from 'expo-blur';
+import { cleanText, getMessageModel } from '@utils/utility';
 import {
-  AI_THINKING_LOTTIE,
-  LOTTIE_URI,
-  RETRY_SUGESSTION_KEY,
-  SHOW_LANGUAGE_SELECTION_KEY,
-  SUGESSTION_KEY,
-} from './constants';
-import AnimatedLottieView from 'lottie-react-native';
+  getDynamicCopyCopilotStyles,
+  getPlatformSpecificStyles,
+  getRetryButtonStyles,
+  styles,
+} from './styles';
 import {
   useChatMessagesQuery,
   useFetchInitData,
@@ -64,30 +69,27 @@ import {
 } from '@hooks';
 import {
   useCreateGenieChatRoomMutation,
+  useGetGenieLanguage,
   useSendGenieMessageMutation,
   useSetGenieLanguage,
-  useGetGenieLanguage,
 } from '@hooks/genie';
-import { cleanText, getMessageModel } from '@utils/utility';
-import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
-import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
-import firestore from '@react-native-firebase/firestore';
-import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
-import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
-import { flushSync } from 'react-dom';
-import LottieView from 'lottie-react-native';
-import {
-  LeftAngleTriangle2,
-  RightAngleTriangle,
-} from '@components/shapes/Triangle/Triangle';
-import { getSessionId } from '@hooks/genie/createSingleReadQuery';
-import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
-import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
+import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { BlurView } from 'expo-blur';
+import FastImage from '@d11/react-native-fast-image';
+import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { LinearGradient } from 'expo-linear-gradient';
+import LottieView from 'lottie-react-native';
+import MagicWand from '@components/oasis/Icon/MagicWand';
 import { Message } from '@types';
+import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
+import firestore from '@react-native-firebase/firestore';
+import { flushSync } from 'react-dom';
+import { getSessionId } from '@hooks/genie/createSingleReadQuery';
+import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
+import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 const THRESHOLD_MESSAGES = 50;
 const NewGenieView = forwardRef<
   {
@@ -276,7 +278,7 @@ const NewGenieView = forwardRef<
                 otherUserData?.firstName;
               break;
             case ActionType.PERSONALIZE_TEXT:
-              message = `Can you suggest a personalised text ideas ${otherUserData?.firstName} profile`;
+              message = `Can you suggest a personalised text ideas for ${otherUserData?.firstName} profile`;
               break;
             case ActionType.EXPLAIN_MESSAGE:
               message = `I didn’t understand the selected message. Can you explain it in simple words?`;
