@@ -7,14 +7,14 @@ import { useQueryClient } from '@providers';
 
 // Queue management utilities
 export class InterventionPriorityQueue {
-  private queue: Intervention[] = [];
+  private queue: (Intervention | LocalIntervention)[] = [];
 
   constructor() {
     this.queue = [];
   }
 
   // Add intervention to queue and sort by priority (higher priority first)
-  enqueue(intervention: Intervention): void {
+  enqueue(intervention: Intervention | LocalIntervention): void {
     // Check if intervention already exists to avoid duplicates
     const existingIndex = this.queue.findIndex(
       (item) => item.intervention_id === intervention.intervention_id
@@ -30,20 +30,25 @@ export class InterventionPriorityQueue {
 
     // Sort by priority (higher numbers first), then by created_at (older first)
     this.queue.sort((a, b) => {
-      if (a.priority !== b.priority) {
-        return b.priority - a.priority; // Higher priority first
+      const aIsLocal = 'is_local' in a && a.is_local;
+      const bIsLocal = 'is_local' in b && b.is_local;
+      if (aIsLocal != bIsLocal) {
+        return aIsLocal ? -1 : 1;
       }
-      return a.created_at - b.created_at; // Older first for same priority
+      if (a.priority !== b.priority) {
+        return (b.priority || 0) - (a.priority || 0); // Higher priority first
+      }
+      return (a.created_at || 0) - (b.created_at || 0); // Older first for same priority
     });
   }
 
   // Get next intervention without removing it
-  peek(): Intervention | null {
+  peek(): Intervention | LocalIntervention | null {
     return this.queue.length > 0 ? this.queue[0] : null;
   }
 
   // Remove and return the highest priority intervention
-  dequeue(): Intervention | null {
+  dequeue(): Intervention | LocalIntervention | null {
     return this.queue.shift() || null;
   }
 
@@ -60,7 +65,7 @@ export class InterventionPriorityQueue {
   }
 
   // Get all interventions in queue
-  getAll(): Intervention[] {
+  getAll(): (Intervention | LocalIntervention)[] {
     return [...this.queue];
   }
 
@@ -80,16 +85,22 @@ export class InterventionPriorityQueue {
   }
 
   // Remove expired interventions
-  removeExpired(): Intervention[] {
+  removeExpired(): (Intervention | LocalIntervention)[] {
     const now = Date.now();
     const expiredInterventions = this.queue.filter(
       (intervention) =>
-        intervention.expire_at > 0 && intervention.expire_at < now
+        intervention.expire_at &&
+        intervention.expire_at > 0 &&
+        intervention.expire_at < now
     );
 
     this.queue = this.queue.filter(
       (intervention) =>
-        !(intervention.expire_at > 0 && intervention.expire_at < now)
+        !(
+          intervention.expire_at &&
+          intervention.expire_at > 0 &&
+          intervention.expire_at < now
+        )
     );
 
     return expiredInterventions;
@@ -104,8 +115,8 @@ export const InterventionQueueKeys = {
 } as const;
 
 type QueueState = {
-  queue: Intervention[];
-  currentIntervention: Intervention | null;
+  queue: (Intervention | LocalIntervention)[];
+  currentIntervention: Intervention | LocalIntervention | null;
   isProcessing: boolean;
 };
 
@@ -190,7 +201,7 @@ export const useInterventionQueue = (userId: number | null) => {
 
   // Add intervention to queue
   const addIntervention = useCallback(
-    (intervention: Intervention) => {
+    (intervention: Intervention | LocalIntervention) => {
       queueRef.current.enqueue(intervention);
       updateQueueState({
         queue: queueRef.current.getAll(),
@@ -338,4 +349,14 @@ export const useCurrentIntervention = () => {
     isProcessing: data?.isProcessing || false,
     queueSize: data?.queue.length || 0,
   };
+};
+
+export type LocalIntervention = {
+  type: string;
+  is_local: true;
+  intervention_meta: object;
+  intervention_id: string;
+  expire_at?: number;
+  priority?: number;
+  created_at?: number;
 };

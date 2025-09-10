@@ -99,6 +99,7 @@ import {
 
 import {
   type InterventionQueryData,
+  LocalIntervention,
 
   // MemeInsightData,
   useAIPromptsQuery,
@@ -417,6 +418,12 @@ const PostOnboardingFlow = () => {
     select: (data) => data.state,
   });
 
+  const { refetch, data: user } = useUserDetailsQuery();
+  const {
+    processNextIntervention,
+    consumeCurrentIntervention,
+    addIntervention,
+  } = useInterventionQueue(user?.userId ?? 0);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -445,7 +452,6 @@ const PostOnboardingFlow = () => {
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
   });
-  const { refetch, data: user } = useUserDetailsQuery();
 
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -1278,16 +1284,21 @@ const PostOnboardingFlow = () => {
   );
 
   const handleFreeComplimentNotifKilledMode = useCallback(() => {
-    client.setQueryData(
-      QueryKeyGenerator.Intervention(),
-      (data: InterventionQueryData) => {
-        return {
-          ...data,
-          showFreeComplimentCard: true,
-        };
-      }
-    );
-  }, [client]);
+    addIntervention({
+      type: 'ADD_FREE_COMPLIMENT_CARD',
+      is_local: true,
+    } as LocalIntervention);
+
+    // client.setQueryData(
+    //   QueryKeyGenerator.Intervention(),
+    //   (data: InterventionQueryData) => {
+    //     return {
+    //       ...data,
+    //       showFreeComplimentCard: true,
+    //     };
+    //   }
+    // );
+  }, [addIntervention]);
 
   const todayDateString = new Date().toISOString().split('T')[0];
   const handleFreeComplimentNotifTap = useCallback(() => {
@@ -1484,70 +1495,94 @@ const PostOnboardingFlow = () => {
       if (message.data['is_intervention']) {
         switch (message.data['intervention_type']) {
           case 'CHAT':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showChatIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_CHAT_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+            // client.setQueryData(
+            //   QueryKeyGenerator.Intervention(),
+            //   (data: InterventionQueryData) => {
+            //     return {
+            //       ...data,
+            //       showChatIntervention: true,
+            //     };
+            //   }
+            // );
             break;
           case 'NOTIFICATION':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showNotificationIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_NOTIFICATION_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+            // client.setQueryData(
+            //   QueryKeyGenerator.Intervention(),
+            //   (data: InterventionQueryData) => {
+            //     return {
+            //       ...data,
+            //       showNotificationIntervention: true,
+            //     };
+            //   }
+            // );
             break;
           case 'SECURE_ACCOUNT_EMAIL':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailSecurityIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+            // client.setQueryData(
+            //   QueryKeyGenerator.Intervention(),
+            //   (data: InterventionQueryData) => {
+            //     return {
+            //       ...data,
+            //       showEmailSecurityIntervention: true,
+            //     };
+            //   }
+            // );
             break;
           case 'EMAIL_NOTIFICATION':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailNotificationPrompt: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EMAIL_NOTIFICATION_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+            // client.setQueryData(
+            //   QueryKeyGenerator.Intervention(),
+            //   (data: InterventionQueryData) => {
+            //     return {
+            //       ...data,
+            //       showEmailNotificationPrompt: true,
+            //     };
+            //   }
+            // );
             break;
           case 'PROFILE_EDIT':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEditProfileIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EDIT_PROFILE_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+            // client.setQueryData(
+            //   QueryKeyGenerator.Intervention(),
+            //   (data: InterventionQueryData) => {
+            //     return {
+            //       ...data,
+            //       showEditProfileIntervention: true,
+            //     };
+            //   }
+            // );
             break;
           case 'RATING':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showRatingReviewIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_RATING_REVIEW_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+          // client.setQueryData(
+          //   QueryKeyGenerator.Intervention(),
+          //   (data: InterventionQueryData) => {
+          //     return {
+          //       ...data,
+          //       showRatingReviewIntervention: true,
+          //     };
+          //   }
+          // );
         }
       } else if (message.data['type']) {
         const type = message.data['type'];
@@ -1605,6 +1640,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
+      addIntervention,
       availableCommunities?.data.length,
       client,
       handlePurchaseItemsRefetch,
@@ -1981,15 +2017,10 @@ const PostOnboardingFlow = () => {
 
     if (config?.appKilledAfterYay && yayPressed) {
       timeout = setTimeout(() => {
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showRatingReferralPrompt: true,
-            };
-          }
-        );
+        addIntervention({
+          type: 'SHOW_RATING_REFERRAL_PROMPT',
+          is_local: true,
+        } as LocalIntervention);
       }, 20 * 1000);
       client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
         return {
@@ -2010,7 +2041,7 @@ const PostOnboardingFlow = () => {
     return () => {
       clearTimeout(timeout);
     };
-  }, [client, config?.appKilledAfterYay]);
+  }, [addIntervention, client, config?.appKilledAfterYay]);
   const { data: forceUpdate } = useForceUpdateQuery();
 
   const forceUpdateRef = useRef<BottomSheetRef>(null);
@@ -2338,8 +2369,6 @@ const PostOnboardingFlow = () => {
     },
   });
 
-  const { processNextIntervention, consumeCurrentIntervention } =
-    useInterventionQueue(user?.userId ?? 0);
   const { currentIntervention, queueSize } = useCurrentIntervention();
 
   useInterventionFirebaseListener(user?.userId ?? 0);
@@ -2575,243 +2604,368 @@ const PostOnboardingFlow = () => {
   );
 
   const handleNextIntervention = useCallback(
-    async (interventionData: Intervention) => {
-      if (interventionData.type === 'ADJUST_EVENTS') {
-        switch (interventionData.subtype) {
-          case 'FIRST_SUCCESSFUL_MATCH': {
-            const gender =
-              user?.gender === 'Male'
-                ? AdjustEventTokenEnum.MatchSuccessMale
-                : AdjustEventTokenEnum.MatchSuccessFemale;
-            AnalyticsManager.sendAppEventToAdjust(gender);
-            facebookMutate({
-              eventName: `First Successful Match - ${user?.gender}`,
-            });
-            AnalyticsManager.registerAdsEvent(
-              `first_successful_match_${user?.gender.toLowerCase()}`
-            );
-
-            break;
-          }
-          case 'FIRST_SUCCESSFUL_REFERRAL': {
-            const gender =
-              user?.gender === 'Male'
-                ? AdjustEventTokenEnum.InviteFriendsNewUserSignup
-                : AdjustEventTokenEnum.InviteFriendsNewUserSignup;
-            AnalyticsManager.sendAppEventToAdjust(gender);
-            facebookMutate({
-              eventName: `First Successful Referral - ${user?.gender}`,
-            });
-            AnalyticsManager.registerAdsEvent(
-              `first_successful_referral_${user?.gender.toLowerCase()}`
-            );
-            break;
-          }
-          case 'FIRST_SUCCESSFUL_PURCHASE':
+    async (interventionData: Intervention | LocalIntervention) => {
+      if ('is_local' in interventionData && interventionData.is_local) {
+        switch (interventionData.type) {
+          case 'ADD_FREE_COMPLIMENT_CARD':
             {
-              AnalyticsManager.sendAppEventToAdjust(
-                AdjustEventTokenEnum.FirstPurchase
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showFreeComplimentCard: true,
+                  };
+                }
               );
+            }
+            break;
+          case 'SHOW_CHAT_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showChatIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_NOTIFICATION_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showNotificationIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_EMAIL_SECURITY_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEmailSecurityIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_EMAIL_NOTIFICATION_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEmailNotificationPrompt: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_EDIT_PROFILE_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEditProfileIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_RATING_REFERRAL_PROMPT':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showRatingReferralPrompt: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_RATING_REVIEW_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showRatingReviewIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          default:
+            return;
+            break;
+        }
+        return;
+      } else if (
+        interventionData &&
+        typeof interventionData === 'object' &&
+        'intervention_id' in interventionData &&
+        'type' in interventionData &&
+        'subtype' in interventionData
+      ) {
+        if (interventionData.type === 'ADJUST_EVENTS') {
+          switch (interventionData.subtype) {
+            case 'FIRST_SUCCESSFUL_MATCH': {
+              const gender =
+                user?.gender === 'Male'
+                  ? AdjustEventTokenEnum.MatchSuccessMale
+                  : AdjustEventTokenEnum.MatchSuccessFemale;
+              AnalyticsManager.sendAppEventToAdjust(gender);
               facebookMutate({
-                eventName: `First Purchase - ${user?.gender}`,
+                eventName: `First Successful Match - ${user?.gender}`,
               });
               AnalyticsManager.registerAdsEvent(
-                `first_purchase_${user?.gender.toLowerCase()}`
+                `first_successful_match_${user?.gender.toLowerCase()}`
               );
+
+              break;
             }
-            break;
-          case 'REPEATED_SUCCESSFUL_PURCHASE': {
-            AnalyticsManager.sendAppEventToAdjust(
-              AdjustEventTokenEnum.RepeatPurchase
-            );
-            AnalyticsManager.registerAdsEvent(
-              `repeated_purchase_${user?.gender.toLowerCase()}`
-            );
-            facebookMutate({
-              eventName: `Repeated Purchase - ${user?.gender}`,
-            });
-            break;
+            case 'FIRST_SUCCESSFUL_REFERRAL': {
+              const gender =
+                user?.gender === 'Male'
+                  ? AdjustEventTokenEnum.InviteFriendsNewUserSignup
+                  : AdjustEventTokenEnum.InviteFriendsNewUserSignup;
+              AnalyticsManager.sendAppEventToAdjust(gender);
+              facebookMutate({
+                eventName: `First Successful Referral - ${user?.gender}`,
+              });
+              AnalyticsManager.registerAdsEvent(
+                `first_successful_referral_${user?.gender.toLowerCase()}`
+              );
+              break;
+            }
+            case 'FIRST_SUCCESSFUL_PURCHASE':
+              {
+                AnalyticsManager.sendAppEventToAdjust(
+                  AdjustEventTokenEnum.FirstPurchase
+                );
+                facebookMutate({
+                  eventName: `First Purchase - ${user?.gender}`,
+                });
+                AnalyticsManager.registerAdsEvent(
+                  `first_purchase_${user?.gender.toLowerCase()}`
+                );
+              }
+              break;
+            case 'REPEATED_SUCCESSFUL_PURCHASE': {
+              AnalyticsManager.sendAppEventToAdjust(
+                AdjustEventTokenEnum.RepeatPurchase
+              );
+              AnalyticsManager.registerAdsEvent(
+                `repeated_purchase_${user?.gender.toLowerCase()}`
+              );
+              facebookMutate({
+                eventName: `Repeated Purchase - ${user?.gender}`,
+              });
+              break;
+            }
           }
+          consumeCurrentIntervention();
+          processNextIntervention();
         }
-        consumeCurrentIntervention();
-        processNextIntervention();
-      }
-      if (
-        interventionData.type == 'INSIGHTS' &&
-        interventionData.subtype == 'NEW_GENERATED'
-      ) {
-        // refetchInsights();
-        const insightData =
-          interventionData.modal_meta.other_meta?.insight_data;
-        if (!insightData) {
-          refetchInsights();
-        } else {
-          const transformedInsightData = {
-            gradient: insightData?.gradient,
-            graphic: insightData?.graphic,
-            highlightWords: insightData?.highlight_words,
-            id: insightData.id,
-            pattern: insightData?.pattern,
-            insightText: insightData?.insight_text,
-            shareUrl: insightData?.share_url,
-            status: insightData?.status,
-            profilePosition: insightData?.profile_position,
-            createdAt: insightData?.created_at,
-            isMothersDayInsight: insightData?.is_mothers_day_insight,
-            promptId: insightData?.prompt_id ?? 1,
-          } as MemeInsight;
-          const addIfNotExists = (list: MemeInsight[]) => {
-            const exists = list.some((i) => i.id === transformedInsightData.id);
-            return exists ? list : [transformedInsightData, ...list];
-          };
-          primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
-          client.setQueryData<MemeInsightQueryData>(
-            QueryKeyGenerator.MemeInsightsData('ALL'),
-            (prev) => {
-              if (!prev) return prev;
-              return {
-                ...prev,
-                pages: prev.pages.map((page, index) => ({
-                  ...page,
-                  insights: {
-                    all:
-                      index === 0
-                        ? addIfNotExists(page.insights.all)
-                        : page.insights.all,
-                    relatable: page.insights.relatable,
-                    notReacted: page.insights.notReacted,
-                  },
-                })),
-              };
-            }
-          );
-          client.setQueryData<MemeInsightQueryData>(
-            QueryKeyGenerator.MemeInsightsData('NOT_REACTED'),
-            (prev) => {
-              if (!prev) return prev;
-              return {
-                ...prev,
-                pages: prev.pages.map((page, index) => ({
-                  ...page,
-                  insights: {
-                    all: page.insights.all,
-                    relatable: page.insights.relatable,
-                    notReacted:
-                      index === 0
-                        ? addIfNotExists(page.insights.notReacted)
-                        : page.insights.notReacted,
-                  },
-                })),
-              };
-            }
-          );
-        }
-        client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
-          return {
-            showSnackbar: true,
-          };
-        });
-        consumeCurrentIntervention();
-        processNextIntervention();
-      }
-      if (interventionData.type === 'RESET') {
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (prev: UserProfile) => {
-            return {
-              ...prev,
-              isResetOperationPending: false,
+        if (
+          interventionData.type == 'INSIGHTS' &&
+          interventionData.subtype == 'NEW_GENERATED'
+        ) {
+          // refetchInsights();
+          const insightData =
+            interventionData.modal_meta.other_meta?.insight_data;
+          if (!insightData) {
+            refetchInsights();
+          } else {
+            const transformedInsightData = {
+              gradient: insightData?.gradient,
+              graphic: insightData?.graphic,
+              highlightWords: insightData?.highlight_words,
+              id: insightData.id,
+              pattern: insightData?.pattern,
+              insightText: insightData?.insight_text,
+              shareUrl: insightData?.share_url,
+              status: insightData?.status,
+              profilePosition: insightData?.profile_position,
+              createdAt: insightData?.created_at,
+              isMothersDayInsight: insightData?.is_mothers_day_insight,
+              promptId: insightData?.prompt_id ?? 1,
+            } as MemeInsight;
+            const addIfNotExists = (list: MemeInsight[]) => {
+              const exists = list.some(
+                (i) => i.id === transformedInsightData.id
+              );
+              return exists ? list : [transformedInsightData, ...list];
             };
+            primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
+            client.setQueryData<MemeInsightQueryData>(
+              QueryKeyGenerator.MemeInsightsData('ALL'),
+              (prev) => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  pages: prev.pages.map((page, index) => ({
+                    ...page,
+                    insights: {
+                      all:
+                        index === 0
+                          ? addIfNotExists(page.insights.all)
+                          : page.insights.all,
+                      relatable: page.insights.relatable,
+                      notReacted: page.insights.notReacted,
+                    },
+                  })),
+                };
+              }
+            );
+            client.setQueryData<MemeInsightQueryData>(
+              QueryKeyGenerator.MemeInsightsData('NOT_REACTED'),
+              (prev) => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  pages: prev.pages.map((page, index) => ({
+                    ...page,
+                    insights: {
+                      all: page.insights.all,
+                      relatable: page.insights.relatable,
+                      notReacted:
+                        index === 0
+                          ? addIfNotExists(page.insights.notReacted)
+                          : page.insights.notReacted,
+                    },
+                  })),
+                };
+              }
+            );
           }
-        );
-        navigation.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'Home',
-            },
-          ],
-        });
-        timeoutRef.current = setTimeout(() => {
-          setShowResetModal(true);
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.FreshStartPopUp,
-            eventName: 'Appeared',
+          client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
+            return {
+              showSnackbar: true,
+            };
           });
-        }, 1000);
-        consumeCurrentIntervention();
-        //TODO: Handle Next
-      } else if (
-        isOffersFlowEnabled &&
-        hasOffers &&
-        interventionData.type === 'OFFER_NUDGE'
-      ) {
-        const { api_type, fetch_api } = interventionData.api_fetch_meta;
-        fetchApiFromIntervention({ api_type, fetch_api });
-        const groupType = interventionData.subtype as PurchasableGroupTypes;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.PurchaseOfferScreen,
-          eventName: 'Nudge',
-          properties: {
-            group_type: groupType,
-          },
-        });
-        const isEligible = checkForSubscriptionOfferEligibility();
-        if (isEligible) {
-          navigation.navigate('Monetization', {
-            screen: 'Offer',
-            params: {
-              groupType: groupType,
-              flow:
-                groupType === 'SUBSCRIPTION' ? 'PREMIUM_NUDGE' : 'INTERVENTION',
-              source: 'Offer Intervention',
-            },
-          });
+          consumeCurrentIntervention();
+          processNextIntervention();
         }
-        consumeCurrentIntervention();
-        //TODO: Handle Next
-      } else if (interventionData.type === 'FIRST_INSTALL') {
-        AnalyticsManager.registerAdsEvent('first_install');
-        facebookMutate({ eventName: 'first_install' });
-        AnalyticsManager.registerAppsflyerEventForAttribution('first_install');
-        consumeCurrentIntervention();
-        processNextIntervention();
-      } else if (interventionData.type === 'AD_OPTIMISATION') {
-        snapchatMutate({
-          eventName: 'PURCHASE',
-        });
-        facebookMutate({ eventName: interventionData.subtype });
-        AnalyticsManager.registerAdsEvent(interventionData.subtype);
-        AnalyticsManager.registerAppsflyerEventForAttribution(
-          interventionData.subtype
-        );
-        consumeCurrentIntervention();
-        processNextIntervention();
-      } else if (interventionData.type === 'SHORTCUT_MATCH') {
-        shortcutActivity(interventionData.subtype === 'CREATED');
-        consumeCurrentIntervention();
-        //TODO: Handle Next
-      } else if (interventionData.type === 'MATCH_EXHAUSTED') {
-        addExpandMatchFilterCard();
-        consumeCurrentIntervention();
-      } else if (interventionData.type === 'USER_BEHAVIOUR') {
-        showBehaviourScoreToast(interventionData);
-        consumeCurrentIntervention();
-        //TODO: Handle Next
-      } else if (interventionData.type === 'TWO_X_MEMES') {
-        if (interventionData.subtype === 'ACTIVATED') {
+        if (interventionData.type === 'RESET') {
           client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
+            QueryKeyGenerator.SelfUser(),
+            (prev: UserProfile) => {
               return {
-                ...data,
-                showTwoXMemeModalActive: true,
+                ...prev,
+                isResetOperationPending: false,
               };
             }
           );
+          navigation.reset({
+            index: 0,
+            routes: [
+              {
+                name: 'Home',
+              },
+            ],
+          });
+          timeoutRef.current = setTimeout(() => {
+            setShowResetModal(true);
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.FreshStartPopUp,
+              eventName: 'Appeared',
+            });
+          }, 1000);
+          consumeCurrentIntervention();
+          //TODO: Handle Next
+        } else if (
+          isOffersFlowEnabled &&
+          hasOffers &&
+          interventionData.type === 'OFFER_NUDGE'
+        ) {
+          const { api_type, fetch_api } = interventionData.api_fetch_meta;
+          fetchApiFromIntervention({ api_type, fetch_api });
+          const groupType = interventionData.subtype as PurchasableGroupTypes;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PurchaseOfferScreen,
+            eventName: 'Nudge',
+            properties: {
+              group_type: groupType,
+            },
+          });
+          const isEligible = checkForSubscriptionOfferEligibility();
+          if (isEligible) {
+            navigation.navigate('Monetization', {
+              screen: 'Offer',
+              params: {
+                groupType: groupType,
+                flow:
+                  groupType === 'SUBSCRIPTION'
+                    ? 'PREMIUM_NUDGE'
+                    : 'INTERVENTION',
+                source: 'Offer Intervention',
+              },
+            });
+          }
+          consumeCurrentIntervention();
+          //TODO: Handle Next
+        } else if (interventionData.type === 'FIRST_INSTALL') {
+          AnalyticsManager.registerAdsEvent('first_install');
+          facebookMutate({ eventName: 'first_install' });
+          AnalyticsManager.registerAppsflyerEventForAttribution(
+            'first_install'
+          );
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'AD_OPTIMISATION') {
+          snapchatMutate({
+            eventName: 'PURCHASE',
+          });
+          facebookMutate({ eventName: interventionData.subtype });
+          AnalyticsManager.registerAdsEvent(interventionData.subtype);
+          AnalyticsManager.registerAppsflyerEventForAttribution(
+            interventionData.subtype
+          );
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'SHORTCUT_MATCH') {
+          shortcutActivity(interventionData.subtype === 'CREATED');
+          consumeCurrentIntervention();
+          //TODO: Handle Next
+        } else if (interventionData.type === 'MATCH_EXHAUSTED') {
+          addExpandMatchFilterCard();
+          consumeCurrentIntervention();
+        } else if (interventionData.type === 'USER_BEHAVIOUR') {
+          showBehaviourScoreToast(interventionData);
+          consumeCurrentIntervention();
+          //TODO: Handle Next
+        } else if (interventionData.type === 'TWO_X_MEMES') {
+          if (interventionData.subtype === 'ACTIVATED') {
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showTwoXMemeModalActive: true,
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+          //TODO: Handle next
         }
-        consumeCurrentIntervention();
-        //TODO: Handle next
       }
     },
     [

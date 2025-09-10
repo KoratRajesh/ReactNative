@@ -25,6 +25,7 @@ import {
 } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
+  LocalIntervention,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -101,7 +102,8 @@ const MemeSwipeScreen = () => {
       userId: data.userId,
     }),
   });
-  const { processNextIntervention } = useInterventionQueue(
+
+  const { processNextIntervention, addIntervention } = useInterventionQueue(
     userProfileData?.userId ?? 0
   );
   const client = useQueryClient();
@@ -129,15 +131,19 @@ const MemeSwipeScreen = () => {
           !config.editProfileInterventionShownAt &&
           (userProfileData?.percentageComplete ?? 0) < 80
         ) {
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showEditProfileIntervention: true,
-              };
-            }
-          );
+          addIntervention({
+            type: 'SHOW_EDIT_PROFILE_INTERVENTION',
+            is_local: true,
+          } as LocalIntervention);
+          // client.setQueryData(
+          //   QueryKeyGenerator.Intervention(),
+          //   (data: InterventionQueryData) => {
+          //     return {
+          //       ...data,
+          //       showEditProfileIntervention: true,
+          //     };
+          //   }
+          // );
           return;
         } else {
           if (
@@ -145,29 +151,37 @@ const MemeSwipeScreen = () => {
             !showenEmailSecurityIntervention.current
           ) {
             showenEmailSecurityIntervention.current = true;
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailSecurityIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+            // client.setQueryData(
+            //   QueryKeyGenerator.Intervention(),
+            //   (data: InterventionQueryData) => {
+            //     return {
+            //       ...data,
+            //       showEmailSecurityIntervention: true,
+            //     };
+            //   }
+            // );
             return;
           }
         }
       } else {
         if (!config.notificationPromptShownAt) {
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showNotificationIntervention: true,
-              };
-            }
-          );
+          // client.setQueryData(
+          //   QueryKeyGenerator.Intervention(),
+          //   (data: InterventionQueryData) => {
+          //     return {
+          //       ...data,
+          //       showNotificationIntervention: true,
+          //     };
+          //   }
+          // );
+          addIntervention({
+            type: 'SHOW_NOTIFICATION_INTERVENTION',
+            is_local: true,
+          } as LocalIntervention);
           return;
         }
       }
@@ -176,34 +190,42 @@ const MemeSwipeScreen = () => {
         !config.editProfileInterventionShownAt &&
         (userProfileData?.percentageComplete ?? 0) < 80
       ) {
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showEditProfileIntervention: true,
-            };
-          }
-        );
+        addIntervention({
+          type: 'SHOW_EDIT_PROFILE_INTERVENTION',
+          is_local: true,
+        } as LocalIntervention);
+        // client.setQueryData(
+        //   QueryKeyGenerator.Intervention(),
+        //   (data: InterventionQueryData) => {
+        //     return {
+        //       ...data,
+        //       showEditProfileIntervention: true,
+        //     };
+        //   }
+        // );
         return;
       } else {
         if (!hasSignedUpViaEmail && !showenEmailSecurityIntervention.current) {
           showenEmailSecurityIntervention.current = true;
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showEmailSecurityIntervention: true,
-              };
-            }
-          );
+          addIntervention({
+            type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
+            is_local: true,
+          } as LocalIntervention);
+          // client.setQueryData(
+          //   QueryKeyGenerator.Intervention(),
+          //   (data: InterventionQueryData) => {
+          //     return {
+          //       ...data,
+          //       showEmailSecurityIntervention: true,
+          //     };
+          //   }
+          // );
           return;
         }
       }
     }
   }, [
-    client,
+    addIntervention,
     config,
     hasSignedUpViaEmail,
     userProfileData?.percentageComplete,
