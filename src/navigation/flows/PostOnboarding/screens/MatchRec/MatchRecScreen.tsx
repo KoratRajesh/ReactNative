@@ -1745,7 +1745,7 @@ const PokeFooter = React.memo(({gender,onPokePress,onPokeDismiss,name}:{gender?:
     }
     return gender?.toLowerCase()=='female'?'her':gender?.toLowerCase()=='male'?'his':'their'
   },[])
-  return <View style={{width:WINDOW_WIDTH,paddingTop:dimensions[3], paddingBottom:bottom,paddingHorizontal:dimensions[4],backgroundColor:colors.typography.vampireBlack}}>
+  return <View style={{width:WINDOW_WIDTH,paddingTop:dimensions[3], paddingBottom:Math.max(dimensions[4],bottom),paddingHorizontal:dimensions[4],backgroundColor:colors.typography.vampireBlack}}>
     <StyledText style={{color:colors.common.white,textAlign:'center'}} variant='b2'>
       {`You can poke ${name} and move to the top of ${getPronoun(gender)} matches!`}
     </StyledText>

@@ -32,7 +32,7 @@ const PokeMessage = React.memo(({onSend}:{onSend:(text:string)=>void})=>{
             multiline
             autoCapitalize='none'
             autoCorrect={false}
-            placeholder="Write a poke messagea..."
+            placeholder=""
             style={styles.pokeMessageTextInput}
             value={inputText}
             onChangeText={setInputText}

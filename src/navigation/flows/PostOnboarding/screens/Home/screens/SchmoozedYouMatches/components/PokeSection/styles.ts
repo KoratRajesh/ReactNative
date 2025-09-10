@@ -64,8 +64,9 @@ export const styles = StyleSheet.create({
   },
   
   gradientContainer: {
+    marginTop:-1,
     paddingTop: dimensions[1],
-    width: WINDOW_WIDTH,
+    width: WINDOW_WIDTH
   },
   
   headerSection: {
@@ -260,6 +261,7 @@ export const styles = StyleSheet.create({
     marginTop: dimensions[3],
     minHeight: 90,
     padding: dimensions[3],
+    textAlignVertical: 'top',
   },
 
   pokeMessageFooter: {
