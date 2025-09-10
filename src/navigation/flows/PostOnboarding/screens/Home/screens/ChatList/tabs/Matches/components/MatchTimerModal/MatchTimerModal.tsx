@@ -7,9 +7,18 @@ import { Pressable, View } from 'react-native';
 
 import styles from './styles';
 import { Props } from './types';
+import { useFetchInitData } from '@hooks';
+import { useMemo } from 'react';
 
 const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
-  const title = 'New matches will expire in 48 hrs if no one sends a message';
+  const { data: config } = useFetchInitData();
+
+  const timeLeft = useMemo(() => {
+    return `${config?.newMatchExpiryTimeHours ?? 24} hrs`;
+  }, [config?.newMatchExpiryTimeHours]);
+
+  const title = `New matches will expire in ${timeLeft} if no one sends a message`;
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -34,7 +43,7 @@ const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
             <HighlightedText
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
-              coloredWords={['48 hrs']}
+              coloredWords={[timeLeft]}
               style={{ flex: 1 }}
               text={title}
               variant="b2-m"

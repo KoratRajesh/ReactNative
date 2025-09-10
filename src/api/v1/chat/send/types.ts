@@ -113,6 +113,73 @@ type SendReactionAPIPayload = {
 
 type SendReactionAPIResponse = { success: boolean };
 
+type SendGenieMessageParams = {
+  chatroom_id: string;
+  message: GenieMessageModel;
+  message_type: BotType;
+  parent_message_id?: string;
+  message_id: string;
+  other_user_id: number;
+};
+type BotType =
+  | 'EXPLAIN_MESSAGE'
+  | 'CONVERSATION_STARTER'
+  | 'PERSONALISED_MESSAGE'
+  | 'REPLY_MESSAGE';
+type GenieMessageModel = {
+  messageId: string;
+  messageType: BotType;
+  createdAt: number;
+  updatedAt: number;
+  content: {
+    header: string;
+    sectionType?: string;
+    messages: { text: string; subHeader: string }[];
+  };
+  sender: number;
+  parentMessageId: string;
+  matchChatRoomId?: string;
+  chatroomId?: string;
+  conversationId?: string;
+  otherUserId: number;
+  retryCount?: number;
+};
+type CreateGenieChatRoomParams = {
+  matchChatRoomId: string;
+};
+type RetryMessageParams = GenieMessageModelRaw & {
+  retry_message_id: string;
+};
+type CreateGenieChatRoomResponse = {
+  success: boolean;
+  data: {
+    chatroom_id: string;
+  };
+};
+
+type GenieMessageModelRaw = {
+  message_id: string;
+  message_type: BotType;
+  created_at: number;
+  updated_at: number;
+  content: {
+    header: string;
+    section_type?: string;
+    messages: [
+      {
+        text: string;
+        sub_header: string;
+      }
+    ];
+  };
+  sender: number;
+  parent_message_id: string;
+  match_chatroom_id?: string;
+  chatroom_id?: string;
+  conversation_id?: string;
+  other_user_id: number;
+  retry_count?: number;
+};
 export {
   ContentTypeRaw,
   MetaTypeRaw,
@@ -123,4 +190,11 @@ export {
   SendReactionAPIPayload,
   SendReactionAPIRawPayload,
   SendReactionAPIResponse,
+  SendGenieMessageParams,
+  CreateGenieChatRoomParams,
+  CreateGenieChatRoomResponse,
+  GenieMessageModel,
+  GenieMessageModelRaw,
+  BotType,
+  RetryMessageParams,
 };

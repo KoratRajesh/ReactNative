@@ -76,7 +76,7 @@ const PricingItem = ({
       (plan) => plan.id === item.basePlanIdentifier
     );
     return (
-      <View key={item.productSkuId}>
+      <View key={item.basePlanIdentifier}>
         <PriceCard
           discountPercentage={item.discountPercentage}
           flow="pricing"

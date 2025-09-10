@@ -8,6 +8,7 @@ import type {
   UserSentMessage,
 } from '@types';
 
+import { AIHelperCallbackEnum } from './screens/SelectedChatMessage/components/ReportMenuOption/types';
 import { IPov } from '@api/v3/matches/types';
 
 const ChatMessagesScreenRoutes = [
@@ -40,6 +41,8 @@ type InternalChatMessagesScreenStackParamList = {
     createdOn?: number;
     usermatchType?: MatchActionType;
     openSchmoozeAI?: boolean;
+    selectedTab?: number;
+    expireAfter?: number;
   };
   SelectedChatMessage: {
     chatRoomId: string;
@@ -55,6 +58,8 @@ type InternalChatMessagesScreenStackParamList = {
     onPressFeedback?: () => void;
     onReportProfile?: (mesasgeId: string) => void;
     isCommunityChat?: boolean;
+    enableNewLongPressUi?: boolean;
+    _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
   };
   WebView: {
     url: string;
@@ -74,6 +79,7 @@ type InternalChatMessagesScreenStackParamList = {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
     from?: string;
+    onChatIdeaPress?: () => void;
   };
 };
 
