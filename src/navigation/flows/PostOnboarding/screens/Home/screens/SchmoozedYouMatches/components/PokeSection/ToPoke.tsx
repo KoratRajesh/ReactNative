@@ -1,7 +1,7 @@
 import { ArrowIcon, BaseButton, BotIcon, EyeIcon, StyledText } from "@components";
 import FastImage from "@d11/react-native-fast-image";
 import { colors, dimensions } from "@foundation";
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect } from "react";
 import { Dimensions, ImageBackground, Pressable, ScrollView, TouchableOpacity, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
@@ -16,6 +16,7 @@ import { HomeScreenTabParamList } from "@navigation/flows/PostOnboarding/screens
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { PostOnboardingFlowStackParamList } from "@navigation/flows/PostOnboarding/types";
 import { getAge } from "@utils";
+import { useViewProfileMutation } from "@hooks/userDetails";
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 type Props = CompositeScreenProps<
@@ -24,6 +25,7 @@ type Props = CompositeScreenProps<
 >;
 type NavigationProp = Props['navigation'];
 const ToPoke = React.memo(() => {
+    const {calculateActualNewIds,mutate:viewProfileMutate} = useViewProfileMutation({})
     const navigation = useNavigation<NavigationProp>()
     const { data: pokeProfiles, isLoading } = useToPokeProfiles();
     const onPressButton = useCallback((item:MatchProfile) => {
@@ -60,6 +62,17 @@ const ToPoke = React.memo(() => {
     const onKnowMorePress = useCallback(() => {
 
     }, []);
+    useEffect(()=>{
+        if(!isLoading && pokeProfiles?.length){
+            const actualNewIds = calculateActualNewIds(pokeProfiles.map((item:MatchProfile)=>item.otherUserProfile.userId))
+            viewProfileMutate({
+                payload: {
+                  other_user_ids: actualNewIds,
+                  flow_name: 'POKE_MINI_VIEW',
+                },
+              });
+        }
+    },[calculateActualNewIds, isLoading, pokeProfiles, viewProfileMutate])
     if (isLoading || !pokeProfiles?.length) {
         return null;
     }

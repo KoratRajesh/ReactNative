@@ -1474,7 +1474,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
      sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: text || 'Poke from Match Rec Screen',isHidden: false})
      setAction('poke');
      sendPokeBottomSheetRef.current?.dismiss();
-     schmoozedYouRef.current?.dismiss();
    },[localMatchData?.otherUserProfile.userId, sendPokeMutation])
   const removeFromPokeList = useCallback(()=>{
     dismissNoPokeConfirmationModal();
