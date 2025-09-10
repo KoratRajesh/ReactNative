@@ -508,12 +508,13 @@ const NewGenieView = forwardRef<
       return item.messageId;
     }, []);
     const copyMessageAndSendEvent = useCallback(
-      (text: string, source: 'CTA' | 'long_press') => {
+      (text: string, source: 'CTA' | 'long_press', actionType: ActionType) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.DATING_COACH_V2,
           eventName: 'Copy Button',
           properties: {
             source,
+            actionType,
           },
         });
         onCopyMessage?.(text);
@@ -603,11 +604,23 @@ const NewGenieView = forwardRef<
                   <Pressable
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
-                    onPress={() => copyMessageAndSendEvent(text, 'CTA')}
+                    onPress={() =>
+                      copyMessageAndSendEvent(
+                        text,
+                        'CTA',
+                        ActionType.START_CONVERSATION
+                      )
+                    }
                   >
                     <TouchableOpacity
                       style={styles.copyButton}
-                      onPress={() => copyMessageAndSendEvent(text, 'CTA')}
+                      onPress={() =>
+                        copyMessageAndSendEvent(
+                          text,
+                          'CTA',
+                          ActionType.START_CONVERSATION
+                        )
+                      }
                     >
                       <CopyIcon
                         color={colors.background.tidalGreen}
@@ -733,7 +746,11 @@ const NewGenieView = forwardRef<
                               paddingRight: dimensions[4],
                             }}
                             onPress={() =>
-                              copyMessageAndSendEvent(message.text, 'CTA')
+                              copyMessageAndSendEvent(
+                                message.text,
+                                'CTA',
+                                ActionType.PERSONALIZE_TEXT
+                              )
                             }
                           >
                             <TouchableOpacity
@@ -751,7 +768,11 @@ const NewGenieView = forwardRef<
                                 justifyContent: 'center',
                               }}
                               onPress={() =>
-                                copyMessageAndSendEvent(message.text, 'CTA')
+                                copyMessageAndSendEvent(
+                                  message.text,
+                                  'CTA',
+                                  ActionType.PERSONALIZE_TEXT
+                                )
                               }
                             >
                               <CopyIcon
@@ -997,7 +1018,11 @@ const NewGenieView = forwardRef<
                               paddingRight: dimensions[4],
                             }}
                             onPress={() =>
-                              copyMessageAndSendEvent(message.text, 'CTA')
+                              copyMessageAndSendEvent(
+                                message.text,
+                                'CTA',
+                                ActionType.REPLY_TO_MESSAGE
+                              )
                             }
                           >
                             <TouchableOpacity
@@ -1015,7 +1040,11 @@ const NewGenieView = forwardRef<
                                 justifyContent: 'center',
                               }}
                               onPress={() =>
-                                copyMessageAndSendEvent(message.text, 'CTA')
+                                copyMessageAndSendEvent(
+                                  message.text,
+                                  'CTA',
+                                  ActionType.REPLY_TO_MESSAGE
+                                )
                               }
                             >
                               <CopyIcon
