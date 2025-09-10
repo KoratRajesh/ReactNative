@@ -47,6 +47,7 @@ import {
   GratificationViewProps,
   IntroProps,
   ShortcutScreenNavigationProp,
+  UserClickedNotifyMe,
 } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
@@ -135,7 +136,9 @@ const ShortcutIntroView = ({
   const [isSecondPlay, setIsSecondPlay] = useState(false);
   const introLottieRef = useRef<AnimatedLottieView>(null);
 
-  const [showSwipeInfo, setShowSwipeInfo] = useState(false);
+  const [showSwipeInfo, setShowSwipeInfo] = useState(
+    configData?.userAppConfig?.showShortcutIntro ?? false
+  );
   const authToken = useAuth((auth) => auth.token);
   const [isNotifyClicked, setIsNotifyClicked] = useState(!canScheduleReminder);
   const { mutateAsync } = useShortcutNotifyMe({});
@@ -159,6 +162,7 @@ const ShortcutIntroView = ({
   const handleGrant = async () => {
     await mutateAsync({});
     setIsNotifyClicked(true);
+    UserClickedNotifyMe.clicked = true;
   };
 
   const onPressNotify = async () => {

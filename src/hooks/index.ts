@@ -70,3 +70,4 @@ export { default as useBehaviourScore } from './useBehaviourScore';
 export { default as useShortcutTabVisible } from './useShortcutTabVisible';
 export { default as useShortcutTooltipNudge } from './useShortcutTooltipNudge';
 export { default as useShortcutBluredInfo } from './useShortcutBluredInfo';
+export { default as useShortcutCurrentStatus } from './useShortcutCurrentStatus';

@@ -28,3 +28,7 @@ export interface GratificationViewProps {
 export const ShortcutNudgeModalInfo = {
   hasShownNudge: false,
 };
+
+export const UserClickedNotifyMe = {
+  clicked: false,
+};
