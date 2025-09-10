@@ -7,8 +7,8 @@ import {
   PlusIcon,
   StyledText,
 } from '@components';
-import { Platform, Pressable, View, Image } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { Image, Platform, Pressable, View } from 'react-native';
+import { borderRadii, colors } from '@foundation';
 import {
   useCommunityMessageReactionQuery,
   useReactToMessageMutation,
@@ -18,14 +18,14 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
+import { BlurView } from 'expo-blur';
 import { Emoji } from 'rn-emoji-picker/dist/interfaces';
 import EmojiPicker from 'rn-emoji-picker';
+import { EmojiPopup } from 'react-native-emoji-popup';
 import { Reaction } from '@types';
 import { emojis } from 'rn-emoji-picker/dist/data';
-import { useRef } from 'react';
-import { EmojiPopup } from 'react-native-emoji-popup';
 import { getSafeEmoji } from '@utils';
-import { BlurView } from 'expo-blur';
+import { useRef } from 'react';
 
 const ReactionContent = ({
   chatroomId,
@@ -137,11 +137,22 @@ const ReactionContent = ({
           flexDirection: 'row',
           alignContent: 'center',
           alignItems: 'center',
-          overflow:'hidden',
+          overflow: 'hidden',
           gap: 4,
         }}
       >
-        <BlurView intensity={100} style={{position:'absolute', top:0, left:0, right:0, bottom:0,zIndex:-1}} tint='dark' />
+        <BlurView
+          intensity={100}
+          tint="dark"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: -1,
+          }}
+        />
         {defaultEmojis.map((a) => {
           return (
             <Pressable
@@ -207,7 +218,7 @@ const ReactionContent = ({
         {Platform.OS === 'ios' ? (
           <IconButton
             colorScheme="white"
-            icon={<PlusIcon color={colors.primary.yaleBlue} size={16}/>}
+            icon={<PlusIcon color={colors.primary.yaleBlue} size={16} />}
             onPress={onPressMore}
           />
         ) : (
@@ -236,11 +247,11 @@ const ReactionContent = ({
               onSelectEmoji({ unified: emoji } as Emoji)
             }
           >
-           <IconButton
-            colorScheme="white"
-            icon={<PlusIcon color={colors.primary.yaleBlue} size={16}/>}
-            onPress={onPressMore}
-          />
+            <IconButton
+              colorScheme="white"
+              icon={<PlusIcon color={colors.primary.yaleBlue} size={16} />}
+              onPress={onPressMore}
+            />
           </EmojiPopup>
         )}
       </View>

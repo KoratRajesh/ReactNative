@@ -1,12 +1,4 @@
-import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
-import {
-  useFetchSingleFlowProducts,
-  useOfferLimitMutation,
-  useSaveOfferInteractionMutation,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   Linking,
@@ -15,32 +7,40 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { usePurchaseHandler } from '../../hooks';
+import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
+import { ErrorData, OnClickPlan, Props } from './types';
 import {
-  generatePlanLabelInfoForFlow,
-  getMetricsFromLabel,
-  getUniqueSkusForFlow,
-} from '../../utils';
+  FlowScreenProductsResponse,
+  ProductDetails,
+  SaveOfferInteractionPayload,
+} from '@api/v1/products/types';
 import {
   LoaderModal,
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { ErrorData, OnClickPlan, Props } from './types';
-
+import { colors, dimensions, gradients } from '@foundation';
 import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  SaveOfferInteractionPayload,
-} from '@api/v1/products/types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+  generatePlanLabelInfoForFlow,
+  getMetricsFromLabel,
+  getUniqueSkusForFlow,
+} from '../../utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchSingleFlowProducts,
+  useOfferLimitMutation,
+  useSaveOfferInteractionMutation,
+} from '@hooks';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OfferCard } from './components';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getProducts } from 'react-native-iap';
 import styles from './styles';
+import { usePurchaseHandler } from '../../hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
@@ -325,7 +325,8 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     },
     'offer',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
 
   // const consumableBaseplans: Baseplan[] = useMemo(() => {
