@@ -37,6 +37,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
+  useShortcutBluredInfo,
   useShortcutNotifyMe,
   useUserDetailsQuery,
 } from '@hooks';
@@ -494,31 +495,34 @@ const ShortcutProfilesScreen = () => {
       tab: 'Matches',
     });
   };
-
+  const profiles = useShortcutBluredInfo({ count: blurredData.length });
   const renderImages = ({ item, index }: { item: string; index: number }) => {
+    const marginLeft = index % 2 === 0 ? 20 : 17;
+    const userInfo = profiles[index];
     return (
-      <>
-        <Pressable onPress={onPressBlurProfiles}>
-          <View style={styles.cardWrapper}>
-            <Image
-              blurRadius={40}
-              style={styles.blurredImage}
-              source={{
-                uri: item,
-              }}
-            />
-            <View style={styles.lockIconWrap}>
-              <LockIcon size={20} />
-            </View>
-          </View>
-        </Pressable>
-        <Show when={index === 4 && gratificationMeta.length > 0}>
-          <GratificationView
-            gratificationMeta={gratificationMeta.slice(0, 3)}
-            onPressGratification={onPressGratification}
+      <Pressable onPress={onPressBlurProfiles}>
+        <View style={[styles.blurCardWrapper, { marginLeft }]}>
+          <Image
+            resizeMode="cover"
+            source={{ uri: item }}
+            style={styles.blurredImage}
           />
-        </Show>
-      </>
+          <View style={styles.lockIconWrap}>
+            <LockIcon size={20} />
+          </View>
+          <View style={styles.blurProfileInfoWrap}>
+            <StyledText style={{ color: colors.common.white }} variant="b2-m">
+              {`${userInfo.name}, ${userInfo.age}`}
+            </StyledText>
+            <Show when={userInfo.isVerified}>
+              <FastImage
+                source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+                style={styles.verifiedIcon}
+              />
+            </Show>
+          </View>
+        </View>
+      </Pressable>
     );
   };
 
@@ -709,13 +713,22 @@ const ShortcutProfilesScreen = () => {
               </View>
               <View>
                 <FlatList
-                  contentContainerStyle={[styles.blurListWrap]}
+                  contentContainerStyle={styles.blurListWrap}
                   data={blurredData}
                   keyExtractor={(item, index) => `${item}-${index}`}
+                  numColumns={2}
                   renderItem={renderImages}
                   showsVerticalScrollIndicator={false}
                   ItemSeparatorComponent={() => (
                     <View style={styles.listSeparator} />
+                  )}
+                  ListFooterComponent={() => (
+                    <Show when={gratificationMeta.length > 0}>
+                      <GratificationView
+                        gratificationMeta={gratificationMeta.slice(0, 3)}
+                        onPressGratification={onPressGratification}
+                      />
+                    </Show>
                   )}
                 />
                 <View style={styles.arcWrap}>
