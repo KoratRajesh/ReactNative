@@ -51,6 +51,7 @@ import { QueryKeyGenerator } from '@utils';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -211,9 +212,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return Math.round((intersection.size / union.size) * 100) / 100;
   };
   const localMatch = useMemo(() => {
-    if (matchList && matchList.length > 0) {
-      return matchList[0];
-    } else if (userProfile) {
+    if (userProfile) {
       return userProfile;
     } else if (profileID) {
       const twoXMemePendingMatchs =
@@ -225,6 +224,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         return user?.otherUserProfile?.userId === profileID;
       });
       return selectedProfile;
+    } else if (matchList && matchList.length > 0) {
+      return matchList[0];
     }
     return null;
   }, [matchList, userProfile, profileID, queryClient]);
@@ -506,6 +507,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           successSheetRef.current?.present();
           if (userProfile === undefined) {
             setTimeout(() => {
+              primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+              primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
               navigation.dispatch(StackActions.popToTop());
             }, 2500);
           }
@@ -580,7 +583,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [findShortcutProfileIndex, userProfile]);
 
   const navigateBack = useCallback(() => {
-    navigation.dispatch(StackActions.popToTop());
+    navigation.dispatch(StackActions.pop());
   }, [navigation]);
 
   const navigateToShortcutNextProfile = useCallback(() => {
@@ -616,6 +619,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return navigateBack();
     }
     const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    navigateBack();
     if (isSchmooze) {
       navigation.replace('ReactToMatch', {
         from: 'shortcut',
@@ -785,9 +789,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
-          navigateToShortcutNextProfile={navigateToShortcutNextProfile}
           showClose={userProfile !== undefined}
           userId={localMatch.otherUserProfile.userId}
+          navigateToShortcutNextProfile={
+            userProfile ? navigateToShortcutNextProfile : undefined
+          }
           photoUrl={
             localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
           }

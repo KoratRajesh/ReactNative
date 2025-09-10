@@ -17,6 +17,8 @@ export type { ShortcutScreenNavigationProp, Props };
 export interface IntroProps {
   matchAvailable: boolean;
   canScheduleReminder: boolean;
+  isShortcutMinPostsInteracted: boolean;
+  shortcutPlanOptions: string;
 }
 
 export interface GratificationViewProps {
@@ -26,4 +28,8 @@ export interface GratificationViewProps {
 
 export const ShortcutNudgeModalInfo = {
   hasShownNudge: false,
+};
+
+export const UserClickedNotifyMe = {
+  clicked: false,
 };

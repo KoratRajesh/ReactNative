@@ -43,6 +43,11 @@ const blockAndReportUser = async ({
       reported_from_flow: reportedFromFlow,
     };
   }
+  if (reportedFromFlow === 'expired_match') {
+    rawPayload = {
+      reported_from_flow: reportedFromFlow,
+    };
+  }
 
   const { data } = await fetcher<ReportMatchAPIResponse>(
     `${PATH_PREFIX}/block/${userId}`,

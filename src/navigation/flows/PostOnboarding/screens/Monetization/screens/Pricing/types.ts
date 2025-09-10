@@ -24,4 +24,5 @@ export type SelectedPlan = {
   isDisabled: boolean;
   price: number;
   selectedOfferId?: string;
+  validityType?: string;
 };
