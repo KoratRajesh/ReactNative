@@ -51,6 +51,7 @@ import { QueryKeyGenerator } from '@utils';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -506,7 +507,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           successSheetRef.current?.present();
           if (userProfile === undefined) {
             setTimeout(() => {
-              navigation.dispatch(StackActions.pop());
+              primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+              primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
+              navigation.dispatch(StackActions.popToTop());
             }, 2500);
           }
           setCompliments(compliments);
