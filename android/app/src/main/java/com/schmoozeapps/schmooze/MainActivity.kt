@@ -38,7 +38,7 @@ class MainActivity : ReactActivity() {
       SplashActivity.dismissSplash()
     }
   }
-  
+
   override fun onCreate(savedInstanceState: Bundle?) {
 //    setTheme(R.style.SplashTheme);
     overridePendingTransition(0, 0);

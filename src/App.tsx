@@ -4,7 +4,11 @@ import growthbook from '@api/utils/GrowthBook';
 import { Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { GrowthBookProvider } from '@growthbook/growthbook-react';
-import { useInit, useUserDetailsQuery } from '@hooks';
+import {
+  useInit,
+  useUserDetailsQuery,
+  useNativeSlowFrameListener,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Navigator } from '@navigation';
 import DeepLinking from '@navigation/DeepLinking';
@@ -26,6 +30,9 @@ if (__DEV__) {
 const App = () => {
   const isInitComplete = useInit();
   const { data: userData } = useUserDetailsQuery();
+
+  // Listen for native slow frame events
+  useNativeSlowFrameListener();
 
   const onFetchUpdateAsync = async () => {
     try {

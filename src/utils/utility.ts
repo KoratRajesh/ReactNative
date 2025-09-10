@@ -2,6 +2,8 @@
 import { BotType, GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import * as FileSystem from 'expo-file-system';
 import * as Crypto from 'expo-crypto';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { CURRENT_ROUTE_NAME } from '@navigation/DeepLinking';
 
 // Helper function to generate a safe file name from a URL
 const getFileNameFromUrl = (url) => {
@@ -66,3 +68,15 @@ export const cleanText = (input: string) => {
   return input.replace(/[^\p{L}\p{N}\p{Z}]/gu, '');
 };
 export default convertToProxy;
+
+export const sendEventTomixPannel = (durationInms: number) => {
+  console.log(durationInms, CURRENT_ROUTE_NAME);
+  AnalyticsManager.logEvent({
+    eventType: EventEnum.Performance,
+    eventName: 'Slow Frame',
+    properties: {
+      durationInms: durationInms,
+      page: CURRENT_ROUTE_NAME,
+    },
+  });
+};

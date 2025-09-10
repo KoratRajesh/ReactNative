@@ -23,7 +23,7 @@ import {
   addDeepLinkListener,
   removeDeepLinkListener,
 } from '@utils/deepLinkingUtils';
-
+export let CURRENT_ROUTE_NAME = 'MemeSwipe';
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
 // import { PostOnboardingFlowRoute } from './flows';
@@ -138,7 +138,7 @@ const DeepLinking = ({ children }: Props) => {
     const sessionId = AnalyticsManager.sessionId;
     const previousRouteName = routeNameRef.current?.name;
     const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
-
+    CURRENT_ROUTE_NAME = currentRouteName || '';
     // currenly used for schmoozed you tab visit, since we need to read it on component mount, currentRouteName will give previous route name
     primitiveStorage.set(
       MetaInfoStorageKeys.LastRouteName,
