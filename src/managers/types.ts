@@ -41,6 +41,7 @@ export enum EventEnum {
   FailedToFetchAlbumItems = 'FAILED_TO_FETCH_ALBUM_ITEMS',
   AIPromptFeedback = 'AI Prompt Feedback',
   AICompliment = 'AI Compliment',
+  Purchase = 'Purchase',
   // app
   AppOpen = 'App Open',
 

@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Chip,
   Divider,
@@ -6,35 +7,34 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useFetchSingleFlowProducts, useOfferLimitMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
-import { usePurchaseHandler } from '../Monetization/hooks';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
+import { colors, dimensions } from '@foundation';
 import {
   generatePlanLabelInfoForFlow,
   getMetricsFromLabel,
   getUniqueSkusForFlow,
 } from '../Monetization/utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchSingleFlowProducts, useOfferLimitMutation } from '@hooks';
 
-import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import FastImage from '@d11/react-native-fast-image';
 import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
-import styles from './styles';
-import { Props } from './types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
+import { Props } from './types';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { usePurchaseHandler } from '../Monetization/hooks';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
@@ -250,7 +250,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     },
     'premium-discount',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
