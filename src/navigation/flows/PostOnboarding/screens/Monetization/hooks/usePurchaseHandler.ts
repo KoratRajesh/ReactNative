@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -21,9 +22,9 @@ import {
 } from '@hooks';
 
 import { OfferSignature } from '@api/v1/iap/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { errorMessages } from './constants';
 import { getDeviceKey } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -35,7 +36,8 @@ const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
   flow: 'offer' | 'normal' | 'ai' | 'premium-discount',
   onSuccess?: () => void,
-  onError?: (error: string, pending: boolean, errorCode: string) => void
+  onError?: (error: string, pending: boolean, errorCode: string) => void,
+  source?: string
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch: refetchProducts } = useFetchSingleFlowProducts({
@@ -156,18 +158,38 @@ const usePurchaseHandler = (
         transaction_details: transactionDetails,
       };
       if (Platform.OS === 'ios') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Purchase,
+          eventName: 'Verify Called',
+          properties: {
+            source: source,
+            product_sku_id: productDetails.product_sku_id,
+            base_plan_identifier: productDetails.base_plan_identifier,
+          },
+        });
         await appStoreMutation({
           payload: {
             product_details: productDetails,
             transaction_details: transactionDetails,
+            purchased_from: source,
           },
         });
       } else {
         if (orderDetails && orderDetails.order_id) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.Purchase,
+            eventName: 'Verify Called',
+            properties: {
+              source: source,
+              product_sku_id: productDetails.product_sku_id,
+              base_plan_identifier: productDetails.base_plan_identifier,
+            },
+          });
           await playStoreMutation({
             payload: {
               product_details: productDetails,
               order_details: orderDetails,
+              purchased_from: source,
             },
           });
         }
@@ -202,6 +224,7 @@ const usePurchaseHandler = (
       onSuccess,
       playStoreMutation,
       selectedPlan,
+      source,
     ]
   );
 

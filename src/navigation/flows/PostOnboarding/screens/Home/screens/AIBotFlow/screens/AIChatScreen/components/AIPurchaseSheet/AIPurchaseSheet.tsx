@@ -1,16 +1,16 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFetchSingleFlowProducts, useFetchInitData } from '@hooks';
+import { useFetchInitData, useFetchSingleFlowProducts } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import { Props } from './types';
-import { StyledText } from '@components';
-import styles from './styles';
-import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 import { ProductDetails } from '@api/v1/products/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { Props } from './types';
+import { StyledText } from '@components';
 import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 
 const flowNameMap = {
   rant: ProductFlow.RantAiGift,
@@ -49,7 +49,8 @@ const AIPurchaseSheet = ({
     'ai',
     () =>
       onPurchaseSuccess(getGroupTypeFromSkuId(currentPlan?.productSkuId ?? '')),
-    onPurchaseFailure
+    onPurchaseFailure,
+    'AI chatbot'
   );
 
   useEffect(() => {
