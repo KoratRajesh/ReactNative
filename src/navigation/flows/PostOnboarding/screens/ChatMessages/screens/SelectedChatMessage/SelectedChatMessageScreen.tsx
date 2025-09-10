@@ -19,8 +19,9 @@ import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
 import styles from './styles';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import { AIHelperCallbackEnum } from './components/ReportMenuOption/types';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data = { userId: -1, isVerified: false } } = useUserDetailsQuery({
@@ -41,8 +42,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     onReportProfile,
     height,
     isCommunityChat,
+    enableNewLongPressUi,
+    _aiHelperCallback,
   } = route.params;
-
   const screenHeight = Dimensions.get('screen').height;
   const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
   const isSentBySelf = message.senderId === data.userId;
@@ -75,8 +77,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     `${hour}:${minute}` + (givenDate.getHours() > 12 ? ' pm' : ' am');
 
   let isLikedMessage = false;
-  let reactionId: Reaction['reactionId'] | null = null;
-  console.log(reactionId);
+  let reactionId: Reaction['reactionId'] | null = null; //eslint-disable-line
   if (!isSentBySelf) {
     message.reactions.forEach((reaction) => {
       isLikedMessage = reaction.sender === data.userId;
@@ -108,7 +109,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   };
 
   const menuStyle = useAnimatedStyle(() => {
-    const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
+    const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
 
     return {
       bottom: !isInsideTopArea ? '100%' : undefined,
@@ -116,6 +117,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       top: isInsideTopArea ? '100%' : undefined,
       transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
       position: 'absolute',
+      justifyContent: isInsideTopArea ? 'flex-start' : 'flex-end',
       gap: 8,
       flexDirection: 'column',
     };
@@ -205,7 +207,112 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       </>
     );
   };
-
+  const aiHelperCallback = (type: AIHelperCallbackEnum) => {
+    _aiHelperCallback?.(type, message.messageId);
+    dismissScreen();
+  };
+  const CommunityChatView = useMemo(
+    () => (
+      <Animated.View style={menuStyle}>
+        {!isSentBySelf ? (
+          <ReactionContent
+            chatroomId={chatRoomId}
+            chatroomIdentifier={chatroomIdentifier}
+            isCommunityMessage={!!isCommunityChat}
+            messageId={message.messageId}
+            reactions={message.reactions}
+            onSendReaction={() => {
+              navigation.goBack();
+            }}
+          />
+        ) : null}
+        <View style={styles.menuCommunity}>
+          <Show when={message.senderId !== 18868}>
+            <>
+              {isCommunityChat ? (
+                data.isVerified ? (
+                  <View style={styles.divider} />
+                ) : null
+              ) : (
+                <View style={styles.divider} />
+              )}
+              {isCommunityChat ? (
+                data.isVerified ? (
+                  <ReplyMenuOption
+                    isCommunityChat={isCommunityChat ?? false}
+                    message={message}
+                    messageSenderName={senderName}
+                    onReply={() => {
+                      dismissScreen();
+                    }}
+                  />
+                ) : null
+              ) : (
+                <ReplyMenuOption
+                  isCommunityChat={isCommunityChat ?? false}
+                  message={message}
+                  messageSenderName={senderName}
+                  onReply={() => {
+                    dismissScreen();
+                  }}
+                />
+              )}
+              {isCommunityChat ? (
+                data.isVerified ? (
+                  <View style={styles.divider} />
+                ) : null
+              ) : (
+                <View style={styles.divider} />
+              )}
+              <Show
+                when={
+                  !isSentBySelf
+                    ? isCommunityChat
+                      ? data.isVerified
+                      : true
+                    : false
+                }
+              >
+                <ReportMenuOption
+                  label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                  onPressReport={() => {
+                    onPressReport();
+                  }}
+                />
+              </Show>
+            </>
+          </Show>
+          <Show when={isSentBySelf}>
+            <DeleteMenuOption
+              chatRoomId={chatRoomId}
+              isCommunityChat={isCommunityChat}
+              messageId={message.messageId}
+              isNotSent={
+                message.sendStatus === 'failed' ||
+                message.sendStatus === 'sending'
+              }
+              onDelete={() => {
+                dismissScreen();
+              }}
+            />
+          </Show>
+        </View>
+      </Animated.View>
+    ),
+    [
+      chatRoomId,
+      chatroomIdentifier,
+      data.isVerified,
+      dismissScreen,
+      isCommunityChat,
+      isSentBySelf,
+      menuStyle,
+      message,
+      navigation,
+      onPressReport,
+      senderName,
+    ]
+  );
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
       <View
@@ -230,7 +337,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           </CommunityBubble>
         ) : null}
 
-        {isAIBotChatroom ? (
+        {isCommunityChat ? (
+          CommunityChatView
+        ) : isAIBotChatroom ? (
           <Animated.View style={[styles.menu, menuStyle]}>
             <AskCupidMenuOption
               message={message}
@@ -247,7 +356,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           </Animated.View>
         ) : (
           <Animated.View style={menuStyle}>
-            {!isSentBySelf ? (
+            {!isSentBySelf && !enableNewLongPressUi ? (
               <ReactionContent
                 chatroomId={chatRoomId}
                 chatroomIdentifier={chatroomIdentifier}
@@ -259,20 +368,17 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 }}
               />
             ) : null}
-            <View style={styles.menu}>
+            <View style={isSentBySelf ? styles.selfUserMenu : styles.menu}>
               <Show when={isSentBySelf}>
-                <DeleteMenuOption
-                  chatRoomId={chatRoomId}
-                  isCommunityChat={isCommunityChat}
-                  messageId={message.messageId}
-                  isNotSent={
-                    message.sendStatus === 'failed' ||
-                    message.sendStatus === 'sending'
-                  }
-                  onDelete={() => {
+                <ReplyMenuOption
+                  isCommunityChat={isCommunityChat ?? false}
+                  message={message}
+                  messageSenderName={senderName}
+                  onCopy={enableNewLongPressUi ? copyMessage : undefined}
+                  onReply={() => {
                     // AnalyticsManager.logEvent({
                     //   eventType: EventEnum.Chatroom,
-                    //   eventName: 'Message Selected : Delete Option',
+                    //   eventName: 'Message Selected : Reply Option',
                     //   properties: {
                     //     chatroomId: chatRoomId,
                     //     messageId: message.messageId,
@@ -290,9 +396,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     data.isVerified ? (
                       <View style={styles.divider} />
                     ) : null
-                  ) : (
-                    <View style={styles.divider} />
-                  )}
+                  ) : null}
                   {isCommunityChat ? (
                     data.isVerified ? (
                       <ReplyMenuOption
@@ -314,11 +418,12 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                         }}
                       />
                     ) : null
-                  ) : (
+                  ) : !isSentBySelf ? (
                     <ReplyMenuOption
                       isCommunityChat={isCommunityChat ?? false}
                       message={message}
                       messageSenderName={senderName}
+                      onCopy={enableNewLongPressUi ? copyMessage : undefined}
                       onReply={() => {
                         // AnalyticsManager.logEvent({
                         //   eventType: EventEnum.Chatroom,
@@ -333,13 +438,45 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                         dismissScreen();
                       }}
                     />
+                  ) : (
+                    <View
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderTopWidth: 1,
+                        borderTopColor: colors.divider.dividerWhiteDiv,
+                      }}
+                    >
+                      <DeleteMenuOption
+                        chatRoomId={chatRoomId}
+                        isCommunityChat={isCommunityChat}
+                        messageId={message.messageId}
+                        isNotSent={
+                          message.sendStatus === 'failed' ||
+                          message.sendStatus === 'sending'
+                        }
+                        onDelete={() => {
+                          // AnalyticsManager.logEvent({
+                          //   eventType: EventEnum.Chatroom,
+                          //   eventName: 'Message Selected : Delete Option',
+                          //   properties: {
+                          //     chatroomId: chatRoomId,
+                          //     messageId: message.messageId,
+                          //     senderId: message.senderId,
+                          //     isSentBySelf,
+                          //   },
+                          // });
+                          dismissScreen();
+                        }}
+                      />
+                    </View>
                   )}
                   {isCommunityChat ? (
                     data.isVerified ? (
                       <View style={styles.divider} />
                     ) : null
                   ) : (
-                    <View style={styles.divider} />
+                    <View style={isSentBySelf ? {} : styles.divider} />
                   )}
                   <Show
                     when={
@@ -351,7 +488,10 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     }
                   >
                     <ReportMenuOption
+                      aiHelperCallback={aiHelperCallback}
                       label={isCommunityChat ? 'Report' : 'Report & unmatch'}
+                      message={message}
+                      type={message.type}
                       onPressReport={() => {
                         // AnalyticsManager.logEvent({
                         //   eventType: EventEnum.Chatroom,
@@ -370,6 +510,18 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 </>
               </Show>
             </View>
+            {!isSentBySelf && enableNewLongPressUi ? (
+              <ReactionContent
+                chatroomId={chatRoomId}
+                chatroomIdentifier={chatroomIdentifier}
+                isCommunityMessage={!!isCommunityChat}
+                messageId={message.messageId}
+                reactions={message.reactions}
+                onSendReaction={() => {
+                  navigation.goBack();
+                }}
+              />
+            ) : null}
           </Animated.View>
         )}
       </View>

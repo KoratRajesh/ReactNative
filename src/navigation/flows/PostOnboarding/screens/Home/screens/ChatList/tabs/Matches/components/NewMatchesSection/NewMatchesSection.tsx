@@ -26,11 +26,18 @@ import { colors } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { AskAiTooltipProps } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { emitDeepLink } from '@utils';
+
+const MS_IN_HOUR = 3600000;
+const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
   const { data: initData } = useFetchInitData();
+  const totalTime = useMemo(() => {
+    return initData?.newMatchExpiryTimeHours ?? 24;
+  }, [initData?.newMatchExpiryTimeHours]);
 
   const isFocused = useIsFocused();
 
@@ -49,30 +56,24 @@ const NewMatchesSection = () => {
       true
     );
 
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
+    const filterNotExpired = (objects) => {
+      return objects
+        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+        .filter((chatroom) => {
+          const createdAt = chatroom.createdOn ?? 0;
+          const expireAfter = chatroom.expireAfter;
+          const expiryAt = expireAfter ?? createdAt + MS_IN_TWO_DAYS;
+          const msLeft = expiryAt - Date.now();
+          return msLeft > 0;
+        });
+    };
+    setChatrooms(sortChatRoomList(filterNotExpired(filteredObjects)));
     filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
+      setChatrooms(sortChatRoomList(filterNotExpired(collection)));
     });
     return () => {
       filteredObjects.removeAllListeners();
     };
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
   }, [realm]);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -95,7 +96,7 @@ const NewMatchesSection = () => {
 
   const isEmpty = chatrooms ? chatrooms.length === 0 : true;
   const dataToRender = useMemo(() => {
-    if (!chatrooms || !selfUserId) return [1, 2, 3]; // To show 3 empty tiles
+    if (!chatrooms || !selfUserId) return [];
     return chatrooms;
   }, [chatrooms, selfUserId]);
 
@@ -120,6 +121,7 @@ const NewMatchesSection = () => {
           lastMessage: item.lastMessageDetails,
           createdOn: item.createdOn,
           usermatchType: chatRoomDetails.u1MatchActionType,
+          expireAfter: chatRoomDetails.expireAfter,
         },
       });
     };
@@ -128,8 +130,10 @@ const NewMatchesSection = () => {
       <NewMatchTile
         key={matchDetails.userId}
         createdAt={chatRoomDetails.createdOn}
+        expireAfter={chatRoomDetails.expireAfter}
         matchtype={chatRoomDetails.u1MatchActionType}
         profilePicUrl={matchDetails.profilePicUrl}
+        totalTime={totalTime}
         onPress={navigateToChatScreen}
       />
     );
@@ -156,8 +160,10 @@ const NewMatchesSection = () => {
           <NewMatchTile
             key={matchDetails.userId}
             createdAt={chatRoomDetails.createdOn}
+            expireAfter={chatRoomDetails.expireAfter}
             matchtype={chatRoomDetails.u1MatchActionType}
             profilePicUrl={matchDetails.profilePicUrl}
+            totalTime={totalTime}
             onPress={navigateToChatScreen}
           />
         </View>
@@ -218,15 +224,11 @@ const NewMatchesSection = () => {
     if (dataToRender.length > 0) {
       const item = dataToRender[0];
       if (typeof item !== 'number') {
-        navigation.navigate('ChatMessages', {
-          screen: 'NonCSChatMessagesList',
-          params: {
-            chatRoomId: item.chatRoomId,
-            lastMessage: item.lastMessageDetails,
-            createdOn: item.createdOn,
-            usermatchType: item.u1MatchActionType ?? 'NORMAL',
-            openSchmoozeAI: true,
-          },
+        emitDeepLink({
+          type: 'chat',
+          chatRoomId: item.chatRoomId,
+          lastMessage: item.lastMessageDetails,
+          selectedTab: 1,
         });
       }
     }
@@ -297,7 +299,12 @@ const NewMatchesSection = () => {
 const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
   // const { data: userInfo } = useUserDetailsQuery();
   // const isFemale = userInfo?.gender === 'Female';
-
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_TOOLTIP,
+      eventName: 'Appeared',
+    });
+  }, []);
   return (
     <View style={{ top: -8 }}>
       <View style={{ left: 48 }}>

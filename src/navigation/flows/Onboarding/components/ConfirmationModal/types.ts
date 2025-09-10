@@ -1,4 +1,5 @@
 import { ReactElement } from 'react';
+import { StyleProp, ViewStyle } from 'react-native';
 
 export type Props = {
   icon?: ReactElement;
@@ -11,4 +12,5 @@ export type Props = {
   cancelText?: string;
   showPrimaryButton?: boolean;
   exactMatch?: boolean;
+  iconWrapperStyle?: StyleProp<ViewStyle>;
 };

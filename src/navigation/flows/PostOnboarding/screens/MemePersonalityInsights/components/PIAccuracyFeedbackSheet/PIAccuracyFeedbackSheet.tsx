@@ -11,7 +11,15 @@ const FEEDBACK_MAX_LENGTH: number = 200;
 // Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 const FEEDBACK_MIN_LENGTH: number = 3;
 
-const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
+const PIAccuracyFeedbackSheet = ({
+  onSubmit,
+  isLoading,
+  title,
+  showSubtitle = true,
+  placeholder,
+  baseButtonLabel,
+  titleVariant = 'h3',
+}: Props) => {
   const [feedback, setFeedback] = useState<string>('');
   const isFeedbackBelowTen = feedback.trim().length < FEEDBACK_MIN_LENGTH;
 
@@ -33,11 +41,15 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
         <View style={styles.headerWrap}>
-          <StyledText variant="h3">Your feedback matters</StyledText>
-          <StyledText style={styles.infoText} variant="b2-m">
-            It seems the personality insights aren’t very accurate. Let us know
-            how we can improve.
+          <StyledText variant={titleVariant}>
+            {title ?? 'Your feedback matters'}
           </StyledText>
+          {showSubtitle ? (
+            <StyledText style={styles.infoText} variant="b2-m">
+              It seems the personality insights aren’t very accurate. Let us
+              know how we can improve.
+            </StyledText>
+          ) : null}
         </View>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
@@ -46,7 +58,7 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
             blurOnSubmit={false}
             maxLength={FEEDBACK_MAX_LENGTH}
             numberOfLines={3}
-            placeholder={'Write your feedback..'}
+            placeholder={placeholder || 'Write your feedback..'}
             onBlur={blurHandler}
             onChangeText={setFeedback}
             onFocus={focusHandler}
@@ -57,7 +69,7 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
         <BaseButton
           isDisabled={isLoading || isFeedbackBelowTen}
           isLoading={isLoading}
-          label="Submit"
+          label={baseButtonLabel || 'Submit'}
           onPress={saveFeedbackAndCloseSheet}
         />
       </View>

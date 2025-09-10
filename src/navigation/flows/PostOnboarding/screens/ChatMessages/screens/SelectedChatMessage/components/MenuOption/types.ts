@@ -6,4 +6,5 @@ export interface Props {
   label: string;
   labelColor?: ColorValue;
   onPress: () => void;
+  iconPosition?: 'left' | 'right';
 }
