@@ -70,7 +70,6 @@ export const cleanText = (input: string) => {
 export default convertToProxy;
 
 export const sendEventTomixPannel = (durationInms: number) => {
-  console.log(durationInms, CURRENT_ROUTE_NAME);
   AnalyticsManager.logEvent({
     eventType: EventEnum.Performance,
     eventName: 'Slow Frame',
