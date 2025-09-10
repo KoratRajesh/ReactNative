@@ -31,9 +31,6 @@ const RenderedComponent = ({
   });
 
   const localMatch = useMemo(() => {
-    if (matchList && matchList.length > 0) {
-      return matchList[0];
-    }
     if (userProfile) return userProfile;
     if (profileID) {
       const twoXMemePendingMatches =
@@ -48,7 +45,9 @@ const RenderedComponent = ({
         null
       );
     }
-
+    if (matchList && matchList.length > 0) {
+      return matchList[0];
+    }
     return null;
   }, [matchList, userProfile, profileID]);
 
