@@ -373,6 +373,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
 
+  const rematchInfo = useMemo(() => {
+    const activatedRematch = data?.activatedRematch as
+      | Record<string, number>
+      | undefined;
+    if (!activatedRematch) return undefined;
+    const { userId } = Object.entries(activatedRematch).reduce(
+      (latest, [userId, ts]) =>
+        ts > latest.ts ? { userId: Number(userId), ts } : latest,
+      { userId: null as number | null, ts: -Infinity }
+    );
+    return userId === selfUserId
+      ? `You rematched with ${otherUserData?.firstName ?? ''}`
+      : `${otherUserData?.firstName ?? ''} rematched with you`;
+  }, [data?.activatedRematch, otherUserData?.firstName, selfUserId]);
+
   const isReadReceiptEnabled =
     data &&
     data.activatedReadReceipts &&
@@ -1222,11 +1237,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     return () => listener.remove();
   }, [navigation]);
 
-  const createdOn = route.params.createdOn ?? 0;
-  const expiryAt = route.params.expireAfter ?? createdOn + MS_IN_TWO_DAYS;
-  const msLeft = expiryAt - Date.now();
-  const hoursLeft = Math.floor(msLeft / MS_IN_HOUR);
-  const showTimerHeader = msLeft > 0 && data?.lastMessageDetails === null;
+  const msLeft = useMemo(() => {
+    return (
+      (data?.expireAfter ?? (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS) -
+      Date.now()
+    );
+  }, [data?.expireAfter, route.params.createdOn]);
+  const hoursLeft = useMemo(() => {
+    return Math.floor(msLeft / MS_IN_HOUR);
+  }, [msLeft]);
+  const showTimerHeader = useMemo(() => {
+    const isDeleted =
+      (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
+    return msLeft > 0 && data?.lastMessageDetails === null && !isDeleted;
+  }, [
+    data?.invisibleToUserIds?.length,
+    data?.isClosed,
+    data?.lastMessageDetails,
+    msLeft,
+  ]);
 
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();
@@ -1370,7 +1399,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             {isDeleted ||
             isSchmoozeStoriesChatRoom ||
             chatRoomDetailsLoading ? null : (
-              <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
+              <View style={{ marginTop: showTimerHeader ? 6 : 0 }}>
+                <PagerViewHeader
+                  pagerRef={pagerRef}
+                  selectedTab={selectedTab}
+                />
+              </View>
             )}
             {!!showLinearGradientBg && (
               <StyledText
@@ -1403,6 +1437,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 lastReadTime={otherUserData?.lastReadTime ?? 0}
                 openPickupLineSheet={_openPickupLineSheet}
                 otherUserName={otherUserData?.firstName ?? ''}
+                rematchInfo={rematchInfo}
                 scrollToIndexOrOffset={scrollToIndexOrOffset}
                 selfId={selfUserId}
                 showAiPickupline={false}
@@ -1429,6 +1464,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
                   openPickupLineSheet={_openPickupLineSheet}
                   otherUserName={otherUserData?.firstName ?? ''}
+                  rematchInfo={rematchInfo}
                   scrollToIndexOrOffset={scrollToIndexOrOffset}
                   selfId={selfUserId}
                   showAiPickupline={false}

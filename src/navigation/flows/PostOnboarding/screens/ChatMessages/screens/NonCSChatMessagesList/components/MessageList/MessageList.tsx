@@ -46,6 +46,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       openPickupLineSheet,
       usermatchType,
       showAiPickupline,
+      rematchInfo,
       _aiHelperCallback,
     },
     listRef
@@ -305,6 +306,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 data={{
@@ -324,6 +326,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 data={jsonMessage}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 onClickAppAction={onClickAppAction}
@@ -404,6 +407,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               data={jsonMessage}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
+              rematchInfo={rematchInfo}
               selfUserId={selfId}
               usermatchType={usermatchType}
               onClickAppAction={onClickAppAction}
@@ -483,6 +487,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
+        rematchInfo,
         usermatchType,
         openReportSheets,
         showAiPickupline,
@@ -696,6 +701,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     data={lastMessage!}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
+                    rematchInfo={rematchInfo}
                     selfUserId={selfId}
                     usermatchType={usermatchType}
                     onReportProfile={openReportSheets}

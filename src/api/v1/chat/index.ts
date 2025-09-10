@@ -5,3 +5,4 @@ export * from './ignoreSuspiciousPrompt';
 export * from './read-receipt';
 export * from './we-met';
 export * from './update';
+export * from './rematch';

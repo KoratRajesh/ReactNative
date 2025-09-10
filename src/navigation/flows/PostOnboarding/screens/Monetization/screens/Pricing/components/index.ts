@@ -1,6 +1,7 @@
 export { default as Header } from './Header';
 export { default as LoaderModal } from './LoaderModal';
 export { default as Pagination } from './Pagination';
+export { default as PaymentFailedModal } from './PaymentFailedModal';
 export { default as PaymentErrorModal } from './PaymentErrorModal';
 export { default as PaymentPendingModal } from './PaymentPendingModal';
 export { default as PaymentSuccessModal } from './PaymentSuccessModal';

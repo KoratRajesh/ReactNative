@@ -6,3 +6,13 @@ export type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
   'MatchProfile'
 >;
+
+export type RematchViewProps = {
+  onPressRematch: () => void;
+  onPressDeleteChatroom: () => void;
+  isLoading: boolean;
+  isDeleting: boolean;
+  totalTime: number;
+  availableRematch: number;
+  name: string;
+};

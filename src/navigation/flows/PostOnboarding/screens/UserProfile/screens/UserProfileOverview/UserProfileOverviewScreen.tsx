@@ -179,6 +179,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
       (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
       (availableItems?.itemsAvailable.shortcutProfile ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.rematch ?? 0) > 0 ||
       (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
     );
   }, [
@@ -187,6 +188,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.superlike,
     availableItems?.itemsAvailable.readReceipt,
     availableItems?.itemsAvailable.shortcutProfile,
+    availableItems?.itemsAvailable.rematch,
     availableItems?.itemsAvailable.twoXMemes,
   ]);
 
