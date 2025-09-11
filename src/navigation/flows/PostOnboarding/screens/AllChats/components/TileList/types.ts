@@ -5,5 +5,8 @@ export interface Props {
   onTilePress: (args: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Message | null;
+    chatRoomData?: ChatRoom;
+    userName?: string;
+    userId?: number;
   }) => void;
 }

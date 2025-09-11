@@ -63,6 +63,9 @@ const TileList = ({ data, onTilePress }: Props) => {
         onTilePress({
           chatRoomId: chatroom.chatRoomId,
           lastMessage: chatroom.lastMessageDetails,
+          chatRoomData: chatroom,
+          userName: otherUser?.firstName ?? '',
+          userId: otherUser?.userId ?? 0,
         });
       };
       const isDeleted =
