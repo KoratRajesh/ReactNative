@@ -63,7 +63,13 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  constants,
+  dimensions,
+} from '@foundation';
 import {
   useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
@@ -121,8 +127,6 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
@@ -1239,12 +1243,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const msLeft = useMemo(() => {
     return (
-      (data?.expireAfter ?? (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS) -
-      Date.now()
+      (data?.expireAfter ??
+        (route.params.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now()
     );
   }, [data?.expireAfter, route.params.createdOn]);
   const hoursLeft = useMemo(() => {
-    return Math.floor(msLeft / MS_IN_HOUR);
+    return Math.floor(msLeft / constants.MS_IN_HOUR);
   }, [msLeft]);
   const showTimerHeader = useMemo(() => {
     const isDeleted =

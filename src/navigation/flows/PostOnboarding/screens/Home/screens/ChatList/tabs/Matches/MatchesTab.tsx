@@ -33,7 +33,7 @@ import {
 import type { Props } from './types';
 import styles from './styles';
 import { useRealm } from '@realm/react';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
@@ -45,8 +45,6 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const MS_IN_TWO_DAYS = 2 * 24 * 3600000;
 
 const MatchesTab = ({
   maxVisibleConversations,
@@ -198,7 +196,7 @@ const ChatRoomSheet = React.memo(
             .filter((chatroom) => {
               const expiryAt =
                 chatroom?.expireAfter ??
-                (chatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS;
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
               const msLeft = expiryAt - Date.now();
               const hasMessage = !!chatroom?.last_message_details;
               return (
@@ -219,7 +217,7 @@ const ChatRoomSheet = React.memo(
               .filter((chatroom) => {
                 const expiryAt =
                   chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS;
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
                 const msLeft = expiryAt - Date.now();
                 const hasMessage = !!chatroom?.last_message_details;
                 return (

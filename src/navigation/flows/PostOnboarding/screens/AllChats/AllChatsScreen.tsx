@@ -11,14 +11,13 @@ import {
 import { FriendsList, MatchesList } from './components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { constants, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 import { useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import RematchUserDeleteModal from '../Home/screens/ChatList/tabs/Matches/components/RematchUserDeleteModal';
-const MS_IN_TWO_DAYS = 2 * 24 * 3600000;
 
 const AllChatsScreen = ({ navigation, route }: Props) => {
   const isFriendsChatList = route?.params?.type === 'friends';
@@ -46,9 +45,10 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
     userId?: number;
   }) => {
     const chatData = data?.chatRoomData;
-    if (chatData) {
+    if (chatData && chatData.type === 'MATCH') {
       const expiryAt =
-        chatData?.expireAfter ?? (chatData?.createdOn ?? 0) + MS_IN_TWO_DAYS;
+        chatData?.expireAfter ??
+        (chatData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
       const msLeft = expiryAt - Date.now();
       const hasMessage = !!chatData?.lastMessageDetails;
       const isExpired = !hasMessage && msLeft <= 0;

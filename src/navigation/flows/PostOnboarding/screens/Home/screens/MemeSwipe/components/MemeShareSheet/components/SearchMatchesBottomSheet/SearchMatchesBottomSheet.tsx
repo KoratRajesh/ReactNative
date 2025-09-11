@@ -15,7 +15,7 @@ import type { Props } from './types';
 import SelectablePersonTile from '../SelectablePersonTile';
 import Toast from 'react-native-toast-message';
 import { debounce } from '@utils';
-import { dimensions } from '@foundation';
+import { constants, dimensions } from '@foundation';
 import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useRealm } from '@realm/react';
@@ -59,25 +59,26 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       ['MATCH', 'FRIEND']
     );
 
-    setChatList(
-      sortChatRoomList(
-        (
-          filteredObjects.map((m) =>
-            JSON.parse(m.chatroom as string)
-          ) as ChatRoom[]
-        ).filter((c) => c.invisibleToUserIds?.length === 0)
-      )
-    );
+    const filterMatchNotExpired = (objects) => {
+      return objects
+        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+        .filter((chatroom) => {
+          const isVisible =
+            !chatroom?.invisibleToUserIds ||
+            chatroom.invisibleToUserIds.length === 0;
+          if (!isVisible) return false;
+          if (chatroom?.type !== 'MATCH') return true;
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          return isActive;
+        });
+    };
+    setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
     filteredObjects.addListener((collection) => {
-      setChatList(
-        sortChatRoomList(
-          (
-            collection.map((m) =>
-              JSON.parse(m.chatroom as string)
-            ) as ChatRoom[]
-          ).filter((c) => c.invisibleToUserIds?.length === 0)
-        )
-      );
+      setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
     });
     return () => {
       filteredObjects.removeAllListeners();
