@@ -278,7 +278,7 @@ const NewGenieView = forwardRef<
                 otherUserData?.firstName;
               break;
             case ActionType.PERSONALIZE_TEXT:
-              message = `Can you suggest a personalised text ideas for ${otherUserData?.firstName} profile`;
+              message = `Can you suggest personalised text ideas for ${otherUserData?.firstName} profile`;
               break;
             case ActionType.EXPLAIN_MESSAGE:
               message = `I didn’t understand the selected message. Can you explain it in simple words?`;
