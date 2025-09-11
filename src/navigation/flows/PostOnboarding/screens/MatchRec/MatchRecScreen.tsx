@@ -1,4 +1,15 @@
 import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
@@ -10,10 +21,16 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import type {
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+} from '@types';
 import {
   InterventionQueryData,
   LocalComplimentData,
+  LocalIntervention,
   PendingMatchQueryData,
   ShortcutProfilesQueryData,
   useBlockUserMutation,
@@ -21,6 +38,7 @@ import {
   useFetchInitData,
   useFetchSingleFlowProducts,
   useInitDataMutation,
+  useInterventionQueue,
   useLocalComplimentData,
   useMatchFeedbackNudge,
   useMemeSwipeEditProfileHandler,
@@ -29,52 +47,38 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import ReportProfileSheets, {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { StackActions, useFocusEffect } from '@react-navigation/native';
+import type { MatchWidget, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type {
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-} from '@types';
 import React, {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  lazy,
-  Suspense,
 } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
-import { ShortcutNudgeModal } from './components';
-import type { MatchWidget, Props } from './types';
-import { MatchProfile } from '@api/v3/matches/types';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
+
 import FastImage from '@d11/react-native-fast-image';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
+import { MatchProfile } from '@api/v3/matches/types';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import styles from './styles';
-import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { QueryKeyGenerator } from '@utils';
+import { ShortcutNudgeModal } from './components';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
+import Toast from 'react-native-toast-message';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -143,7 +147,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const { data: userDetails } = useUserDetailsQuery({});
-
+  const { addIntervention } = useInterventionQueue();
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
 
   const { data } = usePendingMatches({
@@ -439,21 +443,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
       // check for verification nudges
       if (shouldNudgeToVerify) {
-        queryClient.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              verificationNudgePostMatchRec: {
-                name: localMatchData?.otherUserProfile.firstName ?? '',
-                photoUrl:
-                  localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
-                showIntervention: true,
-              },
-            };
-          }
-        );
-        // verifiedRef.current?.present();
+        addIntervention({
+          is_local: true,
+          type: 'SHOW_VERIFICATION_NUDGE_POST_MATCH_REC',
+          intervention_meta: {
+            name: localMatchData?.otherUserProfile.firstName ?? '',
+            photoUrl:
+              localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+            showIntervention: true,
+          },
+        } as LocalIntervention);
       }
     },
   });

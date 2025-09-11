@@ -125,6 +125,10 @@ import {
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
+  LocalIntervention,
+  // useCurrentIntervention,
+  useInterventionFirebaseListener,
+  useInterventionQueue,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -399,7 +403,15 @@ const PostOnboardingFlow = () => {
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
+  const { refetch, data: user } = useUserDetailsQuery();
+  const {
+    // processNextIntervention,
+    // consumeCurrentIntervention,
+    addIntervention,
+  } = useInterventionQueue();
 
+  // const { currentIntervention } = useCurrentIntervention();
+  useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
@@ -459,7 +471,6 @@ const PostOnboardingFlow = () => {
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
   });
-  const { refetch, data: user } = useUserDetailsQuery();
 
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -1295,16 +1306,11 @@ const PostOnboardingFlow = () => {
   );
 
   const handleFreeComplimentNotifKilledMode = useCallback(() => {
-    client.setQueryData(
-      QueryKeyGenerator.Intervention(),
-      (data: InterventionQueryData) => {
-        return {
-          ...data,
-          showFreeComplimentCard: true,
-        };
-      }
-    );
-  }, [client]);
+    addIntervention({
+      type: 'ADD_FREE_COMPLIMENT_CARD',
+      is_local: true,
+    } as LocalIntervention);
+  }, [addIntervention]);
 
   const todayDateString = new Date().toISOString().split('T')[0];
   const handleFreeComplimentNotifTap = useCallback(() => {
@@ -1507,70 +1513,41 @@ const PostOnboardingFlow = () => {
       if (message.data['is_intervention']) {
         switch (message.data['intervention_type']) {
           case 'CHAT':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showChatIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_CHAT_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
             break;
           case 'NOTIFICATION':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showNotificationIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_NOTIFICATION_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
             break;
           case 'SECURE_ACCOUNT_EMAIL':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailSecurityIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
+
             break;
           case 'EMAIL_NOTIFICATION':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailNotificationPrompt: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EMAIL_NOTIFICATION_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
             break;
           case 'PROFILE_EDIT':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEditProfileIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EDIT_PROFILE_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
             break;
           case 'RATING':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showRatingReviewIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_RATING_REVIEW_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
         }
       } else if (message.data['type']) {
         const type = message.data['type'];
@@ -1628,6 +1605,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
+      addIntervention,
       availableCommunities?.data.length,
       client,
       handlePurchaseItemsRefetch,
@@ -2004,15 +1982,10 @@ const PostOnboardingFlow = () => {
 
     if (config?.appKilledAfterYay && yayPressed) {
       timeout = setTimeout(() => {
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showRatingReferralPrompt: true,
-            };
-          }
-        );
+        addIntervention({
+          type: 'SHOW_RATING_REFERRAL_PROMPT',
+          is_local: true,
+        } as LocalIntervention);
       }, 20 * 1000);
       client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
         return {
@@ -2033,7 +2006,7 @@ const PostOnboardingFlow = () => {
     return () => {
       clearTimeout(timeout);
     };
-  }, [client, config?.appKilledAfterYay]);
+  }, [addIntervention, client, config?.appKilledAfterYay]);
   const { data: forceUpdate } = useForceUpdateQuery();
 
   const forceUpdateRef = useRef<BottomSheetRef>(null);

@@ -25,9 +25,11 @@ import {
 } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
+  LocalIntervention,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   useShortcutTabVisible,
@@ -60,9 +62,9 @@ import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
+import { useOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useOfferinterventionHandler } from './hooks';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -80,6 +82,8 @@ const MemeSwipeScreen = () => {
   const { data: hasSignedUpViaEmail = false } = useFetchInitData({
     select: (data) => data.hasSignedUpViaEmail,
   });
+
+  const { processNextIntervention, addIntervention } = useInterventionQueue();
 
   const residualTime = useRef(0);
   const trackingTime = useRef(new Date());
@@ -122,15 +126,11 @@ const MemeSwipeScreen = () => {
       const isPermissionGranted = status === 'GRANTED';
       if (isPermissionGranted) {
         if (!config.editProfileInterventionShownAt && percentComplete < 80) {
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showEditProfileIntervention: true,
-              };
-            }
-          );
+          addIntervention({
+            type: 'SHOW_EDIT_PROFILE_INTERVENTION',
+            is_local: true,
+          } as LocalIntervention);
+
           return;
         } else {
           if (
@@ -138,61 +138,42 @@ const MemeSwipeScreen = () => {
             !showenEmailSecurityIntervention.current
           ) {
             showenEmailSecurityIntervention.current = true;
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailSecurityIntervention: true,
-                };
-              }
-            );
+            addIntervention({
+              type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
+              is_local: true,
+            } as LocalIntervention);
             return;
           }
         }
       } else {
         if (!config.notificationPromptShownAt) {
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showNotificationIntervention: true,
-              };
-            }
-          );
+          addIntervention({
+            type: 'SHOW_NOTIFICATION_INTERVENTION',
+            is_local: true,
+          } as LocalIntervention);
           return;
         }
       }
     } else if (config.matchRecCount === 2) {
       if (!config.editProfileInterventionShownAt && percentComplete < 80) {
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showEditProfileIntervention: true,
-            };
-          }
-        );
+        addIntervention({
+          type: 'SHOW_EDIT_PROFILE_INTERVENTION',
+          is_local: true,
+        } as LocalIntervention);
         return;
       } else {
         if (!hasSignedUpViaEmail && !showenEmailSecurityIntervention.current) {
           showenEmailSecurityIntervention.current = true;
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showEmailSecurityIntervention: true,
-              };
-            }
-          );
+          addIntervention({
+            type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
+            is_local: true,
+          } as LocalIntervention);
+
           return;
         }
       }
     }
-  }, [client, config, hasSignedUpViaEmail, percentComplete]);
+  }, [addIntervention, config, hasSignedUpViaEmail, percentComplete]);
 
   useEffect(() => {
     handleInterventions();
@@ -941,7 +922,10 @@ const MemeSwipeScreen = () => {
         visible={showTwoXMemeModal}
       >
         <TwoxProfilesActivatedModal
-          onDismiss={() => setShowTwoXMemeModal(false)}
+          onDismiss={() => {
+            setShowTwoXMemeModal(false);
+            processNextIntervention();
+          }}
         />
       </Modal>
     </MemeShareSheetProvider>
