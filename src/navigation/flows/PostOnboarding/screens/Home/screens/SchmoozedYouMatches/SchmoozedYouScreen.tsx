@@ -55,7 +55,7 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import {
   JSX,
@@ -387,12 +387,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           };
         }
       );
+
       const action =
         item.matchUserActions.compliments.length > 0
           ? 'Complimented'
           : item.matchUserActions.isSuperliked
           ? 'Supervibed'
-          : 'Liked';
+          : item.matchUserActions.pokeNote?'Poke':'Liked';
       const isRecentMatch = checkIfIsRecentMatch(item);
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
@@ -419,7 +420,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             ? 'superliked'
             : item.matchUserActions.compliments.length > 0
             ? 'complimented'
-            : undefined,
+            : item.matchUserActions.pokeNote?'poke':undefined,
           prompt_count: item.otherUserProfile.bioPromptResponses.length,
           photo_count: item.otherUserProfile.userMedia.length,
           profile_completition:
@@ -509,29 +510,39 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient]
+    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient, pokeProfiles?.length, syGrid]
   );
 
   const renderSectionHeader = useCallback(
-    ({ section: { title } }) => (
-      <Show when={title !== 'locked-matches'}>
+    ({ section }: { section: { title: string; data: MatchProfile[]; startIndex?: number } }) => (
+      <Show when={section.title !== 'locked-matches'}>
         <View style={styles.sectionHeader}>
           <Show
-            when={title === 'Complimented you'}
+            when={section.title === 'Complimented you'}
             fallback={
-              <HeartIcon
-                isFilled
-                color={colors.primary.blueShadesBlue_4}
-                gradientColors={['#BEECFE', '#F5FDFF']}
-                size={16}
-                strokeWidth={1.6}
-              />
+              <Show
+                when={section.title === 'Poked you'}
+                fallback={
+                  <HeartIcon
+                    isFilled
+                    color={colors.primary.blueShadesBlue_4}
+                    gradientColors={['#BEECFE', '#F5FDFF']}
+                    size={16}
+                    strokeWidth={1.6}
+                  />
+                }
+              >
+                <FastImage 
+                  source={require('@images/poke/poke.webp')} 
+                  style={{ width: 16, height: 16 }} 
+                />
+              </Show>
             }
           >
             <FlashIcon />
           </Show>
 
-          <StyledText variant="h4">{title}</StyledText>
+          <StyledText variant="h4">{section.title}</StyledText>
         </View>
       </Show>
     ),

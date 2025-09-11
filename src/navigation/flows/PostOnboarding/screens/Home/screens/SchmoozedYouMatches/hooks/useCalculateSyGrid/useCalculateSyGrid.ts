@@ -26,9 +26,8 @@ const hasMatchId = (
 
 const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
-  const { data: schmoozedYouConfig } = useFetchInitData({
-    select: (data) => data.schmoozedYouConfig,
-  });
+  const { data: initData } = useFetchInitData({});
+  const schmoozedYouConfig = initData?.schmoozedYouConfig;
   const {data: userData} = useUserDetailsQuery({})
   const queryClient = useQueryClient();
 
@@ -110,11 +109,16 @@ const useCalculateSyGrid = () => {
   const dataToRender = useMemo(() => {
     const compliments: MatchProfile[] = [];
     const superliked: MatchProfile[] = [];
+    const poke: MatchProfile[] = [];
     const others: MatchProfile[] = [];
     const lockedMatches: MatchProfile[] = [];
     // Classify the matchList into categories
     matchList.result.forEach((item) => {
-      if (item.matchUserActions.compliments.length > 0) {
+      const isPokeMatch =!!item.matchUserActions.pokeNote;
+      
+      if (isPokeMatch) {
+        poke.push(item);
+      } else if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
       } else if (item.matchUserActions.isSuperliked) {
         superliked.push(item);
@@ -127,10 +131,11 @@ const useCalculateSyGrid = () => {
 
     // Calculate how much space is left for the rest of the matches
     const totalItems =
-      compliments.length + superliked.length + recentMatches.length;
+      compliments.length + superliked.length + poke.length + recentMatches.length;
     const remainingSlots = MATCHES_PER_PAGE - totalItems;
 
     let finalList = [
+      ...poke, // Add poke matches
       ...compliments.slice(0, COMPLIMENT_SLOTS), // Compliments with a cap
       ...superliked,
       ...recentMatches,
@@ -160,25 +165,21 @@ const useCalculateSyGrid = () => {
       unlockedMatches: finalList.slice(0, MATCHES_PER_PAGE),
       lockedMatches,
     };
-  }, [
-    COMPLIMENT_SLOTS,
-    MATCHES_PER_PAGE,
-    calculateActualNewIds,
-    matchList,
-    recentMatches,
-    viewProfile,
-  ]);
+  }, [COMPLIMENT_SLOTS, MATCHES_PER_PAGE, calculateActualNewIds, matchList.lockedMatches, matchList.result, recentMatches, viewProfile]);
 
   const calculateGrid = useCallback(() => {
-    // Recreate the compliments and others arrays based on dataToRender
+    // Recreate the compliments, poke, and others arrays based on dataToRender
     const compliments: MatchProfile[] = [];
+    const poke: MatchProfile[] = [];
     const others: MatchProfile[] = [];
     const lockedMatches: MatchProfile[] = [];
 
     dataToRender.unlockedMatches.forEach((item) => {
       if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
-      } else {
+      } else if(item.matchUserActions.pokeNote ){
+        poke.push(item);
+      }else {
         others.push(item);
       }
     });
@@ -191,7 +192,14 @@ const useCalculateSyGrid = () => {
       startIndex: number;
     }[] = [];
     let startIndex = 0;
-
+    if (poke.length > 0) {
+      results.push({
+        title: 'Poked you',
+        data: poke,
+        startIndex,
+      });
+      startIndex += poke.length;
+    }
     if (compliments.length > 0) {
       results.push({
         title: 'Complimented you',
@@ -200,6 +208,8 @@ const useCalculateSyGrid = () => {
       });
       startIndex += compliments.length;
     }
+
+   
 
     if (others.length > 0) {
       results.push({
@@ -218,7 +228,7 @@ const useCalculateSyGrid = () => {
     }
 
     return results;
-  }, [dataToRender]);
+  }, [dataToRender.lockedMatches, dataToRender.unlockedMatches]);
 
   const sections = useMemo(() => {
     const grid = calculateGrid();

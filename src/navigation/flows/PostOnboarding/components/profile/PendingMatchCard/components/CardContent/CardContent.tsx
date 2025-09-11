@@ -110,7 +110,7 @@ const CardContent = ({
   };
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  const { compliments, isSuperliked } = matchUserActions;
+  const { compliments, isSuperliked,pokeNote } = matchUserActions;
 
   const { data: config } = useFetchInitData();
   const haveFreeCompliment = useMemo(() => {
@@ -260,7 +260,7 @@ const CardContent = ({
       <View style={styles.wrapper}>
         <PaddedWrapper>
           <ProfilePicTile
-            activityStatus={otherUserProfile.activityStatus}
+          activityStatus={otherUserProfile.activityStatus}
             compliment={compliments.length > 0 ? compliments[0] : null}
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
@@ -269,6 +269,7 @@ const CardContent = ({
             matchType={matchType}
             name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
+            pokeNote = {pokeNote}
             scrollPercent={scrollPercent}
             variant={variant}
             mediaDetails={{

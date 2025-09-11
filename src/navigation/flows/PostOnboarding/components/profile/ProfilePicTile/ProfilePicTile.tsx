@@ -56,7 +56,8 @@ const ProfilePicTile = ({
   onPressMatchRec,
   likeSectionButton,
   activityStatus,
-  isPokeProfile=false
+  isPokeProfile=false,
+  pokeNote
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -89,11 +90,11 @@ const ProfilePicTile = ({
   const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const showMatchRecNudge = useMemo(() => {
-    if (compliment) return false;
+    if (compliment || pokeNote) return false;
     const isU1MatchRec = matchType === 'schmooze';
 
     return Boolean(isU1MatchRec && showPositiveReactionNudge);
-  }, [compliment, matchType, showPositiveReactionNudge]);
+  }, [compliment, matchType, pokeNote, showPositiveReactionNudge]);
 
   const pressMatchRec = () => {
     if (onPressMatchRec) {

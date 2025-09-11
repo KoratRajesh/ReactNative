@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
+  SharedValue,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -17,8 +18,9 @@ import styles from './styles';
 import { Props } from './types';
 import { useHeaderAnimation, useIconAnimation } from './hooks';
 
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useUserDetailsQuery } from '@hooks';
 
 const duration = 500;
 const horizontalMargin = 16;
@@ -33,9 +35,17 @@ const AnimatedPicTileHeader = ({
   name,
   variant,
   onPressHeader,
+  pokeNote,
 }: Props) => {
   const isComplimented = useMemo(() => !!compliment, [compliment]);
+  const isPoked = useMemo(() => !!pokeNote, [pokeNote]);
   const estimatedHeight = useMemo(() => {
+    if(pokeNote){
+      const minHeight = 72;
+      const charCount = pokeNote.length
+      const lines = Math.ceil(charCount / charPerLine);
+      return Math.max(minHeight, 28 + lines * 20);
+    }
     if (!isComplimented || !compliment?.message) return 0;
     const charCount = compliment.message.length;
 
@@ -47,7 +57,7 @@ const AnimatedPicTileHeader = ({
     const lines = Math.ceil(charCount / charPerLine);
     return Math.max(minHeight, 28 + lines * 20);
     // return 160;
-  }, [compliment?.message, compliment?.section, isComplimented]);
+  }, [compliment?.message, compliment?.section, isComplimented, pokeNote]);
 
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
@@ -59,9 +69,14 @@ const AnimatedPicTileHeader = ({
   const [isDividerVisible, setIsDividerVisible] = useState(false);
 
   // const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
-
   const rootElementData = useMemo(() => {
-    if (isSuperliked) {
+    if (pokeNote) {
+      return {
+        icon: require('@images/poke/poke.webp'),
+        text: `${name} poked you!`,
+        isLottie: false,
+      }
+    } else if (isSuperliked) {
       return {
         icon: require('@images/match-recommendation-screen/SuperlikeBlue.webp'),
         text: `${name} supervibed you!`,
@@ -80,7 +95,7 @@ const AnimatedPicTileHeader = ({
         isLottie: true,
       };
     }
-  }, [compliment, isSuperliked, name]);
+  }, [compliment, isSuperliked, name, pokeNote]);
 
   const expandHeader = useCallback(() => {
     if (topSectionHeight.value) return;
@@ -120,28 +135,28 @@ const AnimatedPicTileHeader = ({
     topSectionOpacity,
   ]);
   const toggleHeader = useCallback(() => {
-    if (!isComplimented) return;
+    if (!isComplimented && !pokeNote) return;
     if (isDividerVisible) {
       runOnJS(setIsDividerVisible)(false);
       collapseHeader();
     } else {
       AnalyticsManager.logEvent({
-        eventName: 'Expand Compliment Card',
+        eventName: pokeNote ? 'Expand Poke Card' : 'Expand Compliment Card',
         eventType: EventEnum.MatchRecCard,
         properties: { action: 'tap' },
       });
       expandHeader();
     }
-  }, [collapseHeader, expandHeader, isComplimented, isDividerVisible]);
+  }, [collapseHeader, expandHeader, isComplimented, isDividerVisible, pokeNote]);
 
   const onPress = useCallback(() => {
     if (onPressHeader) {
       onPressHeader();
     }
-    if (isComplimented) {
+    if (isComplimented || pokeNote) {
       toggleHeader();
     }
-  }, [isComplimented, onPressHeader, toggleHeader]);
+  }, [isComplimented, onPressHeader, toggleHeader, pokeNote]);
 
   const expandIcon = useCallback(() => {
     iconScale.value = withTiming(1.375, { duration });
@@ -152,14 +167,14 @@ const AnimatedPicTileHeader = ({
   }, [iconScale]);
 
   useHeaderAnimation(
-    isComplimented,
+    isComplimented || isPoked,
     collapseHeader,
     expandHeader,
     null,
     variant
   );
 
-  useIconAnimation(isComplimented, expandIcon, collapseIcon);
+  useIconAnimation(isComplimented || isPoked, expandIcon, collapseIcon);
   const animatedStyle = useAnimatedStyle(() => {
     return {
       opacity: topSectionOpacity.value,
@@ -181,10 +196,9 @@ const AnimatedPicTileHeader = ({
 
   const iconScaleStyle = useAnimatedStyle(() => {
     return {
-      transform: isComplimented ? undefined : [{ scale: iconScale.value }],
+      transform: isComplimented || pokeNote ? undefined : [{ scale: iconScale.value }],
     };
   });
-
   return (
     <View>
       <Pressable
@@ -227,7 +241,7 @@ const AnimatedPicTileHeader = ({
           </Show>
         </Animated.View>
       </Pressable>
-      <Show when={isComplimented}>
+      <Show when={!!pokeNote || isComplimented}>
         <>
           <Show when={isDividerVisible}>
             <Divider
@@ -241,10 +255,10 @@ const AnimatedPicTileHeader = ({
           <Animated.View
             style={[styles.complimentView, borderStyle, animatedStyle]}
           >
-            <ComplimentCard
+            {pokeNote ? <PokeCard contentOpacity={contentOpacity} note={pokeNote} /> : <ComplimentCard
               compliment={compliment!}
               contentOpacity={contentOpacity}
-            />
+            />}
           </Animated.View>
           <Show when={isDividerVisible}>
             <FastImage
@@ -263,3 +277,33 @@ const AnimatedPicTileHeader = ({
 };
 
 export default AnimatedPicTileHeader;
+const PokeCard = React.memo(({ note, contentOpacity }: { note: string, contentOpacity: SharedValue<number> }) => {
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+  });
+  const imageStyles = {
+    aspectRatio: 1
+  };
+
+  const opacityStyles = useAnimatedStyle(() => {
+    return { opacity: contentOpacity.value };
+  }, []);
+  return (
+    <Animated.View style={[{
+      flexDirection: 'row',
+      gap: dimensions[3],
+      paddingHorizontal: dimensions[3],
+      paddingVertical: dimensions[4],
+      alignItems: "center"
+    }, opacityStyles]}>
+      <FastImage
+        source={{ uri: userMedia?.[0]?.photoUrl }}
+        style={[{
+          borderRadius: dimensions[1.5],
+          width: dimensions[11],
+        }, imageStyles]}
+      />
+      <StyledText variant="b2-b">{note}</StyledText>
+    </Animated.View>
+  )
+})

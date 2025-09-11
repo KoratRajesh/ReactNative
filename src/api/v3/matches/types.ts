@@ -150,6 +150,7 @@ export interface MatchUserActionsRaw {
   is_superliked: boolean;
   has_crush: boolean;
   action_by_user_id?: number;
+  poke_note?:string | null
 }
 
 export interface MatchCompatibilityRaw {

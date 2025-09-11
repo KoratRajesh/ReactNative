@@ -25,6 +25,7 @@ export interface Props {
   activityStatus?: string | null;
   likeSectionButton?: JSX.Element;
   isPokeProfile?: boolean;
+  pokeNote?:string|null
 }
 
 export interface MatchRecToolTipProps {

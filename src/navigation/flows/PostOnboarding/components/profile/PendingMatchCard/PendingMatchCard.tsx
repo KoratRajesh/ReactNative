@@ -405,14 +405,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, []);
 
     const onPressHeader = useCallback(() => {
-      if (data.matchUserActions.compliments.length > 0) {
+      if (data.matchUserActions.compliments.length > 0 || data.matchUserActions.pokeNote) {
         scrollToTop(true);
       } else {
         if (matchRecBottomSheetRef.current) {
           matchRecBottomSheetRef.current.present();
         }
       }
-    }, [scrollToTop, data.matchUserActions.compliments.length]);
+    }, [data.matchUserActions.compliments.length, data.matchUserActions.pokeNote, scrollToTop]);
 
     useEffect(() => {
       if (!!type && !!invoiceTitle) {
@@ -495,15 +495,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const showAnimatedHeader = useMemo(() => {
-      if (data.matchUserActions.compliments.length > 0) return true;
+      if (data.matchUserActions.pokeNote) return true;
+     else if (data.matchUserActions.compliments.length > 0) return true;
       const isU1MatchRec = matchType === 'schmooze';
 
       return isU1MatchRec && !showPositiveReactionNudge;
-    }, [
-      data.matchUserActions.compliments.length,
-      matchType,
-      showPositiveReactionNudge,
-    ]);
+    }, [data.matchUserActions.compliments.length, data.matchUserActions.pokeNote, matchType, showPositiveReactionNudge]);
 
     const onPressMatchRec = useCallback(() => {
       matchRecBottomSheetRef.current?.present();
@@ -545,7 +542,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
       setContentHeight(e.nativeEvent.layout.height);
     }, []);
-
     return (
       <Reanimated.View
         style={[
@@ -593,6 +589,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             <AnimatedPicTileHeader
               isSuperliked={data.matchUserActions.isSuperliked}
               name={data.otherUserProfile.firstName}
+              pokeNote={data.matchUserActions.pokeNote}
               variant={variant}
               compliment={
                 data.matchUserActions.compliments.length > 0
