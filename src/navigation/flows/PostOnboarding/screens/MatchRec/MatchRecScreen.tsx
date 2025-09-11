@@ -1694,7 +1694,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           keyboardBlurBehavior="restore"
           style={{paddingHorizontal:dimensions[4]}}
         >
-          <PokeMessage onSend={onPokeSend}/>
+          <PokeMessage otherUserId={pokeProfile.otherUserProfile?.userId} onSend={onPokeSend}/>
         </BottomSheet>
        }
     </BottomSheetProvider>
@@ -1743,7 +1743,7 @@ const PokeFooter = React.memo(({gender,onPokePress,onPokeDismiss,name}:{gender?:
     if(!gender){
       return ''
     }
-    return gender?.toLowerCase()=='female'?'her':gender?.toLowerCase()=='male'?'his':'their'
+    return gender?.toLowerCase()=='female'?'her':gender?.toLowerCase()=='male'?'him':'them'
   },[])
   return <View style={{width:WINDOW_WIDTH,paddingTop:dimensions[3], paddingBottom:Math.max(dimensions[4],bottom),paddingHorizontal:dimensions[4],backgroundColor:colors.typography.vampireBlack}}>
     <StyledText style={{color:colors.common.white,textAlign:'center'}} variant='b2'>

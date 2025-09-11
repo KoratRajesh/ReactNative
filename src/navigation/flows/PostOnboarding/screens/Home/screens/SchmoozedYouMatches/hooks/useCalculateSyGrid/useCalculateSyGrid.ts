@@ -29,6 +29,7 @@ const useCalculateSyGrid = () => {
   const { data: schmoozedYouConfig } = useFetchInitData({
     select: (data) => data.schmoozedYouConfig,
   });
+  const {data: userData} = useUserDetailsQuery({})
   const queryClient = useQueryClient();
 
   const MATCHES_PER_PAGE = useMemo(() => {
@@ -98,13 +99,13 @@ const useCalculateSyGrid = () => {
       if (!gridSet.has(item.otherUserProfile.userId)) {
         lockedMatches.push(item);
       }
-      if (lockedMatches.length === 4) {
+      if (lockedMatches.length === (userData?.gender === 'Male' ? 2 : 4)) {
         break;
       }
     }
 
     return { result, lockedMatches };
-  }, [MATCHES_PER_PAGE, data, reactedMatchesCache]);
+  }, [MATCHES_PER_PAGE, data, reactedMatchesCache, userData?.gender]);
 
   const dataToRender = useMemo(() => {
     const compliments: MatchProfile[] = [];

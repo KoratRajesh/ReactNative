@@ -50,6 +50,7 @@ import {
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useShouldShowMatchFeedback,
+  useToPokeProfiles,
   useUserDetailsMutation,
   useUserDetailsQuery,
   useViewProfileMutation,
@@ -78,11 +79,13 @@ import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/comp
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { HeaderProfileButton } from '../../components';
-import { PokedYou, ToPoke } from './components/PokeSection';
+import { ToPoke } from './components/PokeSection';
 import FastImage from '@d11/react-native-fast-image';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const { data: pokeProfiles } = useToPokeProfiles();
+  const sectionListRef = useRef<SectionList>(null)
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
@@ -472,7 +475,22 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     filter: mixpanelKey,
                   },
                 });
-                moreMatchesSheetRef.current?.present();
+                if(pokeProfiles?.length){
+                  if (syGrid && syGrid.length > 0) {
+                    const lastSectionIndex = syGrid.length - 1;
+                    const lastSection = syGrid[lastSectionIndex];
+                    const lastItemIndex = lastSection.data.length;
+                    
+                    sectionListRef.current?.scrollToLocation({
+                      itemIndex: lastItemIndex,
+                      sectionIndex: lastSectionIndex,
+                      animated: true,
+                      viewPosition: 0, 
+                    });
+                  }
+                }else{
+                   moreMatchesSheetRef.current?.present();
+                }
                 return;
               }
               navigateToMatchScreen(flattenedIndex, section.data[i]);
@@ -557,7 +575,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     const isAtBottom =
       layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
     if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
-      moreMatchesSheetRef.current?.present();
+      if(!pokeProfiles?.length){
+        moreMatchesSheetRef.current?.present();
+      }
     }
     previousScrollY.current = currentScrollY;
   };
@@ -786,7 +806,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 </Show> */}
 
                     <SectionList
+                    ref={sectionListRef}
                       // ListHeaderComponent={listHeaderComponentChipList}
+                      ListFooterComponent={pokeProfiles?.length?<View style={{marginTop:dimensions[12]}}><ToPoke/></View>:null}
                       renderItem={renderSection}
                       renderSectionHeader={renderSectionHeader}
                       scrollEventThrottle={16}

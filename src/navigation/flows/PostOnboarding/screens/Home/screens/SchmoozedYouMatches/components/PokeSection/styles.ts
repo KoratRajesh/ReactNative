@@ -258,9 +258,10 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     letterSpacing: 0,
     lineHeight: 19,
-    marginTop: dimensions[3],
+   
     minHeight: 90,
     padding: dimensions[3],
+    paddingTop:dimensions[3],
     textAlignVertical: 'top',
   },
 

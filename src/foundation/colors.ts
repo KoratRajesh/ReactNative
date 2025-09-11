@@ -8,7 +8,8 @@ const colors = {
     black: '#000000',
     transparent: 'transparent',
     lowOpacityBlack: '#00000099',
-    black_80:'#050505CC'
+    black_80:'#050505CC',
+    white_50: '#FFFFFF80'
   },
   others: {
     paleBlue: '#D9EEFB',
