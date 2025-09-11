@@ -45,7 +45,12 @@ import Reanimated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { CardContent, Fab, FreeComplimentSheet } from './components';
+import {
+  AiComplimentNudgeSheet,
+  CardContent,
+  Fab,
+  FreeComplimentSheet,
+} from './components';
 import type { PendingMatchRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -133,6 +138,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, [syCacheData?.recentMatches]);
 
     const { data: userDetails } = useUserDetailsQuery({});
+    const showAICompliment = useMemo(() => {
+      return (
+        data.otherUserProfile.gender === 'Female' &&
+        userDetails?.gender === 'Male'
+      );
+    }, [data.otherUserProfile.gender, userDetails?.gender]);
+    const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+    const onTapUseAiCompliment = () => {
+      aiComplimentGuideSheetRef.current?.dismiss();
+      complimentMatch();
+    };
 
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
@@ -373,7 +389,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       } else {
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
-          section: 'PHOTO_DUMP',
+          section: showAICompliment ? 'AI_HELP' : 'PHOTO_DUMP',
           index: 0,
           nudgePrompted: profileNudgePrompted,
           flow: 'normal',
@@ -636,6 +652,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           <ActionModal
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
+            showAICompliment={showAICompliment}
             onClose={hideActionModal}
             onComplimentPress={complimentMatch}
             onSchmoozePress={() => schmoozeMatch(true)}
@@ -671,6 +688,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         </BottomSheet>
         <BottomSheet ref={freeComplimentAddedSheetRef}>
           <FreeComplimentSheet />
+        </BottomSheet>
+        <BottomSheet ref={aiComplimentGuideSheetRef}>
+          <AiComplimentNudgeSheet
+            name={data?.otherUserProfile?.firstName ?? ''}
+            onTapUseAiCompliment={onTapUseAiCompliment}
+          />
         </BottomSheet>
       </Reanimated.View>
     );

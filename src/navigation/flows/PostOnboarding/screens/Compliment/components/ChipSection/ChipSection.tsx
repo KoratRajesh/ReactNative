@@ -1,4 +1,4 @@
-import { Chip } from '@components';
+import { BotIcon, Chip } from '@components';
 import { Animated, FlatList, View } from 'react-native';
 import styles from './styles';
 import { useCallback, useEffect, useRef } from 'react';
@@ -12,6 +12,7 @@ import {
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { itemProps } from './types';
+import { colors, dimensions } from '@foundation';
 
 const ChipSection = () => {
   const queryClient = useQueryClient();
@@ -87,8 +88,15 @@ const ChipSection = () => {
     return (
       <Chip
         key={details.id}
+        iconPosition="left"
         isSelected={details.isSelected}
         label={details.title}
+        selectedTextColor={colors.greenShades.gShadesGreen_3}
+        icon={
+          details.id === 'AI_HELP' ? (
+            <BotIcon size={dimensions[4]} />
+          ) : undefined
+        }
         onPress={() => onPressChip(details.id, index)}
       />
     );

@@ -26,6 +26,7 @@ const Chip = ({
   onPress,
   textVariant,
   iconColor,
+  selectedTextColor,
   ...props
 }: Props) => {
   const [isPressed, setIsPressed] = useState(false);
@@ -93,7 +94,7 @@ const Chip = ({
 
   let contentColor: ColorValue = colors.typography.onyx;
   if (isSelected) {
-    contentColor = colorSchemes[colorScheme].contentColor;
+    contentColor = selectedTextColor ?? colorSchemes[colorScheme].contentColor;
   }
   if (isDisabled) {
     contentColor = colors.typography.tDisabled;

@@ -59,6 +59,7 @@ const colors = {
     gShadesGreen_9: '#EDFAC5',
     gShadesGreen_10: '#FAFFEB',
     greenBorderDark: '#1A3239',
+    neonGreen: '#04242A',
   },
   monoVariants: {
     chillGrey_1: '#F5F5F5',
@@ -81,6 +82,7 @@ const colors = {
     blueShadesBlue_9: '#DBEEFC',
     blueShadesBlue_10: '#EDF6FF',
     blueShadesBlue_11: '#F5FAFF',
+    blueShades_12: '#083A44',
     greenPrimary: '#62D9B2',
   },
   secondary: {

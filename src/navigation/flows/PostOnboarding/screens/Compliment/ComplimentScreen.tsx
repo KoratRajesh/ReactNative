@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import ComplimentSection from './components/Compliment';
 import {
   ComplimentItemData,
@@ -169,6 +169,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const { mutate: initMutate } = useInitDataMutation();
+  const { data: userDetails } = useUserDetailsQuery({});
   const { data: config } = useFetchInitData();
   const updateFreeComplimentState = () => {
     if (config?.userAppConfig?.isFreeComplimentAvailable) {
@@ -247,6 +248,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return complimentDraft;
     };
     const selectedSection = route.params.section;
+    if (
+      localMatch?.otherUserProfile?.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (config?.isAiComplimentEnabled ?? false)
+    ) {
+      sectionsMap.set('AI_HELP', {
+        complimentDraft: getCompliment('AI_HELP'),
+        id: 'AI_HELP',
+        isSelected: selectedSection === 'AI_HELP',
+        title: 'AI help!',
+      });
+    }
     if (localMatch.otherUserProfile.userMedia.length > 0) {
       sectionsMap.set('PHOTO_DUMP', {
         complimentDraft: getCompliment('PHOTO_DUMP'),
@@ -327,10 +340,16 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         };
       }
     );
-  }, [localMatch, povList.length, queryClient, route.params.section]);
+  }, [
+    config?.isAiComplimentEnabled,
+    localMatch,
+    povList.length,
+    queryClient,
+    route.params.section,
+    userDetails?.gender,
+  ]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const { data: userDetails } = useUserDetailsQuery({});
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatch?.otherUserProfile;
     if (!profileData) return {};
@@ -760,19 +779,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
                 section: selectedSection,
                 memes,
               }}
+              onSendAiCompliment={onPressCompliment}
             />
           </ScrollView>
-          <View
-            style={{
-              paddingBottom:
-                Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
-            }}
-          >
-            <ComplimentSection
-              section="artists"
-              onPressSend={onPressCompliment}
-            />
-          </View>
+          <Show when={localComplimentData?.currentCompliment.id !== 'AI_HELP'}>
+            <View
+              style={{
+                paddingBottom:
+                  Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+              }}
+            >
+              <ComplimentSection
+                section="artists"
+                onPressSend={onPressCompliment}
+              />
+            </View>
+          </Show>
         </KeyboardAdjustableFrame>
       </View>
       <BottomSheet

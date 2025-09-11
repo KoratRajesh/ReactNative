@@ -20,7 +20,6 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import AIComplimentSection from '../AIComplimentSection';
 import ActionSection from '../ActionSection';
 import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
@@ -32,6 +31,7 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import AiIComplimentView from '../AiICompliment';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -442,15 +442,10 @@ const CardContent = ({
         userDetails?.gender === 'Male' &&
         matchType === 'pending' &&
         (config?.isAiComplimentEnabled ?? false) ? (
-          <AIComplimentSection
-            isVerified={otherUserProfile.isProfileVerified}
-            matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
-            matchName={otherUserProfile.firstName}
-            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-            matchUserId={otherUserProfile.userId}
-            navigateToComplimentScreen={(section) => {
-              handleComplimentPress(section as SectionType);
-            }}
+          <AiIComplimentView
+            gender={otherUserProfile.gender}
+            name={otherUserProfile.firstName}
+            onPressTryNow={() => handleComplimentPress('AI_HELP', { index: 0 })}
           />
         ) : null}
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>

@@ -9,4 +9,5 @@ export type Props = {
   };
   profileID?: number;
   userProfile?: MatchProfile;
+  onSendAiCompliment: (message: string) => void;
 };
