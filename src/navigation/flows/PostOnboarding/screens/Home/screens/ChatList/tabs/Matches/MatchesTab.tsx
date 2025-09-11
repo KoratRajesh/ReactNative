@@ -33,7 +33,7 @@ import {
 import type { Props } from './types';
 import styles from './styles';
 import { useRealm } from '@realm/react';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
@@ -45,6 +45,7 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 const MatchesTab = ({
   maxVisibleConversations,
   setShowLinearGradient,
@@ -185,20 +186,27 @@ const ChatRoomSheet = React.memo(
       const messageObject = realm.objects('Chatroom');
       const filteredObjects = messageObject.filtered(
         'type IN $0 AND isArchived != true AND isDeleted != true',
-        ['MATCH', 'OUTREACH', 'EXTERNAL', 'REWARDS']
+        ['MATCH']
       );
 
       setChatrooms(
         sortChatRoomList(
           filteredObjects
             .map((m) => JSON.parse(m.chatroom as string))
-            .filter(
-              (chatroom) =>
+            .filter((chatroom) => {
+              const expiryAt =
+                chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
+              const msLeft = expiryAt - Date.now();
+              const hasMessage = !!chatroom?.last_message_details;
+              return (
                 !chatroom.userIds?.includes(filterId) &&
                 !chatroom?.invisibleToUserIds?.length &&
                 !chatroom?.isDeleted &&
-                !chatroom?.isClosed
-            ) as ChatRoom[]
+                !chatroom?.isClosed &&
+                (hasMessage || msLeft > 0)
+              );
+            }) as ChatRoom[]
         )
       );
       filteredObjects.addListener((collection) => {
@@ -206,13 +214,20 @@ const ChatRoomSheet = React.memo(
           sortChatRoomList(
             collection
               .map((m) => JSON.parse(m.chatroom as string))
-              .filter(
-                (chatroom) =>
+              .filter((chatroom) => {
+                const expiryAt =
+                  chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
+                const msLeft = expiryAt - Date.now();
+                const hasMessage = !!chatroom?.last_message_details;
+                return (
                   !chatroom.userIds?.includes(filterId) &&
                   !chatroom?.invisibleToUserIds?.length &&
                   !chatroom?.isDeleted &&
-                  !chatroom?.isClosed
-              ) as ChatRoom[]
+                  !chatroom?.isClosed &&
+                  (hasMessage || msLeft > 0)
+                );
+              }) as ChatRoom[]
           )
         );
       });

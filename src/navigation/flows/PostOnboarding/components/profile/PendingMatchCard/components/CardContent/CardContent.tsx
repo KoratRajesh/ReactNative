@@ -217,7 +217,7 @@ const CardContent = ({
       field,
       data: data,
       index,
-      matchType: show2xBlocker ? 'schmooze' : 'pending',
+      matchType: show2xBlocker || variant === 'blue' ? 'schmooze' : 'pending',
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,

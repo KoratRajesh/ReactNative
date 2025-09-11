@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
-
+import { convertBase100ToHex } from '@utils';
+const OVERLAY = '#DFEFFA';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1 / 1,
@@ -26,6 +27,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
+  },
+  imageOverlay: {
+    aspectRatio: 1,
+    backgroundColor: OVERLAY + convertBase100ToHex(60),
+    borderRadius: borderRadii.full,
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
   matchIcon: {
     aspectRatio: 1,

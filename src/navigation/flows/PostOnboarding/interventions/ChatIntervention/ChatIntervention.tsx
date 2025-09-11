@@ -5,12 +5,9 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import FastImage from '@d11/react-native-fast-image';
-
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 const ChatInterventionContent = ({
   closeModal,
@@ -37,9 +34,9 @@ const ChatInterventionContent = ({
 
   const msLeft =
     chatroom?.expireAfter ??
-    (chatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
+    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS - Date.now();
 
-  const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
+  const hoursLeft = Math.round(msLeft / constants.MS_IN_HOUR);
 
   return (
     <Pressable

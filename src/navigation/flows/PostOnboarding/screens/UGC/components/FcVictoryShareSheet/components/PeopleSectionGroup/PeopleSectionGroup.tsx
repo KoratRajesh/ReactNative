@@ -16,6 +16,7 @@ import reducer from './reducer';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { constants } from '@foundation';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
@@ -27,26 +28,26 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       'type IN $0  AND isArchived != true AND isDeleted != true',
       ['MATCH', 'FRIEND']
     );
-
-    setChatList(
-      sortChatRoomList(
-        (
-          filteredObjects.map((m) =>
-            JSON.parse(m.chatroom as string)
-          ) as ChatRoom[]
-        ).filter((c) => c.invisibleToUserIds?.length === 0)
-      )
-    );
+    const filterMatchNotExpired = (objects) => {
+      return objects
+        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+        .filter((chatroom) => {
+          const isVisible =
+            !chatroom?.invisibleToUserIds ||
+            chatroom.invisibleToUserIds.length === 0;
+          if (!isVisible) return false;
+          if (chatroom?.type !== 'MATCH') return true;
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          return isActive;
+        });
+    };
+    setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
     filteredObjects.addListener((collection) => {
-      setChatList(
-        sortChatRoomList(
-          (
-            collection.map((m) =>
-              JSON.parse(m.chatroom as string)
-            ) as ChatRoom[]
-          ).filter((c) => c.invisibleToUserIds?.length === 0)
-        )
-      );
+      setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
     });
     return () => {
       filteredObjects.removeAllListeners();

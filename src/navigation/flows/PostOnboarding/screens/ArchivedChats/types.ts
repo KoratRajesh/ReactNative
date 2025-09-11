@@ -20,6 +20,9 @@ interface NonEmptyChatsCardProps {
   onTilePress: (data: {
     chatRoomId: string;
     lastMessage?: Exclude<Message, DateStampMessage> | null;
+    chatRoomData?: ChatRoom;
+    userName?: string;
+    userId?: number;
   }) => void;
 }
 

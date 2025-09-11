@@ -186,6 +186,7 @@ import { PreferenceTypes } from './screens/Preferences/types';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
+import { constants } from '@foundation';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -197,7 +198,6 @@ const hideSYSuccessToast = [
 
 const notShowAnyModal = ['MatchSuggestion'];
 const AnimatedView = RNAnimated.createAnimatedComponent(View);
-const MS_IN_TWO_DAYS = 2 * 24 * 3600000;
 
 const screenConfig = [
   {
@@ -1376,7 +1376,8 @@ const PostOnboardingFlow = () => {
         const chatroomData = await getChatroomData(chatRoomId, 'MATCH');
         const msLeft =
           (chatroomData?.expireAfter ??
-            (chatroomData?.createdOn ?? 0) + MS_IN_TWO_DAYS) - Date.now();
+            (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+          Date.now();
         if (msLeft < 0) return;
       }
       if (checkForOpenChatroom) {
@@ -2204,7 +2205,7 @@ const PostOnboardingFlow = () => {
     );
     const msLeft =
       (chatroomData?.expireAfter ??
-        (chatroomData?.createdOn ?? 0) + MS_IN_TWO_DAYS) - Date.now();
+        (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now();
     if (msLeft < 0) return;
     if (!shouldShowChatroom(chatroomData, selfUser, userId)) {
       return;
