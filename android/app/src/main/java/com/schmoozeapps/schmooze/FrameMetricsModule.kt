@@ -75,6 +75,7 @@ class FrameMetricsModule(reactContext: ReactApplicationContext) : ReactContextBa
         try {
             reactApplicationContext?.let { context ->
                 val params = Arguments.createMap()
+                params.putDouble("durationInms", durationMs)
                 context
                     .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
                     .emit(SLOW_FRAME_EVENT, params)
