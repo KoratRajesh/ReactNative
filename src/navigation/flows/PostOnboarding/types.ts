@@ -113,6 +113,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    onClose?: () => void;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;

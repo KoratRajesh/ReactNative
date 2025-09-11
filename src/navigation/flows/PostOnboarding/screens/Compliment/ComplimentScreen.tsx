@@ -107,6 +107,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [products?.data?.flowDetails]);
 
   useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'GO_BACK') {
+        route.params?.onClose?.();
+      }
+    });
+    return unsubscribe;
+  }, [navigation, route.params]);
+
+  useEffect(() => {
     if (inputText) {
       aiComplimentString.current = inputText.text;
     }

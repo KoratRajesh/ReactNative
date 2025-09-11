@@ -66,6 +66,7 @@ import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 import { ActionModal } from './components';
 import styles from './styles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -383,6 +384,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
+    const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+    const onCloseComplimentScreen = useCallback(() => {
+      if (
+        data.otherUserProfile.gender === 'Female' &&
+        variant === 'green' &&
+        canShowNudge()
+      ) {
+        aiComplimentGuideSheetRef.current?.present();
+        markNudgeShown();
+      }
+    }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, variant]);
 
     const complimentMatch = () => {
       if (show2xBlocker) {
@@ -396,6 +408,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           flow: 'normal',
           profileID,
           userProfile: forShortcut ? data : undefined,
+          onClose: onCloseComplimentScreen,
         });
       }
     };

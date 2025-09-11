@@ -11,6 +11,10 @@ import {
 } from './components';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { BottomSheet, BottomSheetRef } from '@components';
+import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { SectionType } from '../Compliment/types';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -63,6 +67,54 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime]);
 
+  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+  const onCloseComplimentScreen = useCallback(() => {
+    if (
+      matchType === 'pending' &&
+      data?.otherUserProfile.gender === 'Female' &&
+      canShowNudge()
+    ) {
+      aiComplimentGuideSheetRef.current?.present();
+      markNudgeShown();
+    }
+  }, [canShowNudge, data?.otherUserProfile.gender, markNudgeShown, matchType]);
+
+  const openCompliment = useCallback(
+    (index: number, section: SectionType) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Preview,
+        eventName: 'compliment CTA clicked',
+        properties: { section: field },
+      });
+      navigation.navigate('Compliment', {
+        section,
+        index: index,
+        nudgePrompted: profileNudgePrompted ?? false,
+        flow: 'normal',
+        startTime: Math.max(startTime - totalBackgroundTime, 0),
+        profileID: profileID,
+        userProfile: userProfile,
+        onClose: onCloseComplimentScreen,
+      });
+    },
+    [
+      field,
+      navigation,
+      profileNudgePrompted,
+      startTime,
+      totalBackgroundTime,
+      profileID,
+      userProfile,
+      onCloseComplimentScreen,
+    ]
+  );
+
+  const onTapUseAiCompliment = () => {
+    aiComplimentGuideSheetRef.current?.dismiss();
+    openCompliment(0, 'AI_HELP');
+  };
+
   const onTapCompliment = useCallback(
     (index: number) => {
       AnalyticsManager.logEvent({
@@ -70,39 +122,31 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         eventName: 'compliment CTA clicked',
         properties: { section: field },
       });
-      navigation.navigate('Compliment', {
-        section: field,
-        index: index,
-        nudgePrompted: profileNudgePrompted ?? false,
-        flow: 'normal',
-        startTime: Math.max(startTime - totalBackgroundTime, 0),
-        profileID: profileID,
-        userProfile: userProfile,
-      });
+      openCompliment(index, field);
     },
-    [
-      field,
-      navigation,
-      userProfile,
-      profileID,
-      profileNudgePrompted,
-      startTime,
-      totalBackgroundTime,
-    ]
+    [field, openCompliment]
   );
 
   return (
-    <View style={styles.wrapper}>
-      <RenderedFieldList
-        data={data}
-        index={index}
-        otherUserId={otherUserId}
-        section={field}
-        showCompliment={matchType === 'pending'}
-        onTapClose={onTapClose}
-        onTapCompliment={onTapCompliment}
-      />
-    </View>
+    <>
+      <View style={styles.wrapper}>
+        <RenderedFieldList
+          data={data}
+          index={index}
+          otherUserId={otherUserId}
+          section={field}
+          showCompliment={matchType === 'pending'}
+          onTapClose={onTapClose}
+          onTapCompliment={onTapCompliment}
+        />
+      </View>
+      <BottomSheet ref={aiComplimentGuideSheetRef}>
+        <AiComplimentNudgeSheet
+          name={data?.otherUserProfile?.firstName ?? ''}
+          onTapUseAiCompliment={onTapUseAiCompliment}
+        />
+      </BottomSheet>
+    </>
   );
 };
 
