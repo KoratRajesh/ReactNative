@@ -253,6 +253,13 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
 
+    const isExpired: boolean =
+      chatRoomDetails?.type === 'MATCH' &&
+      !chatRoomDetails?.lastMessageDetails &&
+      (chatRoomDetails?.expireAfter ??
+        (chatRoomDetails?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+        Date.now() <=
+        0;
     const usermatchType: MatchActionType | undefined = (
       chatRoomDetails as Partial<{ u1MatchActionType: MatchActionType }>
     )?.u1MatchActionType;
@@ -262,6 +269,7 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
         <ChatRoomTile
           createdAtTimestamp={chatRoomDetails.createdOn}
           isDeleted={isDeleted}
+          isExpired={isExpired}
           isMessageSentBySelf={isMessageSentBySelf}
           lastMessageDetails={lastMessage}
           matchtype={usermatchType}

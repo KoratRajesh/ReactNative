@@ -11,6 +11,7 @@ import { debounce } from '@utils';
 
 import type { Props } from './types';
 import type { MatchActionType, UserSentMessage } from '@types';
+import { constants } from '@foundation';
 
 const TileList = ({ data, onTilePress }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -74,11 +75,20 @@ const TileList = ({ data, onTilePress }: Props) => {
         chatroom as Partial<{ u1MatchActionType: MatchActionType }>
       )?.u1MatchActionType;
 
+      const isExpired: boolean =
+        chatRoomDetails?.type === 'MATCH' &&
+        !chatRoomDetails?.lastMessageDetails &&
+        (chatRoomDetails?.expireAfter ??
+          (chatRoomDetails?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+          Date.now() <=
+          0;
+
       return (
         <Pressable onPress={pressHandler}>
           <ChatRoomTile
             createdAtTimestamp={chatroom.createdOn}
             isDeleted={isDeleted}
+            isExpired={isExpired}
             isMessageSentBySelf={isMessageSentBySelf}
             lastMessageDetails={lastMessage}
             matchtype={usermatchType}
