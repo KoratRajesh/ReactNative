@@ -48,7 +48,7 @@ const ChatRoomTile = ({
    */
 
   const lastMessageLabel = useMemo(() => {
-    if (isExpired) return '⏱️ This match expired';
+    if (!isDeleted && isExpired) return '⏱️ This match expired';
     if (isDeleted) {
       return 'left the chat';
     }
@@ -82,7 +82,7 @@ const ChatRoomTile = ({
   }, [isExpired, isDeleted, lastMessageDetails]);
 
   const tagConfig = useMemo(() => {
-    if (isExpired) {
+    if (!isDeleted && isExpired) {
       return { isVisible: true, color: 'blue' as const, label: 'Rematch' };
     }
     if (isDeleted || otherUserId === SCHMOOZE_STORIES_USER_ID) {
@@ -149,7 +149,7 @@ const ChatRoomTile = ({
           source={profileImageSource}
           style={styles.avatar}
         />
-        <Show when={isExpired}>
+        <Show when={!isDeleted && isExpired}>
           <View style={styles.imageOverlay} />
         </Show>
         <Show

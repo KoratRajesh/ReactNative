@@ -100,6 +100,8 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   }) => {
     const chatData = data?.chatRoomData;
     if (chatData && chatData.type === 'MATCH') {
+      const isDeleted =
+        (chatData.invisibleToUserIds?.length ?? 0) > 0 || chatData.isClosed;
       const expiryAt =
         chatData?.expireAfter ??
         (chatData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
@@ -107,7 +109,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       const hasMessage = !!chatData?.lastMessageDetails;
       const isExpired = !hasMessage && msLeft <= 0;
       setUserName(data.userName ?? '');
-      if (isExpired) {
+      if (!isDeleted && isExpired) {
         navigation.navigate('MatchProfile', {
           chatRoomId: data.chatRoomId,
           userId: data.userId ?? -1,
