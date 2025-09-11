@@ -25,21 +25,25 @@ const MatchesList = ({ onTilePress }: Props) => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects
-          .map((m) => JSON.parse(m.chatroom as string))
-          .filter(
-            (chatroom) => !chatroom.userIds?.includes(filterId)
-          ) as ChatRoom[]
+        (
+          filteredObjects
+            .map((m) => JSON.parse(m.chatroom as string))
+            .filter(
+              (chatroom) => !chatroom.userIds?.includes(filterId)
+            ) as ChatRoom[]
+        ).filter((c) => c.invisibleToUserIds?.length === 0)
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection
-            .map((m) => JSON.parse(m.chatroom as string))
-            .filter(
-              (chatroom) => !chatroom.userIds?.includes(filterId)
-            ) as ChatRoom[]
+          (
+            collection
+              .map((m) => JSON.parse(m.chatroom as string))
+              .filter(
+                (chatroom) => !chatroom.userIds?.includes(filterId)
+              ) as ChatRoom[]
+          ).filter((c) => c.invisibleToUserIds?.length === 0)
         )
       );
     });
