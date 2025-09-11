@@ -56,6 +56,7 @@ import {
 } from '@api/v1/products/types';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import { PurchasableGroupTypes } from '@types';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -135,10 +136,23 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
   );
 
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
   const abExperiment = useMemo(() => {
+    if (route.params.groupType === 'COMPLIMENT' && !route.params.isSwipeable) {
+      return {
+        abPlatform: 'Firebase',
+        abExpName: 'ai_compliment_variant',
+        abExpVariant: userType,
+      };
+    }
     const info = purchaseProducts[0] ?? null;
     return info?.abExperiment;
-  }, [purchaseProducts]);
+  }, [
+    purchaseProducts,
+    route.params.groupType,
+    route.params.isSwipeable,
+    userType,
+  ]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -201,22 +215,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const commonProps = {
+        source: route.params.source,
+        offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+      };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
         eventName,
-        properties: properties
-          ? {
-              ...properties,
-              source: route.params.source,
-              offerType,
-            }
-          : {
-              source: route.params.source,
-              offerType,
-            },
+        properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [offerType, route.params.source]
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      offerType,
+      route.params.source,
+    ]
   );
 
   const { sendEvents } = useSendAdEvents();

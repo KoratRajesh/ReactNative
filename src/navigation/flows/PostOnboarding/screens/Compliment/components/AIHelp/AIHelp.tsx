@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import {
   BotIcon,
   CopyIcon,
@@ -88,6 +89,7 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
 
   const onPressCopy = () => {
     setCopiedIndex(currentIndex);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     logEvent(EventEnum.RizzCenter, 'Copy Button', {
       compliment: data?.compliments[currentIndex]?.message?.trim(),
       complimented_field: data?.compliments[currentIndex]?.section ?? '',
@@ -190,8 +192,8 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     setComplimentData,
   ]);
 
+  // PROMPTS - WATCHLIST - ARTISTS - PHOTO_DUMP
   const onPressSend = () => {
-    // localMatch.otherUserProfile.userMedia
     const currentIndexData = complimentList[currentIndex];
     if (localMatch.otherUserProfile.userMedia.length > 0) {
       setComplimentData(localMatch.otherUserProfile.userMedia[0]);
@@ -228,26 +230,11 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     }, 1000);
   };
 
-  // const [keyboardHeight, setKeyboardHeight] = useState(0);
-  // useEffect(() => {
-  //   const listenerShow = Keyboard.addListener('keyboardDidShow', (event) => {
-  //     setKeyboardHeight(event.endCoordinates.height);
-  //   });
-  //   const listenerHide = Keyboard.addListener('keyboardDidHide', () => {
-  //     setKeyboardHeight(0);
-  //   });
-  //   return () => {
-  //     listenerShow.remove();
-  //     listenerHide.remove();
-  //   };
-  // }, []);
-
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         flexGrow: 1,
-        // justifyContent: keyboardHeight > 0 ? 'flex-end' : 'center',
         justifyContent: 'flex-end',
       }}
     >
