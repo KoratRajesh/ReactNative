@@ -45,6 +45,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useShortcutTabVisible,
@@ -61,10 +62,10 @@ import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { colors } from '@foundation';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import { colors } from '@foundation';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -117,7 +118,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const mailPromptSheetRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomModalRef>(null);
   const checkMemeVibeSeedsRef = useRef<boolean>(true);
-
+  const { data: userInfo } = useUserDetailsQuery();
   const [reason, setReason] = useState('');
   const [successEmailText, setSuccessEmailText] = useState({
     header: '',
@@ -148,6 +149,9 @@ const HomeScreen = ({ navigation }: Props) => {
   });
 
   const { data: interventionData } = useInterventionDataQuery();
+  const { processNextIntervention } = useInterventionQueue(
+    userInfo?.userId ?? 0
+  );
   const onDismissRatingReview = () => {
     ratingReviewRef.current?.dismiss();
   };
@@ -301,7 +305,6 @@ const HomeScreen = ({ navigation }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { data: userInfo } = useUserDetailsQuery();
   const isProfileNotCompleted =
     (userInfo?.profileCompletionPercentage ?? 0) < 80;
 
@@ -580,6 +583,7 @@ const HomeScreen = ({ navigation }: Props) => {
           <ChatInterventionContent
             closeModal={() => {
               setShowChatIntervention(false);
+              processNextIntervention();
             }}
             routeToChatroom={(chatroom) => {
               setShowChatIntervention(false);
@@ -600,6 +604,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <EditProfileIntervention
             onClickEdit={() => {
+              processNextIntervention();
               setEditProfileModal(false);
               logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
@@ -608,6 +613,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              processNextIntervention();
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
@@ -622,6 +628,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <UpdateProfileIntervention
             onClickEdit={() => {
+              processNextIntervention();
               setIsMemeSwipesEditModalOpen(false);
               logProfileInterventionEvent('100_meme_swipe', 'click');
               navigation.navigate('UserProfile', {
@@ -630,6 +637,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              processNextIntervention();
               setIsMemeSwipesEditModalOpen(false);
               logProfileInterventionEvent('100_meme_swipe', 'cross');
             }}
@@ -639,12 +647,13 @@ const HomeScreen = ({ navigation }: Props) => {
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
+            onClose={() => {
+              processNextIntervention();
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
-              }))
-            }
+              }));
+            }}
           />
         </Modal>
         <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />

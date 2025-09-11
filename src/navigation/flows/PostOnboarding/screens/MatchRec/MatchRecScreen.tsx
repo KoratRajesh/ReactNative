@@ -41,6 +41,7 @@ import type {
 import {
   InterventionQueryData,
   LocalComplimentData,
+  LocalIntervention,
   PendingMatchQueryData,
   ShortcutProfilesQueryData,
   useBlockUserMutation,
@@ -48,6 +49,7 @@ import {
   useFetchInitData,
   useFetchOfferProducts,
   useInitDataMutation,
+  useInterventionQueue,
   useLocalComplimentData,
   useMatchFeedbackNudge,
   useMemeSwipeEditProfileHandler,
@@ -100,6 +102,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { data: userDetails } = useUserDetailsQuery({});
 
+  const { addIntervention } = useInterventionQueue(userDetails?.userId ?? 0);
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
 
   const { data } = usePendingMatches({
@@ -382,6 +385,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
       // check for verification nudges
       if (shouldNudgeToVerify) {
+        addIntervention({
+          is_local: true,
+          type: 'SHOW_VERIFICATION_NUDGE_POST_MATCH_REC',
+          intervention_meta: {
+            name: localMatchData?.otherUserProfile.firstName ?? '',
+            photoUrl:
+              localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+            showIntervention: true,
+          },
+        } as LocalIntervention);
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {

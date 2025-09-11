@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   LoadingModal,
@@ -5,33 +6,30 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { Dimensions, Modal, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
-  InterventionQueryData,
   useAppAssets,
   useAuth,
   useFetchAvailableItems,
   useFetchInitData,
+  useInterventionQueue,
   useSessionDetailMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PurchaseInfoModal } from '@navigation/flows/Common';
-import { useQueryClient } from '@providers';
-import { useIsFocused } from '@react-navigation/native';
-import { QueryKeyGenerator } from '@utils';
 import { useEffect, useRef, useState } from 'react';
-import { Dimensions, Modal, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FastImage from '@d11/react-native-fast-image';
+import { Footer } from '../../Components';
+import { Props } from './types';
+import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { logTimeOnMixpanel } from '@navigation/helpers';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
-import { Props } from './types';
-import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useIsFocused } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { Footer } from '../../Components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -55,6 +53,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const { addIntervention } = useInterventionQueue(profile?.userId ?? 0);
   const purchasedAnyItems =
     availableItems?.hasPremium ||
     (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
@@ -76,7 +75,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       openDeleteModal();
     }
   };
-  const client = useQueryClient();
+
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   const realm = useRealm();
   const openDeleteModal = () => {
@@ -126,15 +125,19 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       }, 1000);
 
       setTimeout(() => {
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showPauseModeIntervention: true,
-            };
-          }
-        );
+        addIntervention({
+          is_local: true,
+          type: 'SHOW_PAUSE_MODE_INTERVENTION',
+        });
+        // client.setQueryData(
+        //   QueryKeyGenerator.Intervention(),
+        //   (data: InterventionQueryData) => {
+        //     return {
+        //       ...data,
+        //       showPauseModeIntervention: true,
+        //     };
+        //   }
+        // );
       }, 2200);
     }
   };
@@ -283,15 +286,19 @@ const NeedABreakScreen = ({ navigation }: Props) => {
                 }, 1000);
 
                 setTimeout(() => {
-                  client.setQueryData(
-                    QueryKeyGenerator.Intervention(),
-                    (data: InterventionQueryData) => {
-                      return {
-                        ...data,
-                        showPauseModeIntervention: true,
-                      };
-                    }
-                  );
+                  addIntervention({
+                    is_local: true,
+                    type: 'SHOW_PAUSE_MODE_INTERVENTION',
+                  });
+                  // client.setQueryData(
+                  //   QueryKeyGenerator.Intervention(),
+                  //   (data: InterventionQueryData) => {
+                  //     return {
+                  //       ...data,
+                  //       showPauseModeIntervention: true,
+                  //     };
+                  //   }
+                  // );
                 }, 2200);
               }, 500);
             } else {

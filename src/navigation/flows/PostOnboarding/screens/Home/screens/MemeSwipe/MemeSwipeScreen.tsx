@@ -135,15 +135,7 @@ const MemeSwipeScreen = () => {
             type: 'SHOW_EDIT_PROFILE_INTERVENTION',
             is_local: true,
           } as LocalIntervention);
-          // client.setQueryData(
-          //   QueryKeyGenerator.Intervention(),
-          //   (data: InterventionQueryData) => {
-          //     return {
-          //       ...data,
-          //       showEditProfileIntervention: true,
-          //     };
-          //   }
-          // );
+
           return;
         } else {
           if (
@@ -155,29 +147,12 @@ const MemeSwipeScreen = () => {
               type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-            // client.setQueryData(
-            //   QueryKeyGenerator.Intervention(),
-            //   (data: InterventionQueryData) => {
-            //     return {
-            //       ...data,
-            //       showEmailSecurityIntervention: true,
-            //     };
-            //   }
-            // );
+
             return;
           }
         }
       } else {
         if (!config.notificationPromptShownAt) {
-          // client.setQueryData(
-          //   QueryKeyGenerator.Intervention(),
-          //   (data: InterventionQueryData) => {
-          //     return {
-          //       ...data,
-          //       showNotificationIntervention: true,
-          //     };
-          //   }
-          // );
           addIntervention({
             type: 'SHOW_NOTIFICATION_INTERVENTION',
             is_local: true,
@@ -194,15 +169,7 @@ const MemeSwipeScreen = () => {
           type: 'SHOW_EDIT_PROFILE_INTERVENTION',
           is_local: true,
         } as LocalIntervention);
-        // client.setQueryData(
-        //   QueryKeyGenerator.Intervention(),
-        //   (data: InterventionQueryData) => {
-        //     return {
-        //       ...data,
-        //       showEditProfileIntervention: true,
-        //     };
-        //   }
-        // );
+
         return;
       } else {
         if (!hasSignedUpViaEmail && !showenEmailSecurityIntervention.current) {
@@ -211,15 +178,7 @@ const MemeSwipeScreen = () => {
             type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
             is_local: true,
           } as LocalIntervention);
-          // client.setQueryData(
-          //   QueryKeyGenerator.Intervention(),
-          //   (data: InterventionQueryData) => {
-          //     return {
-          //       ...data,
-          //       showEmailSecurityIntervention: true,
-          //     };
-          //   }
-          // );
+
           return;
         }
       }

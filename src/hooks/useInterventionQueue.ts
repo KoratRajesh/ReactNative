@@ -223,6 +223,11 @@ export const useInterventionQueue = (userId: number | null) => {
 
     if (!currentIntervention || !userId) return;
 
+    if ('is_local' in currentIntervention && currentIntervention.is_local) {
+      updateQueueState({ currentIntervention: null });
+      return;
+    }
+
     try {
       // Mark as consumed in Firebase
       await firestore()
@@ -239,13 +244,13 @@ export const useInterventionQueue = (userId: number | null) => {
       updateQueueState({ currentIntervention: null });
 
       // Process next intervention after a short delay
-      setTimeout(() => {
-        processNextIntervention();
-      }, 500);
+      // setTimeout(() => {
+      //   processNextIntervention();
+      // }, 500);
     } catch (error) {
       console.error('Error consuming intervention:', error);
     }
-  }, [getQueueState, updateQueueState, processNextIntervention, userId]);
+  }, [getQueueState, updateQueueState, userId]);
 
   // Remove intervention from queue
   const removeIntervention = useCallback(
@@ -309,7 +314,7 @@ export const useInterventionFirebaseListener = (userId: number | null) => {
         for (const docChange of querySnapshot.docChanges()) {
           if (docChange.type === 'added' || docChange.type === 'modified') {
             const interventionData = docChange.doc.data() as Intervention;
-            console.log('>>interventionData', interventionData);
+            // console.log('>>interventionData', interventionData);
             addIntervention(interventionData);
           }
         }
@@ -354,8 +359,8 @@ export const useCurrentIntervention = () => {
 export type LocalIntervention = {
   type: string;
   is_local: true;
-  intervention_meta: object;
-  intervention_id: string;
+  intervention_meta?: object;
+  intervention_id?: string;
   expire_at?: number;
   priority?: number;
   created_at?: number;

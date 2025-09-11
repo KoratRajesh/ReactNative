@@ -1288,16 +1288,6 @@ const PostOnboardingFlow = () => {
       type: 'ADD_FREE_COMPLIMENT_CARD',
       is_local: true,
     } as LocalIntervention);
-
-    // client.setQueryData(
-    //   QueryKeyGenerator.Intervention(),
-    //   (data: InterventionQueryData) => {
-    //     return {
-    //       ...data,
-    //       showFreeComplimentCard: true,
-    //     };
-    //   }
-    // );
   }, [addIntervention]);
 
   const todayDateString = new Date().toISOString().split('T')[0];
@@ -1499,90 +1489,41 @@ const PostOnboardingFlow = () => {
               type: 'SHOW_CHAT_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-            // client.setQueryData(
-            //   QueryKeyGenerator.Intervention(),
-            //   (data: InterventionQueryData) => {
-            //     return {
-            //       ...data,
-            //       showChatIntervention: true,
-            //     };
-            //   }
-            // );
+
             break;
           case 'NOTIFICATION':
             addIntervention({
               type: 'SHOW_NOTIFICATION_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-            // client.setQueryData(
-            //   QueryKeyGenerator.Intervention(),
-            //   (data: InterventionQueryData) => {
-            //     return {
-            //       ...data,
-            //       showNotificationIntervention: true,
-            //     };
-            //   }
-            // );
+
             break;
           case 'SECURE_ACCOUNT_EMAIL':
             addIntervention({
               type: 'SHOW_EMAIL_SECURITY_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-            // client.setQueryData(
-            //   QueryKeyGenerator.Intervention(),
-            //   (data: InterventionQueryData) => {
-            //     return {
-            //       ...data,
-            //       showEmailSecurityIntervention: true,
-            //     };
-            //   }
-            // );
+
             break;
           case 'EMAIL_NOTIFICATION':
             addIntervention({
               type: 'SHOW_EMAIL_NOTIFICATION_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-            // client.setQueryData(
-            //   QueryKeyGenerator.Intervention(),
-            //   (data: InterventionQueryData) => {
-            //     return {
-            //       ...data,
-            //       showEmailNotificationPrompt: true,
-            //     };
-            //   }
-            // );
+
             break;
           case 'PROFILE_EDIT':
             addIntervention({
               type: 'SHOW_EDIT_PROFILE_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-            // client.setQueryData(
-            //   QueryKeyGenerator.Intervention(),
-            //   (data: InterventionQueryData) => {
-            //     return {
-            //       ...data,
-            //       showEditProfileIntervention: true,
-            //     };
-            //   }
-            // );
+
             break;
           case 'RATING':
             addIntervention({
               type: 'SHOW_RATING_REVIEW_INTERVENTION',
               is_local: true,
             } as LocalIntervention);
-          // client.setQueryData(
-          //   QueryKeyGenerator.Intervention(),
-          //   (data: InterventionQueryData) => {
-          //     return {
-          //       ...data,
-          //       showRatingReviewIntervention: true,
-          //     };
-          //   }
-          // );
         }
       } else if (message.data['type']) {
         const type = message.data['type'];
@@ -2369,7 +2310,7 @@ const PostOnboardingFlow = () => {
     },
   });
 
-  const { currentIntervention, queueSize } = useCurrentIntervention();
+  const { currentIntervention } = useCurrentIntervention();
 
   useInterventionFirebaseListener(user?.userId ?? 0);
 
@@ -2451,8 +2392,7 @@ const PostOnboardingFlow = () => {
     },
     [client, refetchProfiles, startTrackingShortcutTooltip]
   );
-  console.log('>>currentIntervention', currentIntervention);
-  console.log('>>queueSize', queueSize);
+
   const showNudgeShortcutIntervention = useCallback(() => {
     setTimeout(() => {
       client.setQueryData(
@@ -2711,10 +2651,24 @@ const PostOnboardingFlow = () => {
               );
             }
             break;
+          case 'SHOW_PAUSE_MODE_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showPauseModeIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
           default:
             return;
             break;
         }
+        consumeCurrentIntervention();
         return;
       } else if (
         interventionData &&
@@ -3012,7 +2966,7 @@ const PostOnboardingFlow = () => {
               interventionType: interventionData.type,
               interventionSubType: interventionData.subtype,
             });
-            console.log('>>interventionData', interventionData);
+            // console.log('>>interventionData', interventionData);
             // if (interventionData.type === 'SWIGGY_REWARDS') {
             //   if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
             //     surpriseGiftRef.current?.present();
