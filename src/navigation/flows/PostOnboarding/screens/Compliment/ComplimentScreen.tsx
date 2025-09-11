@@ -52,6 +52,7 @@ import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatch
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -73,6 +74,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
   const { data: inputText } = usePopulateChatInputQuery();
   const aiComplimentString = useRef<string>('');
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -498,7 +500,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         complimented_field: compliment.section,
       });
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-        logEvents('Rizz Purchase Screen Appeared V2');
+        logEvents('Rizz Purchase Screen Appeared V2', {
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+        });
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -543,6 +549,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       onPaymentSuccess,
       route.params.nudgePrompted,
       userProfile,
+      userType,
     ]
   );
 

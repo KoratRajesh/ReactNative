@@ -32,6 +32,7 @@ import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import AiIComplimentView from '../AiICompliment';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -86,6 +87,8 @@ const CardContent = ({
     [getDynamicMessage, otherUserProfile.gender]
   );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
@@ -202,6 +205,18 @@ const CardContent = ({
       startTime,
     ]
   );
+  const onPressTryNowAiCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Try AI Compliment',
+      properties: {
+        screen_ab_exp_variant: userType,
+        screen_ab_exp_name: 'ai_compliment_variant',
+        screen_ab_platform: 'Firebase',
+      },
+    });
+    handleComplimentPress('AI_HELP', { index: 0 });
+  };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
     AnalyticsManager.logEvent({
@@ -445,7 +460,7 @@ const CardContent = ({
           <AiIComplimentView
             gender={otherUserProfile.gender}
             name={otherUserProfile.firstName}
-            onPressTryNow={() => handleComplimentPress('AI_HELP', { index: 0 })}
+            onPressTryNow={onPressTryNowAiCompliment}
           />
         ) : null}
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>

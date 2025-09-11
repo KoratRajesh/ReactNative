@@ -13,20 +13,25 @@ import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { itemProps } from './types';
 import { colors, dimensions } from '@foundation';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const ChipSection = () => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
   const tabListRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const onPressChip = useCallback(
     (id: SectionType, index: number) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
+        eventType: EventEnum.RizzCenter,
         eventName: 'compliments tab',
         properties: {
-          section: id,
+          tab: id,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
         },
       });
       if (!localComplimentData) return;
@@ -49,7 +54,7 @@ const ChipSection = () => {
         }
       );
     },
-    [localComplimentData, queryClient]
+    [localComplimentData, queryClient, userType]
   );
   const sectionArray = Array.from(
     localComplimentData?.complimentableSections ?? []

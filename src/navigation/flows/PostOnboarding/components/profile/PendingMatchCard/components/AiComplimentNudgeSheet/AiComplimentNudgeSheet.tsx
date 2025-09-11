@@ -5,8 +5,41 @@ import AnimatedLottieView from 'lottie-react-native';
 import { colors } from '@foundation';
 import { Props } from './types';
 import FastImage from '@d11/react-native-fast-image';
+import { useEffect, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const AiComplimentNudgeSheet = ({ onTapUseAiCompliment, name }: Props) => {
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+
+  const sendOpneEvent = useRef(false);
+  useEffect(() => {
+    if (sendOpneEvent.current) return;
+    sendOpneEvent.current = true;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Nudge Appeared',
+      properties: {
+        screen_ab_exp_variant: userType,
+        screen_ab_exp_name: 'ai_compliment_variant',
+        screen_ab_platform: 'Firebase',
+      },
+    });
+  }, [userType]);
+
+  const onPressUseAiCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Nudge Clicked',
+      properties: {
+        screen_ab_exp_variant: userType,
+        screen_ab_exp_name: 'ai_compliment_variant',
+        screen_ab_platform: 'Firebase',
+      },
+    });
+    onTapUseAiCompliment();
+  };
+
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.wrapper}>
@@ -61,7 +94,7 @@ const AiComplimentNudgeSheet = ({ onTapUseAiCompliment, name }: Props) => {
                   </StyledText>
                 </View>
               }
-              onPress={onTapUseAiCompliment}
+              onPress={onPressUseAiCompliment}
             />
           </View>
         </View>

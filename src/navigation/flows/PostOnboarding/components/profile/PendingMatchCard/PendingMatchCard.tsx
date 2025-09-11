@@ -141,9 +141,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const showAICompliment = useMemo(() => {
       return (
         data.otherUserProfile.gender === 'Female' &&
-        userDetails?.gender === 'Male'
+        userDetails?.gender === 'Male' &&
+        matchType === 'pending'
       );
-    }, [data.otherUserProfile.gender, userDetails?.gender]);
+    }, [data.otherUserProfile.gender, matchType, userDetails?.gender]);
     const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
     const onTapUseAiCompliment = () => {
       aiComplimentGuideSheetRef.current?.dismiss();

@@ -33,6 +33,7 @@ import { useQueryClient } from '@providers';
 import { OtherUserMedia } from '@api/v3/matches/types';
 import { Compliment } from '@types';
 import { useUpdateComplimentData } from '../../hooks';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const bgGadient = ['#0C6267', '#04242A'] as const;
 const COMPLIMENT_MAX_LENGTH = 180;
@@ -63,24 +64,48 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     }
   }, [matchUserId]);
 
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          otherUserId: matchUserId,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [matchUserId, userType]
+  );
+
   const onPressCopy = () => {
     setCopiedIndex(currentIndex);
+    logEvent(EventEnum.RizzCenter, 'Copy Button', {
+      compliment: data?.compliments[currentIndex]?.message?.trim(),
+      complimented_field: data?.compliments[currentIndex]?.section ?? '',
+      option_index: currentIndex + 1,
+    });
     Clipboard.setString(complimentList[currentIndex].message?.trim());
   };
 
   const onPressRetryCompliment = () => {
     const count = retryCount + 1;
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AICompliment,
-      eventName: 'Retry Button',
-      properties: {
-        otherUserId: matchUserId,
-        compliment: complimentList[currentIndex]?.message?.trim(),
-        retryCount: count,
-      },
-    });
     setRetryCount((prev) => prev + 1);
-    setComplimentList(data?.compliments.slice(0, count) ?? []);
+    const complimentsData = data?.compliments ?? [];
+    setComplimentList(complimentsData.slice(0, count) ?? []);
+    logEvent(EventEnum.RizzCenter, 'Retry Button', {
+      compliment: complimentsData[count]?.message?.trim(),
+      complimented_field: complimentsData[count]?.section ?? '',
+      retryCount: count,
+    });
     RetryAiComplimentCount.count = count;
     setTimeout(() => {
       const indexCount = count;

@@ -75,6 +75,7 @@ import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types
 import styles from './styles';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -232,6 +233,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const onPaymentSuccess = useCallback(
     (
@@ -1356,10 +1358,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
+        properties: {
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+        },
       });
       setLocalMatchData(matchProfileData);
     }
-  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile]);
+  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile, userType]);
 
   const callViewProfile = useRef(false);
   useEffect(() => {
