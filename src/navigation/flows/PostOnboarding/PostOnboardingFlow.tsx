@@ -126,7 +126,7 @@ import {
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
   LocalIntervention,
-  // useCurrentIntervention,
+  useCurrentIntervention,
   useInterventionFirebaseListener,
   useInterventionQueue,
 } from '@hooks';
@@ -405,12 +405,12 @@ const PostOnboardingFlow = () => {
   const hasTakenSurpriseGiftAction = useRef(false);
   const { refetch, data: user } = useUserDetailsQuery();
   const {
-    // processNextIntervention,
-    // consumeCurrentIntervention,
+    processNextIntervention,
+    consumeCurrentIntervention,
     addIntervention,
   } = useInterventionQueue();
-
-  // const { currentIntervention } = useCurrentIntervention();
+  const { data: scoreData, refetch: updateScore } = useBehaviourScore();
+  const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -428,7 +428,8 @@ const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
-
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
   });
@@ -498,6 +499,631 @@ const PostOnboardingFlow = () => {
     });
   }, [navigation]);
 
+  const openBehaviourScore = useCallback(() => {
+    behaviorScoreToast.hide();
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  }, [navigation]);
+  const shortcutActivity = useCallback(
+    async (isForCreate: boolean) => {
+      await refetchProfiles();
+      if (isForCreate) {
+        startTrackingShortcutTooltip();
+        const shortcutIntroCard: MemeSwipeableItem = {
+          id: -16,
+          hasAudio: false,
+          meta: '',
+          score: 0,
+          type: 'image',
+          tags: [],
+          bucket: 'shortcut_intro_card',
+          thumbnailUrl: '',
+          blurhash: '',
+          contentUrl: '',
+          isLastItem: false,
+          shareThumbnailUrl: '',
+          shareUrl: '',
+          isPromo: false,
+        };
+        client.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: SwipeableContentQueryData) => {
+            if (!oldData) return oldData;
+            const updatedList = oldData.list.filter(
+              (item) => item.bucket !== 'shortcut_intro_card'
+            );
+            return {
+              ...oldData,
+              list: [
+                ...updatedList.slice(0, 1),
+                shortcutIntroCard,
+                ...updatedList.slice(1),
+              ],
+            };
+          }
+        );
+      }
+    },
+    [client, refetchProfiles, startTrackingShortcutTooltip]
+  );
+  //Expand match filter Logic
+  const addExpandMatchFilterCard = useCallback(() => {
+    const expandMatchFilterCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'expand_match_filter_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'expand_match_filter_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            expandMatchFilterCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+  const showNudgeShortcutIntervention = useCallback(() => {
+    setTimeout(() => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNudgeShortcutIntervention: true,
+          };
+        }
+      );
+    }, 8000);
+  }, [client]);
+  const showBehaviourScoreToast = useCallback(
+    async (interventionData: Intervention) => {
+      const oldScore = scoreData?.userBehaviourScore ?? 0;
+      if (
+        interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
+        interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
+      ) {
+        const showNudge =
+          interventionData.modal_meta.other_meta?.show_shortcut_nudge;
+        if (showNudge) {
+          showNudgeShortcutIntervention();
+        }
+        sendEvent(
+          interventionData.subtype === 'RAGE_SWIPE_WARNING'
+            ? 'rage swipe warning appeared'
+            : 'uni swipe warning appeared'
+        );
+        behaviorScoreToast.show({
+          title: interventionData.modal_meta.title,
+          progress: oldScore,
+          localImage: require('@assets/images/behaviour-score/warning.webp'),
+          duration: 8000,
+          imageIconStyle: { width: 30, height: 30 },
+          onTapToast: openBehaviourScore,
+          highlightedWords:
+            interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
+        });
+      } else {
+        if (
+          interventionData.subtype === 'SCORE_UPDATED' ||
+          interventionData.subtype === 'PROFILE_COMPLETION_SCORE_UPDATED' ||
+          interventionData.subtype === 'GALLERY_UPDATED'
+        ) {
+          //Don't show toast only data update
+          await updateScore();
+        } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
+          await updateScore();
+          const showNudge =
+            interventionData.modal_meta.other_meta?.show_shortcut_nudge;
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRushedSwipesDetected: {
+                  showIntervention: true,
+                  oldScore: oldScore,
+                  showShortcutNudge: showNudge,
+                },
+              };
+            }
+          );
+        } else if (
+          interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_DETECTED'
+        ) {
+          await updateScore();
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showUnidirectionalSwipeDetected: {
+                  title: interventionData.modal_meta.title,
+                  info: interventionData.modal_meta.body_1,
+                  highlightedWords:
+                    interventionData.modal_meta?.other_meta
+                      ?.highlighted_words ?? [],
+                  showIntervention: true,
+                  oldScore: oldScore,
+                },
+              };
+            }
+          );
+        } else {
+          const newData = await updateScore();
+          const newScore = newData?.data?.userBehaviourScore ?? oldScore;
+          const diff = newScore - oldScore;
+          const progress = newScore - diff;
+
+          let icon: undefined | number = undefined;
+          if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
+            sendEvent('10+ meme swiped appeared');
+          } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
+            sendEvent('rage swipe points earned');
+          } else if (
+            interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_REVERSED'
+          ) {
+            sendEvent('uni direction swipe points earned');
+          } else if (
+            interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
+          ) {
+            sendEvent('multiple failed verification attempt appeared');
+          } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
+            sendEvent('reported many times appeared');
+          } else if (
+            interventionData.subtype === 'INAPPROPRIATE_MESSAGE_DETECTED'
+          ) {
+            sendEvent('inappropriate message flagged appeared');
+          } else if (
+            interventionData.subtype === 'FAILED_VERIFICATION_WARNING'
+          ) {
+            sendEvent('failed verification attempt warning appeared');
+            icon = require('@assets/images/behaviour-score/warning.webp');
+          } else if (interventionData.subtype === 'PERFECT_AGE_RANGE') {
+            sendEvent('picked ideal age range appeared');
+          } else if (interventionData.subtype === 'WIDE_AGE_GAP') {
+            sendEvent('age gap appeared');
+          } else if (interventionData.subtype === 'WIDE_AGE_RANGE') {
+            sendEvent('wide age range gap appeared');
+          } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
+            sendEvent('verification success appeared');
+          }
+          behaviorScoreToast.show({
+            title: interventionData.modal_meta.title,
+            progress: progress,
+            increasedBy: diff,
+            duration: 8000,
+            localImage: icon,
+            imageIconStyle: { width: 30, height: 30 },
+            onTapToast: openBehaviourScore,
+            highlightedWords:
+              interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
+          });
+        }
+      }
+    },
+    [
+      client,
+      openBehaviourScore,
+      scoreData?.userBehaviourScore,
+      showNudgeShortcutIntervention,
+      updateScore,
+    ]
+  );
+
+  const handleNextIntervention = useCallback(
+    async (interventionData: Intervention | LocalIntervention) => {
+      if ('is_local' in interventionData && interventionData.is_local) {
+        switch (interventionData.type) {
+          case 'ADD_FREE_COMPLIMENT_CARD':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showFreeComplimentCard: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_CHAT_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showChatIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_NOTIFICATION_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showNotificationIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_EMAIL_SECURITY_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEmailSecurityIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_EMAIL_NOTIFICATION_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEmailNotificationPrompt: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_EDIT_PROFILE_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEditProfileIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_RATING_REFERRAL_PROMPT':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showRatingReferralPrompt: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_RATING_REVIEW_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showRatingReviewIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          case 'SHOW_PAUSE_MODE_INTERVENTION':
+            {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showPauseModeIntervention: true,
+                  };
+                }
+              );
+            }
+            break;
+          default:
+            return;
+            break;
+        }
+        consumeCurrentIntervention();
+        return;
+      } else if (
+        interventionData &&
+        typeof interventionData === 'object' &&
+        'intervention_id' in interventionData &&
+        'type' in interventionData &&
+        'subtype' in interventionData
+      ) {
+        if (interventionData.type === 'ADJUST_EVENTS') {
+          switch (interventionData.subtype) {
+            case 'FIRST_SUCCESSFUL_MATCH': {
+              const gender =
+                user?.gender === 'Male'
+                  ? AdjustEventTokenEnum.MatchSuccessMale
+                  : AdjustEventTokenEnum.MatchSuccessFemale;
+              AnalyticsManager.sendAppEventToAdjust(gender);
+              facebookMutate({
+                eventName: `First Successful Match - ${user?.gender}`,
+              });
+              AnalyticsManager.registerAdsEvent(
+                `first_successful_match_${user?.gender.toLowerCase()}`
+              );
+
+              break;
+            }
+            case 'FIRST_SUCCESSFUL_REFERRAL': {
+              const gender =
+                user?.gender === 'Male'
+                  ? AdjustEventTokenEnum.InviteFriendsNewUserSignup
+                  : AdjustEventTokenEnum.InviteFriendsNewUserSignup;
+              AnalyticsManager.sendAppEventToAdjust(gender);
+              facebookMutate({
+                eventName: `First Successful Referral - ${user?.gender}`,
+              });
+              AnalyticsManager.registerAdsEvent(
+                `first_successful_referral_${user?.gender.toLowerCase()}`
+              );
+              break;
+            }
+            case 'FIRST_SUCCESSFUL_PURCHASE':
+              {
+                AnalyticsManager.sendAppEventToAdjust(
+                  AdjustEventTokenEnum.FirstPurchase
+                );
+                facebookMutate({
+                  eventName: `First Purchase - ${user?.gender}`,
+                });
+                AnalyticsManager.registerAdsEvent(
+                  `first_purchase_${user?.gender.toLowerCase()}`
+                );
+              }
+              break;
+            case 'REPEATED_SUCCESSFUL_PURCHASE': {
+              AnalyticsManager.sendAppEventToAdjust(
+                AdjustEventTokenEnum.RepeatPurchase
+              );
+              AnalyticsManager.registerAdsEvent(
+                `repeated_purchase_${user?.gender.toLowerCase()}`
+              );
+              facebookMutate({
+                eventName: `Repeated Purchase - ${user?.gender}`,
+              });
+              break;
+            }
+          }
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'UNDERAGE') {
+          if (interventionData.subtype === 'TURNED_18') {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.UnderageFlow,
+              eventName: 'Turned 18',
+            });
+            navigation.navigate('Underage', {
+              screen: 'UnderageInit',
+              params: {
+                initData: {
+                  body1: interventionData.modal_meta.body_1,
+                  body2: interventionData.modal_meta.body_2,
+                  otherMeta: {
+                    mediaUrl:
+                      interventionData.modal_meta.other_meta?.media_url ?? '',
+                  },
+                  title: interventionData.modal_meta.title,
+                },
+              },
+            });
+          }
+        }
+        if (
+          interventionData.type === 'INVITE' &&
+          interventionData.subtype === 'SUGGESTION_CREATED'
+        ) {
+          client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
+          consumeCurrentIntervention();
+          processNextIntervention();
+        }
+        if (
+          interventionData.type == 'INSIGHTS' &&
+          interventionData.subtype == 'NEW_GENERATED'
+        ) {
+          // refetchInsights();
+          const insightData =
+            interventionData.modal_meta.other_meta?.insight_data;
+          if (!insightData) {
+            refetchInsights();
+          } else {
+            const transformedInsightData = {
+              gradient: insightData?.gradient,
+              graphic: insightData?.graphic,
+              highlightWords: insightData?.highlight_words,
+              id: insightData.id,
+              pattern: insightData?.pattern,
+              insightText: insightData?.insight_text,
+              shareUrl: insightData?.share_url,
+              status: insightData?.status,
+              profilePosition: insightData?.profile_position,
+              createdAt: insightData?.created_at,
+              isMothersDayInsight: insightData?.is_mothers_day_insight,
+              promptId: insightData?.prompt_id ?? 1,
+            } as MemeInsight;
+            const addIfNotExists = (list: MemeInsight[]) => {
+              const exists = list.some(
+                (i) => i.id === transformedInsightData.id
+              );
+              return exists ? list : [transformedInsightData, ...list];
+            };
+            primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
+            client.setQueryData<MemeInsightQueryData>(
+              QueryKeyGenerator.MemeInsightsData('ALL'),
+              (prev) => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  pages: prev.pages.map((page, index) => ({
+                    ...page,
+                    insights: {
+                      all:
+                        index === 0
+                          ? addIfNotExists(page.insights.all)
+                          : page.insights.all,
+                      relatable: page.insights.relatable,
+                      notReacted: page.insights.notReacted,
+                    },
+                  })),
+                };
+              }
+            );
+            client.setQueryData<MemeInsightQueryData>(
+              QueryKeyGenerator.MemeInsightsData('NOT_REACTED'),
+              (prev) => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  pages: prev.pages.map((page, index) => ({
+                    ...page,
+                    insights: {
+                      all: page.insights.all,
+                      relatable: page.insights.relatable,
+                      notReacted:
+                        index === 0
+                          ? addIfNotExists(page.insights.notReacted)
+                          : page.insights.notReacted,
+                    },
+                  })),
+                };
+              }
+            );
+          }
+          client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
+            return {
+              showSnackbar: true,
+            };
+          });
+          consumeCurrentIntervention();
+          processNextIntervention();
+        }
+        if (interventionData.type === 'RESET') {
+          client.setQueryData(
+            QueryKeyGenerator.SelfUser(),
+            (prev: UserProfile) => {
+              return {
+                ...prev,
+                isResetOperationPending: false,
+              };
+            }
+          );
+          navigation.reset({
+            index: 0,
+            routes: [
+              {
+                name: 'Home',
+              },
+            ],
+          });
+          timeoutRef.current = setTimeout(() => {
+            setShowResetModal(true);
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.FreshStartPopUp,
+              eventName: 'Appeared',
+            });
+          }, 1000);
+          consumeCurrentIntervention();
+          processNextIntervention();
+          //TODO: Handle Next
+        } else if (interventionData.type === 'FIRST_INSTALL') {
+          AnalyticsManager.registerAdsEvent('first_install');
+          facebookMutate({ eventName: 'first_install' });
+          AnalyticsManager.registerAppsflyerEventForAttribution(
+            'first_install'
+          );
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'AD_OPTIMISATION') {
+          snapchatMutate({
+            eventName: 'PURCHASE',
+          });
+          facebookMutate({ eventName: interventionData.subtype });
+          AnalyticsManager.registerAdsEvent(interventionData.subtype);
+          AnalyticsManager.registerAppsflyerEventForAttribution(
+            interventionData.subtype
+          );
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'SHORTCUT_MATCH') {
+          shortcutActivity(interventionData.subtype === 'CREATED');
+          consumeCurrentIntervention();
+          processNextIntervention();
+          //TODO: Handle Next
+        } else if (interventionData.type === 'MATCH_EXHAUSTED') {
+          addExpandMatchFilterCard();
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'USER_BEHAVIOUR') {
+          showBehaviourScoreToast(interventionData);
+          consumeCurrentIntervention();
+          //TODO: Handle Next
+        } else if (interventionData.type === 'TWO_X_MEMES') {
+          if (interventionData.subtype === 'ACTIVATED') {
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showTwoXMemeModalActive: true,
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+          //TODO: Handle next
+        }
+      }
+    },
+    [
+      addExpandMatchFilterCard,
+      client,
+      consumeCurrentIntervention,
+      facebookMutate,
+      navigation,
+      processNextIntervention,
+      refetchInsights,
+      shortcutActivity,
+      showBehaviourScoreToast,
+      snapchatMutate,
+      user?.gender,
+    ]
+  );
+
   useEffect(() => {
     if (user?.shouldForceVerify) {
       setShowForceVerifyModal(true);
@@ -527,7 +1153,9 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
   }, [user?.userId]);
-
+  useEffect(() => {
+    if (currentIntervention) handleNextIntervention(currentIntervention);
+  }, [currentIntervention, handleNextIntervention]);
   useEffect(() => {
     if (showForceVerifyModal || isBlockerModalVisible) {
       client.setQueryData(
@@ -2336,6 +2964,7 @@ const PostOnboardingFlow = () => {
       return;
     },
   });
+
   const timeoutRef = useRef<NodeJS.Timeout>(null);
   useEffect(() => {
     const userId = user?.userId ?? 0;
@@ -2356,169 +2985,7 @@ const PostOnboardingFlow = () => {
               interventionType: interventionData.type,
               interventionSubType: interventionData.subtype,
             });
-            console.log('>>interventionData', interventionData);
-            if (interventionData.type === 'SWIGGY_REWARDS') {
-              if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
-                surpriseGiftRef.current?.present();
-              } else if (interventionData.subtype === 'REVEAL_COUPON_CODE') {
-                setShowCouponModal(true);
-              }
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: Date.now(),
-              });
-              break;
-            }
-            if (interventionData.type === 'ADJUST_EVENTS') {
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: Date.now(),
-              });
-              switch (interventionData.subtype) {
-                case 'FIRST_SUCCESSFUL_MATCH': {
-                  const gender =
-                    user?.gender === 'Male'
-                      ? AdjustEventTokenEnum.MatchSuccessMale
-                      : AdjustEventTokenEnum.MatchSuccessFemale;
-                  AnalyticsManager.sendAppEventToAdjust(gender);
-                  facebookMutate({
-                    eventName: `First Successful Match - ${user?.gender}`,
-                  });
-                  AnalyticsManager.registerAdsEvent(
-                    `first_successful_match_${user?.gender.toLowerCase()}`
-                  );
-                  break;
-                }
-                case 'FIRST_SUCCESSFUL_REFERRAL': {
-                  const gender =
-                    user?.gender === 'Male'
-                      ? AdjustEventTokenEnum.InviteFriendsNewUserSignup
-                      : AdjustEventTokenEnum.InviteFriendsNewUserSignup;
-                  AnalyticsManager.sendAppEventToAdjust(gender);
-                  facebookMutate({
-                    eventName: `First Successful Referral - ${user?.gender}`,
-                  });
-                  AnalyticsManager.registerAdsEvent(
-                    `first_successful_referral_${user?.gender.toLowerCase()}`
-                  );
-                  break;
-                }
-                case 'FIRST_SUCCESSFUL_PURCHASE':
-                  {
-                    AnalyticsManager.sendAppEventToAdjust(
-                      AdjustEventTokenEnum.FirstPurchase
-                    );
-                    facebookMutate({
-                      eventName: `First Purchase - ${user?.gender}`,
-                    });
-                    AnalyticsManager.registerAdsEvent(
-                      `first_purchase_${user?.gender.toLowerCase()}`
-                    );
-                  }
-                  break;
-                case 'REPEATED_SUCCESSFUL_PURCHASE': {
-                  AnalyticsManager.sendAppEventToAdjust(
-                    AdjustEventTokenEnum.RepeatPurchase
-                  );
-                  AnalyticsManager.registerAdsEvent(
-                    `repeated_purchase_${user?.gender.toLowerCase()}`
-                  );
-                  facebookMutate({
-                    eventName: `Repeated Purchase - ${user?.gender}`,
-                  });
-                  break;
-                }
-              }
-            }
-            if (
-              interventionData.type == 'INSIGHTS' &&
-              interventionData.subtype == 'NEW_GENERATED'
-            ) {
-              // refetchInsights();
-              const insightData =
-                interventionData.modal_meta.other_meta?.insight_data;
-              if (!insightData) {
-                refetchInsights();
-              } else {
-                const transformedInsightData = {
-                  gradient: insightData?.gradient,
-                  graphic: insightData?.graphic,
-                  highlightWords: insightData?.highlight_words,
-                  id: insightData.id,
-                  pattern: insightData?.pattern,
-                  insightText: insightData?.insight_text,
-                  shareUrl: insightData?.share_url,
-                  status: insightData?.status,
-                  profilePosition: insightData?.profile_position,
-                  createdAt: insightData?.created_at,
-                  isMothersDayInsight: insightData?.is_mothers_day_insight,
-                  promptId: insightData?.prompt_id ?? 1,
-                } as MemeInsight;
-                const addIfNotExists = (list: MemeInsight[]) => {
-                  const exists = list.some(
-                    (i) => i.id === transformedInsightData.id
-                  );
-                  return exists ? list : [transformedInsightData, ...list];
-                };
-                primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
-                client.setQueryData<MemeInsightQueryData>(
-                  QueryKeyGenerator.MemeInsightsData('ALL'),
-                  (prev) => {
-                    if (!prev) return prev;
-                    return {
-                      ...prev,
-                      pages: prev.pages.map((page, index) => ({
-                        ...page,
-                        insights: {
-                          all:
-                            index === 0
-                              ? addIfNotExists(page.insights.all)
-                              : page.insights.all,
-                          relatable: page.insights.relatable,
-                          notReacted: page.insights.notReacted,
-                        },
-                      })),
-                    };
-                  }
-                );
-                client.setQueryData<MemeInsightQueryData>(
-                  QueryKeyGenerator.MemeInsightsData('NOT_REACTED'),
-                  (prev) => {
-                    if (!prev) return prev;
-                    return {
-                      ...prev,
-                      pages: prev.pages.map((page, index) => ({
-                        ...page,
-                        insights: {
-                          all: page.insights.all,
-                          relatable: page.insights.relatable,
-                          notReacted:
-                            index === 0
-                              ? addIfNotExists(page.insights.notReacted)
-                              : page.insights.notReacted,
-                        },
-                      })),
-                    };
-                  }
-                );
-              }
-              client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
-                return {
-                  showSnackbar: true,
-                };
-              });
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: Date.now(),
-              });
-              break;
-            }
-            if (
-              interventionData.type === 'INVITE' &&
-              interventionData.subtype === 'SUGGESTION_CREATED'
-            ) {
-              client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
-            }
+
             if (interventionData.type === 'RESET') {
               client.setQueryData(
                 QueryKeyGenerator.SelfUser(),
@@ -2638,62 +3105,6 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 'first_install'
               );
-              // } else if (
-              //   isOffersFlowEnabled &&
-              //   hasOffers &&
-              //   interventionData.type === 'OFFER_NUDGE'
-              // ) {
-              //   const { api_type, fetch_api } = interventionData.api_fetch_meta;
-              //   fetchApiFromIntervention({ api_type, fetch_api });
-              //   const groupType =
-              //     interventionData.subtype as PurchasableGroupTypes;
-              //   AnalyticsManager.logEvent({
-              //     eventType: EventEnum.PurchaseOfferScreen,
-              //     eventName: 'Nudge',
-              //     properties: {
-              //       group_type: groupType,
-              //     },
-              //   });
-              //   const isEligible = checkForSubscriptionOfferEligibility();
-              //   if (isEligible) {
-              //     navigation.navigate('Monetization', {
-              //       screen: 'ExhaustionOffers',
-              //       params: {
-              //         groupType: groupType,
-              //         flow:
-              //           groupType === 'SUBSCRIPTION'
-              //             ? 'PREMIUM_NUDGE'
-              //             : 'INTERVENTION',
-              //         source: 'Offer Intervention',
-              //       },
-              //     });
-              //   }
-              //   docChange.doc.ref.update({
-              //     is_consumed: true,
-              //     consumed_at: Date.now(),
-              //   });
-            } else if (interventionData.type === 'UNDERAGE') {
-              if (interventionData.subtype === 'TURNED_18') {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.UnderageFlow,
-                  eventName: 'Turned 18',
-                });
-                navigation.navigate('Underage', {
-                  screen: 'UnderageInit',
-                  params: {
-                    initData: {
-                      body1: interventionData.modal_meta.body_1,
-                      body2: interventionData.modal_meta.body_2,
-                      otherMeta: {
-                        mediaUrl:
-                          interventionData.modal_meta.other_meta?.media_url ??
-                          '',
-                      },
-                      title: interventionData.modal_meta.title,
-                    },
-                  },
-                });
-              }
             } else if (interventionData.type === 'TWO_X_MEMES') {
               if (interventionData.subtype === 'ACTIVATED') {
                 client.setQueryData(
@@ -2928,86 +3339,8 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  //Expand match filter Logic
-  const addExpandMatchFilterCard = useCallback(() => {
-    const expandMatchFilterCard: MemeSwipeableItem = {
-      id: -16,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: 'expand_match_filter_card',
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData?.list) return oldData;
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'expand_match_filter_card'
-        );
-        return {
-          ...oldData,
-          list: [
-            ...updatedList.slice(0, 1),
-            expandMatchFilterCard,
-            ...updatedList.slice(1),
-          ],
-        };
-      }
-    );
-  }, [client]);
-
   //Shortcut Logic Start
-  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
-  const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
 
-  const shortcutActivity = async (isForCreate: boolean) => {
-    await refetchProfiles();
-    if (isForCreate) {
-      startTrackingShortcutTooltip();
-      const shortcutIntroCard: MemeSwipeableItem = {
-        id: -16,
-        hasAudio: false,
-        meta: '',
-        score: 0,
-        type: 'image',
-        tags: [],
-        bucket: 'shortcut_intro_card',
-        thumbnailUrl: '',
-        blurhash: '',
-        contentUrl: '',
-        isLastItem: false,
-        shareThumbnailUrl: '',
-        shareUrl: '',
-        isPromo: false,
-      };
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: SwipeableContentQueryData) => {
-          if (!oldData) return oldData;
-          const updatedList = oldData.list.filter(
-            (item) => item.bucket !== 'shortcut_intro_card'
-          );
-          return {
-            ...oldData,
-            list: [
-              ...updatedList.slice(0, 1),
-              shortcutIntroCard,
-              ...updatedList.slice(1),
-            ],
-          };
-        }
-      );
-    }
-  };
   //Shortcut Logic End
 
   // Behaviour score intervention logic start
@@ -3016,148 +3349,6 @@ const PostOnboardingFlow = () => {
       eventType: EventEnum.BSTrigger,
       eventName: event,
     });
-  };
-
-  const showNudgeShortcutIntervention = () => {
-    setTimeout(() => {
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showNudgeShortcutIntervention: true,
-          };
-        }
-      );
-    }, 8000);
-  };
-
-  const { data: scoreData, refetch: updateScore } = useBehaviourScore();
-  const showBehaviourScoreToast = async (interventionData: Intervention) => {
-    const oldScore = scoreData?.userBehaviourScore ?? 0;
-    if (
-      interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
-      interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
-    ) {
-      const showNudge =
-        interventionData.modal_meta.other_meta?.show_shortcut_nudge;
-      if (showNudge) {
-        showNudgeShortcutIntervention();
-      }
-      sendEvent(
-        interventionData.subtype === 'RAGE_SWIPE_WARNING'
-          ? 'rage swipe warning appeared'
-          : 'uni swipe warning appeared'
-      );
-      behaviorScoreToast.show({
-        title: interventionData.modal_meta.title,
-        progress: oldScore,
-        localImage: require('@assets/images/behaviour-score/warning.webp'),
-        duration: 8000,
-        imageIconStyle: { width: 30, height: 30 },
-        onTapToast: openBehaviourScore,
-        highlightedWords:
-          interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
-      });
-    } else {
-      if (
-        interventionData.subtype === 'SCORE_UPDATED' ||
-        interventionData.subtype === 'PROFILE_COMPLETION_SCORE_UPDATED' ||
-        interventionData.subtype === 'GALLERY_UPDATED'
-      ) {
-        //Don't show toast only data update
-        await updateScore();
-      } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
-        await updateScore();
-        const showNudge =
-          interventionData.modal_meta.other_meta?.show_shortcut_nudge;
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showRushedSwipesDetected: {
-                showIntervention: true,
-                oldScore: oldScore,
-                showShortcutNudge: showNudge,
-              },
-            };
-          }
-        );
-      } else if (interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_DETECTED') {
-        await updateScore();
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showUnidirectionalSwipeDetected: {
-                title: interventionData.modal_meta.title,
-                info: interventionData.modal_meta.body_1,
-                highlightedWords:
-                  interventionData.modal_meta?.other_meta?.highlighted_words ??
-                  [],
-                showIntervention: true,
-                oldScore: oldScore,
-              },
-            };
-          }
-        );
-      } else {
-        const newData = await updateScore();
-        const newScore = newData?.data?.userBehaviourScore ?? oldScore;
-        const diff = newScore - oldScore;
-        const progress = newScore - diff;
-
-        let icon: undefined | number = undefined;
-        if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
-          sendEvent('10+ meme swiped appeared');
-        } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
-          sendEvent('rage swipe points earned');
-        } else if (
-          interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_REVERSED'
-        ) {
-          sendEvent('uni direction swipe points earned');
-        } else if (
-          interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
-        ) {
-          sendEvent('multiple failed verification attempt appeared');
-        } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
-          sendEvent('reported many times appeared');
-        } else if (
-          interventionData.subtype === 'INAPPROPRIATE_MESSAGE_DETECTED'
-        ) {
-          sendEvent('inappropriate message flagged appeared');
-        } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
-          sendEvent('failed verification attempt warning appeared');
-          icon = require('@assets/images/behaviour-score/warning.webp');
-        } else if (interventionData.subtype === 'PERFECT_AGE_RANGE') {
-          sendEvent('picked ideal age range appeared');
-        } else if (interventionData.subtype === 'WIDE_AGE_GAP') {
-          sendEvent('age gap appeared');
-        } else if (interventionData.subtype === 'WIDE_AGE_RANGE') {
-          sendEvent('wide age range gap appeared');
-        } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
-          sendEvent('verification success appeared');
-        }
-        behaviorScoreToast.show({
-          title: interventionData.modal_meta.title,
-          progress: progress,
-          increasedBy: diff,
-          duration: 8000,
-          localImage: icon,
-          imageIconStyle: { width: 30, height: 30 },
-          onTapToast: openBehaviourScore,
-          highlightedWords:
-            interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
-        });
-      }
-    }
-  };
-
-  const openBehaviourScore = () => {
-    behaviorScoreToast.hide();
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
   return (
