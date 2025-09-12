@@ -11,7 +11,14 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { JSX, createContext, useCallback, useMemo, useState } from 'react';
+import {
+  JSX,
+  createContext,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import {
   useFetchAvailableItems,
@@ -20,18 +27,21 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import AIComplimentSection from '../AIComplimentSection';
 import ActionSection from '../ActionSection';
 import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
 import { SectionType } from '../../types';
-import { Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import AiIComplimentView from '../AiICompliment';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -86,6 +96,8 @@ const CardContent = ({
     [getDynamicMessage, otherUserProfile.gender]
   );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
@@ -166,6 +178,22 @@ const CardContent = ({
     ]
   );
 
+  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const onTapUseAiCompliment = () => {
+    aiComplimentGuideSheetRef.current?.dismiss();
+    handleComplimentPress('AI_HELP', { index: 0 });
+  };
+  const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+  const onCloseComplimentScreen = useCallback(() => {
+    if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
+      const showModal = canShowNudge();
+      if (showModal) {
+        aiComplimentGuideSheetRef.current?.present();
+        markNudgeShown();
+      }
+    }
+  }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, matchType]);
+
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }) => {
       if (onPressCompliment) {
@@ -186,6 +214,7 @@ const CardContent = ({
         flow: 'normal',
         profileID,
         userProfile: forShortcut ? data : undefined,
+        onClose: onCloseComplimentScreen,
       });
     },
     [
@@ -195,6 +224,7 @@ const CardContent = ({
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
+      onCloseComplimentScreen,
       onPressCompliment,
       profileID,
       profileNudgePrompted,
@@ -202,6 +232,19 @@ const CardContent = ({
       startTime,
     ]
   );
+  const onPressTryNowAiCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Try AI Compliment',
+      properties: {
+        screen_ab_exp_variant: userType,
+        screen_ab_exp_name: 'ai_compliment_variant',
+        screen_ab_platform: 'Firebase',
+        eligible_for_ai_compliment: true,
+      },
+    });
+    handleComplimentPress('AI_HELP', { index: 0 });
+  };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
     AnalyticsManager.logEvent({
@@ -442,15 +485,10 @@ const CardContent = ({
         userDetails?.gender === 'Male' &&
         matchType === 'pending' &&
         (config?.isAiComplimentEnabled ?? false) ? (
-          <AIComplimentSection
-            isVerified={otherUserProfile.isProfileVerified}
-            matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
-            matchName={otherUserProfile.firstName}
-            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-            matchUserId={otherUserProfile.userId}
-            navigateToComplimentScreen={(section) => {
-              handleComplimentPress(section as SectionType);
-            }}
+          <AiIComplimentView
+            gender={otherUserProfile.gender}
+            name={otherUserProfile.firstName}
+            onPressTryNow={onPressTryNowAiCompliment}
           />
         ) : null}
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
@@ -467,6 +505,12 @@ const CardContent = ({
           </PaddedWrapper>
         </View>
       </View>
+      <BottomSheet ref={aiComplimentGuideSheetRef}>
+        <AiComplimentNudgeSheet
+          name={data?.otherUserProfile?.firstName ?? ''}
+          onTapUseAiCompliment={onTapUseAiCompliment}
+        />
+      </BottomSheet>
     </ComplimentSectionContext.Provider>
   );
 };

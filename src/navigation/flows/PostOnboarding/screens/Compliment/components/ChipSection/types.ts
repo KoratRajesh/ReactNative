@@ -2,7 +2,8 @@ import { ComplimentItemData } from '@hooks';
 import { SectionType } from '../../types';
 
 export type Props = {
-  complimentableSections: Map<SectionType, ComplimentItemData>;
+  eligibleForAiCompliment: boolean;
+  // complimentableSections: Map<SectionType, ComplimentItemData>;
 };
 
 export type itemProps = {
