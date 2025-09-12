@@ -13,13 +13,12 @@ import {
 } from '../Pricing/components';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchSingleFlowProducts } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PriceCardInfoProps, Props } from './types';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -28,14 +27,11 @@ import {
 } from '@api/v1/products/types';
 import React from 'react';
 import { PurchasableGroupTypes } from '@types';
-import {
-  getProducts,
-  purchaseErrorListener,
-  purchaseUpdatedListener,
-} from 'react-native-iap';
+import { getProducts } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
-import { getUniqueSkusForFlow } from '../../utils';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getUniqueSkusForFlow } from '../../utils';
+import { useFetchSingleFlowProducts } from '@hooks';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -76,6 +72,7 @@ const getMetaData = (
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
   const isTimerOnTop = route.params.isTimerOnTop;
+  const showClaimText = isTimerOnTop || flowName === ProductFlow.RenewalOffer;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -86,6 +83,10 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: flowName,
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: flowName,
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -113,15 +114,19 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
 
-  useEffect(() => {
-    //TODO: check in live iOS App for check outside payment done
-    purchaseUpdatedListener((purchase) => {
-      console.log('purchase', purchase);
-    });
-    purchaseErrorListener((error) => {
-      console.log('error', error);
-    });
-  }, []);
+  // useEffect(() => {
+  //   //TODO: check in live iOS App for check outside payment done
+  //   const unsubscribe = purchaseUpdatedListener((purchase) => {
+  //     console.log('purchase', purchase);
+  //   });
+  //   const errorUnsubscribe = purchaseErrorListener((error) => {
+  //     console.log('error', error);
+  //   });
+  //   return () => {
+  //     unsubscribe.remove();
+  //     errorUnsubscribe.remove();
+  //   };
+  // }, []);
 
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -139,10 +144,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source:
-          flowName === ProductFlow.WelcomeOffer
-            ? 'welcome_offer'
-            : 'weekend_offer',
+        source: flowName,
         option: selectedBasePlan?.validityType,
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
@@ -185,7 +187,8 @@ const OffersScreen = ({ navigation, route }: Props) => {
     },
     selectedBasePlan?.isOffer ? 'offer' : 'normal',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
 
   useEffect(() => {
@@ -206,7 +209,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const onPressBuyButton = async () => {
+  const callBuyButtonEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Buy Button',
@@ -216,36 +219,67 @@ const OffersScreen = ({ navigation, route }: Props) => {
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
           selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        option: selectedBasePlan?.validityType ?? '',
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source:
-          flowName === ProductFlow.WelcomeOffer
-            ? 'welcome_offer'
-            : 'weekend_offer',
+        source: flowName,
       },
     });
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    isTimerOnTop,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
+    selectedBasePlan?.validityType,
+  ]);
+
+  const onPressBuyButton = async () => {
+    callBuyButtonEvent();
+
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+      const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
+      const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+          );
+        } else if (
+          offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            productSkuId,
+            basePlanIdentifier,
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
         startLoading();
-        await initiateSubscription(
-          selectedBasePlan?.productSkuId ?? '',
-          selectedBasePlan?.basePlanIdentifier ?? '',
-          selectedBasePlan?.offerIdentifier ?? ''
+        initiateSubscription(
+          productSkuId,
+          basePlanIdentifier,
+          offerIdentifier,
+          undefined
         );
       }
     } else {
-      initiatePurchase(selectedBasePlan?.productSkuId ?? '');
+      startLoading();
+      initiatePurchase(productSkuId);
     }
   };
 
@@ -282,10 +316,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-          source:
-            flowName === ProductFlow.WelcomeOffer
-              ? 'welcome_offer'
-              : 'weekend_offer',
+          source: flowName,
         },
       });
       firstTimeRef.current = false;
@@ -354,10 +385,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
               product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
               product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
               type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-              source:
-                flowName === ProductFlow.WelcomeOffer
-                  ? 'welcome_offer'
-                  : 'weekend_offer',
+              source: flowName,
             },
           });
           setSelectedBasePlan(plan);
@@ -414,11 +442,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
               style={styles.crown}
             />
             <StyledText style={styles.offText} variant="h-xxl">
-              {isTimerOnTop ? 'Claim your' : offPercentage}
+              {showClaimText ? 'Claim your' : offPercentage}
             </StyledText>
             <Show when={isPremium}>
               <StyledText style={styles.premiumText} variant="h-xxl">
-                {isTimerOnTop ? offPercentage : `Premium`}
+                {showClaimText ? offPercentage : `Premium`}
               </StyledText>
             </Show>
             <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>

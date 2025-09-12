@@ -37,6 +37,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
+  useShortcutBluredInfo,
   useShortcutNotifyMe,
   useUserDetailsQuery,
 } from '@hooks';
@@ -46,9 +47,11 @@ import {
   GratificationViewProps,
   IntroProps,
   ShortcutScreenNavigationProp,
+  UserClickedNotifyMe,
 } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { ProductDetails } from '@api/v1/products/types';
 
 const height = 20;
 const gradientColors = [
@@ -90,6 +93,26 @@ const ShortcutScreen = () => {
     return data[data.length - 1].pendingMatchesTotalCount;
   }, [profilesList]);
 
+  const formatProfiles = (profiles: ProductDetails[]): string => {
+    const counts = profiles
+      .map((p) => Number(p.labelCount))
+      .filter((c) => !isNaN(c) && c > 0);
+    if (counts.length === 0) return '';
+
+    const countStrings = counts.map((c) => `${c} profile${c > 1 ? 's' : ''}`);
+    if (countStrings.length === 1) return countStrings[0];
+    return `${countStrings.slice(0, -1).join(', ')} and ${
+      countStrings[countStrings.length - 1]
+    }`;
+  };
+  const shortcutPlanOptions = useMemo(
+    () =>
+      formatProfiles(
+        profilesList?.pages?.at(-1)?.shortcutScreen?.productDetails ?? []
+      ),
+    [profilesList?.pages]
+  );
+
   const showListState = useMemo(
     () =>
       isShortcutMinPostsInteracted &&
@@ -110,11 +133,13 @@ const ShortcutScreen = () => {
         fallback={
           <ShortcutIntroView
             canScheduleReminder={canScheduleReminder}
+            isShortcutMinPostsInteracted={isShortcutMinPostsInteracted}
             matchAvailable={isShortcutMatchAvailable}
+            shortcutPlanOptions={shortcutPlanOptions}
           />
         }
       >
-        <ShortcutProfilesScreen />
+        <ShortcutProfilesScreen shortcutPlanOptions={shortcutPlanOptions} />
       </Show>
     </ScreenFrame>
   );
@@ -123,6 +148,8 @@ const ShortcutScreen = () => {
 const ShortcutIntroView = ({
   matchAvailable,
   canScheduleReminder,
+  isShortcutMinPostsInteracted,
+  shortcutPlanOptions,
 }: IntroProps) => {
   const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
@@ -132,9 +159,11 @@ const ShortcutIntroView = ({
   const [isSecondPlay, setIsSecondPlay] = useState(false);
   const introLottieRef = useRef<AnimatedLottieView>(null);
 
-  const [showSwipeInfo, setShowSwipeInfo] = useState(false);
+  const [showSwipeInfo, setShowSwipeInfo] = useState(
+    configData?.userAppConfig?.showShortcutIntro ?? false
+  );
   const authToken = useAuth((auth) => auth.token);
-  const [isNotifyClicked, setIsNotifyClicked] = useState(canScheduleReminder);
+  const [isNotifyClicked, setIsNotifyClicked] = useState(!canScheduleReminder);
   const { mutateAsync } = useShortcutNotifyMe({});
 
   useFocusEffect(
@@ -156,6 +185,7 @@ const ShortcutIntroView = ({
   const handleGrant = async () => {
     await mutateAsync({});
     setIsNotifyClicked(true);
+    UserClickedNotifyMe.clicked = true;
   };
 
   const onPressNotify = async () => {
@@ -185,21 +215,28 @@ const ShortcutIntroView = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Intro CTA clicked',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (configData?.userAppConfig?.showShortcutIntro === false) {
       initMutate({ showShortcutIntro: true });
-    } else {
-      setShowSwipeInfo(true);
-      translateY.value = withTiming(showSwipeInfo ? -height : 0, {
-        duration: 400,
-      });
     }
+    setShowSwipeInfo(true);
+    translateY.value = withTiming(showSwipeInfo ? -height : 0, {
+      duration: 400,
+    });
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
   }));
+
+  const showIntro =
+    matchAvailable ||
+    !isShortcutMinPostsInteracted ||
+    configData?.userAppConfig?.showShortcutIntro === false;
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
@@ -243,7 +280,7 @@ const ShortcutIntroView = ({
         />
       </View>
       <Show
-        when={matchAvailable}
+        when={showIntro}
         fallback={
           <View style={styles.infoWrap}>
             <View style={{ gap: 12 }}>
@@ -305,7 +342,11 @@ const ShortcutIntroView = ({
   );
 };
 
-const ShortcutProfilesScreen = () => {
+const ShortcutProfilesScreen = ({
+  shortcutPlanOptions,
+}: {
+  shortcutPlanOptions: string;
+}) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -393,6 +434,9 @@ const ShortcutProfilesScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Buy again CTA',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     openPaymentScreen();
   };
@@ -401,6 +445,9 @@ const ShortcutProfilesScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Get Shortcut Clicked',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     openPaymentScreen();
   };
@@ -472,6 +519,9 @@ const ShortcutProfilesScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Blurred profile Clicked',
+      properties: {
+        option: shortcutPlanOptions,
+      },
     });
     openPaymentScreen();
   };
@@ -488,31 +538,34 @@ const ShortcutProfilesScreen = () => {
       tab: 'Matches',
     });
   };
-
+  const profiles = useShortcutBluredInfo({ count: blurredData.length });
   const renderImages = ({ item, index }: { item: string; index: number }) => {
+    const marginLeft = index % 2 === 0 ? 20 : 17;
+    const userInfo = profiles[index];
     return (
-      <>
-        <Pressable onPress={onPressBlurProfiles}>
-          <View style={styles.cardWrapper}>
-            <Image
-              blurRadius={40}
-              style={styles.blurredImage}
-              source={{
-                uri: item,
-              }}
-            />
-            <View style={styles.lockIconWrap}>
-              <LockIcon size={20} />
-            </View>
-          </View>
-        </Pressable>
-        <Show when={index === 4 && gratificationMeta.length > 0}>
-          <GratificationView
-            gratificationMeta={gratificationMeta.slice(0, 3)}
-            onPressGratification={onPressGratification}
+      <Pressable onPress={onPressBlurProfiles}>
+        <View style={[styles.blurCardWrapper, { marginLeft }]}>
+          <Image
+            resizeMode="cover"
+            source={{ uri: item }}
+            style={styles.blurredImage}
           />
-        </Show>
-      </>
+          <View style={styles.lockIconWrap}>
+            <LockIcon size={20} />
+          </View>
+          <View style={styles.blurProfileInfoWrap}>
+            <StyledText style={{ color: colors.common.white }} variant="b2-m">
+              {`${userInfo.name}, ${userInfo.age}`}
+            </StyledText>
+            <Show when={userInfo.isVerified}>
+              <FastImage
+                source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+                style={styles.verifiedIcon}
+              />
+            </Show>
+          </View>
+        </View>
+      </Pressable>
     );
   };
 
@@ -703,13 +756,22 @@ const ShortcutProfilesScreen = () => {
               </View>
               <View>
                 <FlatList
-                  contentContainerStyle={[styles.blurListWrap]}
+                  contentContainerStyle={styles.blurListWrap}
                   data={blurredData}
                   keyExtractor={(item, index) => `${item}-${index}`}
+                  numColumns={2}
                   renderItem={renderImages}
                   showsVerticalScrollIndicator={false}
                   ItemSeparatorComponent={() => (
                     <View style={styles.listSeparator} />
+                  )}
+                  ListFooterComponent={() => (
+                    <Show when={gratificationMeta.length > 0}>
+                      <GratificationView
+                        gratificationMeta={gratificationMeta.slice(0, 3)}
+                        onPressGratification={onPressGratification}
+                      />
+                    </Show>
                   )}
                 />
                 <View style={styles.arcWrap}>

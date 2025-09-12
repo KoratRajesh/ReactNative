@@ -13,6 +13,7 @@ const toSelectedPlan = (item: ProductDetails): SelectedPlan => ({
   isDisabled: item.isDisabled,
   price: item.price,
   selectedOfferId: item.offerIdentifier,
+  validityType: item.validityType,
 });
 
 const getSelectedPlanIdsForFlow = (list: ProductDetails[][]) => {

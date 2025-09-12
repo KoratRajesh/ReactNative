@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
@@ -19,7 +19,11 @@ import {
   PrimaryButton,
 } from '@components';
 
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions, gradients } from '@foundation';
@@ -42,6 +46,11 @@ const MatchSuccessModal = ({
   const { data: dob = '' } = useUserDetailsQuery({
     select: (data) => data.dob,
   });
+  const { data: config } = useFetchInitData();
+  const timeLeft = useMemo(() => {
+    return `${config?.newMatchExpiryTimeHours ?? 24} hrs left!`;
+  }, [config?.newMatchExpiryTimeHours]);
+
   const age = getAge(new Date(dob));
   const isUnderage = age ? age < 18 : false;
 
@@ -231,7 +240,7 @@ const MatchSuccessModal = ({
                     : styles.timerTextblue
                 }
               >
-                48 hrs left!
+                {timeLeft}
               </StyledText>
             </View>
           </View>

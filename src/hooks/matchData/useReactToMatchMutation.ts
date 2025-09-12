@@ -335,6 +335,10 @@ const useReactToMatchMutation = ({
               data.itemsAllocated?.readReceipt >= 0
                 ? data.itemsAllocated?.readReceipt
                 : oldData.itemsAllocated?.readReceipt,
+            rematch:
+              data.itemsAllocated?.rematch >= 0
+                ? data.itemsAllocated?.rematch
+                : oldData.itemsAllocated?.rematch,
             candle:
               data.itemsAllocated?.candle >= 0
                 ? data.itemsAllocated?.candle
@@ -393,6 +397,10 @@ const useReactToMatchMutation = ({
               data.itemsAvailable?.readReceipt >= 0
                 ? data.itemsAvailable?.readReceipt
                 : oldData.itemsAvailable?.readReceipt,
+            rematch:
+              data.itemsAvailable?.rematch >= 0
+                ? data.itemsAvailable?.rematch
+                : oldData.itemsAvailable?.rematch,
             candle:
               data.itemsAvailable?.candle >= 0
                 ? data.itemsAvailable?.candle

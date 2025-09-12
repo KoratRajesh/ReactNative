@@ -180,6 +180,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
+  const shortcutProfile = route.params.userProfile;
+  const profileId = route.params.exhaustionProfileId;
 
   const matchProfileData = useMemo(() => {
     if (matchList.length > 0) {
@@ -189,14 +191,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [matchList]);
 
   useEffect(() => {
-    if (matchList.length > 0 && route.params.type === 'pending') {
+    if (
+      shortcutProfile === undefined &&
+      profileId === undefined &&
+      matchList.length > 0 &&
+      route.params.type === 'pending'
+    ) {
       primitiveStorage.set(
         MetaInfoStorageKeys.MatchRecData,
         JSON.stringify(matchList)
       );
       primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
     }
-  }, [matchList, route.params.type]);
+  }, [matchList, profileId, route.params.type, shortcutProfile]);
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
@@ -246,11 +253,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   );
 
   const [isGet2xModalVisible, setIsGet2xModalVisible] = useState(false);
-  const profileId = route.params.exhaustionProfileId;
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
-  const shortcutProfile = route.params.userProfile;
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -496,9 +501,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (filterList.length === 0) {
       return navigateBack();
     }
+    const shortcutUserId = shortcutProfile?.otherUserProfile?.userId;
     const liveIndex = filterList.findIndex(
-      (p) =>
-        p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
+      (p) => p.otherUserProfile.userId === shortcutUserId
     );
     let nextIndex: number = 0;
     if (liveIndex >= 0) {
@@ -514,8 +519,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
     const nextMatch = filterList[nextIndex];
     const isSameProfile =
-      nextMatch?.otherUserProfile?.userId ===
-      shortcutProfile?.otherUserProfile?.userId;
+      nextMatch?.otherUserProfile?.userId === shortcutUserId;
     if (!nextMatch || isSameProfile) {
       return navigateBack();
     }
@@ -637,13 +641,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const commonMixPanelProperties = useMemo(() => {
-    const profileData = shortcutProfile
-      ? shortcutProfile?.otherUserProfile
-      : profileId && twoXMemeProfile
-      ? twoXMemeProfile?.otherUserProfile
-      : matchProfileData?.otherUserProfile;
+    const profileData = localMatchData?.otherUserProfile;
     if (!profileData) return {};
     return {
+      screen: 'MatchRec Screen',
       myUserId: userDetails?.userId ?? -1,
       myGender: userDetails?.gender ?? '',
       otherUserId: profileData.userId ?? -1,
@@ -663,12 +664,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     };
   }, [
     complimentCount,
-    matchProfileData?.otherUserProfile,
+    localMatchData?.otherUserProfile,
     nudgePrompted,
-    profileId,
     shortcutProfile,
     superLikeCount,
-    twoXMemeProfile,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -703,13 +702,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const reportProfile = useCallback(
     (data: ReportFnProps) => {
-      // if (matchProfileData) {
       logEvent(EventEnum.MatchRecCard, 'Report Profile', {
         ...data,
         matchType:
           route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
       });
-      // }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
       unmatchMutate({
@@ -855,6 +852,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     closeShortcutModal();
   }, [logEvent, navigation, onPaymentSuccess]);
 
+  const callSchmoozeEvent = useCallback(() => {
+    logEvent(EventEnum.MatchRecCard, 'Schmooze Sent');
+  }, [logEvent]);
+
   //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -862,6 +863,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     isPopularOrFreeModalShown.current = true;
     setIsFreeComModalVisible(true);
   }, [logEvent]);
+
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (show2XBlocker) {
@@ -920,7 +922,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       setAction(type);
-      if (config && (localMatchData || matchProfileData)) {
+      if (config && localMatchData) {
         primitiveStorage.set(
           MetaInfoStorageKeys.LatestReactionOnMatchRec,
           type
@@ -964,11 +966,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
         const nudgeShown = localComplimentMeta?.nudgeShown;
 
+        if (type === 'schmooze') {
+          callSchmoozeEvent();
+        }
         mutate({
-          matchId:
-            localMatchData?.otherUserProfile?.userId ??
-            matchProfileData?.otherUserProfile?.userId ??
-            -1,
+          matchId: localMatchData?.otherUserProfile?.userId ?? -1,
           isVerified:
             localMatchData?.otherUserProfile.isProfileVerified ?? false,
           payload: {
@@ -1013,7 +1015,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       checkShortcutNudgeLogic,
       totalBackgroundTime,
       localMatchData,
-      matchProfileData,
       log2xProfileEvent,
       route.params,
       navigation,
@@ -1029,6 +1030,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       updateInitData,
       findShortcutProfileIndex,
       navigateToShortcutNextProfile,
+      callSchmoozeEvent,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -1361,10 +1363,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const callViewProfile = useRef(false);
   useEffect(() => {
-    const userId =
-      shortcutProfile?.otherUserProfile?.userId ??
-      profileId ??
-      matchProfileData?.otherUserProfile?.userId;
+    const userId = localMatchData?.otherUserProfile.userId;
     if (!callViewProfile.current && userId) {
       viewProfileMutate({
         payload: {
@@ -1380,8 +1379,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [
     localMatchData?.otherUserProfile?.userId,
-    matchProfileData,
-    profileId,
     route.params.type,
     shortcutProfile,
     viewProfileMutate,
@@ -1397,6 +1394,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       // Prevent default behavior of leaving the screen
       if (
         e.data.action.type === 'GO_BACK' &&
+        shortcutProfile === undefined &&
         matchList.length > 0 &&
         !allowBackActionRef.current
       ) {
@@ -1416,13 +1414,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       // Prompt the user before leaving the screen
     });
     return listener;
-  }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
+  }, [
+    navigation,
+    matchList,
+    shortcutProfile,
+    queryClient,
+    onDismissSchmoozedYouSheet,
+  ]);
 
   // useScreenCapture();
-  const showPendingMatch = useMemo(
-    () => !!matchProfileData || !!twoXMemeProfile || !!localMatchData,
-    [matchProfileData, twoXMemeProfile, localMatchData]
-  );
   const showCloseButton = useMemo(
     () => shortcutProfile !== undefined || !!profileId,
     [profileId, shortcutProfile]
@@ -1433,11 +1433,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
           <Header showCloseButton={showCloseButton} onTapClose={onTapClose} />
-          <Show when={showPendingMatch}>
+          {localMatchData ? (
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
               backgroundTime={totalBackgroundTime}
+              data={localMatchData}
               forShortcut={shortcutProfile !== undefined}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
@@ -1447,11 +1448,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
               variant="green"
-              data={
-                matchProfileData
-                  ? matchProfileData
-                  : localMatchData ?? twoXMemeProfile
-              }
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
@@ -1462,7 +1458,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 show2XBlocker ? onPressComplimentButton : undefined
               }
             />
-          </Show>
+          ) : null}
         </View>
         <ModalProvider
           invoiceTitle={invoiceTitle}
@@ -1509,8 +1505,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         backgroundComponent={({ ...props }) => (
           <UgcProfileSheet
             imageSource={selfProfilePhoto}
-            matchName={matchList[0].otherUserProfile.firstName}
-            ugcData={matchList[0].otherUserProfile.ugcUserData}
+            matchName={localMatchData?.otherUserProfile?.firstName ?? ''}
+            ugcData={localMatchData?.otherUserProfile?.ugcUserData}
             {...props}
           />
         )}

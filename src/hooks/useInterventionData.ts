@@ -37,6 +37,7 @@ export type QueryData = {
     highlightedWords: string[];
     oldScore: number;
   };
+  showRenewalOffer: boolean;
   showWeekendOffer: boolean;
   showWelcomeOffer: {
     showIntervention: boolean;

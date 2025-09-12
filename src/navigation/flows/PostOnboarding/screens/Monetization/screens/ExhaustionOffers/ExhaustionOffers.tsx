@@ -1,12 +1,4 @@
-import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
-import {
-  useFetchSingleFlowProducts,
-  useOfferLimitMutation,
-  useSaveOfferInteractionMutation,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   Linking,
@@ -15,32 +7,40 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
+import { ErrorData, OnClickPlan, Props } from './types';
 import {
-  generatePlanLabelInfoForFlow,
-  getMetricsFromLabel,
-  getUniqueSkusForFlow,
-} from '../../utils';
+  FlowScreenProductsResponse,
+  ProductDetails,
+  SaveOfferInteractionPayload,
+} from '@api/v1/products/types';
 import {
   LoaderModal,
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { ErrorData, OnClickPlan, Props } from './types';
-
+import { colors, dimensions, gradients } from '@foundation';
 import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  SaveOfferInteractionPayload,
-} from '@api/v1/products/types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+  generatePlanLabelInfoForFlow,
+  getMetricsFromLabel,
+  getUniqueSkusForFlow,
+} from '../../utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchSingleFlowProducts,
+  useOfferLimitMutation,
+  useSaveOfferInteractionMutation,
+} from '@hooks';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OfferCard } from './components';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getProducts } from 'react-native-iap';
 import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
@@ -52,6 +52,10 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: flowNameMap[route.params.groupType],
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: flowNameMap[route.params.groupType],
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -113,18 +117,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
-
-  // const assetMeta: CardMetaItem = useMemo(() => {
-  //   if (!offerProducts)
-  //     return {
-  //       footerText: '',
-  //       titleDesc: '',
-  //       itemDescUrl: '',
-  //     };
-  //   return offerProducts.cardMeta[
-  //     purchasableGroupTypesMap[route.params.groupType]
-  //   ];
-  // }, [offerProducts, route.params.groupType]);
 
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
@@ -303,20 +295,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     return findSku(purchaseProducts?.productDetails ?? []);
   }, [purchaseProducts?.productDetails, selectedBasePlan?.productSkuId]);
 
-  // const selectedSku: SKU | undefined = useMemo(() => {
-  //   const findSku = (data?: Record<string, SKU[]>) =>
-  //     data?.[route.params.groupType]?.find(
-  //       (item) => item?.skuId === selectedBasePlan?.skuId
-  //     );
-
-  //   return findSku(offerProducts?.data) ?? findSku(products?.data);
-  // }, [
-  //   offerProducts,
-  //   products,
-  //   route.params.groupType,
-  //   selectedBasePlan?.skuId,
-  // ]);
-
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
@@ -325,18 +303,9 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     },
     'offer',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
-
-  // const consumableBaseplans: Baseplan[] = useMemo(() => {
-  //   const plans = getConsumableOfferBaseplans(route.params.groupType);
-  //   return plans;
-  // }, [getConsumableOfferBaseplans, route.params.groupType]);
-
-  // const subscriptionBaseplans: Baseplan[] = useMemo(() => {
-  //   const plans = getSubscriptionOfferBaseplans(route.params.groupType);
-  //   return plans;
-  // }, [getSubscriptionOfferBaseplans, route.params.groupType]);
 
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
@@ -392,40 +361,54 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   const onPressPurchase = useCallback(async () => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
-    const offerId = selectedBasePlan?.offerIdentifier ?? '';
     setHasInitiatedPurchase(true);
+
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
       validityCount,
       validityType,
-      product_sku_id: selectedBasePlan?.productSkuId ?? '',
-      base_pkan_identifier: selectedBasePlan?.basePlanIdentifier ?? '',
+      product_sku_id: productSkuId,
+      base_pkan_identifier: basePlanIdentifier,
     });
-    startLoading();
-    if (
-      route.params.groupType === 'SUBSCRIPTION' &&
-      validityType !== 'Lifetime'
-    ) {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+    if (route.params.groupType === 'SUBSCRIPTION') {
+      const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+          );
+        } else if (
+          offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            productSkuId,
+            basePlanIdentifier,
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
+        startLoading();
         initiateSubscription(
-          selectedBasePlan?.productSkuId ?? '',
-          selectedBasePlan?.basePlanIdentifier ?? '',
-          offerId
+          productSkuId,
+          basePlanIdentifier,
+          offerIdentifier,
+          undefined
         );
       }
     } else {
-      initiatePurchase(selectedBasePlan?.productSkuId ?? '');
+      startLoading();
+      initiatePurchase(productSkuId);
     }
   }, [
     buttonLabel,
@@ -434,10 +417,12 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     selectedBasePlan?.basePlanIdentifier,
     selectedBasePlan?.isOffer,
     selectedBasePlan?.offerCode,
+    selectedBasePlan?.offerType,
     logPurchaseScreenEvents,
     route.params.groupType,
     startLoading,
     isIosSubscriptionOffersEnabled,
+    offerSignatures,
     initiateSubscription,
     initiatePurchase,
   ]);

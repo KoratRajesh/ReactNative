@@ -1,0 +1,5 @@
+const constants = {
+  MS_IN_HOUR: 3600000,
+  MS_IN_TWO_DAYS: 2 * 24 * 3600000,
+};
+export default constants;

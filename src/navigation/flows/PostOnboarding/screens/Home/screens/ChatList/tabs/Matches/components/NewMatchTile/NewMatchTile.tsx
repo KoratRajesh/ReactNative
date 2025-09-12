@@ -3,21 +3,28 @@ import { Circle, Svg } from 'react-native-svg';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import styles from './styles';
 import type { Props, RingProps } from './types';
-import { colors } from '@foundation';
+import { colors, constants } from '@foundation';
 import { useMemo } from 'react';
-
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
+import { RefreshIcon, Show } from '@components';
 
 const NewMatchTile = ({
   createdAt,
   profilePicUrl,
   onPress,
   matchtype,
+  expireAfter,
+  totalTime,
 }: Props) => {
-  const msLeft = createdAt + MS_IN_TWO_DAYS - Date.now();
-  const percentLeft = (msLeft * 100) / MS_IN_TWO_DAYS;
-  const showTile = msLeft > 0;
+  const msLeft =
+    (expireAfter ?? createdAt + constants.MS_IN_TWO_DAYS) - Date.now();
+  const showRematch = msLeft < 1;
+  const expireTime = expireAfter
+    ? totalTime * constants.MS_IN_HOUR
+    : constants.MS_IN_TWO_DAYS;
+  const percentLeft = showRematch
+    ? 100
+    : Math.max((msLeft * 100) / expireTime, 0);
+
   const badgeSource: Source | null = useMemo(() => {
     switch (matchtype) {
       case 'COMPLIMENT':
@@ -29,8 +36,6 @@ const NewMatchTile = ({
     }
   }, [matchtype]);
 
-  if (!showTile) return null;
-
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.ringWrapper}>
@@ -41,7 +46,14 @@ const NewMatchTile = ({
         source={{ uri: profilePicUrl, cache: 'web' }}
         style={styles.image}
       />
-      {badgeSource ? (
+      <Show when={showRematch}>
+        <View style={styles.imageOverlay} />
+      </Show>
+      {showRematch ? (
+        <View style={styles.rematchIconWrap}>
+          <RefreshIcon color={colors.primary.yaleBlue} size={12} />
+        </View>
+      ) : badgeSource ? (
         <FastImage
           resizeMode="contain"
           source={badgeSource}

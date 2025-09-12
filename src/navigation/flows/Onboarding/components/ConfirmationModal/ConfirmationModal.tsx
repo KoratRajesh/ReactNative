@@ -15,11 +15,12 @@ const ConfirmationModal = ({
   cancelText = 'No',
   showPrimaryButton = false,
   exactMatch = false,
+  iconWrapperStyle=null
 }: Props) => {
   return (
     <View style={[styles.wrapper, icon ? styles.withIcon : styles.withoutIcon]}>
       <Show when={!!icon}>
-        <View style={styles.iconWraper}>{icon}</View>
+        <View style={iconWrapperStyle || styles.iconWraper}>{icon}</View>
       </Show>
       <View style={styles.titleWraper}>
         <HighlightedText

@@ -46,6 +46,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       openPickupLineSheet,
       usermatchType,
       showAiPickupline,
+      rematchInfo,
+      _aiHelperCallback,
     },
     listRef
   ) => {
@@ -298,10 +300,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return (
             <View style={messageWrapperStyle}>
               <Message
+                enableNewLongPressUi
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 data={{
@@ -314,11 +319,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onRetry={onRetry}
               />
               <Message
+                enableNewLongPressUi
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 data={jsonMessage}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 onClickAppAction={onClickAppAction}
@@ -392,11 +400,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         return (
           <View style={messageWrapperStyle}>
             <Message
+              enableNewLongPressUi
+              _aiHelperCallback={_aiHelperCallback}
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
               data={jsonMessage}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
+              rematchInfo={rematchInfo}
               selfUserId={selfId}
               usermatchType={usermatchType}
               onClickAppAction={onClickAppAction}
@@ -471,10 +482,12 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         highlightIndex,
         selfId,
         messages,
+        _aiHelperCallback,
         avatarUrl,
         chatRoomId,
         isDeleted,
         otherUserName,
+        rematchInfo,
         usermatchType,
         openReportSheets,
         showAiPickupline,
@@ -688,6 +701,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     data={lastMessage!}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
+                    rematchInfo={rematchInfo}
                     selfUserId={selfId}
                     usermatchType={usermatchType}
                     onReportProfile={openReportSheets}

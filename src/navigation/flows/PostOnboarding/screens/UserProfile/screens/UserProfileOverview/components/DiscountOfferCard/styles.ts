@@ -1,5 +1,6 @@
 import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
+const BG_COLOR = '#FFFFFF80';
 
 const styles = StyleSheet.create({
   bgImage: {
@@ -16,6 +17,15 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 12,
   },
+  insideWrapper: {
+    alignItems: 'center',
+    borderColor: colors.common.white,
+    borderRadius: 20,
+    borderWidth: 2,
+    flex: 1,
+    justifyContent: 'center',
+    margin: 4,
+  },
   premiumLogo: {
     alignSelf: 'center',
     height: 24,
@@ -26,11 +36,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   wrapper: {
-    alignItems: 'center',
+    backgroundColor: BG_COLOR,
     borderRadius: 20,
-    height: 150,
-    justifyContent: 'center',
-    width: 150,
+    height: 154,
+    width: 154,
   },
 });
 

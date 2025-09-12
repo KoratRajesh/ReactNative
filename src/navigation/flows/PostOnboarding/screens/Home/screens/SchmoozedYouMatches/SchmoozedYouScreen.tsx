@@ -328,10 +328,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   // }, [queryClient]);
 
   const goToProfileScreen = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Opened',
-    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },

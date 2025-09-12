@@ -33,6 +33,9 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      if (!userId) {
+        throw new Error('Invalid user ID');
+      }
 
       const data = await getOtherUserProfile({
         authToken,
@@ -43,6 +46,7 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
+    staleTime: Infinity,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
     },

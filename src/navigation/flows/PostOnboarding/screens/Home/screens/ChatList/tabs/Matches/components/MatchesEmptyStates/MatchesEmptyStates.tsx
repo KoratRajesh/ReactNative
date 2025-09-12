@@ -548,9 +548,13 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
       title="Want to be noticed? Send them a Supervibe to be the first like they see."
       button={
         <PrimaryButton
-          icon={<SupervibeIcon />}
           label="Get Supervibes"
           size="md"
+          icon={
+            <View style={{ top: 1 }}>
+              <SupervibeIcon />
+            </View>
+          }
           onPress={() => onPressUpgrade('button')}
         />
       }

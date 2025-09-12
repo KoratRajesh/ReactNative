@@ -183,7 +183,10 @@ import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
+import { constants } from '@foundation';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -384,6 +387,10 @@ const screenConfig = [
     name: 'BehaviorScore',
     component: BehaviorScoreScreen,
   },
+  {
+    name: 'GenieSettings',
+    component: GenieSettingsScreen,
+  },
 ] as const;
 
 const PostOnboardingFlow = () => {
@@ -506,6 +513,9 @@ const PostOnboardingFlow = () => {
     user?.humanFaceReviewState,
     user?.shouldForceVerify,
   ]);
+  useEffect(() => {
+    getGenieChatroomsCountAndSendAnalytics(user?.userId);
+  }, [user?.userId]);
 
   useEffect(() => {
     if (showForceVerifyModal || isBlockerModalVisible) {
@@ -1360,9 +1370,16 @@ const PostOnboardingFlow = () => {
   }, [navigation]);
 
   const handleChatRouting = useCallback(
-    (data, checkForOpenChatroom) => {
+    async (data, checkForOpenChatroom) => {
       const chatRoomId = data['chatroomId'];
-
+      if (data['campaign_code'] === 'match_expiry_timer') {
+        const chatroomData = await getChatroomData(chatRoomId, 'MATCH');
+        const msLeft =
+          (chatroomData?.expireAfter ??
+            (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+          Date.now();
+        if (msLeft < 0) return;
+      }
       if (checkForOpenChatroom) {
         const state = navigation.getState();
         if (!state) {
@@ -2186,7 +2203,10 @@ const PostOnboardingFlow = () => {
     const selfUser = chatroomData?.userList.find(
       (user) => user.userId === userId
     );
-
+    const msLeft =
+      (chatroomData?.expireAfter ??
+        (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now();
+    if (msLeft < 0) return;
     if (!shouldShowChatroom(chatroomData, selfUser, userId)) {
       return;
     }
@@ -2769,6 +2789,19 @@ const PostOnboardingFlow = () => {
               interventionData.subtype === 'REFETCH_ALL'
             ) {
               refetchAllProducts();
+            } else if (
+              interventionData.type === 'RENEWAL_OFFER' &&
+              interventionData.subtype === 'TRIGGER'
+            ) {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showRenewalOffer: true,
+                  };
+                }
+              );
             } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'

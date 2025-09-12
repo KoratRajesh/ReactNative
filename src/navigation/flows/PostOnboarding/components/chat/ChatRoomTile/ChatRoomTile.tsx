@@ -37,6 +37,7 @@ const ChatRoomTile = ({
   otherUserId,
   isCatfish,
   matchtype,
+  isExpired = false,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -47,6 +48,7 @@ const ChatRoomTile = ({
    */
 
   const lastMessageLabel = useMemo(() => {
+    if (!isDeleted && isExpired) return '⏱️ This match expired';
     if (isDeleted) {
       return 'left the chat';
     }
@@ -77,9 +79,12 @@ const ChatRoomTile = ({
       default:
         return 'Start your chat :)';
     }
-  }, [lastMessageDetails, isDeleted]);
+  }, [isExpired, isDeleted, lastMessageDetails]);
 
   const tagConfig = useMemo(() => {
+    if (!isDeleted && isExpired) {
+      return { isVisible: true, color: 'blue' as const, label: 'Rematch' };
+    }
     if (isDeleted || otherUserId === SCHMOOZE_STORIES_USER_ID) {
       return { isVisible: false, color: 'blue' as const, label: 'New' };
     }
@@ -93,7 +98,13 @@ const ChatRoomTile = ({
     }
 
     return { isVisible: false, color: 'blue' as const, label: 'New' };
-  }, [lastMessageDetails, isMessageSentBySelf, isDeleted, otherUserId]);
+  }, [
+    isExpired,
+    isDeleted,
+    otherUserId,
+    lastMessageDetails,
+    isMessageSentBySelf,
+  ]);
 
   const badgeSource: Source | undefined = useMemo(() => {
     switch (matchtype) {
@@ -138,6 +149,9 @@ const ChatRoomTile = ({
           source={profileImageSource}
           style={styles.avatar}
         />
+        <Show when={!isDeleted && isExpired}>
+          <View style={styles.imageOverlay} />
+        </Show>
         <Show
           when={!!isCatfish}
           fallback={
@@ -166,7 +180,7 @@ const ChatRoomTile = ({
             {displayName}
           </StyledText>
           <View style={styles.messageWrapper}>
-            <Show when={!!lastMessageDetails}>
+            <Show when={!!lastMessageDetails && !isExpired}>
               <MessageIconsRow
                 isSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessageDetails!}

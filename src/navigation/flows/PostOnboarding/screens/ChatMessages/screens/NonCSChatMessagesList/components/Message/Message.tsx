@@ -30,7 +30,7 @@ import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import POVCard from '../POVCard';
 import { QueryKeyGenerator } from '@utils';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -54,6 +54,9 @@ const Message = ({
   onReportProfile,
   isCommunityChat,
   usermatchType,
+  rematchInfo,
+  enableNewLongPressUi,
+  _aiHelperCallback,
   ...props
 }: Props) => {
   // const navigation = useNavigation<NavigationProp>();
@@ -72,7 +75,9 @@ const Message = ({
     case 'povReply':
       return (
         <UserSentMessageWithGesture
+          _aiHelperCallback={_aiHelperCallback}
           chatRoomId={chatRoomId}
+          enableNewLongPressUi={enableNewLongPressUi}
           isBotChatroom={isAIBotChatroom}
           isCommunityChat={isCommunityChat}
           message={data}
@@ -135,8 +140,10 @@ const Message = ({
       } else {
         return (
           <UserSentMessageWithGesture
+            _aiHelperCallback={_aiHelperCallback}
             chatRoomId={chatRoomId}
             chatroomIdentifier={chatroomIdentifier}
+            enableNewLongPressUi={enableNewLongPressUi}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -204,6 +211,15 @@ const Message = ({
             //   });
             // }}
           />
+          <Show when={rematchInfo !== undefined}>
+            <View style={styles.rematchInfo}>
+              <FastImage
+                source={require('@images/common/re-match.webp')}
+                style={{ height: 20, aspectRatio: 1 }}
+              />
+              <StyledText variant="b2-m">{rematchInfo}</StyledText>
+            </View>
+          </Show>
         </View>
       );
 
@@ -227,6 +243,7 @@ const UserSentMessageWithGesture = ({
   isDeletedChatroom,
   matchProfilePhoto,
   message,
+  enableNewLongPressUi,
   onClickAppAction,
   onPressFeedback,
   onPressReply,
@@ -234,6 +251,7 @@ const UserSentMessageWithGesture = ({
   otherUserName,
   selfUserId,
   isCommunityChat,
+  _aiHelperCallback,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -263,6 +281,8 @@ const UserSentMessageWithGesture = ({
             navigation.navigate('SelectedChatMessage', {
               chatRoomId,
               message,
+              enableNewLongPressUi,
+              _aiHelperCallback,
               otherUserName,
               chatroomIdentifier,
               isAIBotChatroom: isBotChatroom,
@@ -280,8 +300,10 @@ const UserSentMessageWithGesture = ({
       }
     }, 300);
   }, [
+    _aiHelperCallback,
     chatRoomId,
     chatroomIdentifier,
+    enableNewLongPressUi,
     isBotChatroom,
     isCommunityChat,
     message,

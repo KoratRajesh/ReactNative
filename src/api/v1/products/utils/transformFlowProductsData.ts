@@ -65,6 +65,7 @@ export const transformFlowDetailItems = (
         isDisabled: product.is_disabled,
         isDefaultSelected: product.is_default_selected,
         isOffer: product.is_offer,
+        offerType: product.offer_type,
         offerIdentifier: product.offer_identifier,
         offerCode: product.offer_code,
         availableOn: product.available_on,

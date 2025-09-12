@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Chip,
   Divider,
@@ -6,40 +7,43 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useFetchSingleFlowProducts, useOfferLimitMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
-import { usePurchaseHandler } from '../Monetization/hooks';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
+import { colors, dimensions } from '@foundation';
 import {
   generatePlanLabelInfoForFlow,
   getMetricsFromLabel,
   getUniqueSkusForFlow,
 } from '../Monetization/utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchSingleFlowProducts, useOfferLimitMutation } from '@hooks';
 
-import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import FastImage from '@d11/react-native-fast-image';
 import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
-import styles from './styles';
-import { Props } from './types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
+import { Props } from './types';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseDropOffFlow,
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: ProductFlow.PurchaseDropOffFlow,
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -250,51 +254,74 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     },
     'premium-discount',
     onSuccess,
-    onError
+    onError,
+    route.params.source
   );
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    const skuId = selectedBasePlan?.productSkuId ?? '';
-    const basePlanId = selectedBasePlan?.basePlanIdentifier ?? '';
-    const offerId = selectedBasePlan?.offerIdentifier ?? '';
+
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
+    const offerIdentifier = selectedBasePlan?.offerIdentifier;
 
     logPurchaseScreenEvents('Buy Button', {
-      groupType: 'SUBSCRIPTION',
+      groupType: selectedBasePlan?.groupType ?? '',
       validityCount,
       validityType,
-      product_sku_id: skuId,
-      base_pkan_identifier: basePlanId,
+      product_sku_id: productSkuId,
+      base_pkan_identifier: basePlanIdentifier,
     });
+    if (selectedBasePlan?.type === 'SUBSCRIPTION') {
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
 
-    const isLifetime = validityType === 'Lifetime';
-    startLoading();
-    if (isLifetime) {
-      initiatePurchase(skuId);
-    } else {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+          );
+        } else if (
+          offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            productSkuId,
+            basePlanIdentifier,
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
-        initiateSubscription(skuId, basePlanId, offerId);
+        startLoading();
+        initiateSubscription(
+          productSkuId,
+          basePlanIdentifier,
+          offerIdentifier,
+          undefined
+        );
       }
+    } else {
+      startLoading();
+      initiatePurchase(productSkuId);
     }
   }, [
     buttonLabel,
+    selectedBasePlan?.groupType,
     selectedBasePlan?.offerCode,
+    selectedBasePlan?.type,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
     selectedBasePlan?.offerIdentifier,
     selectedBasePlan?.isOffer,
+    selectedBasePlan?.offerType,
     logPurchaseScreenEvents,
     startLoading,
     initiatePurchase,
+    offerSignatures,
     isIosSubscriptionOffersEnabled,
     initiateSubscription,
   ]);
