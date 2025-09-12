@@ -35,10 +35,9 @@ const styles = StyleSheet.create({
     marginLeft: 20,
     marginRight: 20,
   },
-
   popularWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   premiumImage: {
-    aspectRatio: 1.76,
+    aspectRatio: 335 / 220,
     borderRadius: 12,
     width: designSystem.screenWidth - 40,
   },

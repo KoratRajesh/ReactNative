@@ -199,7 +199,7 @@ const PriceCard = ({
             <Show when={!hasDiscountedPrice(discountedPriceToRender)}>
               <StyledText
                 style={[styles.priceText, { alignSelf: 'center' }]}
-                variant="b1-m"
+                variant="b2"
               >
                 {suffixToRender}
               </StyledText>
@@ -220,39 +220,41 @@ const PriceCard = ({
                     isOfferActive
                   }
                 >
-                  <StyledText style={styles.originalPriceText} variant="b2-m">
+                  <StyledText style={styles.originalPriceText} variant="b2">
                     ₹
                   </StyledText>
                 </Show>
-                <StyledText style={styles.originalPrice} variant="b2-m">
-                  {isOfferActive
-                    ? getofferItems()?.priceBeforeDiscount ||
-                      discountedPriceToRender
-                    : discountedPriceToRender}
-                  {isOfferActive && !!discountedSuffixToRender ? (
-                    <StyledText style={styles.originalPriceText} variant="b2-m">
-                      {` `}
-                    </StyledText>
-                  ) : null}
-                  {isOfferActive ? (
-                    <StyledText
-                      variant="b2-m"
-                      style={[
-                        styles.originalPriceText,
-                        { alignSelf: 'flex-end', textDecorationLine: 'none' },
-                      ]}
-                    >
-                      {`${discountedSuffixToRender}`}
-                    </StyledText>
-                  ) : null}
-                </StyledText>
+                <Show when={!!isOfferActive}>
+                  <StyledText style={styles.originalPrice} variant="b2">
+                    {isOfferActive
+                      ? getofferItems()?.priceBeforeDiscount ||
+                        discountedPriceToRender
+                      : discountedPriceToRender}
+                    {isOfferActive && !!discountedSuffixToRender ? (
+                      <StyledText style={styles.originalPriceText} variant="b2">
+                        {` `}
+                      </StyledText>
+                    ) : null}
+                    {isOfferActive ? (
+                      <StyledText
+                        variant="b2"
+                        style={[
+                          styles.originalPriceText,
+                          { alignSelf: 'flex-end', textDecorationLine: 'none' },
+                        ]}
+                      >
+                        {`${discountedSuffixToRender}`}
+                      </StyledText>
+                    ) : null}
+                  </StyledText>
+                </Show>
               </StyledText>
               {!isOfferActive && (
                 <StyledText
                   style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
-                  variant="b2-m"
+                  variant="b2"
                 >
-                  {` ${discountedSuffixToRender}`}
+                  {`${discountedSuffixToRender}`}
                 </StyledText>
               )}
             </View>
