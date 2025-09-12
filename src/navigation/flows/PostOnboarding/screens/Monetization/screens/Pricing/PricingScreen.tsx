@@ -48,7 +48,7 @@ import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { QueryKeyGenerator } from '@utils';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
@@ -610,28 +610,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </View>
         <Show when={isCarouselSwipeable}>
           <View
-            style={[
-              styles.paginationContainer,
-              {
-                position: 'absolute',
-                left:
-                  Dimensions.get('window').width / 2 -
-                  purchaseProducts.length *
-                    ((purchaseProducts.length - 1) * 1.5),
-                top: bulletYOffset - 25,
-              },
-            ]}
+            style={[styles.paginationContainer, { top: bulletYOffset - 30 }]}
           >
-            {Array.from({ length: purchaseProducts.length }, (_, k) => k).map(
-              (num, i) => (
-                <Pagination
-                  key={num}
-                  backgroundColor={colors.primary.yaleBlue}
-                  currentIndex={index}
-                  index={i}
-                />
-              )
-            )}
+            <View style={styles.paginationInside}>
+              {Array.from({ length: purchaseProducts.length }, (_, k) => k).map(
+                (num, i) => (
+                  <Pagination
+                    key={num}
+                    backgroundColor={colors.theme.cta}
+                    currentIndex={index}
+                    index={i}
+                    normalWidth={5}
+                    normalColor={
+                      colors.typography.vampireBlack + convertBase100ToHex(20)
+                    }
+                  />
+                )
+              )}
+            </View>
           </View>
         </Show>
       </View>

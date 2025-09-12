@@ -28,6 +28,17 @@ const PriceCard = ({
     isConsumable,
     groupType
   );
+  const emptyDiscount: ViewStyle = useMemo(() => {
+    return {
+      backgroundColor: colors.common.transparent,
+      borderWidth: 1.2,
+      borderTopWidth: 0,
+      borderColor: isSelected
+        ? colors.greenShades.greenDull1
+        : colors.monoVariants.chillGrey_3,
+    };
+  }, [isSelected]);
+
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
       backgroundColor: isSelected
@@ -139,6 +150,15 @@ const PriceCard = ({
     }
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
+
+  const discountedInfo = useMemo(
+    () =>
+      discountPercentage && isOfferActive
+        ? `${discountPercentage}% OFF`
+        : discountToRender,
+    [discountPercentage, discountToRender, isOfferActive]
+  );
+
   return (
     <Pressable
       style={[styles.wrapper, topBgStyles, isOfferActive ? { flex: 1 } : {}]}
@@ -240,16 +260,20 @@ const PriceCard = ({
         </View>
       </View>
       <Show when={!isPremiumDiscount}>
-        <View style={[styles.discountWrapper, bottomBorderStyles]}>
+        <View
+          style={[
+            styles.discountWrapper,
+            bottomBorderStyles,
+            discountedInfo === '' && emptyDiscount,
+          ]}
+        >
           <StyledText
             variant="c1-m"
             style={{
               color: isSelected ? colors.common.white : colors.common.black,
             }}
           >
-            {discountPercentage && isOfferActive
-              ? `${discountPercentage}% OFF`
-              : discountToRender}
+            {discountedInfo}
           </StyledText>
           {offerTextComponent}
         </View>
