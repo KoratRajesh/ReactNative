@@ -48,7 +48,10 @@ export type PendingMatchRef = {
   scrollToTop: (animated: boolean) => void;
 };
 
-export const RetryAiComplimentCount = {
+export const AiComplimentMatchInfo = {
   userId: 0,
   count: 0,
+  orignalAiMsg: '',
+  optionIndex: 1,
+  isEdited: false,
 };

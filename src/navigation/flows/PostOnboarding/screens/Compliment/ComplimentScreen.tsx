@@ -30,7 +30,6 @@ import {
   useInitDataMutation,
   useUserDetailsQuery,
   ShortcutProfilesQueryData,
-  usePopulateChatInputQuery,
   useFetchSingleFlowProducts,
 } from '@hooks';
 
@@ -53,6 +52,7 @@ import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { AiComplimentMatchInfo } from '../../components/profile/PendingMatchCard/types';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -72,8 +72,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { data: offerLimits } = useFetchOfferLimits();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
-  const { data: inputText } = usePopulateChatInputQuery();
-  const aiComplimentString = useRef<string>('');
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
@@ -114,12 +112,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     });
     return unsubscribe;
   }, [navigation, route.params]);
-
-  useEffect(() => {
-    if (inputText) {
-      aiComplimentString.current = inputText.text;
-    }
-  }, [inputText, queryClient]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -406,7 +398,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           compliment_balance: availableItems?.itemsAvailable?.compliment ?? 0,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
-          ai_compliment: aiComplimentString.current,
+          ai_compliment: AiComplimentMatchInfo.orignalAiMsg,
+          option_index: AiComplimentMatchInfo.optionIndex,
         },
       });
     },
@@ -505,9 +498,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
       const nudgePrompted = route.params.nudgePrompted ?? false;
+      const is_edited =
+        AiComplimentMatchInfo.orignalAiMsg !== compliment.message;
       logComplementEvents('Send button clicked', {
         complimented_field: compliment.section,
+        is_edited: is_edited,
       });
+      AiComplimentMatchInfo.isEdited = is_edited;
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
         logEvents('Rizz Purchase Screen Appeared V2', {
           screen_ab_exp_variant: userType,
@@ -528,11 +525,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       } else {
         if (compliment.message.length > 0) {
           const compliments: Compliment[] = [];
-          if (aiComplimentString.current) {
-            compliment.aiMessage = aiComplimentString.current;
+          if (AiComplimentMatchInfo.orignalAiMsg.length > 0) {
+            compliment.aiMessage = AiComplimentMatchInfo.orignalAiMsg;
             const similarity = normalizedWordSimilarity(
               compliment.message,
-              aiComplimentString.current
+              AiComplimentMatchInfo.orignalAiMsg
             );
             compliment.aiMessageSimilarityScore = similarity;
           }
@@ -683,9 +680,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       QueryKeyGenerator.LocalComplimentData()
     );
     logComplementEvents('Complement sent', {
-      complimented_field: compData?.currentCompliment?.id ?? 'NA',
+      complimented_field:
+        compData?.currentCompliment?.complimentData?.section ??
+        compData?.currentCompliment?.id ??
+        'NA',
+      is_edited: AiComplimentMatchInfo.isEdited,
     });
-
     const rawTimeSpent = startTime > 0 ? Date.now() - startTime : 0;
     const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
     const complimentPayload: ReactToMatchData = {
@@ -724,7 +724,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressCompliment = useCallback(
-    (message) => {
+    (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       if (
         !localComplimentData ||

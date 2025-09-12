@@ -29,7 +29,7 @@ import { AiComplimentObject, Props } from './types';
 import Bullets from '@components/oasis/Carousel/Bullets';
 import { convertBase100ToHex } from '@utils';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { RetryAiComplimentCount } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
+import { AiComplimentMatchInfo } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
 import { Compliment } from '@types';
 import { useUpdateComplimentData } from '../../hooks';
 import remoteConfig from '@react-native-firebase/remote-config';
@@ -47,8 +47,8 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     enabled: true,
   });
   const [retryCount, setRetryCount] = useState(
-    RetryAiComplimentCount.userId === matchUserId
-      ? RetryAiComplimentCount.count
+    AiComplimentMatchInfo.userId === matchUserId
+      ? AiComplimentMatchInfo.count
       : 0
   );
   const [copiedIndex, setCopiedIndex] = useState(-1);
@@ -85,12 +85,14 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     if (isFetching) return;
     setCopiedIndex(currentIndex);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const complimentsData = data?.compliments ?? [];
     logEvent(EventEnum.RizzCenter, 'Copy Button', {
-      compliment: complimentsData[currentIndex]?.message?.trim(),
-      complimented_field: complimentsData[currentIndex]?.section ?? '',
+      compliment: complimentList[currentIndex]?.message?.trim(),
+      complimented_field: complimentList[currentIndex]?.section ?? '',
       option_index: currentIndex + 1,
     });
+    AiComplimentMatchInfo.orignalAiMsg =
+      data?.compliments[currentIndex].message.trim() ?? '';
+    AiComplimentMatchInfo.optionIndex = currentIndex + 1;
     Clipboard.setString(complimentList[currentIndex].message?.trim());
   };
 
@@ -245,11 +247,11 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     if (isFetching) return;
     const count = retryCount + 1;
     setRetryCount((prev) => prev + 1);
-    if (RetryAiComplimentCount.userId !== matchUserId) {
-      RetryAiComplimentCount.userId = matchUserId;
-      RetryAiComplimentCount.count = 0;
+    if (AiComplimentMatchInfo.userId !== matchUserId) {
+      AiComplimentMatchInfo.userId = matchUserId;
+      AiComplimentMatchInfo.count = 0;
     }
-    RetryAiComplimentCount.count = count;
+    AiComplimentMatchInfo.count = count;
     const complimentsData = data?.compliments;
     if (complimentsData && complimentsData.length > count) {
       const totalData = count + 1;
@@ -275,6 +277,13 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
   const dataSet = useRef(false);
   useEffect(() => {
     if (dataSet.current) return;
+    if (AiComplimentMatchInfo.userId !== matchUserId) {
+      AiComplimentMatchInfo.userId = matchUserId;
+      AiComplimentMatchInfo.count = 0;
+      AiComplimentMatchInfo.orignalAiMsg = '';
+      AiComplimentMatchInfo.optionIndex = 0;
+      AiComplimentMatchInfo.isEdited = false;
+    }
     const complimentsData = data?.compliments;
     if (complimentsData && complimentsData.length > 0) {
       setComplimentList(complimentsData.slice(0, retryCount + 1) ?? []);
@@ -285,6 +294,9 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
 
   const onPressSend = () => {
     const currentIndexData = complimentList[currentIndex];
+    AiComplimentMatchInfo.orignalAiMsg =
+      data?.compliments[currentIndex].message.trim() ?? '';
+    AiComplimentMatchInfo.optionIndex = currentIndex + 1;
     onSend(currentIndexData.message?.trim());
   };
 
