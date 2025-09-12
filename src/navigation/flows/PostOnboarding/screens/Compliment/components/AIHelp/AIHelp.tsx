@@ -27,14 +27,13 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useSharedValue } from 'react-native-reanimated';
 import { AiComplimentObject, Props } from './types';
 import Bullets from '@components/oasis/Carousel/Bullets';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
+import { convertBase100ToHex } from '@utils';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { RetryAiComplimentCount } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
-import { useQueryClient } from '@providers';
-import { OtherUserMedia } from '@api/v3/matches/types';
 import { Compliment } from '@types';
 import { useUpdateComplimentData } from '../../hooks';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { SectionType } from '../../types';
 
 const bgGadient = ['#0C6267', '#04242A'] as const;
 const COMPLIMENT_MAX_LENGTH = 180;
@@ -47,7 +46,11 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     otherUserId: matchUserId,
     enabled: true,
   });
-  const [retryCount, setRetryCount] = useState(0);
+  const [retryCount, setRetryCount] = useState(
+    RetryAiComplimentCount.userId === matchUserId
+      ? RetryAiComplimentCount.count
+      : 0
+  );
   const [copiedIndex, setCopiedIndex] = useState(-1);
   const [currentIndex, setCurrentIndex] = useState(0);
   const sharedActiveIndex = useSharedValue(0);
@@ -55,15 +58,6 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
   const [complimentList, setComplimentList] = useState<AiComplimentObject[]>(
     []
   );
-  const queryClient = useQueryClient();
-  useEffect(() => {
-    if (RetryAiComplimentCount.userId === matchUserId) {
-      setRetryCount(RetryAiComplimentCount.count);
-    } else {
-      RetryAiComplimentCount.userId = matchUserId;
-      RetryAiComplimentCount.count = 0;
-    }
-  }, [matchUserId]);
 
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
   const logEvent = useCallback(
@@ -88,34 +82,16 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
   );
 
   const onPressCopy = () => {
+    if (isFetching) return;
     setCopiedIndex(currentIndex);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    const complimentsData = data?.compliments ?? [];
     logEvent(EventEnum.RizzCenter, 'Copy Button', {
-      compliment: data?.compliments[currentIndex]?.message?.trim(),
-      complimented_field: data?.compliments[currentIndex]?.section ?? '',
+      compliment: complimentsData[currentIndex]?.message?.trim(),
+      complimented_field: complimentsData[currentIndex]?.section ?? '',
       option_index: currentIndex + 1,
     });
     Clipboard.setString(complimentList[currentIndex].message?.trim());
-  };
-
-  const onPressRetryCompliment = () => {
-    const count = retryCount + 1;
-    setRetryCount((prev) => prev + 1);
-    const complimentsData = data?.compliments ?? [];
-    setComplimentList(complimentsData.slice(0, count) ?? []);
-    logEvent(EventEnum.RizzCenter, 'Retry Button', {
-      compliment: complimentsData[count]?.message?.trim(),
-      complimented_field: complimentsData[count]?.section ?? '',
-      retryCount: count,
-    });
-    RetryAiComplimentCount.count = count;
-    setTimeout(() => {
-      const indexCount = count;
-      flatListRef.current?.scrollToIndex({
-        index: indexCount,
-        animated: true,
-      });
-    }, 500);
   };
 
   const handleEditMessage = (index: number, newMessage: string) => {
@@ -151,9 +127,79 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
   );
 
   const { updateComplimentData } = useUpdateComplimentData();
-  const setComplimentData = useCallback(
-    (currentItem: OtherUserMedia) => {
+  const setPromptComplimentData = useCallback(() => {
+    if (localMatch.otherUserProfile.bioPromptResponses.length > 0) {
+      const currentItem = localMatch.otherUserProfile.bioPromptResponses[0];
       if (!currentItem) return;
+      const { prompt, response } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id: 0,
+          meta: {
+            bio: response,
+            prompt,
+          },
+        },
+        section: 'PROMPTS',
+        meta: {
+          prompts: {
+            bio: response,
+            prompt,
+          },
+        },
+      };
+      updateComplimentData(compliment);
+    }
+  }, [localMatch.otherUserProfile.bioPromptResponses, updateComplimentData]);
+
+  const setArtistComplimentData = useCallback(() => {
+    if (localMatch.otherUserProfile.artists.length > 0) {
+      const currentItem = localMatch.otherUserProfile.artists[0];
+      const { id, thumbnailUrl, name } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id,
+          url: thumbnailUrl,
+        },
+        section: 'ARTISTS',
+        version: 2,
+        meta: {
+          artists: {
+            url: thumbnailUrl,
+            id,
+            name,
+          },
+        },
+      };
+      updateComplimentData(compliment);
+    }
+  }, [localMatch.otherUserProfile.artists, updateComplimentData]);
+
+  const setBinglistComplimentData = useCallback(() => {
+    if (localMatch.otherUserProfile.watchlist.length > 0) {
+      const currentItem = localMatch.otherUserProfile.watchlist[0];
+      const { id, thumbnailUrl } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id,
+          url: thumbnailUrl,
+        },
+        section: 'WATCHLIST',
+        version: 2,
+        meta: {
+          watchlist: {
+            id,
+            url: thumbnailUrl,
+          },
+        },
+      };
+      updateComplimentData(compliment);
+    }
+  }, [localMatch.otherUserProfile.watchlist, updateComplimentData]);
+
+  const setPhotoComplimentData = useCallback(() => {
+    if (localMatch.otherUserProfile.userMedia.length > 0) {
+      const currentItem = localMatch.otherUserProfile.userMedia[0];
       const { photoUrl, userMediaId, thumbnailUrl } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
@@ -171,63 +217,75 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
         },
       };
       updateComplimentData(compliment);
+    }
+  }, [localMatch.otherUserProfile.userMedia, updateComplimentData]);
+
+  const setCurrentIndexBasedData = useCallback(
+    (section: SectionType) => {
+      console.log('=====>', section);
+      if (section === 'PHOTO_DUMP') {
+        setPhotoComplimentData();
+      } else if (section === 'ARTISTS') {
+        setArtistComplimentData();
+      } else if (section === 'WATCHLIST') {
+        setBinglistComplimentData();
+      } else if (section === 'PROMPTS') {
+        setPromptComplimentData();
+      }
     },
-    [updateComplimentData]
+    [
+      setArtistComplimentData,
+      setBinglistComplimentData,
+      setPhotoComplimentData,
+      setPromptComplimentData,
+    ]
   );
 
+  const onPressRetryCompliment = () => {
+    if (isFetching) return;
+    const count = retryCount + 1;
+    setRetryCount((prev) => prev + 1);
+    if (RetryAiComplimentCount.userId !== matchUserId) {
+      RetryAiComplimentCount.userId = matchUserId;
+      RetryAiComplimentCount.count = 0;
+    }
+    RetryAiComplimentCount.count = count;
+    const complimentsData = data?.compliments;
+    if (complimentsData && complimentsData.length > count) {
+      const totalData = count + 1;
+      setComplimentList(complimentsData.slice(0, totalData));
+      const compData = complimentsData[count];
+      logEvent(EventEnum.RizzCenter, 'Retry Button', {
+        compliment: compData.message.trim(),
+        complimented_field: compData.section,
+        retryCount: count,
+      });
+      setCurrentIndexBasedData(compData.section);
+      setTimeout(() => {
+        const indexCount = count;
+        flatListRef.current?.scrollToIndex({
+          index: indexCount,
+          animated: true,
+        });
+      }, 500);
+    }
+  };
+
+  // PROMPTS - WATCHLIST - ARTISTS - PHOTO_DUMP
   const dataSet = useRef(false);
   useEffect(() => {
     if (dataSet.current) return;
-    if (data?.compliments) {
-      setComplimentList(data?.compliments.slice(0, retryCount + 1) ?? []);
+    const complimentsData = data?.compliments;
+    if (complimentsData && complimentsData.length > 0) {
+      setComplimentList(complimentsData.slice(0, retryCount + 1) ?? []);
       dataSet.current = true;
-      if (localMatch.otherUserProfile.userMedia.length > 0) {
-        setComplimentData(localMatch.otherUserProfile.userMedia[0]);
-      }
+      setCurrentIndexBasedData(complimentsData[0].section);
     }
-  }, [
-    data,
-    localMatch.otherUserProfile.userMedia,
-    retryCount,
-    setComplimentData,
-  ]);
+  }, [data, matchUserId, retryCount, setCurrentIndexBasedData]);
 
-  // PROMPTS - WATCHLIST - ARTISTS - PHOTO_DUMP
   const onPressSend = () => {
     const currentIndexData = complimentList[currentIndex];
-    if (localMatch.otherUserProfile.userMedia.length > 0) {
-      setComplimentData(localMatch.otherUserProfile.userMedia[0]);
-    }
-    // if (!localComplimentData) return;
-    // const updatedMap = new Map<SectionType, ComplimentItemData>(
-    //   localComplimentData.complimentableSections
-    // );
-    // const currentCompliment = localComplimentData.currentCompliment;
-    // const selectedSection =
-    //   currentIndexData.section ?? localComplimentData.currentCompliment.id;
-    // const updatedCompliment = {
-    //   ...currentCompliment,
-    //   complimentDraft: currentIndexData.message?.trim(),
-    // };
-    // if (!currentCompliment) return;
-    // updatedMap.set(selectedSection, updatedCompliment);
-    // queryClient.setQueryData(
-    //   QueryKeyGenerator.LocalComplimentData(),
-    //   (prev: LocalComplimentData) => {
-    //     return {
-    //       ...prev,
-    //       complimentableSections: updatedMap,
-    //       currentCompliment: updatedCompliment,
-    //     };
-    //   }
-    // );
-    setTimeout(() => {
-      const data = queryClient.getQueryData(
-        QueryKeyGenerator.LocalComplimentData()
-      );
-      console.log('====> Data ==> ', data);
-      onSend(currentIndexData.message?.trim());
-    }, 1000);
+    onSend(currentIndexData.message?.trim());
   };
 
   return (
@@ -333,6 +391,7 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
           <PrimaryButton
             borderWidth={0}
             iconPosition="right"
+            isDisabled={isFetching}
             label="Send"
             size="md"
             icon={

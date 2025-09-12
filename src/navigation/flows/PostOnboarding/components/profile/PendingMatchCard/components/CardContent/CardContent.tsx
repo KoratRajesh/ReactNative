@@ -185,13 +185,13 @@ const CardContent = ({
   };
   const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
-    if (
-      matchType === 'pending' &&
-      data.otherUserProfile.gender === 'Female' &&
-      canShowNudge()
-    ) {
-      aiComplimentGuideSheetRef.current?.present();
-      markNudgeShown();
+    console.log('====>111', matchType, data.otherUserProfile.gender);
+    if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
+      const showModal = canShowNudge();
+      if (showModal) {
+        aiComplimentGuideSheetRef.current?.present();
+        markNudgeShown();
+      }
     }
   }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, matchType]);
 

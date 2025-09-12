@@ -386,13 +386,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
     const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
     const onCloseComplimentScreen = useCallback(() => {
-      if (
-        data.otherUserProfile.gender === 'Female' &&
-        variant === 'green' &&
-        canShowNudge()
-      ) {
-        aiComplimentGuideSheetRef.current?.present();
-        markNudgeShown();
+      console.log('====>222');
+      if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
+        const showModal = canShowNudge();
+        if (showModal) {
+          aiComplimentGuideSheetRef.current?.present();
+          markNudgeShown();
+        }
       }
     }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, variant]);
 
