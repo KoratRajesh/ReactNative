@@ -67,7 +67,7 @@ const PhotoDump = ({ photos, index }: Props) => {
   );
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: number;
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({

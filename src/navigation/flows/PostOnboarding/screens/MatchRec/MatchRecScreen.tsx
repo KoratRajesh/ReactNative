@@ -75,6 +75,9 @@ import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types
 import styles from './styles';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -232,6 +235,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const onPaymentSuccess = useCallback(
     (
@@ -1259,6 +1263,32 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
 
+  const { updateProfileView, canShowNudge, markNudgeShown } =
+    useAiComplimentNudgeSheet();
+  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const onTapUseAiCompliment = () => {
+    aiComplimentGuideSheetRef.current?.dismiss();
+    navigation.navigate('Compliment', {
+      startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
+      index: 0,
+      section: 'AI_HELP',
+      flow: 'normal',
+      nudgePrompted,
+      profileID: profileId,
+      userProfile: shortcutProfile,
+    });
+  };
+
+  const onCloseComplimentScreen = useCallback(() => {
+    if (localMatchData?.otherUserProfile.gender === 'Female') {
+      const showModal = canShowNudge();
+      if (showModal) {
+        aiComplimentGuideSheetRef.current?.present();
+        markNudgeShown();
+      }
+    }
+  }, [canShowNudge, localMatchData?.otherUserProfile.gender, markNudgeShown]);
+
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
     setTimeout(() => {
@@ -1274,6 +1304,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ),
           profileID: profileId,
           userProfile: shortcutProfile,
+          onClose: onCloseComplimentScreen,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -1283,6 +1314,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     complimentCount,
     localComplimentMeta?.complimentSection,
     navigation,
+    onCloseComplimentScreen,
     profileId,
     shortcutProfile,
     totalBackgroundTime,
@@ -1347,24 +1379,46 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, []);
 
+  const logOpendEvent = useCallback(
+    (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Opened Pending Match Card',
+        properties: {
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment:
+            otherUserGender === 'Female' && userDetails?.gender === 'Male',
+        },
+      });
+    },
+    [userDetails?.gender, userType]
+  );
+
   useEffect(() => {
     if (profileId && twoXMemeProfile) {
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
       setLocalMatchData(shortcutProfile);
     } else if (matchProfileData) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Opened Pending Match Card',
-      });
+      logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
     }
-  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile]);
+  }, [
+    logOpendEvent,
+    matchProfileData,
+    profileId,
+    shortcutProfile,
+    twoXMemeProfile,
+  ]);
 
   const callViewProfile = useRef(false);
   useEffect(() => {
-    const userId = localMatchData?.otherUserProfile.userId;
+    const userId = localMatchData?.otherUserProfile?.userId;
     if (!callViewProfile.current && userId) {
+      callViewProfile.current = true;
+      updateProfileView(userId);
       viewProfileMutate({
         payload: {
           flow_name:
@@ -1381,6 +1435,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     localMatchData?.otherUserProfile?.userId,
     route.params.type,
     shortcutProfile,
+    updateProfileView,
     viewProfileMutate,
   ]);
 
@@ -1618,6 +1673,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           />
         </Suspense>
       </BottomModal>
+      <BottomSheet ref={aiComplimentGuideSheetRef}>
+        <AiComplimentNudgeSheet
+          name={localMatchData?.otherUserProfile?.firstName ?? ''}
+          onTapUseAiCompliment={onTapUseAiCompliment}
+        />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

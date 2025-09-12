@@ -87,4 +87,6 @@ export enum MetaInfoStorageKeys {
   NotifyMeOnOutOfShortcuts = 'meta.NotifyMeOnOutOfShortcuts',
   isEligibleForShortcut = 'meta.isEligibleForShortcut',
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
+  AiComplimentNudgeSheet = 'meta.AiComplimentNudgeSheet',
+  AiComplimentProfileInfo = 'meta.AiComplimentProfileInfo',
 }

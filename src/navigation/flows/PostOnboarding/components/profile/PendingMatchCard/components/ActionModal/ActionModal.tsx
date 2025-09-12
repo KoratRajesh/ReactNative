@@ -46,6 +46,7 @@ const ActionModal = ({
   onSupervibePress,
   onComplimentPress,
   isPendingMatchRec,
+  showAICompliment = false,
   opacity,
 }: Props) => {
   const actionModalStyle = useAnimatedStyle(() => {
@@ -55,6 +56,18 @@ const ActionModal = ({
     };
   }, []);
   const actionData = useMemo(() => {
+    const pendingAIMatchRecButtons = [
+      {
+        key: 'AI Compliment',
+        icon: require('@images/match-recommendation-screen/ai-bot-compliment.webp'),
+        functionCall: onComplimentPress,
+      },
+      {
+        key: 'Supervibe',
+        icon: require('@images/match-recommendation-screen/supre-vibed.webp'),
+        functionCall: onSupervibePress,
+      },
+    ];
     const pendingMatchRecButtons = [
       {
         key: 'Compliment',
@@ -79,8 +92,13 @@ const ActionModal = ({
         functionCall: onSchmoozePress,
       },
     ];
-    return isPendingMatchRec ? pendingMatchRecButtons : schmoozedYouButtons;
+    return isPendingMatchRec
+      ? showAICompliment
+        ? pendingAIMatchRecButtons
+        : pendingMatchRecButtons
+      : schmoozedYouButtons;
   }, [
+    showAICompliment,
     onComplimentPress,
     onSupervibePress,
     onSnoozePress,

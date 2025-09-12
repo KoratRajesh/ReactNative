@@ -10,7 +10,11 @@ import { ChipSection } from '@navigation/flows/PostOnboarding/screens/Compliment
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BG_COLORS = ['#0C6267', '#05252C'];
-const Header = ({ navigateToPrevScreen, onTap0Count }: Props) => {
+const Header = ({
+  navigateToPrevScreen,
+  onTap0Count,
+  eligibleForAiCompliment,
+}: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(dimensions[12], top),
@@ -45,7 +49,7 @@ const Header = ({ navigateToPrevScreen, onTap0Count }: Props) => {
           {`${totalCount}${totalCount > 0 ? ' left' : ''}`}
         </StyledText>
       </Pressable>
-      <ChipSection />
+      <ChipSection eligibleForAiCompliment={eligibleForAiCompliment} />
     </View>
   );
 };

@@ -23,7 +23,13 @@ const styles = StyleSheet.create({
   },
   paginationContainer: {
     alignItems: 'center',
-    alignSelf: 'center',
+    height: 30,
+    justifyContent: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
+  paginationInside: {
     flexDirection: 'row',
     gap: 8,
   },

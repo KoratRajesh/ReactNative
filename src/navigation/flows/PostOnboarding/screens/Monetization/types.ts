@@ -16,6 +16,7 @@ type MonetizationFlowStackParamList = {
       count?: number
     ) => void;
     source?: string;
+    forAiCompliment?: boolean;
   };
   ExhaustionOffers: {
     groupType: PurchasableGroupTypes;

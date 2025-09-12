@@ -17,11 +17,11 @@ const styles = StyleSheet.create({
   },
   labelText: { color: colors.typography.onyx, textAlign: 'center' },
   originalPrice: {
-    color: colors.typography.tDisabled,
+    color: colors.primary.yaleBlue,
     textDecorationLine: 'line-through',
   },
   originalPriceText: {
-    color: colors.typography.tDisabled,
+    color: colors.primary.yaleBlue,
   },
   popularWrapper: {
     position: 'absolute',

@@ -48,7 +48,7 @@ import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { QueryKeyGenerator } from '@utils';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   FlowScreenProductsResponse,
@@ -56,6 +56,7 @@ import {
 } from '@api/v1/products/types';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import { PurchasableGroupTypes } from '@types';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -135,10 +136,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
   );
 
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
   const abExperiment = useMemo(() => {
+    const forAiCompliment = route.params?.forAiCompliment ?? false;
+    if (forAiCompliment) {
+      return {
+        abPlatform: 'Firebase',
+        abExpName: 'ai_compliment_variant',
+        abExpVariant: userType,
+        eligible_for_ai_compliment: true,
+      };
+    }
     const info = purchaseProducts[0] ?? null;
     return info?.abExperiment;
-  }, [purchaseProducts]);
+  }, [purchaseProducts, route.params.forAiCompliment, userType]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -201,22 +212,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const commonProps = {
+        source: route.params.source,
+        offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+      };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
         eventName,
-        properties: properties
-          ? {
-              ...properties,
-              source: route.params.source,
-              offerType,
-            }
-          : {
-              source: route.params.source,
-              offerType,
-            },
+        properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [offerType, route.params.source]
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      offerType,
+      route.params.source,
+    ]
   );
 
   const { sendEvents } = useSendAdEvents();
@@ -610,28 +625,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </View>
         <Show when={isCarouselSwipeable}>
           <View
-            style={[
-              styles.paginationContainer,
-              {
-                position: 'absolute',
-                left:
-                  Dimensions.get('window').width / 2 -
-                  purchaseProducts.length *
-                    ((purchaseProducts.length - 1) * 1.5),
-                top: bulletYOffset - 25,
-              },
-            ]}
+            style={[styles.paginationContainer, { top: bulletYOffset - 30 }]}
           >
-            {Array.from({ length: purchaseProducts.length }, (_, k) => k).map(
-              (num, i) => (
-                <Pagination
-                  key={num}
-                  backgroundColor={colors.primary.yaleBlue}
-                  currentIndex={index}
-                  index={i}
-                />
-              )
-            )}
+            <View style={styles.paginationInside}>
+              {Array.from({ length: purchaseProducts.length }, (_, k) => k).map(
+                (num, i) => (
+                  <Pagination
+                    key={num}
+                    backgroundColor={colors.theme.cta}
+                    currentIndex={index}
+                    index={i}
+                    normalWidth={5}
+                    normalColor={
+                      colors.typography.vampireBlack + convertBase100ToHex(20)
+                    }
+                  />
+                )
+              )}
+            </View>
           </View>
         </Show>
       </View>
