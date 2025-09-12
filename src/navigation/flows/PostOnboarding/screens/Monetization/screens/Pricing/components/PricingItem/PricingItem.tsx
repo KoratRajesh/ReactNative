@@ -17,6 +17,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
  * Needs refactoring with proper abstraction
  */
 
+const headerGradient = ['#EDF6FF', '#B5DDF7'];
+
 const PricingItem = ({
   skus, // all skus for the current group type
   setHeight,
@@ -31,9 +33,7 @@ const PricingItem = ({
   const groupType = useMemo(() => skus[0].groupType, [skus]);
 
   const gradientColors =
-    groupType === 'SUBSCRIPTION'
-      ? gradients.tidalGradient
-      : gradients.lightBlue;
+    groupType === 'SUBSCRIPTION' ? gradients.tidalGradient : headerGradient;
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
