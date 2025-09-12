@@ -1,13 +1,13 @@
-import { useMemo } from 'react';
-import { View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-
-import styles from './styles';
 import { Divider, Show, StyledText } from '@components';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useScreenCapture } from '@hooks';
+
+import FastImage from '@d11/react-native-fast-image';
+import RekogGuidelines from '../RekogGuidelines';
+import { View } from 'react-native';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import RekogGuidelines from '../RekogGuidelines';
+import styles from './styles';
+import { useMemo } from 'react';
 
 const PhotoGuidelines = () => {
   const { data: profileVerificationPlaceholder } = useFetchInitData({
@@ -16,6 +16,7 @@ const PhotoGuidelines = () => {
   const { data: isRekogFaceLivenessEnabled = false } = useFetchInitData({
     select: (data) => data.isRekogFaceLivenessEnabled,
   });
+  useScreenCapture();
   const images = useMemo(() => {
     if (!profileVerificationPlaceholder) return [];
 
