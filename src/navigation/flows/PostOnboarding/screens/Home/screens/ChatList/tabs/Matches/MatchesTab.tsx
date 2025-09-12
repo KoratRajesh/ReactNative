@@ -1,3 +1,11 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BotIcon,
+  BottomModal,
+  BottomModalRef,
+  Show,
+  StyledText,
+} from '@components';
 import {
   ConversationsSection,
   MatchesEmptyStates,
@@ -11,12 +19,9 @@ import {
   View,
 } from 'react-native';
 import {
-  BotIcon,
-  BottomModal,
-  BottomModalRef,
-  Show,
-  StyledText,
-} from '@components';
+  LOTTIE_URI,
+  SHOW_LANGUAGE_SELECTION_KEY,
+} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import React, {
   useCallback,
   useEffect,
@@ -24,34 +29,29 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
 import {
   sortChatRoomList,
   useAppAssets,
   useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import type { Props } from './types';
-import styles from './styles';
-import { useRealm } from '@realm/react';
-import { borderRadii, colors, constants, dimensions } from '@foundation';
+
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
+import type { Props } from './types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
-
-import {
-  SHOW_LANGUAGE_SELECTION_KEY,
-  LOTTIE_URI,
-} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
-import { AnalyticsManager, EventEnum } from '@managers';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import styles from './styles';
+import { useRealm } from '@realm/react';
 
 const MatchesTab = ({
   maxVisibleConversations,
   setShowLinearGradient,
 }: Props) => {
   const [showAskAiFloatingButton, setShowAskAiFloatingButton] = useState(false);
-  const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
+  const chatRoomSheetRef = useRef<BottomModalRef>(null);
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
     hasOutreach: false,
@@ -198,7 +198,7 @@ const ChatRoomSheet = React.memo(
                 chatroom?.expireAfter ??
                 (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
               const msLeft = expiryAt - Date.now();
-              const hasMessage = !!chatroom?.last_message_details;
+              const hasMessage = !!chatroom?.lastMessageDetails;
               return (
                 !chatroom.userIds?.includes(filterId) &&
                 !chatroom?.invisibleToUserIds?.length &&
@@ -219,7 +219,7 @@ const ChatRoomSheet = React.memo(
                   chatroom?.expireAfter ??
                   (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
                 const msLeft = expiryAt - Date.now();
-                const hasMessage = !!chatroom?.last_message_details;
+                const hasMessage = !!chatroom?.lastMessageDetails;
                 return (
                   !chatroom.userIds?.includes(filterId) &&
                   !chatroom?.invisibleToUserIds?.length &&
@@ -238,7 +238,7 @@ const ChatRoomSheet = React.memo(
       } else {
         setShowAskAiFloatingButton(false);
       }
-    }, [chatrooms.length, setShowAskAiFloatingButton]);
+    }, [chatrooms, setShowAskAiFloatingButton]);
     const keyExtractor = (item: ChatRoom) => item.chatRoomId.toString();
     const profileImageSource = useMemo(
       () => (profilePicUrl: string) =>
