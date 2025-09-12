@@ -37,7 +37,7 @@ import { SectionType } from '../../types';
 
 const bgGadient = ['#0C6267', '#04242A'] as const;
 const COMPLIMENT_MAX_LENGTH = 180;
-
+const ITEM_WIDTH = Dimensions.get('screen').width - 40;
 const AIHelp = ({ onSend, localMatch }: Props) => {
   const inputRef = useRef<TextInput>(null);
   const flatListRef = useRef<FlatList>(null);
@@ -266,9 +266,8 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
       setCurrentIndexBasedData(compData.section);
       setTimeout(() => {
         const indexCount = count;
-        flatListRef.current?.scrollToOffset({
-          offset:
-            (Dimensions.get('screen').width - dimensions[10]) * indexCount,
+        flatListRef.current?.scrollToIndex({
+          index: indexCount,
           animated: true,
         });
       }, 500);
@@ -331,12 +330,12 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
                 pagingEnabled
                 contentContainerStyle={{ height: 80 }}
                 data={complimentList}
+                keyExtractor={(_, index) => index.toString()}
                 renderItem={renderItem}
                 showsHorizontalScrollIndicator={false}
                 onMomentumScrollEnd={({ nativeEvent }) => {
                   const index = Math.round(
-                    nativeEvent.contentOffset.x /
-                      (Dimensions.get('screen').width - 40)
+                    nativeEvent.contentOffset.x / ITEM_WIDTH
                   );
                   sharedActiveIndex.value = index;
                   setCurrentIndex(index);
