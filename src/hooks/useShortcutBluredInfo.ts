@@ -74,7 +74,6 @@ const names = [
   'Pri',
   'Amu',
 ];
-const bools = [true, false];
 
 type Profile = {
   name: string;
@@ -89,7 +88,7 @@ type Props = {
 
 const useShortcutBluredInfo = ({
   count = 10,
-  excludeSingleLetters = true,
+  excludeSingleLetters = false,
 }: Props): Profile[] => {
   const { data } = useUserDetailsQuery({
     notifyOnChangeProps: ['data'],
@@ -102,10 +101,23 @@ const useShortcutBluredInfo = ({
       ? names.filter((n) => n.length > 1)
       : names;
     const shuffled = [...filtered].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, count).map((name) => ({
+    const selected = shuffled.slice(0, count);
+
+    const verifiedIndices: number[] = [];
+    const totalVerified = Math.min(6, count);
+
+    const mustVerifiedIndex = Math.floor(Math.random() * Math.min(2, count));
+    verifiedIndices.push(mustVerifiedIndex);
+
+    while (verifiedIndices.length < totalVerified) {
+      const idx = Math.floor(Math.random() * count);
+      if (!verifiedIndices.includes(idx)) verifiedIndices.push(idx);
+    }
+
+    return selected.map((name, idx) => ({
       name,
       age: Math.floor(Math.random() * (maxAge - minAge + 1)) + minAge,
-      isVerified: bools[Math.floor(Math.random() * bools.length)],
+      isVerified: verifiedIndices.includes(idx),
     }));
   }, [count, minAge, maxAge, excludeSingleLetters]);
 };
