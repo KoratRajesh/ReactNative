@@ -70,7 +70,6 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
   const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
-    console.log('====>444');
     if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge();
       if (showModal) {

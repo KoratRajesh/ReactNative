@@ -185,7 +185,6 @@ const CardContent = ({
   };
   const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
-    console.log('====>111', matchType, data.otherUserProfile.gender);
     if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge();
       if (showModal) {

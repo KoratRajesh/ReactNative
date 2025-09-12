@@ -1280,7 +1280,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   const onCloseComplimentScreen = useCallback(() => {
-    console.log('====>333');
     if (localMatchData?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge();
       if (showModal) {

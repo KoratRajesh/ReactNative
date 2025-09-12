@@ -386,7 +386,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
     const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
     const onCloseComplimentScreen = useCallback(() => {
-      console.log('====>222');
       if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
         const showModal = canShowNudge();
         if (showModal) {

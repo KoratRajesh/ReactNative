@@ -362,32 +362,36 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
           </Show>
         </View>
         <View style={styles.fotterWrap}>
-          <Pressable style={styles.retryButton} onPress={onPressCopy}>
-            <Show
-              when={copiedIndex === currentIndex}
-              fallback={
-                <View style={styles.retryButton}>
-                  <StyledText style={styles.pokeMessageRetryText}>
-                    Copy
-                  </StyledText>
-                  <CopyIcon
-                    color={colors.background.tidalGreen}
-                    size={dimensions[4]}
-                  />
-                </View>
-              }
-            >
-              <StyledText style={styles.pokeMessageRetryText}>
-                Copied
-              </StyledText>
-              <RightIcon
-                color={colors.background.tidalGreen}
-                size={dimensions[4]}
-              />
-            </Show>
-          </Pressable>
-          {retryCount < 2 && <View style={styles.divider} />}
-          {retryCount < 2 && (
+          <Show when={!isFetching}>
+            <Pressable style={styles.retryButton} onPress={onPressCopy}>
+              <Show
+                when={copiedIndex === currentIndex}
+                fallback={
+                  <View style={styles.retryButton}>
+                    <StyledText style={styles.pokeMessageRetryText}>
+                      Copy
+                    </StyledText>
+                    <CopyIcon
+                      color={colors.background.tidalGreen}
+                      size={dimensions[4]}
+                    />
+                  </View>
+                }
+              >
+                <StyledText style={styles.pokeMessageRetryText}>
+                  Copied
+                </StyledText>
+                <RightIcon
+                  color={colors.background.tidalGreen}
+                  size={dimensions[4]}
+                />
+              </Show>
+            </Pressable>
+          </Show>
+          <Show when={retryCount < 2 && !isFetching}>
+            <View style={styles.divider} />
+          </Show>
+          <Show when={retryCount < 2 && !isFetching}>
             <Pressable
               style={styles.retryButton}
               onPress={onPressRetryCompliment}
@@ -398,8 +402,10 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
                 size={dimensions[4]}
               />
             </Pressable>
-          )}
-          <View style={styles.divider} />
+          </Show>
+          <Show when={!isFetching}>
+            <View style={styles.divider} />
+          </Show>
           <PrimaryButton
             borderWidth={0}
             iconPosition="right"
@@ -408,8 +414,16 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
             size="md"
             icon={
               <SendIcon
-                color={colors.background.white}
-                fillColor={colors.primary.yaleBlue}
+                color={
+                  isFetching
+                    ? colors.primary.blueShadesBlue_10
+                    : colors.background.white
+                }
+                fillColor={
+                  isFetching
+                    ? colors.typography.blueDisabled
+                    : colors.primary.yaleBlue
+                }
               />
             }
             onPress={onPressSend}

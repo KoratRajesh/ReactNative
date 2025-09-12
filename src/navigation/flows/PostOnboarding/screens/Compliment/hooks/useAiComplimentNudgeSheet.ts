@@ -3,16 +3,20 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useUserDetailsQuery } from '@hooks';
 
 const STORAGE_KEY = MetaInfoStorageKeys.AiComplimentNudgeSheet;
+const PROFILE_INFO_KEY = MetaInfoStorageKeys.AiComplimentProfileInfo;
 const DAILY_MAX_LIMIT = 2;
 const MAX_DAYS = 20;
-const PROFILE_SHOW_GAP = 3;
+const PROFILE_SHOW_GAP = 2;
 
 interface NudgeState {
   daysShown: number;
   dailyCount: number;
   lastShownDate: string;
 }
-
+interface ProfileInfoState {
+  profileCount: number;
+  viewedProfileIds: number[];
+}
 const todayKey = () => new Date().toISOString().split('T')[0];
 
 const useAiComplimentNudgeSheet = () => {
@@ -36,20 +40,41 @@ const useAiComplimentNudgeSheet = () => {
     primitiveStorage.set(STORAGE_KEY, JSON.stringify(newState));
   }, []);
 
-  const updateProfileView = useCallback((profileId: number) => {
-    if (!profileId) return;
-
-    if (!viewedProfilesRef.current.has(profileId)) {
-      viewedProfilesRef.current.add(profileId);
-      profileCountRef.current += 1;
-    }
+  const saveProfileInfo = useCallback(() => {
+    const profileInfo: ProfileInfoState = {
+      profileCount: profileCountRef.current,
+      viewedProfileIds: Array.from(viewedProfilesRef.current),
+    };
+    primitiveStorage.set(PROFILE_INFO_KEY, JSON.stringify(profileInfo));
   }, []);
+
+  const updateProfileView = useCallback(
+    (profileId: number) => {
+      if (!profileId) {
+        return;
+      }
+
+      if (!viewedProfilesRef.current.has(profileId)) {
+        viewedProfilesRef.current.add(profileId);
+        profileCountRef.current += 1;
+        saveProfileInfo();
+      }
+    },
+    [saveProfileInfo]
+  );
 
   useEffect(() => {
     const saved = primitiveStorage.getString(STORAGE_KEY);
     if (saved) {
       const parsed: NudgeState = JSON.parse(saved);
       setState(parsed);
+    }
+
+    const savedProfileInfo = primitiveStorage.getString(PROFILE_INFO_KEY);
+    if (savedProfileInfo) {
+      const parsedProfileInfo: ProfileInfoState = JSON.parse(savedProfileInfo);
+      profileCountRef.current = parsedProfileInfo.profileCount || 0;
+      viewedProfilesRef.current = new Set(parsedProfileInfo.viewedProfileIds);
     }
   }, []);
 
@@ -58,13 +83,14 @@ const useAiComplimentNudgeSheet = () => {
 
     const currentDate = todayKey();
     const { daysShown, dailyCount, lastShownDate } = state;
-
     const todayCount = lastShownDate === currentDate ? dailyCount : 0;
-
     if (daysShown >= MAX_DAYS) return false;
     if (todayCount >= DAILY_MAX_LIMIT) return false;
 
-    return profileCountRef.current % PROFILE_SHOW_GAP === 1;
+    const shouldShow =
+      (profileCountRef.current - 1) % (PROFILE_SHOW_GAP + 1) === 0;
+
+    return shouldShow;
   }, [isMale, state]);
 
   const markNudgeShown = useCallback(() => {
@@ -77,7 +103,6 @@ const useAiComplimentNudgeSheet = () => {
       dailyCount: (isSameDay ? dailyCount : 0) + 1,
       lastShownDate: currentDate,
     };
-
     saveState(newState);
   }, [state, saveState]);
 
@@ -88,7 +113,9 @@ const useAiComplimentNudgeSheet = () => {
       lastShownDate: todayKey(),
     });
     profileCountRef.current = 0;
-  }, [saveState]);
+    viewedProfilesRef.current.clear();
+    saveProfileInfo();
+  }, [saveState, saveProfileInfo]);
 
   return { canShowNudge, markNudgeShown, updateProfileView, reset };
 };

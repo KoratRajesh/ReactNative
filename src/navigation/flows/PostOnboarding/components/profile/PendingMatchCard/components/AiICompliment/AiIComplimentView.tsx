@@ -1,6 +1,6 @@
 import AnimatedLottieView from 'lottie-react-native';
 import { Show, StyledText } from '@components';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
@@ -32,7 +32,7 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <Pressable style={styles.wrapper} onPress={onClickTryNow}>
       <FastImage
         source={require('@images/match-recommendation-screen/ai-compliment-bg.webp')}
         style={styles.bgImage}
@@ -71,7 +71,7 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
           <StyledText style={styles.title}>Try now</StyledText>
         </Show>
       </Pressable>
-    </View>
+    </Pressable>
   );
 };
 
