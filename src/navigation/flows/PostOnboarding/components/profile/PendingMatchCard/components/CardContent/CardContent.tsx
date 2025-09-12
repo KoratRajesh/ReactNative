@@ -240,6 +240,7 @@ const CardContent = ({
         screen_ab_exp_variant: userType,
         screen_ab_exp_name: 'ai_compliment_variant',
         screen_ab_platform: 'Firebase',
+        eligible_for_ai_compliment: true,
       },
     });
     handleComplimentPress('AI_HELP', { index: 0 });

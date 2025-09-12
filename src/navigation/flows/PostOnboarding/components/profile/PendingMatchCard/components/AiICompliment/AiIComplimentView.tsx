@@ -20,19 +20,8 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
     ? `Use FREE AI Compliment`
     : `Get AI’s help to compliment  `;
 
-  const onClickTryNow = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.AICompliment,
-    //   eventName: 'Generate Compliment',
-    //   properties: {
-    //     otherUserId: matchUserId,
-    //   },
-    // });
-    onPressTryNow();
-  };
-
   return (
-    <Pressable style={styles.wrapper} onPress={onClickTryNow}>
+    <Pressable style={styles.wrapper} onPress={onPressTryNow}>
       <FastImage
         source={require('@images/match-recommendation-screen/ai-compliment-bg.webp')}
         style={styles.bgImage}
@@ -50,7 +39,7 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
       <StyledText style={styles.whiteText} variant="b2-i">
         {impressText}
       </StyledText>
-      <Pressable style={styles.tryNowWrap} onPress={onClickTryNow}>
+      <Pressable style={styles.tryNowWrap} onPress={onPressTryNow}>
         <FastImage
           resizeMode="contain"
           source={require('@images/common/Thunder3D.webp')}

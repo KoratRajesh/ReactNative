@@ -74,6 +74,7 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: true,
           ...(properties ?? {}),
         },
       });
@@ -265,8 +266,9 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
       setCurrentIndexBasedData(compData.section);
       setTimeout(() => {
         const indexCount = count;
-        flatListRef.current?.scrollToIndex({
-          index: indexCount,
+        flatListRef.current?.scrollToOffset({
+          offset:
+            (Dimensions.get('screen').width - dimensions[10]) * indexCount,
           animated: true,
         });
       }, 500);

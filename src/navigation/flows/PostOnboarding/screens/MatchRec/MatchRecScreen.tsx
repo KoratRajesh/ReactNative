@@ -1379,12 +1379,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, []);
 
-  useEffect(() => {
-    if (profileId && twoXMemeProfile) {
-      setLocalMatchData(twoXMemeProfile);
-    } else if (shortcutProfile) {
-      setLocalMatchData(shortcutProfile);
-    } else if (matchProfileData) {
+  const logOpendEvent = useCallback(
+    (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
@@ -1392,11 +1388,30 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment:
+            otherUserGender === 'Female' && userDetails?.gender === 'Male',
         },
       });
+    },
+    [userDetails?.gender, userType]
+  );
+
+  useEffect(() => {
+    if (profileId && twoXMemeProfile) {
+      setLocalMatchData(twoXMemeProfile);
+    } else if (shortcutProfile) {
+      setLocalMatchData(shortcutProfile);
+    } else if (matchProfileData) {
+      logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
     }
-  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile, userType]);
+  }, [
+    logOpendEvent,
+    matchProfileData,
+    profileId,
+    shortcutProfile,
+    twoXMemeProfile,
+  ]);
 
   const callViewProfile = useRef(false);
   useEffect(() => {

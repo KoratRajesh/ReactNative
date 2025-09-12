@@ -400,14 +400,23 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
           ai_compliment: AiComplimentMatchInfo.orignalAiMsg,
           option_index: AiComplimentMatchInfo.optionIndex,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment:
+            localMatch?.otherUserProfile?.gender === 'Female' &&
+            userDetails?.gender === 'Male',
         },
       });
     },
     [
       availableItems?.itemsAvailable?.compliment,
       commonMixPanelProperties,
+      localMatch?.otherUserProfile?.gender,
       startTime,
       totalBackgroundTime,
+      userDetails?.gender,
+      userType,
     ]
   );
 
@@ -510,6 +519,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment:
+            localMatch?.otherUserProfile?.gender === 'Female' &&
+            userDetails?.gender === 'Male',
         });
         navigation.navigate('Monetization', {
           screen: 'Pricing',
@@ -520,6 +532,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             source: nudgePrompted
               ? 'Popular profile'
               : 'Profilerec Compliments',
+            forAiCompliment:
+              localMatch?.otherUserProfile?.gender === 'Female' &&
+              userDetails?.gender === 'Male',
           },
         });
       } else {
@@ -549,11 +564,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
     [
       availableItems,
+      localMatch?.otherUserProfile?.gender,
       logComplementEvents,
       logEvents,
       navigation,
       onPaymentSuccess,
       route.params.nudgePrompted,
+      userDetails?.gender,
       userProfile,
       userType,
     ]
@@ -582,6 +599,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Profilerec Compliments',
+          forAiCompliment:
+            localMatch?.otherUserProfile?.gender === 'Female' &&
+            userDetails?.gender === 'Male',
         },
       });
     }
@@ -770,6 +790,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       <View style={styles.wrapper}>
         <ComplimentHeader
           navigateToPrevScreen={navigateToPrevScreen}
+          eligibleForAiCompliment={
+            localMatch?.otherUserProfile?.gender === 'Female' &&
+            userDetails?.gender === 'Male'
+          }
           onTap0Count={onTap0Count}
         />
         <KeyboardAdjustableFrame

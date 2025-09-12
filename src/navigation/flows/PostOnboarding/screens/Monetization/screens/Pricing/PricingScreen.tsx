@@ -138,21 +138,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
   const abExperiment = useMemo(() => {
-    if (route.params.groupType === 'COMPLIMENT' && !route.params.isSwipeable) {
+    const forAiCompliment = route.params?.forAiCompliment ?? false;
+    if (forAiCompliment) {
       return {
         abPlatform: 'Firebase',
         abExpName: 'ai_compliment_variant',
         abExpVariant: userType,
+        eligible_for_ai_compliment: true,
       };
     }
     const info = purchaseProducts[0] ?? null;
     return info?.abExperiment;
-  }, [
-    purchaseProducts,
-    route.params.groupType,
-    route.params.isSwipeable,
-    userType,
-  ]);
+  }, [purchaseProducts, route.params.forAiCompliment, userType]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
