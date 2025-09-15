@@ -44,6 +44,10 @@ const metaData = {
     source: require('@images/common/read-receipt-icon.webp'),
     metaText: `Know when your messages have been read with Read Receipts.`,
   },
+  POKED_YOU: {
+    source:  require('@images/poke/PokeWithBg.webp'),
+    metaText: ``,
+  },
 };
 const PaymentInvoiceModal = ({
   onClose,

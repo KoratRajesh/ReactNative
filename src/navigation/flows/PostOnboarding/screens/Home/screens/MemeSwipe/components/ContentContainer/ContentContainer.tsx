@@ -15,6 +15,7 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
+  useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
@@ -40,6 +41,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -52,6 +54,7 @@ const ContentContainer = ({
   closeOptionsBottomSheet,
 }: Props) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+  const { data: pokeProfiles } = useToPokeProfiles();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
@@ -540,10 +543,13 @@ const ContentContainer = ({
   const onPressRetry = useCallback(() => {
     refetch();
   }, [refetch]);
+  const onPokeHeaderPress = useCallback(()=>{
+    navigation.navigate('SchmoozedYou');
+  },[navigation])
   return (
     <>
       {/* <PiHeaderView /> */}
-      <LockedInsightsWidget onPress={onPressInsightWidget} />
+     {pokeProfiles?.length? <PokeHeader source='meme-swipe' onPress={onPokeHeaderPress}/>:<LockedInsightsWidget onPress={onPressInsightWidget} />}
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>

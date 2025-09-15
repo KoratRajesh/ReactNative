@@ -3,15 +3,15 @@ import { View, ScrollView, ImageBackground, TouchableOpacity } from "react-nativ
 import { styles, gradientColors, gradientProps } from "./styles";
 import { colors, dimensions } from "@foundation";
 import { ArrowIcon, BotIcon, Show, StyledText } from "@components";
-import React, { useCallback } from "react";
+import React from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
+import { MatchProfile } from "@api/v3/matches/types";
+import { getAge } from "@utils";
 
-const PokedYou = () => {
-    const seeAllPokedYou = useCallback(()=>{
+const PokedYou = ({data,seeAllPokedYou}:{data:MatchProfile[],seeAllPokedYou:()=>void}) => {
 
-    },[])
-    const shouldRenderBlurView = false
+    if(!data?.length) return null;
     return (
         <LinearGradient
             colors={gradientColors.pokedYou}
@@ -30,12 +30,17 @@ const PokedYou = () => {
                 </StyledText>
             </View>
             <View style={styles.pokedYouSpacer} />
-            <ScrollView contentContainerStyle={styles.pokedYouScrollContent}>
+            <ScrollView horizontal contentContainerStyle={styles.pokedYouScrollContent} showsHorizontalScrollIndicator={false}>
 
-
-                <ImageBackground
+                {data.slice(0,5).map((item,index)=>{
+                      const shouldRenderBlurView = index>=4
+                    return (    
+                        <React.Fragment key={item.otherUserProfile.userId+index.toString()}>
+                       {index>0 && index<data.length && <View key={index.toString()} style={{width:dimensions[4]}}/>}               
+                <ImageBackground 
+                key = {item.otherUserProfile.userId+index.toString()}
                     imageStyle={styles.pokedYouImageStyle}
-                    source={{ uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_40fa6a8a-10b5-4fdd-9654-448455eaac47.jpg' }}
+                    source={{ uri: item.otherUserProfile.userMedia?.[0]?.photoUrl }}
                     style={styles.pokedYouImageBackground}
                 >
                     <Show
@@ -57,7 +62,7 @@ const PokedYou = () => {
                             <View style={styles.pokedYouNameContainer}>
 
                                 <StyledText style={styles.nameText} variant="h3">
-                                    Yamini, 20
+                                    {item.otherUserProfile.firstName}, {getAge(new Date(item.otherUserProfile.dob))}
                                 </StyledText>
                                 <FastImage source={require('@images/profile-verification-screen/verified-icon.webp')} />
                             </View>
@@ -87,11 +92,14 @@ const PokedYou = () => {
                         <View style={styles.pokedYouMessageContainer}>
                             <StyledText numberOfLines={3} variant="b2-m">
 
-                                Are you a dance instructor? Because I’m ready to fall for you like it’s my final performance!
+                              {item.matchUserActions.pokeNote}
                             </StyledText>
                         </View>
                     </LinearGradient>
                 </ImageBackground>
+                </React.Fragment>  
+                    )
+                })}
             </ScrollView>
         </LinearGradient>
     )
@@ -101,6 +109,7 @@ export default React.memo(PokedYou);
 
 const ItemBlurView = ({seeAllPokedYou}:{seeAllPokedYou:()=>void})=>{
     return   <BlurView 
+    experimentalBlurMethod="dimezisBlurView"
     style={styles.blurView}
   tint="dark" >
     <View style={styles.blurViewContainer}>

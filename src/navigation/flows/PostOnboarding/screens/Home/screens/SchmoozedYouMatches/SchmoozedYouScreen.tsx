@@ -2,7 +2,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
-  CrossIcon,
   FlashIcon,
   HeartIcon,
   OutlinedText,
@@ -32,7 +31,6 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  Dimensions,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -55,9 +53,9 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import {
+import React, {
   JSX,
   useCallback,
   useContext,
@@ -79,7 +77,7 @@ import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/comp
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { HeaderProfileButton } from '../../components';
-import { ToPoke } from './components/PokeSection';
+import { PokedYou, ToPoke } from './components/PokeSection';
 import FastImage from '@d11/react-native-fast-image';
 
 const NUM_COLS = 2;
@@ -446,76 +444,85 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const renderSection = useCallback(
     ({ section, index }) => {
-      if (index % NUM_COLS !== 0) return null;
-
       const items: JSX.Element[] = [];
-      const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
+      if(selectedChip=='all' && section.title=='Poked you'){
+       return null
+      }else{
 
-      for (let i = index; i < NUM_COLS + index; i++) {
-        if (i >= section.data.length) break;
-        const flattenedIndex = sectionStartIndex + i;
-        const isLocked = section.title === 'locked-matches';
-
-        items.push(
-          <Pressable
-            onPress={() => {
-              if (isLocked) {
-                const queryData =
-                  queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-                    QueryKeyGenerator.SchmoozedYouBucketedMatches()
-                  );
-                const mixpanelKey = queryData?.filterConfig.filters.find(
-                  (filter) =>
-                    filter.key ===
-                    primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
-                )?.mixpanelKey;
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.MatchesTab,
-                  eventName: 'Pressed on locked match',
-                  properties: {
-                    filter: mixpanelKey,
-                  },
-                });
-                if(pokeProfiles?.length){
-                  if (syGrid && syGrid.length > 0) {
-                    const lastSectionIndex = syGrid.length - 1;
-                    const lastSection = syGrid[lastSectionIndex];
-                    const lastItemIndex = lastSection.data.length;
-                    
-                    sectionListRef.current?.scrollToLocation({
-                      itemIndex: lastItemIndex,
-                      sectionIndex: lastSectionIndex,
-                      animated: true,
-                      viewPosition: 0, 
-                    });
+        if (index % NUM_COLS !== 0) return null;
+  
+       
+        const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
+  
+        for (let i = index; i < NUM_COLS + index; i++) {
+          if (i >= section.data.length) break;
+          const flattenedIndex = sectionStartIndex + i;
+          const isLocked = section.title === 'locked-matches';
+          items.push(
+            <Pressable
+              onPress={() => {
+                if (isLocked) {
+                  const queryData =
+                    queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+                      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+                    );
+                  const mixpanelKey = queryData?.filterConfig.filters.find(
+                    (filter) =>
+                      filter.key ===
+                      primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+                  )?.mixpanelKey;
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.MatchesTab,
+                    eventName: 'Pressed on locked match',
+                    properties: {
+                      filter: mixpanelKey,
+                    },
+                  });
+                  if(pokeProfiles?.length){
+                    if (syGrid && syGrid.length > 0) {
+                      const lastSectionIndex = syGrid.length - 1;
+                      const lastSection = syGrid[lastSectionIndex];
+                      const lastItemIndex = lastSection.data.length;
+                      
+                      sectionListRef.current?.scrollToLocation({
+                        itemIndex: lastItemIndex,
+                        sectionIndex: lastSectionIndex,
+                        animated: true,
+                        viewPosition: 0, 
+                      });
+                    }
+                  }else{
+                     moreMatchesSheetRef.current?.present();
                   }
-                }else{
-                   moreMatchesSheetRef.current?.present();
+                  return;
                 }
-                return;
-              }
-              navigateToMatchScreen(flattenedIndex, section.data[i]);
-            }}
-          >
-            <MatchItem
-              flattenedIndex={flattenedIndex}
-              isLocked={isLocked}
-              isRecentMatch={checkIfIsRecentMatch(section.data[i])}
-              item={section.data[i]}
-              rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
-            />
-          </Pressable>
-        );
+                navigateToMatchScreen(flattenedIndex, section.data[i]);
+              }}
+            >
+              <MatchItem
+                flattenedIndex={flattenedIndex}
+                isLocked={isLocked}
+                isRecentMatch={checkIfIsRecentMatch(section.data[i])}
+                item={section.data[i]}
+                rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
+              />
+            </Pressable>
+          );
+        }
       }
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient, pokeProfiles?.length, syGrid]
+    [selectedChip, checkIfIsRecentMatch, navigateToMatchScreen, queryClient, pokeProfiles?.length, syGrid]
   );
 
   const renderSectionHeader = useCallback(
-    ({ section }: { section: { title: string; data: MatchProfile[]; startIndex?: number } }) => (
-      <Show when={section.title !== 'locked-matches'}>
+    ({ section }: { section: { title: string; data: MatchProfile[]; startIndex?: number } }) => {
+      if(section.title ==='Poked you' && selectedChip=='all'){
+        return null
+      }
+      return (
+      <Show when={section.title !== 'locked-matches' }>
         <View style={styles.sectionHeader}>
           <Show
             when={section.title === 'Complimented you'}
@@ -545,8 +552,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <StyledText variant="h4">{section.title}</StyledText>
         </View>
       </Show>
-    ),
-    []
+    )},
+    [selectedChip]
   );
   useSchmoozedYouTabVisit({
     fetchNewMatches: () => {
@@ -762,12 +769,29 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       allFilterCount > 500 ? `500+` : allFilterCount.toString()
     } more matches are waiting, start explore now`;
   }, [allFilterCount]);
-  const onNotifyPress = useCallback(()=>{
+ /* const onNotifyPress = useCallback(()=>{
 
   },[])
   const onNotifyDismiss = useCallback(()=>{
 
-  },[])
+  },[])*/
+  const onPokeHeaderPress = useCallback(()=>{
+    if(!syGrid?.length) return;
+    const lastSectionIndex = syGrid.length - 1;
+                    const lastSection = syGrid[lastSectionIndex];
+                    const lastItemIndex = lastSection.data.length;
+                    
+                    sectionListRef.current?.scrollToLocation({
+                      itemIndex: lastItemIndex,
+                      sectionIndex: lastSectionIndex,
+                      animated: true,
+                      viewPosition: 0, 
+                    });
+  },[syGrid])
+  const seeAllPokedYou = useCallback(()=>{
+    setSelectedChip('only_with_pokes')
+    toggleFilter('only_with_pokes')
+  },[toggleFilter])
   return (
     <>
       <ScreenFrame>
@@ -812,14 +836,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   }
                 >
                   <>
+                  <PokeHeader onPress={onPokeHeaderPress}/>
                     {/* <Show when={showRefreshNudge}>
                   <RefreshNudge onClose={dismissRefreshNudge} />
                 </Show> */}
 
                     <SectionList
                     ref={sectionListRef}
-                      // ListHeaderComponent={listHeaderComponentChipList}
-                      ListFooterComponent={pokeProfiles?.length?<View style={{marginTop:dimensions[12]}}><ToPoke/></View>:null}
+                    ListFooterComponent={pokeProfiles?.length?<View style={{marginTop:dimensions[12]}}><ToPoke/></View>:null}
+                    ListHeaderComponent={selectedChip=='all'&& syGrid?.findIndex(item=>item.title=='Poked you')!==-1 ? <PokedYou data={syGrid?.find(item=>item.title=='Poked you')?.data} seeAllPokedYou={seeAllPokedYou}/>:null}
                       renderItem={renderSection}
                       renderSectionHeader={renderSectionHeader}
                       scrollEventThrottle={16}
@@ -888,7 +913,7 @@ const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
 
 export default SchmoozedYouScreenWithContext;
 
-const WINDOW_WIDTH = Dimensions.get('window').width
+/*const WINDOW_WIDTH = Dimensions.get('window').width
 const NotifyMeNudge = ({isDisabled,onNotifyPress,onNotifyDismiss}:{isDisabled:boolean,onNotifyPress:()=>void,onNotifyDismiss:()=>void}) => {
   return (
     <View style={{position:'absolute',left:dimensions[5],right:dimensions[5],bottom:dimensions[4],padding:dimensions[3],borderRadius:borderRadii.md,backgroundColor:colors.primary.blueShadesBlue_11}}>
@@ -917,3 +942,61 @@ const NotifyMeNudge = ({isDisabled,onNotifyPress,onNotifyDismiss}:{isDisabled:bo
     </View>
   );
 };
+*/
+
+export const PokeHeader = React.memo(({onPress,source}:{onPress:()=>void, source?:'meme-swipe' | 'schmoozed-you' })=>{
+  const { data: pokeProfiles } = useToPokeProfiles();
+  const pronoun = useMemo(()=>{
+    if(!pokeProfiles?.length) return '';
+    if(pokeProfiles.length>1){
+      return 'them'
+    }
+    const gender = pokeProfiles[0].otherUserProfile.gender
+    if(gender==='Female'){
+      return 'her';
+    }else if(gender==='Male'){
+      return 'him';
+    }else{
+      return 'them';
+    }
+  },[pokeProfiles])
+  const firstUserName = useMemo(()=>{
+    if(!pokeProfiles?.length) return '';
+    return pokeProfiles[0].otherUserProfile?.firstName ?? '';
+  },[pokeProfiles])
+  if(!pokeProfiles?.length) return null;
+  return (
+  <TouchableOpacity style={{width:"100%",backgroundColor:colors.primary.blueShadesBlue_11,padding:dimensions[4],borderRadius:source=='meme-swipe'?borderRadii.md:undefined}} onPress={onPress}>
+    <View style={{flexDirection:'row',alignItems:"center"}}>
+
+    <StyledText style={{letterSpacing:1,color:colors.typography.blueDivText}} variant='c1-m'>
+    👉 POKE {pronoun.toUpperCase()}
+    </StyledText>
+    <View style={{paddingHorizontal:dimensions[1],backgroundColor:colors.semantics.cinnamonRed,borderRadius:borderRadii.sm,marginLeft:dimensions[2]}}>
+      <StyledText  style={{color:colors.typography.typoWhite}} variant='c1-m'>NEW</StyledText>
+      </View>
+    </View>
+    {pokeProfiles?.length===1?<View style={{flexDirection:'row',alignItems:'center',justifyContent:"space-between" }}>
+      <StyledText style={{color:colors.primary.blueShadesBlue_1,flexShrink:1}} variant='b2-m'>
+        {firstUserName} viewed your profile but didn’t react.
+      </StyledText>
+      <View style={{alignItems:'center',justifyContent:'center'}}>
+        <FastImage source={{uri:pokeProfiles?.[0]?.otherUserProfile?.userMedia?.[0]?.photoUrl}} style={{width:dimensions[10],aspectRatio:1, borderRadius:dimensions[5]}}/>
+        <FastImage source={require('@images/poke/PokeWithBg.webp')} style={{width:dimensions[4],aspectRatio:1, borderRadius:dimensions[2],position:'absolute',bottom:dimensions[1]*-1}}/>
+      </View>
+    </View>:<View style={{flexDirection:'row',alignItems:'center',justifyContent:"space-between" }}>
+      <StyledText style={{color:colors.primary.blueShadesBlue_1,flexShrink:1}} variant='b2-m'>
+        {firstUserName} and {pokeProfiles.length-1} others viewed your profile but didn’t react. 
+      </StyledText>
+      <View style={{alignItems:'center',justifyContent:'center'}}>
+        <View style={{flexDirection:'row'}}>
+          {pokeProfiles.slice(0,3).map((item,index)=>{
+            return <FastImage key={item.otherUserProfile.userId} source={{uri:item.otherUserProfile.userMedia?.[0]?.photoUrl}} style={{width:dimensions[10],aspectRatio:1, borderRadius:dimensions[5],marginLeft:index?dimensions[6]*-1:0,zIndex:pokeProfiles.length-index}}/>
+          })}
+        </View>
+        <FastImage source={require('@images/poke/PokeWithBg.webp')} style={{width:dimensions[4],aspectRatio:1, borderRadius:dimensions[2],position:'absolute',bottom:dimensions[1]*-1,zIndex:pokeProfiles.length}}/>
+      </View>
+      </View>}
+    </TouchableOpacity>
+    )
+})
