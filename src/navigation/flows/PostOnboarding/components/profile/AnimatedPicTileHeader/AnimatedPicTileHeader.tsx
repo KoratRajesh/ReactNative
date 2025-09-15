@@ -20,7 +20,6 @@ import { useHeaderAnimation, useIconAnimation } from './hooks';
 
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useUserDetailsQuery } from '@hooks';
 
 const duration = 500;
 const horizontalMargin = 16;
@@ -278,12 +277,7 @@ const AnimatedPicTileHeader = ({
 
 export default AnimatedPicTileHeader;
 const PokeCard = React.memo(({ note, contentOpacity }: { note: string, contentOpacity: SharedValue<number> }) => {
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-  });
-  const imageStyles = {
-    aspectRatio: 1
-  };
+
 
   const opacityStyles = useAnimatedStyle(() => {
     return { opacity: contentOpacity.value };
@@ -291,18 +285,11 @@ const PokeCard = React.memo(({ note, contentOpacity }: { note: string, contentOp
   return (
     <Animated.View style={[{
       flexDirection: 'row',
-      gap: dimensions[3],
-      paddingHorizontal: dimensions[3],
-      paddingVertical: dimensions[4],
+      paddingHorizontal: dimensions[5],
+      paddingVertical: dimensions[3],
       alignItems: "center"
     }, opacityStyles]}>
-      <FastImage
-        source={{ uri: userMedia?.[0]?.photoUrl }}
-        style={[{
-          borderRadius: dimensions[1.5],
-          width: dimensions[11],
-        }, imageStyles]}
-      />
+ 
       <StyledText variant="b2-b">{note}</StyledText>
     </Animated.View>
   )

@@ -15,6 +15,7 @@ import {
   useFetchInitData,
   useFetchUgcProfile,
   usePaginatedShortcutMatchQuery,
+  useToPokeProfiles,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -74,29 +75,7 @@ const CARDS_MAP = {
   COMPLIMENT: 2,
   TWO_X_MEMES: 0,
 };
-const PREMIUM_MAP: PremiumMap = [
-  {
-    icon: require('@images/user-profile/ThunderCircle.webp'),
-    key: 'COMPLIMENT',
-    title: 'Compliments',
-  },
-  {
-    title: 'Supervibes',
-    icon: require('@images/user-profile/SuperlikeCircle.webp'),
-    key: 'SUPERLIKE',
-  },
-  {
-    title: 'Premium',
-    icon: require('@images/user-profile/PremiumCrown.webp'),
-    key: 'SUBSCRIPTION',
-    discountAvailable: true,
-  },
-  {
-    icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
-    key: 'TWO_X_MEMES',
-    title: '2x profiles',
-  },
-];
+
 
 // Memoized selector for initData
 const selectInitData = createSelector([(data: InitData) => data], (data) => ({
@@ -110,6 +89,65 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
+  const {data: pokeProfiles} = useToPokeProfiles();
+  const PREMIUM_MAP: PremiumMap = useMemo(()=>{
+    if(pokeProfiles?.length){
+      return [
+        {
+          icon: require('@images/poke/PokeWithBg.webp'),
+          key: 'POKE',
+          title: 'Poke',
+        },
+        {
+          icon: require('@images/user-profile/ThunderCircle.webp'),
+          key: 'COMPLIMENT',
+          title: 'Compliments',
+        },
+        {
+          title: 'Supervibes',
+          icon: require('@images/user-profile/SuperlikeCircle.webp'),
+          key: 'SUPERLIKE',
+        },
+        {
+          title: 'Premium',
+          icon: require('@images/user-profile/PremiumCrown.webp'),
+          key: 'SUBSCRIPTION',
+          discountAvailable: true,
+        },
+        {
+          icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
+          key: 'TWO_X_MEMES',
+          title: '2x profiles',
+        },
+        
+      ]
+    }else{
+      return [
+        {
+          icon: require('@images/user-profile/ThunderCircle.webp'),
+          key: 'COMPLIMENT',
+          title: 'Compliments',
+        },
+        {
+          title: 'Supervibes',
+          icon: require('@images/user-profile/SuperlikeCircle.webp'),
+          key: 'SUPERLIKE',
+        },
+        {
+          title: 'Premium',
+          icon: require('@images/user-profile/PremiumCrown.webp'),
+          key: 'SUBSCRIPTION',
+          discountAvailable: true,
+        },
+        {
+          icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
+          key: 'TWO_X_MEMES',
+          title: '2x profiles',
+        },
+        
+      ]
+    }
+  },[pokeProfiles?.length])
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const ratingReviewRef = useRef<BottomSheetRef>(null);
@@ -570,7 +608,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     } else if (!isShortcutAvailable && shortcutIndex !== -1) {
       PREMIUM_MAP.splice(shortcutIndex, 1);
     }
-  }, [isShortcutAvailable]);
+  }, [PREMIUM_MAP, isShortcutAvailable]);
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
@@ -588,7 +626,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
-
+  const premiumPuchased = useMemo(() => {
+    return availableItems?.hasPremium;
+  }, [availableItems?.hasPremium]);
+  const pokeCount = useMemo(() => {
+    return availableItems?.itemsAvailable?.poke;
+  }, [availableItems?.itemsAvailable?.poke]);
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -646,10 +689,29 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 <StyledText style={styles.yoursubscriptionTitle} variant="h4">
                   Your subscription
                 </StyledText>
+                <View style={{flexDirection:'row',alignItems:'center'}}>
+                  {!!premiumPuchased && <View style={{marginRight:dimensions[2]}}>
+                     <MonetizationCard
+                        key={'POKE'}
+                        discount={offerdiscountPercentage}
+                        discountAvailable={isOfferActive}
+                        icon={require('@images/poke/PokeWithBg.webp')}
+                        showChip={isIosSubscriptionOffersEnabled}
+                        title={pokeCount>0?`${pokeCount} Pokes left`:'Poke'}
+                        onPress={() =>
+                          navigateToPricing(
+                            'POKE',
+                            undefined
+                          )
+                        }
+                      />
+                      </View>}
+
                 <PurchaseCard
                   navigateToSubscriptionDetails={onPressPremiumCard}
                   onSuccess={onPaymentSuccess}
                 />
+                </View>
               </View>
             </Show>
             {cardList}

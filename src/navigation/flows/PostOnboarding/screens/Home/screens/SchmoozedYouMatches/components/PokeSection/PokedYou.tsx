@@ -9,7 +9,7 @@ import { BlurView } from "expo-blur";
 import { MatchProfile } from "@api/v3/matches/types";
 import { getAge } from "@utils";
 
-const PokedYou = ({data,seeAllPokedYou}:{data:MatchProfile[],seeAllPokedYou:()=>void}) => {
+const PokedYou = ({data,seeAllPokedYou,navigateToMatchScreen}:{data:MatchProfile[],seeAllPokedYou:()=>void, navigateToMatchScreen: (index: number, item?: MatchProfile)=>void}) => {
 
     if(!data?.length) return null;
     return (
@@ -36,7 +36,10 @@ const PokedYou = ({data,seeAllPokedYou}:{data:MatchProfile[],seeAllPokedYou:()=>
                       const shouldRenderBlurView = index>=4
                     return (    
                         <React.Fragment key={item.otherUserProfile.userId+index.toString()}>
-                       {index>0 && index<data.length && <View key={index.toString()} style={{width:dimensions[4]}}/>}               
+                       {index>0 && index<data.length && <View key={index.toString()} style={{width:dimensions[4]}}/>}      
+                       <TouchableOpacity onPress={()=>{
+                        navigateToMatchScreen(index,item)
+                       }}>
                 <ImageBackground 
                 key = {item.otherUserProfile.userId+index.toString()}
                     imageStyle={styles.pokedYouImageStyle}
@@ -97,6 +100,7 @@ const PokedYou = ({data,seeAllPokedYou}:{data:MatchProfile[],seeAllPokedYou:()=>
                         </View>
                     </LinearGradient>
                 </ImageBackground>
+                        </TouchableOpacity>         
                 </React.Fragment>  
                     )
                 })}

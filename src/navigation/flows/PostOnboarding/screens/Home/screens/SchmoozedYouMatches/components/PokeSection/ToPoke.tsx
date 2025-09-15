@@ -1,7 +1,7 @@
-import { ArrowIcon, BaseButton, EyeIcon, StyledText } from "@components";
+import { ArrowIcon, BaseButton, CenterModal, CenterModalRef, EyeIcon, StyledText } from "@components";
 import FastImage from "@d11/react-native-fast-image";
 import { colors, dimensions } from "@foundation";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { Dimensions, ImageBackground, Pressable, ScrollView, TouchableOpacity, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
@@ -17,6 +17,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { PostOnboardingFlowStackParamList } from "@navigation/flows/PostOnboarding/types";
 import { getAge } from "@utils";
 import { useViewProfileMutation } from "@hooks/userDetails";
+import AboutPoke from "./AboutPoke";
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 type Props = CompositeScreenProps<
@@ -25,6 +26,7 @@ type Props = CompositeScreenProps<
 >;
 type NavigationProp = Props['navigation'];
 const ToPoke = React.memo(() => {
+    const centerModalref = useRef<CenterModalRef>(null);
     const {calculateActualNewIds,mutate:viewProfileMutate} = useViewProfileMutation({})
     const navigation = useNavigation<NavigationProp>()
     const { data: pokeProfiles, isLoading } = useToPokeProfiles();
@@ -60,7 +62,7 @@ const ToPoke = React.memo(() => {
     }, [navigation]);
 
     const onKnowMorePress = useCallback(() => {
-
+        centerModalref.current?.present();
     }, []);
     useEffect(()=>{
         if(!isLoading && pokeProfiles?.length){
@@ -169,6 +171,9 @@ const ToPoke = React.memo(() => {
                 <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
             </TouchableOpacity>
         </LinearGradient>
+        <CenterModal ref={centerModalref} >
+            <AboutPoke/>
+            </CenterModal>
     </View>);
 });
 

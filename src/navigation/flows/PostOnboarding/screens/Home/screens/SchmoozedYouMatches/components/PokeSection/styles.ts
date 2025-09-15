@@ -15,6 +15,10 @@ export const styles = StyleSheet.create({
     top: 0,
     zIndex: 1,
   },
+  shimmerLottie: {
+    flex:1,
+    width:'100%',
+  },
   
   blurViewButton: {
     alignItems: 'center',

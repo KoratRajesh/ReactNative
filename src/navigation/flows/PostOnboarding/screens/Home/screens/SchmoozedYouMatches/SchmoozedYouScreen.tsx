@@ -2,6 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
+  CrossIcon,
   FlashIcon,
   HeartIcon,
   OutlinedText,
@@ -31,6 +32,7 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
+  Dimensions,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -82,7 +84,8 @@ import FastImage from '@d11/react-native-fast-image';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
-  const { data: pokeProfiles } = useToPokeProfiles();
+  const [showNotifyMeNudge, setShowNotifyMeNudge] = useState(false)
+  const { data: pokeProfiles,isLoading } = useToPokeProfiles();
   const sectionListRef = useRef<SectionList>(null)
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -788,6 +791,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     setSelectedChip('only_with_pokes')
     toggleFilter('only_with_pokes')
   },[toggleFilter])
+  const onNotifyDismiss = useCallback(()=>{
+    setShowNotifyMeNudge(false)
+  },[setShowNotifyMeNudge])
+  useEffect(()=>{
+    if(!pokeProfiles?.length && !isLoading){
+      setShowNotifyMeNudge(true)
+    }
+  },[pokeProfiles?.length, setShowNotifyMeNudge, isLoading])
   return (
     <>
       <ScreenFrame>
@@ -840,7 +851,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     <SectionList
                     ref={sectionListRef}
                     ListFooterComponent={pokeProfiles?.length?<View style={{marginTop:dimensions[12]}}><ToPoke/></View>:null}
-                    ListHeaderComponent={selectedChip=='all'&& syGrid?.findIndex(item=>item.title=='Poked you')!==-1 ? <PokedYou data={syGrid?.find(item=>item.title=='Poked you')?.data} seeAllPokedYou={seeAllPokedYou}/>:null}
+                    ListHeaderComponent={selectedChip=='all'&& syGrid?.findIndex(item=>item.title=='Poked you')!==-1 ? <PokedYou data={syGrid?.find(item=>item.title=='Poked you')?.data} navigateToMatchScreen={navigateToMatchScreen} seeAllPokedYou={seeAllPokedYou}/>:null}
                       renderItem={renderSection}
                       renderSectionHeader={renderSectionHeader}
                       scrollEventThrottle={16}
@@ -895,6 +906,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
+      {!!showNotifyMeNudge&&<NotifyMeNudge  onNotifyDismiss={onNotifyDismiss}/>}
     </>
   );
 };
@@ -909,15 +921,15 @@ const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
 
 export default SchmoozedYouScreenWithContext;
 
-/*const WINDOW_WIDTH = Dimensions.get('window').width
-const NotifyMeNudge = ({isDisabled,onNotifyPress,onNotifyDismiss}:{isDisabled:boolean,onNotifyPress:()=>void,onNotifyDismiss:()=>void}) => {
+const WINDOW_WIDTH = Dimensions.get('window').width
+const NotifyMeNudge = ({onNotifyDismiss}:{isDisabled?:boolean,onNotifyPress?:()=>void,onNotifyDismiss?:()=>void}) => {
   return (
     <View style={{position:'absolute',left:dimensions[5],right:dimensions[5],bottom:dimensions[4],padding:dimensions[3],borderRadius:borderRadii.md,backgroundColor:colors.primary.blueShadesBlue_11}}>
       <View style={{flexDirection:"row"}}>
       <View style={{flexDirection:"row",alignItems:"center",maxWidth:WINDOW_WIDTH *0.78}}>
     <FastImage source={require('@images/poke/PokeWithBg.webp')} style={{width:44,aspectRatio:1, marginRight:dimensions[3]}}/>
     <StyledText numberOfLines={0} style={{color:colors.typography.onyx,flexShrink:1}} variant='b2-m'>
-    No profiles to Poke at this time. Check back later!
+    No profiles to Poke at this time. We’ll notify you as soon as new profiles appear. 
     </StyledText>
 </View>
     <View style={{flex:1}}/>
@@ -926,7 +938,7 @@ const NotifyMeNudge = ({isDisabled,onNotifyPress,onNotifyDismiss}:{isDisabled:bo
     <CrossIcon color={colors.typography.onyx} size={dimensions[3]}/>
     </TouchableOpacity>
       </View>
-      {isDisabled?<View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.divider.dividerBlueDiv,alignSelf:'flex-end'}}>
+      {/* {isDisabled?<View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.divider.dividerBlueDiv,alignSelf:'flex-end'}}>
       <StyledText style={{color:colors.divider.dividerBlueDiv}} variant='b2-m'>
       Notifications ON
       </StyledText>
@@ -934,11 +946,11 @@ const NotifyMeNudge = ({isDisabled,onNotifyPress,onNotifyDismiss}:{isDisabled:bo
         <StyledText style={{color:colors.primary.yaleBlue}} variant='b2-m'>
         Notify me
         </StyledText>
-        </TouchableOpacity>}
+        </TouchableOpacity>} */}
     </View>
   );
 };
-*/
+
 
 export const PokeHeader = React.memo(({onPress,source}:{onPress:()=>void, source?:'meme-swipe' | 'schmoozed-you' })=>{
   const { data: pokeProfiles } = useToPokeProfiles();
@@ -968,9 +980,9 @@ export const PokeHeader = React.memo(({onPress,source}:{onPress:()=>void, source
     <StyledText style={{letterSpacing:1,color:colors.typography.blueDivText}} variant='c1-m'>
     👉 POKE {pronoun.toUpperCase()}
     </StyledText>
-    <View style={{paddingHorizontal:dimensions[1],backgroundColor:colors.semantics.cinnamonRed,borderRadius:borderRadii.sm,marginLeft:dimensions[2]}}>
+   {source==='meme-swipe'  && <View style={{paddingHorizontal:dimensions[1],backgroundColor:colors.semantics.cinnamonRed,borderRadius:borderRadii.sm,marginLeft:dimensions[2]}}>
       <StyledText  style={{color:colors.typography.typoWhite}} variant='c1-m'>NEW</StyledText>
-      </View>
+      </View>}
     </View>
     {pokeProfiles?.length===1?<View style={{flexDirection:'row',alignItems:'center',justifyContent:"space-between" }}>
       <StyledText style={{color:colors.primary.blueShadesBlue_1,flexShrink:1}} variant='b2-m'>

@@ -1,7 +1,7 @@
 import { BaseButton, BotIcon, RefreshIcon, StyledText } from "@components";
 import Carousel, { ICarouselInstance, TCarouselProps } from "react-native-reanimated-carousel";
 import FastImage from "@d11/react-native-fast-image";
-import { colors, dimensions } from "@foundation";
+import {  colors, dimensions } from "@foundation";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { ComponentType, ForwardRefExoticComponent, RefAttributes, useCallback, useEffect, useRef, useState } from "react";
 import { styles, gradientColors, gradientProps } from "./styles";
@@ -10,6 +10,7 @@ import { useGetAIComplimentQuery } from "@hooks";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { TextInputProps } from "react-native";
 import { NativeViewGestureHandlerProps } from "react-native-gesture-handler";
+import AnimatedLottieView from 'lottie-react-native';
 const WINDOW_WIDTH = Dimensions.get('window').width
 const PokeMessage = React.memo(({ onSend, otherUserId }: { onSend: (text: string) => void, otherUserId: number }) => {
   const inputRefs = useRef<ForwardRefExoticComponent<TextInputProps & NativeViewGestureHandlerProps & RefAttributes<ComponentType<unknown>>> | null[]>([]);
@@ -96,7 +97,16 @@ const PokeMessage = React.memo(({ onSend, otherUserId }: { onSend: (text: string
               return <View key={index} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: colors.common.white_50, marginRight: dimensions[1] }} />
             })}
           </View>}
-        </> : null}
+        </> :  <View style={styles.pokeMessageTextInput}>
+        <AnimatedLottieView
+                autoPlay
+                cacheComposition
+                loop
+                source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+                style={styles.shimmerLottie}
+              />
+          </View>
+        }
 
 
       </LinearGradient>

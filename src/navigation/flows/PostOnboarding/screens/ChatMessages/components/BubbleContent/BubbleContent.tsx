@@ -370,7 +370,6 @@ const BubbleContent = ({
     );
     return <View style={styles.contentWrapper}>{renderedMessage}</View>;
   }
-
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
       case 'povReply':
@@ -1037,7 +1036,23 @@ const BubbleContent = ({
       }
     }
   }
-
+  const pokeNote = message.meta?.matchUserActions?.pokeNote;
+    if(pokeNote){
+  return <View>
+    <View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1.5],backgroundColor:colors.typography.vampireBlack,borderRadius:borderRadii.sm,flexDirection:'row',alignItems:'center',alignSelf:'flex-start'}}>
+          <FastImage source={require('@images/poke/poke.webp')} style={{height:dimensions[4],width:dimensions[4],marginRight:dimensions[1]}} />
+          <StyledText style={{color:colors.greenShades.gShadesGreen_8}} variant='b2-m'>
+          Poked you!
+          </StyledText>
+    </View>
+    <StyledText
+    style={{ marginTop:dimensions[1]}}
+    variant="b2-m"
+  >
+    {pokeNote}
+  </StyledText>
+  </View>
+    }
   return (
     <View style={styles.contentWrapper}>
       <Show when={isReplyVisible}>
