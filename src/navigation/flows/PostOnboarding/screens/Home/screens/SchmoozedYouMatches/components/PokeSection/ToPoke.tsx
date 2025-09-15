@@ -1,4 +1,4 @@
-import { ArrowIcon, BaseButton, BotIcon, EyeIcon, StyledText } from "@components";
+import { ArrowIcon, BaseButton, EyeIcon, StyledText } from "@components";
 import FastImage from "@d11/react-native-fast-image";
 import { colors, dimensions } from "@foundation";
 import React, { useCallback, useEffect } from "react";

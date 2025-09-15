@@ -150,6 +150,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
+  const {data: availableItems} = useFetchAvailableItems()
   const { data: complimentCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.compliment,
   });
@@ -1471,10 +1472,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     noPokeConfirmationRef.current?.present();
   },[])
    const onPokeSend = useCallback((text: string)=>{
-     sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: text || 'Poke from Match Rec Screen',isHidden: false})
-     setAction('poke');
-     sendPokeBottomSheetRef.current?.dismiss();
-   },[localMatchData?.otherUserProfile.userId, sendPokeMutation])
+    if(availableItems?.itemsAvailable?.poke > 0){
+      sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: text || 'Poke from Match Rec Screen',isHidden: false})
+      setAction('poke');
+      sendPokeBottomSheetRef.current?.dismiss();
+    }else{
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'POKE',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+          source: 'Poke Exhaustion',
+        },
+      });
+    }
+   },[availableItems?.itemsAvailable?.poke, localMatchData?.otherUserProfile.userId, navigation, onPaymentSuccess, sendPokeMutation])
   const removeFromPokeList = useCallback(()=>{
     dismissNoPokeConfirmationModal();
     navigateToShortcutNextProfile();

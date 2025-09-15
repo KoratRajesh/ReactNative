@@ -290,7 +290,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         ? selectedPlans[index]?.productDetails?.type
         : '',
     },
-    selectedPlans.length > 0 && selectedPlans[index].productDetails.isOffer
+    selectedPlans.length > 0 && selectedPlans[index]?.productDetails?.isOffer
       ? 'offer'
       : 'normal',
     onSuccess,
@@ -319,8 +319,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return purchaseProducts.length > 0
       ? purchaseProducts.findIndex((item) => {
           return (
-            item.productDetails[0].groupType === route.params.groupType &&
-            item.productDetails[0].availableOn != 'FREE_PREMIUM'
+            item?.productDetails[0]?.groupType === route.params.groupType &&
+            item?.productDetails[0]?.availableOn != 'FREE_PREMIUM'
           );
         })
       : -1;
@@ -366,7 +366,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts.length > 0) {
       const { selectedPlanIds } = getSelectedPlanIdsForFlow(
-        purchaseProducts.map((flow) => flow.productDetails)
+        purchaseProducts.map((flow) => flow?.productDetails)
       );
       if (!isDataTransformed.current) {
         setSelectedPlans(selectedPlanIds);
@@ -524,7 +524,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             <PricingItem
               selectedState={selectedPlans}
               setHeight={setHeight}
-              skus={item.productDetails}
+              skus={item?.productDetails}
               templateDetails={item.templateDetails}
               onSelectPlan={onSelectPlan}
             />

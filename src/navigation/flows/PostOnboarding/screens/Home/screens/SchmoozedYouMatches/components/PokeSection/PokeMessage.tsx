@@ -96,7 +96,7 @@ const PokeMessage = React.memo(({ onSend, otherUserId }: { onSend: (text: string
               return <View key={index} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: colors.common.white_50, marginRight: dimensions[1] }} />
             })}
           </View>}
-        </> : renderItem({ item: "", index: 0 })}
+        </> : null}
 
 
       </LinearGradient>
