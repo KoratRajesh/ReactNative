@@ -147,7 +147,6 @@ const styles = StyleSheet.create({
   },
   infoHeaderWrap: {
     gap: dimensions[4],
-    paddingBottom: dimensions[2],
   },
   infoText: {
     color: colors.typography.onyx,

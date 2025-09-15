@@ -40,6 +40,7 @@ export enum ProductFlow {
   WelcomeOffer = 'welcome_offer',
   WeekendOffer = 'weekend_offer',
   RenewalOffer = 'renewal_offer',
+  ShortcutDropOffFlow = 'shortcut_drop_off_flow',
 }
 
 export enum ProductScreenName {
