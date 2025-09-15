@@ -18,14 +18,10 @@ import {
   View,
 } from 'react-native';
 import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
-import {
   Header,
   LoaderModal,
   Pagination,
-  PaymentErrorModal,
+  PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessModal,
   ReadReceiptsInfoSheet,
@@ -45,16 +41,22 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { QueryKeyGenerator } from '@utils';
 import { Timer } from '../OffersScreen/OffersScreen';
 import { getProducts } from 'react-native-iap';
-import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import styles from './styles';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
+import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
+import { PurchasableGroupTypes } from '@types';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -68,7 +70,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the error animation
-  const errorLottieRef = useRef<AnimatedLottieView>(null);
+  // const errorLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
@@ -92,11 +94,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
     () => profilesList?.pages?.[0]?.shortcutScreen ?? null,
     [profilesList?.pages]
   );
+  const formatProfiles = (profiles: ProductDetails[]): string => {
+    const counts = profiles
+      .map((p) => Number(p.labelCount))
+      .filter((c) => !isNaN(c) && c > 0);
+    if (counts.length === 0) return '';
+
+    const countStrings = counts.map((c) => `${c} profile${c > 1 ? 's' : ''}`);
+    if (countStrings.length === 1) return countStrings[0];
+    return `${countStrings.slice(0, -1).join(', ')} and ${
+      countStrings[countStrings.length - 1]
+    }`;
+  };
+  const shortcutScreenOptions = useMemo(
+    () => formatProfiles(shortcutScreen?.productDetails ?? []),
+    [shortcutScreen?.productDetails]
+  );
 
   const { data: products, refetch: refetchProducts } =
     useFetchSingleFlowProducts({
       flowName: ProductFlow.PurchaseFlow,
     });
+  const { offerSignatures } = useOfferUtils({
+    flowName: ProductFlow.PurchaseFlow,
+  });
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -108,10 +129,27 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
   }, [products, shortcutScreen]);
 
+  const offerType = useMemo(
+    () =>
+      products?.data?.profileLandingConfig?.premiumOfferBubbleMeta?.offerType ??
+      '',
+    [products?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
   const abExperiment = useMemo(() => {
+    const forAiCompliment = route.params?.forAiCompliment ?? false;
+    if (forAiCompliment) {
+      return {
+        abPlatform: 'Firebase',
+        abExpName: 'ai_compliment_variant',
+        abExpVariant: userType,
+        eligible_for_ai_compliment: true,
+      };
+    }
     const info = purchaseProducts[0] ?? null;
     return info?.abExperiment;
-  }, [purchaseProducts]);
+  }, [purchaseProducts, route.params.forAiCompliment, userType]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -141,8 +179,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const [bulletYOffset, setBulletYOffset] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [errorCode, setErrorCode] = useState<string>();
+  // const [errorMessage, setErrorMessage] = useState<string>();
+  // const [errorCode, setErrorCode] = useState<string>();
+  const [currentGroupType, setCurrentGroupType] =
+    useState<PurchasableGroupTypes>();
 
   const { data: initData } = useFetchInitData({});
 
@@ -172,20 +212,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const commonProps = {
+        source: route.params.source,
+        offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+      };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
         eventName,
-        properties: properties
-          ? {
-              ...properties,
-              source: route.params.source,
-            }
-          : {
-              source: route.params.source,
-            },
+        properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [route.params.source]
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      offerType,
+      route.params.source,
+    ]
   );
 
   const { sendEvents } = useSendAdEvents();
@@ -203,8 +249,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
           });
           return;
         }
-        setErrorMessage(error);
-        setErrorCode(errorCode);
+        // setErrorMessage(error);
+        // setErrorCode(errorCode);
         logErrorEvents('Appeared', {
           groupType: selectedPlans[index]?.productDetails?.groupType,
           reason: error ?? '',
@@ -215,8 +261,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         } else {
           purchaseTrackerRef.current = false;
           setErrorModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
+          // setErrorMessage(undefined);
+          // setErrorCode(undefined);
         }
       }
     },
@@ -249,9 +295,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
         validityCount,
         validityType,
         groupType: selectedPlans[index]?.productDetails?.groupType,
+        product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
+        base_plan_identifier:
+          selectedPlans[index]?.productDetails?.basePlanIdentifier,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        source: route.params.source,
       },
     });
     openSuccessModal();
@@ -262,6 +312,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     index,
     openSuccessModal,
     refetchProfiles,
+    route.params.source,
     selectedPlans,
     sendEvents,
     stopLoading,
@@ -274,11 +325,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const offerEndTime = useMemo(() => {
-    return (
-      new Date(purchaseProducts[index]?.offerExpiresAt ?? '')?.getTime() || 0
-    );
+  const offerExpiresAt = useMemo(() => {
+    return purchaseProducts[index]?.offerExpiresAt;
   }, [index, purchaseProducts]);
+
+  const offerEndTime = useMemo(() => {
+    return new Date(offerExpiresAt ?? '')?.getTime() || 0;
+  }, [offerExpiresAt]);
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
@@ -340,15 +393,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
     (ind: number) => {
       const screenIndex = ind >= 0 ? ind : 0;
       if (!calledOpenEven.current && purchaseProducts.length > 0) {
+        const isShortcut = route.params.groupType === 'SHORTCUT_PROFILE';
         const screen =
           purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
         calledOpenEven.current = true;
         logPurchaseScreenEvents('Opened', {
           screen,
+          ...(isShortcut && { option: shortcutScreenOptions }),
         });
       }
     },
-    [logPurchaseScreenEvents, purchaseProducts]
+    [
+      logPurchaseScreenEvents,
+      purchaseProducts,
+      route.params.groupType,
+      shortcutScreenOptions,
+    ]
   );
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
@@ -402,7 +462,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
           productDetails,
           isDisabled: plan.isDisabled,
           price: plan.price,
-          selectedOfferId: plan.offerIdentifier, // If we are rendering offers, we always select the offer
+          selectedOfferId: plan.offerIdentifier,
+          validityType: plan.validityType,
         };
         return newData;
       });
@@ -429,51 +490,67 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(async () => {
-    const { productDetails, id } = selectedPlans[index];
+    const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
     setHasInitiatedPurchase(true);
-    const { validityCount, validityType } = getMetricsFromLabel(
-      selectedPlans[index].label
-    );
+    const { validityCount, validityType } = getMetricsFromLabel(label);
+    const productSkuId = productDetails?.productSkuId ?? '';
+
+    setCurrentGroupType(productDetails?.groupType);
     logPurchaseScreenEvents('Buy Button', {
-      groupType: selectedPlans[index]?.productDetails?.groupType,
+      groupType: productDetails?.groupType,
       validityCount,
       validityType,
-      product_sku_id: productDetails?.productSkuId,
+      product_sku_id: productSkuId,
       base_pkan_identifier: id,
     });
-    startLoading();
-    const currentPlan = selectedPlans[index];
+    // const currentPlan = selectedPlans[index];
+    if (productDetails?.type === 'SUBSCRIPTION') {
+      const isOffer = productDetails.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerIdentifier = productDetails.offerIdentifier;
+        const offerCode = productDetails.offerCode;
+        const offerType = productDetails.offerType;
 
-    if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        currentPlan?.productDetails.isOffer &&
-        currentPlan?.productDetails.offerIdentifier &&
-        currentPlan?.productDetails.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${currentPlan?.productDetails.offerCode}`
-        );
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+          );
+        } else if (
+          offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            productSkuId,
+            id,
+            selectedOfferId ?? undefined,
+            iosOfferDetails
+          );
+        }
       } else {
+        startLoading();
         initiateSubscription(
-          currentPlan?.productDetails?.productSkuId,
-          currentPlan?.id,
-          currentPlan?.selectedOfferId ?? undefined,
+          productSkuId,
+          id,
+          selectedOfferId ?? undefined,
           undefined
         );
       }
     } else {
-      initiatePurchase(currentPlan?.productDetails?.productSkuId);
+      startLoading();
+      initiatePurchase(productSkuId);
     }
   }, [
-    index,
     selectedPlans,
-    initiatePurchase,
-    initiateSubscription,
+    index,
     logPurchaseScreenEvents,
     startLoading,
     isIosSubscriptionOffersEnabled,
+    offerSignatures,
+    initiateSubscription,
+    initiatePurchase,
   ]);
 
   const buttonLabel = useMemo(() => {
@@ -548,28 +625,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </View>
         <Show when={isCarouselSwipeable}>
           <View
-            style={[
-              styles.paginationContainer,
-              {
-                position: 'absolute',
-                left:
-                  Dimensions.get('window').width / 2 -
-                  purchaseProducts.length *
-                    ((purchaseProducts.length - 1) * 1.5),
-                top: bulletYOffset - 25,
-              },
-            ]}
+            style={[styles.paginationContainer, { top: bulletYOffset - 30 }]}
           >
-            {Array.from({ length: purchaseProducts.length }, (_, k) => k).map(
-              (num, i) => (
-                <Pagination
-                  key={num}
-                  backgroundColor={colors.primary.yaleBlue}
-                  currentIndex={index}
-                  index={i}
-                />
-              )
-            )}
+            <View style={styles.paginationInside}>
+              {Array.from({ length: purchaseProducts.length }, (_, k) => k).map(
+                (num, i) => (
+                  <Pagination
+                    key={num}
+                    backgroundColor={colors.theme.cta}
+                    currentIndex={index}
+                    index={i}
+                    normalWidth={5}
+                    normalColor={
+                      colors.typography.vampireBlack + convertBase100ToHex(20)
+                    }
+                  />
+                )
+              )}
+            </View>
           </View>
         </Show>
       </View>
@@ -658,13 +731,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
             groupType: selectedPlans[index]?.productDetails?.groupType,
           });
           setPendingModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
+          // setErrorMessage(undefined);
+          // setErrorCode(undefined);
         }}
       />
 
       {/* error modal */}
-      <PaymentErrorModal
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={errorModalVisivle ? hasInitiatedPurchase : false}
+      >
+        <PaymentFailedModal
+          groupType={currentGroupType ?? 'SUBSCRIPTION'}
+          onClose={() => {
+            setErrorModalVisivle(false);
+          }}
+        />
+      </Modal>
+      {/* <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
         isModalVisible={errorModalVisivle ? hasInitiatedPurchase : false}
@@ -680,7 +766,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           setErrorMessage(undefined);
           setErrorCode(undefined);
         }}
-      />
+      /> */}
 
       {/* success modal */}
       <Modal

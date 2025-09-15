@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'center',
+    paddingTop: dimensions[3],
     width: '100%',
   },
   originalPricePrice: {
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
   welcomeOffer: {
     color: colors.divider.dividerGreenDiv,
     fontFamily: GTMaruFont.Medium,
-    fontSize: 17,
+    fontSize: 14,
     letterSpacing: 1.5,
     lineHeight: 24,
   },

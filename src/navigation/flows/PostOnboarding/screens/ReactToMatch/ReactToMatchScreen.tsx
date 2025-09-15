@@ -57,7 +57,8 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch, item: currentMatch, from } = route.params;
+  const { indexOfMatch, item: currentMatch, from = '' } = route.params;
+  const isFromShortcut = from === 'shortcut';
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -100,7 +101,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           firstSchmoozedYouMatchShown: true,
         });
       }
-      if (from === 'shortcut') {
+      if (isFromShortcut) {
         if (
           actionRef.current === 'schmooze' ||
           actionRef.current === 'superlike'
@@ -250,7 +251,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
         payload: {
           matchReaction: type,
-          screenType: from === 'shortcut' ? 'SHORTCUT' : 'SCHMOOZED_YOU',
+          screenType: isFromShortcut ? 'SHORTCUT' : 'SCHMOOZED_YOU',
           status: type,
           userActions: { isSuperliked: type === 'superlike' },
           screenTimeMs: timeSpent,
@@ -262,7 +263,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
       currentMatch?.otherUserProfile.userMedia,
-      from,
+      isFromShortcut,
       mutate,
       queryClient,
       setMatchFeedbackNudge,
@@ -398,11 +399,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   useEffect(() => {
     viewProfileMutate({
       payload: {
-        flow_name: 'SY_FULL_VIEW',
+        flow_name: isFromShortcut ? 'SHORTCUT_FULL_VIEW' : 'SY_FULL_VIEW',
         other_user_ids: [route.params.item.otherUserProfile.userId],
       },
     });
-  }, [route.params, viewProfileMutate]);
+  }, [isFromShortcut, route.params, viewProfileMutate]);
 
   //Shortcut Continuous Flow
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
@@ -479,10 +480,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   ]);
 
   useEffect(() => {
-    if (from === 'shortcut') {
+    if (isFromShortcut) {
       findShortcutProfileIndex();
     }
-  }, [findShortcutProfileIndex, from]);
+  }, [findShortcutProfileIndex, isFromShortcut]);
 
   return (
     <BottomSheetProvider>
@@ -539,7 +540,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         }}
       >
         <MatchSuccessModal
-          forShortcut={from === 'shortcut'}
+          forShortcut={isFromShortcut}
           navigateToChatScreen={navigateToChatScreen}
           navigateToPrevScreen={navigateToPrevScreen}
           navigateToShortcutNextProfile={navigateToShortcutNextProfile}

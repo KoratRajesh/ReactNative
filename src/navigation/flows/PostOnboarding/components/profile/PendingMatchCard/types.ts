@@ -18,6 +18,7 @@ export type SectionType =
   | 'WATCHLIST'
   | 'ARTISTS'
   | 'UGC_MEMES'
+  | 'AI_HELP'
   | 'USER_MEME_INSIGHTS';
 export interface Props {
   isOnTop?: boolean;
@@ -46,4 +47,12 @@ export type PendingMatchRef = {
   navigateToPricing: (groupType: PurchasableGroupTypes) => void;
   handleModalToggle: () => void;
   scrollToTop: (animated: boolean) => void;
+};
+
+export const AiComplimentMatchInfo = {
+  userId: 0,
+  count: 0,
+  orignalAiMsg: '',
+  optionIndex: 1,
+  isEdited: false,
 };

@@ -23,6 +23,7 @@ interface Props {
   isCommunityChat?: boolean;
   chatroomIdentifier?: string;
   usermatchType?: MatchActionType;
+  rematchInfo?: string;
   enableNewLongPressUi?: boolean;
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
 }

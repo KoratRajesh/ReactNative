@@ -1,7 +1,11 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
-import { useAIBotFeatureQuery, useShortcutTabVisible } from '@hooks';
+import {
+  useAIBotFeatureQuery,
+  useShortcutCurrentStatus,
+  useShortcutTabVisible,
+} from '@hooks';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
@@ -30,6 +34,7 @@ const BUTTON_HEIGHT = dimensions[8];
 const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
+  const shortcutCurrentStatus = useShortcutCurrentStatus();
 
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
@@ -46,11 +51,13 @@ const TabBar = ({ navigation, state }: Props) => {
         target: route.key,
         canPreventDefault: true,
       });
+      const isShortcutTab = route.name === 'Shortcut';
       AnalyticsManager.logEvent({
         eventType: EventEnum.TabBar,
         eventName: 'Pressed on tab',
         properties: {
           tab: route.name,
+          ...(isShortcutTab && { cta: shortcutCurrentStatus }),
         },
       });
       if (route.name === 'AIBot') {

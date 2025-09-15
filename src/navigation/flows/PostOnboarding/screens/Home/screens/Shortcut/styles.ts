@@ -1,9 +1,12 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Platform, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
+const { width } = Dimensions.get('window');
+const NUM_COLUMNS = 2;
+const ITEM_WIDTH = (width - 58) / NUM_COLUMNS;
 
 const styles = StyleSheet.create({
   arcWrap: {
@@ -27,19 +30,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   avatarWrapper: { flexDirection: 'row', gap: 4 },
+  blurCardWrapper: {
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
   blurListWrap: {
     paddingBottom: 600,
-    paddingHorizontal: dimensions[5],
     paddingTop: dimensions[18],
   },
+  blurProfileInfoWrap: {
+    alignItems: 'center',
+    bottom: dimensions[3],
+    flexDirection: 'row',
+    gap: dimensions[1],
+    left: dimensions[3],
+    position: 'absolute',
+  },
   blurredImage: {
-    borderBottomLeftRadius: dimensions[3],
-    borderBottomRightRadius: dimensions[3],
-    borderTopLeftRadius: dimensions[3],
-    borderTopRightRadius: dimensions[3],
-    flex: 1,
+    aspectRatio: 159 / 250,
+    borderRadius: 12,
     overflow: 'hidden',
-    width: '100%',
+    width: ITEM_WIDTH,
   },
   bottomInfo: { alignItems: 'center', gap: 32 },
   buttonWrapper: {
@@ -81,6 +92,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[2],
+    marginHorizontal: dimensions[5],
     marginTop: dimensions[6],
     paddingLeft: dimensions[2],
     paddingRight: dimensions[3],
@@ -167,7 +179,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   listHeaderIcon: { aspectRatio: 1, height: 20 },
-  listSeparator: { height: 24 },
+  listSeparator: { height: 16 },
   listWrap: {
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
@@ -219,6 +231,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
+  rowWrap: {
+    justifyContent: 'space-between',
+  },
   schmoozedYouTag: {
     alignItems: 'center',
     backgroundColor: colors.semantics.aquaGreenGreen_1,
@@ -257,6 +272,10 @@ const styles = StyleSheet.create({
   titleInfo: { gap: 12, width: '100%' },
   tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,
+  verifiedIcon: {
+    aspectRatio: 1,
+    height: dimensions[3],
+  },
   wrapper: {
     flex: 1,
   },

@@ -15,16 +15,29 @@ const TermsOfModal = ({ onClose, currentPlan, buttonLabel }: Props) => {
     const words = buttonLabel.split(' ');
     const validity = `${words[1]} ${words[2]}`;
     if (currentPlan.label.includes('Lifetime')) {
-      return getLifetimeText(currentPlan.price);
+      return getLifetimeText(
+        currentPlan.price,
+        currentPlan.productDetails.items
+      );
     } else if (currentPlan.productDetails.type !== 'SUBSCRIPTION') {
-      return getConsumableText(currentPlan.price, validity);
+      return getConsumableText(
+        currentPlan.price,
+        validity,
+        currentPlan.productDetails.groupType === 'TWO_X_MEMES'
+      );
     } else {
-      return getSubscriptionText(validity, currentPlan.price);
+      return getSubscriptionText(
+        validity,
+        currentPlan.price,
+        currentPlan.productDetails.items
+      );
     }
   }, [
     buttonLabel,
     currentPlan.label,
     currentPlan.price,
+    currentPlan.productDetails.groupType,
+    currentPlan.productDetails.items,
     currentPlan.productDetails.type,
   ]);
 

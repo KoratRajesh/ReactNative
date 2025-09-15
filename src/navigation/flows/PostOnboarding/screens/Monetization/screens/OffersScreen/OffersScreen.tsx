@@ -6,32 +6,32 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import {
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { PriceCardInfoProps, Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { PriceCardInfoProps, Props } from './types';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
+import React from 'react';
+import { PurchasableGroupTypes } from '@types';
+import { getProducts } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { PurchasableGroupTypes } from '@types';
-import React from 'react';
-import { getProducts } from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
-import styles from './styles';
 import { useFetchSingleFlowProducts } from '@hooks';
-import { usePurchaseHandler } from '../../hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -72,6 +72,7 @@ const getMetaData = (
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
   const isTimerOnTop = route.params.isTimerOnTop;
+  const showClaimText = isTimerOnTop || flowName === ProductFlow.RenewalOffer;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -82,6 +83,10 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: flowName,
   });
+  const { offerSignatures } = useOfferUtils({
+    flowName: flowName,
+  });
+
   const isIosSubscriptionOffersEnabled = useMemo(() => {
     if (Platform.OS === 'android') return true;
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
@@ -139,10 +144,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source:
-          flowName === ProductFlow.WelcomeOffer
-            ? 'welcome_offer'
-            : 'weekend_offer',
+        source: flowName,
         option: selectedBasePlan?.validityType,
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
@@ -207,7 +209,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const onPressBuyButton = async () => {
+  const callBuyButtonEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Buy Button',
@@ -221,33 +223,63 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source:
-          flowName === ProductFlow.WelcomeOffer
-            ? 'welcome_offer'
-            : 'weekend_offer',
+        source: flowName,
       },
     });
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    isTimerOnTop,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
+    selectedBasePlan?.validityType,
+  ]);
+
+  const onPressBuyButton = async () => {
+    callBuyButtonEvent();
+
+    const productSkuId = selectedBasePlan?.productSkuId ?? '';
+
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      if (
-        isIosSubscriptionOffersEnabled &&
-        Platform.OS === 'ios' &&
-        selectedBasePlan?.isOffer &&
-        selectedBasePlan.offerIdentifier &&
-        selectedBasePlan.offerCode
-      ) {
-        Linking.openURL(
-          `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${selectedBasePlan.offerCode}`
-        );
+      const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
+      const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+          );
+        } else if (
+          offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            productSkuId,
+            basePlanIdentifier,
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
       } else {
         startLoading();
-        await initiateSubscription(
-          selectedBasePlan?.productSkuId ?? '',
-          selectedBasePlan?.basePlanIdentifier ?? '',
-          selectedBasePlan?.offerIdentifier ?? ''
+        initiateSubscription(
+          productSkuId,
+          basePlanIdentifier,
+          offerIdentifier,
+          undefined
         );
       }
     } else {
-      initiatePurchase(selectedBasePlan?.productSkuId ?? '');
+      startLoading();
+      initiatePurchase(productSkuId);
     }
   };
 
@@ -284,10 +316,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-          source:
-            flowName === ProductFlow.WelcomeOffer
-              ? 'welcome_offer'
-              : 'weekend_offer',
+          source: flowName,
         },
       });
       firstTimeRef.current = false;
@@ -356,10 +385,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
               product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
               product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
               type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-              source:
-                flowName === ProductFlow.WelcomeOffer
-                  ? 'welcome_offer'
-                  : 'weekend_offer',
+              source: flowName,
             },
           });
           setSelectedBasePlan(plan);
@@ -416,11 +442,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
               style={styles.crown}
             />
             <StyledText style={styles.offText} variant="h-xxl">
-              {isTimerOnTop ? 'Claim your' : offPercentage}
+              {showClaimText ? 'Claim your' : offPercentage}
             </StyledText>
             <Show when={isPremium}>
               <StyledText style={styles.premiumText} variant="h-xxl">
-                {isTimerOnTop ? offPercentage : `Premium`}
+                {showClaimText ? offPercentage : `Premium`}
               </StyledText>
             </Show>
             <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>

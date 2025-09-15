@@ -17,11 +17,13 @@ import Playlist from '../Playlist';
 import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
+import AIHelp from '../AIHelp';
 
 const RenderedComponent = ({
   initialParams,
   profileID,
   userProfile,
+  onSendAiCompliment,
 }: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: localComplimentData } = useLocalComplimentData();
@@ -31,9 +33,6 @@ const RenderedComponent = ({
   });
 
   const localMatch = useMemo(() => {
-    if (matchList && matchList.length > 0) {
-      return matchList[0];
-    }
     if (userProfile) return userProfile;
     if (profileID) {
       const twoXMemePendingMatches =
@@ -48,7 +47,9 @@ const RenderedComponent = ({
         null
       );
     }
-
+    if (matchList && matchList.length > 0) {
+      return matchList[0];
+    }
     return null;
   }, [matchList, userProfile, profileID]);
 
@@ -89,6 +90,8 @@ const RenderedComponent = ({
   const { section, index } = initialParams;
 
   switch (selectedSection) {
+    case 'AI_HELP':
+      return <AIHelp localMatch={localMatch} onSend={onSendAiCompliment} />;
     case 'WATCHLIST':
       return (
         <Bingelist

@@ -11,6 +11,7 @@ export interface Props {
   otherUserId: number;
   lastMessageDetails?: UserSentMessage | null;
   matchtype?: MatchActionType;
+  isExpired?: boolean;
 }
 
 export interface MessageIconsRowProps {

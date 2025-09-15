@@ -1,4 +1,4 @@
-import { ProductsRaw, PurchasableGroupTypes } from '@types';
+import { PurchasableGroupTypes } from '@types';
 
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
@@ -7,14 +7,6 @@ export type BaseFetchPayload = {
   authToken: string;
 };
 
-export type FetchProductsResponse = {
-  success: boolean;
-  data: ProductsRaw;
-};
-// export type FetchOfferProductsResponse = {
-//   success: boolean;
-//   data: OfferProductsRaw;
-// };
 export type AvailableItemRaw = {
   items_allocated?: {
     compliment: number;
@@ -22,6 +14,7 @@ export type AvailableItemRaw = {
     two_x_memes: number;
     read_receipt: number;
     shortcut_profile: number;
+    rematch: number;
     candle: number;
     chocolate: number;
     crown: number;
@@ -31,7 +24,7 @@ export type AvailableItemRaw = {
     thuglife_specs: number;
     tissue_box: number;
     ai_message: number;
-    poke?:number
+    poke?: number;
   };
   items_available?: {
     superlike: number;
@@ -39,6 +32,7 @@ export type AvailableItemRaw = {
     two_x_memes: number;
     read_receipt: number;
     shortcut_profile: number;
+    rematch: number;
     candle: number;
     chocolate: number;
     crown: number;
@@ -48,7 +42,7 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
     rose: number;
-    poke?:number
+    poke?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -81,6 +75,7 @@ export type AvailableItems = {
     aiMessage: number;
     shortcutProfile: number;
     poke: number;
+    rematch: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -97,7 +92,8 @@ export type AvailableItems = {
     rose: number;
     aiMessage: number;
     shortcutProfile: number;
-    poke:number
+    poke: number;
+    rematch: number;
   };
   premiumDetails: {
     validityType: string;
@@ -254,6 +250,7 @@ export type ProductDetailsRaw = {
   is_offer: false;
   offer_identifier: string;
   offer_code: string;
+  offer_type: string;
   available_on: string;
   ab_experiment?: AbExperimentRaw;
 };

@@ -83,6 +83,10 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { PokeMessage } from '../Home/screens/SchmoozedYouMatches/components/PokeSection';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
 
@@ -138,10 +142,10 @@ const MatchSuccessModal = lazy(() =>
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
-  const {mutate: sendPokeMutation}  = useSendPoke({
-    onSuccess:()=>{
+  const { mutate: sendPokeMutation } = useSendPoke({
+    onSuccess: () => {
       schmoozedYouRef.current?.present();
-    }
+    },
   });
   const noPokeConfirmationRef = useRef<CenterModalRef>(null);
   const { width, height } = Dimensions.get('screen');
@@ -150,7 +154,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
-  const {data: availableItems} = useFetchAvailableItems()
+  const { data: availableItems } = useFetchAvailableItems();
   const { data: complimentCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.compliment,
   });
@@ -193,6 +197,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
+  const shortcutProfile = route.params.userProfile;
+  const profileId = route.params.exhaustionProfileId;
 
   const matchProfileData = useMemo(() => {
     if (matchList.length > 0) {
@@ -202,14 +208,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [matchList]);
 
   useEffect(() => {
-    if (matchList.length > 0 && route.params.type === 'pending') {
+    if (
+      shortcutProfile === undefined &&
+      profileId === undefined &&
+      matchList.length > 0 &&
+      route.params.type === 'pending'
+    ) {
       primitiveStorage.set(
         MetaInfoStorageKeys.MatchRecData,
         JSON.stringify(matchList)
       );
       primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
     }
-  }, [matchList, route.params.type]);
+  }, [matchList, profileId, route.params.type, shortcutProfile]);
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const sendPokeBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -239,7 +250,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const pokeProfile = route.params.pokeProfile
+  const pokeProfile = route.params.pokeProfile;
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -260,11 +273,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   );
 
   const [isGet2xModalVisible, setIsGet2xModalVisible] = useState(false);
-  const profileId = route.params.exhaustionProfileId;
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
-  const shortcutProfile = route.params.userProfile;
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -503,26 +514,28 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const navigateToShortcutNextProfile = useCallback(() => {
     if (callNextProfileAction.current) return;
     callNextProfileAction.current = true;
-    if(action=='poke'){
-      const queryKey = QueryKeyGenerator.PokeProfiles()
-      const data = queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey)
-      const filterList =  data ?? []
+    if (action == 'poke') {
+      const queryKey = QueryKeyGenerator.PokeProfiles();
+      const data = queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey);
+      const filterList = data ?? [];
       const liveIndex = filterList.findIndex(
-        (p) => p?.otherUserProfile?.userId === localMatchData?.otherUserProfile?.userId
-      )
-      const nextProfile = filterList[liveIndex + 1]
-      if(nextProfile){
+        (p) =>
+          p?.otherUserProfile?.userId ===
+          localMatchData?.otherUserProfile?.userId
+      );
+      const nextProfile = filterList[liveIndex + 1];
+      if (nextProfile) {
         navigation.replace('PokeProfile', {
           type: 'pending',
           parent: 'meme-swipe',
           pokeProfile: nextProfile,
         });
-      }else{
-        navigateBack()
+      } else {
+        navigateBack();
       }
-      return
-    }  
-    
+      return;
+    }
+
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
@@ -530,9 +543,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (filterList.length === 0) {
       return navigateBack();
     }
+    const shortcutUserId = shortcutProfile?.otherUserProfile?.userId;
     const liveIndex = filterList.findIndex(
-      (p) =>
-        p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
+      (p) => p.otherUserProfile.userId === shortcutUserId
     );
     let nextIndex: number = 0;
     if (liveIndex >= 0) {
@@ -548,8 +561,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
     const nextMatch = filterList[nextIndex];
     const isSameProfile =
-      nextMatch?.otherUserProfile?.userId ===
-      shortcutProfile?.otherUserProfile?.userId;
+      nextMatch?.otherUserProfile?.userId === shortcutUserId;
     if (!nextMatch || isSameProfile) {
       return navigateBack();
     }
@@ -567,7 +579,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         userProfile: nextMatch,
       });
     }
-  }, [action, localMatchData?.otherUserProfile?.userId, navigateBack, navigation, queryClient, shortcutProfile?.otherUserProfile?.userId, shortcutProfileIndex]);
+  }, [
+    action,
+    localMatchData?.otherUserProfile?.userId,
+    navigateBack,
+    navigation,
+    queryClient,
+    shortcutProfile?.otherUserProfile?.userId,
+    shortcutProfileIndex,
+  ]);
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
@@ -665,11 +685,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const commonMixPanelProperties = useMemo(() => {
-    const profileData = shortcutProfile
-      ? shortcutProfile?.otherUserProfile
-      : profileId && twoXMemeProfile
-      ? twoXMemeProfile?.otherUserProfile
-      : matchProfileData?.otherUserProfile;
+    const profileData = localMatchData?.otherUserProfile;
     if (!profileData) return {};
     return {
       screen: 'MatchRec Screen',
@@ -692,12 +708,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     };
   }, [
     complimentCount,
-    matchProfileData?.otherUserProfile,
+    localMatchData?.otherUserProfile,
     nudgePrompted,
-    profileId,
     shortcutProfile,
     superLikeCount,
-    twoXMemeProfile,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -732,13 +746,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const reportProfile = useCallback(
     (data: ReportFnProps) => {
-      // if (matchProfileData) {
       logEvent(EventEnum.MatchRecCard, 'Report Profile', {
         ...data,
         matchType:
           route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
       });
-      // }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
       unmatchMutate({
@@ -954,7 +966,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       setAction(type);
-      if (config && (localMatchData || matchProfileData)) {
+      if (config && localMatchData) {
         primitiveStorage.set(
           MetaInfoStorageKeys.LatestReactionOnMatchRec,
           type
@@ -1002,10 +1014,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           callSchmoozeEvent();
         }
         mutate({
-          matchId:
-            localMatchData?.otherUserProfile?.userId ??
-            matchProfileData?.otherUserProfile?.userId ??
-            -1,
+          matchId: localMatchData?.otherUserProfile?.userId ?? -1,
           isVerified:
             localMatchData?.otherUserProfile.isProfileVerified ?? false,
           payload: {
@@ -1050,7 +1059,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       checkShortcutNudgeLogic,
       totalBackgroundTime,
       localMatchData,
-      matchProfileData,
       log2xProfileEvent,
       route.params,
       navigation,
@@ -1295,6 +1303,32 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
 
+  const { updateProfileView, canShowNudge, markNudgeShown } =
+    useAiComplimentNudgeSheet();
+  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const onTapUseAiCompliment = () => {
+    aiComplimentGuideSheetRef.current?.dismiss();
+    navigation.navigate('Compliment', {
+      startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
+      index: 0,
+      section: 'AI_HELP',
+      flow: 'normal',
+      nudgePrompted,
+      profileID: profileId,
+      userProfile: shortcutProfile,
+    });
+  };
+
+  const onCloseComplimentScreen = useCallback(() => {
+    if (localMatchData?.otherUserProfile.gender === 'Female') {
+      const showModal = canShowNudge();
+      if (showModal) {
+        aiComplimentGuideSheetRef.current?.present();
+        markNudgeShown();
+      }
+    }
+  }, [canShowNudge, localMatchData?.otherUserProfile.gender, markNudgeShown]);
+
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
     setTimeout(() => {
@@ -1310,6 +1344,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ),
           profileID: profileId,
           userProfile: shortcutProfile,
+          onClose: onCloseComplimentScreen,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -1319,6 +1354,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     complimentCount,
     localComplimentMeta?.complimentSection,
     navigation,
+    onCloseComplimentScreen,
     profileId,
     shortcutProfile,
     totalBackgroundTime,
@@ -1383,44 +1419,75 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, []);
 
+  const logOpendEvent = useCallback(
+    (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Opened Pending Match Card',
+        properties: {
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment:
+            otherUserGender === 'Female' && userDetails?.gender === 'Male',
+        },
+      });
+    },
+    [userDetails?.gender, userType]
+  );
+
   useEffect(() => {
-      if(pokeProfile){
-        setLocalMatchData(pokeProfile)
-        setAction('poke')
-      } else if (profileId && twoXMemeProfile) {
+    if (pokeProfile) {
+      setLocalMatchData(pokeProfile);
+      setAction('poke');
+    } else if (profileId && twoXMemeProfile) {
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
       setLocalMatchData(shortcutProfile);
     } else if (matchProfileData) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Opened Pending Match Card',
-      });
+      logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
     }
-  }, [matchProfileData, profileId, pokeProfile, route.params.userProfile, shortcutProfile, twoXMemeProfile]);
+  }, [
+    matchProfileData,
+    profileId,
+    pokeProfile,
+    route.params.userProfile,
+    shortcutProfile,
+    twoXMemeProfile,
+    logOpendEvent,
+  ]);
 
   const callViewProfile = useRef(false);
   useEffect(() => {
-    const userId =
-     pokeProfile? pokeProfile?.otherUserProfile?.userId : shortcutProfile?.otherUserProfile?.userId ??
-      profileId ??
-      matchProfileData?.otherUserProfile?.userId;
+    const userId = localMatchData?.otherUserProfile?.userId;
     if (!callViewProfile.current && userId) {
+      callViewProfile.current = true;
+      updateProfileView(userId);
       viewProfileMutate({
         payload: {
           flow_name:
             route.params.type === 'pending'
-              ? pokeProfile?'POKE_FULL_VIEW':shortcutProfile
+              ? pokeProfile
+                ? 'POKE_FULL_VIEW'
+                : shortcutProfile
                 ? 'SHORTCUT_FULL_VIEW'
                 : 'MATCH_REC_VIEW'
               : 'U1_MATCH_REC_VIEW',
           other_user_ids: [userId],
         },
       });
-      callViewProfile.current = true;
     }
-  }, [localMatchData?.otherUserProfile?.userId, matchProfileData, pokeProfile, profileId, route.params.type, shortcutProfile, viewProfileMutate]);
+  }, [
+    localMatchData?.otherUserProfile?.userId,
+    matchProfileData,
+    pokeProfile,
+    profileId,
+    route.params.type,
+    shortcutProfile,
+    updateProfileView,
+    viewProfileMutate,
+  ]);
 
   useFocusEffect(() => {
     handleComplimentNudge();
@@ -1432,6 +1499,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       // Prevent default behavior of leaving the screen
       if (
         e.data.action.type === 'GO_BACK' &&
+        shortcutProfile === undefined &&
         matchList.length > 0 &&
         !allowBackActionRef.current
       ) {
@@ -1451,58 +1519,83 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       // Prompt the user before leaving the screen
     });
     return listener;
-  }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
+  }, [
+    navigation,
+    matchList,
+    shortcutProfile,
+    queryClient,
+    onDismissSchmoozedYouSheet,
+  ]);
 
-  const showPendingMatch = useMemo(
-    () => !!matchProfileData || !!twoXMemeProfile || !!localMatchData,
-    [matchProfileData, twoXMemeProfile, localMatchData]
-  );
   const showCloseButton = useMemo(
     () => shortcutProfile !== undefined || !!profileId || !!pokeProfile,
     [profileId, shortcutProfile, pokeProfile]
   );
 
-  const onPokePress = useCallback(()=>{
+  const onPokePress = useCallback(() => {
     sendPokeBottomSheetRef.current?.present();
-  },[])
-  const dismissNoPokeConfirmationModal = useCallback(()=>{
+  }, []);
+  const dismissNoPokeConfirmationModal = useCallback(() => {
     noPokeConfirmationRef.current?.dismiss();
-  },[])
-  const openNoPokeConfirmationModal = useCallback(()=>{
+  }, []);
+  const openNoPokeConfirmationModal = useCallback(() => {
     noPokeConfirmationRef.current?.present();
-  },[])
-   const onPokeSend = useCallback((text: string)=>{
-    if(availableItems?.itemsAvailable?.poke > 0){
-      sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: text || 'Poke from Match Rec Screen',isHidden: false})
-      setAction('poke');
-      sendPokeBottomSheetRef.current?.dismiss();
-    }else{
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: 'POKE',
-          isSwipeable: false,
-          onSuccess: onPaymentSuccess,
-          source: 'Poke Exhaustion',
-        },
-      });
-    }
-   },[availableItems?.itemsAvailable?.poke, localMatchData?.otherUserProfile.userId, navigation, onPaymentSuccess, sendPokeMutation])
-  const removeFromPokeList = useCallback(()=>{
+  }, []);
+  const onPokeSend = useCallback(
+    (text: string) => {
+      if (availableItems?.itemsAvailable?.poke > 0) {
+        sendPokeMutation({
+          otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
+          pokeNote: text || 'Poke from Match Rec Screen',
+          isHidden: false,
+        });
+        setAction('poke');
+        sendPokeBottomSheetRef.current?.dismiss();
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'POKE',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+            source: 'Poke Exhaustion',
+          },
+        });
+      }
+    },
+    [
+      availableItems?.itemsAvailable?.poke,
+      localMatchData?.otherUserProfile.userId,
+      navigation,
+      onPaymentSuccess,
+      sendPokeMutation,
+    ]
+  );
+  const removeFromPokeList = useCallback(() => {
     dismissNoPokeConfirmationModal();
     navigateToShortcutNextProfile();
-    sendPokeMutation({otherUserId: localMatchData?.otherUserProfile.userId ?? -1, pokeNote: '',isHidden: true})
-  },[dismissNoPokeConfirmationModal, localMatchData?.otherUserProfile.userId, navigateToShortcutNextProfile, sendPokeMutation])
+    sendPokeMutation({
+      otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
+      pokeNote: '',
+      isHidden: true,
+    });
+  }, [
+    dismissNoPokeConfirmationModal,
+    localMatchData?.otherUserProfile.userId,
+    navigateToShortcutNextProfile,
+    sendPokeMutation,
+  ]);
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
           <Header showCloseButton={showCloseButton} onTapClose={onTapClose} />
-          <Show when={showPendingMatch}>
+          {localMatchData ? (
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
               backgroundTime={totalBackgroundTime}
+              data={localMatchData}
               forShortcut={shortcutProfile !== undefined}
               isPokeProfile={!!pokeProfile}
               matchType={route.params.type}
@@ -1513,11 +1606,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
               variant="green"
-              data={
-                matchProfileData
-                  ? matchProfileData
-                  : localMatchData ?? twoXMemeProfile
-              }
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
@@ -1528,7 +1616,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 show2XBlocker ? onPressComplimentButton : undefined
               }
             />
-          </Show>
+          ) : null}
         </View>
         <ModalProvider
           invoiceTitle={invoiceTitle}
@@ -1553,15 +1641,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressSupervibe={onPressSupervibe}
           onPressUseFreeCompliment={onPressUseFreeCompliment}
         />
-        {!!pokeProfile && <GenericCenterModal 
-         ref={noPokeConfirmationRef}
-         imageSource={selfProfilePhoto} 
-         primaryCtaAction={removeFromPokeList}
-         primaryCtaTitle='Yes, removed'
-         secondaryCTATitle='Cancel'
-         secondaryCtaAction={dismissNoPokeConfirmationModal}
-          title='This profile will be removed from your list permanently'
-         />}
+        {!!pokeProfile && (
+          <GenericCenterModal
+            ref={noPokeConfirmationRef}
+            imageSource={selfProfilePhoto}
+            primaryCtaAction={removeFromPokeList}
+            primaryCtaTitle="Yes, removed"
+            secondaryCTATitle="Cancel"
+            secondaryCtaAction={dismissNoPokeConfirmationModal}
+            title="This profile will be removed from your list permanently"
+          />
+        )}
 
         <Modal
           statusBarTranslucent
@@ -1577,7 +1667,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onPressSupervibe={onPressSendSupervibe}
           />
         </Modal>
-       {!!pokeProfile && <PokeFooter gender={localMatchData?.otherUserProfile.gender} name={localMatchData?.otherUserProfile.firstName} onPokeDismiss={openNoPokeConfirmationModal} onPokePress={onPokePress}/>}
+        {!!pokeProfile && (
+          <PokeFooter
+            gender={localMatchData?.otherUserProfile.gender}
+            name={localMatchData?.otherUserProfile.firstName}
+            onPokeDismiss={openNoPokeConfirmationModal}
+            onPokePress={onPokePress}
+          />
+        )}
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}
@@ -1585,8 +1682,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         backgroundComponent={({ ...props }) => (
           <UgcProfileSheet
             imageSource={selfProfilePhoto}
-            matchName={matchList[0].otherUserProfile.firstName}
-            ugcData={matchList[0].otherUserProfile.ugcUserData}
+            matchName={localMatchData?.otherUserProfile?.firstName ?? ''}
+            ugcData={localMatchData?.otherUserProfile?.ugcUserData}
             {...props}
           />
         )}
@@ -1698,18 +1795,26 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           />
         </Suspense>
       </BottomModal>
-
-      {!!pokeProfile &&
-        <BottomSheet 
-          ref={sendPokeBottomSheetRef} 
+      {!!pokeProfile && (
+        <BottomSheet
+          ref={sendPokeBottomSheetRef}
           android_keyboardInputMode="adjustPan"
           keyboardBehavior="interactive"
           keyboardBlurBehavior="restore"
-          style={{paddingHorizontal:dimensions[4]}}
+          style={{ paddingHorizontal: dimensions[4] }}
         >
-          <PokeMessage otherUserId={pokeProfile.otherUserProfile?.userId} onSend={onPokeSend}/>
+          <PokeMessage
+            otherUserId={pokeProfile.otherUserProfile?.userId}
+            onSend={onPokeSend}
+          />
         </BottomSheet>
-       }
+      )}
+      <BottomSheet ref={aiComplimentGuideSheetRef}>
+        <AiComplimentNudgeSheet
+          name={localMatchData?.otherUserProfile?.firstName ?? ''}
+          onTapUseAiCompliment={onTapUseAiCompliment}
+        />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };
@@ -1749,33 +1854,74 @@ const Header = React.memo(
     );
   }
 );
-const WINDOW_WIDTH = Dimensions.get('window').width
-const PokeFooter = React.memo(({gender,onPokePress,onPokeDismiss,name}:{gender?:Gender,onPokePress:()=>void,onPokeDismiss:()=>void,name?:string}) => {
-  const {bottom} = useSafeAreaInsets()
-  const getPronoun = useCallback((gender?:Gender)=>{
-    if(!gender){
-      return ''
-    }
-    return gender?.toLowerCase()=='female'?'her':gender?.toLowerCase()=='male'?'him':'them'
-  },[])
-  return <View style={{width:WINDOW_WIDTH,paddingTop:dimensions[3], paddingBottom:Math.max(dimensions[4],bottom),paddingHorizontal:dimensions[4],backgroundColor:colors.typography.vampireBlack}}>
-    <StyledText style={{color:colors.common.white,textAlign:'center'}} variant='b2'>
-      {`You can poke ${name} and move to the top of ${getPronoun(gender)} matches!`}
-    </StyledText>
-      <View style={{height:dimensions[4]}}/>
-      <BaseButton
+const WINDOW_WIDTH = Dimensions.get('window').width;
+const PokeFooter = React.memo(
+  ({
+    gender,
+    onPokePress,
+    onPokeDismiss,
+    name,
+  }: {
+    gender?: Gender;
+    onPokePress: () => void;
+    onPokeDismiss: () => void;
+    name?: string;
+  }) => {
+    const { bottom } = useSafeAreaInsets();
+    const getPronoun = useCallback((gender?: Gender) => {
+      if (!gender) {
+        return '';
+      }
+      return gender?.toLowerCase() == 'female'
+        ? 'her'
+        : gender?.toLowerCase() == 'male'
+        ? 'him'
+        : 'them';
+    }, []);
+    return (
+      <View
+        style={{
+          width: WINDOW_WIDTH,
+          paddingTop: dimensions[3],
+          paddingBottom: Math.max(dimensions[4], bottom),
+          paddingHorizontal: dimensions[4],
+          backgroundColor: colors.typography.vampireBlack,
+        }}
+      >
+        <StyledText
+          style={{ color: colors.common.white, textAlign: 'center' }}
+          variant="b2"
+        >
+          {`You can poke ${name} and move to the top of ${getPronoun(
+            gender
+          )} matches!`}
+        </StyledText>
+        <View style={{ height: dimensions[4] }} />
+        <BaseButton
           label={`Poke ${getPronoun(gender)}`}
           icon={
-            <FastImage source={require('@images/poke/poke.webp')} style={{width:dimensions[4],aspectRatio:1}}/>
+            <FastImage
+              source={require('@images/poke/poke.webp')}
+              style={{ width: dimensions[4], aspectRatio: 1 }}
+            />
           }
           onPress={onPokePress}
         />
-         <View style={{height:dimensions[4]}}/>
-         <StyledText style={{color:colors.semantics.cinnamonRedRed_1,textAlign:'center'}} variant='b1-m' onPress={onPokeDismiss}>
-         Don’t want to Poke
-         </StyledText>
-  </View>
-});
+        <View style={{ height: dimensions[4] }} />
+        <StyledText
+          style={{
+            color: colors.semantics.cinnamonRedRed_1,
+            textAlign: 'center',
+          }}
+          variant="b1-m"
+          onPress={onPokeDismiss}
+        >
+          Don’t want to Poke
+        </StyledText>
+      </View>
+    );
+  }
+);
 const ModalProvider = React.memo(
   ({
     isPopularModalVisible,

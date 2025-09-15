@@ -14,7 +14,10 @@ import type {
 } from './screens';
 import type {
   ChatRoom,
+  DateStampMessage,
   Intervention,
+  MatchActionType,
+  Message,
   OfferVisibleOn,
   PurchasableGroupTypes,
 } from '@types';
@@ -111,6 +114,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    onClose?: () => void;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -127,6 +131,12 @@ type PostOnboardingFlowStackParamList = {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
     from?: string;
+    showRematch?: boolean;
+    name?: string;
+    lastMessage?: Exclude<Message, DateStampMessage> | null;
+    usermatchType?: MatchActionType;
+    createdOn?: number;
+    showDeletedModal?: () => void;
     chatIdeaCallback?: () => void;
     otherUserPronoun?: string;
   };

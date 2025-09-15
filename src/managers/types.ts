@@ -329,5 +329,9 @@ export enum EventEnum {
   DATING_COACH_V2 = 'Dating Coach V2',
   DATING_COACH_TOOLTIP = 'Dating Coach Nudge',
 
-  Poke = 'Poke'
+  //Poke
+  Poke = 'Poke',
+
+  //Re-match
+  RematchPopup = 'Rematch Popup',
 }

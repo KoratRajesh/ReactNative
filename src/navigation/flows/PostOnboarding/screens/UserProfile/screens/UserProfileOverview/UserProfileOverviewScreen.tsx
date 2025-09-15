@@ -53,12 +53,9 @@ import {
   MonetizationCard,
   ProfileInfoCard,
   PurchaseCard,
-  ValentineOfferCard,
+  DiscountOfferCard,
 } from './components';
 import type { PremiumMap, Props } from './types';
-
-import Tip from '@components/oasis/Tooltip/Tip';
-import FastImage from '@d11/react-native-fast-image';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createSelector } from 'reselect';
@@ -110,7 +107,6 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   isMonetizationEnabled: data.isMonetizationEnabled,
   showRatingCard: data.showRatingCard,
   userAppConfig: data.userAppConfig,
-  isWomensDayCampaignActive: data.isWomensDayCampaignActive,
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
@@ -124,7 +120,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isValentineOfferVisible, setIsValentineOfferVisible] = useState(false);
+  const [isDiscountOfferVisible, setIsDiscountOfferVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[15]),
@@ -183,6 +179,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
       (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
       (availableItems?.itemsAvailable.shortcutProfile ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.rematch ?? 0) > 0 ||
       (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
     );
   }, [
@@ -191,6 +188,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.superlike,
     availableItems?.itemsAvailable.readReceipt,
     availableItems?.itemsAvailable.shortcutProfile,
+    availableItems?.itemsAvailable.rematch,
     availableItems?.itemsAvailable.twoXMemes,
   ]);
 
@@ -309,15 +307,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     });
   }, [navigation, onPaymentSuccess]);
 
-  const dismissValentineOffer = useCallback(() => {
-    setIsValentineOfferVisible(false);
-    primitiveStorage.set(
-      MetaInfoStorageKeys.ValentineOfferDismissTs,
-      Date.now()
-    );
+  const dismissDiscountOffer = useCallback(() => {
+    setIsDiscountOfferVisible(false);
+    primitiveStorage.set(MetaInfoStorageKeys.OfferDismissTs, Date.now());
   }, []);
 
-  const onPressValentineOffers = useCallback(() => {
+  const onPressOffers = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
@@ -327,8 +322,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
     });
     navigateToOffers();
-    dismissValentineOffer();
-  }, [offerType, navigateToOffers, dismissValentineOffer]);
+    dismissDiscountOffer();
+  }, [offerType, navigateToOffers, dismissDiscountOffer]);
 
   const onPressPremiumCard = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -411,30 +406,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [route.params?.initialCard]);
-  // Valentine offer logic
+
+  //offer logic
   useEffect(() => {
-    if (
-      availableItems?.hasPremium ||
-      (!initData?.isWomensDayCampaignActive && !isOfferActive)
-    ) {
-      return;
+    if (isOfferActive) {
+      const offerDismissTs = primitiveStorage.getNumber(
+        MetaInfoStorageKeys.OfferDismissTs
+      );
+      const now = Date.now();
+      const twentyFourHours = 24 * 60 * 60 * 1000;
+      if (!offerDismissTs || now - offerDismissTs > twentyFourHours) {
+        setIsDiscountOfferVisible(true);
+      }
     }
-    const valentineOfferDismissTs = primitiveStorage.getNumber(
-      MetaInfoStorageKeys.ValentineOfferDismissTs
-    );
-    const now = Date.now();
-    const twentyFourHours = 24 * 60 * 60 * 1000;
-    if (
-      !valentineOfferDismissTs ||
-      now - valentineOfferDismissTs > twentyFourHours
-    ) {
-      setIsValentineOfferVisible(true);
-    }
-  }, [
-    availableItems?.hasPremium,
-    initData?.isWomensDayCampaignActive,
-    isOfferActive,
-  ]);
+  }, [isOfferActive]);
 
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
@@ -587,6 +572,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [isShortcutAvailable]);
 
+  const callScreenOpenedEvent = useRef(false);
+  useEffect(() => {
+    if (!callScreenOpenedEvent.current && offerType) {
+      callScreenOpenedEvent.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Opened',
+        properties: {
+          nudge_type: offerType,
+        },
+      });
+    }
+  }, [offerType]);
+
+  const showDiscountOfferCard =
+    isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -637,35 +639,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       />
                     ))}
                   </ScrollView>
-                  <Show when={!!initData?.isWomensDayCampaignActive}>
-                    <Pressable
-                      style={styles.premiumNudgeWrapper}
-                      onPress={onPressValentineOffers}
-                    >
-                      <View style={styles.premiumNudgeTip}>
-                        <Tip
-                          color={colors.primary.blueShadesBlue_10}
-                          size={8}
-                          tipPosition="up"
-                        />
-                      </View>
-                      <View style={styles.premiumNudge}>
-                        <StyledText variant="b1-m">
-                          {`Exclusive offer this Women's Day!`}
-                        </StyledText>
-                        <StyledText
-                          style={{ color: colors.typography.onyx }}
-                          variant="b2-m"
-                        >
-                          10% OFF on Premium Subscription
-                        </StyledText>
-                        <FastImage
-                          source={require('@images/user-profile/crown-blue.webp')}
-                          style={styles.premiumNudgeCrown}
-                        />
-                      </View>
-                    </Pressable>
-                  </Show>
                 </>
               }
             >
@@ -682,28 +655,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             {cardList}
             <FooterCard />
           </ScrollView>
-          <Show
-            when={
-              initData?.isWomensDayCampaignActive ||
-              (isOfferActive && isIosSubscriptionOffersEnabled)
-                ? isValentineOfferVisible
-                : null
-            }
-          >
-            <Pressable
-              style={styles.valentineOfferWrapper}
-              onPress={onPressValentineOffers}
-            >
-              <ValentineOfferCard
+          <Show when={showDiscountOfferCard}>
+            <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
+              <DiscountOfferCard
                 discount={offerdiscountPercentage}
-                dismissModal={dismissValentineOffer}
+                dismissModal={dismissDiscountOffer}
                 subTitle={
                   offerEndTime ? (
                     <Timer
                       color={colors.background.tidalGreen}
                       prefix="Ends in "
                       timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={dismissValentineOffer}
+                      onTimeEnd={dismissDiscountOffer}
                     />
                   ) : null
                 }
