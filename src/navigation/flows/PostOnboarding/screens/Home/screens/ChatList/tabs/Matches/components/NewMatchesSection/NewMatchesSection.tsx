@@ -362,7 +362,7 @@ const NewMatchesSection = () => {
               showsHorizontalScrollIndicator={false}
             />
           </View>
-          <Show when={!shownAskAiTooltipInNewMatch}>
+          <Show when={!shownAskAiTooltipInNewMatch && active_matches > 0}>
             <AskAINudgeTooltip
               onClose={onPressCloseAskAI}
               onTapAsk={onPressAskAI}

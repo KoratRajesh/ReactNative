@@ -215,7 +215,14 @@ const PriceCard = ({
             <View style={{ flexDirection: 'row' }}>
               <StyledText style={{ textAlign: 'center' }}>
                 <Show when={!!isOfferActive}>
-                  <Show when={!String(discountedPriceToRender).includes('₹')}>
+                  <Show
+                    when={
+                      !String(
+                        getofferItems()?.priceBeforeDiscount ||
+                          discountedPriceToRender
+                      ).includes('₹')
+                    }
+                  >
                     <StyledText style={styles.originalPriceText} variant="b2">
                       ₹
                     </StyledText>

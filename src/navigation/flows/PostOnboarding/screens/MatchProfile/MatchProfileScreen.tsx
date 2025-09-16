@@ -255,80 +255,80 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               onPressRematch={onPressModalRematch}
             />
           </Modal>
-        </ScreenFrame>
-      </BottomSheetProvider>
-      {typeof chatIdeaCallback === 'function' && (
-        <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 112,
-            padding: dimensions[5],
-            paddingBottom: dimensions[5],
-          }}
-        >
-          <BlurView
-            experimentalBlurMethod="dimezisBlurView"
-            tint="light"
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-            }}
-          />
-          <TouchableOpacity
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              padding: dimensions[3],
-              backgroundColor: colors.background.white,
-              borderRadius: borderRadii.md,
-            }}
-            onPress={onChatIdeaPress}
-          >
-            <AnimatedLottieView
-              autoPlay
-              loop
-              cacheComposition={false}
-              source={{ uri: LOTTIE_URI }}
-              style={{
-                width: 40,
-                height: 40,
-              }}
-            />
-            <StyledText
-              numberOfLines={2}
-              variant="b1-m"
-              style={{
-                color: colors.primary.yaleBlue,
-                maxWidth: '75%',
-                marginLeft: dimensions[1],
-              }}
-            >
-              Want chat idea’s based on {otherUserPronoun || ''} profile?
-            </StyledText>
-
+          {typeof chatIdeaCallback === 'function' && (
             <View
               style={{
-                padding: dimensions[1],
-                flex: 1,
-                alignItems: 'flex-end',
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 112,
+                padding: dimensions[5],
+                paddingBottom: dimensions[5],
               }}
             >
-              <MagicWand
-                showBackground
-                fillColor={colors.background.white}
-                strokeColor={colors.background.white}
+              <BlurView
+                experimentalBlurMethod="dimezisBlurView"
+                tint="light"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                }}
               />
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  padding: dimensions[3],
+                  backgroundColor: colors.background.white,
+                  borderRadius: borderRadii.md,
+                }}
+                onPress={onChatIdeaPress}
+              >
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  cacheComposition={false}
+                  source={{ uri: LOTTIE_URI }}
+                  style={{
+                    width: 40,
+                    height: 40,
+                  }}
+                />
+                <StyledText
+                  numberOfLines={2}
+                  variant="b1-m"
+                  style={{
+                    color: colors.primary.yaleBlue,
+                    maxWidth: '75%',
+                    marginLeft: dimensions[1],
+                  }}
+                >
+                  Want chat idea’s based on {otherUserPronoun || ''} profile?
+                </StyledText>
+
+                <View
+                  style={{
+                    padding: dimensions[1],
+                    flex: 1,
+                    alignItems: 'flex-end',
+                  }}
+                >
+                  <MagicWand
+                    showBackground
+                    fillColor={colors.background.white}
+                    strokeColor={colors.background.white}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
-          </TouchableOpacity>
-        </View>
-      )}
+          )}
+        </ScreenFrame>
+      </BottomSheetProvider>
     </ChatRoomIdProvider>
   );
 };
