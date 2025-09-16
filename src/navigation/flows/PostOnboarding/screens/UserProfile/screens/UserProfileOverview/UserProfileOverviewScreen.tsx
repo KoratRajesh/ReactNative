@@ -527,17 +527,27 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: false }
   );
-  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  const hasSeenIntro = useMemo(() => {
+    const bookmarkIntroShown =
+      !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
+    const bookmarkTooltipShown =
+      !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
+    return (
+      !!initData?.userAppConfig?.behaviorScore?.introShown ||
+      (bookmarkIntroShown && !bookmarkTooltipShown)
+    );
+  }, [initData]);
+
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      if (!introShown) {
+      if (!hasSeenIntro) {
         e.preventDefault();
       }
     });
     return () => {
       listener();
     };
-  }, [introShown, navigation]);
+  }, [hasSeenIntro, navigation]);
 
   const offerEndTime = useMemo(() => {
     return (
@@ -595,7 +605,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <View style={styles.wrapper}>
           <ScrollView
             bounces={false}
-            scrollEnabled={introShown}
+            scrollEnabled={hasSeenIntro}
             showsVerticalScrollIndicator={false}
             style={wrapperStyle}
             onScroll={handleScroll}
@@ -674,7 +684,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
           <Header opacity={opacity} />
-          <Show when={!introShown}>
+          <Show when={!hasSeenIntro}>
             <View style={styles.overlay} />
           </Show>
         </View>
