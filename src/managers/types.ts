@@ -331,6 +331,7 @@ export enum EventEnum {
 
   //Poke
   Poke = 'Poke',
+  PokeNudge = 'Poke Nudge',
 
   //Re-match
   RematchPopup = 'Rematch Popup',

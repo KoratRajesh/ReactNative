@@ -1,7 +1,4 @@
-import {
-  UseMutationOptions,
-  useMutation,
-} from '@tanstack/react-query';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
@@ -12,6 +9,8 @@ import { fetchAvailableItems, sendPoke } from '@api';
 import { useAuth } from '../auth';
 import { ToPokeProfilesQueryData } from './useToPokeProfiles';
 import { queryClient } from '@providers';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useFetchInitData } from '@hooks';
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type SendPokeApi = typeof sendPoke;
 type ApiParams = Parameters<SendPokeApi>[0];
@@ -31,9 +30,9 @@ const useSendPoke = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const { data: initData } = useFetchInitData();
   const sendPokeMutation = useMutation({
-    mutationFn: ({ otherUserId, pokeNote,isHidden }) => {
+    mutationFn: ({ otherUserId, pokeNote, isHidden }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -41,7 +40,7 @@ const useSendPoke = ({
       return sendPoke({
         otherUserId,
         pokeNote,
-        isHidden
+        isHidden,
       });
     },
     retry: (count: number, error: Error) => {
@@ -52,15 +51,20 @@ const useSendPoke = ({
     },
     onError: (error, variables, context) => {
       Logger.error({
-        error: new Error(`Failed to send poke to user ${variables.otherUserId}`),
+        error: new Error(
+          `Failed to send poke to user ${variables.otherUserId}`
+        ),
       });
       onError?.(error, variables, context);
     },
     onSuccess: (data, variables, context) => {
-      const queryKey = QueryKeyGenerator.PokeProfiles()
-      const cachedData = queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey)  
-      const filterList =  (cachedData || []).filter(item => item?.otherUserProfile?.userId !== variables.otherUserId)
-      
+      const queryKey = QueryKeyGenerator.PokeProfiles();
+      const cachedData =
+        queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey);
+      const filterList = (cachedData || []).filter(
+        (item) => item?.otherUserProfile?.userId !== variables.otherUserId
+      );
+
       queryClient.setQueryData(queryKey, filterList);
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
@@ -123,9 +127,10 @@ const useSendPoke = ({
               data.itemsAllocated?.rose >= 0
                 ? data.itemsAllocated?.rose
                 : oldData.itemsAllocated?.rose,
-            poke: data.itemsAllocated?.poke >= 0
-              ? data.itemsAllocated?.poke
-              : oldData.itemsAllocated?.poke,
+            poke:
+              data.itemsAllocated?.poke >= 0
+                ? data.itemsAllocated?.poke
+                : oldData.itemsAllocated?.poke,
           };
           const itemsAvailable = {
             shortcutProfile:
@@ -229,10 +234,17 @@ const useSendPoke = ({
           };
         }
       );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Poke',
+        properties: {
+          action: 'poke sent',
+          gender: initData.gender,
+        },
+      });
       onSuccess?.(data, variables, context);
     },
     onMutate: (variables) => {
-    
       return onMutate?.(variables);
     },
     ...options,

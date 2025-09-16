@@ -15,7 +15,6 @@ import { MatchReaction } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import { getGridMatches } from '../../utils';
 import { useQueryClient } from '@providers';
-
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -28,7 +27,7 @@ const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
   const { data: initData } = useFetchInitData({});
   const schmoozedYouConfig = initData?.schmoozedYouConfig;
-  const {data: userData} = useUserDetailsQuery({})
+  const { data: userData } = useUserDetailsQuery({});
   const queryClient = useQueryClient();
 
   const MATCHES_PER_PAGE = useMemo(() => {
@@ -114,8 +113,8 @@ const useCalculateSyGrid = () => {
     const lockedMatches: MatchProfile[] = [];
     // Classify the matchList into categories
     matchList.result.forEach((item) => {
-      const isPokeMatch =!!item.matchUserActions.pokeNote;
-      
+      const isPokeMatch = !!item.matchUserActions.pokeNote;
+
       if (isPokeMatch) {
         poke.push(item);
       } else if (item.matchUserActions.compliments.length > 0) {
@@ -131,7 +130,10 @@ const useCalculateSyGrid = () => {
 
     // Calculate how much space is left for the rest of the matches
     const totalItems =
-      compliments.length + superliked.length + poke.length + recentMatches.length;
+      compliments.length +
+      superliked.length +
+      poke.length +
+      recentMatches.length;
     const remainingSlots = MATCHES_PER_PAGE - totalItems;
 
     let finalList = [
@@ -165,7 +167,15 @@ const useCalculateSyGrid = () => {
       unlockedMatches: finalList.slice(0, MATCHES_PER_PAGE),
       lockedMatches,
     };
-  }, [COMPLIMENT_SLOTS, MATCHES_PER_PAGE, calculateActualNewIds, matchList.lockedMatches, matchList.result, recentMatches, viewProfile]);
+  }, [
+    COMPLIMENT_SLOTS,
+    MATCHES_PER_PAGE,
+    calculateActualNewIds,
+    matchList.lockedMatches,
+    matchList.result,
+    recentMatches,
+    viewProfile,
+  ]);
 
   const calculateGrid = useCallback(() => {
     // Recreate the compliments, poke, and others arrays based on dataToRender
@@ -177,9 +187,9 @@ const useCalculateSyGrid = () => {
     dataToRender.unlockedMatches.forEach((item) => {
       if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
-      } else if(item.matchUserActions.pokeNote ){
+      } else if (item.matchUserActions.pokeNote) {
         poke.push(item);
-      }else {
+      } else {
         others.push(item);
       }
     });
@@ -208,8 +218,6 @@ const useCalculateSyGrid = () => {
       });
       startIndex += compliments.length;
     }
-
-   
 
     if (others.length > 0) {
       results.push({

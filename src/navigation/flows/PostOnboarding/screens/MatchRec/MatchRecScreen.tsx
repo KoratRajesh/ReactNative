@@ -179,9 +179,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [data]
   );
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  const { data: initData } = useFetchInitData();
+  const config = initData?.userAppConfig;
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -1534,13 +1533,35 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onPokePress = useCallback(() => {
     sendPokeBottomSheetRef.current?.present();
-  }, []);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchesTab,
+      eventName: 'Poke',
+      properties: {
+        gender: initData?.gender,
+      },
+    });
+  }, [initData?.gender]);
   const dismissNoPokeConfirmationModal = useCallback(() => {
     noPokeConfirmationRef.current?.dismiss();
-  }, []);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchesTab,
+      eventName: 'Poke Confirmation',
+      properties: {
+        action: 'cancel',
+        gender: initData?.gender,
+      },
+    });
+  }, [initData?.gender]);
   const openNoPokeConfirmationModal = useCallback(() => {
     noPokeConfirmationRef.current?.present();
-  }, []);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchesTab,
+      eventName: 'Do not Poke',
+      properties: {
+        gender: initData?.gender,
+      },
+    });
+  }, [initData?.gender]);
   const onPokeSend = useCallback(
     (text: string) => {
       if (availableItems?.itemsAvailable?.poke > 0) {
@@ -1578,6 +1599,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
       pokeNote: '',
       isHidden: true,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchesTab,
+      eventName: 'Poke Confirmation',
+      properties: {
+        action: 'confirm',
+      },
     });
   }, [
     dismissNoPokeConfirmationModal,
@@ -1909,11 +1937,11 @@ const PokeFooter = React.memo(
         />
         <View style={{ height: dimensions[4] }} />
         <StyledText
+          variant="b1-m"
           style={{
             color: colors.semantics.cinnamonRedRed_1,
             textAlign: 'center',
           }}
-          variant="b1-m"
           onPress={onPokeDismiss}
         >
           Don’t want to Poke
