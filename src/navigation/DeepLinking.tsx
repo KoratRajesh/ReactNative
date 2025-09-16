@@ -12,6 +12,10 @@ import {
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
+import {
+  addDeepLinkListener,
+  removeDeepLinkListener,
+} from '@utils/deepLinkingUtils';
 
 import { AnalyticsManager } from '@managers';
 import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
@@ -19,7 +23,6 @@ import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
-import { addDeepLinkListener, removeDeepLinkListener, type DeepLinkData } from '@utils/deepLinkingUtils';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -106,7 +109,9 @@ const DeepLinking = ({ children }: Props) => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
-      new Date().getTime()
+      new Date().getTime() +
+        (primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
+          0)
     );
     return () => {
       inValidateQuery();
@@ -160,10 +165,9 @@ const DeepLinking = ({ children }: Props) => {
     };
   }, [queryClient]);
 
-  // saperate useeffect hook for Deep linking event listener 
+  // saperate useeffect hook for Deep linking event listener
   useEffect(() => {
-    const deepLinkListener = addDeepLinkListener((data: DeepLinkData) => {
-      
+    const deepLinkListener = addDeepLinkListener((data: any) => {
       if (data?.type === 'chat' && data?.chatRoomId) {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
@@ -173,16 +177,16 @@ const DeepLinking = ({ children }: Props) => {
             params: {
               chatRoomId: data.chatRoomId,
               lastMessage: data.lastMessage || null,
-              selectedTab: data.selectedTab
+              selectedTab: data.selectedTab,
             },
           });
         }
-      }else if(data?.type === 'GenieSettings'){
+      } else if (data?.type === 'GenieSettings') {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (navigation as any).navigate('GenieSettings', {
-            chatRoomId: data.chatRoomId
+            chatRoomId: data.chatRoomId,
           });
         }
       }

@@ -133,6 +133,7 @@ const QueryKeyGenerator = {
   PublicInitData: () => ['misc', 'init', 'public'],
   AppAssetsData: () => ['misc', 'app-assets'],
   ReportReasonsData: () => ['misc', 'report-reasons'],
+  ServerTimestampData: () => ['misc', 'server-timestamp'],
   LinkPreviewMeta: (messageId) => ['link-preview', 'meta', messageId],
   MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],

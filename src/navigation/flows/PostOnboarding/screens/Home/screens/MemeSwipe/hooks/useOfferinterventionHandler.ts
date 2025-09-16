@@ -1,12 +1,13 @@
-import { InterventionQueryData, useFetchFlowProducts } from '@hooks';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { useQueryClient } from '@providers';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { QueryKeyGenerator } from '@utils';
+import { InterventionQueryData, useFetchFlowProducts } from '@hooks';
+
+import { NavigationProp } from '../types';
 import { OffersFlowType } from '@hooks/products/useFetchFlowProducts';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { QueryKeyGenerator } from '@utils';
 import { useCallback } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
 
 type OfferConfig = {
   flow: OffersFlowType;
@@ -53,7 +54,7 @@ const useOfferinterventionHandler = ({
 
         navigation.navigate('Monetization', {
           screen: 'OffersScreen',
-          params: { flowName, isTimerOnTop },
+          params: { flowName, isTimerOnTop, source: flowName.toString() },
         });
 
         queryClient.setQueryData(

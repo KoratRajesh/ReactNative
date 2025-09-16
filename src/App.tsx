@@ -1,16 +1,6 @@
 import * as Updates from 'expo-updates';
 
-import growthbook from '@api/utils/GrowthBook';
-import { Show } from '@components';
-import { colors, dimensions } from '@foundation';
-import { GrowthBookProvider } from '@growthbook/growthbook-react';
-import { useInit, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Navigator } from '@navigation';
-import DeepLinking from '@navigation/DeepLinking';
-import crashlytics from '@react-native-firebase/crashlytics';
-import AnimatedLottieView from 'lottie-react-native';
-import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
@@ -19,6 +9,19 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import React, { useEffect } from 'react';
+import { colors, dimensions } from '@foundation';
+import { useInit, useUserDetailsQuery } from '@hooks';
+
+import AnimatedLottieView from 'lottie-react-native';
+import DeepLinking from '@navigation/DeepLinking';
+import { GrowthBookProvider } from '@growthbook/growthbook-react';
+import { Navigator } from '@navigation';
+import { Show } from '@components';
+import crashlytics from '@react-native-firebase/crashlytics';
+import growthbook from '@api/utils/GrowthBook';
+import useServerTimestampQuery from '@hooks/misc/useServerTimestampQuery';
+
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -26,7 +29,7 @@ if (__DEV__) {
 const App = () => {
   const isInitComplete = useInit();
   const { data: userData } = useUserDetailsQuery();
-
+  useServerTimestampQuery();
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();
