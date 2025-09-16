@@ -10,7 +10,7 @@ const colors = {
     lowOpacityBlack: '#00000099',
     black_80: '#050505CC',
     white_50: '#FFFFFF80',
-    black_20:'#05050533'
+    black_20: '#05050515',
   },
   others: {
     paleBlue: '#D9EEFB',

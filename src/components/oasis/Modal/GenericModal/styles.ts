@@ -4,11 +4,11 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    gap: dimensions[4],
   },
   image: {
     borderRadius: borderRadii.full,
     height: 60,
+    marginBottom: dimensions[6],
     width: 60,
   },
   primaryButtonContainer: {
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     width: '95%',
   },
   secondaryText: {
-    color: colors.semantics.cinnamonRed,
+    color: colors.typography.onyx,
   },
   spacer: {
     height: dimensions[1],

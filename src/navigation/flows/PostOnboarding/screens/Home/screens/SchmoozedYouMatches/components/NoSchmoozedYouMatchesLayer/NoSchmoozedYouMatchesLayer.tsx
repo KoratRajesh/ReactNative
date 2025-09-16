@@ -50,9 +50,11 @@ const NoSchmoozedYouMatchesLayer = () => {
     select: (data) => data.hasPremium,
   });
 
-  const [pokeProfilesAvailable,setPokeProfilesAvailable] = useState(false)
-  const translateY = useRef(new Animated.Value(Dimensions.get('window').height)).current;
-  const carouselTransaltionY = useRef(new Animated.Value(0)).current
+  const [pokeProfilesAvailable, setPokeProfilesAvailable] = useState(false);
+  const translateY = useRef(
+    new Animated.Value(Dimensions.get('window').height)
+  ).current;
+  const carouselTransaltionY = useRef(new Animated.Value(0)).current;
   const isProfileComplete = useMemo(() => {
     return (userData?.profileCompletionPercentage ?? 0) == 100;
   }, [userData?.profileCompletionPercentage]);
@@ -86,29 +88,28 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
-  useEffect(()=>{
-    if(pokeProfiles?.length && !isLoading){
-      setPokeProfilesAvailable(true)
-    }
-  },[pokeProfiles,isLoading])
   useEffect(() => {
-    if(pokeProfilesAvailable){
+    if (pokeProfiles?.length && !isLoading) {
+      setPokeProfilesAvailable(true);
+    }
+  }, [pokeProfiles, isLoading]);
+  useEffect(() => {
+    if (pokeProfilesAvailable) {
       Animated.parallel([
         Animated.timing(translateY, {
           toValue: 0,
           duration: 500,
           useNativeDriver: true,
         }),
-        Animated.timing(carouselTransaltionY,{
-          toValue: 264/2*-1,
+        Animated.timing(carouselTransaltionY, {
+          toValue: (Dimensions.get('window').height / 3.5) * -1,
           duration: 500,
           useNativeDriver: true,
-        })
-      ])
-      .start();
+        }),
+      ]).start();
     }
-  }, [translateY,carouselTransaltionY,pokeProfilesAvailable]);
-  const hidePokeProfiles = useCallback(()=>{
+  }, [translateY, carouselTransaltionY, pokeProfilesAvailable]);
+  /*const hidePokeProfiles = useCallback(()=>{
     Animated.parallel([
       Animated.timing(translateY, {
         toValue: Dimensions.get('window').height,
@@ -124,21 +125,29 @@ const NoSchmoozedYouMatchesLayer = () => {
     .start(()=>{
       setPokeProfilesAvailable(false)
     });
-  },[carouselTransaltionY, translateY])
+  },[carouselTransaltionY, translateY])*/
 
   useEffect(() => {
     const cards: SyEmptySectionEnum[] = [];
-    if (isFemale) {
-      if (!isProfileComplete) cards.push('edit profile');
-      if (!isProfileVerified) cards.push('verify yourself');
-    } else {
-      if (!hasPremium) cards.push('upgrade');
-      if (!isProfileVerified) cards.push('verify yourself');
-      if (!isProfileComplete) cards.push('edit profile');
+    if (!pokeProfiles?.length) {
+      if (isFemale) {
+        if (!isProfileComplete) cards.push('edit profile');
+        if (!isProfileVerified) cards.push('verify yourself');
+      } else {
+        if (!hasPremium) cards.push('upgrade');
+        if (!isProfileVerified) cards.push('verify yourself');
+        if (!isProfileComplete) cards.push('edit profile');
+      }
+      setNudgeCards(cards.slice(0, 3));
+      isConditionsChecked.current = true;
     }
-    setNudgeCards(cards.slice(0, 3));
-    isConditionsChecked.current = true;
-  }, [hasPremium, isFemale, isProfileComplete, isProfileVerified]);
+  }, [
+    hasPremium,
+    isFemale,
+    isProfileComplete,
+    isProfileVerified,
+    pokeProfiles?.length,
+  ]);
 
   const imageUrl = useMemo(() => {
     return userData?.userMedia?.[0]?.photoUrl ?? '';
@@ -272,18 +281,57 @@ const NoSchmoozedYouMatchesLayer = () => {
       <Show
         when={nudgeCards.length > 0}
         fallback={
-          <FallbackEmptyState
-            isConditionsChecked={isConditionsChecked.current}
-            isFemale={isFemale}
-            onPressSwipeMemes={onPressSwipeMemes}
-          />
+          <View style={{ flex: 1 }}>
+            <Animated.View
+              style={[
+                styles.cardWrapper,
+                { transform: [{ translateY: carouselTransaltionY }] },
+              ]}
+            >
+              <FallbackEmptyState
+                isConditionsChecked={isConditionsChecked.current}
+                isFemale={isFemale}
+                onPressSwipeMemes={onPressSwipeMemes}
+              />
+            </Animated.View>
+            {!!pokeProfilesAvailable && (
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  transform: [{ translateY }],
+                }}
+              >
+                <Pressable
+                  style={{
+                    flex: 1,
+                    alignItems: 'flex-end',
+                    justifyContent: 'flex-end',
+                    zIndex: -1,
+                  }}
+                >
+                  <Pressable>
+                    <ToPoke />
+                  </Pressable>
+                </Pressable>
+              </Animated.View>
+            )}
+          </View>
         }
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-            <Animated.View style={[styles.cardWrapper,{transform: [{translateY: carouselTransaltionY}]}]}>
-              <Carousel
-                ref={carouselRef}
+          <Animated.View
+            style={[
+              styles.cardWrapper,
+              { transform: [{ translateY: carouselTransaltionY }] },
+            ]}
+          >
+            <Carousel
+              ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
               autoPlayInterval={5000}
               data={nudgeCards}
@@ -315,30 +363,6 @@ const NoSchmoozedYouMatchesLayer = () => {
             )}
           </Animated.View>
         </View>
-       {!!pokeProfilesAvailable && <Animated.View
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            top: 0,
-            transform: [{ translateY }],
-          }}
-        >
-          <Pressable 
-          style={{
-            flex: 1,
-            alignItems: 'flex-end',
-            justifyContent: 'flex-end',
-            zIndex:-1
-          }}
-          onPress={hidePokeProfiles}>
-            <Pressable>
-
-            <ToPoke/>
-            </Pressable>
-          </Pressable>
-        </Animated.View>}
       </Show>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal

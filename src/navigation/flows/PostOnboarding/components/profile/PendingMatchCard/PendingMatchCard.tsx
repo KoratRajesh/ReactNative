@@ -89,7 +89,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onSupervibePress,
       profileID,
       forShortcut = false,
-      isPokeProfile
+      isPokeProfile,
     },
     ref
   ) => {
@@ -434,14 +434,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, []);
 
     const onPressHeader = useCallback(() => {
-      if (data.matchUserActions.compliments.length > 0 || data.matchUserActions.pokeNote) {
+      if (
+        data.matchUserActions.compliments.length > 0 ||
+        data.matchUserActions.pokeNote
+      ) {
         scrollToTop(true);
       } else {
         if (matchRecBottomSheetRef.current) {
           matchRecBottomSheetRef.current.present();
         }
       }
-    }, [data.matchUserActions.compliments.length, data.matchUserActions.pokeNote, scrollToTop]);
+    }, [
+      data.matchUserActions.compliments.length,
+      data.matchUserActions.pokeNote,
+      scrollToTop,
+    ]);
 
     useEffect(() => {
       if (!!type && !!invoiceTitle) {
@@ -525,11 +532,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const showAnimatedHeader = useMemo(() => {
       if (data.matchUserActions.pokeNote) return true;
-     else if (data.matchUserActions.compliments.length > 0) return true;
+      else if (data.matchUserActions.compliments.length > 0) return true;
       const isU1MatchRec = matchType === 'schmooze';
 
       return isU1MatchRec && !showPositiveReactionNudge;
-    }, [data.matchUserActions.compliments.length, data.matchUserActions.pokeNote, matchType, showPositiveReactionNudge]);
+    }, [
+      data.matchUserActions.compliments.length,
+      data.matchUserActions.pokeNote,
+      matchType,
+      showPositiveReactionNudge,
+    ]);
 
     const onPressMatchRec = useCallback(() => {
       matchRecBottomSheetRef.current?.present();
@@ -550,7 +562,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     ]);
     const [showFreeCompliment, setShowFreeCompliment] = useState(false);
     useEffect(() => {
-      setShowFreeCompliment(variant === 'green' && showHeader && !isPokeProfile);
+      setShowFreeCompliment(
+        variant === 'green' && showHeader && !isPokeProfile
+      );
     }, [isPokeProfile, showHeader, variant]);
 
     const onPressCloseFreeComp = () => {
@@ -603,9 +617,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <ScrollView
           ref={scrollRef}
           bounces={false}
-          contentContainerStyle={{paddingBottom:isPokeProfile?dimensions[10]:undefined}}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingBottom: isPokeProfile ? dimensions[10] : undefined,
+          }}
           onLayout={_setContentHeight}
           onMomentumScrollBegin={onMomentumScrollBegin}
           onMomentumScrollEnd={onMomentumScrollEnd}
@@ -656,11 +672,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <View style={styles.scrollIndicatorWrapper}>
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
-        <Fab
-          floatingButtonOpacity={floatingButtonOpacity}
-          variant={variant}
-          onModalPress={onPressFab}
-        />
+        <Show when={!isPokeProfile}>
+          <Fab
+            floatingButtonOpacity={floatingButtonOpacity}
+            variant={variant}
+            onModalPress={onPressFab}
+          />
+        </Show>
         <Reanimated.View style={actionModalStyle}>
           <ActionModal
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}

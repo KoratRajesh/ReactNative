@@ -32,6 +32,7 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
+  Animated,
   Dimensions,
   Modal,
   NativeScrollEvent,
@@ -990,15 +991,39 @@ const NotifyMeNudge = ({
   onNotifyPress?: () => void;
   onNotifyDismiss?: () => void;
 }) => {
+  const slideAnim = useRef(
+    new Animated.Value(Dimensions.get('window').height)
+  ).current;
+
+  useEffect(() => {
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  }, [slideAnim]);
+
+  const handleDismiss = () => {
+    Animated.timing(slideAnim, {
+      toValue: Dimensions.get('window').height,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => {
+      onNotifyDismiss?.();
+    });
+  };
+
   return (
-    <View
+    <Animated.View
       style={{
         position: 'absolute',
         left: dimensions[5],
         right: dimensions[5],
         bottom: dimensions[4],
+        // bottom: slideAnim,
         padding: dimensions[3],
         borderRadius: borderRadii.md,
+        transform: [{ translateY: slideAnim }],
         backgroundColor: colors.primary.blueShadesBlue_11,
       }}
     >
@@ -1024,8 +1049,8 @@ const NotifyMeNudge = ({
           </StyledText>
         </View>
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={onNotifyDismiss}>
-          <CrossIcon color={colors.typography.onyx} size={dimensions[3]} />
+        <TouchableOpacity hitSlop={dimensions[4]} onPress={handleDismiss}>
+          <CrossIcon color={colors.typography.tDisabled} size={dimensions[4]} />
         </TouchableOpacity>
       </View>
       {/* {isDisabled?<View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.divider.dividerBlueDiv,alignSelf:'flex-end'}}>
@@ -1037,7 +1062,7 @@ const NotifyMeNudge = ({
         Notify me
         </StyledText>
         </TouchableOpacity>} */}
-    </View>
+    </Animated.View>
   );
 };
 
@@ -1084,6 +1109,7 @@ export const PokeHeader = React.memo(
       if (!pokeProfiles?.length) return '';
       return pokeProfiles[0].otherUserProfile?.firstName ?? '';
     }, [pokeProfiles]);
+
     const sendEventAndOnPress = useCallback(() => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PokeNudge,
@@ -1108,125 +1134,124 @@ export const PokeHeader = React.memo(
     return (
       <TouchableOpacity
         style={{
-          width: '100%',
+          // width: '100%',
           backgroundColor: colors.primary.blueShadesBlue_11,
-          padding: dimensions[4],
+          padding: dimensions[3],
           borderRadius: source == 'meme-swipe' ? borderRadii.md : undefined,
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderWidth: 1,
+          borderColor: colors.divider.dividerBlueDiv,
         }}
         onPress={sendEventAndOnPress}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <StyledText
-            style={{ letterSpacing: 1, color: colors.typography.blueDivText }}
-            variant="c1-m"
+        <View style={{ flex: 1, flexShrink: 1 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginBottom: dimensions[1],
+            }}
           >
-            👉 POKE {pronoun.toUpperCase()}
-          </StyledText>
-          {source === 'meme-swipe' && (
+            <StyledText
+              style={{ letterSpacing: 1, color: colors.typography.blueDivText }}
+              variant="c1-m"
+            >
+              👉 POKE {pronoun.toUpperCase()}
+            </StyledText>
+            {source === 'meme-swipe' && (
+              <View
+                style={{
+                  paddingHorizontal: dimensions[1],
+                  backgroundColor: colors.semantics.cinnamonRed,
+                  borderRadius: borderRadii.sm,
+                  marginLeft: dimensions[2],
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.typography.typoWhite }}
+                  variant="c1-m"
+                >
+                  NEW
+                </StyledText>
+              </View>
+            )}
+          </View>
+          {pokeProfiles?.length === 1 ? (
             <View
               style={{
-                paddingHorizontal: dimensions[1],
-                backgroundColor: colors.semantics.cinnamonRed,
-                borderRadius: borderRadii.sm,
-                marginLeft: dimensions[2],
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
               }}
             >
               <StyledText
-                style={{ color: colors.typography.typoWhite }}
-                variant="c1-m"
+                variant="b2-m"
+                style={{
+                  color: colors.primary.blueShadesBlue_1,
+                  flexShrink: 1,
+                }}
               >
-                NEW
+                {firstUserName} viewed your profile but didn’t react.
+              </StyledText>
+            </View>
+          ) : (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <StyledText
+                variant="b2-m"
+                style={{
+                  color: colors.primary.blueShadesBlue_1,
+                  flexShrink: 1,
+                }}
+              >
+                {firstUserName} and {pokeProfiles.length - 1} others viewed your
+                profile but didn’t react.
               </StyledText>
             </View>
           )}
         </View>
-        {pokeProfiles?.length === 1 ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <StyledText
-              style={{ color: colors.primary.blueShadesBlue_1, flexShrink: 1 }}
-              variant="b2-m"
-            >
-              {firstUserName} viewed your profile but didn’t react.
-            </StyledText>
-            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <FastImage
-                source={{
-                  uri: pokeProfiles?.[0]?.otherUserProfile?.userMedia?.[0]
-                    ?.photoUrl,
-                }}
-                style={{
-                  width: dimensions[10],
-                  aspectRatio: 1,
-                  borderRadius: dimensions[5],
-                }}
-              />
-              <FastImage
-                source={require('@images/poke/PokeWithBg.webp')}
-                style={{
-                  width: dimensions[4],
-                  aspectRatio: 1,
-                  borderRadius: dimensions[2],
-                  position: 'absolute',
-                  bottom: dimensions[1] * -1,
-                }}
-              />
-            </View>
+        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ flexDirection: 'row' }}>
+            {pokeProfiles.slice(0, 3).map((item, index) => {
+              return (
+                <FastImage
+                  key={item.otherUserProfile.userId}
+                  source={{
+                    uri: item.otherUserProfile.userMedia?.[0]?.photoUrl,
+                  }}
+                  style={{
+                    width: dimensions[10],
+                    aspectRatio: 1,
+                    borderRadius: dimensions[5],
+                    marginLeft: index ? dimensions[6] * -1 : 0,
+                    zIndex: pokeProfiles.length - index,
+                    borderWidth: 1.5,
+                    borderColor: colors.primary.blueShadesBlue_11,
+                  }}
+                />
+              );
+            })}
           </View>
-        ) : (
-          <View
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/poke/circularPoke.webp')}
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
+              width: dimensions[5],
+              aspectRatio: 1,
+              borderRadius: borderRadii.full,
+              position: 'absolute',
+              bottom: dimensions[1] * -1,
+              zIndex: pokeProfiles.length,
+              borderColor: colors.primary.blueShadesBlue_11,
             }}
-          >
-            <StyledText
-              style={{ color: colors.primary.blueShadesBlue_1, flexShrink: 1 }}
-              variant="b2-m"
-            >
-              {firstUserName} and {pokeProfiles.length - 1} others viewed your
-              profile but didn’t react.
-            </StyledText>
-            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <View style={{ flexDirection: 'row' }}>
-                {pokeProfiles.slice(0, 3).map((item, index) => {
-                  return (
-                    <FastImage
-                      key={item.otherUserProfile.userId}
-                      source={{
-                        uri: item.otherUserProfile.userMedia?.[0]?.photoUrl,
-                      }}
-                      style={{
-                        width: dimensions[10],
-                        aspectRatio: 1,
-                        borderRadius: dimensions[5],
-                        marginLeft: index ? dimensions[6] * -1 : 0,
-                        zIndex: pokeProfiles.length - index,
-                      }}
-                    />
-                  );
-                })}
-              </View>
-              <FastImage
-                source={require('@images/poke/PokeWithBg.webp')}
-                style={{
-                  width: dimensions[4],
-                  aspectRatio: 1,
-                  borderRadius: dimensions[2],
-                  position: 'absolute',
-                  bottom: dimensions[1] * -1,
-                  zIndex: pokeProfiles.length,
-                }}
-              />
-            </View>
-          </View>
-        )}
+          />
+        </View>
       </TouchableOpacity>
     );
   }

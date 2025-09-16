@@ -1,3 +1,4 @@
+/* eslint-disable react-native/sort-styles */
 import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { Dimensions } from 'react-native';
@@ -15,11 +16,7 @@ export const styles = StyleSheet.create({
     top: 0,
     zIndex: 1,
   },
-  shimmerLottie: {
-    flex:1,
-    width:'100%',
-  },
-  
+
   blurViewButton: {
     alignItems: 'center',
     alignSelf: 'center',
@@ -33,46 +30,46 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
-  
+
   blurViewButtonText: {
     color: colors.primary.yaleBlue,
     marginRight: dimensions[1],
   },
-  
+
   blurViewContainer: {
     // Container for blur view content
   },
-  
+
   blurViewText: {
     color: colors.background.white,
   },
 
   buttonContainer: {
     padding: dimensions[3],
-    width: '100%'
+    width: '100%',
   },
-  
+
   cardContainer: {
     borderRadius: borderRadii.md,
     marginRight: dimensions[6],
     overflow: 'hidden',
   },
-  
+
   container: {
     // Main container - no specific styles needed
   },
-  
+
   footerSection: {
     backgroundColor: colors.common.black,
     maxWidth: 281,
   },
-  
+
   gradientContainer: {
-    marginTop:-1,
+    marginTop: -1,
     paddingTop: dimensions[1],
-    width: WINDOW_WIDTH
+    width: WINDOW_WIDTH,
   },
-  
+
   headerSection: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_9,
@@ -80,31 +77,31 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
   },
-  
+
   headerText: {
     color: colors.primary.yaleBlue,
     marginLeft: dimensions[2],
   },
-  
+
   horizontalScrollContent: {
     paddingHorizontal: dimensions[5],
   },
-  
+
   imageBackground: {
     height: 240,
     width: 281,
   },
-  
+
   imageGradient: {
     flex: 1,
     padding: dimensions[3],
     paddingBottom: dimensions[1],
   },
-  
+
   imageSpacer: {
     flex: 1,
   },
-  
+
   knowMoreButton: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -112,92 +109,92 @@ export const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
     width: '100%',
   },
-  
+
   knowMoreText: {
     color: colors.primary.yaleBlue,
   },
-  
+
   nameSection: {
     alignItems: 'center',
     flexDirection: 'row',
   },
-  
+
   nameText: {
     color: colors.common.white,
   },
-  
+
   pokeIcon: {
     height: dimensions[4],
     width: dimensions[4],
   },
-  
+
   // PokedYou Component Styles
   pokedYouContainer: {
     paddingVertical: dimensions[3],
   },
-  
+
   pokedYouHeader: {
     paddingHorizontal: dimensions[5],
   },
-  
+
   pokedYouIcon: {
     height: dimensions[5],
     marginRight: dimensions[1],
     width: dimensions[5],
   },
-  
+
   pokedYouImageBackground: {
     borderRadius: borderRadii.md,
     height: 300,
-    overflow:'hidden',
-    width: 247
+    overflow: 'hidden',
+    width: 247,
   },
-  
+
   pokedYouImageGradient: {
     flex: 1,
   },
-  
+
   pokedYouImageStyle: {
     borderRadius: borderRadii.md,
   },
-  
+
   pokedYouMessageContainer: {
     backgroundColor: colors.background.white,
     borderRadius: borderRadii.md,
     margin: dimensions[2],
     padding: dimensions[2],
   },
-  
+
   pokedYouNameContainer: {
     padding: dimensions[2],
   },
-  
+
   pokedYouScrollContent: {
     paddingHorizontal: dimensions[5],
   },
-  
+
   pokedYouSpacer: {
     height: dimensions[3],
   },
-  
+
   pokedYouTagItemBlack: {
     backgroundColor: colors.common.black_80,
   },
-  
+
   pokedYouTitleRow: {
     alignItems: 'center',
     flexDirection: 'row',
     marginBottom: dimensions[1],
   },
-  
+
   pokedYouTitleText: {
     color: colors.primary.blueShadesBlue_2,
   },
 
   spacer: {
-    height: dimensions[4],
+    height: dimensions[6],
   },
-  
+
   tagItem: {
     alignItems: 'center',
     backgroundColor: colors.common.white_11,
@@ -207,22 +204,22 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
-  
+
   tagItemFirst: {
     marginLeft: 0,
   },
-  
+
   tagItemNotFirst: {
     marginLeft: dimensions[2],
   },
-  
+
   tagText: {
     color: colors.common.white,
     marginLeft: dimensions[1],
   },
-  
+
   tagsScrollContent: {
-    paddingHorizontal: dimensions[1],
+    paddingHorizontal: dimensions[3],
   },
 
   titleText: {
@@ -232,6 +229,7 @@ export const styles = StyleSheet.create({
 
   // PokeMessage Component Styles
   pokeMessageContainer: {
+    //@es-lint-disable-line
     flex: 1,
   },
 
@@ -262,10 +260,11 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     letterSpacing: 0,
     lineHeight: 19,
-   
+
+    marginTop: dimensions[4],
     minHeight: 90,
     padding: dimensions[3],
-    paddingTop:dimensions[3],
+    paddingTop: dimensions[3],
     textAlignVertical: 'top',
   },
 
@@ -276,9 +275,9 @@ export const styles = StyleSheet.create({
     borderBottomRightRadius: borderRadii.md,
     borderTopColor: colors.primary.blueShades_12,
     borderTopWidth: 1,
-    flexDirection: "row",
+    flexDirection: 'row',
     padding: dimensions[3],
-    width: "100%",
+    width: '100%',
   },
 
   pokeMessageFooterSpacer: {
@@ -298,28 +297,32 @@ export const styles = StyleSheet.create({
   pokeMessageButtonSpacer: {
     width: dimensions[5],
   },
+  shimmerLottie: {
+    flex: 1,
+    width: '100%',
+  },
 });
 
 export const gradientColors = {
-  main: ["#FFFFFF", "#EDF6FF", "#DEEDF7"] as const,
-  pokedYou: ["#DEEDF7", "#BFDBED", "#B4D4E9"] as const,
+  main: ['#FFFFFF', '#EDF6FF', '#DEEDF7'] as const,
+  pokedYou: ['#DEEDF7', '#BFDBED', '#B4D4E9'] as const,
   image: [
-    "rgba(0,0,0,0.9)",
-    "rgba(0,0,0,0.4)",
-    "rgba(0,0,0,0.07)",
-    "rgba(0,0,0,0)",
-    "rgba(0,0,0,0)"
+    'rgba(0,0,0,0.9)',
+    'rgba(0,0,0,0.4)',
+    'rgba(0,0,0,0.07)',
+    'rgba(0,0,0,0)',
+    'rgba(0,0,0,0)',
   ] as const,
   pokedYouImage: [
-    "rgba(0,0,0,0.9)",
-    "rgba(0,0,0,0.8)",
-    "rgba(0,0,0,0.7)",
-    "rgba(0,0,0,0.5)",
-    "rgba(0,0,0,0.275793)",
-    "rgba(0,0,0,0)",
-    "rgba(0,0,0,0)"
+    'rgba(0,0,0,0.9)',
+    'rgba(0,0,0,0.8)',
+    'rgba(0,0,0,0.7)',
+    'rgba(0,0,0,0.5)',
+    'rgba(0,0,0,0.275793)',
+    'rgba(0,0,0,0)',
+    'rgba(0,0,0,0)',
   ] as const,
-  pokeMessage: ["#0C6267", "#052F34", "#04242A"] as const,
+  pokeMessage: ['#0C6267', '#052F34', '#04242A'] as const,
 };
 
 export const gradientProps = {

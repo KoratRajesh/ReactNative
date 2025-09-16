@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import {
-  BaseButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -9,6 +8,7 @@ import {
   CenterModalRef,
   CrossIcon,
   OutlinedText,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -1674,7 +1674,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             ref={noPokeConfirmationRef}
             imageSource={selfProfilePhoto}
             primaryCtaAction={removeFromPokeList}
-            primaryCtaTitle="Yes, removed"
+            primaryCtaTitle="Remove profile"
             secondaryCTATitle="Cancel"
             secondaryCtaAction={dismissNoPokeConfirmationModal}
             title="This profile will be removed from your list permanently"
@@ -1925,7 +1925,7 @@ const PokeFooter = React.memo(
           )} matches!`}
         </StyledText>
         <View style={{ height: dimensions[4] }} />
-        <BaseButton
+        <PrimaryButton
           label={`Poke ${getPronoun(gender)}`}
           icon={
             <FastImage

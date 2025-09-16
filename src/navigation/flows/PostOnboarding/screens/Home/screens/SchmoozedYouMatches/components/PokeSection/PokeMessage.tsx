@@ -16,9 +16,14 @@ import React, {
   useState,
 } from 'react';
 import { styles, gradientColors, gradientProps } from './styles';
-import { Dimensions, TouchableOpacity, View } from 'react-native';
+import {
+  Dimensions,
+  Keyboard,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useFetchInitData, useGetAIComplimentQuery } from '@hooks';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { TextInputProps } from 'react-native';
 import { NativeViewGestureHandlerProps } from 'react-native-gesture-handler';
 import AnimatedLottieView from 'lottie-react-native';
@@ -51,6 +56,7 @@ const PokeMessage = React.memo(
     });
     const [retryCount, setRetryCount] = useState(1);
     const [inputTextList, setInputTextList] = useState<string[]>([]);
+    const [keyboardHeight, setKeyboardHeight] = useState(0);
     useEffect(() => {
       let messages: string[] = [];
       for (let i = 0; i < retryCount - 1; i++) {
@@ -80,7 +86,7 @@ const PokeMessage = React.memo(
     const renderItem = useCallback(
       ({ item, index }: { item: string; index: number }) => {
         return (
-          <BottomSheetTextInput
+          <TextInput
             key={`${index}`}
             ref={(ref) => {
               if (inputRefs.current) {
@@ -100,7 +106,25 @@ const PokeMessage = React.memo(
       },
       [carouselIndex, onChangeText]
     );
-
+    useEffect(() => {
+      const keyboardShowListener = Keyboard.addListener(
+        'keyboardDidShow',
+        (event) => {
+          const { height: keyboardHeight } = event.endCoordinates;
+          setKeyboardHeight(keyboardHeight);
+        }
+      );
+      const keyboardHideListener = Keyboard.addListener(
+        'keyboardDidHide',
+        () => {
+          setKeyboardHeight(0);
+        }
+      );
+      return () => {
+        keyboardShowListener.remove();
+        keyboardHideListener.remove();
+      };
+    }, []);
     const onSnapToItem = useCallback((index: number) => {
       setCarouselIndex(index);
       setTimeout(() => {
@@ -108,7 +132,15 @@ const PokeMessage = React.memo(
       }, 100);
     }, []);
     return (
-      <View style={styles.pokeMessageContent}>
+      <View
+        style={[styles.pokeMessageContent, { paddingBottom: keyboardHeight }]}
+      >
+        <StyledText
+          style={{ textAlign: 'center', marginBottom: dimensions[5] }}
+          variant="h3"
+        >
+          Get AI’s help to Poke
+        </StyledText>
         <LinearGradient
           colors={gradientColors.pokeMessage}
           {...gradientProps.pokeMessage}
@@ -123,112 +155,119 @@ const PokeMessage = React.memo(
               Schmooze AI
             </StyledText>
           </View>
-          {inputTextList?.length ? (
-            <>
-              <Carousel
-                ref={carouselRef}
-                pagingEnabled
-                data={inputTextList}
-                defaultIndex={0}
-                height={100}
-                loop={false}
-                renderItem={renderItem}
-                style={{ marginTop: dimensions[3] }}
-                testID={'test'}
-                width={WINDOW_WIDTH - 48}
-                onSnapToItem={onSnapToItem}
-              />
-              {inputTextList.length > 1 && (
-                <View
-                  style={{
-                    width: '100%',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexDirection: 'row',
-                    alignSelf: 'center',
-                  }}
-                >
-                  {new Array(inputTextList.length).fill(0).map((_, index) => {
-                    if (index === carouselIndex) {
+          <View style={{ gap: dimensions[3] }}>
+            {inputTextList?.length > 0 ? (
+              <>
+                <Carousel
+                  ref={carouselRef}
+                  pagingEnabled
+                  data={inputTextList}
+                  defaultIndex={0}
+                  height={100}
+                  loop={false}
+                  renderItem={renderItem}
+                  style={{ marginTop: dimensions[3] }}
+                  testID={'test'}
+                  width={WINDOW_WIDTH - 48}
+                  onSnapToItem={onSnapToItem}
+                />
+                {inputTextList.length > 1 && (
+                  <View
+                    style={{
+                      width: '100%',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexDirection: 'row',
+                      alignSelf: 'center',
+                    }}
+                  >
+                    {new Array(inputTextList.length).fill(0).map((_, index) => {
+                      if (index === carouselIndex) {
+                        return (
+                          <View
+                            key={index}
+                            style={{
+                              width: 6,
+                              height: 6,
+                              borderRadius: 3,
+                              backgroundColor:
+                                colors.greenShades.gShadesGreen_9,
+                              marginRight: dimensions[1],
+                            }}
+                          />
+                        );
+                      }
                       return (
                         <View
                           key={index}
                           style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: 3,
-                            backgroundColor: colors.greenShades.gShadesGreen_9,
+                            width: 4,
+                            height: 4,
+                            borderRadius: 2,
+                            backgroundColor: colors.common.white_50,
                             marginRight: dimensions[1],
                           }}
                         />
                       );
-                    }
-                    return (
-                      <View
-                        key={index}
-                        style={{
-                          width: 4,
-                          height: 4,
-                          borderRadius: 2,
-                          backgroundColor: colors.common.white_50,
-                          marginRight: dimensions[1],
-                        }}
-                      />
-                    );
-                  })}
-                </View>
-              )}
-            </>
-          ) : (
-            <View style={styles.pokeMessageTextInput}>
-              <AnimatedLottieView
-                autoPlay
-                cacheComposition
-                loop
-                source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
-                style={styles.shimmerLottie}
-              />
-            </View>
-          )}
+                    })}
+                  </View>
+                )}
+              </>
+            ) : (
+              <View style={styles.pokeMessageTextInput}>
+                <AnimatedLottieView
+                  autoPlay
+                  cacheComposition
+                  loop
+                  source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+                  style={styles.shimmerLottie}
+                />
+              </View>
+            )}
+          </View>
         </LinearGradient>
         <View style={styles.pokeMessageFooter}>
           <View style={styles.pokeMessageFooterSpacer} />
-          <TouchableOpacity
-            disabled={retryCount === pokeSuggestions?.compliments?.length}
-            style={[
-              styles.pokeMessageRetrySection,
-              {
-                opacity:
-                  retryCount == pokeSuggestions?.compliments?.length ? 0.5 : 1,
-              },
-            ]}
-            onPress={() => {
-              setRetryCount((prev) => prev + 1);
-              setTimeout(() => {
-                carouselRef.current?.next();
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.MatchesTab,
-                  eventName: 'Ask AI- Retry Button',
-                  properties: {
-                    retries: retryCount,
-                    gender: initData.gender,
-                  },
-                });
-              }, 1000);
-            }}
-          >
-            <StyledText style={styles.pokeMessageRetryText} variant="b1-m">
-              Retry
-            </StyledText>
-            <RefreshIcon
-              color={colors.background.tidalGreen}
-              size={dimensions[4]}
-            />
-          </TouchableOpacity>
+          {retryCount < pokeSuggestions?.compliments?.length && (
+            <TouchableOpacity
+              disabled={retryCount === pokeSuggestions?.compliments?.length}
+              style={[
+                styles.pokeMessageRetrySection,
+                {
+                  opacity:
+                    retryCount == pokeSuggestions?.compliments?.length
+                      ? 0.5
+                      : 1,
+                },
+              ]}
+              onPress={() => {
+                setRetryCount((prev) => prev + 1);
+                setTimeout(() => {
+                  carouselRef.current?.next();
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.MatchesTab,
+                    eventName: 'Ask AI- Retry Button',
+                    properties: {
+                      retries: retryCount,
+                      gender: initData.gender,
+                    },
+                  });
+                }, 1000);
+              }}
+            >
+              <StyledText style={styles.pokeMessageRetryText} variant="b1-m">
+                Retry
+              </StyledText>
+              <RefreshIcon
+                color={colors.background.tidalGreen}
+                size={dimensions[4]}
+              />
+            </TouchableOpacity>
+          )}
           <View style={styles.pokeMessageButtonSpacer} />
           <BaseButton
             iconPosition="right"
-            label="Send as Poke"
+            label="Send Poke"
             size="sm"
             icon={
               <FastImage

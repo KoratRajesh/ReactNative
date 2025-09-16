@@ -1,16 +1,16 @@
 import {
   ArrowIcon,
-  BaseButton,
   CenterModal,
   CenterModalRef,
   EyeIcon,
+  PrimaryButton,
   StyledText,
 } from '@components';
+import * as Haptics from 'expo-haptics';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import React, { useCallback, useEffect, useRef } from 'react';
 import {
-  Dimensions,
   ImageBackground,
   Pressable,
   ScrollView,
@@ -34,8 +34,8 @@ import { useViewProfileMutation } from '@hooks/userDetails';
 import AboutPoke from './AboutPoke';
 import { useSchmoozedYouMatchesV2 } from '@hooks/matchData';
 import { useFetchInitData } from '@hooks';
+import { Gender } from '@types';
 
-const WINDOW_WIDTH = Dimensions.get('window').width;
 type Props = CompositeScreenProps<
   BottomTabScreenProps<HomeScreenTabParamList, 'MemeSwipe'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
@@ -81,6 +81,7 @@ const ToPoke = React.memo(() => {
 
   const onKnowMorePress = useCallback(() => {
     centerModalref.current?.present();
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Know more',
@@ -102,6 +103,16 @@ const ToPoke = React.memo(() => {
       });
     }
   }, [calculateActualNewIds, isLoading, pokeProfiles, viewProfileMutate]);
+  const getPronoun = useCallback((gender?: Gender) => {
+    if (!gender) {
+      return '';
+    }
+    return gender?.toLowerCase() == 'female'
+      ? 'her'
+      : gender?.toLowerCase() == 'male'
+      ? 'him'
+      : 'them';
+  }, []);
   if (isLoading || !pokeProfiles?.length) {
     return null;
   }
@@ -115,7 +126,7 @@ const ToPoke = React.memo(() => {
         style={styles.gradientContainer}
       >
         <StyledText style={styles.titleText} variant="h4-i">
-          They checked you out but didn’t react
+          Saw you but didn’t react 🤔
         </StyledText>
         <View style={styles.spacer} />
         <ScrollView
@@ -141,11 +152,13 @@ const ToPoke = React.memo(() => {
               >
                 {!!item.pokeSuggestionMeta?.lastViewedStr && (
                   <View style={styles.headerSection}>
-                    <EyeIcon
-                      color={colors.primary.yaleBlue}
-                      fillColor={colors.primary.blueShadesBlue_9}
-                      size={dimensions[3]}
-                    />
+                    <View style={{ marginBottom: dimensions[0.5] }}>
+                      <EyeIcon
+                        color={colors.primary.yaleBlue}
+                        fillColor={colors.primary.blueShadesBlue_9}
+                        size={dimensions[3]}
+                      />
+                    </View>
                     <StyledText style={styles.headerText} variant="c1-m">
                       {item.pokeSuggestionMeta.lastViewedStr}
                     </StyledText>
@@ -228,9 +241,9 @@ const ToPoke = React.memo(() => {
                     </ScrollView>
                   )}
                   <View style={styles.buttonContainer}>
-                    <BaseButton
-                      label={'Poke'}
-                      size={'mdStreach'}
+                    <PrimaryButton
+                      label={'Poke ' + getPronoun(item.otherUserProfile.gender)}
+                      size={'lg'}
                       icon={
                         <FastImage
                           source={require('@images/poke/poke.webp')}
@@ -252,12 +265,19 @@ const ToPoke = React.memo(() => {
           onPress={onKnowMorePress}
         >
           <StyledText style={styles.knowMoreText} variant="b2-m">
-            Know more
+            What{"'"}s Poke?
           </StyledText>
-          <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+          <View
+            style={{ marginTop: dimensions[0.5], marginLeft: dimensions[1] }}
+          >
+            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+          </View>
         </TouchableOpacity>
       </LinearGradient>
-      <CenterModal ref={centerModalref}>
+      <CenterModal
+        ref={centerModalref}
+        wrapperStyle={{ paddingTop: dimensions[3] }}
+      >
         <AboutPoke />
       </CenterModal>
     </View>
@@ -269,14 +289,15 @@ export default ToPoke;
 const HeaderBackgroundSvg = React.memo(() => {
   return (
     <Svg
-      fill="none"
-      height={dimensions[4]}
-      viewBox="0 0 376 16"
-      width={WINDOW_WIDTH}
+      height={dimensions[10]}
+      preserveAspectRatio="none"
+      viewBox="0 0 1 1"
+      width="100%"
     >
       <Path
-        d="M375.5 13.9436C227 -4.64763 150.5 -4.64797 0.500001 13.9433L0.500001 16L375.5 16L375.5 13.9436Z"
-        fill="white"
+        d="M 0,1 Q 0.5,0 1,1"
+        fill={colors.background.white}
+        strokeWidth={0.01}
       />
     </Svg>
   );
