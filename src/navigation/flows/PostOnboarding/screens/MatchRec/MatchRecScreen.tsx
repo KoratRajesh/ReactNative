@@ -1564,10 +1564,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [initData?.gender]);
   const onPokeSend = useCallback(
     (text: string) => {
+      if (!text) {
+        return;
+      }
       if (availableItems?.itemsAvailable?.poke > 0) {
         sendPokeMutation({
           otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
-          pokeNote: text || 'Poke from Match Rec Screen',
+          pokeNote: text,
           isHidden: false,
         });
         setAction('poke');
@@ -1592,6 +1595,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       sendPokeMutation,
     ]
   );
+  console.log('>>localMatchData', localMatchData);
   const removeFromPokeList = useCallback(() => {
     dismissNoPokeConfirmationModal();
     navigateToShortcutNextProfile();

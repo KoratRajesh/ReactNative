@@ -324,12 +324,7 @@ const NoSchmoozedYouMatchesLayer = () => {
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-          <Animated.View
-            style={[
-              styles.cardWrapper,
-              { transform: [{ translateY: carouselTransaltionY }] },
-            ]}
-          >
+          <Animated.View style={styles.cardWrapper}>
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}

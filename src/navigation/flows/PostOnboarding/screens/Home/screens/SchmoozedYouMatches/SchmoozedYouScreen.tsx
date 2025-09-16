@@ -91,7 +91,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data: pokeProfiles, isLoading } = useToPokeProfiles();
   const sectionListRef = useRef<SectionList>(null);
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]), zIndex: 1 };
   const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
   const setOneTimeRef = useRef(false);
   const [selectedChip, setSelectedChip] = useState<string>('');
