@@ -112,4 +112,5 @@ export { default as SwipeIcon } from './Swipe';
 export { default as InsightIcon } from './Insight';
 export type { Props as IconProps } from './types';
 export { default as LanguageIcon } from './LanguageIcon';
+export { default as ReloadIcon } from './Reload';
 export * from './Send';
