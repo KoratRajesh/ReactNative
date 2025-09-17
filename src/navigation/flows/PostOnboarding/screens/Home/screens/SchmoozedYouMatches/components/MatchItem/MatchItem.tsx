@@ -138,6 +138,7 @@ const MatchItem = ({
               crushText={crushText}
               gradientColors={gradientColors}
               isCrushMatch={isCrushMatch}
+              isPoke={isPoke}
               isSuperLiked={isSuperliked}
             />
           </View>
@@ -158,7 +159,7 @@ const NewTag = () => {
   );
 };
 
-const ActiveTag = ({ title }: { title: string }) => {
+export const ActiveTag = ({ title }: { title: string }) => {
   return (
     <View style={styles.activeTag}>
       <View style={styles.activeIndicator}>

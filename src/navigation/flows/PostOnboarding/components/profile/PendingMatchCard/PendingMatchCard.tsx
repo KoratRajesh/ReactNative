@@ -62,7 +62,9 @@ import { useNavigation } from '@react-navigation/native';
 import { EventEmitter } from 'events';
 import { ScrollView } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '../../monetization';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import AnimatedPicTileHeader, {
+  AnimatedPicTileStickyHeader,
+} from '../AnimatedPicTileHeader';
 import { ActionModal } from './components';
 import styles from './styles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
@@ -561,6 +563,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       config?.userAppConfig?.shownFreeComplimentAddedHeader,
     ]);
     const [showFreeCompliment, setShowFreeCompliment] = useState(false);
+    const [isHeaderExpanded, setIsHeaderExpanded] = useState(false);
     useEffect(() => {
       setShowFreeCompliment(
         variant === 'green' && showHeader && !isPokeProfile
@@ -578,6 +581,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       });
       freeComplimentAddedSheetRef.current?.present();
     };
+
+    const toggleHeaderExpand = useCallback(() => {
+      setIsHeaderExpanded((prev) => !prev);
+    }, []);
     const onMomentumScrollBegin = useCallback(() => {
       pendingMatchCardScrollEventEmitter.emit('scrollStart');
     }, []);
@@ -614,6 +621,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             </Pressable>
           </Pressable>
         </Show>
+        <Show when={showAnimatedHeader}>
+          <AnimatedPicTileStickyHeader
+            isExpanded={isHeaderExpanded}
+            isSuperliked={data.matchUserActions.isSuperliked}
+            name={data.otherUserProfile.firstName}
+            pokeNote={data.matchUserActions.pokeNote}
+            variant={variant}
+            compliment={
+              data.matchUserActions.compliments.length > 0
+                ? data.matchUserActions.compliments[0]
+                : null
+            }
+            onPressHeader={onPressHeader}
+            onToggleExpand={toggleHeaderExpand}
+          />
+        </Show>
         <ScrollView
           ref={scrollRef}
           bounces={false}
@@ -632,8 +655,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         >
           <Show when={showAnimatedHeader}>
             <AnimatedPicTileHeader
-              isSuperliked={data.matchUserActions.isSuperliked}
-              name={data.otherUserProfile.firstName}
+              isExpanded={isHeaderExpanded}
               pokeNote={data.matchUserActions.pokeNote}
               variant={variant}
               compliment={
@@ -641,7 +663,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                   ? data.matchUserActions.compliments[0]
                   : null
               }
-              onPressHeader={onPressHeader}
             />
           </Show>
           <CardContent

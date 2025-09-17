@@ -130,11 +130,12 @@ export interface MatchRaw {
   match_compatibility: MatchCompatibilityRaw;
   match_user_actions: MatchUserActionsRaw;
   poke_suggestion_meta?: PokeSuggestionMetaRaw;
+  match_profile_highlights?: { icon_url: string; text: string }[];
 }
 
 export interface PokeSuggestionMetaRaw {
-  last_viewed_str: string
-  profile_highlights: {icon_url:string, text: string}[];
+  last_viewed_str: string;
+  profile_highlights: { icon_url: string; text: string }[];
 }
 
 export interface InviteYourCrushDetailsRaw {
@@ -150,7 +151,7 @@ export interface MatchUserActionsRaw {
   is_superliked: boolean;
   has_crush: boolean;
   action_by_user_id?: number;
-  poke_note?:string | null
+  poke_note?: string | null;
 }
 
 export interface MatchCompatibilityRaw {

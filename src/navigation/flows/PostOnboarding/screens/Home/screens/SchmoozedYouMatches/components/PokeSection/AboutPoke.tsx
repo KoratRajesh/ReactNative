@@ -109,25 +109,34 @@ const AboutPoke = () => {
           justifyContent: 'center',
         }}
       >
-        {DATA.map((item, index) => {
-          return (
-            <View
-              key={`pagination-${index}`}
-              style={{
-                width:
-                  index === selectedIndex ? dimensions[2] : dimensions[1.5],
-                height:
-                  index === selectedIndex ? dimensions[2] : dimensions[1.5],
-                backgroundColor:
-                  index === selectedIndex
-                    ? colors.primary.yaleBlue
-                    : colors.common.black_20,
-                borderRadius: borderRadii.full,
-                marginRight: index < DATA.length - 1 ? dimensions[1] : 0,
-              }}
-            />
-          );
-        })}
+        {DATA?.length > 1 && (
+          <View
+            style={{
+              alignContent: 'center',
+              alignItems: 'center',
+              flexDirection: 'row',
+              gap: 4,
+              justifyContent: 'center',
+            }}
+          >
+            {DATA.map((item, i) => (
+              <View
+                key={item}
+                style={{
+                  aspectRatio: 1,
+                  borderRadius: 5,
+                  overflow: 'hidden',
+                  backgroundColor:
+                    i === selectedIndex
+                      ? colors.primary.yaleBlue
+                      : colors.typography.vampireBlack,
+                  opacity: i === selectedIndex ? 1 : 0.2,
+                  width: i === selectedIndex ? 6 : 4,
+                }}
+              />
+            ))}
+          </View>
+        )}
       </View>
     </Pressable>
   );

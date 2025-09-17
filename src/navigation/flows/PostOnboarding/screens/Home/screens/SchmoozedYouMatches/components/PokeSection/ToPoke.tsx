@@ -41,7 +41,7 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 type NavigationProp = Props['navigation'];
-const ToPoke = React.memo(() => {
+const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const centerModalref = useRef<CenterModalRef>(null);
   const { data: initData } = useFetchInitData();
   const { data: matches } = useSchmoozedYouMatchesV2();
@@ -126,7 +126,7 @@ const ToPoke = React.memo(() => {
         style={styles.gradientContainer}
       >
         <StyledText style={styles.titleText} variant="h4-i">
-          Saw you but didn’t react 🤔
+          {heading || 'Saw you but didn’t react 🤔'}
         </StyledText>
         <View style={styles.spacer} />
         <ScrollView
@@ -166,10 +166,16 @@ const ToPoke = React.memo(() => {
                 )}
 
                 <ImageBackground
-                  style={styles.imageBackground}
                   source={{
                     uri: item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '',
                   }}
+                  style={[
+                    styles.imageBackground,
+                    !item.matchProfileHighlights?.length &&
+                      !item.otherUserProfile?.activityStatus && {
+                        height: 240 + 32,
+                      },
+                  ]}
                 >
                   <LinearGradient
                     {...gradientProps.image}
@@ -192,7 +198,7 @@ const ToPoke = React.memo(() => {
                 </ImageBackground>
                 {/* footer section */}
                 <View style={styles.footerSection}>
-                  {!!item.pokeSuggestionMeta?.profileHighlights?.length && (
+                  {
                     <ScrollView
                       horizontal
                       nestedScrollEnabled
@@ -200,46 +206,50 @@ const ToPoke = React.memo(() => {
                       scrollEventThrottle={16}
                       showsHorizontalScrollIndicator={false}
                     >
-                      {item.pokeSuggestionMeta.profileHighlights.map(
-                        (item, index) => {
-                          return (
-                            <Pressable
-                              key={`tag-${item.text}`}
-                              style={[
-                                styles.tagItem,
-                                !index
-                                  ? styles.tagItemFirst
-                                  : styles.tagItemNotFirst,
-                              ]}
-                            >
-                              {!!item.iconUrl && (
-                                <FastImage
-                                  source={{ uri: item.iconUrl }}
-                                  style={{
-                                    height: item?.text
-                                      ?.toLowerCase()
-                                      ?.includes('active')
-                                      ? dimensions[3 / 2]
-                                      : dimensions[3],
-                                    resizeMode: 'contain',
-                                    width: item?.text
-                                      ?.toLowerCase()
-                                      ?.includes('active')
-                                      ? dimensions[3 / 2]
-                                      : dimensions[3],
-                                    marginRight: dimensions[1],
-                                  }}
-                                />
-                              )}
-                              <StyledText style={styles.tagText} variant="c1-m">
-                                {item.text}
-                              </StyledText>
-                            </Pressable>
-                          );
-                        }
+                      {!!item.otherUserProfile?.activityStatus && (
+                        <ActiveTag
+                          title={item.otherUserProfile.activityStatus || ''}
+                        />
                       )}
+                      {(item.matchProfileHighlights || []).map((_item) => {
+                        return (
+                          <Pressable
+                            key={`tag-${_item.text}`}
+                            style={[
+                              styles.tagItem,
+                              !item.otherUserProfile?.activityStatus
+                                ? styles.tagItemFirst
+                                : styles.tagItemNotFirst,
+                            ]}
+                          >
+                            {!!_item.iconUrl && (
+                              <FastImage
+                                resizeMode="contain"
+                                source={{ uri: _item.iconUrl }}
+                                style={{
+                                  height: _item?.text
+                                    ?.toLowerCase()
+                                    ?.includes('active')
+                                    ? dimensions[3 / 2]
+                                    : dimensions[3],
+
+                                  width: _item?.text
+                                    ?.toLowerCase()
+                                    ?.includes('active')
+                                    ? dimensions[3 / 2]
+                                    : dimensions[3],
+                                  marginRight: dimensions[1],
+                                }}
+                              />
+                            )}
+                            <StyledText style={styles.tagText} variant="c1-m">
+                              {_item.text}
+                            </StyledText>
+                          </Pressable>
+                        );
+                      })}
                     </ScrollView>
-                  )}
+                  }
                   <View style={styles.buttonContainer}>
                     <PrimaryButton
                       label={'Poke ' + getPronoun(item.otherUserProfile.gender)}
@@ -302,3 +312,14 @@ const HeaderBackgroundSvg = React.memo(() => {
     </Svg>
   );
 });
+
+const ActiveTag = ({ title }: { title: string }) => {
+  return (
+    <View style={[styles.tagItemFirst, styles.tagItem]}>
+      <View style={styles.activeIndicatorDot} />
+      <StyledText style={styles.tagText} variant="c1-m">
+        {title}
+      </StyledText>
+    </View>
+  );
+};

@@ -6,6 +6,19 @@ import { Dimensions } from 'react-native';
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
 export const styles = StyleSheet.create({
+  activeIndicator: {
+    alignItems: 'center',
+    backgroundColor: colors.semantics.aquaGreenGreen_2,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    padding: 3,
+  },
+  activeIndicatorDot: {
+    aspectRatio: 1,
+    backgroundColor: colors.semantics.aquaGreen,
+    borderRadius: borderRadii.full,
+    height: 5,
+  },
   blurView: {
     alignItems: 'center',
     bottom: 0,
@@ -163,6 +176,8 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     margin: dimensions[2],
     padding: dimensions[2],
+    minHeight: 52,
+    justifyContent: 'center',
   },
 
   pokedYouNameContainer: {
@@ -238,8 +253,8 @@ export const styles = StyleSheet.create({
   },
 
   pokeMessageGradient: {
-    borderTopLeftRadius: borderRadii.md,
-    borderTopRightRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.lg,
+    borderTopRightRadius: borderRadii.lg,
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[3],
   },
@@ -261,18 +276,18 @@ export const styles = StyleSheet.create({
     letterSpacing: 0,
     lineHeight: 19,
 
-    marginTop: dimensions[4],
+    // marginTop: dimensions[2],
     minHeight: 90,
     padding: dimensions[3],
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[2],
     textAlignVertical: 'top',
   },
 
   pokeMessageFooter: {
     alignItems: 'center',
     backgroundColor: colors.greenShades.neonGreen,
-    borderBottomLeftRadius: borderRadii.md,
-    borderBottomRightRadius: borderRadii.md,
+    borderBottomLeftRadius: borderRadii.lg,
+    borderBottomRightRadius: borderRadii.lg,
     borderTopColor: colors.primary.blueShades_12,
     borderTopWidth: 1,
     flexDirection: 'row',

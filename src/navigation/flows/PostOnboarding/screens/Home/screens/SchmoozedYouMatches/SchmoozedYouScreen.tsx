@@ -565,8 +565,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   }
                 >
                   <FastImage
-                    source={require('@images/poke/poke.webp')}
                     style={{ width: 16, height: 16 }}
+                    source={{
+                      uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/sy-filter-assets/poke-unselected.webp',
+                    }}
                   />
                 </Show>
               }
@@ -898,8 +900,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       stickySectionHeadersEnabled={false}
                       ListFooterComponent={
                         pokeProfiles?.length ? (
-                          <View style={{ marginTop: dimensions[12] }}>
-                            <ToPoke />
+                          <View>
+                            <FastImage
+                              source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                              style={{
+                                alignSelf: 'center',
+                                height: 4,
+                                width: dimensions[40],
+                                marginTop: dimensions[6],
+                                marginBottom: dimensions[3],
+                              }}
+                            />
+                            <ToPoke heading="They didn’t react yet. Nudge?" />
                           </View>
                         ) : null
                       }
@@ -921,9 +933,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       keyExtractor={(item) =>
                         item.otherUserProfile.userId.toString()
                       }
-                      style={{
-                        marginTop: 12,
-                      }}
                       onScroll={handleScroll}
                     />
                     <View style={styles.firstMatchTipWrapper}>
@@ -1077,13 +1086,28 @@ export const PokeHeader = React.memo(
     u2_pokes_count: number;
   }) => {
     const { data: pokeProfiles } = useToPokeProfiles();
+    const { data: matches } = useSchmoozedYouMatchesV2();
+    const pokedProfiles = useMemo(
+      () =>
+        matches?.bucketedSyMatches.flatMap((bucket) =>
+          bucket.matches.filter((match) => match.matchUserActions?.pokeNote)
+        ),
+      [matches]
+    );
     const { data: initData } = useFetchInitData();
+    const profiles = useMemo(() => {
+      if (pokedProfiles?.length && source === 'meme-swipe') {
+        return pokedProfiles.slice(0, 1);
+      } else {
+        return pokeProfiles;
+      }
+    }, [pokedProfiles, source, pokeProfiles]);
     const pronoun = useMemo(() => {
-      if (!pokeProfiles?.length) return '';
-      if (pokeProfiles.length > 1) {
+      if (!profiles?.length) return '';
+      if (profiles.length > 1) {
         return 'them';
       }
-      const gender = pokeProfiles[0].otherUserProfile.gender;
+      const gender = profiles[0].otherUserProfile.gender;
       if (gender === 'Female') {
         return 'her';
       } else if (gender === 'Male') {
@@ -1091,7 +1115,7 @@ export const PokeHeader = React.memo(
       } else {
         return 'them';
       }
-    }, [pokeProfiles]);
+    }, [profiles]);
     useEffect(() => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PokeNudge,
@@ -1106,9 +1130,9 @@ export const PokeHeader = React.memo(
       });
     }, [source, pokeProfiles?.length, u2_pokes_count, initData?.gender]);
     const firstUserName = useMemo(() => {
-      if (!pokeProfiles?.length) return '';
-      return pokeProfiles[0].otherUserProfile?.firstName ?? '';
-    }, [pokeProfiles]);
+      if (!profiles?.length) return '';
+      return profiles[0].otherUserProfile?.firstName ?? '';
+    }, [profiles]);
 
     const sendEventAndOnPress = useCallback(() => {
       AnalyticsManager.logEvent({
@@ -1130,7 +1154,8 @@ export const PokeHeader = React.memo(
       initData?.gender,
       onPress,
     ]);
-    if (!pokeProfiles?.length) return null;
+
+    if (!profiles?.length) return null;
     return (
       <TouchableOpacity
         style={{
@@ -1140,7 +1165,7 @@ export const PokeHeader = React.memo(
           borderRadius: source == 'meme-swipe' ? borderRadii.md : undefined,
           flexDirection: 'row',
           alignItems: 'center',
-          borderWidth: 1,
+          borderWidth: source == 'meme-swipe' ? 1 : 0,
           borderColor: colors.divider.dividerBlueDiv,
         }}
         onPress={sendEventAndOnPress}
@@ -1157,7 +1182,9 @@ export const PokeHeader = React.memo(
               style={{ letterSpacing: 1, color: colors.typography.blueDivText }}
               variant="c1-m"
             >
-              👉 POKE {pronoun.toUpperCase()}
+              {source == 'meme-swipe'
+                ? '😋 HI, MISS POPULAR'
+                : '👉 POKE ' + pronoun.toUpperCase()}
             </StyledText>
             {source === 'meme-swipe' && (
               <View
@@ -1177,7 +1204,7 @@ export const PokeHeader = React.memo(
               </View>
             )}
           </View>
-          {pokeProfiles?.length === 1 ? (
+          {profiles?.length === 1 ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -1192,7 +1219,11 @@ export const PokeHeader = React.memo(
                   flexShrink: 1,
                 }}
               >
-                {firstUserName} viewed your profile but didn’t react.
+                {firstUserName} just poked you! See what{' '}
+                {profiles?.[0]?.otherUserProfile?.gender === 'Female'
+                  ? 'she'
+                  : 'he'}{' '}
+                said?
               </StyledText>
             </View>
           ) : (
@@ -1210,15 +1241,15 @@ export const PokeHeader = React.memo(
                   flexShrink: 1,
                 }}
               >
-                {firstUserName} and {pokeProfiles.length - 1} others viewed your
-                profile but didn’t react.
+                {firstUserName} & {profiles.length - 1} others just poked you!
+                See what they said?
               </StyledText>
             </View>
           )}
         </View>
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ flexDirection: 'row' }}>
-            {pokeProfiles.slice(0, 3).map((item, index) => {
+            {profiles.slice(0, 3).map((item, index) => {
               return (
                 <FastImage
                   key={item.otherUserProfile.userId}
@@ -1230,7 +1261,7 @@ export const PokeHeader = React.memo(
                     aspectRatio: 1,
                     borderRadius: dimensions[5],
                     marginLeft: index ? dimensions[6] * -1 : 0,
-                    zIndex: pokeProfiles.length - index,
+                    zIndex: profiles.length - index,
                     borderWidth: 1.5,
                     borderColor: colors.primary.blueShadesBlue_11,
                   }}
@@ -1247,7 +1278,7 @@ export const PokeHeader = React.memo(
               borderRadius: borderRadii.full,
               position: 'absolute',
               bottom: dimensions[1] * -1,
-              zIndex: pokeProfiles.length,
+              zIndex: profiles.length,
               borderColor: colors.primary.blueShadesBlue_11,
             }}
           />

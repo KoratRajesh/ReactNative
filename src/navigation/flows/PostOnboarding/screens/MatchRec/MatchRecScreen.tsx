@@ -86,6 +86,7 @@ import { PokeMessage } from '../Home/screens/SchmoozedYouMatches/components/Poke
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { getPronoun } from '@utils/utility';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -1595,7 +1596,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       sendPokeMutation,
     ]
   );
-  console.log('>>localMatchData', localMatchData);
   const removeFromPokeList = useCallback(() => {
     dismissNoPokeConfirmationModal();
     navigateToShortcutNextProfile();
@@ -1621,7 +1621,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
-          <Header showCloseButton={showCloseButton} onTapClose={onTapClose} />
+          <Header
+            isPokeProfile={!!pokeProfile}
+            pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
+            showCloseButton={showCloseButton}
+            onTapClose={onTapClose}
+          />
           {localMatchData ? (
             <PendingMatchCard
               ref={pengingMatchRef}
@@ -1857,9 +1862,13 @@ const Header = React.memo(
   ({
     showCloseButton,
     onTapClose,
+    isPokeProfile,
+    pronoun = '',
   }: {
     showCloseButton: boolean;
     onTapClose: () => void;
+    isPokeProfile: boolean;
+    pronoun?: string;
   }) => {
     const { top } = useSafeAreaInsets();
     const wrapperStyles = useMemo(() => {
@@ -1879,7 +1888,7 @@ const Header = React.memo(
             </Pressable>
           </Show>
           <OutlinedText shadowVariant="sm" variant="h2-pro">
-            #profilerec
+            {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
           </OutlinedText>
         </View>
       </View>

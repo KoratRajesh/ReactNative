@@ -1,4 +1,4 @@
-import { BaseButton, BotIcon, RefreshIcon, StyledText } from '@components';
+import { BotIcon, PrimaryButton, RefreshIcon, StyledText } from '@components';
 import Carousel, {
   ICarouselInstance,
   TCarouselProps,
@@ -50,7 +50,7 @@ const PokeMessage = React.memo(
       null
     );
     const [carouselIndex, setCarouselIndex] = useState(0);
-    const { data: pokeSuggestions } = useGetAIComplimentQuery({
+    const { data: pokeSuggestions, isLoading } = useGetAIComplimentQuery({
       otherUserId: otherUserId,
       enabled: !!otherUserId,
     });
@@ -163,7 +163,7 @@ const PokeMessage = React.memo(
                   pagingEnabled
                   data={inputTextList}
                   defaultIndex={0}
-                  height={100}
+                  height={95}
                   loop={false}
                   renderItem={renderItem}
                   style={{ marginTop: dimensions[3] }}
@@ -214,7 +214,12 @@ const PokeMessage = React.memo(
                 )}
               </>
             ) : (
-              <View style={styles.pokeMessageTextInput}>
+              <View
+                style={[
+                  styles.pokeMessageTextInput,
+                  { marginTop: dimensions[3] },
+                ]}
+              >
                 <AnimatedLottieView
                   autoPlay
                   cacheComposition
@@ -258,35 +263,40 @@ const PokeMessage = React.memo(
               <StyledText style={styles.pokeMessageRetryText} variant="b1-m">
                 Retry
               </StyledText>
-              <RefreshIcon
-                color={colors.background.tidalGreen}
-                size={dimensions[4]}
-              />
+              <View style={{ marginTop: dimensions[1] }}>
+                <RefreshIcon
+                  color={colors.background.tidalGreen}
+                  size={dimensions[4]}
+                />
+              </View>
             </TouchableOpacity>
           )}
           <View style={styles.pokeMessageButtonSpacer} />
-          <BaseButton
-            iconPosition="right"
-            label="Send Poke"
-            size="sm"
-            icon={
-              <FastImage
-                source={require('@images/poke/poke.webp')}
-                style={styles.pokeIcon}
-              />
-            }
-            onPress={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.MatchesTab,
-                eventName: 'Ask AI- Send Poke',
-                properties: {
-                  option_index: carouselIndex + 1,
-                  gender: initData.gender,
-                },
-              });
-              onSend(inputTextList[carouselIndex]);
-            }}
-          />
+          {!isLoading && (
+            <PrimaryButton
+              borderWidth={0}
+              iconPosition="right"
+              label="Send Poke"
+              size="md"
+              icon={
+                <FastImage
+                  source={require('@images/poke/poke.webp')}
+                  style={styles.pokeIcon}
+                />
+              }
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MatchesTab,
+                  eventName: 'Ask AI- Send Poke',
+                  properties: {
+                    option_index: carouselIndex + 1,
+                    gender: initData.gender,
+                  },
+                });
+                onSend(inputTextList[carouselIndex]);
+              }}
+            />
+          )}
         </View>
       </View>
     );

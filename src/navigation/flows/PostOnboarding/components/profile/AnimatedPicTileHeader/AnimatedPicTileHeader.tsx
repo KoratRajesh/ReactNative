@@ -1,9 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   SharedValue,
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -19,7 +18,6 @@ import { Props } from './types';
 import { useHeaderAnimation, useIconAnimation } from './hooks';
 
 import { colors, dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 500;
 const horizontalMargin = 16;
@@ -30,18 +28,18 @@ const animationConfig = {
 };
 const AnimatedPicTileHeader = ({
   compliment,
-  isSuperliked,
-  name,
   variant,
-  onPressHeader,
   pokeNote,
-}: Props) => {
+  isExpanded,
+}: Pick<Props, 'compliment' | 'variant' | 'pokeNote'> & {
+  isExpanded: boolean;
+}) => {
   const isComplimented = useMemo(() => !!compliment, [compliment]);
   const isPoked = useMemo(() => !!pokeNote, [pokeNote]);
   const estimatedHeight = useMemo(() => {
-    if(pokeNote){
+    if (pokeNote) {
       const minHeight = 72;
-      const charCount = pokeNote.length
+      const charCount = pokeNote.length;
       const lines = Math.ceil(charCount / charPerLine);
       return Math.max(minHeight, 28 + lines * 20);
     }
@@ -65,16 +63,154 @@ const AnimatedPicTileHeader = ({
   const contentOpacity = useSharedValue(0);
   const iconScale = useSharedValue(1);
 
-  const [isDividerVisible, setIsDividerVisible] = useState(false);
+  const isDividerVisible = isExpanded;
 
   // const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
+
+  const expandHeader = useCallback(() => {
+    if (topSectionHeight.value) return;
+    topSectionHeight.value = withTiming(estimatedHeight, animationConfig);
+    topSectionBottomMargin.value = withTiming(20, animationConfig);
+    topSectionOpacity.value = withTiming(1, animationConfig);
+    topSectionHorizontalMargin.value = withTiming(0, animationConfig);
+    contentOpacity.value = withTiming(1, {
+      duration: duration * 3,
+      easing: Easing.bezier(0.4, 0, 0.2, 1),
+    });
+  }, [
+    contentOpacity,
+    estimatedHeight,
+    topSectionBottomMargin,
+    topSectionHeight,
+    topSectionHorizontalMargin,
+    topSectionOpacity,
+  ]);
+
+  const collapseHeader = useCallback(() => {
+    if (!topSectionHeight.value) return;
+    topSectionHeight.value = withTiming(0, { duration });
+    topSectionBottomMargin.value = withTiming(0, { duration });
+    topSectionOpacity.value = withTiming(0, { duration });
+    topSectionHorizontalMargin.value = withTiming(horizontalMargin, {
+      duration,
+    });
+    contentOpacity.value = withTiming(0, { duration: duration / 3 });
+  }, [
+    contentOpacity,
+    topSectionBottomMargin,
+    topSectionHeight,
+    topSectionHorizontalMargin,
+    topSectionOpacity,
+  ]);
+
+  const expandIcon = useCallback(() => {
+    iconScale.value = withTiming(1.375, { duration });
+  }, [iconScale]);
+
+  const collapseIcon = useCallback(() => {
+    iconScale.value = withTiming(1, { duration });
+  }, [iconScale]);
+
+  useHeaderAnimation(
+    isComplimented || isPoked,
+    collapseHeader,
+    expandHeader,
+    null,
+    variant
+  );
+
+  useIconAnimation(isComplimented || isPoked, expandIcon, collapseIcon);
+
+  // Trigger animations when isExpanded changes
+  useEffect(() => {
+    if (isExpanded) {
+      expandHeader();
+    } else {
+      collapseHeader();
+    }
+  }, [isExpanded, expandHeader, collapseHeader]);
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: topSectionOpacity.value,
+      height: topSectionHeight.value,
+      backgroundColor:
+        variant === 'green'
+          ? colors.greenShades.matchRecCard
+          : colors.common.white,
+      marginBottom: topSectionBottomMargin.value,
+      overflow: 'hidden',
+    };
+  }, [variant]);
+
+  const borderStyle = useMemo(
+    () =>
+      variant === 'blue' ? styles.actionWrapperBlue : styles.actionWrapperGreen,
+    [variant]
+  );
+  return (
+    <View>
+      <Show when={!!pokeNote || isComplimented}>
+        <>
+          <Show when={isDividerVisible}>
+            <Divider
+              color={
+                variant === 'green'
+                  ? colors.greenShades.greenDull2
+                  : colors.divider.dividerWhiteDiv
+              }
+            />
+          </Show>
+          <Animated.View
+            style={[styles.complimentView, borderStyle, animatedStyle]}
+          >
+            {pokeNote ? (
+              <PokeCard contentOpacity={contentOpacity} note={pokeNote} />
+            ) : (
+              <ComplimentCard
+                compliment={compliment!}
+                contentOpacity={contentOpacity}
+              />
+            )}
+          </Animated.View>
+          <Show when={isDividerVisible}>
+            <FastImage
+              style={styles.heartDivider}
+              source={
+                variant === 'blue'
+                  ? require('@images/match-recommendation-screen/heart-divider-blue.webp')
+                  : require('@images/match-recommendation-screen/heart-divider-green.webp')
+              }
+            />
+          </Show>
+        </>
+      </Show>
+    </View>
+  );
+};
+
+// Sticky header component that will be placed outside scroll view
+export const AnimatedPicTileStickyHeader = ({
+  compliment,
+  isSuperliked,
+  name,
+  variant,
+  onPressHeader,
+  pokeNote,
+  onToggleExpand,
+  isExpanded,
+}: Props & { onToggleExpand: () => void; isExpanded: boolean }) => {
+  const isComplimented = useMemo(() => !!compliment, [compliment]);
+  const isPoked = useMemo(() => !!pokeNote, [pokeNote]);
+
+  const iconScale = useSharedValue(1);
+
   const rootElementData = useMemo(() => {
     if (pokeNote) {
       return {
         icon: require('@images/poke/poke.webp'),
         text: `${name} poked you!`,
         isLottie: false,
-      }
+      };
     } else if (isSuperliked) {
       return {
         icon: require('@images/match-recommendation-screen/SuperlikeBlue.webp'),
@@ -96,66 +232,14 @@ const AnimatedPicTileHeader = ({
     }
   }, [compliment, isSuperliked, name, pokeNote]);
 
-  const expandHeader = useCallback(() => {
-    if (topSectionHeight.value) return;
-    setIsDividerVisible(true);
-    topSectionHeight.value = withTiming(estimatedHeight, animationConfig);
-    topSectionBottomMargin.value = withTiming(20, animationConfig);
-    topSectionOpacity.value = withTiming(1, animationConfig);
-    topSectionHorizontalMargin.value = withTiming(0, animationConfig);
-    contentOpacity.value = withTiming(1, {
-      duration: duration * 3,
-      easing: Easing.bezier(0.4, 0, 0.2, 1),
-    });
-  }, [
-    contentOpacity,
-    estimatedHeight,
-    topSectionBottomMargin,
-    topSectionHeight,
-    topSectionHorizontalMargin,
-    topSectionOpacity,
-  ]);
-
-  const collapseHeader = useCallback(() => {
-    if (!topSectionHeight.value) return;
-    setIsDividerVisible(false);
-    topSectionHeight.value = withTiming(0, { duration });
-    topSectionBottomMargin.value = withTiming(0, { duration });
-    topSectionOpacity.value = withTiming(0, { duration });
-    topSectionHorizontalMargin.value = withTiming(horizontalMargin, {
-      duration,
-    });
-    contentOpacity.value = withTiming(0, { duration: duration / 3 });
-  }, [
-    contentOpacity,
-    topSectionBottomMargin,
-    topSectionHeight,
-    topSectionHorizontalMargin,
-    topSectionOpacity,
-  ]);
-  const toggleHeader = useCallback(() => {
-    if (!isComplimented && !pokeNote) return;
-    if (isDividerVisible) {
-      runOnJS(setIsDividerVisible)(false);
-      collapseHeader();
-    } else {
-      AnalyticsManager.logEvent({
-        eventName: pokeNote ? 'Expand Poke Card' : 'Expand Compliment Card',
-        eventType: EventEnum.MatchRecCard,
-        properties: { action: 'tap' },
-      });
-      expandHeader();
-    }
-  }, [collapseHeader, expandHeader, isComplimented, isDividerVisible, pokeNote]);
-
   const onPress = useCallback(() => {
     if (onPressHeader) {
       onPressHeader();
     }
     if (isComplimented || pokeNote) {
-      toggleHeader();
+      onToggleExpand();
     }
-  }, [isComplimented, onPressHeader, toggleHeader, pokeNote]);
+  }, [onPressHeader, isComplimented, pokeNote, onToggleExpand]);
 
   const expandIcon = useCallback(() => {
     iconScale.value = withTiming(1.375, { duration });
@@ -165,27 +249,7 @@ const AnimatedPicTileHeader = ({
     iconScale.value = withTiming(1, { duration });
   }, [iconScale]);
 
-  useHeaderAnimation(
-    isComplimented || isPoked,
-    collapseHeader,
-    expandHeader,
-    null,
-    variant
-  );
-
   useIconAnimation(isComplimented || isPoked, expandIcon, collapseIcon);
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      opacity: topSectionOpacity.value,
-      height: topSectionHeight.value,
-      backgroundColor:
-        variant === 'green'
-          ? colors.greenShades.matchRecCard
-          : colors.common.white,
-      marginBottom: topSectionBottomMargin.value,
-      overflow: 'hidden',
-    };
-  }, [variant]);
 
   const borderStyle = useMemo(
     () =>
@@ -195,102 +259,81 @@ const AnimatedPicTileHeader = ({
 
   const iconScaleStyle = useAnimatedStyle(() => {
     return {
-      transform: isComplimented || pokeNote ? undefined : [{ scale: iconScale.value }],
+      transform:
+        isComplimented || pokeNote ? undefined : [{ scale: iconScale.value }],
     };
   });
+
   return (
-    <View>
-      <Pressable
-        style={[
-          styles.actionWrapper,
-          borderStyle,
-          { borderBottomWidth: isDividerVisible ? 0 : 1.2 },
-        ]}
-        onPress={onPress}
-      >
-        <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
-          <StyledText
-            variant="b2-b"
-            style={{
-              color:
-                variant === 'green'
-                  ? colors.greenShades.gShadesGreen_3
-                  : colors.primary.yaleBlue,
-            }}
-          >
-            {rootElementData.text}
-          </StyledText>
-          <Show
-            when={!rootElementData.isLottie}
-            fallback={
-              <AnimatedLottieView
-                autoPlay
-                loop
-                source={rootElementData.icon}
-                speed={0.65}
-                style={styles.actionIcon}
-              />
-            }
-          >
-            <FastImage
-              resizeMode="contain"
+    <Pressable
+      style={[
+        styles.actionWrapper,
+        borderStyle,
+        { borderBottomWidth: isExpanded ? 0 : 1.2 },
+      ]}
+      onPress={onPress}
+    >
+      <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
+        <StyledText
+          variant="b2-b"
+          style={{
+            color:
+              variant === 'green'
+                ? colors.greenShades.gShadesGreen_3
+                : colors.primary.yaleBlue,
+          }}
+        >
+          {rootElementData.text}
+        </StyledText>
+        <Show
+          when={!rootElementData.isLottie}
+          fallback={
+            <AnimatedLottieView
+              autoPlay
+              loop
               source={rootElementData.icon}
+              speed={0.65}
               style={styles.actionIcon}
             />
-          </Show>
-        </Animated.View>
-      </Pressable>
-      <Show when={!!pokeNote || isComplimented}>
-        <>
-          <Show when={isDividerVisible}>
-            <Divider
-              color={
-                variant === 'green'
-                  ? colors.greenShades.greenDull2
-                  : colors.divider.dividerWhiteDiv
-              }
-            />
-          </Show>
-          <Animated.View
-            style={[styles.complimentView, borderStyle, animatedStyle]}
-          >
-            {pokeNote ? <PokeCard contentOpacity={contentOpacity} note={pokeNote} /> : <ComplimentCard
-              compliment={compliment!}
-              contentOpacity={contentOpacity}
-            />}
-          </Animated.View>
-          <Show when={isDividerVisible}>
-            <FastImage
-              style={styles.heartDivider}
-              source={
-                variant === 'blue'
-                  ? require('@images/match-recommendation-screen/heart-divider-blue.webp')
-                  : require('@images/match-recommendation-screen/heart-divider-green.webp')
-              }
-            />
-          </Show>
-        </>
-      </Show>
-    </View>
+          }
+        >
+          <FastImage
+            resizeMode="contain"
+            source={rootElementData.icon}
+            style={styles.actionIcon}
+          />
+        </Show>
+      </Animated.View>
+    </Pressable>
   );
 };
 
 export default AnimatedPicTileHeader;
-const PokeCard = React.memo(({ note, contentOpacity }: { note: string, contentOpacity: SharedValue<number> }) => {
-
-
-  const opacityStyles = useAnimatedStyle(() => {
-    return { opacity: contentOpacity.value };
-  }, []);
-  return (
-    <Animated.View style={[{
-      flexDirection: 'row',
-      paddingHorizontal: dimensions[5],
-      paddingVertical: dimensions[3],
-      alignItems: "center"
-    }, opacityStyles]}>
- 
-      <StyledText variant="b2-b">{note}</StyledText>
-    </Animated.View>
-  )
-})
+const PokeCard = React.memo(
+  ({
+    note,
+    contentOpacity,
+  }: {
+    note: string;
+    contentOpacity: SharedValue<number>;
+  }) => {
+    const opacityStyles = useAnimatedStyle(() => {
+      return { opacity: contentOpacity.value };
+    }, []);
+    return (
+      <Animated.View
+        style={[
+          {
+            flexDirection: 'row',
+            paddingHorizontal: dimensions[5],
+            paddingVertical: dimensions[3],
+            alignItems: 'center',
+          },
+          opacityStyles,
+        ]}
+      >
+        <StyledText variant="b2-b">{note}</StyledText>
+      </Animated.View>
+    );
+  }
+);

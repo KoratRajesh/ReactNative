@@ -4,10 +4,11 @@ import {
   ScrollView,
   ImageBackground,
   TouchableOpacity,
+  Pressable,
 } from 'react-native';
 import { styles, gradientColors, gradientProps } from './styles';
 import { colors, dimensions } from '@foundation';
-import { ArrowIcon, BotIcon, Show, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText } from '@components';
 import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -40,7 +41,9 @@ const PokedYou = ({
             Poked you
           </StyledText>
         </View>
-        <StyledText variant="b2-i">A special nudge for you!</StyledText>
+        <StyledText variant="b2-i">
+          Schmooze if he matches your vibe!
+        </StyledText>
       </View>
       <View style={styles.pokedYouSpacer} />
       <ScrollView
@@ -48,8 +51,8 @@ const PokedYou = ({
         contentContainerStyle={styles.pokedYouScrollContent}
         showsHorizontalScrollIndicator={false}
       >
-        {data.slice(0, 5).map((item, index) => {
-          const shouldRenderBlurView = index >= 4;
+        {data.slice(0, 6).map((item, index) => {
+          const shouldRenderBlurView = index >= 5;
           return (
             <React.Fragment
               key={item.otherUserProfile.userId + index.toString()}
@@ -57,7 +60,7 @@ const PokedYou = ({
               {index > 0 && index < data.length && (
                 <View key={index.toString()} style={{ width: dimensions[4] }} />
               )}
-              <TouchableOpacity
+              <Pressable
                 onPress={() => {
                   navigateToMatchScreen(index, item);
                 }}
@@ -101,57 +104,49 @@ const PokedYou = ({
                         scrollEventThrottle={16}
                         showsHorizontalScrollIndicator={false}
                       >
-                        {[
-                          {
-                            text: 'active now',
-                            icon: <BotIcon size={dimensions[3]} />,
-                          },
-                          {
-                            text: 'ranchi',
-                            icon: <BotIcon size={dimensions[3]} />,
-                          },
-                          {
-                            text: 'lwskdskda sdjsj',
-                            icon: <BotIcon size={dimensions[3]} />,
-                          },
-                          {
-                            text: 'sdjksdjk',
-                            icon: <BotIcon size={dimensions[3]} />,
-                          },
-                          {
-                            text: 'sdjksjk',
-                            icon: <BotIcon size={dimensions[3]} />,
-                          },
-                        ].map((item, index) => {
-                          return (
-                            <View
-                              key={item.text}
-                              style={[
-                                styles.tagItem,
-                                !index
-                                  ? styles.tagItemFirst
-                                  : styles.tagItemNotFirst,
-                                styles.pokedYouTagItemBlack,
-                              ]}
-                            >
-                              {item.icon}
-                              <StyledText style={styles.tagText} variant="c1-m">
-                                {item.text}
-                              </StyledText>
-                            </View>
-                          );
-                        })}
+                        {(item.matchProfileHighlights || []).map(
+                          (item, index) => {
+                            return (
+                              <View
+                                key={item.text}
+                                style={[
+                                  styles.tagItem,
+                                  !index
+                                    ? styles.tagItemFirst
+                                    : styles.tagItemNotFirst,
+                                  styles.pokedYouTagItemBlack,
+                                ]}
+                              >
+                                {!!item.iconUrl && (
+                                  <FastImage
+                                    source={{ uri: item.iconUrl }}
+                                    style={{
+                                      height: dimensions[3],
+                                      width: dimensions[3],
+                                    }}
+                                  />
+                                )}
+                                <StyledText
+                                  style={styles.tagText}
+                                  variant="c1-m"
+                                >
+                                  {item.text}
+                                </StyledText>
+                              </View>
+                            );
+                          }
+                        )}
                       </ScrollView>
                     </View>
 
                     <View style={styles.pokedYouMessageContainer}>
-                      <StyledText numberOfLines={3} variant="b2-m">
+                      <StyledText numberOfLines={2} variant="b2-m">
                         {item.matchUserActions.pokeNote}
                       </StyledText>
                     </View>
                   </LinearGradient>
                 </ImageBackground>
-              </TouchableOpacity>
+              </Pressable>
             </React.Fragment>
           );
         })}

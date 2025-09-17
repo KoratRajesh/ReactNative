@@ -1,1 +1,1 @@
-export { default } from './AnimatedPicTileHeader';
+export { default, AnimatedPicTileStickyHeader } from './AnimatedPicTileHeader';
