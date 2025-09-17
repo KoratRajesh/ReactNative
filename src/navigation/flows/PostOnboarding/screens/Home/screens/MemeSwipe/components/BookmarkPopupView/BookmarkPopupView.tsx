@@ -44,7 +44,7 @@ const BookmarkPopupView = ({
       RNAnimated.spring(scale, {
         toValue: 1,
         useNativeDriver: true,
-        speed: 10,
+        speed: 25,
         bounciness: 0,
       }).start(() => {
         const start = Date.now();
@@ -54,7 +54,7 @@ const BookmarkPopupView = ({
             RNAnimated.spring(scale, {
               toValue: 0,
               useNativeDriver: true,
-              speed: 10,
+              speed: 20,
               bounciness: 0,
             }).start(() => {
               if (onHide) onHide();
