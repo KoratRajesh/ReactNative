@@ -183,16 +183,23 @@ const CardContent = ({
     aiComplimentGuideSheetRef.current?.dismiss();
     handleComplimentPress('AI_HELP', { index: 0 });
   };
-  const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+  const { canShowNudge, markNudgeShown, markAiButtonClicked } =
+    useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
     if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge();
+      const showModal = canShowNudge(data.otherUserProfile.userId);
       if (showModal) {
         aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
       }
     }
-  }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, matchType]);
+  }, [
+    canShowNudge,
+    data.otherUserProfile.gender,
+    data.otherUserProfile.userId,
+    markNudgeShown,
+    matchType,
+  ]);
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }) => {
@@ -243,6 +250,7 @@ const CardContent = ({
         eligible_for_ai_compliment: true,
       },
     });
+    markAiButtonClicked(data.otherUserProfile.userId);
     handleComplimentPress('AI_HELP', { index: 0 });
   };
 
