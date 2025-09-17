@@ -6,32 +6,32 @@ import {
   Show,
   StyledText,
 } from '@components';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import {
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
+import { PriceCardInfoProps, Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchSingleFlowProducts, useInterventionQueue } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PriceCardInfoProps, Props } from './types';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
-import React from 'react';
-import { PurchasableGroupTypes } from '@types';
-import { getProducts } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { PurchasableGroupTypes } from '@types';
+import React from 'react';
+import { getProducts } from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
-import { useFetchSingleFlowProducts } from '@hooks';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -113,7 +113,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-
+  const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
   //   const unsubscribe = purchaseUpdatedListener((purchase) => {
@@ -127,6 +127,12 @@ const OffersScreen = ({ navigation, route }: Props) => {
   //     errorUnsubscribe.remove();
   //   };
   // }, []);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      processNextIntervention();
+    });
+    return listener;
+  }, [navigation, processNextIntervention]);
 
   const onSuccess = useCallback(() => {
     stopLoading();

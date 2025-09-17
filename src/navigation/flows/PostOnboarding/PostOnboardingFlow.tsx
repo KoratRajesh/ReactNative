@@ -485,7 +485,10 @@ const PostOnboardingFlow = () => {
   const { data: isReferralFlowEnabled } = useFetchInitData({
     select: (data) => data.isReferralFlowEnabled,
   });
-
+  const {
+    refetch: refetchAvailableItems,
+    // checkForSubscriptionOfferEligibility,
+  } = useFetchAvailableItems();
   const client = useQueryClient();
 
   const camalize = function camalize(str: string) {
@@ -493,6 +496,16 @@ const PostOnboardingFlow = () => {
       .toLowerCase()
       .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
   };
+  const onFreeComplimentAdd = useCallback(
+    (expireTime: number) => {
+      initMutate({
+        isFreeComplimentAvailable: true,
+        freeComplimentExpiryTime: expireTime,
+      });
+      refetchAvailableItems();
+    },
+    [initMutate, refetchAvailableItems]
+  );
   const navigateToSchmoozedYouMatches = useCallback(() => {
     navigation.navigate('Home', {
       screen: 'SchmoozedYou',
@@ -1059,7 +1072,6 @@ const PostOnboardingFlow = () => {
           }, 1000);
           consumeCurrentIntervention();
           processNextIntervention();
-          //TODO: Handle Next
         } else if (interventionData.type === 'FIRST_INSTALL') {
           AnalyticsManager.registerAdsEvent('first_install');
           facebookMutate({ eventName: 'first_install' });
@@ -1088,10 +1100,80 @@ const PostOnboardingFlow = () => {
           addExpandMatchFilterCard();
           consumeCurrentIntervention();
           processNextIntervention();
+        } else if (interventionData.type === 'EDIT_PROFILE') {
+          if (interventionData.subtype === 'PROFILE_COMPLETION_MEME_SWIPES') {
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showMemeSwipesEditProfileIntervention: true,
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'ENGAGEMENT' &&
+          interventionData.subtype === 'FREE_COMPLIMENT'
+        ) {
+          const expireTime =
+            interventionData.modal_meta?.other_meta?.expiry_time ?? 0;
+          onFreeComplimentAdd(expireTime);
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (interventionData.type === 'WELCOME_OFFER') {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showWelcomeOffer: {
+                  showIntervention: true,
+                  isForReminder: interventionData.subtype === 'REMINDER',
+                },
+              };
+            }
+          );
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'PRODUCTS_API_V2' &&
+          interventionData.subtype === 'REFETCH_ALL'
+        ) {
+          refetchAllProducts();
+          consumeCurrentIntervention();
+          processNextIntervention();
+        } else if (
+          interventionData.type === 'RENEWAL_OFFER' &&
+          interventionData.subtype === 'TRIGGER'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRenewalOffer: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'WEEKEND_PROMO' &&
+          interventionData.subtype === 'WEEKEND_OFFER'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showWeekendOffer: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
-          //TODO: Handle Next
         } else if (interventionData.type === 'TWO_X_MEMES') {
           if (interventionData.subtype === 'ACTIVATED') {
             client.setQueryData(
@@ -1105,7 +1187,9 @@ const PostOnboardingFlow = () => {
             );
           }
           consumeCurrentIntervention();
-          //TODO: Handle next
+        } else {
+          consumeCurrentIntervention();
+          processNextIntervention();
         }
       }
     },
@@ -1115,7 +1199,9 @@ const PostOnboardingFlow = () => {
       consumeCurrentIntervention,
       facebookMutate,
       navigation,
+      onFreeComplimentAdd,
       processNextIntervention,
+      refetchAllProducts,
       refetchInsights,
       shortcutActivity,
       showBehaviourScoreToast,
@@ -1701,11 +1787,6 @@ const PostOnboardingFlow = () => {
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
-  const {
-    refetch: refetchAvailableItems,
-    // checkForSubscriptionOfferEligibility,
-  } = useFetchAvailableItems();
-
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
     useAvailableCommunitiesQuery({});
 
@@ -1767,13 +1848,6 @@ const PostOnboardingFlow = () => {
 
   const { data: configData } = useFetchInitData({});
   //Free compliment expiry logic
-  const onFreeComplimentAdd = (expireTime: number) => {
-    initMutate({
-      isFreeComplimentAvailable: true,
-      freeComplimentExpiryTime: expireTime,
-    });
-    refetchAvailableItems();
-  };
 
   const onFreeComplimentExpire = useCallback(() => {
     initMutate({
@@ -2966,270 +3040,94 @@ const PostOnboardingFlow = () => {
   });
 
   const timeoutRef = useRef<NodeJS.Timeout>(null);
-  useEffect(() => {
-    const userId = user?.userId ?? 0;
-    if (userId === 0) return;
+  // useEffect(() => {
+  //   const userId = user?.userId ?? 0;
+  //   if (userId === 0) return;
 
-    const query = firestore()
-      .collection('user_interventions')
-      .doc(userId.toString())
-      .collection('interventions')
-      .where('is_consumed', '==', false)
-      .where('is_deleted', '==', false);
-    const unsubscribe = query.onSnapshot(async (querySnapshot) => {
-      if (querySnapshot)
-        for (const docChange of querySnapshot.docChanges()) {
-          if (docChange.type === 'added' || docChange.type === 'modified') {
-            const interventionData = docChange.doc.data() as Intervention;
-            setInterventionData({
-              interventionType: interventionData.type,
-              interventionSubType: interventionData.subtype,
-            });
+  //   const query = firestore()
+  //     .collection('user_interventions')
+  //     .doc(userId.toString())
+  //     .collection('interventions')
+  //     .where('is_consumed', '==', false)
+  //     .where('is_deleted', '==', false);
+  //   const unsubscribe = query.onSnapshot(async (querySnapshot) => {
+  //     if (querySnapshot)
+  //       for (const docChange of querySnapshot.docChanges()) {
+  //         if (docChange.type === 'added' || docChange.type === 'modified') {
+  //           const interventionData = docChange.doc.data() as Intervention;
+  //           setInterventionData({
+  //             interventionType: interventionData.type,
+  //             interventionSubType: interventionData.subtype,
+  //           });
 
-            if (interventionData.type === 'RESET') {
-              client.setQueryData(
-                QueryKeyGenerator.SelfUser(),
-                (prev: UserProfile) => {
-                  return {
-                    ...prev,
-                    isResetOperationPending: false,
-                  };
-                }
-              );
-              navigation.reset({
-                index: 0,
-                routes: [
-                  {
-                    name: 'Home',
-                  },
-                ],
-              });
-              timeoutRef.current = setTimeout(() => {
-                setShowResetModal(true);
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.FreshStartPopUp,
-                  eventName: 'Appeared',
-                });
-              }, 1000);
-            }
-            if (interventionData.type === 'PROFILE_COMPLETION') {
-              const { api_type, fetch_api } = interventionData.api_fetch_meta;
-              fetchApiFromIntervention({ api_type, fetch_api });
-              setPaymentSuccessData({
-                body: interventionData.modal_meta.body_1,
-                item_type: interventionData.subtype as ItemType,
-                showModal: interventionData.modal_meta.show_modal,
-                title: interventionData.modal_meta.title,
-                body2: interventionData.modal_meta.body_2 ?? undefined,
-              });
-            } else if (interventionData.type === 'REFERRAL') {
-              const { api_type, fetch_api } = interventionData.api_fetch_meta;
-              switch (interventionData.subtype) {
-                case 'REFERRER_USERS_JOINED':
-                  fetchApiFromIntervention({ api_type, fetch_api });
-                  setIsReferralModalVisible((prev) => ({
-                    ...prev,
-                    body: interventionData.modal_meta.body_1,
-                    showModal: chatroomCreatedData.showModal
-                      ? false
-                      : interventionData.modal_meta.show_modal,
-                    title: interventionData.modal_meta.title,
-                  }));
-                  if (chatroomCreatedData.showModal) {
-                    setOpenReferralAfterTimeout(true);
-                  }
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.InviteFriendsPopup,
-                    eventName: 'Appeared',
-                    properties: {
-                      event: 'Friends Joined',
-                    },
-                  });
-                  break;
-                case 'SUPERLIKE':
-                case 'COMPLIMENT':
-                case 'TWO_X_MEMES':
-                case 'SUBSCRIPTION':
-                case 'READ_RECEIPT':
-                  fetchApiFromIntervention({ api_type, fetch_api });
-                  setPaymentSuccessData({
-                    body: interventionData.modal_meta.body_1,
-                    item_type: interventionData.subtype as ItemType,
-                    showModal: interventionData.modal_meta.show_modal,
-                    title: interventionData.modal_meta.title,
-                    body2: interventionData.modal_meta.body_2 ?? undefined,
-                  });
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.InviteFriendsPopup,
-                    eventName: 'Appeared',
-                    properties: {
-                      event: 'Reward Granted',
-                      identifier: interventionData.identifier,
-                    },
-                  });
-                  break;
-                default:
-                  break;
-              }
-              if (!interventionData.is_consumed) {
-                const currentTimeStamp = Date.now();
-                await docChange.doc.ref.update({
-                  is_consumed: true,
-                  consumed_at: currentTimeStamp,
-                });
-              }
-              break;
-            } else if (interventionData.type === 'CHATROOM_CREATED') {
-              await handleChatroomIntervention({
-                interventionData,
-                userId,
-                config,
-                initMutate,
-                chatroomsIntervention,
-                isMultipleChatrooms,
-                setChatroomCreatedData,
-                setExternalChatroomData,
-              });
-            } else if (interventionData.type === 'AD_OPTIMISATION') {
-              snapchatMutate({
-                eventName: 'PURCHASE',
-              });
-              facebookMutate({ eventName: interventionData.subtype });
-              AnalyticsManager.registerAdsEvent(interventionData.subtype);
-              AnalyticsManager.registerAppsflyerEventForAttribution(
-                interventionData.subtype
-              );
-            } else if (interventionData.type === 'FIRST_INSTALL') {
-              AnalyticsManager.registerAdsEvent('first_install');
-              facebookMutate({ eventName: 'first_install' });
-              AnalyticsManager.registerAppsflyerEventForAttribution(
-                'first_install'
-              );
-            } else if (interventionData.type === 'TWO_X_MEMES') {
-              if (interventionData.subtype === 'ACTIVATED') {
-                client.setQueryData(
-                  QueryKeyGenerator.Intervention(),
-                  (data: InterventionQueryData) => {
-                    return {
-                      ...data,
-                      showTwoXMemeModalActive: true,
-                    };
-                  }
-                );
-              }
-            } else if (interventionData.type === 'EDIT_PROFILE') {
-              if (
-                interventionData.subtype === 'PROFILE_COMPLETION_MEME_SWIPES'
-              ) {
-                client.setQueryData(
-                  QueryKeyGenerator.Intervention(),
-                  (data: InterventionQueryData) => {
-                    return {
-                      ...data,
-                      showMemeSwipesEditProfileIntervention: true,
-                    };
-                  }
-                );
-              }
-            } else if (
-              interventionData.type === 'INVITE_YOUR_CRUSH' &&
-              interventionData.subtype === 'CRUSH_JOINED'
-            ) {
-              setInviteCrushData({
-                body1: interventionData.modal_meta.body_1,
-                body2: interventionData.modal_meta.body_2,
-                showModal: true,
-                title: interventionData.modal_meta.title,
-              });
-            } else if (interventionData.type === 'SHORTCUT_MATCH') {
-              shortcutActivity(interventionData.subtype === 'CREATED');
-            } else if (interventionData.type === 'MATCH_EXHAUSTED') {
-              addExpandMatchFilterCard();
-            } else if (
-              interventionData.type === 'ENGAGEMENT' &&
-              interventionData.subtype === 'FREE_COMPLIMENT'
-            ) {
-              const expireTime =
-                interventionData.modal_meta?.other_meta?.expiry_time ?? 0;
-              onFreeComplimentAdd(expireTime);
-            } else if (interventionData.type === 'USER_BEHAVIOUR') {
-              showBehaviourScoreToast(interventionData);
-            } else if (interventionData.type === 'WELCOME_OFFER') {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showWelcomeOffer: {
-                      showIntervention: true,
-                      isForReminder: interventionData.subtype === 'REMINDER',
-                    },
-                  };
-                }
-              );
-            } else if (
-              interventionData.type === 'PRODUCTS_API_V2' &&
-              interventionData.subtype === 'REFETCH_ALL'
-            ) {
-              refetchAllProducts();
-            } else if (
-              interventionData.type === 'RENEWAL_OFFER' &&
-              interventionData.subtype === 'TRIGGER'
-            ) {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRenewalOffer: true,
-                  };
-                }
-              );
-            } else if (
-              interventionData.type === 'WEEKEND_PROMO' &&
-              interventionData.subtype === 'WEEKEND_OFFER'
-            ) {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showWeekendOffer: true,
-                  };
-                }
-              );
-            }
-            if (!interventionData.is_consumed) {
-              const currentTimeStamp = Date.now();
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: currentTimeStamp,
-              });
-            }
-          }
-        }
+  //           if (interventionData.type === 'CHATROOM_CREATED') {
+  //             await handleChatroomIntervention({
+  //               interventionData,
+  //               userId,
+  //               config,
+  //               initMutate,
+  //               chatroomsIntervention,
+  //               isMultipleChatrooms,
+  //               setChatroomCreatedData,
+  //               setExternalChatroomData,
+  //             });
+  //           }  else if (interventionData.type === 'TWO_X_MEMES') {
+  //             if (interventionData.subtype === 'ACTIVATED') {
+  //               client.setQueryData(
+  //                 QueryKeyGenerator.Intervention(),
+  //                 (data: InterventionQueryData) => {
+  //                   return {
+  //                     ...data,
+  //                     showTwoXMemeModalActive: true,
+  //                   };
+  //                 }
+  //               );
+  //             }
+  //           } else if (interventionData.type === 'SHORTCUT_MATCH') {
+  //             shortcutActivity(interventionData.subtype === 'CREATED');
+  //           } else if (interventionData.type === 'MATCH_EXHAUSTED') {
+  //             addExpandMatchFilterCard();
+  //           } else if (
+  //             interventionData.type === 'ENGAGEMENT' &&
+  //             interventionData.subtype === 'FREE_COMPLIMENT'
+  //           ) {
+  //             const expireTime =
+  //               interventionData.modal_meta?.other_meta?.expiry_time ?? 0;
+  //             onFreeComplimentAdd(expireTime);
+  //           } else if (interventionData.type === 'USER_BEHAVIOUR') {
+  //             showBehaviourScoreToast(interventionData);
+  //           }
+  //           if (!interventionData.is_consumed) {
+  //             const currentTimeStamp = Date.now();
+  //             docChange.doc.ref.update({
+  //               is_consumed: true,
+  //               consumed_at: currentTimeStamp,
+  //             });
+  //           }
+  //         }
+  //       }
 
-      if (chatroomCreatedData.otherMeta && !chatroomCreatedData.showModal) {
-        isMultipleChatrooms.current = false;
-        setChatroomCreatedData((prev) => {
-          return {
-            ...prev,
-            showModal: true,
-          };
-        });
-      }
-    });
-    return () => {
-      unsubscribe();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    chatroomCreatedData,
+  //     if (chatroomCreatedData.otherMeta && !chatroomCreatedData.showModal) {
+  //       isMultipleChatrooms.current = false;
+  //       setChatroomCreatedData((prev) => {
+  //         return {
+  //           ...prev,
+  //           showModal: true,
+  //         };
+  //       });
+  //     }
+  //   });
+  //   return () => {
+  //     unsubscribe();
+  //   };
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [
+  //   chatroomCreatedData,
 
-    fetchApiFromIntervention,
-    isReferralFlowEnabled,
-    user?.userId,
-  ]);
+  //   fetchApiFromIntervention,
+  //   isReferralFlowEnabled,
+  //   user?.userId,
+  // ]);
 
   const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
     if (flow === 'OFFER') {
