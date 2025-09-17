@@ -43,7 +43,8 @@ const ProfileInfoCard = () => {
     if (shouldShowIntro) {
       setShowIntroModal(true);
     }
-  }, [animationFinish, introShown, bookmarkIntroShown, bookmarkTooltipShown]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animationFinish, introShown, bookmarkIntroShown]);
 
   const navigateToProfileEditScreen = () => {
     AnalyticsManager.logEvent({

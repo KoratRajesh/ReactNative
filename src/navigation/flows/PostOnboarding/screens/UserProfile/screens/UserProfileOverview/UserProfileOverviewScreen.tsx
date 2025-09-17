@@ -527,16 +527,22 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: false }
   );
-  const hasSeenIntro = useMemo(() => {
-    const bookmarkIntroShown =
-      !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
-    const bookmarkTooltipShown =
-      !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
-    return (
-      !!initData?.userAppConfig?.behaviorScore?.introShown ||
-      (bookmarkIntroShown && !bookmarkTooltipShown)
-    );
-  }, [initData]);
+
+  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  const bookmarkIntroShown =
+    !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
+  const bookmarkTooltipShown =
+    !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
+  const initialBookmarkIntroRef = useRef(
+    bookmarkIntroShown && !bookmarkTooltipShown
+  );
+
+  const hasSeenIntro =
+    (introShown &&
+      initialBookmarkIntroRef.current ===
+        (bookmarkIntroShown && !bookmarkTooltipShown)) ||
+    initialBookmarkIntroRef.current !==
+      (bookmarkIntroShown && !bookmarkTooltipShown);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {

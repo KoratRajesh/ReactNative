@@ -34,21 +34,22 @@ const Header = ({ opacity }: Props) => {
     if (bookmarkIntroShown && !bookmarkTooltipShown) {
       setTimeout(() => {
         setShowBookmarkTooltip(true);
-        setTimeout(() => {
-          initData({
-            bookmarkIntro: {
-              introModalShown: true,
-              tooltipShown: true,
-            },
-          });
-        }, 300);
       }, 100);
     }
-  }, [bookmarkIntroShown, bookmarkTooltipShown, initData]);
+  }, [bookmarkIntroShown, bookmarkTooltipShown]);
 
-  const onTapOutSideBookmarkIntro = useCallback(() => {
-    setShowBookmarkTooltip(false);
-  }, []);
+  const updateBookmarkIntroStatus = useCallback(() => {
+    if (!bookmarkTooltipShown) {
+      setTimeout(() => {
+        initData({
+          bookmarkIntro: {
+            introModalShown: true,
+            tooltipShown: true,
+          },
+        });
+      }, 300);
+    }
+  }, [bookmarkTooltipShown, initData]);
 
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -62,6 +63,15 @@ const Header = ({ opacity }: Props) => {
     }
   };
 
+  const onTapIntroBookmark = useCallback(
+    (openBookmark: boolean) => {
+      setShowBookmarkTooltip(false);
+      if (openBookmark) navigation.navigate('UserProfileBookmarks');
+      updateBookmarkIntroStatus();
+    },
+    [navigation, updateBookmarkIntroStatus]
+  );
+
   const navigateToSettingsScreen = () => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.MyProfileScreen,
@@ -70,11 +80,6 @@ const Header = ({ opacity }: Props) => {
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MATCH_PREFERENCE,
     });
-  };
-
-  const onPressBookmarks = () => {
-    setShowBookmarkTooltip(false);
-    navigation.navigate('UserProfileBookmarks');
   };
 
   const navigateToBookmark = () => {
@@ -125,7 +130,7 @@ const Header = ({ opacity }: Props) => {
       >
         <Pressable
           style={styles.bgWrapper}
-          onPress={onTapOutSideBookmarkIntro}
+          onPress={() => onTapIntroBookmark(false)}
         />
         <View style={styles.screenWrap}>
           <View style={styles.bookmarkIconWrap}>
@@ -138,7 +143,7 @@ const Header = ({ opacity }: Props) => {
                   strokeWidth={2.4}
                 />
               }
-              onPress={onPressBookmarks}
+              onPress={() => onTapIntroBookmark(true)}
             />
           </View>
           <View>
