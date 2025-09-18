@@ -3,6 +3,7 @@ import { SectionType } from '../../types';
 
 export type Props = {
   eligibleForAiCompliment: boolean;
+  userId: number;
   // complimentableSections: Map<SectionType, ComplimentItemData>;
 };
 
