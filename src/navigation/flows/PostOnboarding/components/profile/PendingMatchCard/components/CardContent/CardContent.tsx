@@ -32,7 +32,7 @@ import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
-import { SectionType } from '../../types';
+import { SectionType } from '@api/v1';
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
@@ -181,7 +181,7 @@ const CardContent = ({
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
   const onTapUseAiCompliment = () => {
     aiComplimentGuideSheetRef.current?.dismiss();
-    handleComplimentPress('AI_HELP', { index: 0 });
+    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
   const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
@@ -194,8 +194,22 @@ const CardContent = ({
     }
   }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, matchType]);
 
+  const showAICompliment = useMemo(
+    () =>
+      otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      matchType === 'pending' &&
+      (config?.isAiComplimentEnabled ?? false),
+    [
+      config?.isAiComplimentEnabled,
+      matchType,
+      otherUserProfile.gender,
+      userDetails?.gender,
+    ]
+  );
+
   const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
+    (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
         onPressCompliment();
         if (show2xBlocker) return;
@@ -215,6 +229,7 @@ const CardContent = ({
         profileID,
         userProfile: forShortcut ? data : undefined,
         onClose: onCloseComplimentScreen,
+        fromAICompliment: fromAi ?? false,
       });
     },
     [
@@ -243,7 +258,7 @@ const CardContent = ({
         eligible_for_ai_compliment: true,
       },
     });
-    handleComplimentPress('AI_HELP', { index: 0 });
+    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
@@ -481,10 +496,7 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-        {otherUserProfile.gender === 'Female' &&
-        userDetails?.gender === 'Male' &&
-        matchType === 'pending' &&
-        (config?.isAiComplimentEnabled ?? false) ? (
+        {showAICompliment ? (
           <AiIComplimentView
             gender={otherUserProfile.gender}
             name={otherUserProfile.firstName}

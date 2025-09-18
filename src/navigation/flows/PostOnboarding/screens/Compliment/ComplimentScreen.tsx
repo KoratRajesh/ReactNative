@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
-import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import ComplimentSection from './components/Compliment';
 import {
   ComplimentItemData,
@@ -63,6 +63,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    fromAICompliment,
   } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -234,6 +235,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return null;
   }, [matchList, userProfile, profileID, queryClient]);
 
+  const showAICompliment = useMemo(
+    () =>
+      localMatch?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (config?.isAiComplimentEnabled ?? false),
+    [
+      config?.isAiComplimentEnabled,
+      localMatch?.otherUserProfile.gender,
+      userDetails?.gender,
+    ]
+  );
+
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
     return povArray.filter((item) => item.cardType === 'schmooze_predicts');
@@ -251,18 +264,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return complimentDraft;
     };
     const selectedSection = route.params.section;
-    if (
-      localMatch?.otherUserProfile?.gender === 'Female' &&
-      userDetails?.gender === 'Male' &&
-      (config?.isAiComplimentEnabled ?? false)
-    ) {
-      sectionsMap.set('AI_HELP', {
-        complimentDraft: getCompliment('AI_HELP'),
-        id: 'AI_HELP',
-        isSelected: selectedSection === 'AI_HELP',
-        title: 'AI help!',
-      });
-    }
     if (localMatch.otherUserProfile.userMedia.length > 0) {
       sectionsMap.set('PHOTO_DUMP', {
         complimentDraft: getCompliment('PHOTO_DUMP'),
@@ -343,14 +344,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         };
       }
     );
-  }, [
-    config?.isAiComplimentEnabled,
-    localMatch,
-    povList.length,
-    queryClient,
-    route.params.section,
-    userDetails?.gender,
-  ]);
+  }, [localMatch, povList.length, queryClient, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const commonMixPanelProperties = useMemo(() => {
@@ -819,22 +813,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
                 section: selectedSection,
                 memes,
               }}
-              onSendAiCompliment={onPressCompliment}
             />
           </ScrollView>
-          <Show when={localComplimentData?.currentCompliment.id !== 'AI_HELP'}>
-            <View
-              style={{
-                paddingBottom:
-                  Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
-              }}
-            >
-              <ComplimentSection
-                section="artists"
-                onPressSend={onPressCompliment}
-              />
-            </View>
-          </Show>
+          <View
+            style={{
+              paddingBottom:
+                Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+            }}
+          >
+            <ComplimentSection
+              fromAICompliment={fromAICompliment}
+              matchUserId={localMatch.otherUserProfile.userId}
+              section={selectedSection}
+              showAICompliment={showAICompliment}
+              onPressSend={onPressCompliment}
+            />
+          </View>
         </KeyboardAdjustableFrame>
       </View>
       <BottomSheet

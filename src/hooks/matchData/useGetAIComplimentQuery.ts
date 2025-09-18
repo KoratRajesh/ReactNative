@@ -7,9 +7,9 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getComplimentForMatchV2 } from '@api/v1';
+import { getComplimentForMatchV3 } from '@api/v1';
 
-type APIResponse = Awaited<ReturnType<typeof getComplimentForMatchV2>>;
+type APIResponse = Awaited<ReturnType<typeof getComplimentForMatchV3>>;
 type QueryData = APIResponse;
 interface Options<TData>
   extends Omit<
@@ -42,10 +42,10 @@ const useGetAIComplimentQuery = <T = QueryData>(
       if (otherUserId === 0) {
         return { compliments: [] };
       }
-      const { compliments } = await getComplimentForMatchV2({
+      const data = await getComplimentForMatchV3({
         otherUserId,
       });
-      return { compliments };
+      return data;
     },
     enabled: isSignedIn && enabled,
     refetchOnReconnect: false,

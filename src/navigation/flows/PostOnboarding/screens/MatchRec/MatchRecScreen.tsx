@@ -1053,6 +1053,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            fromAICompliment: false,
           });
         }, 100);
       }
@@ -1266,16 +1267,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { updateProfileView, canShowNudge, markNudgeShown } =
     useAiComplimentNudgeSheet();
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+
   const onTapUseAiCompliment = () => {
     aiComplimentGuideSheetRef.current?.dismiss();
     navigation.navigate('Compliment', {
       startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
       index: 0,
-      section: 'AI_HELP',
+      section: 'PHOTO_DUMP',
       flow: 'normal',
       nudgePrompted,
       profileID: profileId,
       userProfile: shortcutProfile,
+      fromAICompliment: true,
     });
   };
 
@@ -1305,6 +1308,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           profileID: profileId,
           userProfile: shortcutProfile,
           onClose: onCloseComplimentScreen,
+          fromAICompliment: false,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');

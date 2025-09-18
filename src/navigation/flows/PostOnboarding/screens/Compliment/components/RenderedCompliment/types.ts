@@ -1,4 +1,4 @@
-import { SectionType } from '../../types';
+import { SectionType } from '@api/v1';
 import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
 export type Props = {
@@ -9,5 +9,4 @@ export type Props = {
   };
   profileID?: number;
   userProfile?: MatchProfile;
-  onSendAiCompliment: (message: string) => void;
 };

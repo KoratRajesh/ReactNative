@@ -11,15 +11,6 @@ export type ScrollToComponent =
   | 'memes'
   | 'personalityInsight';
 
-export type SectionType =
-  | 'POV_MEMES'
-  | 'PHOTO_DUMP'
-  | 'PROMPTS'
-  | 'WATCHLIST'
-  | 'ARTISTS'
-  | 'UGC_MEMES'
-  | 'AI_HELP'
-  | 'USER_MEME_INSIGHTS';
 export interface Props {
   isOnTop?: boolean;
   profileNudgePrompted?: boolean;

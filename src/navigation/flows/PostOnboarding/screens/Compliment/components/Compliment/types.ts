@@ -1,13 +1,11 @@
-export type ScrollToComponent =
-  | 'povMemes'
-  | 'photoDump'
-  | 'prompts'
-  | 'watchList'
-  | 'memes'
-  | 'artists';
+import { SectionType } from '@api/v1';
+
 export type Props = {
-  section: ScrollToComponent;
+  section: SectionType;
   onPressSend: (message: string) => void;
+  showAICompliment: boolean;
+  fromAICompliment: boolean;
+  matchUserId: number;
 };
 
 export type FocusRef = {

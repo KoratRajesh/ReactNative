@@ -1,29 +1,21 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-export type GetComplimentForMatchRawResponse = {
-  data: {
-    compliments: string[];
-  };
-};
+export type SectionType =
+  | 'POV_MEMES'
+  | 'PHOTO_DUMP'
+  | 'PROMPTS'
+  | 'WATCHLIST'
+  | 'ARTISTS'
+  | 'UGC_MEMES'
+  | 'USER_MEME_INSIGHTS';
 
-export type GetComplimentForMatchV2RawResponse = {
+export type AiComplimentForMatchV3Raw = {
   data: {
-    compliments: {
-      message: string;
-      section:
-        | 'POV_MEMES'
-        | 'PHOTO_DUMP'
-        | 'PROMPTS'
-        | 'WATCHLIST'
-        | 'ARTISTS'
-        | 'UGC_MEMES'
-        | 'USER_MEME_INSIGHTS';
+    [S in SectionType]: {
+      [itemId: number]: string[];
     }[];
   };
 };
 
-export type GetComplimentForMatchResponse =
-  CamelCasedPropertiesDeep<GetComplimentForMatchRawResponse>;
-
-export type GetComplimentForMatchResponseV2 =
-  CamelCasedPropertiesDeep<GetComplimentForMatchV2RawResponse>;
+export type AiComplimentForMatchV3 =
+  CamelCasedPropertiesDeep<AiComplimentForMatchV3Raw>;

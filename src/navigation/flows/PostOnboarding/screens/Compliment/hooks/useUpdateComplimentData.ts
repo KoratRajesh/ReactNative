@@ -1,6 +1,6 @@
 import { useQueryClient } from '@providers';
 import { Compliment } from '@types';
-import { SectionType } from '../types';
+import { SectionType } from '@api/v1';
 import { ComplimentItemData, LocalComplimentData } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 
