@@ -65,7 +65,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         properties: {
           enough_profiles: true,
           cta_variant: 'Get 2x profiles',
-          ...(exhaustionLimit && { exhaustion_limit: exhaustionLimit }),
+          exhaustion_limit: exhaustionLimit,
         },
       });
     }
@@ -88,7 +88,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeExhaustion,
       eventName: 'Clicked Get 2x profiles CTA on v2 card',
-      properties: exhaustionLimit ? { exhaustion_limit: exhaustionLimit } : {},
+      properties: { exhaustion_limit: exhaustionLimit },
     });
     navigation.navigate('Monetization', {
       screen: 'Pricing',
@@ -141,7 +141,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         reactions_on_profile: ptofile?.matchActionOnUserCount ?? 0,
         is_popular_profile:
           ptofile?.popularProfileMeta?.isPopularProfile ?? false,
-        ...(exhaustionLimit && { exhaustion_limit: exhaustionLimit }),
+        exhaustion_limit: exhaustionLimit,
       },
     });
   };

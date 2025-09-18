@@ -41,9 +41,7 @@ const MemeExhaustionShortcutCard = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.Shortcut,
         eventName: '2x exhaust appear',
-        properties: exhaustionLimit
-          ? { exhaustion_limit: exhaustionLimit }
-          : {},
+        properties: { exhaustion_limit: exhaustionLimit },
       });
     }
   }, [exhaustionLimit, isFirstCard]);
@@ -58,7 +56,7 @@ const MemeExhaustionShortcutCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Exhaust buy CTA',
-      properties: exhaustionLimit ? { exhaustion_limit: exhaustionLimit } : {},
+      properties: { exhaustion_limit: exhaustionLimit },
     });
     navigation.navigate('Home', {
       screen: 'Shortcut',

@@ -149,7 +149,7 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
         eventName: 'Get 2x memes v2',
         properties: {
           variant,
-          ...(exhaustionLimit && { exhaustion_limit: exhaustionLimit }),
+          exhaustion_limit: exhaustionLimit,
         },
       });
       navigation.navigate('Monetization', {
@@ -188,7 +188,7 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
         properties: {
           enough_profiles: exhaustionEnoughProfiles,
           cta_variant: buttonTitle.toLowerCase(),
-          ...(exhaustionLimit && { exhaustion_limit: exhaustionLimit }),
+          exhaustion_limit: exhaustionLimit,
         },
       });
     }

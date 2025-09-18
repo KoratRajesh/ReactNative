@@ -79,9 +79,7 @@ const TwoXExhaustedCard = ({ isFirstCard, exhaustionLimit }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeExhaustion,
         eventName: '2x supply exhausted',
-        properties: exhaustionLimit
-          ? { exhaustion_limit: exhaustionLimit }
-          : {},
+        properties: { exhaustion_limit: exhaustionLimit },
       });
     }
   }, [exhaustionLimit, isFirstCard]);
