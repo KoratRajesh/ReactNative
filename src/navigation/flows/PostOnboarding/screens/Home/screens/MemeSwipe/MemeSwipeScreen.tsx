@@ -63,6 +63,7 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferinterventionHandler } from './hooks';
+import BookmarkPopupView from './components/BookmarkPopupView';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -732,6 +733,7 @@ const MemeSwipeScreen = () => {
   const showInsightIntroView = useMemo(() => {
     return !shortcutTabVisible && showInsightIntroduction;
   }, [shortcutTabVisible, showInsightIntroduction]);
+  const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -748,11 +750,16 @@ const MemeSwipeScreen = () => {
             />
           </View>
         </View>
+        <BookmarkPopupView
+          isVisible={showBookmarkAdded}
+          onHide={() => setShowBookmarkAdded(false)}
+        />
       </ScreenFrame>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onAddBookmark={() => setShowBookmarkAdded(true)}
             onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
             onPresShare={() => {

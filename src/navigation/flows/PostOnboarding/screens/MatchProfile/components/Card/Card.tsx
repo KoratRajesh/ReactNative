@@ -121,12 +121,15 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
     [getDynamicMessage]
   );
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
-    povCardDimensions.height !== e.nativeEvent.layout.height ||
-      (povCardDimensions.y !== e.nativeEvent.layout.y &&
-        setPovCardDimensions(e.nativeEvent.layout));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const _setPovCardDimensions = useCallback(
+    (e: LayoutChangeEvent) => {
+      (povCardDimensions.height !== e.nativeEvent.layout.height ||
+        povCardDimensions.y !== e.nativeEvent.layout.y) &&
+        setPovCardDimensions(e.nativeEvent.layout);
+    },
+    [povCardDimensions.height, povCardDimensions.y]
+  );
+
   const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
     e.nativeEvent.layout.height !== contentHeight &&
       setContentHeight(e.nativeEvent.layout.height);
