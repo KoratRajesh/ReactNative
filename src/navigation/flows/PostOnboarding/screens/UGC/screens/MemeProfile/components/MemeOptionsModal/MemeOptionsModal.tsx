@@ -148,8 +148,8 @@ const PressAndHoldNudge = () => {
     <View style={styles.lottieWrapper}>
       <AnimatedLottieView
         autoPlay
+        cacheComposition
         loop
-        cacheComposition={false}
         source={require('@lottie/common/long-press.json')}
         style={styles.pressLottie}
       />

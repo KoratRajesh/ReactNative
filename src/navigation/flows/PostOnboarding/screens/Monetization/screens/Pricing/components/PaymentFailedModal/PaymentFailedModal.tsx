@@ -50,8 +50,8 @@ const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {
         <View style={styles.infoWrap}>
           <AnimatedLottieView
             ref={lottieRef}
+            cacheComposition
             autoPlay={false}
-            cacheComposition={false}
             loop={false}
             source={require('@lottie/common/error.json')}
             style={styles.lottie}

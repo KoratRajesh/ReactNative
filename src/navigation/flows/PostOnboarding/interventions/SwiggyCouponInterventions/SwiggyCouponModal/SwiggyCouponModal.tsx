@@ -80,7 +80,7 @@ const SwiggyCouponModal = ({
         />
         <AnimatedLottieView
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           loop={false}
           resizeMode="cover"
           source={require('@lottie/common/confetti.json')}

@@ -117,8 +117,8 @@ const PiListHeaderCard = ({
           <AnimatedLottieView
             ref={lottieRef}
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@assets/lottie/personality-insights/swipe-up.json')}
             style={styles.swipeUpLottie}
           />

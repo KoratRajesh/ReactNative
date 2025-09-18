@@ -108,7 +108,7 @@ const YoureAtTopView = ({
           <AnimatedLottieView
             ref={lottieRef}
             autoPlay
-            cacheComposition={false}
+            cacheComposition
             loop={false}
             source={require('@lottie/common/confetti-fc.json')}
             style={styles.confetti}

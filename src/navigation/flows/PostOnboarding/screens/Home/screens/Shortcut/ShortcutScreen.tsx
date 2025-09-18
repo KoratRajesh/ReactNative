@@ -248,7 +248,7 @@ const ShortcutIntroView = ({
         <AnimatedLottieView
           ref={introLottieRef}
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           loop={false}
           source={require('@lottie/shortcut/shortcut-intro.json')}
           style={styles.shortcutIntroLottie}

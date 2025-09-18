@@ -69,7 +69,7 @@ const MemeExhaustionShortcutCard = ({ isFirstCard }: Props) => {
         <View style={styles.contentWrapper}>
           <AnimatedLottieView
             ref={lottieRef}
-            cacheComposition={false}
+            cacheComposition
             loop={false}
             source={require('@lottie/shortcut/shortcut-meme-card.json')}
             style={styles.lottie}

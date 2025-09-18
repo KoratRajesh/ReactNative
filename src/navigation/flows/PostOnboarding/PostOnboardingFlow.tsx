@@ -135,7 +135,13 @@ import {
   QueryKeyGenerator,
   checkInstalledApps,
 } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -398,7 +404,6 @@ const PostOnboardingFlow = () => {
   const couponDetailsRef = useRef<BottomSheetRef>(null);
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
-  const hasTakenSurpriseGiftAction = useRef(false);
 
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -911,7 +916,7 @@ const PostOnboardingFlow = () => {
     }
   };
 
-  const onNotMetDismissed = () => {
+  const onNotMetDismissed = useCallback(() => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.WemetIfYouMeet,
     //   eventName: 'Dismissed Prompt',
@@ -919,7 +924,7 @@ const PostOnboardingFlow = () => {
     //     chatroomId: weMetChatroomData?.chatroomId,
     //   },
     // });
-  };
+  }, []);
 
   useEffect(() => {
     const listener = AppState.addEventListener('memoryWarning', () => {
@@ -3248,40 +3253,6 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <BottomSheet
-          ref={surpriseGiftRef}
-          onDismiss={() => {
-            if (!hasTakenSurpriseGiftAction.current) {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SwiggyCoupon,
-                eventName: 'Dismissed',
-              });
-              swiggyRewardRegisterActionMutate({
-                action: 'DISMISSED',
-                interventionType: interventionData?.interventionType ?? '',
-                interventionSubtype:
-                  interventionData?.interventionSubType ?? '',
-              });
-            }
-          }}
-        >
-          <SurpriseGiftIntervention
-            onPressButton={() => {
-              hasTakenSurpriseGiftAction.current = true;
-              surpriseGiftRef.current?.close();
-              swiggyRewardRegisterActionMutate({
-                action: 'CLICKED_CTA',
-                interventionType: interventionData?.interventionType ?? '',
-                interventionSubtype:
-                  interventionData?.interventionSubType ?? '',
-              });
-            }}
-          />
-        </BottomSheet>
-
-        <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
-          <CouponDetails />
-        </BottomSheet>
 
         {showCouponModal ? (
           <SwiggyCouponModal
@@ -3359,52 +3330,6 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <BottomSheet
-          ref={forceUpdateRef}
-          autoClose={false}
-          enableDismissOnClose={false}
-          enableHandlePanningGesture={false}
-          enablePanDownToClose={false}
-          pressBehaviour={
-            remoteConfig().getBoolean('isForceUpdateEnabled')
-              ? 'none'
-              : undefined
-          }
-        >
-          <ForceUpdateIntervention
-            header={forceUpdate?.header ?? ''}
-            moreText={forceUpdate?.moreText ?? ''}
-          />
-        </BottomSheet>
-        <BottomSheet
-          ref={weMetQuestionSheetRef}
-          onDismiss={onDismissQuestionSheet}
-        >
-          <WeMetQuestionSheet
-            name={weMetChatroomData?.name ?? ''}
-            profilePic={weMetChatroomData?.avatarUrl ?? ''}
-            variant={weMetVariant}
-            onPressFeedback={onPressMetFeedback}
-          />
-        </BottomSheet>
-        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
-          <NotMetSheet
-            profilePic={weMetChatroomData?.avatarUrl}
-            onDismiss={onDismissNotMet}
-          />
-        </BottomSheet>
-        <BottomSheet ref={metFeedbackSheetRef}>
-          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
-        </BottomSheet>
-        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
-          <PauseAccountSheet
-            onPressDismiss={onDismissPause}
-            onPressPreferences={onPressPreferences}
-          />
-        </BottomSheet>
-        <BottomSheet ref={weMetGuideSheetRef}>
-          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
-        </BottomSheet>
         {showForceVerifyModal ? (
           <AnimatedView
             style={{
@@ -3426,7 +3351,29 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-
+        <BottomSheetWrapper
+          couponDetailsRef={couponDetailsRef}
+          forceUpdateRef={forceUpdateRef}
+          interventionData={interventionData}
+          metFeedbackSheetRef={metFeedbackSheetRef}
+          notMetSheetRef={notMetSheetRef}
+          pauseAccountSheetRef={pauseAccountSheetRef}
+          surpriseGiftRef={surpriseGiftRef}
+          swiggyRewardRegisterActionMutate={swiggyRewardRegisterActionMutate}
+          weMetChatroomData={weMetChatroomData}
+          weMetGuideSheetRef={weMetGuideSheetRef}
+          weMetQuestionSheetRef={weMetQuestionSheetRef}
+          weMetVariant={weMetVariant}
+          onDismissMetFeedback={onDismissMetFeedback}
+          onDismissNotMet={onDismissNotMet}
+          onDismissPause={onDismissPause}
+          onDismissQuestionSheet={onDismissQuestionSheet}
+          onDismissWeMetGuideSheet={onDismissWeMetGuideSheet}
+          onNotMetDismissed={onNotMetDismissed}
+          onPauseDismissed={onPauseDismissed}
+          onPressMetFeedback={onPressMetFeedback}
+          onPressPreferences={onPressPreferences}
+        />
         {isBlockerModalVisible ? (
           <AnimatedView
             style={{
@@ -3473,3 +3420,156 @@ const PostOnboardingFlow = () => {
 };
 
 export default PostOnboardingFlow;
+type BottomSheetWrapperProps = {
+  onPauseDismissed: () => void;
+  forceUpdateRef: React.RefObject<BottomSheetRef | null>;
+  weMetQuestionSheetRef: React.RefObject<BottomSheetRef | null>;
+  onDismissQuestionSheet: () => void;
+  onDismissNotMet: () => void;
+  onDismissMetFeedback: () => void;
+  onDismissPause: () => void;
+  onDismissWeMetGuideSheet: () => void;
+  weMetChatroomData:
+    | {
+        chatroomId: string;
+        avatarUrl: string;
+        name: string;
+      }
+    | null
+    | undefined;
+  weMetVariant: 'normal' | 'metFeedback';
+  onPressMetFeedback: (answer: 'YES' | 'NO') => void;
+  notMetSheetRef: React.RefObject<BottomSheetRef | null>;
+  metFeedbackSheetRef: React.RefObject<BottomSheetRef | null>;
+  pauseAccountSheetRef: React.RefObject<BottomSheetRef | null>;
+  weMetGuideSheetRef: React.RefObject<BottomSheetRef | null>;
+  onNotMetDismissed: () => void;
+  onPressPreferences: () => void;
+  surpriseGiftRef: React.RefObject<BottomSheetRef | null>;
+  couponDetailsRef: React.RefObject<BottomSheetRef | null>;
+  swiggyRewardRegisterActionMutate: ({
+    action,
+    interventionType,
+    interventionSubtype,
+  }: {
+    action: string;
+    interventionType: string;
+    interventionSubtype: string;
+  }) => void;
+  interventionData: {
+    interventionType: string;
+    interventionSubType: string;
+  } | null;
+};
+const BottomSheetWrapper = React.memo(
+  ({
+    forceUpdateRef,
+    weMetQuestionSheetRef,
+    onDismissQuestionSheet,
+    onDismissNotMet,
+    onDismissMetFeedback,
+    onDismissWeMetGuideSheet,
+    weMetChatroomData,
+    weMetVariant,
+    onPressMetFeedback,
+    notMetSheetRef,
+    metFeedbackSheetRef,
+    pauseAccountSheetRef,
+    weMetGuideSheetRef,
+    onNotMetDismissed,
+    onDismissPause,
+    onPressPreferences,
+    onPauseDismissed,
+    surpriseGiftRef,
+    swiggyRewardRegisterActionMutate,
+    interventionData,
+    couponDetailsRef,
+  }: BottomSheetWrapperProps) => {
+    const { data: forceUpdate } = useForceUpdateQuery();
+    const hasTakenSurpriseGiftAction = useRef(false);
+    return (
+      <>
+        <BottomSheet
+          ref={forceUpdateRef}
+          autoClose={false}
+          enableDismissOnClose={false}
+          enableHandlePanningGesture={false}
+          enablePanDownToClose={false}
+          pressBehaviour={
+            remoteConfig().getBoolean('isForceUpdateEnabled')
+              ? 'none'
+              : undefined
+          }
+        >
+          <ForceUpdateIntervention
+            header={forceUpdate?.header ?? ''}
+            moreText={forceUpdate?.moreText ?? ''}
+          />
+        </BottomSheet>
+        <BottomSheet
+          ref={weMetQuestionSheetRef}
+          onDismiss={onDismissQuestionSheet}
+        >
+          <WeMetQuestionSheet
+            name={weMetChatroomData?.name ?? ''}
+            profilePic={weMetChatroomData?.avatarUrl ?? ''}
+            variant={weMetVariant}
+            onPressFeedback={onPressMetFeedback}
+          />
+        </BottomSheet>
+        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+          <NotMetSheet
+            profilePic={weMetChatroomData?.avatarUrl}
+            onDismiss={onDismissNotMet}
+          />
+        </BottomSheet>
+        <BottomSheet ref={metFeedbackSheetRef}>
+          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+        </BottomSheet>
+        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+          <PauseAccountSheet
+            onPressDismiss={onDismissPause}
+            onPressPreferences={onPressPreferences}
+          />
+        </BottomSheet>
+        <BottomSheet ref={weMetGuideSheetRef}>
+          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
+        </BottomSheet>
+        <BottomSheet
+          ref={surpriseGiftRef}
+          onDismiss={() => {
+            if (!hasTakenSurpriseGiftAction.current) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SwiggyCoupon,
+                eventName: 'Dismissed',
+              });
+              swiggyRewardRegisterActionMutate({
+                action: 'DISMISSED',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
+              });
+            }
+          }}
+        >
+          <SurpriseGiftIntervention
+            onPressButton={() => {
+              hasTakenSurpriseGiftAction.current = true;
+              surpriseGiftRef.current?.close();
+              swiggyRewardRegisterActionMutate({
+                action: 'CLICKED_CTA',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
+              });
+            }}
+          />
+        </BottomSheet>
+
+        <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+          <CouponDetails />
+        </BottomSheet>
+      </>
+    );
+  }
+);

@@ -291,8 +291,8 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               >
                 <AnimatedLottieView
                   autoPlay
+                  cacheComposition
                   loop
-                  cacheComposition={false}
                   source={{ uri: LOTTIE_URI }}
                   style={{
                     width: 40,

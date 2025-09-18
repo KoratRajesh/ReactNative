@@ -317,8 +317,8 @@ const ChatRoomSheet = React.memo(
         <View style={{ height: 52 }} />
         <AnimatedLottieView
           autoPlay
+          cacheComposition
           loop
-          cacheComposition={false}
           source={{ uri: LOTTIE_URI }}
           style={{
             position: 'absolute',

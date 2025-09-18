@@ -3,6 +3,7 @@ import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import React from 'react';
 
 const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -98,4 +99,4 @@ const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
   );
 };
 
-export default PauseAccountSheet;
+export default React.memo(PauseAccountSheet);

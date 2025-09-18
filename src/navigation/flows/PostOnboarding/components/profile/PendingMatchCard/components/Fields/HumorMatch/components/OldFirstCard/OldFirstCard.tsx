@@ -116,7 +116,7 @@ const OldFirstCard = ({
       {showTapLottie ? (
         <AnimatedLottieView
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           source={require('@assets/lottie/match-recommendation/pov-tap.json')}
           style={{
             position: 'absolute',

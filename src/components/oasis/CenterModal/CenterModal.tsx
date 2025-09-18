@@ -1,4 +1,9 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useState,
+} from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import styles from './styles';
@@ -46,4 +51,4 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
   }
 );
 
-export default CenterModal;
+export default React.memo(CenterModal);

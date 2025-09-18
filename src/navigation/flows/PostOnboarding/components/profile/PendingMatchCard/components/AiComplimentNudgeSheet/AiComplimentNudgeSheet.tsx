@@ -63,8 +63,8 @@ const AiComplimentNudgeSheet = ({ onTapUseAiCompliment, name }: Props) => {
           <View style={styles.lottieWrapper}>
             <AnimatedLottieView
               autoPlay
+              cacheComposition
               loop
-              cacheComposition={false}
               source={require('@lottie/match-recommendation/ai-compliment-bs.json')}
               style={styles.lottie}
             />

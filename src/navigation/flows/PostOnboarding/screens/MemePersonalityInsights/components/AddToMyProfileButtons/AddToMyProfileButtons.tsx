@@ -30,8 +30,8 @@ const AddToMyProfileButtons = ({
         <View style={styles.addedWrapper}>
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/personality-insights/insight-added.json')}
             style={styles.lottie}
           />

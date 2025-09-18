@@ -13,8 +13,8 @@ const FueItem = forwardRef<AnimatedLottieView, Props>(
           <AnimatedLottieView
             ref={lottieRef}
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={lottie}
             style={{ flex: 1 }}
           />
