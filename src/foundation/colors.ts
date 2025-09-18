@@ -27,6 +27,8 @@ const colors = {
     blueDisabled: '#D6E5EF',
     iconBackgorundPrimary: '#083858',
     modalBackground: '#000000B3',
+    greyish: '#C0D8E7',
+    lightGreyish: '#D8ECF8',
   },
   typography: {
     vampireBlack: '#050505',

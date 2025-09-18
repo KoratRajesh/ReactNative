@@ -54,7 +54,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { borderRadii, colors, dimensions, gradients } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { cleanText, getMessageModel } from '@utils/utility';
 import {
   getDynamicCopyCopilotStyles,
@@ -596,8 +596,7 @@ const NewGenieView = forwardRef<
                     <LeftAngleTriangle2 size={dimensions[3.5]} />
                   )}
                 </View>
-                <LinearGradient
-                  colors={gradients.extraDarkBlue}
+                <View
                   style={getPlatformSpecificStyles(Platform).aiMessageGradient}
                 >
                   <Pressable
@@ -610,8 +609,8 @@ const NewGenieView = forwardRef<
                       onPress={() => copyMessageAndSendEvent(text, 'CTA')}
                     >
                       <CopyIcon
-                        color={colors.background.tidalGreen}
-                        size={dimensions[4]}
+                        color={colors.primary.yaleBlue}
+                        size={dimensions[3]}
                       />
                     </TouchableOpacity>
 
@@ -642,8 +641,8 @@ const NewGenieView = forwardRef<
                           size={dimensions[3]}
                           color={
                             isRetryDisabled
-                              ? colors.primary.blueShadesBlue_2
-                              : colors.background.tidalGreen
+                              ? colors.typography.blueDisabled
+                              : colors.primary.yaleBlue
                           }
                         />
                         <StyledText
@@ -658,7 +657,7 @@ const NewGenieView = forwardRef<
                       </TouchableOpacity>
                     </View>
                   </Pressable>
-                </LinearGradient>
+                </View>
               </>
             );
           case ActionType.PERSONALIZE_TEXT:
@@ -690,18 +689,14 @@ const NewGenieView = forwardRef<
                     <LeftAngleTriangle2 size={dimensions[3.5]} />
                   )}
                 </View>
-                <LinearGradient
-                  colors={gradients.extraDarkBlue}
+                <View
                   style={{
                     marginVertical: dimensions[1.5],
                     borderWidth: 1,
-                    borderColor: colors.divider.dividerBlueDiv,
+                    borderColor: colors.background.greyish,
                     padding: dimensions[3],
                     margin: dimensions[3],
-                    backgroundColor:
-                      Platform.OS === 'ios'
-                        ? undefined
-                        : colors.background.white,
+                    backgroundColor: colors.background.greyish,
                     maxWidth: Dimensions.get('window').width * 0.8,
                     alignSelf: 'flex-start',
                     borderRadius: borderRadii.md,
@@ -713,7 +708,7 @@ const NewGenieView = forwardRef<
                     disabled={isCopilotView}
                   >
                     <StyledText
-                      style={{ color: colors.typography.blueDisabled }}
+                      style={{ color: colors.primary.blueShadesBlue_1 }}
                       variant="b2-m"
                     >
                       {header}
@@ -727,7 +722,7 @@ const NewGenieView = forwardRef<
                             }`}
                             style={{
                               marginTop: index ? dimensions[2] : 0,
-                              backgroundColor: colors.primary.blueShadesBlue_0,
+                              backgroundColor: colors.background.lightGreyish,
                               padding: dimensions[2],
                               borderRadius: borderRadii.sm,
                               paddingRight: dimensions[4],
@@ -743,7 +738,7 @@ const NewGenieView = forwardRef<
                                 right: -dimensions[1],
                                 zIndex: 1,
                                 backgroundColor:
-                                  colors.background.iconBackgorundPrimary,
+                                  colors.greenShades.gShadesGreen_9,
                                 width: dimensions[5],
                                 height: dimensions[5],
                                 borderRadius: borderRadii.full,
@@ -755,12 +750,12 @@ const NewGenieView = forwardRef<
                               }
                             >
                               <CopyIcon
-                                color={colors.background.tidalGreen}
-                                size={dimensions[4]}
+                                color={colors.primary.yaleBlue}
+                                size={dimensions[3]}
                               />
                             </TouchableOpacity>
                             <StyledText
-                              style={{ color: colors.background.arcticBlue }}
+                              style={{ color: colors.primary.blueShadesBlue_0 }}
                               variant="b2-m"
                             >
                               {message.text}
@@ -778,8 +773,8 @@ const NewGenieView = forwardRef<
                             paddingHorizontal: dimensions[2],
                             borderWidth: 1,
                             borderColor: isRetryDisabled
-                              ? colors.primary.blueShadesBlue_2
-                              : colors.typography.onyx,
+                              ? colors.typography.blueDisabled
+                              : colors.primary.yaleBlue,
                             borderRadius: borderRadii.lg,
                             paddingVertical: dimensions[1],
                           }}
@@ -799,16 +794,16 @@ const NewGenieView = forwardRef<
                             size={dimensions[3]}
                             color={
                               isRetryDisabled
-                                ? colors.primary.blueShadesBlue_2
-                                : colors.background.tidalGreen
+                                ? colors.typography.blueDisabled
+                                : colors.primary.yaleBlue
                             }
                           />
                           <StyledText
                             variant="b2-m"
                             style={{
                               color: isRetryDisabled
-                                ? colors.primary.blueShadesBlue_2
-                                : colors.background.tidalGreen,
+                                ? colors.typography.blueDisabled
+                                : colors.primary.yaleBlue,
                               marginLeft: dimensions[1],
                             }}
                           >
@@ -819,7 +814,7 @@ const NewGenieView = forwardRef<
                     </View>
                     <View />
                   </Pressable>
-                </LinearGradient>
+                </View>
               </>
             );
           case ActionType.EXPLAIN_MESSAGE:
@@ -851,18 +846,14 @@ const NewGenieView = forwardRef<
                     <LeftAngleTriangle2 size={dimensions[3.5]} />
                   )}
                 </View>
-                <LinearGradient
-                  colors={gradients.extraDarkBlue}
+                <View
                   style={{
                     marginVertical: dimensions[1.5],
                     borderWidth: 1,
-                    borderColor: colors.divider.dividerBlueDiv,
-                    padding: dimensions[3],
+                    borderColor: colors.background.greyish,
+                    padding: dimensions[2],
                     margin: dimensions[3],
-                    backgroundColor:
-                      Platform.OS === 'ios'
-                        ? undefined
-                        : colors.background.white,
+                    backgroundColor: colors.background.greyish,
                     maxWidth: Dimensions.get('window').width * 0.8,
                     alignSelf: 'flex-start',
                     borderRadius: borderRadii.md,
@@ -875,7 +866,7 @@ const NewGenieView = forwardRef<
                   >
                     {!!header && (
                       <StyledText
-                        style={{ color: colors.typography.blueDisabled }}
+                        style={{ color: colors.primary.blueShadesBlue_1 }}
                         variant="b2-m"
                       >
                         {header}
@@ -892,13 +883,15 @@ const NewGenieView = forwardRef<
                               marginTop: index ? dimensions[4] : 0,
                               borderRadius: borderRadii.sm,
                               paddingRight: dimensions[4],
+                              backgroundColor: colors.background.lightGreyish,
+                              padding: dimensions[2],
                             }}
                           >
                             {!!message.subHeader && (
                               <StyledText
                                 variant="b2-m"
                                 style={{
-                                  color: colors.typography.blueDisabled,
+                                  color: colors.primary.blueShadesBlue_1,
                                 }}
                               >
                                 {message.subHeader}
@@ -906,7 +899,7 @@ const NewGenieView = forwardRef<
                             )}
                             <View style={{ height: dimensions[2] }} />
                             <StyledText
-                              style={{ color: colors.background.white }}
+                              style={{ color: colors.primary.blueShadesBlue_0 }}
                               variant="b2-m"
                             >
                               {message.text}
@@ -917,7 +910,7 @@ const NewGenieView = forwardRef<
                     </View>
                     <View />
                   </Pressable>
-                </LinearGradient>
+                </View>
               </>
             );
           case ActionType.REPLY_TO_MESSAGE:
@@ -949,18 +942,14 @@ const NewGenieView = forwardRef<
                     <LeftAngleTriangle2 size={dimensions[3.5]} />
                   )}
                 </View>
-                <LinearGradient
-                  colors={gradients.extraDarkBlue}
+                <View
                   style={{
                     marginVertical: dimensions[1.5],
                     borderWidth: 1,
-                    borderColor: colors.divider.dividerBlueDiv,
+                    borderColor: colors.background.greyish,
                     padding: dimensions[3],
                     margin: dimensions[3],
-                    backgroundColor:
-                      Platform.OS === 'ios'
-                        ? undefined
-                        : colors.background.white,
+                    backgroundColor: colors.background.greyish,
                     maxWidth: Dimensions.get('window').width * 0.8,
                     alignSelf: 'flex-start',
                     borderRadius: borderRadii.md,
@@ -973,7 +962,7 @@ const NewGenieView = forwardRef<
                   >
                     {!!header && (
                       <StyledText
-                        style={{ color: colors.typography.blueDisabled }}
+                        style={{ color: colors.primary.blueShadesBlue_1 }}
                         variant="b2-m"
                       >
                         {header}
@@ -990,7 +979,7 @@ const NewGenieView = forwardRef<
                               message.subHeader || ''
                             }`}
                             style={{
-                              backgroundColor: colors.primary.blueShadesBlue_0,
+                              backgroundColor: colors.background.lightGreyish,
                               padding: dimensions[2],
                               marginTop: index ? dimensions[2] : dimensions[3],
                               borderRadius: borderRadii.sm,
@@ -1007,7 +996,7 @@ const NewGenieView = forwardRef<
                                 right: -dimensions[1],
                                 zIndex: 1,
                                 backgroundColor:
-                                  colors.background.iconBackgorundPrimary,
+                                  colors.greenShades.gShadesGreen_9,
                                 width: dimensions[5],
                                 height: dimensions[5],
                                 borderRadius: borderRadii.full,
@@ -1019,15 +1008,15 @@ const NewGenieView = forwardRef<
                               }
                             >
                               <CopyIcon
-                                color={colors.background.tidalGreen}
-                                size={dimensions[4]}
+                                color={colors.primary.yaleBlue}
+                                size={dimensions[3]}
                               />
                             </TouchableOpacity>
                             {!!message.subHeader && (
                               <StyledText
                                 variant="b2-m"
                                 style={{
-                                  color: colors.typography.blueDisabled,
+                                  color: colors.primary.blueShadesBlue_1,
                                 }}
                               >
                                 {message.subHeader}
@@ -1035,7 +1024,7 @@ const NewGenieView = forwardRef<
                             )}
 
                             <StyledText
-                              style={{ color: colors.background.white }}
+                              style={{ color: colors.primary.blueShadesBlue_0 }}
                               variant="b2-m"
                             >
                               {message.text}
@@ -1055,8 +1044,8 @@ const NewGenieView = forwardRef<
                           paddingHorizontal: dimensions[2],
                           borderWidth: 1,
                           borderColor: isRetryDisabled
-                            ? colors.primary.blueShadesBlue_2
-                            : colors.typography.onyx,
+                            ? colors.typography.blueDisabled
+                            : colors.primary.yaleBlue,
                           borderRadius: borderRadii.lg,
                           paddingVertical: dimensions[1],
                         }}
@@ -1076,16 +1065,16 @@ const NewGenieView = forwardRef<
                           size={dimensions[3]}
                           color={
                             isRetryDisabled
-                              ? colors.primary.blueShadesBlue_2
-                              : colors.background.tidalGreen
+                              ? colors.typography.blueDisabled
+                              : colors.primary.yaleBlue
                           }
                         />
                         <StyledText
                           variant="b2-m"
                           style={{
                             color: isRetryDisabled
-                              ? colors.primary.blueShadesBlue_2
-                              : colors.background.tidalGreen,
+                              ? colors.typography.blueDisabled
+                              : colors.primary.yaleBlue,
                             marginLeft: dimensions[1],
                           }}
                         >
@@ -1094,7 +1083,7 @@ const NewGenieView = forwardRef<
                       </TouchableOpacity>
                     </View>
                   </Pressable>
-                </LinearGradient>
+                </View>
               </>
             );
           default:

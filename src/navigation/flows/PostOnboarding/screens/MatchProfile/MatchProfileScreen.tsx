@@ -308,7 +308,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
                     marginLeft: dimensions[1],
                   }}
                 >
-                  Want chat idea’s based on {otherUserPronoun || ''} profile?
+                  Want chat ideas based on {otherUserPronoun || ''} profile?
                 </StyledText>
 
                 <View
