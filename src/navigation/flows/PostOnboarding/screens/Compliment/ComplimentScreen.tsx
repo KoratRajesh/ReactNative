@@ -40,7 +40,8 @@ import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
 import { Compliment, OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import { SectionType, type Props } from './types';
+import { Props } from './types';
+import { SectionType } from '@api/v1';
 
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
@@ -824,7 +825,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             <ComplimentSection
               fromAICompliment={fromAICompliment}
               matchUserId={localMatch.otherUserProfile.userId}
-              section={selectedSection}
               showAICompliment={showAICompliment}
               onPressSend={onPressCompliment}
             />

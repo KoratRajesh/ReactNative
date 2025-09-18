@@ -7,7 +7,7 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getComplimentForMatchV3 } from '@api/v1';
+import { getComplimentForMatchV3, SectionType } from '@api/v1';
 
 type APIResponse = Awaited<ReturnType<typeof getComplimentForMatchV3>>;
 type QueryData = APIResponse;
@@ -22,10 +22,23 @@ interface Options<TData>
 const useGetAIComplimentQuery = <T = QueryData>(
   {
     otherUserId,
+    section,
+    meta,
     enabled,
     onError,
     ...options
-  }: Options<T> & { otherUserId: number; enabled: boolean } = {
+  }: Options<T> & {
+    otherUserId: number;
+    enabled: boolean;
+    section?: SectionType;
+    meta?: {
+      id: number;
+      url?: string;
+      prompt?: string;
+      response?: string;
+      insight_text?: string;
+    };
+  } = {
     otherUserId: 0,
     enabled: false,
   }
@@ -44,6 +57,8 @@ const useGetAIComplimentQuery = <T = QueryData>(
       }
       const data = await getComplimentForMatchV3({
         otherUserId,
+        section,
+        meta,
       });
       return data;
     },

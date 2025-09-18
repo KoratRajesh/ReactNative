@@ -10,12 +10,14 @@ export type SectionType =
   | 'USER_MEME_INSIGHTS';
 
 export type AiComplimentForMatchV3Raw = {
-  data: {
-    [S in SectionType]: {
-      [itemId: number]: string[];
-    }[];
+  data: AiComplimentForMatchDataRaw;
+};
+
+export type AiComplimentForMatchDataRaw = {
+  [S in SectionType]: {
+    [itemId: number]: string[];
   };
 };
 
-export type AiComplimentForMatchV3 =
-  CamelCasedPropertiesDeep<AiComplimentForMatchV3Raw>;
+export type AiComplimentForMatchData =
+  CamelCasedPropertiesDeep<AiComplimentForMatchDataRaw>;

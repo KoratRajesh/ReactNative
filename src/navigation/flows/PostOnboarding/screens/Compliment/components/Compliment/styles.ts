@@ -15,6 +15,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  defaultInputWrap: {
+    flexDirection: 'row',
+  },
   divider: {
     alignSelf: 'center',
     backgroundColor: colors.divider.dividerBlueDiv,
@@ -35,6 +38,10 @@ const styles = StyleSheet.create({
     maxHeight: 150,
     textAlignVertical: 'top',
   },
+  normalInput: {
+    ...textVariants.b1,
+    flex: 1,
+  },
   remainingCount: {
     color: colors.typography.blueDisabled_2,
     position: 'absolute',
@@ -42,6 +49,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     top: dimensions[2],
     width: 24,
+  },
+  shimmerLottie: {
+    height: 52,
+    width: '100%',
   },
   text: { color: colors.typography.onyx, flex: 1 },
   textInputWrapper: {
