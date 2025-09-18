@@ -14,7 +14,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
 import { InfoSheet } from '../SubscriptionInfo/components';
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
@@ -119,4 +119,4 @@ const PaymentInvoiceModal = ({
   );
 };
 
-export default PaymentInvoiceModal;
+export default React.memo(PaymentInvoiceModal);
