@@ -104,22 +104,28 @@ const PokedYou = ({
                         scrollEventThrottle={16}
                         showsHorizontalScrollIndicator={false}
                       >
+                        {!!item.otherUserProfile?.activityStatus && (
+                          <ActiveTag
+                            title={item.otherUserProfile.activityStatus || ''}
+                          />
+                        )}
                         {(item.matchProfileHighlights || []).map(
-                          (item, index) => {
+                          (_item, index) => {
                             return (
-                              <View
-                                key={item.text}
+                              <Pressable
+                                key={_item.text}
                                 style={[
                                   styles.tagItem,
+                                  !item.otherUserProfile?.activityStatus &&
                                   !index
                                     ? styles.tagItemFirst
                                     : styles.tagItemNotFirst,
                                   styles.pokedYouTagItemBlack,
                                 ]}
                               >
-                                {!!item.iconUrl && (
+                                {!!_item.iconUrl && (
                                   <FastImage
-                                    source={{ uri: item.iconUrl }}
+                                    source={{ uri: _item.iconUrl }}
                                     style={{
                                       height: dimensions[3],
                                       width: dimensions[3],
@@ -130,9 +136,9 @@ const PokedYou = ({
                                   style={styles.tagText}
                                   variant="c1-m"
                                 >
-                                  {item.text}
+                                  {_item.text}
                                 </StyledText>
-                              </View>
+                              </Pressable>
                             );
                           }
                         )}
@@ -140,7 +146,11 @@ const PokedYou = ({
                     </View>
 
                     <View style={styles.pokedYouMessageContainer}>
-                      <StyledText numberOfLines={2} variant="b2-m">
+                      <StyledText
+                        numberOfLines={3}
+                        style={{ color: colors.primary.blueShadesBlue_1 }}
+                        variant="b2-m"
+                      >
                         {item.matchUserActions.pokeNote}
                       </StyledText>
                     </View>
@@ -185,5 +195,18 @@ const ItemBlurView = ({
         </TouchableOpacity>
       </View>
     </BlurView>
+  );
+};
+
+const ActiveTag = ({ title }: { title: string }) => {
+  return (
+    <Pressable
+      style={[styles.tagItemFirst, styles.tagItem, styles.pokedYouTagItemBlack]}
+    >
+      <View style={styles.activeIndicatorDot} />
+      <StyledText style={styles.tagText} variant="c1-m">
+        {title}
+      </StyledText>
+    </Pressable>
   );
 };

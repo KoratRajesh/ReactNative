@@ -59,6 +59,7 @@ export const styles = StyleSheet.create({
 
   buttonContainer: {
     padding: dimensions[3],
+    paddingTop: 0,
     width: '100%',
   },
 
@@ -75,6 +76,8 @@ export const styles = StyleSheet.create({
   footerSection: {
     backgroundColor: colors.common.black,
     maxWidth: 281,
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
   },
 
   gradientContainer: {
@@ -89,6 +92,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
+    marginBottom: -0.5,
   },
 
   headerText: {
@@ -103,6 +107,7 @@ export const styles = StyleSheet.create({
   imageBackground: {
     height: 240,
     width: 281,
+    justifyContent: 'flex-end',
   },
 
   imageGradient: {
@@ -172,8 +177,8 @@ export const styles = StyleSheet.create({
   },
 
   pokedYouMessageContainer: {
-    backgroundColor: colors.background.white,
-    borderRadius: borderRadii.md,
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderRadius: borderRadii.sm,
     margin: dimensions[2],
     padding: dimensions[2],
     minHeight: 52,
@@ -193,7 +198,7 @@ export const styles = StyleSheet.create({
   },
 
   pokedYouTagItemBlack: {
-    backgroundColor: colors.common.black_80,
+    backgroundColor: colors.common.black_rgba,
   },
 
   pokedYouTitleRow: {
@@ -215,9 +220,9 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.common.white_11,
     borderRadius: borderRadii.md,
     flexDirection: 'row',
-    height: 32,
+    // height: 32,
     paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
+    paddingVertical: dimensions[1.5],
   },
 
   tagItemFirst: {
@@ -234,7 +239,7 @@ export const styles = StyleSheet.create({
   },
 
   tagsScrollContent: {
-    paddingHorizontal: dimensions[3],
+    paddingHorizontal: dimensions[2],
   },
 
   titleText: {

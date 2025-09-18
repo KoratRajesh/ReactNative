@@ -76,7 +76,6 @@ const CARDS_MAP = {
   TWO_X_MEMES: 0,
 };
 
-
 // Memoized selector for initData
 const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   config: data.userAppConfig,
@@ -89,9 +88,9 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
-  const {data: pokeProfiles} = useToPokeProfiles();
-  const PREMIUM_MAP: PremiumMap = useMemo(()=>{
-    if(pokeProfiles?.length){
+  const { data: pokeProfiles } = useToPokeProfiles();
+  const PREMIUM_MAP: PremiumMap = useMemo(() => {
+    if (pokeProfiles?.length) {
       return [
         {
           icon: require('@images/poke/PokeWithBg.webp'),
@@ -119,9 +118,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           key: 'TWO_X_MEMES',
           title: '2x profiles',
         },
-        
-      ]
-    }else{
+      ];
+    } else {
       return [
         {
           icon: require('@images/user-profile/ThunderCircle.webp'),
@@ -144,10 +142,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           key: 'TWO_X_MEMES',
           title: '2x profiles',
         },
-        
-      ]
+      ];
     }
-  },[pokeProfiles?.length])
+  }, [pokeProfiles?.length]);
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const ratingReviewRef = useRef<BottomSheetRef>(null);
@@ -689,29 +686,32 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 <StyledText style={styles.yoursubscriptionTitle} variant="h4">
                   Your subscription
                 </StyledText>
-                <View style={{flexDirection:'row',alignItems:'center'}}>
-                  {!!premiumPuchased && <View style={{marginRight:dimensions[2]}}>
-                     <MonetizationCard
+                <ScrollView
+                  horizontal
+                  contentContainerStyle={{ paddingHorizontal: dimensions[5] }}
+                  showsHorizontalScrollIndicator={false}
+                >
+                  {!!premiumPuchased && (
+                    <View style={{ marginRight: dimensions[2] }}>
+                      <MonetizationCard
                         key={'POKE'}
                         discount={offerdiscountPercentage}
                         discountAvailable={isOfferActive}
-                        icon={require('@images/poke/PokeWithBg.webp')}
+                        icon={require('@images/poke/poke-circle.webp')}
                         showChip={isIosSubscriptionOffersEnabled}
-                        title={pokeCount>0?`${pokeCount} Pokes left`:'Poke'}
-                        onPress={() =>
-                          navigateToPricing(
-                            'POKE',
-                            undefined
-                          )
+                        title={
+                          pokeCount > 0 ? `${pokeCount} Pokes left` : 'Poke'
                         }
+                        onPress={() => navigateToPricing('POKE', undefined)}
                       />
-                      </View>}
+                    </View>
+                  )}
 
-                <PurchaseCard
-                  navigateToSubscriptionDetails={onPressPremiumCard}
-                  onSuccess={onPaymentSuccess}
-                />
-                </View>
+                  <PurchaseCard
+                    navigateToSubscriptionDetails={onPressPremiumCard}
+                    onSuccess={onPaymentSuccess}
+                  />
+                </ScrollView>
               </View>
             </Show>
             {cardList}

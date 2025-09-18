@@ -171,85 +171,91 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                   }}
                   style={[
                     styles.imageBackground,
-                    !item.matchProfileHighlights?.length &&
-                      !item.otherUserProfile?.activityStatus && {
-                        height: 240 + 32,
-                      },
+                    // !item.matchProfileHighlights?.length &&
+                    // !item.otherUserProfile?.activityStatus &&
+                    {
+                      height: 240 + 32,
+                    },
                   ]}
                 >
                   <LinearGradient
-                    {...gradientProps.image}
-                    colors={gradientColors.image}
-                    style={styles.imageGradient}
+                    end={[0, 0]}
+                    locations={[0.0145, 0.1369, 0.2038, 0.254, 1]}
+                    start={[0, 1]}
+                    style={{ flex: 1 }}
+                    colors={[
+                      '#000000FF',
+                      '#00000099',
+                      '#00000033',
+                      '#00000000',
+                      '#00000000',
+                    ]}
                   >
-                    <View style={styles.imageSpacer} />
-                    <View style={styles.nameSection}>
-                      <StyledText style={styles.nameText} variant="h3">
-                        {item?.otherUserProfile?.firstName},{' '}
-                        {getAge(
-                          new Date(item?.otherUserProfile?.dob || Date.now)
+                    <>
+                      <View style={styles.imageSpacer} />
+                      <View style={styles.pokedYouNameContainer}>
+                        <StyledText style={styles.nameText} variant="h3">
+                          {item.otherUserProfile.firstName},{' '}
+                          {getAge(new Date(item.otherUserProfile.dob))}
+                        </StyledText>
+                        <FastImage
+                          source={require('@images/profile-verification-screen/verified-icon.webp')}
+                        />
+                      </View>
+
+                      <ScrollView
+                        horizontal
+                        nestedScrollEnabled
+                        contentContainerStyle={styles.tagsScrollContent}
+                        scrollEventThrottle={16}
+                        showsHorizontalScrollIndicator={false}
+                        style={{ flexGrow: 0 }}
+                      >
+                        {!!item.otherUserProfile?.activityStatus && (
+                          <ActiveTag
+                            title={item.otherUserProfile.activityStatus || ''}
+                          />
                         )}
-                      </StyledText>
-                      <FastImage
-                        source={require('@images/profile-verification-screen/verified-icon.webp')}
-                      />
-                    </View>
+                        {(item.matchProfileHighlights || []).map(
+                          (_item, index) => {
+                            return (
+                              <Pressable
+                                key={_item.text}
+                                style={[
+                                  styles.tagItem,
+                                  !item.otherUserProfile?.activityStatus &&
+                                  !index
+                                    ? styles.tagItemFirst
+                                    : styles.tagItemNotFirst,
+                                  styles.pokedYouTagItemBlack,
+                                  { height: 28 },
+                                ]}
+                              >
+                                {!!_item.iconUrl && (
+                                  <FastImage
+                                    source={{ uri: _item.iconUrl }}
+                                    style={{
+                                      height: dimensions[3],
+                                      width: dimensions[3],
+                                    }}
+                                  />
+                                )}
+                                <StyledText
+                                  style={styles.tagText}
+                                  variant="c1-m"
+                                >
+                                  {_item.text}
+                                </StyledText>
+                              </Pressable>
+                            );
+                          }
+                        )}
+                      </ScrollView>
+                    </>
+                    <View style={{ height: dimensions[3] }} />
                   </LinearGradient>
                 </ImageBackground>
-                {/* footer section */}
                 <View style={styles.footerSection}>
-                  {
-                    <ScrollView
-                      horizontal
-                      nestedScrollEnabled
-                      contentContainerStyle={styles.tagsScrollContent}
-                      scrollEventThrottle={16}
-                      showsHorizontalScrollIndicator={false}
-                    >
-                      {!!item.otherUserProfile?.activityStatus && (
-                        <ActiveTag
-                          title={item.otherUserProfile.activityStatus || ''}
-                        />
-                      )}
-                      {(item.matchProfileHighlights || []).map((_item) => {
-                        return (
-                          <Pressable
-                            key={`tag-${_item.text}`}
-                            style={[
-                              styles.tagItem,
-                              !item.otherUserProfile?.activityStatus
-                                ? styles.tagItemFirst
-                                : styles.tagItemNotFirst,
-                            ]}
-                          >
-                            {!!_item.iconUrl && (
-                              <FastImage
-                                resizeMode="contain"
-                                source={{ uri: _item.iconUrl }}
-                                style={{
-                                  height: _item?.text
-                                    ?.toLowerCase()
-                                    ?.includes('active')
-                                    ? dimensions[3 / 2]
-                                    : dimensions[3],
-
-                                  width: _item?.text
-                                    ?.toLowerCase()
-                                    ?.includes('active')
-                                    ? dimensions[3 / 2]
-                                    : dimensions[3],
-                                  marginRight: dimensions[1],
-                                }}
-                              />
-                            )}
-                            <StyledText style={styles.tagText} variant="c1-m">
-                              {_item.text}
-                            </StyledText>
-                          </Pressable>
-                        );
-                      })}
-                    </ScrollView>
-                  }
                   <View style={styles.buttonContainer}>
                     <PrimaryButton
                       label={'Poke ' + getPronoun(item.otherUserProfile.gender)}
@@ -315,11 +321,13 @@ const HeaderBackgroundSvg = React.memo(() => {
 
 const ActiveTag = ({ title }: { title: string }) => {
   return (
-    <View style={[styles.tagItemFirst, styles.tagItem]}>
+    <Pressable
+      style={[styles.tagItemFirst, styles.tagItem, styles.pokedYouTagItemBlack]}
+    >
       <View style={styles.activeIndicatorDot} />
       <StyledText style={styles.tagText} variant="c1-m">
         {title}
       </StyledText>
-    </View>
+    </Pressable>
   );
 };

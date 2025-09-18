@@ -83,7 +83,6 @@ import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { HeaderProfileButton } from '../../components';
 import { PokedYou, ToPoke } from './components/PokeSection';
 import FastImage from '@d11/react-native-fast-image';
-
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data: initData } = useFetchInitData();
@@ -492,22 +491,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       filter: mixpanelKey,
                     },
                   });
-                  if (pokeProfiles?.length) {
-                    if (syGrid && syGrid.length > 0) {
-                      const lastSectionIndex = syGrid.length - 1;
-                      const lastSection = syGrid[lastSectionIndex];
-                      const lastItemIndex = lastSection.data.length;
-
-                      sectionListRef.current?.scrollToLocation({
-                        itemIndex: lastItemIndex,
-                        sectionIndex: lastSectionIndex,
-                        animated: true,
-                        viewPosition: 0,
-                      });
-                    }
-                  } else {
-                    moreMatchesSheetRef.current?.present();
-                  }
+                  moreMatchesSheetRef.current?.present();
                   return;
                 }
                 navigateToMatchScreen(flattenedIndex, section.data[i]);
@@ -527,14 +511,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [
-      selectedChip,
-      checkIfIsRecentMatch,
-      navigateToMatchScreen,
-      queryClient,
-      pokeProfiles?.length,
-      syGrid,
-    ]
+    [selectedChip, checkIfIsRecentMatch, navigateToMatchScreen, queryClient]
   );
 
   const renderSectionHeader = useCallback(
@@ -882,10 +859,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   }
                 >
                   <>
-                    <PokeHeader
-                      u2_pokes_count={u2_pokes_count}
-                      onPress={onPokeHeaderPress}
-                    />
+                    {user?.gender === 'Male' && (
+                      <PokeHeader
+                        u2_pokes_count={u2_pokes_count}
+                        onPress={onPokeHeaderPress}
+                      />
+                    )}
                     {/* <Show when={showRefreshNudge}>
                   <RefreshNudge onClose={dismissRefreshNudge} />
                 </Show> */}
@@ -1219,11 +1198,13 @@ export const PokeHeader = React.memo(
                   flexShrink: 1,
                 }}
               >
-                {firstUserName} just poked you! See what{' '}
-                {profiles?.[0]?.otherUserProfile?.gender === 'Female'
-                  ? 'she'
-                  : 'he'}{' '}
-                said?
+                {source == 'meme-swipe'
+                  ? `${firstUserName} just poked you! See what ${
+                      profiles?.[0]?.otherUserProfile?.gender === 'Female'
+                        ? 'she'
+                        : 'he'
+                    } said?`
+                  : `${firstUserName} viewed your profile but didn’t react.`}
               </StyledText>
             </View>
           ) : (
@@ -1239,10 +1220,17 @@ export const PokeHeader = React.memo(
                 style={{
                   color: colors.primary.blueShadesBlue_1,
                   flexShrink: 1,
+                  borderWidth: 1,
+                  borderColor: colors.common.transparent,
                 }}
               >
-                {firstUserName} & {profiles.length - 1} others just poked you!
-                See what they said?
+                {source == 'meme-swipe'
+                  ? `${firstUserName} & ${
+                      profiles.length - 1
+                    } others just poked you! See what they said?`
+                  : `${firstUserName} & ${
+                      profiles.length - 1
+                    } others viewed your profile but didn’t react.`}
               </StyledText>
             </View>
           )}

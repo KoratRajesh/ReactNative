@@ -2,10 +2,12 @@ import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
-import Carousel from 'react-native-reanimated-carousel';
-import { Dimensions, Pressable, View } from 'react-native';
+import PagerView from 'react-native-pager-view';
+import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-const DATA = [
+import { useUserDetailsQuery } from '@hooks';
+import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
+const DATA_MALE = [
   {
     title: 'You Schmoozed her',
     subtitle: 'You send a Schmooze to someone you like',
@@ -32,9 +34,70 @@ const DATA = [
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-four.webp',
   },
 ];
-const width = Dimensions.get('window').width * 0.75;
+const DATA_FEMALE = [
+  {
+    title: 'You Schmoozed him',
+    subtitle: 'You send a Schmooze to someone you like',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-one.webp',
+  },
+  {
+    title: 'He’s yet to Schmooze',
+    subtitle: 'He has viewed your profile but didn’t Schmooze back yet!',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-two.webp',
+  },
+  {
+    title: 'Poke to stand out',
+    subtitle: 'Your profile caught his eye. With a Poke, he might say yes!',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-three.webp',
+  },
+  {
+    title: 'Try Poke now',
+    subtitle:
+      'We suggest profiles for you to POKE  with a free AI compliment. ',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-four.webp',
+  },
+];
+const DATA_NON_BINARY = [
+  {
+    title: 'You Schmoozed them',
+    subtitle: 'You send a Schmooze to someone you like',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-one.webp',
+  },
+  {
+    title: 'They yet to Schmooze',
+    subtitle: 'She has viewed your profile but didn’t Schmooze back yet!',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-two.webp',
+  },
+  {
+    title: 'Poke to stand out',
+    subtitle: 'Your profile caught there eye. With a Poke, they might say yes!',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-three.webp',
+  },
+  {
+    title: 'Try Poke now',
+    subtitle:
+      'We suggest profiles for you to POKE  with a free AI compliment. ',
+    image:
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-four.webp',
+  },
+];
+
 const AboutPoke = () => {
-  const carouselRef = useRef(null);
+  const { data: userData } = useUserDetailsQuery();
+  const DATA =
+    userData?.gender === 'Male'
+      ? DATA_MALE
+      : userData?.gender === 'Female'
+      ? DATA_FEMALE
+      : DATA_NON_BINARY;
+  const pagerRef = useRef<PagerView>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const renderItem = useCallback(({ item }: { item: typeof DATA[number] }) => {
@@ -57,8 +120,8 @@ const AboutPoke = () => {
             resizeMode="cover"
             source={{ uri: item.image }}
             style={{
-              width: 281,
-              height: 230,
+              width: 295,
+              height: 204,
             }}
           />
         </LinearGradient>
@@ -87,19 +150,34 @@ const AboutPoke = () => {
   }, []);
   return (
     <Pressable
-      style={{ alignSelf: 'center', backgroundColor: colors.background.white }}
+      style={{
+        alignSelf: 'center',
+        backgroundColor: colors.background.white,
+        overflow: 'hidden',
+      }}
     >
-      <Carousel
-        ref={carouselRef}
-        pagingEnabled
-        data={DATA}
-        height={310}
-        loop={false}
-        renderItem={renderItem}
+      <PagerView
+        ref={pagerRef}
+        initialPage={0}
+        style={{ width: WINDOW_WIDTH * 0.7, aspectRatio: 335 / 351 }}
         testID={'xxx'}
-        width={width}
-        onSnapToItem={setSelectedIndex}
-      />
+        onPageSelected={(e) => setSelectedIndex(e.nativeEvent.position)}
+      >
+        {DATA.map((item) => (
+          <View
+            key={`pager-item-${item.title.replace(/\s+/g, '-').toLowerCase()}`}
+            style={{
+              flex: 1,
+              borderRadius: borderRadii.lg,
+              overflow: 'hidden',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {renderItem({ item })}
+          </View>
+        ))}
+      </PagerView>
       <View
         style={{
           width: '100%',
@@ -121,7 +199,7 @@ const AboutPoke = () => {
           >
             {DATA.map((item, i) => (
               <View
-                key={item}
+                key={`dot-${item.title.replace(/\s+/g, '-').toLowerCase()}`}
                 style={{
                   aspectRatio: 1,
                   borderRadius: 5,
