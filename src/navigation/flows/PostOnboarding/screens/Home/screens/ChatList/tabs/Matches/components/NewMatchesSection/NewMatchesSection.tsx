@@ -45,6 +45,10 @@ const NewMatchesSection = () => {
   }, [initData?.newMatchExpiryTimeHours]);
 
   const isFocused = useIsFocused();
+  const { data: selfUserId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   const realm = useRealm();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
@@ -95,15 +99,21 @@ const NewMatchesSection = () => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
+        filteredObjects
+          .map((m) => JSON.parse(m.chatroom as string))
+          .filter(
+            (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
+          ) as ChatRoom[]
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+          collection
+            .map((m) => JSON.parse(m.chatroom as string))
+            .filter(
+              (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
+            ) as ChatRoom[]
         )
       );
     });
@@ -111,7 +121,7 @@ const NewMatchesSection = () => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, selfUserId]);
 
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
   const [userName, setUserName] = useState('');
@@ -128,11 +138,6 @@ const NewMatchesSection = () => {
     setIsModalVisible(false);
     mutate({ firstTimeNewMatchModalShown: true });
   };
-
-  const { data: selfUserId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-    notifyOnChangeProps: ['data'],
-  });
 
   const isEmpty = chatrooms ? chatrooms.length === 0 : true;
   const dataToRender = useMemo(() => {

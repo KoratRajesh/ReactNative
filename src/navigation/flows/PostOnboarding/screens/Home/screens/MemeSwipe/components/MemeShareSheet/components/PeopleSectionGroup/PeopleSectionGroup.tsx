@@ -42,6 +42,10 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   });
 
   const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   const realm = useRealm();
   useEffect(() => {
@@ -54,6 +58,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       return objects
         .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
         .filter((chatroom) => {
+          if (chatroom.dismissedUserIds?.includes(userId)) return false;
           const isVisible =
             !chatroom?.invisibleToUserIds ||
             chatroom.invisibleToUserIds.length === 0;
@@ -74,7 +79,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),

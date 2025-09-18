@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
 
-import { sortChatRoomList } from '@hooks';
+import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { constants, dimensions } from '@foundation';
@@ -18,6 +18,10 @@ import { useContactsPermission } from '@navigation/flows/PostOnboarding/screens/
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>();
   const realm = useRealm();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -29,6 +33,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
       return objects
         .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
         .filter((chatroom) => {
+          if (chatroom.dismissedUserIds?.includes(userId)) return false;
           const isVisible =
             !chatroom?.invisibleToUserIds ||
             chatroom.invisibleToUserIds.length === 0;
@@ -49,7 +54,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const hasNoChats = chatList?.length === 0;
 

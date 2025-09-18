@@ -52,6 +52,11 @@ const MatchesTab = ({
 }: Props) => {
   const [showAskAiFloatingButton, setShowAskAiFloatingButton] = useState(false);
   const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
     hasOutreach: false,
@@ -71,22 +76,26 @@ const MatchesTab = ({
 
   const realm = useRealm();
 
-  const calculateHasMatches = useCallback((list) => {
-    if (!list) return;
-    if (list.length === 0) return;
+  const calculateHasMatches = useCallback(
+    (list) => {
+      if (!list) return;
+      if (list.length === 0) return;
 
-    const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
-    const hasMatches = list.some(
-      (chatroom) =>
-        chatroom.type === 'MATCH' ||
-        chatroom.type === 'REWARDS' ||
-        chatroom.type === 'EXTERNAL'
-    );
-    setChatRoomBooleans({
-      hasMatches,
-      hasOutreach,
-    });
-  }, []);
+      const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
+      const hasMatches = list.some(
+        (chatroom) =>
+          (!chatroom.dismissedUserIds?.includes(userId) &&
+            chatroom.type === 'MATCH') ||
+          chatroom.type === 'REWARDS' ||
+          chatroom.type === 'EXTERNAL'
+      );
+      setChatRoomBooleans({
+        hasMatches,
+        hasOutreach,
+      });
+    },
+    [userId]
+  );
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -201,6 +210,7 @@ const ChatRoomSheet = React.memo(
               const hasMessage = !!chatroom?.lastMessageDetails;
               return (
                 !chatroom.userIds?.includes(filterId) &&
+                !chatroom.dismissedUserIds?.includes(userId) &&
                 !chatroom?.invisibleToUserIds?.length &&
                 !chatroom?.isDeleted &&
                 !chatroom?.isClosed &&
@@ -222,6 +232,7 @@ const ChatRoomSheet = React.memo(
                 const hasMessage = !!chatroom?.lastMessageDetails;
                 return (
                   !chatroom.userIds?.includes(filterId) &&
+                  !chatroom.dismissedUserIds?.includes(userId) &&
                   !chatroom?.invisibleToUserIds?.length &&
                   !chatroom?.isDeleted &&
                   !chatroom?.isClosed &&
@@ -231,7 +242,7 @@ const ChatRoomSheet = React.memo(
           )
         );
       });
-    }, [realm]);
+    }, [realm, userId]);
     useEffect(() => {
       if (chatrooms.length) {
         setShowAskAiFloatingButton(true);

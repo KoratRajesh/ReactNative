@@ -29,6 +29,7 @@ const AvatarList = ({ onSharePress }: Props) => {
       return objects
         .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
         .filter((chatroom) => {
+          if (chatroom.dismissedUserIds?.includes(userId)) return false;
           const isVisible =
             !chatroom?.invisibleToUserIds ||
             chatroom.invisibleToUserIds.length === 0;
@@ -49,7 +50,7 @@ const AvatarList = ({ onSharePress }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const profileUrls: string[] = useMemo(() => {
     // Get the profilePicUrl of each user in the filtered list

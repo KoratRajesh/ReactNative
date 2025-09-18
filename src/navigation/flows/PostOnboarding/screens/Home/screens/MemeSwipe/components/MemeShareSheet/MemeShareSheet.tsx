@@ -5,7 +5,11 @@ import {
   ShareWithContactsSheetContent,
 } from './components';
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { sortChatRoomList, useJoinedCommunitiesQuery } from '@hooks';
+import {
+  sortChatRoomList,
+  useJoinedCommunitiesQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { ChatRoom } from '@types';
 import type { Props } from './types';
@@ -42,6 +46,10 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
     const realm = useRealm();
+    const { data: userId } = useUserDetailsQuery({
+      select: (data) => data.userId,
+      notifyOnChangeProps: ['data'],
+    });
 
     useEffect(() => {
       const messageObject = realm.objects('Chatroom');
@@ -53,6 +61,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         return objects
           .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
           .filter((chatroom) => {
+            if (chatroom.dismissedUserIds?.includes(userId)) return false;
             const isVisible =
               !chatroom?.invisibleToUserIds ||
               chatroom.invisibleToUserIds.length === 0;
@@ -73,7 +82,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       return () => {
         filteredObjects.removeAllListeners();
       };
-    }, [realm]);
+    }, [realm, userId]);
 
     return (
       <>

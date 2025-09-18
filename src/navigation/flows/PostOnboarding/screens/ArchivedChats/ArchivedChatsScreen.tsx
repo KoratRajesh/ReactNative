@@ -44,6 +44,10 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const [userName, setUserName] = useState('');
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const { data: selfUserId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -54,15 +58,21 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
+        filteredObjects
+          .map((m) => JSON.parse(m.chatroom as string))
+          .filter(
+            (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
+          ) as ChatRoom[]
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+          collection
+            .map((m) => JSON.parse(m.chatroom as string))
+            .filter(
+              (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
+            ) as ChatRoom[]
         )
       );
     });
@@ -77,7 +87,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     // return () => {
     //   // Clean up the listener when the component unmounts
     // };
-  }, [realm]);
+  }, [realm, selfUserId]);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsArchivedScreen,

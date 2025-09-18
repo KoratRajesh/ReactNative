@@ -23,9 +23,9 @@ import styles from './styles';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  useBlockUserMutation,
   useFetchAvailableItems,
   useFetchInitData,
+  useHideRematchMutation,
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
@@ -85,11 +85,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.usermatchType,
   ]);
 
-  const { mutateAsync: dismissChatroom, isLoading: isDeleting } =
-    useBlockUserMutation({
-      onSuccess: navigateBack,
-    });
-
+  const { mutate: dismissChatroom } = useHideRematchMutation();
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
     onSuccess: (data) => {
       if (data.is_activated_now) {
@@ -171,9 +167,11 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
       eventName: 'Dismiss Chatroom',
     });
     dismissChatroom({
-      userId: matchId,
-      reportedFromFlow: 'expired_match',
+      chatRoomId: matchChatRoomId,
     });
+    setTimeout(() => {
+      navigateBack();
+    }, 500);
   };
 
   useEffect(() => {

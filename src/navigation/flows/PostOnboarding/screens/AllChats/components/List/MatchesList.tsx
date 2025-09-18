@@ -1,4 +1,8 @@
-import { sortChatRoomList, useChatListQuery } from '@hooks';
+import {
+  sortChatRoomList,
+  useChatListQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useEffect, useState } from 'react';
 
 import { ChatRoom } from '@types';
@@ -14,6 +18,10 @@ const MatchesList = ({ onTilePress }: Props) => {
   });
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const { data: selfUserId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   const realm = useRealm();
   useEffect(() => {
@@ -28,7 +36,9 @@ const MatchesList = ({ onTilePress }: Props) => {
         filteredObjects
           .map((m) => JSON.parse(m.chatroom as string))
           .filter(
-            (chatroom) => !chatroom.userIds?.includes(filterId)
+            (chatroom) =>
+              !chatroom.dismissedUserIds?.includes(selfUserId) &&
+              !chatroom.userIds?.includes(filterId)
           ) as ChatRoom[]
       )
     );
@@ -38,7 +48,9 @@ const MatchesList = ({ onTilePress }: Props) => {
           collection
             .map((m) => JSON.parse(m.chatroom as string))
             .filter(
-              (chatroom) => !chatroom.userIds?.includes(filterId)
+              (chatroom) =>
+                !chatroom.dismissedUserIds?.includes(selfUserId) &&
+                !chatroom.userIds?.includes(filterId)
             ) as ChatRoom[]
         )
       );
@@ -51,7 +63,7 @@ const MatchesList = ({ onTilePress }: Props) => {
     // return () => {
     //   // Clean up the listener when the component unmounts
     // };
-  }, [realm]);
+  }, [realm, selfUserId]);
   return <TileList data={chatrooms} onTilePress={onTilePress} />;
 };
 
