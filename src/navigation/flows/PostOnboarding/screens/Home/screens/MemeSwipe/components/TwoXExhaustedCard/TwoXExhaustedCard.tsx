@@ -21,7 +21,7 @@ import useSendNotifyOnLimitsRenewal from '@hooks/userDetails/useNotifyOnLimitsRe
  3. Common case for exhaustion_with_enough_profiles,exhaustion_with_enough_profiles,user_per_day_exhaustion,exhaustion_prompt_for_purchase
  */
 
-const TwoXExhaustedCard = ({ isFirstCard }: Props) => {
+const TwoXExhaustedCard = ({ isFirstCard, exhaustionLimit }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const { mutateAsync } = useSendNotifyOnLimitsRenewal({});
 
@@ -79,9 +79,12 @@ const TwoXExhaustedCard = ({ isFirstCard }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeExhaustion,
         eventName: '2x supply exhausted',
+        properties: exhaustionLimit
+          ? { exhaustion_limit: exhaustionLimit }
+          : {},
       });
     }
-  }, [isFirstCard]);
+  }, [exhaustionLimit, isFirstCard]);
 
   const onTapInsight = () => {
     navigation.navigate('MemePersonalityInsights', {

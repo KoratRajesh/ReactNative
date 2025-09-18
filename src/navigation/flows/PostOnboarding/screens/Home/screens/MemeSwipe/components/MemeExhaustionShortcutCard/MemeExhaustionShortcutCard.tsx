@@ -12,7 +12,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
 
-const MemeExhaustionShortcutCard = ({ isFirstCard }: Props) => {
+const MemeExhaustionShortcutCard = ({
+  isFirstCard,
+  exhaustionLimit,
+}: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const lottieRef = useRef<AnimatedLottieView>(null);
   const [isSecondPlay, setIsSecondPlay] = useState(false);
@@ -38,9 +41,12 @@ const MemeExhaustionShortcutCard = ({ isFirstCard }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Shortcut,
         eventName: '2x exhaust appear',
+        properties: exhaustionLimit
+          ? { exhaustion_limit: exhaustionLimit }
+          : {},
       });
     }
-  }, [isFirstCard]);
+  }, [exhaustionLimit, isFirstCard]);
 
   const onTapInsight = () => {
     navigation.navigate('MemePersonalityInsights', {
@@ -52,6 +58,7 @@ const MemeExhaustionShortcutCard = ({ isFirstCard }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Exhaust buy CTA',
+      properties: exhaustionLimit ? { exhaustion_limit: exhaustionLimit } : {},
     });
     navigation.navigate('Home', {
       screen: 'Shortcut',
