@@ -342,6 +342,10 @@ interface UserAppConfig {
     modalShownCount: number;
     modalShownDate: string;
   };
+  bookmarkIntro: {
+    introModalShown: boolean;
+    tooltipShown: boolean;
+  };
 }
 
 interface Chat {

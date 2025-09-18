@@ -1,10 +1,11 @@
-import { Animated, View } from 'react-native';
+import { Animated, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import {
   BackWithShaftIcon,
   BookmarkIcon,
   PreferenceIcon,
+  StyledText,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -14,9 +15,42 @@ import type { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { Props } from './types';
+import { useCallback, useEffect, useState } from 'react';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
+import Tip from '@components/oasis/Tooltip/Tip';
 
 const Header = ({ opacity }: Props) => {
   const { top } = useSafeAreaInsets();
+  const { data: config } = useFetchInitData();
+  const { mutate: initData } = useInitDataMutation();
+
+  const bookmarkIntroShown =
+    !!config?.userAppConfig?.bookmarkIntro?.introModalShown;
+  const bookmarkTooltipShown =
+    !!config?.userAppConfig?.bookmarkIntro?.tooltipShown;
+  const [showBookmarkTooltip, setShowBookmarkTooltip] = useState(false);
+
+  useEffect(() => {
+    if (bookmarkIntroShown && !bookmarkTooltipShown) {
+      setTimeout(() => {
+        setShowBookmarkTooltip(true);
+      }, 100);
+    }
+  }, [bookmarkIntroShown, bookmarkTooltipShown]);
+
+  const updateBookmarkIntroStatus = useCallback(() => {
+    if (!bookmarkTooltipShown) {
+      setTimeout(() => {
+        initData({
+          bookmarkIntro: {
+            introModalShown: true,
+            tooltipShown: true,
+          },
+        });
+      }, 300);
+    }
+  }, [bookmarkTooltipShown, initData]);
+
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
     paddingBottom: dimensions[3],
@@ -28,6 +62,15 @@ const Header = ({ opacity }: Props) => {
       navigation.goBack();
     }
   };
+
+  const onTapIntroBookmark = useCallback(
+    (openBookmark: boolean) => {
+      setShowBookmarkTooltip(false);
+      if (openBookmark) navigation.navigate('UserProfileBookmarks');
+      updateBookmarkIntroStatus();
+    },
+    [navigation, updateBookmarkIntroStatus]
+  );
 
   const navigateToSettingsScreen = () => {
     // AnalyticsManager.logEvent({
@@ -79,6 +122,46 @@ const Header = ({ opacity }: Props) => {
           />
         </View>
       </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showBookmarkTooltip}
+      >
+        <Pressable
+          style={styles.bgWrapper}
+          onPress={() => onTapIntroBookmark(false)}
+        />
+        <View style={styles.screenWrap}>
+          <View style={styles.bookmarkIconWrap}>
+            <TopNavIconButton
+              size="md"
+              icon={
+                <BookmarkIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[5]}
+                  strokeWidth={2.4}
+                />
+              }
+              onPress={() => onTapIntroBookmark(true)}
+            />
+          </View>
+          <View>
+            <View style={styles.tipWrapper}>
+              <Tip
+                color={colors.greenShades.gShadesGreen_10}
+                size={dimensions[2]}
+                tipPosition="up"
+              />
+            </View>
+            <View style={styles.bookmarkInfoWrap}>
+              <StyledText variant="b2-m">
+                All bookmarked memes saved here
+              </StyledText>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };

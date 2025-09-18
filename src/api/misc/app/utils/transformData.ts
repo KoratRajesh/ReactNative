@@ -390,6 +390,12 @@ const transformInitData = (rawData: Init_Raw) => {
         modalShownDate:
           rawData.user_app_config?.shortcutNudgeModal?.modalShownDate ?? '',
       },
+      bookmarkIntro: {
+        introModalShown:
+          rawData.user_app_config.bookmarkIntro?.introModalShown ?? false,
+        tooltipShown:
+          rawData.user_app_config?.bookmarkIntro?.tooltipShown ?? false,
+      },
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
