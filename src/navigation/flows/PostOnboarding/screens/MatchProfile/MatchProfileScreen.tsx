@@ -85,7 +85,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.usermatchType,
   ]);
 
-  const { mutateAsync: deleteChatroom, isLoading: isDeleting } =
+  const { mutateAsync: dismissChatroom, isLoading: isDeleting } =
     useBlockUserMutation({
       onSuccess: navigateBack,
     });
@@ -165,12 +165,12 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onPressDeleteChatroom = () => {
+  const onPressDismissChatroom = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
-      eventName: 'Delete Chatroom',
+      eventName: 'Dismiss Chatroom',
     });
-    deleteChatroom({
+    dismissChatroom({
       userId: matchId,
       reportedFromFlow: 'expired_match',
     });
@@ -237,7 +237,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
                 isLoading={isRemathcing}
                 name={name}
                 totalTime={totalTime}
-                onPressDeleteChatroom={onPressDeleteChatroom}
+                onPressDismissChatroom={onPressDismissChatroom}
                 onPressRematch={onPressRematch}
               />
             </Show>
@@ -336,7 +336,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
 const RematchView = React.memo(
   ({
     onPressRematch,
-    onPressDeleteChatroom,
+    onPressDismissChatroom,
     isLoading,
     isDeleting,
     availableRematch,
@@ -374,15 +374,13 @@ const RematchView = React.memo(
             onPress={onPressRematch}
           />
           <Pressable
-            style={styles.deleteChatroom}
-            onPress={onPressDeleteChatroom}
+            style={styles.dismissChatroom}
+            onPress={onPressDismissChatroom}
           >
             <Show when={isDeleting}>
               <ActivityIndicator color={colors.semantics.cinnamonRedRed_1} />
             </Show>
-            <StyledText style={styles.deleteChatroomTitle}>
-              Delete chatroom
-            </StyledText>
+            <StyledText style={styles.dismissChatroomTitle}>Dismiss</StyledText>
           </Pressable>
         </View>
       </View>

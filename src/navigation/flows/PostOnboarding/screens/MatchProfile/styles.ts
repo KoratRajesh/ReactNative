@@ -6,14 +6,14 @@ const styles = StyleSheet.create({
   buttonsWrap: {
     gap: dimensions[1],
   },
-  deleteChatroom: {
+  dismissChatroom: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
     height: dimensions[8],
     justifyContent: 'center',
   },
-  deleteChatroomTitle: {
+  dismissChatroomTitle: {
     color: colors.semantics.cinnamonRedRed_1,
   },
   refreshIcon: { transform: [{ rotate: '90deg' }] },
