@@ -58,7 +58,6 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       return objects
         .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
         .filter((chatroom) => {
-          if (chatroom.dismissedUserIds?.includes(userId)) return false;
           const isVisible =
             !chatroom?.invisibleToUserIds ||
             chatroom.invisibleToUserIds.length === 0;
@@ -68,7 +67,10 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
             (chatroom?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
-          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          const isActive = hasLastMessage || msLeft > 0;
           return isActive;
         });
     };

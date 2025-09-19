@@ -12,7 +12,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
 import type { Props } from './types';
 import { Pressable, View } from 'react-native';
-import { dimensions } from '@foundation';
+import { constants, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -89,14 +89,28 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
     );
     const updateHasArchivedChats = (collection) => {
-      setHasArchivedChats(collection.length > 0);
+      const validChats = collection.filter((chatroom) => {
+        if (chatroom.type === 'MATCH') {
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(
+            userData?.userId ?? -1
+          );
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+        }
+        return true;
+      });
+      setHasArchivedChats(validChats.length > 0);
     };
     updateHasArchivedChats(filtered);
     filtered.addListener((collection) => updateHasArchivedChats(collection));
     return () => {
       filtered.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userData?.userId]);
 
   useEffect(() => {
     const query = firestore()

@@ -44,7 +44,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const [userName, setUserName] = useState('');
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-  const { data: selfUserId } = useUserDetailsQuery({
+  const { data: selfUserId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
@@ -59,20 +59,35 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     setChatrooms(
       sortChatRoomList(
         filteredObjects
-          .map((m) => JSON.parse(m.chatroom as string))
-          .filter(
-            (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
-          ) as ChatRoom[]
+          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+          .filter((chatroom) => {
+            const msLeft =
+              (chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+            const hasLastMessage = !!chatroom?.lastMessageDetails;
+            if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+            return true;
+          })
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
           collection
-            .map((m) => JSON.parse(m.chatroom as string))
-            .filter(
-              (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
-            ) as ChatRoom[]
+            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+            .filter((chatroom) => {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed =
+                chatroom.dismissedUserIds?.includes(selfUserId);
+              const hasLastMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+              return true;
+            })
         )
       );
     });

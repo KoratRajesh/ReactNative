@@ -82,13 +82,19 @@ const MatchesTab = ({
       if (list.length === 0) return;
 
       const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
-      const hasMatches = list.some(
-        (chatroom) =>
-          (!chatroom.dismissedUserIds?.includes(userId) &&
-            chatroom.type === 'MATCH') ||
-          chatroom.type === 'REWARDS' ||
-          chatroom.type === 'EXTERNAL'
-      );
+      const hasMatches = list.some((chatroom) => {
+        if (chatroom.type === 'MATCH') {
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          return true;
+        }
+        return chatroom.type === 'REWARDS' || chatroom.type === 'EXTERNAL';
+      });
       setChatRoomBooleans({
         hasMatches,
         hasOutreach,
@@ -203,14 +209,15 @@ const ChatRoomSheet = React.memo(
           filteredObjects
             .map((m) => JSON.parse(m.chatroom as string))
             .filter((chatroom) => {
-              const expiryAt =
-                chatroom?.expireAfter ??
-                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
-              const msLeft = expiryAt - Date.now();
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed = chatroom.dismissedUserIds?.includes(userId);
               const hasMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasMessage && isDismissed) return false;
               return (
                 !chatroom.userIds?.includes(filterId) &&
-                !chatroom.dismissedUserIds?.includes(userId) &&
                 !chatroom?.invisibleToUserIds?.length &&
                 !chatroom?.isDeleted &&
                 !chatroom?.isClosed &&
@@ -225,14 +232,15 @@ const ChatRoomSheet = React.memo(
             collection
               .map((m) => JSON.parse(m.chatroom as string))
               .filter((chatroom) => {
-                const expiryAt =
-                  chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
-                const msLeft = expiryAt - Date.now();
+                const msLeft =
+                  (chatroom?.expireAfter ??
+                    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                  Date.now();
+                const isDismissed = chatroom.dismissedUserIds?.includes(userId);
                 const hasMessage = !!chatroom?.lastMessageDetails;
+                if (msLeft < 0 && !hasMessage && isDismissed) return false;
                 return (
                   !chatroom.userIds?.includes(filterId) &&
-                  !chatroom.dismissedUserIds?.includes(userId) &&
                   !chatroom?.invisibleToUserIds?.length &&
                   !chatroom?.isDeleted &&
                   !chatroom?.isClosed &&

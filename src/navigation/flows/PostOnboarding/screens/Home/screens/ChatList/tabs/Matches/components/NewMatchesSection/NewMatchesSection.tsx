@@ -45,7 +45,7 @@ const NewMatchesSection = () => {
   }, [initData?.newMatchExpiryTimeHours]);
 
   const isFocused = useIsFocused();
-  const { data: selfUserId } = useUserDetailsQuery({
+  const { data: selfUserId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
@@ -100,20 +100,33 @@ const NewMatchesSection = () => {
     setChatrooms(
       sortChatRoomList(
         filteredObjects
-          .map((m) => JSON.parse(m.chatroom as string))
-          .filter(
-            (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
-          ) as ChatRoom[]
+          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+          .filter((chatroom) => {
+            const msLeft =
+              (chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+            if (msLeft < 0 && isDismissed) return false;
+            return true;
+          })
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
           collection
-            .map((m) => JSON.parse(m.chatroom as string))
-            .filter(
-              (chatroom) => !chatroom.dismissedUserIds?.includes(selfUserId)
-            ) as ChatRoom[]
+            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+            .filter((chatroom) => {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed =
+                chatroom.dismissedUserIds?.includes(selfUserId);
+              if (msLeft < 0 && isDismissed) return false;
+              return true;
+            })
         )
       );
     });
