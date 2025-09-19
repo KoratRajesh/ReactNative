@@ -42,7 +42,7 @@ const PokedYou = ({
           </StyledText>
         </View>
         <StyledText variant="b2-i">
-          Schmooze if he matches your vibe!
+          Schmooze if they match your vibe!
         </StyledText>
       </View>
       <View style={styles.pokedYouSpacer} />
@@ -62,6 +62,9 @@ const PokedYou = ({
               )}
               <Pressable
                 onPress={() => {
+                  if (shouldRenderBlurView) {
+                    return;
+                  }
                   navigateToMatchScreen(index, item);
                 }}
               >

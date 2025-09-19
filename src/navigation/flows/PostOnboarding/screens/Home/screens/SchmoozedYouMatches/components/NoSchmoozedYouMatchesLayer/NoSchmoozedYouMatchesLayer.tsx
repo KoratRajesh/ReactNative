@@ -42,7 +42,11 @@ const disablePressStates = new Set([
 ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
-  const { data: pokeProfiles, isLoading } = useToPokeProfiles();
+  const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
@@ -279,7 +283,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   return (
     <>
       <Show
-        when={nudgeCards.length > 0}
+        when={nudgeCards.length > 0 && !pokeProfiles?.length}
         fallback={
           <View style={{ flex: 1 }}>
             <Animated.View

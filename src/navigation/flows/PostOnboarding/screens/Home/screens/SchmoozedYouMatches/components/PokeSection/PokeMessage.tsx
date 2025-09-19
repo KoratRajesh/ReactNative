@@ -23,7 +23,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useFetchInitData, useGetAIComplimentQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useGetAIComplimentQuery,
+  useInitDataMutation,
+} from '@hooks';
 import { TextInputProps } from 'react-native';
 import { NativeViewGestureHandlerProps } from 'react-native-gesture-handler';
 import AnimatedLottieView from 'lottie-react-native';
@@ -37,7 +41,8 @@ const PokeMessage = React.memo(
     onSend: (text: string) => void;
     otherUserId: number;
   }) => {
-    const { data: initData } = useFetchInitData();
+    const { mutate: initDataMutation } = useInitDataMutation();
+    const { data: configData } = useFetchInitData();
     const inputRefs = useRef<
       | ForwardRefExoticComponent<
           TextInputProps &
@@ -86,22 +91,25 @@ const PokeMessage = React.memo(
     const renderItem = useCallback(
       ({ item, index }: { item: string; index: number }) => {
         return (
-          <TextInput
-            key={`${index}`}
-            ref={(ref) => {
-              if (inputRefs.current) {
-                inputRefs.current[index] = ref;
-              }
-            }}
-            multiline
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoFocus={index === carouselIndex}
-            placeholder=""
-            style={styles.pokeMessageTextInput}
-            value={item}
-            onChangeText={onChangeText}
-          />
+          <View style={styles.inputWrap}>
+            <TextInput
+              key={`${index}`}
+              ref={(ref) => {
+                if (inputRefs.current) {
+                  inputRefs.current[index] = ref;
+                }
+              }}
+              multiline
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoFocus={index === carouselIndex}
+              maxLength={200}
+              placeholder=""
+              style={styles.input}
+              value={item}
+              onChangeText={onChangeText}
+            />
+          </View>
         );
       },
       [carouselIndex, onChangeText]
@@ -254,7 +262,6 @@ const PokeMessage = React.memo(
                     eventName: 'Ask AI- Retry Button',
                     properties: {
                       retries: retryCount,
-                      gender: initData.gender,
                     },
                   });
                 }, 1000);
@@ -290,7 +297,13 @@ const PokeMessage = React.memo(
                   eventName: 'Ask AI- Send Poke',
                   properties: {
                     option_index: carouselIndex + 1,
-                    gender: initData.gender,
+                  },
+                });
+                initDataMutation({
+                  poke: {
+                    previousPokeDate: Date.now(),
+                    showPokeIntro:
+                      configData?.userAppConfig?.poke?.showPokeIntro ?? false,
                   },
                 });
                 onSend(inputTextList[carouselIndex]);

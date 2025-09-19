@@ -13,9 +13,8 @@ import { SyBucket } from '@api/v5/matches/types';
 import { getSchmoozedYouBucketedMatches } from '@api';
 import useFetchSYFilters from './useFetchSYFilters';
 import { useQueryClient } from '@providers';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useToPokeProfiles } from '@hooks/poke';
-import { useFetchInitData } from '@hooks';
 
 export type SchmoozedYouFilterFieldFlags = {
   isHometownUpdated: boolean; //Filled from SY if empty
@@ -44,8 +43,11 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
-  const { data: pokeProfiles } = useToPokeProfiles();
-  const { data: initData } = useFetchInitData();
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const authToken = useAuth((auth) => auth.token);
   const hasSentRefreshEvent = useRef(false);
   const { data: syFilters } = useFetchSYFilters({});
@@ -75,8 +77,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         total_remaining_count: totalRemainingCount,
         total_matches: totalMatches,
         total_u2_pokes: pokedProfiles_u2,
-        total_poke_profiles: pokeProfiles,
-        gender: initData.gender,
+        total_poke_profiles: pokeProfiles?.length,
       },
     });
   };

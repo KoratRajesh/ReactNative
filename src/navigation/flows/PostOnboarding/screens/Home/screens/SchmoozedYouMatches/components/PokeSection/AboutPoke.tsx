@@ -12,26 +12,26 @@ const DATA_MALE = [
     title: 'You Schmoozed her',
     subtitle: 'You send a Schmooze to someone you like',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-one.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-male-1.webp',
   },
   {
     title: 'She’s yet to Schmooze',
     subtitle: 'She has viewed your profile but didn’t Schmooze back yet!',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-two.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-male-2.webp',
   },
   {
     title: 'Poke to stand out',
     subtitle: 'Your profile caught her eye. With a Poke, she might say yes!',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-three.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-male-3.webp',
   },
   {
     title: 'Try Poke now',
     subtitle:
       'We suggest profiles for you to POKE  with a free AI compliment. ',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-four.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-male-4.webp',
   },
 ];
 const DATA_FEMALE = [
@@ -39,26 +39,26 @@ const DATA_FEMALE = [
     title: 'You Schmoozed him',
     subtitle: 'You send a Schmooze to someone you like',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-one.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-1.webp',
   },
   {
     title: 'He’s yet to Schmooze',
     subtitle: 'He has viewed your profile but didn’t Schmooze back yet!',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-two.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-2.webp',
   },
   {
     title: 'Poke to stand out',
     subtitle: 'Your profile caught his eye. With a Poke, he might say yes!',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-three.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-3.webp',
   },
   {
     title: 'Try Poke now',
     subtitle:
       'We suggest profiles for you to POKE  with a free AI compliment. ',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-four.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-4.webp',
   },
 ];
 const DATA_NON_BINARY = [
@@ -66,26 +66,26 @@ const DATA_NON_BINARY = [
     title: 'You Schmoozed them',
     subtitle: 'You send a Schmooze to someone you like',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-one.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-1.webp',
   },
   {
     title: 'They yet to Schmooze',
     subtitle: 'She has viewed your profile but didn’t Schmooze back yet!',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-two.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-2.webp',
   },
   {
     title: 'Poke to stand out',
     subtitle: 'Your profile caught there eye. With a Poke, they might say yes!',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-three.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-3.webp',
   },
   {
     title: 'Try Poke now',
     subtitle:
       'We suggest profiles for you to POKE  with a free AI compliment. ',
     image:
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/poke-intro-four.webp',
+      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/poke/intro-female-4.webp',
   },
 ];
 
@@ -102,7 +102,14 @@ const AboutPoke = () => {
 
   const renderItem = useCallback(({ item }: { item: typeof DATA[number] }) => {
     return (
-      <Pressable style={{ width: '100%', alignItems: 'center' }}>
+      <Pressable
+        style={{
+          width: '100%',
+          alignItems: 'center',
+          paddingHorizontal: 10,
+          overflow: 'hidden',
+        }}
+      >
         <LinearGradient
           colors={['#DEEDF7', '#E4F1F3', '#EAF3CD']}
           end={{ x: 0.5, y: 1 }}
@@ -120,12 +127,15 @@ const AboutPoke = () => {
             resizeMode="cover"
             source={{ uri: item.image }}
             style={{
-              width: 295,
-              height: 204,
+              width: '100%',
+              aspectRatio: 295 / 204,
+              borderRadius: borderRadii.sm,
             }}
           />
         </LinearGradient>
         <StyledText
+          allowFontScaling={false}
+          numberOfLines={1}
           variant="h2"
           style={{
             marginTop: dimensions[3],
@@ -136,7 +146,7 @@ const AboutPoke = () => {
           {item.title}
         </StyledText>
         <StyledText
-          variant="b1-m"
+          numberOfLines={2}
           style={{
             marginTop: dimensions[1],
             alignSelf: 'flex-start',
@@ -153,14 +163,18 @@ const AboutPoke = () => {
       style={{
         alignSelf: 'center',
         backgroundColor: colors.background.white,
-        overflow: 'hidden',
+        gap: dimensions[5],
       }}
     >
       <PagerView
         ref={pagerRef}
         initialPage={0}
-        style={{ width: WINDOW_WIDTH * 0.7, aspectRatio: 335 / 351 }}
         testID={'xxx'}
+        style={{
+          alignSelf: 'center',
+          aspectRatio: 351 / 335,
+          width: WINDOW_WIDTH - dimensions[24],
+        }}
         onPageSelected={(e) => setSelectedIndex(e.nativeEvent.position)}
       >
         {DATA.map((item) => (
@@ -168,8 +182,6 @@ const AboutPoke = () => {
             key={`pager-item-${item.title.replace(/\s+/g, '-').toLowerCase()}`}
             style={{
               flex: 1,
-              borderRadius: borderRadii.lg,
-              overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -183,7 +195,6 @@ const AboutPoke = () => {
           width: '100%',
           flexDirection: 'row',
           alignItems: 'center',
-          marginTop: dimensions[5],
           justifyContent: 'center',
         }}
       >

@@ -517,7 +517,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (action == 'poke') {
       const queryKey = QueryKeyGenerator.PokeProfiles();
       const data = queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey);
-      const filterList = data ?? [];
+      const filterList = data?.suggestions ?? [];
       const liveIndex = filterList.findIndex(
         (p) =>
           p?.otherUserProfile?.userId ===
@@ -1542,27 +1542,26 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       },
     });
   }, [initData?.gender]);
-  const dismissNoPokeConfirmationModal = useCallback(() => {
-    noPokeConfirmationRef.current?.dismiss();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchesTab,
-      eventName: 'Poke Confirmation',
-      properties: {
-        action: 'cancel',
-        gender: initData?.gender,
-      },
-    });
-  }, [initData?.gender]);
+  const dismissNoPokeConfirmationModal = useCallback(
+    (confirm: 'confirm' | 'cancel') => {
+      noPokeConfirmationRef.current?.dismiss();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Donot Poke Confirmation',
+        properties: {
+          action: confirm,
+        },
+      });
+    },
+    []
+  );
   const openNoPokeConfirmationModal = useCallback(() => {
     noPokeConfirmationRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
       eventName: 'Do not Poke',
-      properties: {
-        gender: initData?.gender,
-      },
     });
-  }, [initData?.gender]);
+  }, []);
   const onPokeSend = useCallback(
     (text: string) => {
       if (!text) {
@@ -1587,6 +1586,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           },
         });
       }
+      sendPokeBottomSheetRef.current?.dismiss();
+      Keyboard.dismiss();
     },
     [
       availableItems?.itemsAvailable?.poke,
@@ -1597,19 +1598,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     ]
   );
   const removeFromPokeList = useCallback(() => {
-    dismissNoPokeConfirmationModal();
+    dismissNoPokeConfirmationModal('confirm');
     navigateToShortcutNextProfile();
     sendPokeMutation({
       otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
       pokeNote: '',
       isHidden: true,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchesTab,
-      eventName: 'Poke Confirmation',
-      properties: {
-        action: 'confirm',
-      },
     });
   }, [
     dismissNoPokeConfirmationModal,
@@ -1685,7 +1679,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             primaryCtaAction={removeFromPokeList}
             primaryCtaTitle="Remove profile"
             secondaryCTATitle="Cancel"
-            secondaryCtaAction={dismissNoPokeConfirmationModal}
+            secondaryCtaAction={() => dismissNoPokeConfirmationModal('cancel')}
             title="This profile will be removed from your list permanently"
           />
         )}
@@ -1766,7 +1760,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             metaText={`It's their turn now!`}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
             photoUrl={selfProfilePhoto}
-            showClose={shortcutProfile !== undefined}
+            showClose={shortcutProfile !== undefined || !!pokeProfile}
             name={
               localMatchData ? localMatchData.otherUserProfile.firstName : ''
             }

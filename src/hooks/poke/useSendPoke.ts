@@ -7,10 +7,11 @@ import {
 } from '@utils';
 import { fetchAvailableItems, sendPoke } from '@api';
 import { useAuth } from '../auth';
-import { ToPokeProfilesQueryData } from './useToPokeProfiles';
+import useToPokeProfiles, {
+  ToPokeProfilesQueryData,
+} from './useToPokeProfiles';
 import { queryClient } from '@providers';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData } from '@hooks';
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type SendPokeApi = typeof sendPoke;
 type ApiParams = Parameters<SendPokeApi>[0];
@@ -30,7 +31,7 @@ const useSendPoke = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const { data: initData } = useFetchInitData();
+  const { refetch: refetchPokeProfiles } = useToPokeProfiles();
   const sendPokeMutation = useMutation({
     mutationFn: ({ otherUserId, pokeNote, isHidden }) => {
       if (!authToken) {
@@ -61,11 +62,23 @@ const useSendPoke = ({
       const queryKey = QueryKeyGenerator.PokeProfiles();
       const cachedData =
         queryClient.getQueryData<ToPokeProfilesQueryData>(queryKey);
-      const filterList = (cachedData || []).filter(
+      const filterList = (cachedData?.suggestions || []).filter(
         (item) => item?.otherUserProfile?.userId !== variables.otherUserId
       );
-
-      queryClient.setQueryData(queryKey, filterList);
+      const count =
+        cachedData?.totalPokeSuggestionCount &&
+        cachedData?.totalPokeSuggestionCount > 0
+          ? cachedData?.totalPokeSuggestionCount - 1
+          : 0;
+      queryClient.setQueryData(queryKey, {
+        ...cachedData,
+        suggestions: filterList,
+        totalPokeSuggestionCount: count,
+      });
+      if (filterList.length <= 3) {
+        refetchPokeProfiles();
+      }
+      // queryClient.setQueryData(queryKey, filterList);
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
@@ -236,11 +249,7 @@ const useSendPoke = ({
       );
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
-        eventName: 'Poke',
-        properties: {
-          action: 'poke sent',
-          gender: initData.gender,
-        },
+        eventName: 'Poke Sent',
       });
       onSuccess?.(data, variables, context);
     },

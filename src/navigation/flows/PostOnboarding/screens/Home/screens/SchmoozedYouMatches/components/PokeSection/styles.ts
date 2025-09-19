@@ -1,6 +1,12 @@
 /* eslint-disable react-native/sort-styles */
 import { StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
+import {
+  borderRadii,
+  colors,
+  dimensions,
+  GTMaruFont,
+  textVariants,
+} from '@foundation';
 import { Dimensions } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
@@ -102,6 +108,13 @@ export const styles = StyleSheet.create({
 
   horizontalScrollContent: {
     paddingHorizontal: dimensions[5],
+  },
+
+  centerSingleItem: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: WINDOW_WIDTH,
+    padding: 0,
   },
 
   imageBackground: {
@@ -287,7 +300,19 @@ export const styles = StyleSheet.create({
     paddingTop: dimensions[2],
     textAlignVertical: 'top',
   },
-
+  input: {
+    color: colors.typography.vampireBlack,
+    ...textVariants['b1-m'],
+    flex: 1,
+  },
+  inputWrap: {
+    backgroundColor: colors.primary.blueShadesBlue_9,
+    borderRadius: borderRadii.sm,
+    gap: dimensions[3],
+    height: 80,
+    padding: dimensions[3],
+    width: Dimensions.get('screen').width - dimensions[12],
+  },
   pokeMessageFooter: {
     alignItems: 'center',
     backgroundColor: colors.greenShades.neonGreen,

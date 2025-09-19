@@ -88,7 +88,11 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
-  const { data: pokeProfiles } = useToPokeProfiles();
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const PREMIUM_MAP: PremiumMap = useMemo(() => {
     if (pokeProfiles?.length) {
       return [
@@ -215,7 +219,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
       (availableItems?.itemsAvailable.shortcutProfile ?? 0) > 0 ||
       (availableItems?.itemsAvailable.rematch ?? 0) > 0 ||
-      (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
+      (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.poke ?? 0) > 0
     );
   }, [
     availableItems?.hasPremium,
@@ -224,6 +229,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.readReceipt,
     availableItems?.itemsAvailable.shortcutProfile,
     availableItems?.itemsAvailable.rematch,
+    availableItems?.itemsAvailable.poke,
     availableItems?.itemsAvailable.twoXMemes,
   ]);
 
@@ -688,8 +694,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </StyledText>
                 <ScrollView
                   horizontal
-                  contentContainerStyle={{ paddingHorizontal: dimensions[5] }}
+                  nestedScrollEnabled
                   showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{
+                    paddingHorizontal: dimensions[5],
+                    minWidth: '100%',
+                  }}
                 >
                   {!!premiumPuchased && (
                     <View style={{ marginRight: dimensions[2] }}>

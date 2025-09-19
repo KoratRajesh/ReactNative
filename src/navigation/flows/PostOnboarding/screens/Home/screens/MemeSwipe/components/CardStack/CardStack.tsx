@@ -44,6 +44,7 @@ import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
 import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
+import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -343,6 +344,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <ExpandMatchFilterCard isFirstCard={isFirstCard} />;
+          break;
+        case 'poke_intro_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <PokeIntroCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

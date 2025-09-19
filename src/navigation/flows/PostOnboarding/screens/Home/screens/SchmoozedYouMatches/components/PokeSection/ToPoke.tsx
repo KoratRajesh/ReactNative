@@ -9,7 +9,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   ImageBackground,
   Pressable,
@@ -33,7 +33,6 @@ import { getAge } from '@utils';
 import { useViewProfileMutation } from '@hooks/userDetails';
 import AboutPoke from './AboutPoke';
 import { useSchmoozedYouMatchesV2 } from '@hooks/matchData';
-import { useFetchInitData } from '@hooks';
 import { Gender } from '@types';
 
 type Props = CompositeScreenProps<
@@ -43,12 +42,15 @@ type Props = CompositeScreenProps<
 type NavigationProp = Props['navigation'];
 const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const centerModalref = useRef<CenterModalRef>(null);
-  const { data: initData } = useFetchInitData();
   const { data: matches } = useSchmoozedYouMatchesV2();
   const { calculateActualNewIds, mutate: viewProfileMutate } =
     useViewProfileMutation({});
   const navigation = useNavigation<NavigationProp>();
-  const { data: pokeProfiles, isLoading } = useToPokeProfiles();
+  const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const onPressButton = useCallback(
     (item: MatchProfile) => {
       if (!item) {
@@ -62,7 +64,6 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
         properties: {
           total_poke_profiles: pokeProfiles?.length,
           total_matches: matches?.totalSyMatchesCount,
-          gender: initData.gender,
         },
       });
       navigation.navigate('PokeProfile', {
@@ -71,12 +72,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
         pokeProfile: item,
       });
     },
-    [
-      initData.gender,
-      matches?.totalSyMatchesCount,
-      navigation,
-      pokeProfiles?.length,
-    ]
+    [matches?.totalSyMatchesCount, navigation, pokeProfiles?.length]
   );
 
   const onKnowMorePress = useCallback(() => {
@@ -85,11 +81,8 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Know more',
-      properties: {
-        gender: initData.gender,
-      },
     });
-  }, [initData.gender]);
+  }, []);
   useEffect(() => {
     if (!isLoading && pokeProfiles?.length) {
       const actualNewIds = calculateActualNewIds(
@@ -131,8 +124,11 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
         <View style={styles.spacer} />
         <ScrollView
           horizontal
-          contentContainerStyle={styles.horizontalScrollContent}
           showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.horizontalScrollContent,
+            pokeProfiles.length === 1 && styles.centerSingleItem,
+          ]}
         >
           {pokeProfiles.map((item: MatchProfile, index: number) => {
             if (!item) {
@@ -145,7 +141,10 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                   item?.otherUserProfile?.userId +
                   index.toString()
                 }
-                style={styles.cardContainer}
+                style={[
+                  styles.cardContainer,
+                  pokeProfiles.length === 1 && { marginRight: 0 },
+                ]}
                 onPress={() => {
                   onPressButton(item);
                 }}
