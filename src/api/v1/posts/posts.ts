@@ -103,6 +103,11 @@ const getSwipeableContent = async ({
             ),
           }
         : undefined,
+      promoMeta: item.promo_meta
+        ? {
+            exhaustionLimit: item.promo_meta.exhaustion_limit,
+          }
+        : undefined,
     } satisfies SwipeableItemBase;
 
     if ('is_promo' in item && item.is_promo) {

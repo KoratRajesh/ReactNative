@@ -279,14 +279,25 @@ const MemoizedCard = memo(
             const isAvailable =
               previousData?.pages?.at(-1)?.shortcutScreen !== undefined;
             renderedCard = isAvailable ? (
-              <MemeExhaustionShortcutCard isFirstCard={isFirstCard} />
+              <MemeExhaustionShortcutCard
+                exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
+                isFirstCard={isFirstCard}
+              />
             ) : (
-              <TwoXExhaustedCard isFirstCard={isFirstCard} />
+              <TwoXExhaustedCard
+                exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
+                isFirstCard={isFirstCard}
+              />
             );
           }
           break;
         case 'exhaustion_with_enough_profiles':
-          renderedCard = <TwoXProfilesCard isFirstCard={isFirstCard} />;
+          renderedCard = (
+            <TwoXProfilesCard
+              exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
+              isFirstCard={isFirstCard}
+            />
+          );
           break;
         case 'exhaustion_prompt_for_purchase':
         case 'exhaustion_without_profiles':
@@ -294,6 +305,7 @@ const MemoizedCard = memo(
           renderedCard = (
             <LastMemeCard
               key={itemData.id}
+              exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
               isFirstCard={isFirstCard}
               variant={itemData.bucket}
             />

@@ -84,7 +84,10 @@ Props) => {
             (chatroom?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
-          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          const isActive = hasLastMessage || msLeft > 0;
           return isActive;
         });
     };
@@ -95,7 +98,7 @@ Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',

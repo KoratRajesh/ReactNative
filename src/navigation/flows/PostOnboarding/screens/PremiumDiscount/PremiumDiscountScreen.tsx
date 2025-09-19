@@ -433,7 +433,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
             <PrimaryButton
               isDisabled={loading || selectedBasePlan?.isDisabled}
               isLoading={loading}
-              label={buttonLabel.split(' ').slice(0, -2).join(' ')}
+              label={buttonLabel}
               onPress={onPressPurchase}
             />
           </View>

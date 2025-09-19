@@ -94,6 +94,7 @@ interface ChatRoomRaw {
   is_deleted?: boolean;
 
   invisible_to_user_ids?: number[];
+  dismissed_user_ids?: number[];
 
   activated_read_receipts?: Map<string, boolean>;
 
