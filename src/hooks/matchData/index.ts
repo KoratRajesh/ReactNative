@@ -19,7 +19,6 @@ export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatche
 export { default as useGetAIComplimentQuery } from './useGetAIComplimentQuery';
 export { default as usePaginatedShortcutMatchQuery } from './usePaginatedShortcutMatchQuery';
 export { default as useShortcutNotifyMe } from './useShortcutNotifyMe';
-export { default as useGetAIComplimentForItem } from './useGetAIComplimentForItem';
 
 export * from './useMatchEquationQuery';
 export * from './useMatchSuggestionsQuery';
