@@ -18,6 +18,7 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRealm } from '@realm/react';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ChatRoom } from '@types';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
@@ -89,7 +90,10 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
     );
     const updateHasArchivedChats = (collection) => {
-      const validChats = collection.filter((chatroom) => {
+      const chatrooms = collection.map((m) =>
+        JSON.parse(m.chatroom as string)
+      ) as ChatRoom[];
+      const validChats = chatrooms.filter((chatroom) => {
         if (chatroom.type === 'MATCH') {
           const msLeft =
             (chatroom?.expireAfter ??

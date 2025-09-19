@@ -11,7 +11,6 @@ export type RematchViewProps = {
   onPressRematch: () => void;
   onPressDismissChatroom: () => void;
   isLoading: boolean;
-  isDeleting: boolean;
   totalTime: number;
   availableRematch: number;
   name: string;
