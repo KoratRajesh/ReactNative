@@ -239,6 +239,7 @@ public class MobileFaceNet {
      */
 
     public float[] getEmbeddings(Bitmap bitmap) {
+        long startTime = System.currentTimeMillis();
         Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
 
         float[][][][] dataset = new float[1][INPUT_IMAGE_SIZE][INPUT_IMAGE_SIZE][3];
@@ -246,7 +247,8 @@ public class MobileFaceNet {
 
         float[][] embedding = new float[1][512];
         interpreter.run(dataset, embedding);
-
+        long endTime = System.currentTimeMillis();
+        System.out.println("getEmbeddings time: " + (endTime - startTime) + "ms");
         l2Normalize(embedding, 1e-10);
 
         return embedding[0];

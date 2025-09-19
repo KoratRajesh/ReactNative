@@ -81,6 +81,11 @@ public class MobileFaceNetModule {
     private int previouslySavedImages = 0;
     private int newlySavedImages = 0;
     private Context context;
+    // private static FaceDetectorPool detectorPool;
+    private static int POOL_SIZE = Math.min(3, Runtime.getRuntime().availableProcessors());
+    // static {
+    //     detectorPool = new FaceDetectorPool(POOL_SIZE);
+    // }
 
     // Producer-Consumer Architecture Data Structures
     public static class ImageProcessingTask {
@@ -360,6 +365,47 @@ public class MobileFaceNetModule {
         } catch (Exception e) {
             System.err.println(">>Error clearing ObjectBox database: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    public static class FaceDetectorPool {
+        private final BlockingQueue<FaceDetector> pool;
+        private final List<FaceDetector> all;
+        private final Semaphore permits;
+
+        public FaceDetectorPool(int size) {
+            pool = new LinkedBlockingQueue<>();
+            all = new ArrayList<>();
+            permits = new Semaphore(size);
+            FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+                    .setMinFaceSize(0.15f)
+                    .build();
+            for (int i = 0; i < size; i++) {
+                FaceDetector det = FaceDetection.getClient(options);
+                pool.offer(det);
+                all.add(det);
+            }
+            System.out.println("[FaceDetectorPool] Created pool size: " + size);
+        }
+
+        public FaceDetector acquire() throws InterruptedException {
+            permits.acquire();
+            return pool.take();
+        }
+
+        public void release(FaceDetector det) {
+            pool.offer(det);
+            permits.release();
+        }
+
+        public void close() {
+            for (FaceDetector d : all)
+                d.close();
+            all.clear();
+            pool.clear();
         }
     }
 
@@ -1516,36 +1562,71 @@ public class MobileFaceNetModule {
         return data;
     }
 
-    private Pair<Map<String, String>, Bitmap> detectAndCropFace(Bitmap bitmap) {
-        if (bitmap == null) {
-            return null;
-        }
+    byte[] bitmapToNv21(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int[] argb = new int[width * height];
+        bitmap.getPixels(argb, 0, width, 0, 0, width, height);
 
-        // Synchronize face detection to prevent overwhelming the ML Kit detector
-        synchronized (faceDetectorLock) {
-            try {
-                FaceDetector detector = getFaceDetector();
-                InputImage image = InputImage.fromBitmap(bitmap, 0);
+        byte[] nv21 = new byte[width * height * 3 / 2];
+        int yIndex = 0;
+        int uvIndex = width * height;
 
-                // Use Tasks.await to make the call synchronous. This avoids holding the lock
-                // while waiting on a latch, which can cause deadlocks if MLKit tasks back up.
-                List<Face> faces = Tasks.await(detector.process(image), 30, TimeUnit.SECONDS);
-                return processFaceDetectionResult(faces, bitmap);
+        for (int j = 0; j < height; j++) {
+            for (int i = 0; i < width; i++) {
+                int c = argb[j * width + i];
 
-            } catch (ExecutionException e) {
-                System.err.println("Face detection task failed: " + e.getMessage());
-                return null;
-            } catch (TimeoutException e) {
-                System.err.println("Face detection timed out after 30 seconds.");
-                return null;
-            } catch (InterruptedException e) {
-                System.err.println("Face detection interrupted.");
-                Thread.currentThread().interrupt();
-                return null;
-            } catch (Exception e) {
-                System.err.println("An unexpected error occurred during face detection: " + e.getMessage());
-                return null;
+                int r = (c >> 16) & 0xff;
+                int g = (c >> 8) & 0xff;
+                int b = c & 0xff;
+
+                // BT.601 full range
+                int y = ((66 * r + 129 * g + 25 * b + 128) >> 8) + 16;
+                int u = ((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128;
+                int v = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
+
+                // Clip
+                y = y < 0 ? 0 : (y > 255 ? 255 : y);
+                u = u < 0 ? 0 : (u > 255 ? 255 : u);
+                v = v < 0 ? 0 : (v > 255 ? 255 : v);
+
+                // Write Y
+                nv21[yIndex++] = (byte) y;
+
+                // Write interleaved VU (NV21)
+                if ((j % 2 == 0) && (i % 2 == 0)) {
+                    nv21[uvIndex++] = (byte) v;
+                    nv21[uvIndex++] = (byte) u;
+                }
             }
+        }
+        return nv21;
+    }
+
+    private Pair<Map<String, String>, Bitmap> detectAndCropFace(Bitmap bitmap) {
+        if (bitmap == null)
+            return null;
+        FaceDetector detector = getFaceDetector();
+        try {
+            // detector = detectorPool.acquire();
+            long startTime = System.currentTimeMillis();
+            byte[] nv21Data = bitmapToNv21(bitmap);
+            InputImage image = InputImage.fromByteArray(
+                    nv21Data,
+                    bitmap.getWidth(),
+                    bitmap.getHeight(),
+                    0,
+                    android.graphics.ImageFormat.NV21);
+            List<Face> faces = Tasks.await(detector.process(image), 30, TimeUnit.SECONDS);
+            long endTime = System.currentTimeMillis();
+            System.out.println("Face detection time (parallel): " + (endTime - startTime) + "ms");
+            return processFaceDetectionResult(faces, bitmap);
+        } catch (Exception e) {
+            System.err.println("Parallel face detection error: " + e.getMessage());
+            return null;
+        } finally {
+            // if (detector != null)
+            //     detectorPool.release(detector);
         }
     }
 
@@ -1727,7 +1808,7 @@ public class MobileFaceNetModule {
 
                     // Calculate sample size to avoid memory issues
                     options.inJustDecodeBounds = false;
-                    options.inSampleSize = calculateInSampleSize(options, 1024, 1024); // Max 1024x1024
+                    options.inSampleSize = calculateInSampleSize(options, 640, 640); // Max 1024x1024
 
                     Bitmap bitmap = BitmapFactory.decodeStream(newInputStream, null, options);
                     if (newInputStream != null) {
@@ -1758,7 +1839,7 @@ public class MobileFaceNetModule {
 
                 // Calculate sample size to avoid memory issues
                 options.inJustDecodeBounds = false;
-                options.inSampleSize = calculateInSampleSize(options, 1024, 1024); // Max 1024x1024
+                options.inSampleSize = calculateInSampleSize(options, 640, 640); // Max 1024x1024
 
                 Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
                 if (bitmap != null) {

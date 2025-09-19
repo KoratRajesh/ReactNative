@@ -2,6 +2,14 @@ import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  View,
+} from 'react-native';
+import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -19,14 +27,6 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from './components';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  View,
-} from 'react-native';
 import type { InitData, Interest, MatchReaction } from '@types';
 import {
   InterventionQueryData,
@@ -899,7 +899,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <View style={[styles.headerWrapper, wrapperStyles]}>
             <View style={[styles.topHearts, { top: top }]}>
               <FastImage
-                source={require('@images/match-recommendation-screen/hearts.webp')}
+                source={require('@images/common/hearts.webp')}
                 style={styles.image}
               />
             </View>
