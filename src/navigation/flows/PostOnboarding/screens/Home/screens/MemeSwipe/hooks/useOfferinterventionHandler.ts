@@ -65,6 +65,13 @@ const useOfferinterventionHandler = ({
           })
         );
       } else {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.PremiumOfferScreen,
+          eventName: 'Called and Products not found',
+          properties: {
+            source: flowName,
+          },
+        });
         console.log('flowDetails not available');
       }
     },

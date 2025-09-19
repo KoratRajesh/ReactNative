@@ -51,7 +51,12 @@ const MatchesTab = ({
   setShowLinearGradient,
 }: Props) => {
   const [showAskAiFloatingButton, setShowAskAiFloatingButton] = useState(false);
-  const chatRoomSheetRef = useRef<BottomModalRef>(null);
+  const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
     hasOutreach: false,
@@ -71,22 +76,32 @@ const MatchesTab = ({
 
   const realm = useRealm();
 
-  const calculateHasMatches = useCallback((list) => {
-    if (!list) return;
-    if (list.length === 0) return;
+  const calculateHasMatches = useCallback(
+    (list) => {
+      if (!list) return;
+      if (list.length === 0) return;
 
-    const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
-    const hasMatches = list.some(
-      (chatroom) =>
-        chatroom.type === 'MATCH' ||
-        chatroom.type === 'REWARDS' ||
-        chatroom.type === 'EXTERNAL'
-    );
-    setChatRoomBooleans({
-      hasMatches,
-      hasOutreach,
-    });
-  }, []);
+      const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
+      const hasMatches = list.some((chatroom) => {
+        if (chatroom.type === 'MATCH') {
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          return true;
+        }
+        return chatroom.type === 'REWARDS' || chatroom.type === 'EXTERNAL';
+      });
+      setChatRoomBooleans({
+        hasMatches,
+        hasOutreach,
+      });
+    },
+    [userId]
+  );
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -194,11 +209,13 @@ const ChatRoomSheet = React.memo(
           filteredObjects
             .map((m) => JSON.parse(m.chatroom as string))
             .filter((chatroom) => {
-              const expiryAt =
-                chatroom?.expireAfter ??
-                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
-              const msLeft = expiryAt - Date.now();
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed = chatroom.dismissedUserIds?.includes(userId);
               const hasMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasMessage && isDismissed) return false;
               return (
                 !chatroom.userIds?.includes(filterId) &&
                 !chatroom?.invisibleToUserIds?.length &&
@@ -215,11 +232,13 @@ const ChatRoomSheet = React.memo(
             collection
               .map((m) => JSON.parse(m.chatroom as string))
               .filter((chatroom) => {
-                const expiryAt =
-                  chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
-                const msLeft = expiryAt - Date.now();
+                const msLeft =
+                  (chatroom?.expireAfter ??
+                    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                  Date.now();
+                const isDismissed = chatroom.dismissedUserIds?.includes(userId);
                 const hasMessage = !!chatroom?.lastMessageDetails;
+                if (msLeft < 0 && !hasMessage && isDismissed) return false;
                 return (
                   !chatroom.userIds?.includes(filterId) &&
                   !chatroom?.invisibleToUserIds?.length &&
@@ -231,7 +250,7 @@ const ChatRoomSheet = React.memo(
           )
         );
       });
-    }, [realm]);
+    }, [realm, userId]);
     useEffect(() => {
       if (chatrooms.length) {
         setShowAskAiFloatingButton(true);
