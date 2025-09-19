@@ -23,8 +23,12 @@ export type SwipeableItemBase = {
   playbackDuration?: number;
   creatorDetails?: CreatorDetails;
   actionMeta?: ActionMeta;
+  promoMeta?: PromoMeta;
 };
 
+export type PromoMeta = {
+  exhaustionLimit?: number;
+};
 export type ActionMeta = {
   csMessages?: CsNotifMessage[];
 };

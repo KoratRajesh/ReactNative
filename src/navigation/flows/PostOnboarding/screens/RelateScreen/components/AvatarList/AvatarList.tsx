@@ -38,7 +38,10 @@ const AvatarList = ({ onSharePress }: Props) => {
             (chatroom?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
-          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          const isActive = hasLastMessage || msLeft > 0;
           return isActive;
         });
     };
@@ -49,7 +52,7 @@ const AvatarList = ({ onSharePress }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const profileUrls: string[] = useMemo(() => {
     // Get the profilePicUrl of each user in the filtered list
