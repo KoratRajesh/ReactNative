@@ -785,6 +785,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       <View style={styles.wrapper}>
         <ComplimentHeader
           navigateToPrevScreen={navigateToPrevScreen}
+          userId={localMatch?.otherUserProfile.userId ?? -1}
           eligibleForAiCompliment={
             localMatch?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male'

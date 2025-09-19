@@ -384,21 +384,31 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
-    const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+    const { canShowNudge, markNudgeShown, markAiButtonClicked } =
+      useAiComplimentNudgeSheet();
     const onCloseComplimentScreen = useCallback(() => {
       if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
-        const showModal = canShowNudge();
+        const showModal = canShowNudge(data.otherUserProfile.userId);
         if (showModal) {
           aiComplimentGuideSheetRef.current?.present();
           markNudgeShown();
         }
       }
-    }, [canShowNudge, data.otherUserProfile.gender, markNudgeShown, variant]);
+    }, [
+      canShowNudge,
+      data.otherUserProfile.gender,
+      data.otherUserProfile.userId,
+      markNudgeShown,
+      variant,
+    ]);
 
     const complimentMatch = (fromAi: boolean) => {
       if (show2xBlocker) {
         if (onPressCompliment) onPressCompliment();
       } else {
+        if (showAICompliment) {
+          markAiButtonClicked(data.otherUserProfile.userId);
+        }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
           section: 'PHOTO_DUMP',

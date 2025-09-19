@@ -1284,13 +1284,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onCloseComplimentScreen = useCallback(() => {
     if (localMatchData?.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge();
+      const showModal = canShowNudge(localMatchData?.otherUserProfile.userId);
       if (showModal) {
         aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
       }
     }
-  }, [canShowNudge, localMatchData?.otherUserProfile.gender, markNudgeShown]);
+  }, [
+    canShowNudge,
+    localMatchData?.otherUserProfile.gender,
+    localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
+  ]);
 
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
