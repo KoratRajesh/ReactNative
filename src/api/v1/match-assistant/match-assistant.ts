@@ -1,4 +1,8 @@
-import { AiComplimentForMatchV3Raw, SectionType } from './types';
+import {
+  AiComplimentForMatchV3Raw,
+  AiComplimentMeta,
+  SectionType,
+} from './types';
 import { fetcher } from '@api/utils';
 
 const BASE_PATH = `/ai-bot/v3/match-assistant`;
@@ -9,13 +13,7 @@ const getComplimentForMatchV3 = async ({
 }: {
   otherUserId: number;
   section?: SectionType;
-  meta?: {
-    id: number;
-    url?: string;
-    prompt?: string;
-    response?: string;
-    insight_text?: string;
-  };
+  meta?: AiComplimentMeta;
 }) => {
   const request = { section, meta };
   const { data } = await fetcher<AiComplimentForMatchV3Raw>(
@@ -24,7 +22,7 @@ const getComplimentForMatchV3 = async ({
       method: 'POST',
       body: JSON.stringify({
         other_user_id: otherUserId,
-        ...(section && request),
+        ...(section && meta && request),
       }),
     }
   );

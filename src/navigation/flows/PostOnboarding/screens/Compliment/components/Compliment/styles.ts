@@ -24,6 +24,10 @@ const styles = StyleSheet.create({
     height: dimensions[4],
     width: 1.6,
   },
+  dummyInput: {
+    ...textVariants.b1,
+    flex: 1,
+  },
   iconView: { alignSelf: 'center' },
   image: { aspectRatio: 1, borderRadius: dimensions[1] },
   innerWrapper: {

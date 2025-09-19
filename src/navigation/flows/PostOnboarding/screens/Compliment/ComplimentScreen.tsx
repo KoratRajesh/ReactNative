@@ -585,6 +585,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         eventName: 'compliments tab',
         properties: {
           section: 'Balance',
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: showAICompliment,
         },
       });
       navigation.navigate('Monetization', {
@@ -785,7 +789,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       <View style={styles.wrapper}>
         <ComplimentHeader
           navigateToPrevScreen={navigateToPrevScreen}
-          userId={localMatch?.otherUserProfile.userId ?? -1}
           eligibleForAiCompliment={
             localMatch?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male'

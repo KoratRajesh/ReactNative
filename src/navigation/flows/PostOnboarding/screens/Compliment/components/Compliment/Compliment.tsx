@@ -20,24 +20,13 @@ import { Props } from './types';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { AiComplimentObject } from '../AIHelp/types';
 import { useSharedValue } from 'react-native-reanimated';
 import Bullets from '@components/oasis/Carousel/Bullets';
-import { AiComplimentForMatchData, SectionType } from '@api/v1';
+import { AiComplimentMeta, SectionType } from '@api/v1';
 import AnimatedLottieView from 'lottie-react-native';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const ITEM_WIDTH = Dimensions.get('screen').width - 40;
-
-const textMap: Record<SectionType, string> = {
-  POV_MEMES: 'povMemes',
-  PHOTO_DUMP: 'photoDump',
-  PROMPTS: 'prompts',
-  WATCHLIST: 'watchlist',
-  ARTISTS: 'artists',
-  UGC_MEMES: 'ugcMemes',
-  USER_MEME_INSIGHTS: 'userMemeInsights',
-};
 
 const Compliment = ({
   onPressSend,
@@ -56,135 +45,45 @@ const Compliment = ({
   //normal flow
   const [complimentText, setComplimentText] = useState(initialText);
   const inputRef = useRef<TextInput>(null);
+  const dummyInputRef = useRef<TextInput>(null);
 
   const inputRefs = useRef<Array<TextInput | null>>([]);
   const flatListRef = useRef<FlatList>(null);
   const [showAiData, setShowAiData] = useState(fromAICompliment);
 
-  //isFetching
-  const { data: aiGeneratedData } = useGetAIComplimentQuery({
+  const [apiMetaData, setApiMetaData] = useState<AiComplimentMeta | undefined>(
+    undefined
+  );
+  const [apiCallSection, setApiCallSection] = useState<SectionType | undefined>(
+    undefined
+  );
+  const {
+    data: aiGeneratedData,
+    isFetching,
+    refetch,
+  } = useGetAIComplimentQuery({
     otherUserId: matchUserId,
+    meta: apiMetaData,
+    section: apiCallSection,
     enabled: showAICompliment && fromAICompliment,
   });
-  console.log('===>', aiGeneratedData);
-  const [isFetching, setIsFetching] = useState(false);
-  const [complimentList, setComplimentList] = useState<AiComplimentObject[]>([
-    { message: '', section: 'PHOTO_DUMP' },
-  ]);
-
+  const [complimentList, setComplimentList] = useState<string[]>([]);
   const sharedActiveIndex = useSharedValue(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
 
-  const aiCompliments: AiComplimentForMatchData = useMemo(
-    () => ({
-      photoDump: {
-        7221: [
-          '1. You have the best sense of humor!',
-          '2. You make everyone laugh.',
-          '3. You make everyone laugh.',
-        ],
-        10401611: [
-          '11. Your jokes are legendary!',
-          '22. I love your witty replies.',
-          '33. Hello',
-        ],
-        10401612: [
-          '111. Your jokes are legendary!',
-          '222. I love your witty replies.',
-          '333. Hello',
-        ],
-        10401613: [
-          '1111. Your jokes are legendary!',
-          '2222. I love your witty replies.',
-          '3333. Hello',
-        ],
-        10401680: [
-          '11111. Your jokes are legendary!',
-          '22222. I love your witty replies.',
-          '33333. Hello',
-        ],
-      },
-      prompts: {
-        201: ['You have the best sense of humor!', 'You make everyone laugh.'],
-        202: ['Your jokes are legendary!', 'I love your witty replies.'],
-      },
-      watchlist: {
-        7221: [
-          'You have the best sense of humor!',
-          'You make everyone laugh.',
-          'You make everyone laugh.',
-        ],
-        526: [
-          'Your jokes are legendary!',
-          'I love your witty replies.',
-          'hello',
-        ],
-      },
-      povMemes: {
-        401: [
-          'You have the best sense of humor!',
-          'You make everyone laugh.',
-          'You make everyone laugh.',
-        ],
-        402: [
-          'Your jokes are legendary!',
-          'I love your witty replies.',
-          'hello',
-        ],
-      },
-      artists: {
-        501: [
-          'You have the best sense of humor!',
-          'You make everyone laugh.',
-          'You make everyone laugh.',
-        ],
-        502: [
-          'Your jokes are legendary!',
-          'I love your witty replies.',
-          'I love your witty replies.',
-        ],
-      },
-      ugcMemes: {
-        601: [
-          'You have the best sense of humor!',
-          'You make everyone laugh.',
-          'You make everyone laugh.',
-        ],
-        602: [
-          'Your jokes are legendary!',
-          'I love your witty replies.',
-          'hello',
-        ],
-      },
-      userMemeInsights: {
-        701: [
-          'You have the best sense of humor!',
-          'You make everyone laugh.',
-          'You make everyone laugh.',
-        ],
-        702: [
-          'Your jokes are legendary!',
-          'I love your witty replies.',
-          'hello',
-        ],
-      },
-    }),
-    []
-  );
-
   const prevKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!localComplimentData || !showAiData) return;
+    if (!localComplimentData || !showAiData || !aiGeneratedData) return;
     const selectedAsset =
       localComplimentData.currentCompliment.complimentData?.complimentedOnAsset;
-    // console.log('===>>>> ', selectedAsset);
     if (!selectedAsset) return;
     const itemId = selectedAsset.id;
     const section = localComplimentData.currentCompliment.id;
-    const sectionKey = textMap[section];
 
-    const currentKey = `${sectionKey}-${itemId}`;
+    const currentKey = `${section}-${itemId}`;
+    console.log('@@@===>>>> ', aiGeneratedData);
+
     let totalItem = retryCount + 1;
     if (prevKeyRef.current !== currentKey) {
       setRetryCount(0);
@@ -192,44 +91,42 @@ const Compliment = ({
       prevKeyRef.current = currentKey;
     }
 
-    const localData = aiCompliments?.[sectionKey]?.[itemId];
-    // console.log('===>>>> localData==> ', localData);
+    const localData = aiGeneratedData?.[section]?.[itemId];
     if (localData && localData.length > 0) {
-      // console.log('===>>>> reset');
-      const newData: AiComplimentObject[] = localData.map((d) => ({
-        message: d,
-        section,
-      }));
-      setComplimentList(newData.slice(0, totalItem));
+      setComplimentList(localData.slice(0, totalItem));
     } else {
       setShowAiData(false);
-      //API call
-      // setIsFetching(true);
-      // queryClient
-      //   .fetchQuery({
-      //     queryKey: QueryKeyGenerator.AICompliments(section, itemId),
-      //     queryFn: () =>
-      //       useGetAIComplimentQuery.fetchFn({
-      //         otherUserId: matchUserId,
-      //         section,
-      //         itemId,
-      //       }),
-      //   })
-      //   .then((apiData: string[]) => {
-      //     setIsFetching(false);
-      //     const newData: AiComplimentObject[] = apiData.map((d) => ({
-      //       message: d,
-      //       section,
-      //     }));
-      //     setComplimentList(newData.slice(0, retryCount + 1));
-      //   })
-      //   .catch(() => setIsFetching(false));
+      setComplimentList([]);
+      const insight_text =
+        localComplimentData.currentCompliment.complimentData?.meta
+          ?.userMemeInsights?.insightText;
+      const url = selectedAsset.url;
+      const response = selectedAsset.meta?.bio;
+      const prompt = selectedAsset.meta?.prompt;
+
+      setApiCallSection(section);
+      setApiMetaData({
+        id: selectedAsset.id,
+        ...(url !== undefined && { url }),
+        ...(insight_text !== undefined && { insight_text }),
+        ...(prompt !== undefined && { prompt }),
+        ...(response !== undefined && { response }),
+      });
+      setTimeout(() => {
+        console.log('====>$$$', apiCallSection);
+        console.log('====>$$$', apiMetaData);
+        refetch();
+      }, 1000);
     }
-    // POV_MEMES url // thumbnailUrl:
-    // PROMPTS url // id : 0,1 & meta: {bio: response,prompt}
-    // USER_MEME_INSIGHTS url // id only and text also
-    //REST all have id, url
-  }, [aiCompliments, localComplimentData, retryCount, showAiData]);
+  }, [
+    aiGeneratedData,
+    apiCallSection,
+    apiMetaData,
+    localComplimentData,
+    refetch,
+    retryCount,
+    showAiData,
+  ]);
 
   const complimentTextSetter = useCallback(
     (text: string) => {
@@ -274,11 +171,7 @@ const Compliment = ({
   }, [initialText, showAICompliment]);
 
   const onTapMakeItBetter = () => {
-    setIsFetching(true);
-    setTimeout(() => {
-      setIsFetching(false);
-      setShowAiData(true);
-    }, 3000);
+    setShowAiData(true);
   };
 
   const onRetry = () => {
@@ -304,20 +197,12 @@ const Compliment = ({
 
   const handleEditMessage = (index: number, newMessage: string) => {
     setComplimentList((prev) =>
-      prev.map((item, i) =>
-        i === index ? { ...item, message: newMessage } : item
-      )
+      prev.map((item, i) => (i === index ? newMessage : item))
     );
   };
 
   const isTextEmpty = complimentText.length === 0;
-  const renderItem = ({
-    item,
-    index,
-  }: {
-    item: AiComplimentObject;
-    index: number;
-  }) => {
+  const renderItem = ({ item, index }: { item: string; index: number }) => {
     return (
       <View style={styles.textInputWrapper}>
         <TextInput
@@ -331,7 +216,7 @@ const Compliment = ({
           placeholderTextColor={colors.typography.tDisabled}
           style={[styles.input, { paddingRight: showLimitText ? 34 : 0 }]}
           textAlignVertical="top"
-          value={item.message}
+          value={item}
           onChangeText={(text) => handleEditMessage(index, text)}
         />
       </View>
@@ -340,7 +225,7 @@ const Compliment = ({
 
   const messageLength = showAICompliment
     ? complimentList.length > 0
-      ? complimentList[currentIndex].message.length
+      ? complimentList[currentIndex].length
       : 0
     : complimentText.length;
   const showLimitText = messageLength >= COMPLIMENT_MAX_LENGTH - 50;
@@ -373,13 +258,21 @@ const Compliment = ({
         <Show
           when={!isFetching}
           fallback={
-            <AnimatedLottieView
-              autoPlay
-              cacheComposition
-              loop
-              source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
-              style={styles.shimmerLottie}
-            />
+            <>
+              <TextInput
+                ref={dummyInputRef}
+                autoFocus
+                maxLength={0}
+                style={styles.dummyInput}
+              />
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition
+                loop
+                source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+                style={styles.shimmerLottie}
+              />
+            </>
           }
         >
           <FlatList

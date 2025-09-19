@@ -1398,11 +1398,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
-            otherUserGender === 'Female' && userDetails?.gender === 'Male',
+            otherUserGender === 'Female' &&
+            userDetails?.gender === 'Male' &&
+            (config?.isAiComplimentEnabled ?? false),
         },
       });
     },
-    [userDetails?.gender, userType]
+    [config?.isAiComplimentEnabled, userDetails?.gender, userType]
   );
 
   useEffect(() => {

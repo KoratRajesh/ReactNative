@@ -19,5 +19,13 @@ export type AiComplimentForMatchDataRaw = {
   };
 };
 
+export type AiComplimentMeta = {
+  id: number;
+  url?: string;
+  prompt?: string;
+  response?: string;
+  insight_text?: string;
+};
+
 export type AiComplimentForMatchData =
   CamelCasedPropertiesDeep<AiComplimentForMatchDataRaw>;
