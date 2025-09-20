@@ -854,82 +854,67 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     />
                   }
                 >
-                  <>
-                    {user?.gender === 'Male' && totalSyProfiles > 12 && (
-                      <PokeHeader
-                        source="schmoozed-you"
-                        u2_pokes_count={u2_pokes_count}
-                        onPress={onPokeHeaderPress}
-                      />
-                    )}
-                    {/* <Show when={showRefreshNudge}>
-                  <RefreshNudge onClose={dismissRefreshNudge} />
-                </Show> */}
-
-                    <SectionList
-                      ref={sectionListRef}
-                      renderItem={renderSection}
-                      renderSectionHeader={renderSectionHeader}
-                      scrollEventThrottle={16}
-                      sections={syGrid || []}
-                      showsVerticalScrollIndicator={false}
-                      stickySectionHeadersEnabled={false}
-                      ListFooterComponent={
-                        pokeProfiles?.length ? (
-                          <View>
-                            {totalSyProfiles > 0 && (
-                              <FastImage
-                                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                                style={{
-                                  alignSelf: 'center',
-                                  height: 4,
-                                  width: dimensions[40],
-                                  marginTop: dimensions[6],
-                                  marginBottom: dimensions[3],
-                                }}
-                              />
-                            )}
-                            <ToPoke heading="They didn’t react yet. Nudge?" />
-                          </View>
-                        ) : null
-                      }
-                      ListHeaderComponent={
-                        syGrid?.findIndex(
-                          (item) =>
-                            item.title == 'Poked you' &&
-                            selectedChip !== 'only_with_pokes' &&
-                            item.data?.length > 0
-                        ) !== -1 ? (
-                          <>
-                            {user?.gender === 'Male' &&
-                              totalSyProfiles > 12 && (
-                                <PokeHeader
-                                  source="schmoozed-you"
-                                  u2_pokes_count={u2_pokes_count}
-                                  onPress={onPokeHeaderPress}
-                                />
-                              )}
-                            <PokedYou
-                              navigateToMatchScreen={navigateToMatchScreen}
-                              seeAllPokedYou={seeAllPokedYou}
-                              data={
-                                syGrid?.find(
-                                  (item) => item.title == 'Poked you'
-                                )?.data
-                              }
+                  <SectionList
+                    ref={sectionListRef}
+                    renderItem={renderSection}
+                    renderSectionHeader={renderSectionHeader}
+                    scrollEventThrottle={16}
+                    sections={syGrid || []}
+                    showsVerticalScrollIndicator={false}
+                    stickySectionHeadersEnabled={false}
+                    ListFooterComponent={
+                      pokeProfiles?.length ? (
+                        <View>
+                          {totalSyProfiles > 0 && (
+                            <FastImage
+                              source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                              style={{
+                                alignSelf: 'center',
+                                height: 4,
+                                width: dimensions[40],
+                                marginTop: dimensions[6],
+                                marginBottom: dimensions[3],
+                              }}
                             />
-                          </>
-                        ) : null
-                      }
-                      keyExtractor={(item) =>
-                        item.otherUserProfile.userId.toString()
-                      }
-                      onScroll={handleScroll}
-                    />
-                    <View style={styles.firstMatchTipWrapper}>
-                      <FirstMatchTip />
-                    </View>
-                  </>
+                          )}
+                          <ToPoke heading="They didn’t react yet. Nudge?" />
+                        </View>
+                      ) : null
+                    }
+                    ListHeaderComponent={
+                      syGrid?.findIndex(
+                        (item) =>
+                          item.title == 'Poked you' &&
+                          selectedChip !== 'only_with_pokes' &&
+                          item.data?.length > 0
+                      ) !== -1 ? (
+                        <>
+                          {user?.gender === 'Male' && totalSyProfiles > 12 && (
+                            <PokeHeader
+                              source="schmoozed-you"
+                              u2_pokes_count={u2_pokes_count}
+                              onPress={onPokeHeaderPress}
+                            />
+                          )}
+                          <PokedYou
+                            navigateToMatchScreen={navigateToMatchScreen}
+                            seeAllPokedYou={seeAllPokedYou}
+                            data={
+                              syGrid?.find((item) => item.title == 'Poked you')
+                                ?.data
+                            }
+                          />
+                        </>
+                      ) : null
+                    }
+                    keyExtractor={(item) =>
+                      item.otherUserProfile.userId.toString()
+                    }
+                    onScroll={handleScroll}
+                  />
+                  <View style={styles.firstMatchTipWrapper}>
+                    <FirstMatchTip />
+                  </View>
                 </Show>
               </Show>
             </Show>

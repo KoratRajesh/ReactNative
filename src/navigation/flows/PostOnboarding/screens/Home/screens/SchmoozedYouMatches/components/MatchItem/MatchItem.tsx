@@ -159,7 +159,7 @@ const NewTag = () => {
   );
 };
 
-export const ActiveTag = ({ title }: { title: string }) => {
+const ActiveTag = ({ title }: { title: string }) => {
   return (
     <View style={styles.activeTag}>
       <View style={styles.activeIndicator}>

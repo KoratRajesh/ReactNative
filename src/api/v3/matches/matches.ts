@@ -174,7 +174,7 @@ const getPokeProfiles = async (limit: number, excluded: number[]) => {
 const sendPoke = async ({
   otherUserId,
   pokeNote,
-  isHidden,
+  isHidden = false,
 }: {
   otherUserId: number;
   pokeNote?: string;

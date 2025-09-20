@@ -440,7 +440,8 @@ const ContentContainer = ({
           args.data.bucket === 'free_compliment_card' ||
           args.data.bucket === 'profile_rating_intro_card' ||
           args.data.bucket === 'shortcut_intro_card' ||
-          args.data.bucket === 'expand_match_filter_card'
+          args.data.bucket === 'expand_match_filter_card' ||
+          args.data.bucket === 'poke_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

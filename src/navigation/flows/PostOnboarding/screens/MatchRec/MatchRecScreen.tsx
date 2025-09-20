@@ -1582,7 +1582,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             groupType: 'POKE',
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
-            source: 'Poke Exhaustion',
+            source: 'Profilerec Poke',
           },
         });
       }
