@@ -1238,15 +1238,21 @@ export const PokeHeader = React.memo(
               >
                 {source == 'schmoozed-you'
                   ? `${firstUserName} & ${
-                      profileCount ? profileCount : profiles.length - 1
-                    } others viewed your profile but didn’t react.`
+                      profileCount ? profileCount - 1 : profiles.length - 1
+                    } ${
+                      (profileCount || 0) - 1 > 1 ? 'others' : 'other'
+                    } viewed your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} & ${
-                      profileCount ? profileCount : profiles.length - 1
-                    } others just poked you! See what they said?`
+                      profileCount ? profileCount - 1 : profiles.length - 1
+                    } ${
+                      (profileCount || 0) - 1 > 1 ? 'others' : 'other'
+                    } just poked you! See what they said?`
                   : `${firstUserName} & ${
-                      profileCount ? profileCount : profiles.length - 1
-                    } others viewed your profile but didn’t react.`}
+                      profileCount ? profileCount - 1 : profiles.length - 1
+                    } ${
+                      (profileCount || 0) - 1 > 1 ? 'others' : 'other'
+                    } viewed your profile but didn’t react.`}
               </StyledText>
             </View>
           )}
