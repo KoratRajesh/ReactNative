@@ -131,7 +131,7 @@ const useCalculateSyGrid = () => {
     const totalItems =
       compliments.length +
       superliked.length +
-      poke.length +
+      // poke.length +
       recentMatches.length;
     const remainingSlots = MATCHES_PER_PAGE - totalItems;
 
@@ -163,7 +163,7 @@ const useCalculateSyGrid = () => {
     });
 
     return {
-      unlockedMatches: finalList.slice(0, MATCHES_PER_PAGE),
+      unlockedMatches: finalList.slice(0, MATCHES_PER_PAGE + poke.length),
       lockedMatches,
     };
   }, [
