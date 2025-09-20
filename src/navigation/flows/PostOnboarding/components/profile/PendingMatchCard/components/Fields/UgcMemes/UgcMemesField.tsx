@@ -56,6 +56,7 @@ const UgcMemesField = ({
   show2xBlocker,
   profileID,
   userProfile,
+  isPokeProfile
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -138,7 +139,7 @@ const UgcMemesField = ({
     }
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending';
+  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const renderItem = ({ item, index }) => {
     const isVideo = item.mediaType === 'video';

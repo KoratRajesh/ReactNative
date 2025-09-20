@@ -39,6 +39,7 @@ export interface Props {
   onSupervibePress?: () => void;
   profileID?: number;
   forShortcut?: boolean;
+  isPokeProfile?: boolean;
 }
 
 export type PendingMatchRef = {

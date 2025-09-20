@@ -279,6 +279,13 @@ const screenConfig = [
     },
   },
   {
+    name: 'PokeProfile',
+    component: SuggestionScreen,
+    options: {
+      gestureEnabled: false,
+    },
+  },
+  {
     name: 'Preferences',
     component: PreferencesScreen,
     options: { gestureEnabled: false },

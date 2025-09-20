@@ -54,7 +54,7 @@ import {
 import type { PendingMatchRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
@@ -62,7 +62,9 @@ import { useNavigation } from '@react-navigation/native';
 import { EventEmitter } from 'events';
 import { ScrollView } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '../../monetization';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import AnimatedPicTileHeader, {
+  AnimatedPicTileStickyHeader,
+} from '../AnimatedPicTileHeader';
 import { ActionModal } from './components';
 import styles from './styles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
@@ -89,6 +91,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onSupervibePress,
       profileID,
       forShortcut = false,
+      isPokeProfile,
     },
     ref
   ) => {
@@ -443,14 +446,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, []);
 
     const onPressHeader = useCallback(() => {
-      if (data.matchUserActions.compliments.length > 0) {
+      if (
+        data.matchUserActions.compliments.length > 0 ||
+        data.matchUserActions.pokeNote
+      ) {
         scrollToTop(true);
       } else {
         if (matchRecBottomSheetRef.current) {
           matchRecBottomSheetRef.current.present();
         }
       }
-    }, [scrollToTop, data.matchUserActions.compliments.length]);
+    }, [
+      data.matchUserActions.compliments.length,
+      data.matchUserActions.pokeNote,
+      scrollToTop,
+    ]);
 
     useEffect(() => {
       if (!!type && !!invoiceTitle) {
@@ -533,12 +543,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const showAnimatedHeader = useMemo(() => {
-      if (data.matchUserActions.compliments.length > 0) return true;
+      if (data.matchUserActions.pokeNote) return true;
+      else if (data.matchUserActions.compliments.length > 0) return true;
       const isU1MatchRec = matchType === 'schmooze';
 
       return isU1MatchRec && !showPositiveReactionNudge;
     }, [
       data.matchUserActions.compliments.length,
+      data.matchUserActions.pokeNote,
       matchType,
       showPositiveReactionNudge,
     ]);
@@ -561,9 +573,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       config?.userAppConfig?.shownFreeComplimentAddedHeader,
     ]);
     const [showFreeCompliment, setShowFreeCompliment] = useState(false);
+    const [isHeaderExpanded, setIsHeaderExpanded] = useState(false);
     useEffect(() => {
-      setShowFreeCompliment(variant === 'green' && showHeader);
-    }, [showHeader, variant]);
+      setShowFreeCompliment(
+        variant === 'green' && showHeader && !isPokeProfile
+      );
+    }, [isPokeProfile, showHeader, variant]);
 
     const onPressCloseFreeComp = () => {
       setShowFreeCompliment(false);
@@ -576,6 +591,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       });
       freeComplimentAddedSheetRef.current?.present();
     };
+
+    const toggleHeaderExpand = useCallback(() => {
+      setIsHeaderExpanded((prev) => !prev);
+    }, []);
     const onMomentumScrollBegin = useCallback(() => {
       pendingMatchCardScrollEventEmitter.emit('scrollStart');
     }, []);
@@ -583,7 +602,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
       setContentHeight(e.nativeEvent.layout.height);
     }, []);
-
     return (
       <Reanimated.View
         style={[
@@ -613,11 +631,30 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             </Pressable>
           </Pressable>
         </Show>
+        <Show when={showAnimatedHeader}>
+          <AnimatedPicTileStickyHeader
+            isExpanded={isHeaderExpanded}
+            isSuperliked={data.matchUserActions.isSuperliked}
+            name={data.otherUserProfile.firstName}
+            pokeNote={data.matchUserActions.pokeNote}
+            variant={variant}
+            compliment={
+              data.matchUserActions.compliments.length > 0
+                ? data.matchUserActions.compliments[0]
+                : null
+            }
+            onPressHeader={onPressHeader}
+            onToggleExpand={toggleHeaderExpand}
+          />
+        </Show>
         <ScrollView
           ref={scrollRef}
           bounces={false}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingBottom: isPokeProfile ? dimensions[10] : undefined,
+          }}
           onLayout={_setContentHeight}
           onMomentumScrollBegin={onMomentumScrollBegin}
           onMomentumScrollEnd={onMomentumScrollEnd}
@@ -628,21 +665,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         >
           <Show when={showAnimatedHeader}>
             <AnimatedPicTileHeader
-              isSuperliked={data.matchUserActions.isSuperliked}
-              name={data.otherUserProfile.firstName}
+              isExpanded={isHeaderExpanded}
+              pokeNote={data.matchUserActions.pokeNote}
               variant={variant}
               compliment={
                 data.matchUserActions.compliments.length > 0
                   ? data.matchUserActions.compliments[0]
                   : null
               }
-              onPressHeader={onPressHeader}
             />
           </Show>
           <CardContent
             backgroundTime={backgroundTime}
             data={data}
             forShortcut={forShortcut}
+            isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}
@@ -666,11 +703,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <View style={styles.scrollIndicatorWrapper}>
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
-        <Fab
-          floatingButtonOpacity={floatingButtonOpacity}
-          variant={variant}
-          onModalPress={onPressFab}
-        />
+        <Show when={!isPokeProfile}>
+          <Fab
+            floatingButtonOpacity={floatingButtonOpacity}
+            variant={variant}
+            onModalPress={onPressFab}
+          />
+        </Show>
         <Reanimated.View style={actionModalStyle}>
           <ActionModal
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}

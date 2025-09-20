@@ -1,0 +1,5 @@
+type ToPokeProps  = {
+
+}
+
+export {ToPokeProps}

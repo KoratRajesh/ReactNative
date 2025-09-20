@@ -105,10 +105,10 @@ const useReactToMatchMutation = ({
     const newData = { ...oldData };
     queryClient.setQueryData(QueryKeyGenerator.PendingMatches(), () => ({
       ...newData,
-      pendingMatchList: oldData.pendingMatchList.filter(
+      pendingMatchList: oldData.pendingMatchList?.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
-      schmoozedYouList: oldData.schmoozedYouList.filter(
+      schmoozedYouList: oldData.schmoozedYouList?.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
     }));
@@ -136,7 +136,7 @@ const useReactToMatchMutation = ({
         return {
           ...oldData,
           pages: oldData.pages.map((page) => {
-            const filteredPending = page.pendingMatchList.filter(
+            const filteredPending = page.pendingMatchList?.filter(
               (match) => match.otherUserProfile.userId !== matchId
             );
             const removedCount =
@@ -170,7 +170,7 @@ const useReactToMatchMutation = ({
         newData.bucketedSyMatches = newData.bucketedSyMatches.map((bucket) => {
           return {
             ...bucket,
-            matches: bucket.matches.filter(
+            matches: bucket.matches?.filter(
               (item) => item.otherUserProfile.userId !== matchId
             ),
           };
@@ -219,7 +219,7 @@ const useReactToMatchMutation = ({
         if (!data) return data;
         return {
           ...data,
-          recentMatches: data.recentMatches.filter(
+          recentMatches: data.recentMatches?.filter(
             (match) => match.otherUserProfile.userId !== matchId
           ),
         };

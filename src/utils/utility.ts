@@ -2,6 +2,7 @@
 import { BotType, GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import * as FileSystem from 'expo-file-system';
 import * as Crypto from 'expo-crypto';
+import { Gender } from '@types';
 
 // Helper function to generate a safe file name from a URL
 const getFileNameFromUrl = (url) => {
@@ -66,3 +67,14 @@ export const cleanText = (input: string) => {
   return input.replace(/[^\p{L}\p{N}\p{Z}]/gu, '');
 };
 export default convertToProxy;
+
+export const getPronoun = (gender?: Gender) => {
+  if (!gender) {
+    return '';
+  }
+  return gender?.toLowerCase() == 'female'
+    ? 'her'
+    : gender?.toLowerCase() == 'male'
+    ? 'him'
+    : 'them';
+};

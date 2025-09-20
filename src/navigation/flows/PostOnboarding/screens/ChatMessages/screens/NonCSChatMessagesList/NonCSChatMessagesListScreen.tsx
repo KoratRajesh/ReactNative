@@ -1171,9 +1171,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventName: 'Chatroom Opened',
       properties: {
         chatRoomId,
+        is_poke: data?.u1MatchActionType == 'POKE',
       },
     });
-  }, [chatRoomId]);
+  }, [chatRoomId, data?.u1MatchActionType]);
 
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],

@@ -15,8 +15,9 @@ export type NormalPurchasableGroupTypes =
   | 'SUBSCRIPTION'
   | 'SUPERLIKE'
   | 'SHORTCUT_PROFILE'
-  | 'REMATCH'
-  | 'TWO_X_MEMES';
+  | 'TWO_X_MEMES'
+  | 'POKE'
+  | 'REMATCH';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
