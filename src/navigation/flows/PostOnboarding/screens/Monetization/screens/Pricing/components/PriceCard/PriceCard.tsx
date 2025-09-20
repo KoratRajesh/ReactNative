@@ -31,13 +31,8 @@ const PriceCard = ({
   const emptyDiscount: ViewStyle = useMemo(() => {
     return {
       backgroundColor: colors.common.transparent,
-      borderWidth: 1.2,
-      borderTopWidth: 0,
-      borderColor: isSelected
-        ? colors.greenShades.greenDull1
-        : colors.monoVariants.chillGrey_3,
     };
-  }, [isSelected]);
+  }, []);
 
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
@@ -46,30 +41,8 @@ const PriceCard = ({
         : isOfferActive && flow === 'offer-new'
         ? colors.primary.blueShadesBlue_11
         : colors.monoVariants.chillGrey_3,
-      borderColor: isSelected
-        ? colors.common.black
-        : isOfferActive && flow === 'offer-new'
-        ? colors.divider.dividerBlueDiv
-        : colors.common.transparent,
-      borderWidth: isSelected
-        ? 1.2
-        : isOfferActive && flow === 'offer-new'
-        ? 1
-        : 0,
     };
   }, [isSelected, isOfferActive, flow]);
-
-  const topBorderStyles: ViewStyle = useMemo(() => {
-    return {
-      borderColor: isSelected
-        ? colors.greenShades.greenDull1
-        : colors.monoVariants.chillGrey_3,
-      borderTopWidth: 1.2,
-      borderRightWidth: 1.2,
-      borderLeftWidth: 1.2,
-      borderBottomWidth: isPremiumDiscount ? 1.2 : 0,
-    };
-  }, [isPremiumDiscount, isSelected]);
 
   const topBgStyles: ViewStyle = useMemo(() => {
     return {
@@ -78,6 +51,9 @@ const PriceCard = ({
         : isOfferActive && flow === 'offer-new'
         ? colors.common.white
         : colors.monoVariants.chillGrey_1,
+      borderColor: isSelected
+        ? colors.greenShades.greenDull1
+        : colors.monoVariants.chillGrey_3,
     };
   }, [isSelected, isOfferActive, flow]);
 
@@ -167,8 +143,6 @@ const PriceCard = ({
       <View
         style={[
           styles.topWrapper,
-          topBorderStyles,
-          isPremiumDiscount ? styles.bottomBorderRadius : null,
           isOfferActive
             ? {
                 flex: 1,
@@ -214,15 +188,19 @@ const PriceCard = ({
           >
             <View style={{ flexDirection: 'row' }}>
               <StyledText style={{ textAlign: 'center' }}>
-                <Show
-                  when={
-                    !String(discountedPriceToRender).includes('₹') ||
-                    isOfferActive
-                  }
-                >
-                  <StyledText style={styles.originalPriceText} variant="b2">
-                    ₹
-                  </StyledText>
+                <Show when={!!isOfferActive}>
+                  <Show
+                    when={
+                      !String(
+                        getofferItems()?.priceBeforeDiscount ||
+                          discountedPriceToRender
+                      ).includes('₹')
+                    }
+                  >
+                    <StyledText style={styles.originalPriceText} variant="b2">
+                      ₹
+                    </StyledText>
+                  </Show>
                 </Show>
                 <Show when={!!isOfferActive}>
                   <StyledText style={styles.originalPrice} variant="b2">

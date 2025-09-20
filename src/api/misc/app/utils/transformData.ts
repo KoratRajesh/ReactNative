@@ -394,6 +394,12 @@ const transformInitData = (rawData: Init_Raw) => {
         showPokeIntro: rawData.user_app_config.poke?.showPokeIntro ?? false,
         previousPokeDate: rawData.user_app_config.poke?.previousPokeDate ?? 0,
       },
+      bookmarkIntro: {
+        introModalShown:
+          rawData.user_app_config.bookmarkIntro?.introModalShown ?? false,
+        tooltipShown:
+          rawData.user_app_config?.bookmarkIntro?.tooltipShown ?? false,
+      },
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

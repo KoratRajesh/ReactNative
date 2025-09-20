@@ -93,8 +93,12 @@ export type SwipeableContentAPIItemBase = {
   platform_info?: string;
   creator_details?: CreatorDetails;
   action_meta?: ActionMetaRaw;
+  promo_meta?: PromoMetaRaw;
 };
 
+export type PromoMetaRaw = {
+  exhaustion_limit?: number;
+};
 export type ActionMetaRaw = {
   cs_messages?: CsNotifMessageRaw[];
 };

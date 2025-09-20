@@ -44,6 +44,10 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const [userName, setUserName] = useState('');
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const { data: selfUserId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -54,15 +58,36 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
+        filteredObjects
+          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+          .filter((chatroom) => {
+            const msLeft =
+              (chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+            const hasLastMessage = !!chatroom?.lastMessageDetails;
+            if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+            return true;
+          })
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+          collection
+            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+            .filter((chatroom) => {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed =
+                chatroom.dismissedUserIds?.includes(selfUserId);
+              const hasLastMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+              return true;
+            })
         )
       );
     });
@@ -77,7 +102,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     // return () => {
     //   // Clean up the listener when the component unmounts
     // };
-  }, [realm]);
+  }, [realm, selfUserId]);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsArchivedScreen,

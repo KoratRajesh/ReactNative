@@ -72,13 +72,19 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
     if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge();
+      const showModal = canShowNudge(data?.otherUserProfile.userId);
       if (showModal) {
         aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
       }
     }
-  }, [canShowNudge, data?.otherUserProfile.gender, markNudgeShown, matchType]);
+  }, [
+    canShowNudge,
+    data?.otherUserProfile.gender,
+    data?.otherUserProfile.userId,
+    markNudgeShown,
+    matchType,
+  ]);
 
   const openCompliment = useCallback(
     (index: number, section: SectionType) => {

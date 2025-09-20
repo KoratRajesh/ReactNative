@@ -89,4 +89,5 @@ export enum MetaInfoStorageKeys {
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
   AiComplimentNudgeSheet = 'meta.AiComplimentNudgeSheet',
   AiComplimentProfileInfo = 'meta.AiComplimentProfileInfo',
+  AiComplimentClickedProfiles = 'meta.AiComplimentClickedProfiles',
 }

@@ -289,7 +289,9 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
     if (complimentsData && complimentsData.length > 0) {
       setComplimentList(complimentsData.slice(0, retryCount + 1) ?? []);
       dataSet.current = true;
-      setCurrentIndexBasedData(complimentsData[0].section);
+      setTimeout(() => {
+        setCurrentIndexBasedData(complimentsData[0].section);
+      }, 600);
     }
   }, [data, matchUserId, retryCount, setCurrentIndexBasedData]);
 

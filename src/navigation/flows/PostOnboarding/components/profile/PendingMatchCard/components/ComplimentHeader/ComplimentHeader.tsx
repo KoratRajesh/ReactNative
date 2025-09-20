@@ -14,6 +14,7 @@ const Header = ({
   navigateToPrevScreen,
   onTap0Count,
   eligibleForAiCompliment,
+  userId,
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
@@ -49,7 +50,10 @@ const Header = ({
           {`${totalCount}${totalCount > 0 ? ' left' : ''}`}
         </StyledText>
       </Pressable>
-      <ChipSection eligibleForAiCompliment={eligibleForAiCompliment} />
+      <ChipSection
+        eligibleForAiCompliment={eligibleForAiCompliment}
+        userId={userId}
+      />
     </View>
   );
 };

@@ -149,7 +149,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
     const info = purchaseProducts[0] ?? null;
     return info?.abExperiment;
-  }, [purchaseProducts, route.params.forAiCompliment, userType]);
+  }, [purchaseProducts, route.params?.forAiCompliment, userType]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);

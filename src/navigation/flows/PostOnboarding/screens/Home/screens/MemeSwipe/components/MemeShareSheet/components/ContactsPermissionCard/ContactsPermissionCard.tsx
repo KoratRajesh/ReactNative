@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
 
-import { sortChatRoomList } from '@hooks';
+import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
 import { useContactsPermission } from '../../../../hooks';
 
 import styles from './styles';
@@ -18,6 +18,10 @@ import { ChatRoom } from '@types';
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>();
   const realm = useRealm();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -38,7 +42,10 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
             (chatroom?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
-          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          const isActive = hasLastMessage || msLeft > 0;
           return isActive;
         });
     };
@@ -49,7 +56,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const hasNoChats = chatList?.length === 0;
 

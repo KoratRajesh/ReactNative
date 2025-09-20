@@ -346,6 +346,10 @@ interface UserAppConfig {
     showPokeIntro: boolean;
     previousPokeDate: number;
   };
+  bookmarkIntro: {
+    introModalShown: boolean;
+    tooltipShown: boolean;
+  };
 }
 
 interface Chat {
