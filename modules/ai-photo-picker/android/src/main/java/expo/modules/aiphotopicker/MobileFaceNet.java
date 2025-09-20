@@ -40,6 +40,9 @@ public class MobileFaceNet {
     private final Interpreter interpreter;
     public Box<ImageEmbeddingsObjectBox> embeddingsBox;
 
+
+
+
     public MobileFaceNet(AssetManager assetManager) throws IOException {
         GpuDelegate gpuDelegate = new GpuDelegate();
         Interpreter.Options options = new Interpreter.Options();

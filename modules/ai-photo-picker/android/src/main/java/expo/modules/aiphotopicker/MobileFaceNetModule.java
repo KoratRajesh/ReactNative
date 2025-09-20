@@ -81,6 +81,7 @@ public class MobileFaceNetModule {
     private int previouslySavedImages = 0;
     private int newlySavedImages = 0;
     private Context context;
+    private static MobileFaceNetPool mobileFaceNetPool;
     // private static FaceDetectorPool detectorPool;
     private static int POOL_SIZE = Math.min(3, Runtime.getRuntime().availableProcessors());
     // static {
@@ -308,6 +309,7 @@ public class MobileFaceNetModule {
             System.out.println(">>Creating MobileFaceNet with assetManager: " + assetManager);
             try {
                 mobileFaceNet = new MobileFaceNet(assetManager);
+                mobileFaceNetPool = new MobileFaceNetPool(assetManager, POOL_SIZE);
                 System.out.println(">>MobileFaceNet created successfully: " + mobileFaceNet);
             } catch (IOException ioException) {
                 System.err.println(">>MobileFaceNet creation failed (IOException): " + ioException.getMessage());
@@ -1327,13 +1329,12 @@ public class MobileFaceNetModule {
     private static final Semaphore embeddingSemaphore = new Semaphore(2); // Allow 2 concurrent embedding extractions
 
     private float[] getEmbeddingsWithPooling(Bitmap faceBitmap) throws InterruptedException {
-        embeddingSemaphore.acquire();
+        // embeddingSemaphore.acquire();
+        MobileFaceNet mobileFaceNetfromPool = mobileFaceNetPool.acquire();
         try {
-            synchronized (mobileFaceNet) {
-                return mobileFaceNet.getEmbeddings(faceBitmap);
-            }
+            return mobileFaceNetfromPool.getEmbeddings(faceBitmap);
         } finally {
-            embeddingSemaphore.release();
+            mobileFaceNetPool.release(mobileFaceNetfromPool);
         }
     }
 
