@@ -1,23 +1,23 @@
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
-  GetTwoXMemePendingMatchAPIResponse,
   GetPendingMatchAPIResponse,
   GetPendingMatchedPayload,
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
   GetShortcutPendingMatchAPIResponse,
   GetShortcutPendingMatchedPayload,
+  GetTwoXMemePendingMatchAPIResponse,
   MatchRaw,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import { transformMatchList, transformWidgetState } from './utils';
 
-import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 import { BasePayload } from '@api/misc/app/types';
-import { transformFlowDetailItems } from '@api/v1/products/utils/transformFlowProductsData';
-import { transformAvailableItemsData } from '@api/v1/products/utils';
 import { ReactToMatchAPIResponse } from '@api/v1/matches/types';
+import { transformAvailableItemsData } from '@api/v1/products/utils';
+import { transformFlowDetailItems } from '@api/v1/products/utils/transformFlowProductsData';
+import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -177,7 +177,7 @@ const sendPoke = async ({
   isHidden = false,
 }: {
   otherUserId: number;
-  pokeNote?: string;
+  pokeNote?: string | null;
   isHidden?: boolean;
 }) => {
   const { data } = await fetcher<ReactToMatchAPIResponse>(`/v1/matches/poke`, {

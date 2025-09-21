@@ -1,17 +1,19 @@
-import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, sendPoke } from '@api';
-import { useAuth } from '../auth';
 import useToPokeProfiles, {
   ToPokeProfilesQueryData,
 } from './useToPokeProfiles';
+
 import { queryClient } from '@providers';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { useAuth } from '../auth';
+
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type SendPokeApi = typeof sendPoke;
 type ApiParams = Parameters<SendPokeApi>[0];
@@ -247,10 +249,12 @@ const useSendPoke = ({
           };
         }
       );
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchesTab,
-        eventName: 'Poke Sent',
-      });
+      if (!variables.isHidden) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchesTab,
+          eventName: 'Poke Sent',
+        });
+      }
       onSuccess?.(data, variables, context);
     },
     onMutate: (variables) => {
