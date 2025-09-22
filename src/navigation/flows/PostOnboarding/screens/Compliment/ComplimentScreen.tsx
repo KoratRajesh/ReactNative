@@ -53,7 +53,6 @@ import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { AiComplimentMatchInfo } from '../../components/profile/PendingMatchCard/types';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -236,7 +235,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return null;
   }, [matchList, userProfile, profileID, queryClient]);
 
-  const showAICompliment = useMemo(
+  const eligible_for_ai_compliment = useMemo(
     () =>
       localMatch?.otherUserProfile.gender === 'Female' &&
       userDetails?.gender === 'Male' &&
@@ -393,24 +392,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           compliment_balance: availableItems?.itemsAvailable?.compliment ?? 0,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
-          ai_compliment: AiComplimentMatchInfo.orignalAiMsg,
-          option_index: AiComplimentMatchInfo.optionIndex,
+          // ai_compliment: AiComplimentMatchInfo.orignalAiMsg,
+          // option_index: AiComplimentMatchInfo.optionIndex,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
-          eligible_for_ai_compliment:
-            localMatch?.otherUserProfile?.gender === 'Female' &&
-            userDetails?.gender === 'Male',
+          eligible_for_ai_compliment,
         },
       });
     },
     [
       availableItems?.itemsAvailable?.compliment,
       commonMixPanelProperties,
-      localMatch?.otherUserProfile?.gender,
+      eligible_for_ai_compliment,
       startTime,
       totalBackgroundTime,
-      userDetails?.gender,
       userType,
     ]
   );
@@ -502,21 +498,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
       const nudgePrompted = route.params.nudgePrompted ?? false;
+      const localData = queryClient.getQueryData<LocalComplimentData>(
+        QueryKeyGenerator.LocalComplimentData()
+      );
+      const aiMessage = localData?.currentCompliment.aiCompliment ?? '';
       const is_edited =
-        AiComplimentMatchInfo.orignalAiMsg !== compliment.message;
+        aiMessage.length > 0 && aiMessage !== compliment.message;
       logComplementEvents('Send button clicked', {
         complimented_field: compliment.section,
         is_edited: is_edited,
       });
-      AiComplimentMatchInfo.isEdited = is_edited;
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
         logEvents('Rizz Purchase Screen Appeared V2', {
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
-          eligible_for_ai_compliment:
-            localMatch?.otherUserProfile?.gender === 'Female' &&
-            userDetails?.gender === 'Male',
+          eligible_for_ai_compliment: eligible_for_ai_compliment,
         });
         navigation.navigate('Monetization', {
           screen: 'Pricing',
@@ -535,11 +532,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       } else {
         if (compliment.message.length > 0) {
           const compliments: Compliment[] = [];
-          if (AiComplimentMatchInfo.orignalAiMsg.length > 0) {
-            compliment.aiMessage = AiComplimentMatchInfo.orignalAiMsg;
+          if (aiMessage.length > 0) {
+            compliment.aiMessage = aiMessage;
             const similarity = normalizedWordSimilarity(
               compliment.message,
-              AiComplimentMatchInfo.orignalAiMsg
+              aiMessage
             );
             compliment.aiMessageSimilarityScore = similarity;
           }
@@ -559,11 +556,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
     [
       availableItems,
+      eligible_for_ai_compliment,
       localMatch?.otherUserProfile?.gender,
       logComplementEvents,
       logEvents,
       navigation,
       onPaymentSuccess,
+      queryClient,
       route.params.nudgePrompted,
       userDetails?.gender,
       userProfile,
@@ -588,7 +587,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
-          eligible_for_ai_compliment: showAICompliment,
+          eligible_for_ai_compliment: eligible_for_ai_compliment,
         },
       });
       navigation.navigate('Monetization', {
@@ -703,7 +702,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         compData?.currentCompliment?.complimentData?.section ??
         compData?.currentCompliment?.id ??
         'NA',
-      is_edited: AiComplimentMatchInfo.isEdited,
+      // is_edited: AiComplimentMatchInfo.isEdited,
     });
     const rawTimeSpent = startTime > 0 ? Date.now() - startTime : 0;
     const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
@@ -829,7 +828,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             <ComplimentSection
               fromAICompliment={fromAICompliment}
               matchUserId={localMatch.otherUserProfile.userId}
-              showAICompliment={showAICompliment}
+              showAICompliment={eligible_for_ai_compliment}
               onPressSend={onPressCompliment}
             />
           </View>

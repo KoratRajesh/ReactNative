@@ -4,9 +4,9 @@ import {
   useGetAIComplimentQuery,
   useLocalComplimentData,
 } from '@hooks';
-import { debounce, QueryKeyGenerator } from '@utils';
 import {
   ActiveComplimentIcon,
+  BotIcon,
   InActiveComplimentIcon,
   PrimaryButton,
   ReloadIcon,
@@ -24,6 +24,10 @@ import { useSharedValue } from 'react-native-reanimated';
 import Bullets from '@components/oasis/Carousel/Bullets';
 import { AiComplimentMeta, SectionType } from '@api/v1';
 import AnimatedLottieView from 'lottie-react-native';
+import { debounce, QueryKeyGenerator } from '@utils';
+import { AiComplimentModel } from '@hooks/matchData/useGetAIComplimentQuery';
+import { AnalyticsManager, EventEnum } from '@managers';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const ITEM_WIDTH = Dimensions.get('screen').width - 40;
@@ -34,22 +38,24 @@ const Compliment = ({
   matchUserId,
   fromAICompliment,
 }: Props) => {
+  const clubbedKey = QueryKeyGenerator.AIComplimentData(matchUserId);
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
 
-  const initialText = useMemo(() => {
-    if (!localComplimentData) return '';
-    return localComplimentData.currentCompliment.complimentDraft;
-  }, [localComplimentData]);
-
-  //normal flow
-  const [complimentText, setComplimentText] = useState(initialText);
-  const inputRef = useRef<TextInput>(null);
   const dummyInputRef = useRef<TextInput>(null);
-
   const inputRefs = useRef<Array<TextInput | null>>([]);
   const flatListRef = useRef<FlatList>(null);
+  const prevKeyRef = useRef<string | null>(null);
+  const callInitialAPI = useRef(false);
+  const aiSetKeyRef = useRef<string | null>(null);
+  const typingKeyRef = useRef<string | null>(null);
+
   const [showAiData, setShowAiData] = useState(fromAICompliment);
+  const [complimentList, setComplimentList] = useState<string[]>(['']);
+  const sharedActiveIndex = useSharedValue(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
+  const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
 
   const {
     data: aiGeneratedData,
@@ -59,11 +65,7 @@ const Compliment = ({
     otherUserId: matchUserId,
     enabled: showAICompliment && fromAICompliment,
   });
-  const [complimentList, setComplimentList] = useState<string[]>([]);
-  const sharedActiveIndex = useSharedValue(0);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [retryCount, setRetryCount] = useState(0);
-  const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
+
   const handleContentSizeChange = (index: number, height: number) => {
     setInputHeights((prev) => {
       if (prev[index] === height) return prev;
@@ -72,66 +74,135 @@ const Compliment = ({
   };
 
   const callApiForNewData = useCallback(
-    async (section: SectionType, apiMeta: AiComplimentMeta) => {
-      await refetchWithParams(section, apiMeta);
+    (section: SectionType, apiMeta: AiComplimentMeta) => {
+      console.log('call refetch api ==> ');
+      refetchWithParams(section, apiMeta);
     },
     [refetchWithParams]
   );
 
-  const prevKeyRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!localComplimentData || !showAiData) return;
-    const selectedAsset =
-      localComplimentData.currentCompliment.complimentData?.complimentedOnAsset;
+  const getComplimentData = useCallback(() => {
+    if (!localComplimentData) return;
+    const { complimentData, id: section } =
+      localComplimentData.currentCompliment;
+
+    const selectedAsset = complimentData?.complimentedOnAsset;
     if (!selectedAsset) return;
 
-    const section = localComplimentData.currentCompliment.id;
+    const insight_text = complimentData?.meta?.userMemeInsights?.insightText;
+    const watchlistTitle = complimentData?.meta?.watchlist?.name;
+    const artistsName = complimentData?.meta?.artists?.name;
+    const { url, meta, id } = selectedAsset;
+
+    callApiForNewData(section, {
+      id,
+      ...(url && { url }),
+      ...(insight_text && { insight_text }),
+      ...(watchlistTitle && { title: watchlistTitle }),
+      ...(artistsName && { name: artistsName }),
+      ...(meta?.prompt && { prompt: meta.prompt }),
+      ...(meta?.bio && { response: meta.bio }),
+    });
+  }, [callApiForNewData, localComplimentData]);
+
+  const setAiTextInCurrentCompliment = useCallback(
+    (aiText: string) => {
+      setTimeout(() => {
+        queryClient.setQueryData<LocalComplimentData>(
+          QueryKeyGenerator.LocalComplimentData(),
+          (prev: LocalComplimentData) => {
+            const { currentCompliment, complimentableSections } = prev;
+            const updatedCompliment = {
+              ...currentCompliment,
+              aiCompliment: aiText,
+            };
+            return {
+              ...prev,
+              currentCompliment:
+                currentCompliment.aiCompliment === aiText
+                  ? currentCompliment
+                  : updatedCompliment,
+              complimentableSections: new Map(complimentableSections).set(
+                currentCompliment.id,
+                updatedCompliment
+              ),
+            };
+          }
+        );
+      }, 500);
+    },
+    [queryClient]
+  );
+
+  useEffect(() => {
+    if (!localComplimentData) return;
+    const { complimentData, id: section } =
+      localComplimentData.currentCompliment;
+
+    const selectedAsset = complimentData?.complimentedOnAsset;
+    if (!selectedAsset) return;
+
     const itemId = selectedAsset.id;
     const currentKey = `${section}-${itemId}`;
-    console.log('@@@===>>>> currentKey==> ', currentKey);
-    const localData = aiGeneratedData?.[section]?.[itemId] ?? [];
-    if (prevKeyRef.current !== currentKey) {
+
+    const itemData = aiGeneratedData?.[section]?.[itemId];
+    const apiData = itemData?.edited ?? [];
+    const apiOriginalData = itemData?.compliments ?? [];
+
+    if (prevKeyRef.current !== currentKey && apiData.length === 0) {
       prevKeyRef.current = currentKey;
       setRetryCount(0);
-      setComplimentList([]);
       setCurrentIndex(0);
+      setComplimentList(['']);
+      return;
     }
+    prevKeyRef.current = currentKey;
+    setShowAiData(apiData.length > 0);
 
-    if (localData.length > 0) {
-      const sliced = localData.slice(0, retryCount + 1);
-      setComplimentList((prev) => {
-        if (JSON.stringify(prev) !== JSON.stringify(sliced)) {
-          return sliced;
-        }
-        return prev;
+    const indexRetryKey = `${section}-${itemId}-${
+      itemData?.retryCount ?? 0
+    }-${currentIndex}`;
+    if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
+      const retryCount = itemData?.retryCount ?? 0;
+      typingKeyRef.current = indexRetryKey;
+      setRetryCount(retryCount);
+      const sliced = apiData.slice(0, retryCount + 1);
+      const aiList = apiOriginalData.slice(0, retryCount + 1);
+      setComplimentList((prev) =>
+        JSON.stringify(prev) !== JSON.stringify(sliced)
+          ? sliced.length > 0
+            ? sliced
+            : ['']
+          : prev
+      );
+      const initialHeights: Record<number, number> = {};
+      apiData.forEach((_, index) => {
+        initialHeights[index] = 40;
       });
+      setInputHeights(initialHeights);
+
+      const currentIndexKey = `${section}-${itemId}-${currentIndex}`;
+      if (aiSetKeyRef.current !== currentIndexKey) {
+        aiSetKeyRef.current = currentIndexKey;
+        setAiTextInCurrentCompliment(aiList[currentIndex] ?? '');
+      }
     }
-
-    if (localData.length === 0 && !isFetching) {
-      setShowAiData(false);
-      const insight_text =
-        localComplimentData.currentCompliment.complimentData?.meta
-          ?.userMemeInsights?.insightText;
-      const { url, meta, id } = selectedAsset;
-      console.log('@@@===>>>> call refetch==>', id);
-      callApiForNewData(section, {
-        id,
-        ...(url !== undefined && { url }),
-        ...(insight_text !== undefined && { insight_text }),
-        ...(meta?.prompt !== undefined && { prompt: meta.prompt }),
-        ...(meta?.bio !== undefined && { response: meta.bio }),
-      });
+    if (
+      aiGeneratedData === undefined &&
+      apiData.length === 0 &&
+      fromAICompliment
+    ) {
+      callInitialAPI.current = true;
+      getComplimentData();
     }
   }, [
-    localComplimentData?.currentCompliment.id,
-    localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
-      .id,
-    retryCount,
-    showAiData,
-    isFetching,
-    callApiForNewData,
     aiGeneratedData,
+    currentIndex,
+    fromAICompliment,
+    getComplimentData,
     localComplimentData,
+    retryCount,
+    setAiTextInCurrentCompliment,
   ]);
 
   const complimentTextSetter = useCallback(
@@ -158,6 +229,34 @@ const Compliment = ({
           };
         }
       );
+
+      // const selectedAsset =
+      //   currentCompliment.complimentData?.complimentedOnAsset;
+      // if (!selectedAsset) return;
+      // const itemId = selectedAsset.id;
+      // queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
+      //   if (!prev) return prev;
+      //   const sectionData = prev[selectedSection];
+      //   if (!sectionData) return prev;
+      //   const item = sectionData[itemId];
+      //   if (!item) return prev;
+      //   const updatedEdited = Array.from(
+      //     { length: Math.max(item.edited?.length ?? 0, currentIndex + 1) },
+      //     (_, i) => item.edited?.[i] ?? ''
+      //   );
+      //   updatedEdited[currentIndex] = text;
+
+      //   return {
+      //     ...prev,
+      //     [selectedSection]: {
+      //       ...sectionData,
+      //       [itemId]: {
+      //         ...item,
+      //         edited: updatedEdited,
+      //       },
+      //     },
+      //   };
+      // });
     },
     [localComplimentData, queryClient]
   );
@@ -167,28 +266,86 @@ const Compliment = ({
     complimentTextSetter,
     500
   );
-  const onChangeText = (text: string) => {
-    setComplimentText(text);
-    debouncedSetCompliment(text);
-  };
-
-  useEffect(() => {
-    if (!showAICompliment) setComplimentText(initialText);
-  }, [initialText, showAICompliment]);
 
   const onTapMakeItBetter = () => {
-    setShowAiData(true);
+    logEvent(EventEnum.RizzCenter, 'Make it Better', {
+      // compliment: compData.message.trim(),
+      // complimented_field: section,
+      // item_index //TODO:
+    });
+    if (
+      localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
+    ) {
+      setShowAiData(true);
+      getComplimentData();
+    }
   };
+
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          otherUserId: matchUserId,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: showAICompliment,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [matchUserId, showAICompliment, userType]
+  );
 
   const onRetry = () => {
     if (isFetching) return;
     const count = retryCount + 1;
+    if (!localComplimentData) return;
+    const { complimentData, id: section } =
+      localComplimentData.currentCompliment;
+    const selectedAsset = complimentData?.complimentedOnAsset;
+    if (!selectedAsset) return;
+
+    logEvent(EventEnum.RizzCenter, 'Retry Button', {
+      // compliment: compData.message.trim(),
+      complimented_field: section,
+      section,
+      retryCount: count,
+      // item_index //TODO:
+    });
+
     setRetryCount((prev) => prev + 1);
+    const itemId = selectedAsset.id;
+    queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
+      if (!prev) return prev;
+      const sectionData = prev[section];
+      if (!sectionData) return prev;
+      const item = sectionData[itemId];
+      if (!item) return prev;
+      return {
+        ...prev,
+        [section]: {
+          ...sectionData,
+          [itemId]: {
+            ...item,
+            retryCount: (item.retryCount ?? 0) + 1,
+          },
+        },
+      };
+    });
     setTimeout(() => {
-      flatListRef.current?.scrollToIndex({
-        index: count,
-        animated: true,
-      });
+      if (count >= 0 && count < complimentList.length)
+        flatListRef.current?.scrollToIndex({
+          index: count,
+          animated: true,
+        });
     }, 500);
   };
 
@@ -201,7 +358,6 @@ const Compliment = ({
   }, [complimentList, currentIndex, showAICompliment]);
 
   useEffect(() => {
-    console.log('====> cccccc');
     if (!showAICompliment) return;
     const inputToFocus = inputRefs.current[currentIndex];
     if (inputToFocus) {
@@ -214,11 +370,11 @@ const Compliment = ({
     setComplimentList((prev) =>
       prev.map((item, i) => (i === index ? newMessage : item))
     );
+    debouncedSetCompliment(newMessage);
   };
 
-  const isTextEmpty = complimentText.length === 0;
   const renderItem = ({ item, index }: { item: string; index: number }) => {
-    const dynamicHeight = inputHeights[index] ?? undefined;
+    const dynamicHeight = inputHeights[index] ?? 40;
     return (
       <View style={styles.textInputWrapper}>
         <TextInput
@@ -245,12 +401,13 @@ const Compliment = ({
     );
   };
 
-  const messageLength = showAICompliment
-    ? complimentList.length > 0
-      ? complimentList[currentIndex].length
-      : 0
-    : complimentText.length;
-  const showLimitText = messageLength >= COMPLIMENT_MAX_LENGTH - 50;
+  const { messageLength, showLimitText } = useMemo(() => {
+    const length = complimentList[currentIndex]?.length ?? 0;
+    return {
+      messageLength: length,
+      showLimitText: length >= COMPLIMENT_MAX_LENGTH - 50,
+    };
+  }, [complimentList, currentIndex]);
 
   useEffect(() => {
     if (currentIndex >= complimentList.length) {
@@ -258,69 +415,49 @@ const Compliment = ({
     }
   }, [complimentList.length, currentIndex]);
 
+  const callSendMessage = () => {
+    onPressSend(complimentList[currentIndex]);
+  };
+
   return (
     <View style={styles.wrapper}>
       <Show
-        when={showAICompliment}
+        when={!isFetching}
         fallback={
-          <View style={styles.defaultInputWrap}>
+          <>
             <TextInput
-              ref={inputRef}
+              ref={dummyInputRef}
               autoFocus
-              multiline
-              maxLength={COMPLIMENT_MAX_LENGTH}
-              numberOfLines={3}
-              placeholder={`Say something nice :)`}
-              placeholderTextColor={colors.typography.tDisabled}
-              textAlignVertical="top"
-              value={complimentText}
-              style={[
-                styles.normalInput,
-                { paddingRight: showLimitText ? 34 : 0 },
-              ]}
-              onChangeText={onChangeText}
+              maxLength={0}
+              style={styles.dummyInput}
             />
-          </View>
+            <AnimatedLottieView
+              autoPlay
+              cacheComposition
+              loop
+              source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+              style={styles.shimmerLottie}
+            />
+          </>
         }
       >
-        <Show
-          when={!isFetching}
-          fallback={
-            <>
-              <TextInput
-                ref={dummyInputRef}
-                autoFocus
-                maxLength={0}
-                style={styles.dummyInput}
-              />
-              <AnimatedLottieView
-                autoPlay
-                cacheComposition
-                loop
-                source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
-                style={styles.shimmerLottie}
-              />
-            </>
-          }
-        >
-          <FlatList
-            ref={flatListRef}
-            horizontal
-            pagingEnabled
-            data={complimentList}
-            extraData={currentIndex}
-            keyExtractor={(_, index) => index.toString()}
-            renderItem={renderItem}
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={({ nativeEvent }) => {
-              const index = Math.round(
-                nativeEvent.contentOffset.x / ITEM_WIDTH
-              );
-              sharedActiveIndex.value = index;
+        <FlatList
+          ref={flatListRef}
+          horizontal
+          pagingEnabled
+          data={complimentList}
+          extraData={currentIndex}
+          keyExtractor={(_, index) => index.toString()}
+          renderItem={renderItem}
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={({ nativeEvent }) => {
+            const index = Math.round(nativeEvent.contentOffset.x / ITEM_WIDTH);
+            sharedActiveIndex.value = index;
+            if (index !== currentIndex) {
               setCurrentIndex(index);
-            }}
-          />
-        </Show>
+            }
+          }}
+        />
       </Show>
       {showLimitText ? (
         <StyledText style={styles.remainingCount} variant="b2-m">
@@ -342,9 +479,9 @@ const Compliment = ({
             fallback={
               <PrimaryButton
                 borderWidth={0}
-                icon={<ReloadIcon size={12} />}
+                icon={<BotIcon size={18} />}
                 label="Make it better"
-                size="sm"
+                size="md"
                 onPress={onTapMakeItBetter}
               />
             }
@@ -354,7 +491,7 @@ const Compliment = ({
                 borderWidth={0}
                 icon={<ReloadIcon size={12} />}
                 label="Retry"
-                size="sm"
+                size="md"
                 onPress={onRetry}
               />
             </Show>
@@ -364,16 +501,12 @@ const Compliment = ({
           </Show>
         </Show>
         <Pressable
-          disabled={!isFetching && isTextEmpty}
+          disabled={!isFetching && messageLength === 0}
           style={styles.iconView}
-          onPress={() => {
-            onPressSend(
-              localComplimentData?.currentCompliment.complimentDraft ?? ''
-            );
-          }}
+          onPress={callSendMessage}
         >
           <Show
-            when={!isTextEmpty}
+            when={messageLength > 0}
             fallback={
               <InActiveComplimentIcon
                 color={colors.primary.blueShadesBlue_8}

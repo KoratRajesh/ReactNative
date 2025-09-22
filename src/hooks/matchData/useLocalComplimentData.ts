@@ -16,6 +16,7 @@ type ComplimentData = {
   isSelected: boolean;
   title: string;
   complimentDraft: string;
+  aiCompliment?: string;
   complimentData?: Compliment;
 };
 

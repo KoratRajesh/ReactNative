@@ -27,15 +27,31 @@ const mergeComplimentData = (
   oldData: QueryData,
   newData: QueryData
 ): QueryData => {
-  if (!oldData) return newData;
+  if (!oldData) oldData = {} as QueryData;
   const merged: QueryData = { ...oldData };
+
   for (const sectionKey of Object.keys(newData) as SectionType[]) {
-    merged[sectionKey] = {
-      ...(oldData[sectionKey] || {}),
-      ...(newData[sectionKey] || {}),
-    };
+    merged[sectionKey] = { ...(oldData[sectionKey] || {}) };
+    for (const itemId of Object.keys(newData[sectionKey] || {})) {
+      const oldItem = oldData[sectionKey]?.[itemId];
+      const newRaw = newData[sectionKey]?.[itemId];
+      const newItem = Array.isArray(newRaw)
+        ? { compliments: newRaw, retryCount: 0, edited: newRaw }
+        : {
+            compliments: newRaw.compliments ?? [],
+            retryCount: newRaw.retryCount ?? 0,
+            edited: newRaw.edited ?? [],
+          };
+      merged[sectionKey]![itemId] = {
+        compliments: [
+          ...(oldItem?.compliments ?? []),
+          ...(newItem.compliments ?? []),
+        ],
+        retryCount: oldItem?.retryCount ?? newItem.retryCount ?? 0,
+        edited: [...(oldItem?.edited ?? []), ...(newItem.edited ?? [])],
+      };
+    }
   }
-  console.log('====> MERGED_DATA__', JSON.stringify(merged));
   return merged;
 };
 
@@ -59,9 +75,10 @@ const useGetAIComplimentQuery = <T = QueryData>(
 ) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-  const clubbedKey = QueryKeyGenerator.AIComplimentData(otherUserId);
-  const apiKey = QueryKeyGenerator.AICompliment(otherUserId);
   const queryClient = useQueryClient();
+
+  const apiKey = QueryKeyGenerator.AICompliment(otherUserId);
+  const clubbedKey = QueryKeyGenerator.AIComplimentData(otherUserId);
 
   const queryFn = async (params?: {
     section?: SectionType;
@@ -77,10 +94,12 @@ const useGetAIComplimentQuery = <T = QueryData>(
     });
   };
 
-  const matchEquationQuery = useQuery({
+  const query = useQuery({
     queryKey: apiKey,
     queryFn: () => queryFn(),
     enabled: isSignedIn && enabled,
+    staleTime: Infinity,
+    cacheTime: Infinity,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {
@@ -89,8 +108,6 @@ const useGetAIComplimentQuery = <T = QueryData>(
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    staleTime: Infinity,
-    cacheTime: Infinity,
     onError: (error) => {
       if (onError) {
         onError(error);
@@ -98,7 +115,6 @@ const useGetAIComplimentQuery = <T = QueryData>(
       Logger.error({ error: error as Error });
     },
     onSuccess: (newData) => {
-      console.log('====> NEW_DATA__', JSON.stringify(newData));
       queryClient.setQueryData<QueryData>(clubbedKey, (oldData) =>
         mergeComplimentData(oldData as QueryData, newData as QueryData)
       );
@@ -110,17 +126,22 @@ const useGetAIComplimentQuery = <T = QueryData>(
     newSection?: SectionType,
     newMeta?: AiComplimentMeta
   ) => {
-    const newData = await queryFn({
-      section: newSection,
-      meta: newMeta,
-    });
-    console.log('====> REFETCH_DATA__', JSON.stringify(newData));
+    const newData = await queryClient.fetchQuery(apiKey, () =>
+      queryFn({ section: newSection, meta: newMeta })
+    );
     queryClient.setQueryData<QueryData>(clubbedKey, (oldData) =>
       mergeComplimentData(oldData as QueryData, newData)
     );
     return newData;
   };
-  return { ...matchEquationQuery, refetchWithParams };
+  const mergedData = queryClient.getQueryData<QueryData>(clubbedKey);
+
+  return {
+    ...query,
+    refetchWithParams,
+    data: mergedData,
+  };
 };
 
 export default useGetAIComplimentQuery;
+export { QueryData as AiComplimentModel };

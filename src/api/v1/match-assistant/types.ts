@@ -13,15 +13,23 @@ export type AiComplimentForMatchV3Raw = {
   data: AiComplimentForMatchDataRaw;
 };
 
+type ComplimentItemData = {
+  compliments: string[];
+  retryCount: number;
+  edited: string[];
+};
+
 export type AiComplimentForMatchDataRaw = {
   [S in SectionType]: {
-    [itemId: number]: string[];
+    [itemId: number]: ComplimentItemData;
   };
 };
 
 export type AiComplimentMeta = {
   id: number;
   url?: string;
+  name?: string;
+  title?: string;
   prompt?: string;
   response?: string;
   insight_text?: string;

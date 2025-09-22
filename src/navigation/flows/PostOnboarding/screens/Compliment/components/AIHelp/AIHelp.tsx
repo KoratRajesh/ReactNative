@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+/*import * as Haptics from 'expo-haptics';
 import {
   BotIcon,
   CopyIcon,
@@ -438,3 +438,4 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
 };
 
 export default AIHelp;
+*/
