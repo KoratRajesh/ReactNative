@@ -507,6 +507,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       logComplementEvents('Send button clicked', {
         complimented_field: compliment.section,
         is_edited: is_edited,
+        ai_compliment: aiMessage,
       });
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
         logEvents('Rizz Purchase Screen Appeared V2', {

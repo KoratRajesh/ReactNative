@@ -269,9 +269,7 @@ const Compliment = ({
 
   const onTapMakeItBetter = () => {
     logEvent(EventEnum.RizzCenter, 'Make it Better', {
-      // compliment: compData.message.trim(),
-      // complimented_field: section,
-      // item_index //TODO:
+      complimented_field: localComplimentData?.currentCompliment.id,
     });
     if (
       localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
@@ -313,12 +311,13 @@ const Compliment = ({
     const selectedAsset = complimentData?.complimentedOnAsset;
     if (!selectedAsset) return;
 
+    const itemData = aiGeneratedData?.[section]?.[selectedAsset.id];
     logEvent(EventEnum.RizzCenter, 'Retry Button', {
-      // compliment: compData.message.trim(),
+      compliment: itemData?.edited[currentIndex],
       complimented_field: section,
       section,
       retryCount: count,
-      // item_index //TODO:
+      item_index: currentIndex + 1,
     });
 
     setRetryCount((prev) => prev + 1);
