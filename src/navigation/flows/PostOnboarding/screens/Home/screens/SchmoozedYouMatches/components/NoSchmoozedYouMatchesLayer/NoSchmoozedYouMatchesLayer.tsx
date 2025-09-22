@@ -1,4 +1,4 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
   EditIcon,
@@ -31,6 +31,8 @@ import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ToPoke } from '../PokeSection';
+import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -40,6 +42,11 @@ const disablePressStates = new Set([
 ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
+  const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
@@ -47,6 +54,11 @@ const NoSchmoozedYouMatchesLayer = () => {
     select: (data) => data.hasPremium,
   });
 
+  const [pokeProfilesAvailable, setPokeProfilesAvailable] = useState(false);
+  const translateY = useRef(
+    new Animated.Value(Dimensions.get('window').height)
+  ).current;
+  const carouselTransaltionY = useRef(new Animated.Value(0)).current;
   const isProfileComplete = useMemo(() => {
     return (userData?.profileCompletionPercentage ?? 0) == 100;
   }, [userData?.profileCompletionPercentage]);
@@ -80,20 +92,66 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
+  useEffect(() => {
+    if (pokeProfiles?.length && !isLoading) {
+      setPokeProfilesAvailable(true);
+    }
+  }, [pokeProfiles, isLoading]);
+  useEffect(() => {
+    if (pokeProfilesAvailable) {
+      Animated.parallel([
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(carouselTransaltionY, {
+          toValue: (Dimensions.get('window').height / 3.5) * -1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [translateY, carouselTransaltionY, pokeProfilesAvailable]);
+  /*const hidePokeProfiles = useCallback(()=>{
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: Dimensions.get('window').height,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(carouselTransaltionY,{
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      })
+    ])
+    .start(()=>{
+      setPokeProfilesAvailable(false)
+    });
+  },[carouselTransaltionY, translateY])*/
 
   useEffect(() => {
     const cards: SyEmptySectionEnum[] = [];
-    if (isFemale) {
-      if (!isProfileComplete) cards.push('edit profile');
-      if (!isProfileVerified) cards.push('verify yourself');
-    } else {
-      if (!hasPremium) cards.push('upgrade');
-      if (!isProfileVerified) cards.push('verify yourself');
-      if (!isProfileComplete) cards.push('edit profile');
+    if (!pokeProfiles?.length) {
+      if (isFemale) {
+        if (!isProfileComplete) cards.push('edit profile');
+        if (!isProfileVerified) cards.push('verify yourself');
+      } else {
+        if (!hasPremium) cards.push('upgrade');
+        if (!isProfileVerified) cards.push('verify yourself');
+        if (!isProfileComplete) cards.push('edit profile');
+      }
+      setNudgeCards(cards.slice(0, 3));
+      isConditionsChecked.current = true;
     }
-    setNudgeCards(cards.slice(0, 3));
-    isConditionsChecked.current = true;
-  }, [hasPremium, isFemale, isProfileComplete, isProfileVerified]);
+  }, [
+    hasPremium,
+    isFemale,
+    isProfileComplete,
+    isProfileVerified,
+    pokeProfiles?.length,
+  ]);
 
   const imageUrl = useMemo(() => {
     return userData?.userMedia?.[0]?.photoUrl ?? '';
@@ -225,18 +283,52 @@ const NoSchmoozedYouMatchesLayer = () => {
   return (
     <>
       <Show
-        when={nudgeCards.length > 0}
+        when={nudgeCards.length > 0 && !pokeProfiles?.length}
         fallback={
-          <FallbackEmptyState
-            isConditionsChecked={isConditionsChecked.current}
-            isFemale={isFemale}
-            onPressSwipeMemes={onPressSwipeMemes}
-          />
+          <View style={{ flex: 1 }}>
+            <Animated.View
+              style={[
+                styles.cardWrapper,
+                { transform: [{ translateY: carouselTransaltionY }] },
+              ]}
+            >
+              <FallbackEmptyState
+                isConditionsChecked={isConditionsChecked.current}
+                isFemale={isFemale}
+                onPressSwipeMemes={onPressSwipeMemes}
+              />
+            </Animated.View>
+            {!!pokeProfilesAvailable && (
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  transform: [{ translateY }],
+                }}
+              >
+                <Pressable
+                  style={{
+                    flex: 1,
+                    alignItems: 'flex-end',
+                    justifyContent: 'flex-end',
+                    zIndex: -1,
+                  }}
+                >
+                  <Pressable>
+                    <ToPoke />
+                  </Pressable>
+                </Pressable>
+              </Animated.View>
+            )}
+          </View>
         }
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-          <View style={styles.cardWrapper}>
+          <Animated.View style={styles.cardWrapper}>
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
@@ -268,7 +360,7 @@ const NoSchmoozedYouMatchesLayer = () => {
                 ))}
               </View>
             )}
-          </View>
+          </Animated.View>
         </View>
       </Show>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>

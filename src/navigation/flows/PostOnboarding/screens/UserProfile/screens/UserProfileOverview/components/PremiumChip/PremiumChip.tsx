@@ -7,7 +7,7 @@ import FastImage from '@d11/react-native-fast-image';
 
 const PremiumChip = ({ onPress, forShortcut }) => {
   return (
-    <Pressable onPress={onPress}>
+    <Pressable style={{ justifyContent: 'center' }} onPress={onPress}>
       <LinearGradient
         colors={gradients.premiumGradient}
         style={{

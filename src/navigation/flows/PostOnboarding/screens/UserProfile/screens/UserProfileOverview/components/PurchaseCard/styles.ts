@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
+    flex: 1,
   },
 });
 

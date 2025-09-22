@@ -15,6 +15,7 @@ const MusicListField = ({
   onAddItem,
   likeSectionButton,
   onTapPreview,
+  isPokeProfile,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   useModalDisclosure();
@@ -56,7 +57,8 @@ const MusicListField = ({
     borderBottomRightRadius: 16,
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending';
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const placeholders = Array(4).fill({});
   const renderEmptyCards = ({ index }) => {

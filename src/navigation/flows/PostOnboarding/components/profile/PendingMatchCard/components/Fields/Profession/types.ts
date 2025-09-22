@@ -10,6 +10,7 @@ export type Props = {
   };
   variant: 'blue' | 'green';
   likeSectionButton?: (title: string) => JSX.Element;
+  isPokeProfile?: boolean;
 };
 
 export type FieldProps = {

@@ -8,6 +8,11 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[4],
     height: dimensions[13],
   },
+  mdStreachWrapper: {
+    alignSelf: 'stretch',
+    borderRadius: dimensions[4],
+    height: dimensions[11],
+  },
   mdWrapper: {
     alignSelf: 'flex-start',
     borderRadius: dimensions[4],

@@ -178,7 +178,8 @@
     "with-rn-image-crop-picker": "^0.2.0"
   },
   "resolutions": {
-    "use-latest-callback": "0.1.9"
+    "use-latest-callback": "0.1.9",
+    "strip-ansi": "^6.0.1"
   },
   "eslintConfig": {
     "extends": [

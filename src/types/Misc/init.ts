@@ -342,6 +342,10 @@ interface UserAppConfig {
     modalShownCount: number;
     modalShownDate: string;
   };
+  poke: {
+    showPokeIntro: boolean;
+    previousPokeDate: number;
+  };
   bookmarkIntro: {
     introModalShown: boolean;
     tooltipShown: boolean;

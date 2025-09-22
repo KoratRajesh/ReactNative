@@ -44,6 +44,10 @@ const metaData = {
     source: require('@images/common/read-receipt-icon.webp'),
     metaText: `Know when your messages have been read with Read Receipts.`,
   },
+  POKE: {
+    source: require('@images/poke/PokeWithBg.webp'),
+    metaText: ``,
+  },
   REMATCH: {
     source: require('@images/common/re-match.webp'),
     metaText: `You can use rematch to DM your expired matches`,

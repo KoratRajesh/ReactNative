@@ -29,6 +29,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
 
     const chips = [
       {
+        id: 6,
+        groupType: 'POKE',
+        label: `${Math.max(data.itemsAvailable.poke, 0)} left`,
+        source: require('@images/poke/poke.webp'),
+        isVisible: !hasPremium && data.itemsAvailable.poke > 0,
+      },
+      {
         id: 0,
         groupType: 'SHORTCUT_PROFILE',
         label: `${Math.max(data.itemsAvailable.shortcutProfile, 0)} left`,

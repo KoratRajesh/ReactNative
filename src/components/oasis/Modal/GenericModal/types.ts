@@ -1,3 +1,5 @@
+import { CenterModalRef } from '@components';
+
 export type Props = {
   mainHeading?: string;
   imageSource?: string;
@@ -9,4 +11,14 @@ export type Props = {
   onPressSecondaryCTA?: () => void;
   onClose?: () => void;
   isAlignedToBottom?: boolean;
+};
+
+export type GenericCenterModalProps = {
+  imageSource?: string;
+  title?: string;
+  primaryCtaTitle?: string;
+  secondaryCTATitle?: string;
+  primaryCtaAction?: () => void;
+  secondaryCtaAction?: () => void;
+  ref?: React.RefObject<CenterModalRef>;
 };

@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
 import type { Props } from './types';
 import StyledText from '../StyledText';
 import { colors } from '@foundation';
+import { useMemo } from 'react';
 
 const HighlightedText = ({
   text,
@@ -28,12 +28,12 @@ const HighlightedText = ({
 
     // Create a Set for faster lookup
     const coloredWordsSet = new Set(
-      coloredWords.map((word) => word.toLowerCase())
+      coloredWords.map((word) => word?.toLowerCase())
     );
 
     return parts.map((part, index) => ({
       text: part,
-      isMatch: coloredWordsSet.has(part.toLowerCase()),
+      isMatch: coloredWordsSet.has(part?.toLowerCase()),
       key: `${part}-${index}`,
     }));
   }, [text, coloredWords, exactMatch]);

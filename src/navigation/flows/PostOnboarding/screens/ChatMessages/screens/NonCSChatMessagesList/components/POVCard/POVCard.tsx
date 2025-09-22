@@ -234,6 +234,8 @@ const MatchTypeInfoCard = ({
         return require('@assets/images/chat-screen/compliment-b.webp');
       case 'SUPERLIKE':
         return require('@assets/images/chat-screen/supervibe-b.webp');
+      case 'POKE':
+        return require('@assets/images/poke/circularPoke.webp');
       default:
         return undefined;
     }
@@ -244,8 +246,9 @@ const MatchTypeInfoCard = ({
       ? 'Supervibe made you connect. It’s a match!'
       : usermatchType === 'COMPLIMENT'
       ? `Compliment has worked its magic 🪄 It's a match with ${matchName}!`
+      : usermatchType === 'POKE'
+      ? 'Poke made you connect. It’s a match!'
       : '';
-
   return (
     <View style={styles.matchTypeInfoCard}>
       <View

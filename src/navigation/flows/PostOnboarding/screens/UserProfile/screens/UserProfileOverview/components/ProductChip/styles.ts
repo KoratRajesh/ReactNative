@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
+    alignSelf: 'center',
     backgroundColor: newColors.primary.primaryBlueShadesBlue_10,
     borderColor: newColors.divider.dividerWhiteDiv,
     borderRadius: 16,

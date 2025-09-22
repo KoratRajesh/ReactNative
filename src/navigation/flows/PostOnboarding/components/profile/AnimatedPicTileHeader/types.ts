@@ -6,4 +6,5 @@ export type Props = {
   name: string;
   variant: 'blue' | 'green';
   onPressHeader?: () => void;
+  pokeNote?: string | null;
 };

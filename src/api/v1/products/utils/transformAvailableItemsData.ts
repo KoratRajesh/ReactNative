@@ -19,6 +19,7 @@ const transformAvailableItemsData = (
       aiMessage: rawData.items_allocated?.ai_message ?? -1,
       rose: rawData.items_allocated?.rose ?? -1,
       shortcutProfile: rawData.items_allocated?.shortcut_profile ?? -1,
+      poke: rawData.items_allocated?.poke ?? -1,
       rematch: rawData.items_allocated?.rematch ?? -1,
     },
     itemsAvailable: {
@@ -36,6 +37,7 @@ const transformAvailableItemsData = (
       aiMessage: rawData.items_available?.ai_message ?? -1,
       rose: rawData.items_available?.rose ?? -1,
       shortcutProfile: rawData.items_available?.shortcut_profile ?? -1,
+      poke: rawData.items_available?.poke ?? -1,
       rematch: rawData.items_available?.rematch ?? -1,
     },
     premiumDetails: {

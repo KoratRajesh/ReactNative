@@ -65,6 +65,7 @@ const PostOnboardingFlowRoutes = [
   'MatchSuccess',
   'MatchSuggestion',
   'ShortcutMatch',
+  'PokeProfile',
   'Shared',
   'UserProfile',
   'ProfileVerification',
@@ -157,6 +158,7 @@ type PostOnboardingFlowStackParamList = {
     exhaustionProfileId?: number;
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
+    pokeProfile?: MatchProfile;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -164,6 +166,14 @@ type PostOnboardingFlowStackParamList = {
     exhaustionProfileId?: number;
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
+  };
+  PokeProfile: {
+    type: 'pending' | 'schmooze';
+    parent: 'meme-swipe' | 'match-fue';
+    exhaustionProfileId?: number;
+    onPressSnooze?: () => void;
+    userProfile?: MatchProfile;
+    pokeProfile?: MatchProfile;
   };
   MatchFUE: undefined;
   MediaPicker: {
@@ -243,6 +253,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    isPokeProfile?: boolean;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
 };
