@@ -74,8 +74,8 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge(data?.otherUserProfile.userId);
       if (showModal) {
-        aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [

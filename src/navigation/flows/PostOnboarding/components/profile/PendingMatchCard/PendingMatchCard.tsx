@@ -393,8 +393,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
         const showModal = canShowNudge(data.otherUserProfile.userId);
         if (showModal) {
-          aiComplimentGuideSheetRef.current?.present();
           markNudgeShown();
+          aiComplimentGuideSheetRef.current?.present();
         }
       }
     }, [

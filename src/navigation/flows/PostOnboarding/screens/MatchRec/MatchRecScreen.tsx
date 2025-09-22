@@ -1328,8 +1328,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (localMatchData?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge(localMatchData?.otherUserProfile.userId);
       if (showModal) {
-        aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [

@@ -7,7 +7,7 @@ import {
 } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
-const ITEM_WIDTH = Dimensions.get('screen').width - 40;
+const ITEM_WIDTH = Dimensions.get('screen').width - 30;
 
 const styles = StyleSheet.create({
   buttonsWrap: {
@@ -63,7 +63,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    padding: dimensions[2],
     width: ITEM_WIDTH,
   },
   thunderIcon: { aspectRatio: 1, height: 20 },
@@ -75,8 +74,9 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.thick,
     gap: dimensions[2],
     marginHorizontal: dimensions[2],
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
+    paddingBottom: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingTop: dimensions[1],
   },
 });
 

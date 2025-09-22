@@ -28,9 +28,10 @@ import { debounce, QueryKeyGenerator } from '@utils';
 import { AiComplimentModel } from '@hooks/matchData/useGetAIComplimentQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '../../hooks';
 
 const COMPLIMENT_MAX_LENGTH = 180;
-const ITEM_WIDTH = Dimensions.get('screen').width - 40;
+const ITEM_WIDTH = Dimensions.get('screen').width - 30;
 
 const Compliment = ({
   onPressSend,
@@ -56,6 +57,7 @@ const Compliment = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
   const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
+  const [useAiButtonTitle, setUseAiButtonTitle] = useState('Use AI');
 
   const {
     data: aiGeneratedData,
@@ -159,15 +161,13 @@ const Compliment = ({
     prevKeyRef.current = currentKey;
     setShowAiData(apiData.length > 0);
 
-    const indexRetryKey = `${section}-${itemId}-${
-      itemData?.retryCount ?? 0
-    }-${currentIndex}`;
+    const indexRetryKey = `${section}-${itemId}-${retryCount}-${currentIndex}`;
     if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
-      const retryCount = itemData?.retryCount ?? 0;
+      const totalRetry = itemData?.retryCount ?? 0;
       typingKeyRef.current = indexRetryKey;
-      setRetryCount(retryCount);
-      const sliced = apiData.slice(0, retryCount + 1);
-      const aiList = apiOriginalData.slice(0, retryCount + 1);
+      setRetryCount(totalRetry);
+      const sliced = apiData.slice(0, totalRetry + 1);
+      const aiList = apiOriginalData.slice(0, totalRetry + 1);
       setComplimentList((prev) =>
         JSON.stringify(prev) !== JSON.stringify(sliced)
           ? sliced.length > 0
@@ -187,6 +187,7 @@ const Compliment = ({
         setAiTextInCurrentCompliment(aiList[currentIndex] ?? '');
       }
     }
+
     if (
       aiGeneratedData === undefined &&
       apiData.length === 0 &&
@@ -197,6 +198,7 @@ const Compliment = ({
     }
   }, [
     aiGeneratedData,
+    complimentList,
     currentIndex,
     fromAICompliment,
     getComplimentData,
@@ -267,7 +269,17 @@ const Compliment = ({
     500
   );
 
+  useEffect(() => {
+    setTimeout(() => {
+      setUseAiButtonTitle(
+        complimentList[currentIndex].length > 0 ? 'Make it better' : 'Use AI'
+      );
+    }, 800);
+  }, [complimentList, currentIndex]);
+
+  const { markAiButtonClicked } = useAiComplimentNudgeSheet();
   const onTapMakeItBetter = () => {
+    markAiButtonClicked(matchUserId);
     logEvent(EventEnum.RizzCenter, 'Make it Better', {
       complimented_field: localComplimentData?.currentCompliment.id,
     });
@@ -340,11 +352,10 @@ const Compliment = ({
       };
     });
     setTimeout(() => {
-      if (count >= 0 && count < complimentList.length)
-        flatListRef.current?.scrollToIndex({
-          index: count,
-          animated: true,
-        });
+      flatListRef.current?.scrollToIndex({
+        index: count,
+        animated: true,
+      });
     }, 500);
   };
 
@@ -373,7 +384,7 @@ const Compliment = ({
   };
 
   const renderItem = ({ item, index }: { item: string; index: number }) => {
-    const dynamicHeight = inputHeights[index] ?? 40;
+    const dynamicHeight = inputHeights[index] ?? 44;
     return (
       <View style={styles.textInputWrapper}>
         <TextInput
@@ -389,7 +400,10 @@ const Compliment = ({
           value={item}
           style={[
             styles.input,
-            { paddingRight: showLimitText ? 34 : 0, height: dynamicHeight },
+            {
+              paddingRight: showLimitText ? 34 : 0,
+              minHeight: dynamicHeight,
+            },
           ]}
           onChangeText={(text) => handleEditMessage(index, text)}
           onContentSizeChange={(e) =>
@@ -464,12 +478,14 @@ const Compliment = ({
         </StyledText>
       ) : null}
       <Show when={complimentList.length > 1 && showAICompliment}>
-        <Bullets
-          activeIndex={sharedActiveIndex}
-          color={colors.typography.blueDisabled_2}
-          count={complimentList.length}
-          disabledColor={colors.divider.dividerBlueDiv}
-        />
+        <View style={{ paddingTop: 4 }}>
+          <Bullets
+            activeIndex={sharedActiveIndex}
+            color={colors.typography.blueDisabled_2}
+            count={complimentList.length}
+            disabledColor={colors.divider.dividerBlueDiv}
+          />
+        </View>
       </Show>
       <View style={styles.buttonsWrap}>
         <Show when={!isFetching && showAICompliment}>
@@ -479,8 +495,8 @@ const Compliment = ({
               <PrimaryButton
                 borderWidth={0}
                 icon={<BotIcon size={18} />}
-                label="Make it better"
-                size="md"
+                label={useAiButtonTitle}
+                size="m2"
                 onPress={onTapMakeItBetter}
               />
             }
@@ -490,7 +506,7 @@ const Compliment = ({
                 borderWidth={0}
                 icon={<ReloadIcon size={12} />}
                 label="Retry"
-                size="md"
+                size="m2"
                 onPress={onRetry}
               />
             </Show>
