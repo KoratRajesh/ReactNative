@@ -27,6 +27,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    isPokeProfile = false,
   } = route.params;
 
   const onTapClose = () => {
@@ -123,6 +124,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
 
   const onTapCompliment = useCallback(
     (index: number) => {
+      if (isPokeProfile) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.Preview,
         eventName: 'compliment CTA clicked',
@@ -130,7 +132,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       });
       openCompliment(index, field);
     },
-    [field, openCompliment]
+    [isPokeProfile, field, openCompliment]
   );
 
   return (
@@ -141,7 +143,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
           index={index}
           otherUserId={otherUserId}
           section={field}
-          showCompliment={matchType === 'pending'}
+          showCompliment={matchType === 'pending' && !isPokeProfile}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
         />

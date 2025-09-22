@@ -6,7 +6,10 @@ export { default as InterestListModal } from './InterestListModal';
 export { default as PendingMatchCard } from './PendingMatchCard';
 export { default as ProfileLabelValueField } from './ProfileLabelValueField';
 export { default as ProfilePicTile } from './ProfilePicTile';
-export { default as AnimatedPicTileHeader } from './AnimatedPicTileHeader';
+export {
+  default as AnimatedPicTileHeader,
+  AnimatedPicTileStickyHeader,
+} from './AnimatedPicTileHeader';
 
 export * from './BasicUserDetails';
 export * from './HumorMatchLabel';

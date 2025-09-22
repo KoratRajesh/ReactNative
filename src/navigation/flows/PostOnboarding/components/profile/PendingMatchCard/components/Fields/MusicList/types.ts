@@ -9,4 +9,5 @@ export interface Props {
   onAddItem?: () => void;
   likeSectionButton?: JSX.Element;
   onTapPreview?: (index: number) => void;
+  isPokeProfile?:boolean
 }

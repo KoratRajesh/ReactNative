@@ -63,6 +63,7 @@ interface MatchUserActionMessage extends MessageBase {
     matchUserActions: {
       compliments: Compliment[];
       isSuperliked: boolean;
+      pokeNote?: string | null
     };
   };
   reactions: Reaction[];

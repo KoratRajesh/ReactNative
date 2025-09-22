@@ -12,6 +12,7 @@ const MatchAction = ({
   isCrushMatch,
   gradientColors,
   crushText,
+  isPoke = false,
 }: Props) => {
   const matchActionAsset = isCrushMatch
     ? null
@@ -22,8 +23,12 @@ const MatchAction = ({
     <LinearGradient colors={gradientColors} style={styles.bottomRadius}>
       <Show when={compliment.length > 0}>
         <FastImage
-          source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
           style={styles.thunder}
+          source={
+            isPoke
+              ? null
+              : require('@images/schmoozed-you-matches-screen/iceBreaker.webp')
+          }
         />
       </Show>
       <View

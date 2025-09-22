@@ -29,6 +29,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
 
     const chips = [
       {
+        id: 6,
+        groupType: 'POKE',
+        label: `${Math.max(data.itemsAvailable.poke, 0)} left`,
+        source: require('@images/poke/poke.webp'),
+        isVisible: !hasPremium && data.itemsAvailable.poke > 0,
+      },
+      {
         id: 0,
         groupType: 'SHORTCUT_PROFILE',
         label: `${Math.max(data.itemsAvailable.shortcutProfile, 0)} left`,
@@ -106,7 +113,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   );
 
   const renderProductChips = chipsData.map((chip) => (
-    <Show key={chip.id} when={chip.isVisible}>
+    <Show key={chip.id} when={chip.isVisible}> 
       <ProductChip
         label={chip.label}
         source={chip.source}
@@ -123,7 +130,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >
-        {isShortcutAvailable &&
+         {isShortcutAvailable &&
         (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
           <PremiumChip
             forShortcut
@@ -153,7 +160,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
               });
             }}
           />
-        ) : null}
+        ) : null} 
         {renderProductChips}
       </ScrollView>
       <Show when={!!hasPremium}>
