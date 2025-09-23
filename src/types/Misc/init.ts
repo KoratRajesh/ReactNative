@@ -350,6 +350,7 @@ interface UserAppConfig {
     introModalShown: boolean;
     tooltipShown: boolean;
   };
+  boostProfileIntroCardShown: boolean;
 }
 
 interface Chat {

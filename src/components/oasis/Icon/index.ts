@@ -114,3 +114,4 @@ export type { Props as IconProps } from './types';
 export { default as LanguageIcon } from './LanguageIcon';
 export { default as ReloadIcon } from './Reload';
 export * from './Send';
+export { default as ProfileBoostIcon } from './ProfileBoostIcon';

@@ -17,6 +17,7 @@ export type NormalPurchasableGroupTypes =
   | 'SHORTCUT_PROFILE'
   | 'TWO_X_MEMES'
   | 'POKE'
+  | 'BOOST_PROFILE'
   | 'REMATCH';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
