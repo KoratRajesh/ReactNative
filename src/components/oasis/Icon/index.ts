@@ -113,3 +113,4 @@ export { default as InsightIcon } from './Insight';
 export type { Props as IconProps } from './types';
 export { default as LanguageIcon } from './LanguageIcon';
 export * from './Send';
+export { default as ProfileBoostIcon } from './ProfileBoostIcon';

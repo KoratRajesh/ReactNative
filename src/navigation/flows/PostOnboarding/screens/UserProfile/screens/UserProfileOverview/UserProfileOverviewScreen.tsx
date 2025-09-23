@@ -1,42 +1,11 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchSingleFlowProducts,
-  useFetchInitData,
-  useFetchUgcProfile,
-  usePaginatedShortcutMatchQuery,
-  useToPokeProfiles,
-} from '@hooks';
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  PaymentInvoiceModal,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { InitData, PurchasableGroupTypes } from '@types';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   Animated,
   Dimensions,
@@ -47,6 +16,8 @@ import {
 } from 'react-native';
 import {
   AppRatingCard,
+  BoostProfileInfoCard,
+  DiscountOfferCard,
   FooterCard,
   Header,
   InstagramExploreCard,
@@ -54,18 +25,56 @@ import {
   MonetizationCard,
   ProfileInfoCard,
   PurchaseCard,
-  DiscountOfferCard,
 } from './components';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { InitData, PurchasableGroupTypes } from '@types';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type { PremiumMap, Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createSelector } from 'reselect';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { colors, dimensions } from '@foundation';
+import {
+  useBoostProfileMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useFetchUgcProfile,
+  usePaginatedShortcutMatchQuery,
+  useProfileBoostQuery,
+  useToPokeProfiles,
+} from '@hooks';
+
 import { CreateHandleBottomSheet } from './components';
-import styles from './styles';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { ScrollView } from 'react-native-gesture-handler';
+import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
+import { createSelector } from 'reselect';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -93,9 +102,33 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
+  const { openBoostProfile } = route.params;
+  const { data: profileBoostData } = useProfileBoostQuery({});
+  const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
+    useState(false);
+  const [isBoostProfileInfoModalVisible, setIsBoostProfileInfoModalVisible] =
+    useState(false);
+  const [isActivateBoostModalVisible, setIsActivateBoostModalVisible] =
+    useState(false);
+
+  useEffect(() => {
+    if (openBoostProfile) {
+      if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
+        setIsBoostProfileInfoModalVisible(true);
+      } else {
+        setIsActivateBoostModalVisible(true);
+      }
+    }
+  }, [openBoostProfile, profileBoostData]);
+
   const PREMIUM_MAP: PremiumMap = useMemo(() => {
     if (pokeProfiles?.length) {
       return [
+        {
+          icon: require('@images/profile-boost/profile-boost-icon.webp'),
+          key: 'BOOST_PROFILE',
+          title: 'Boost',
+        },
         {
           icon: require('@images/poke/poke-circle.webp'),
           key: 'POKE',
@@ -125,6 +158,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       ];
     } else {
       return [
+        {
+          icon: require('@images/profile-boost/profile-boost-icon.webp'),
+          key: 'BOOST_PROFILE',
+          title: 'Boost',
+        },
         {
           icon: require('@images/user-profile/ThunderCircle.webp'),
           key: 'COMPLIMENT',
@@ -220,7 +258,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.shortcutProfile ?? 0) > 0 ||
       (availableItems?.itemsAvailable.rematch ?? 0) > 0 ||
       (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0 ||
-      (availableItems?.itemsAvailable.poke ?? 0) > 0
+      (availableItems?.itemsAvailable.poke ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.boostProfile ?? 0) > 0
     );
   }, [
     availableItems?.hasPremium,
@@ -231,6 +270,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.rematch,
     availableItems?.itemsAvailable.poke,
     availableItems?.itemsAvailable.twoXMemes,
+    availableItems?.itemsAvailable.boostProfile,
   ]);
 
   const navigateToCreateHandle = useCallback(() => {
@@ -557,6 +597,33 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToCreateHandle,
     onPressRate,
   ]);
+
+  const { mutate: boostProfile } = useBoostProfileMutation({});
+
+  const onClickBoostProfile = () => {
+    if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
+      setIsBoostProfileInfoModalVisible(true);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Boost Profile',
+        properties: {
+          isActive: true,
+        },
+      });
+    } else {
+      setIsBoostActivationModalVisible(true);
+      setTimeout(() => {
+        boostProfile({});
+      }, 700);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Boost Profile',
+        properties: {
+          isActive: false,
+        },
+      });
+    }
+  };
   const scrollY = useRef(new Animated.Value(0)).current;
   const [profileInfoHeight, setProfileInfoHeight] = useState<number>(0);
   const opacity = scrollY.interpolate({
@@ -785,7 +852,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
+            onClose={() => {
+              setIsInvoiceModalVisible(false);
+              if (type === 'BOOST_PROFILE') {
+                setIsActivateBoostModalVisible(true);
+              }
+            }}
           />
         </Modal>
         <BottomSheet ref={ratingReviewRef}>
@@ -801,6 +873,49 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
+      {(availableItems?.itemsAvailable?.boostProfile ?? 0) > 0 ||
+      (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
+        <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
+      ) : null}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isBoostActivationModalVisible}
+      >
+        <ProfileBoostActivationScreen
+          onAnimationFinish={() => {
+            setIsBoostActivationModalVisible(false);
+            setTimeout(() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.ProfileBoostActivated,
+                eventName: 'Appeared',
+              });
+              setIsBoostProfileInfoModalVisible(true);
+            }, 700);
+          }}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isBoostProfileInfoModalVisible}
+      >
+        <ProfileBoostActivatedInfoModal
+          onDismiss={() => setIsBoostProfileInfoModalVisible(false)}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isActivateBoostModalVisible}
+      >
+        <ActivateBoostModal
+          onDismiss={() => setIsActivateBoostModalVisible(false)}
+          onBoostProfile={() => {
+            setIsBoostActivationModalVisible(true);
+          }}
+        />
+      </Modal>
     </BottomSheetProvider>
   );
 };

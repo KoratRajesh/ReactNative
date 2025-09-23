@@ -18,6 +18,10 @@ import {
   View,
 } from 'react-native';
 import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
+import {
   Header,
   LoaderModal,
   Pagination,
@@ -28,6 +32,7 @@ import {
   TermsOfUseModal,
 } from './components';
 import type { Props, SelectedPlan } from './types';
+import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -37,26 +42,21 @@ import {
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { PurchasableGroupTypes } from '@types';
 import { Timer } from '../OffersScreen/OffersScreen';
 import { getProducts } from 'react-native-iap';
+import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
-import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
-import { PurchasableGroupTypes } from '@types';
-import remoteConfig from '@react-native-firebase/remote-config';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
