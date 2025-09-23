@@ -10,6 +10,8 @@ import {
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
+  AppState,
+  AppStateStatus,
   Dimensions,
   Linking,
   Modal,
@@ -20,6 +22,7 @@ import {
 import {
   FlowScreenProductsResponse,
   ProductDetails,
+  PurchaseDropOffPayload,
 } from '@api/v1/products/types';
 import {
   Header,
@@ -40,6 +43,7 @@ import {
   useFetchInitData,
   useFetchSingleFlowProducts,
   usePaginatedShortcutMatchQuery,
+  usePurchaseDropOffMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -57,6 +61,7 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
+import { useFocusEffect } from '@react-navigation/native';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -235,10 +240,81 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const { sendEvents } = useSendAdEvents();
+  const { mutateAsync } = usePurchaseDropOffMutation({});
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
+
+  const screenStartTimeRef = useRef<number>(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
+    }, [])
+  );
+
+  const callPurchaseDropOffAPI = useCallback(() => {
+    const time_spent_ms =
+      screenStartTimeRef.current > 0
+        ? Math.max(
+            Date.now() - screenStartTimeRef.current - totalBackgroundTime,
+            0
+          )
+        : 0;
+    const { productDetails } = selectedPlans[index];
+    if (productDetails) {
+      const dropOffPayload: PurchaseDropOffPayload = {
+        drop_off_type: 0,
+        flow_name: '',
+        product_details: {
+          base_plan_identifier: productDetails.basePlanIdentifier,
+          is_offer: productDetails.isOffer,
+          offer_identifier: productDetails.offerIdentifier,
+          price: productDetails.price,
+          product_group_type: productDetails.groupType,
+          product_sku_id: productDetails.productSkuId,
+          product_type: productDetails.type,
+          validity_type: productDetails.validityType,
+        },
+        screen_name: '',
+        source_name: '',
+        time_spent_ms,
+      };
+      mutateAsync({ payload: dropOffPayload });
+    }
+  }, [index, mutateAsync, selectedPlans, totalBackgroundTime]);
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        callPurchaseDropOffAPI();
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
@@ -266,7 +342,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [index, logErrorEvents, selectedPlans, stopLoading]
+    [callPurchaseDropOffAPI, index, logErrorEvents, selectedPlans, stopLoading]
   );
 
   const queryClient = useQueryClient();
