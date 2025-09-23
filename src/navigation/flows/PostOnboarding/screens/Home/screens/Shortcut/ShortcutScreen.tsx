@@ -13,7 +13,7 @@ import {
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -52,6 +52,7 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { ProductDetails } from '@api/v1/products/types';
+import useShortcutConfigInfo from '@hooks/useShortcutConfigInfo';
 
 const height = 20;
 const gradientColors = [
@@ -65,7 +66,7 @@ const gradientColors = [
 const ShortcutScreen = () => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-
+  const { data: shortcutConfig } = useShortcutConfigInfo();
   const { lastPage } = useMemo(() => {
     const pages = profilesList?.pages ?? [];
     return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
@@ -75,9 +76,22 @@ const ShortcutScreen = () => {
     return lastPage?.isShortcutMinPostsInteracted ?? false;
   }, [lastPage?.isShortcutMinPostsInteracted]);
 
-  const isShortcutMatchAvailable = useMemo(() => {
-    return !!lastPage?.isShortcutMatchAvailable;
-  }, [lastPage?.isShortcutMatchAvailable]);
+  // const isShortcutMatchAvailable = useMemo(() => {
+  //   return !!lastPage?.isShortcutMatchAvailable;
+  // }, [lastPage?.isShortcutMatchAvailable]);
+
+  //FIREBASE
+  // const isShortcutMatchAvailable = useMemo(() => {
+  //   return shortcutConfig?.shortcutMatchAvailabilityState === 2;
+  // }, [shortcutConfig?.shortcutMatchAvailabilityState]);
+  const [isShortcutMatchAvailable, setIsShortcutMatchAvailable] = useState(
+    shortcutConfig?.shortcutMatchAvailabilityState === 2
+  );
+  useEffect(() => {
+    setIsShortcutMatchAvailable(
+      shortcutConfig?.shortcutMatchAvailabilityState === 2
+    );
+  }, [shortcutConfig?.shortcutMatchAvailabilityState]);
 
   const showShortcutIntro = useMemo(() => {
     return configData?.userAppConfig.showShortcutIntro;
@@ -353,6 +367,8 @@ const ShortcutProfilesScreen = ({
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
+  // const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
+  //   useState(false);
 
   const {
     refetch: refetchProfiles,
@@ -465,6 +481,9 @@ const ShortcutProfilesScreen = ({
     });
   };
 
+  // const onTapCloseDropOffModal = () => {
+  //   setPurchaseDropoffModalVisible(false);
+  // };
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
@@ -474,6 +493,25 @@ const ShortcutProfilesScreen = ({
       setType(type);
       setInvoiceTitle(label);
       setIsInvoiceModalVisible(true);
+    } else {
+      console.log('===>');
+      // const isEligible = checkForSubscriptionOfferEligibility();
+      // setTimeout(() => {
+      //   setPurchaseDropoffModalVisible(true);
+      // }, 1000);
+      //   queryClient.setQueryData<LocalComplimentData>(
+      //     QueryKeyGenerator.LocalComplimentData(),
+      //     (prev: LocalComplimentData) => {
+      //       return {
+      //         ...prev,
+      //         meta: {
+      //           ...prev.meta,
+      //           showComplimentNudge: true,
+      //           complimentSection: route.params.section,
+      //         },
+      //       };
+      //     }
+      //   );
     }
   };
 
@@ -831,6 +869,14 @@ const ShortcutProfilesScreen = ({
           />
         )}
       </Modal>
+      {/* <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={purchaseDropoffModalVisible}
+      >
+        <ShortcutPurchaseDropOff onClose={onTapCloseDropOffModal} />
+      </Modal> */}
     </ScreenFrame>
   );
 };

@@ -219,6 +219,7 @@ const QueryKeyGenerator = {
   NavigationState: () => ['navigation', 'state'],
   AICompliment: (otherUserId: number) => ['ai', 'compliment', otherUserId],
   ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
+  ShortcutConfigIfno: () => ['shortcut', 'config', 'info'],
 } as const;
 
 export default QueryKeyGenerator;
