@@ -329,6 +329,15 @@ export enum EventEnum {
   DATING_COACH_V2 = 'Dating Coach V2',
   DATING_COACH_TOOLTIP = 'Dating Coach Nudge',
 
+  //Poke
+  Poke = 'Poke',
+  PokeNudge = 'Poke Nudge',
+
   //Re-match
   RematchPopup = 'Rematch Popup',
+
+  //Profile Boost
+  ProfileBoostPopUp = 'Profile Boost Popup',
+  ProfileBoostActivated = 'Profile Boost Activated',
+  ProfileBoostRelaunchPopup = 'Profile Boost Relaunch Popup',
 }

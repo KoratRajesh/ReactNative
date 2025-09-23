@@ -14,13 +14,15 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { itemProps, Props } from './types';
 import { colors, dimensions } from '@foundation';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '../../hooks';
 
-const ChipSection = ({ eligibleForAiCompliment }: Props) => {
+const ChipSection = ({ eligibleForAiCompliment, userId }: Props) => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
   const tabListRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  const { markAiButtonClicked } = useAiComplimentNudgeSheet();
 
   const onPressChip = useCallback(
     (id: SectionType, index: number) => {
@@ -35,6 +37,9 @@ const ChipSection = ({ eligibleForAiCompliment }: Props) => {
           eligible_for_ai_compliment: eligibleForAiCompliment,
         },
       });
+      if (id === 'AI_HELP') {
+        markAiButtonClicked(userId);
+      }
       if (!localComplimentData) return;
 
       if (localComplimentData.currentCompliment.id === id) return;
@@ -55,7 +60,14 @@ const ChipSection = ({ eligibleForAiCompliment }: Props) => {
         }
       );
     },
-    [eligibleForAiCompliment, localComplimentData, queryClient, userType]
+    [
+      eligibleForAiCompliment,
+      localComplimentData,
+      markAiButtonClicked,
+      queryClient,
+      userId,
+      userType,
+    ]
   );
   const sectionArray = Array.from(
     localComplimentData?.complimentableSections ?? []

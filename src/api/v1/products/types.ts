@@ -1,6 +1,5 @@
-import { PurchasableGroupTypes } from '@types';
-
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { PurchasableGroupTypes } from '@types';
 
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
@@ -24,6 +23,8 @@ export type AvailableItemRaw = {
     thuglife_specs: number;
     tissue_box: number;
     ai_message: number;
+    poke?: number;
+    boost_profile: number;
   };
   items_available?: {
     superlike: number;
@@ -41,6 +42,8 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
     rose: number;
+    poke?: number;
+    boost_profile: number;
   };
   premium_details?: {
     validity_type: string;
@@ -72,7 +75,9 @@ export type AvailableItems = {
     rose: number;
     aiMessage: number;
     shortcutProfile: number;
+    poke: number;
     rematch: number;
+    boostProfile: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -89,7 +94,9 @@ export type AvailableItems = {
     rose: number;
     aiMessage: number;
     shortcutProfile: number;
+    poke: number;
     rematch: number;
+    boostProfile: number;
   };
   premiumDetails: {
     validityType: string;

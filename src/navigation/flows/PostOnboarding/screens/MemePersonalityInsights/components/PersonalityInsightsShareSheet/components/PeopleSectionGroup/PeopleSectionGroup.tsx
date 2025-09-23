@@ -5,6 +5,7 @@ import {
   RecentlySharedUser,
   sortChatRoomList,
   useShareInsightMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useReducer, useState } from 'react';
 
@@ -23,6 +24,11 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
   const { mutate } = useShareInsightMutation();
   const realm = useRealm();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
@@ -42,7 +48,10 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
             (chatroom?.expireAfter ??
               (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
             Date.now();
-          const isActive = !!chatroom?.lastMessageDetails || msLeft > 0;
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          const isActive = hasLastMessage || msLeft > 0;
           return isActive;
         });
     };
@@ -53,7 +62,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userId]);
 
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),

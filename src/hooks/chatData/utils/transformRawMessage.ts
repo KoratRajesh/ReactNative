@@ -268,6 +268,7 @@ const transformRawMessage = ({
               (compliment) => complimentTransformer(compliment)
             ),
             isSuperliked: rawMessage.meta.match_user_actions.is_superliked,
+            pokeNote: rawMessage.meta.match_user_actions.poke_note,
           },
         },
         senderId: rawMessage.sender,

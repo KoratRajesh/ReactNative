@@ -15,4 +15,5 @@ export type Props = {
   isPovCardVisible: boolean;
   likeSectionButton?: JSX.Element;
   onTapPreview?: (index: number) => void;
+  isPokeProfile?:boolean
 };

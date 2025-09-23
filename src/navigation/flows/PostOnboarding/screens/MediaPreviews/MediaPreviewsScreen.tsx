@@ -27,6 +27,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    isPokeProfile = false,
   } = route.params;
 
   const onTapClose = () => {
@@ -71,13 +72,19 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
   const onCloseComplimentScreen = useCallback(() => {
     if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge();
+      const showModal = canShowNudge(data?.otherUserProfile.userId);
       if (showModal) {
         aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
       }
     }
-  }, [canShowNudge, data?.otherUserProfile.gender, markNudgeShown, matchType]);
+  }, [
+    canShowNudge,
+    data?.otherUserProfile.gender,
+    data?.otherUserProfile.userId,
+    markNudgeShown,
+    matchType,
+  ]);
 
   const openCompliment = useCallback(
     (index: number, section: SectionType) => {
@@ -116,6 +123,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
 
   const onTapCompliment = useCallback(
     (index: number) => {
+      if (isPokeProfile) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.Preview,
         eventName: 'compliment CTA clicked',
@@ -123,7 +131,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       });
       openCompliment(index, field);
     },
-    [field, openCompliment]
+    [isPokeProfile, field, openCompliment]
   );
 
   return (
@@ -134,7 +142,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
           index={index}
           otherUserId={otherUserId}
           section={field}
-          showCompliment={matchType === 'pending'}
+          showCompliment={matchType === 'pending' && !isPokeProfile}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
         />

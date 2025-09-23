@@ -4,4 +4,5 @@ export type Props = {
   isCrushMatch: boolean;
   crushText: string;
   gradientColors: string[];
+  isPoke: boolean;
 };

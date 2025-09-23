@@ -19,7 +19,7 @@ const HighlightedText = ({
     if (!coloredWords || coloredWords.length === 0) {
       return [{ text, isMatch: false, key: 'full-text' }];
     }
-    
+
     const regexString = exactMatch
       ? `\\b(${coloredWords.join('|')})\\b` // whole word match
       : `(${coloredWords.join('|')})`; // partial match existing
@@ -27,12 +27,14 @@ const HighlightedText = ({
     const parts = text.split(regex);
 
     // Create a Set for faster lookup
-    const coloredWordsSet = new Set(coloredWords.map(word => word.toLowerCase()));
+    const coloredWordsSet = new Set(
+      coloredWords.map((word) => word?.toLowerCase())
+    );
 
     return parts.map((part, index) => ({
       text: part,
-      isMatch: coloredWordsSet.has(part.toLowerCase()),
-      key: `${part}-${index}`
+      isMatch: coloredWordsSet.has(part?.toLowerCase()),
+      key: `${part}-${index}`,
     }));
   }, [text, coloredWords, exactMatch]);
 
@@ -45,7 +47,7 @@ const HighlightedText = ({
       );
     }
 
-    return highlightedParts.map(({ text: part, isMatch, key }) => (
+    return highlightedParts.map(({ text: part, isMatch, key }) =>
       isMatch ? (
         <StyledText
           key={key}
@@ -63,7 +65,7 @@ const HighlightedText = ({
           {part}
         </StyledText>
       )
-    ));
+    );
   };
 
   return (

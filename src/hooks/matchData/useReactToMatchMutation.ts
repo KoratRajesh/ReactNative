@@ -1,4 +1,4 @@
-import { InitData, UserAppConfig } from '@types';
+import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -7,10 +7,11 @@ import {
 } from '@utils';
 import {
   PendingMatchQueryData,
-  ShortcutProfilesQueryData,
   SYFiltersData,
+  ShortcutProfilesQueryData,
   useAuth,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   useFetchSyBucketData,
   useInitDataMutation,
   useUserDetailsQuery,
@@ -21,10 +22,12 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import { MetaInfoStorageKeys } from '@storage';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { primitiveStorage } from '@storage';
 import { useCallback } from 'react';
@@ -54,6 +57,9 @@ const useReactToMatchMutation = ({
   const { toggleVerificationFilter } = useFetchSyBucketData();
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
+  });
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
   });
   const queryClient = useQueryClient();
 
@@ -105,10 +111,10 @@ const useReactToMatchMutation = ({
     const newData = { ...oldData };
     queryClient.setQueryData(QueryKeyGenerator.PendingMatches(), () => ({
       ...newData,
-      pendingMatchList: oldData.pendingMatchList.filter(
+      pendingMatchList: oldData.pendingMatchList?.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
-      schmoozedYouList: oldData.schmoozedYouList.filter(
+      schmoozedYouList: oldData.schmoozedYouList?.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
     }));
@@ -136,7 +142,7 @@ const useReactToMatchMutation = ({
         return {
           ...oldData,
           pages: oldData.pages.map((page) => {
-            const filteredPending = page.pendingMatchList.filter(
+            const filteredPending = page.pendingMatchList?.filter(
               (match) => match.otherUserProfile.userId !== matchId
             );
             const removedCount =
@@ -170,7 +176,7 @@ const useReactToMatchMutation = ({
         newData.bucketedSyMatches = newData.bucketedSyMatches.map((bucket) => {
           return {
             ...bucket,
-            matches: bucket.matches.filter(
+            matches: bucket.matches?.filter(
               (item) => item.otherUserProfile.userId !== matchId
             ),
           };
@@ -219,7 +225,7 @@ const useReactToMatchMutation = ({
         if (!data) return data;
         return {
           ...data,
-          recentMatches: data.recentMatches.filter(
+          recentMatches: data.recentMatches?.filter(
             (match) => match.otherUserProfile.userId !== matchId
           ),
         };
@@ -494,6 +500,49 @@ const useReactToMatchMutation = ({
         payload.payload.screenType === 'SCHMOOZED_YOU'
       ) {
         localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
+      }
+
+      if (
+        config &&
+        !config.userAppConfig.boostProfileIntroCardShown &&
+        (products?.data.flowDetails[ProductFlow.PurchaseFlow]?.filter(
+          (item) => item.productDetails[0].groupType === 'BOOST_PROFILE'
+        ).length ?? 0) > 0
+      ) {
+        localUserAppConfig['boostProfileIntroCardShown'] = true;
+        const boostProfileIntroCard: MemeSwipeableItem = {
+          id: -16,
+          hasAudio: false,
+          meta: '',
+          score: 0,
+          type: 'image',
+          tags: [],
+          bucket: 'boost_intro_card',
+          thumbnailUrl: '',
+          blurhash: '',
+          contentUrl: '',
+          isLastItem: false,
+          shareThumbnailUrl: '',
+          shareUrl: '',
+          isPromo: false,
+        };
+        queryClient.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: SwipeableContentQueryData) => {
+            if (!oldData) return oldData;
+            const updatedList = oldData.list.filter(
+              (item) => item.bucket !== 'boost_intro_card'
+            );
+            return {
+              ...oldData,
+              list: [
+                ...updatedList.slice(0, 1),
+                boostProfileIntroCard,
+                ...updatedList.slice(1),
+              ],
+            };
+          }
+        );
       }
 
       if (Object.keys(localUserAppConfig).length > 0) {

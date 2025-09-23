@@ -1,20 +1,23 @@
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
-  GetTwoXMemePendingMatchAPIResponse,
   GetPendingMatchAPIResponse,
   GetPendingMatchedPayload,
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
   GetShortcutPendingMatchAPIResponse,
   GetShortcutPendingMatchedPayload,
+  GetTwoXMemePendingMatchAPIResponse,
+  MatchRaw,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import { transformMatchList, transformWidgetState } from './utils';
 
-import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 import { BasePayload } from '@api/misc/app/types';
+import { ReactToMatchAPIResponse } from '@api/v1/matches/types';
+import { transformAvailableItemsData } from '@api/v1/products/utils';
 import { transformFlowDetailItems } from '@api/v1/products/utils/transformFlowProductsData';
+import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -147,7 +150,46 @@ const sendShortcutsNotifyMe = async ({ authToken }: BasePayload) => {
   );
   return success;
 };
-
+const getPokeProfiles = async (limit: number, excluded: number[]) => {
+  try {
+    const { data } = await fetcher<{
+      data: { suggestions: MatchRaw[]; total_poke_suggestion_cnt: number };
+    }>(
+      `/v1/matches/poke/suggestions?limit=${limit}&exclude=${excluded.join(
+        ','
+      )}`,
+      {
+        method: 'GET',
+      }
+    );
+    return {
+      totalPokeSuggestionCount: data.total_poke_suggestion_cnt,
+      suggestions: transformMatchList(data.suggestions),
+    };
+  } catch (err) {
+    //   return transformMatchList(testData.data)
+    throw new Error(err);
+  }
+};
+const sendPoke = async ({
+  otherUserId,
+  pokeNote,
+  isHidden = false,
+}: {
+  otherUserId: number;
+  pokeNote?: string | null;
+  isHidden?: boolean;
+}) => {
+  const { data } = await fetcher<ReactToMatchAPIResponse>(`/v1/matches/poke`, {
+    method: 'POST',
+    body: JSON.stringify({
+      other_user_id: otherUserId,
+      poke_note: pokeNote,
+      is_hidden: isHidden,
+    }),
+  });
+  return transformAvailableItemsData(data.purchased_item_details);
+};
 export {
   getAllMatches,
   getSchmoozedYouMatches,
@@ -155,4 +197,6 @@ export {
   getTwoXMemePendingMatches,
   getShortcutPendingMatches,
   sendShortcutsNotifyMe,
+  getPokeProfiles,
+  sendPoke,
 };

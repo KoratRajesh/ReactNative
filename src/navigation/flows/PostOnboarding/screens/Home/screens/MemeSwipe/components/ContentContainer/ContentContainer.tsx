@@ -15,12 +15,13 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
+  useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
@@ -40,6 +41,8 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -51,7 +54,14 @@ const ContentContainer = ({
   trackingTime,
   closeOptionsBottomSheet,
 }: Props) => {
+  const { sections: syGrid } = useCalculateSyGrid();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+  const [hidePokeHeader, setHidePokeHeader] = useState(false);
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
@@ -389,6 +399,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'expand_match_filter_card') {
         //
+      } else if (bucket === 'poke_intro_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -428,7 +440,8 @@ const ContentContainer = ({
           args.data.bucket === 'free_compliment_card' ||
           args.data.bucket === 'profile_rating_intro_card' ||
           args.data.bucket === 'shortcut_intro_card' ||
-          args.data.bucket === 'expand_match_filter_card'
+          args.data.bucket === 'expand_match_filter_card' ||
+          args.data.bucket === 'poke_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
@@ -540,13 +553,31 @@ const ContentContainer = ({
   const onPressRetry = useCallback(() => {
     refetch();
   }, [refetch]);
+  const onPokeHeaderPress = useCallback(() => {
+    navigation.navigate('SchmoozedYou');
+    setHidePokeHeader(true);
+  }, [navigation]);
+  const u2_pokes_count = useMemo(() => {
+    return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
+  }, [syGrid]);
   return (
     <>
       {/* <PiHeaderView /> */}
-      <LockedInsightsWidget onPress={onPressInsightWidget} />
-      <MatchWidgetVisibilityDetector>
-        <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
-      </MatchWidgetVisibilityDetector>
+      {!hidePokeHeader &&
+        (pokeProfiles?.length ? (
+          <PokeHeader
+            source="meme-swipe"
+            u2_pokes_count={u2_pokes_count}
+            onPress={onPokeHeaderPress}
+          />
+        ) : (
+          <>
+            <MatchWidgetVisibilityDetector>
+              <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+            </MatchWidgetVisibilityDetector>
+            <LockedInsightsWidget onPress={onPressInsightWidget} />
+          </>
+        ))}
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
         when={!isError}

@@ -44,6 +44,7 @@ const HumorMatchCard = ({
   isPovCardVisible,
   likeSectionButton,
   onTapPreview,
+  isPokeProfile,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const showPreview = likeSectionButton ? false : true;
@@ -56,14 +57,12 @@ const HumorMatchCard = ({
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
-  const showComplimentSection = variant === 'green' && matchType === 'pending';
+  const showComplimentSection =
+    variant === 'green' && matchType === 'pending' && !isPokeProfile;
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const closePreview = useCallback(() => {
     bottomSheetRef.current?.dismiss();
-    setTimeout(() => {
-      setIsPreviewOpen(false);
-    }, 100);
   }, []);
 
   const onTapStackCard = useCallback(() => {
@@ -71,10 +70,10 @@ const HumorMatchCard = ({
     if (onTapPreview) {
       onTapPreview(currentInsight);
     } else {
+      bottomSheetRef.current?.present();
       setTimeout(() => {
         setIsPreviewOpen(true);
-      }, 350);
-      bottomSheetRef.current?.present();
+      }, 500);
     }
   }, [onTapPreview, showPreview, bottomSheetRef, currentInsight]);
 
@@ -89,10 +88,10 @@ const HumorMatchCard = ({
     if (onTapPreview) {
       onTapPreview(currentInsight);
     } else {
+      bottomSheetRef.current?.present();
       setTimeout(() => {
         setIsPreviewOpen(true);
-      }, 350);
-      bottomSheetRef.current?.present();
+      }, 500);
     }
   }, [onTapPreview, currentInsight, bottomSheetRef, setIsPreviewOpen, variant]);
 
@@ -255,6 +254,12 @@ const HumorMatchCard = ({
         snapPoints={['100%']}
         animationConfigs={{
           duration: 500,
+        }}
+        onDismiss={closePreview}
+        onChange={(index) => {
+          if (index === -1) {
+            setIsPreviewOpen(false);
+          }
         }}
       >
         <PovCardsPreview

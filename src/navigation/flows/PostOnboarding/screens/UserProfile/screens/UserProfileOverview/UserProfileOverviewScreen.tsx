@@ -1,41 +1,11 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchSingleFlowProducts,
-  useFetchInitData,
-  useFetchUgcProfile,
-  usePaginatedShortcutMatchQuery,
-} from '@hooks';
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  PaymentInvoiceModal,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { InitData, PurchasableGroupTypes } from '@types';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   Animated,
   Dimensions,
@@ -46,6 +16,8 @@ import {
 } from 'react-native';
 import {
   AppRatingCard,
+  BoostProfileInfoCard,
+  DiscountOfferCard,
   FooterCard,
   Header,
   InstagramExploreCard,
@@ -53,18 +25,56 @@ import {
   MonetizationCard,
   ProfileInfoCard,
   PurchaseCard,
-  DiscountOfferCard,
 } from './components';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { InitData, PurchasableGroupTypes } from '@types';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type { PremiumMap, Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createSelector } from 'reselect';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { colors, dimensions } from '@foundation';
+import {
+  useBoostProfileMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useFetchUgcProfile,
+  usePaginatedShortcutMatchQuery,
+  useProfileBoostQuery,
+  useToPokeProfiles,
+} from '@hooks';
+
 import { CreateHandleBottomSheet } from './components';
-import styles from './styles';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { ScrollView } from 'react-native-gesture-handler';
+import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
+import { createSelector } from 'reselect';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -74,29 +84,6 @@ const CARDS_MAP = {
   COMPLIMENT: 2,
   TWO_X_MEMES: 0,
 };
-const PREMIUM_MAP: PremiumMap = [
-  {
-    icon: require('@images/user-profile/ThunderCircle.webp'),
-    key: 'COMPLIMENT',
-    title: 'Compliments',
-  },
-  {
-    title: 'Supervibes',
-    icon: require('@images/user-profile/SuperlikeCircle.webp'),
-    key: 'SUPERLIKE',
-  },
-  {
-    title: 'Premium',
-    icon: require('@images/user-profile/PremiumCrown.webp'),
-    key: 'SUBSCRIPTION',
-    discountAvailable: true,
-  },
-  {
-    icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
-    key: 'TWO_X_MEMES',
-    title: '2x profiles',
-  },
-];
 
 // Memoized selector for initData
 const selectInitData = createSelector([(data: InitData) => data], (data) => ({
@@ -110,6 +97,96 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
+  const { openBoostProfile } = route.params;
+  const { data: profileBoostData } = useProfileBoostQuery({});
+  const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
+    useState(false);
+  const [isBoostProfileInfoModalVisible, setIsBoostProfileInfoModalVisible] =
+    useState(false);
+  const [isActivateBoostModalVisible, setIsActivateBoostModalVisible] =
+    useState(false);
+
+  useEffect(() => {
+    if (openBoostProfile) {
+      if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
+        setIsBoostProfileInfoModalVisible(true);
+      } else {
+        setIsActivateBoostModalVisible(true);
+      }
+    }
+  }, [openBoostProfile, profileBoostData]);
+
+  const PREMIUM_MAP: PremiumMap = useMemo(() => {
+    if (pokeProfiles?.length) {
+      return [
+        {
+          icon: require('@images/profile-boost/profile-boost-icon.webp'),
+          key: 'BOOST_PROFILE',
+          title: 'Boost',
+        },
+        {
+          icon: require('@images/poke/PokeWithBg.webp'),
+          key: 'POKE',
+          title: 'Poke',
+        },
+        {
+          icon: require('@images/user-profile/ThunderCircle.webp'),
+          key: 'COMPLIMENT',
+          title: 'Compliments',
+        },
+        {
+          title: 'Supervibes',
+          icon: require('@images/user-profile/SuperlikeCircle.webp'),
+          key: 'SUPERLIKE',
+        },
+        {
+          title: 'Premium',
+          icon: require('@images/user-profile/PremiumCrown.webp'),
+          key: 'SUBSCRIPTION',
+          discountAvailable: true,
+        },
+        {
+          icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
+          key: 'TWO_X_MEMES',
+          title: '2x profiles',
+        },
+      ];
+    } else {
+      return [
+        {
+          icon: require('@images/profile-boost/profile-boost-icon.webp'),
+          key: 'BOOST_PROFILE',
+          title: 'Boost',
+        },
+        {
+          icon: require('@images/user-profile/ThunderCircle.webp'),
+          key: 'COMPLIMENT',
+          title: 'Compliments',
+        },
+        {
+          title: 'Supervibes',
+          icon: require('@images/user-profile/SuperlikeCircle.webp'),
+          key: 'SUPERLIKE',
+        },
+        {
+          title: 'Premium',
+          icon: require('@images/user-profile/PremiumCrown.webp'),
+          key: 'SUBSCRIPTION',
+          discountAvailable: true,
+        },
+        {
+          icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
+          key: 'TWO_X_MEMES',
+          title: '2x profiles',
+        },
+      ];
+    }
+  }, [pokeProfiles?.length]);
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const ratingReviewRef = useRef<BottomSheetRef>(null);
@@ -180,7 +257,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
       (availableItems?.itemsAvailable.shortcutProfile ?? 0) > 0 ||
       (availableItems?.itemsAvailable.rematch ?? 0) > 0 ||
-      (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
+      (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.poke ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.boostProfile ?? 0) > 0
     );
   }, [
     availableItems?.hasPremium,
@@ -189,7 +268,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.readReceipt,
     availableItems?.itemsAvailable.shortcutProfile,
     availableItems?.itemsAvailable.rematch,
+    availableItems?.itemsAvailable.poke,
     availableItems?.itemsAvailable.twoXMemes,
+    availableItems?.itemsAvailable.boostProfile,
   ]);
 
   const navigateToCreateHandle = useCallback(() => {
@@ -516,6 +597,33 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToCreateHandle,
     onPressRate,
   ]);
+
+  const { mutate: boostProfile } = useBoostProfileMutation({});
+
+  const onClickBoostProfile = () => {
+    if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
+      setIsBoostProfileInfoModalVisible(true);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Boost Profile',
+        properties: {
+          isActive: true,
+        },
+      });
+    } else {
+      setIsBoostActivationModalVisible(true);
+      setTimeout(() => {
+        boostProfile({});
+      }, 700);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Boost Profile',
+        properties: {
+          isActive: false,
+        },
+      });
+    }
+  };
   const scrollY = useRef(new Animated.Value(0)).current;
   const [profileInfoHeight, setProfileInfoHeight] = useState<number>(0);
   const opacity = scrollY.interpolate({
@@ -527,17 +635,33 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: false }
   );
+
   const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  const bookmarkIntroShown =
+    !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
+  const bookmarkTooltipShown =
+    !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
+  const initialBookmarkIntroRef = useRef(
+    bookmarkIntroShown && !bookmarkTooltipShown
+  );
+
+  const hasSeenIntro =
+    (introShown &&
+      initialBookmarkIntroRef.current ===
+        (bookmarkIntroShown && !bookmarkTooltipShown)) ||
+    initialBookmarkIntroRef.current !==
+      (bookmarkIntroShown && !bookmarkTooltipShown);
+
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      if (!introShown) {
+      if (!hasSeenIntro) {
         e.preventDefault();
       }
     });
     return () => {
       listener();
     };
-  }, [introShown, navigation]);
+  }, [hasSeenIntro, navigation]);
 
   const offerEndTime = useMemo(() => {
     return (
@@ -570,7 +694,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     } else if (!isShortcutAvailable && shortcutIndex !== -1) {
       PREMIUM_MAP.splice(shortcutIndex, 1);
     }
-  }, [isShortcutAvailable]);
+  }, [PREMIUM_MAP, isShortcutAvailable]);
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
@@ -588,14 +712,19 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
-
+  const premiumPuchased = useMemo(() => {
+    return availableItems?.hasPremium;
+  }, [availableItems?.hasPremium]);
+  const pokeCount = useMemo(() => {
+    return availableItems?.itemsAvailable?.poke;
+  }, [availableItems?.itemsAvailable?.poke]);
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={styles.wrapper}>
           <ScrollView
             bounces={false}
-            scrollEnabled={introShown}
+            scrollEnabled={hasSeenIntro}
             showsVerticalScrollIndicator={false}
             style={wrapperStyle}
             onScroll={handleScroll}
@@ -646,10 +775,36 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 <StyledText style={styles.yoursubscriptionTitle} variant="h4">
                   Your subscription
                 </StyledText>
-                <PurchaseCard
-                  navigateToSubscriptionDetails={onPressPremiumCard}
-                  onSuccess={onPaymentSuccess}
-                />
+                <ScrollView
+                  horizontal
+                  nestedScrollEnabled
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{
+                    paddingHorizontal: dimensions[5],
+                    minWidth: '100%',
+                  }}
+                >
+                  {!!premiumPuchased && (
+                    <View style={{ marginRight: dimensions[2] }}>
+                      <MonetizationCard
+                        key={'POKE'}
+                        discount={offerdiscountPercentage}
+                        discountAvailable={isOfferActive}
+                        icon={require('@images/poke/poke-circle.webp')}
+                        showChip={isIosSubscriptionOffersEnabled}
+                        title={
+                          pokeCount > 0 ? `${pokeCount} Pokes left` : 'Poke'
+                        }
+                        onPress={() => navigateToPricing('POKE', undefined)}
+                      />
+                    </View>
+                  )}
+
+                  <PurchaseCard
+                    navigateToSubscriptionDetails={onPressPremiumCard}
+                    onSuccess={onPaymentSuccess}
+                  />
+                </ScrollView>
               </View>
             </Show>
             {cardList}
@@ -674,7 +829,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
           <Header opacity={opacity} />
-          <Show when={!introShown}>
+          <Show when={!hasSeenIntro}>
             <View style={styles.overlay} />
           </Show>
         </View>
@@ -697,7 +852,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
+            onClose={() => {
+              setIsInvoiceModalVisible(false);
+              if (type === 'BOOST_PROFILE') {
+                setIsActivateBoostModalVisible(true);
+              }
+            }}
           />
         </Modal>
         <BottomSheet ref={ratingReviewRef}>
@@ -713,6 +873,49 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
+      {(availableItems?.itemsAvailable?.boostProfile ?? 0) > 0 ||
+      (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
+        <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
+      ) : null}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isBoostActivationModalVisible}
+      >
+        <ProfileBoostActivationScreen
+          onAnimationFinish={() => {
+            setIsBoostActivationModalVisible(false);
+            setTimeout(() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.ProfileBoostActivated,
+                eventName: 'Appeared',
+              });
+              setIsBoostProfileInfoModalVisible(true);
+            }, 700);
+          }}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isBoostProfileInfoModalVisible}
+      >
+        <ProfileBoostActivatedInfoModal
+          onDismiss={() => setIsBoostProfileInfoModalVisible(false)}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isActivateBoostModalVisible}
+      >
+        <ActivateBoostModal
+          onDismiss={() => setIsActivateBoostModalVisible(false)}
+          onBoostProfile={() => {
+            setIsBoostActivationModalVisible(true);
+          }}
+        />
+      </Modal>
     </BottomSheetProvider>
   );
 };

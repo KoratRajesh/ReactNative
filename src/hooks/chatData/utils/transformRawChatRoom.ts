@@ -57,6 +57,7 @@ function transformRawChatRoom(
     userList: transformUserList(rawChatRoom.users),
     archived: rawChatRoom.archived ?? [],
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
+    dismissedUserIds: rawChatRoom.dismissed_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
     activatedReadReceipts: rawChatRoom.activated_read_receipts,

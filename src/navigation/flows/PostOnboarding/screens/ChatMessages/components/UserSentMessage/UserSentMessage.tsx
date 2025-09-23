@@ -62,7 +62,7 @@ const UserSentMessage = forwardRef<View, Props>(
     const navigateToMediaScreen = () => {
       if (
         message.type === 'matchUserAction' &&
-        message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.endsWith(
+        message.meta?.matchUserActions?.compliments[0]?.complimentedOnAsset?.url?.endsWith(
           '.mp4'
         )
       ) {
