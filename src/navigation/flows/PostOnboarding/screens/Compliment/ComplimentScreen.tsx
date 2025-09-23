@@ -392,8 +392,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           compliment_balance: availableItems?.itemsAvailable?.compliment ?? 0,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
-          // ai_compliment: AiComplimentMatchInfo.orignalAiMsg,
-          // option_index: AiComplimentMatchInfo.optionIndex,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -502,12 +500,16 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         QueryKeyGenerator.LocalComplimentData()
       );
       const aiMessage = localData?.currentCompliment.aiCompliment ?? '';
+      const option_index = localData?.currentCompliment.option_index;
+      const item_index = localData?.currentCompliment.item_index;
       const is_edited =
         aiMessage.length > 0 && aiMessage !== compliment.message;
       logComplementEvents('Send button clicked', {
         complimented_field: compliment.section,
         is_edited: is_edited,
         ai_compliment: aiMessage,
+        option_index,
+        item_index,
       });
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
         logEvents('Rizz Purchase Screen Appeared V2', {

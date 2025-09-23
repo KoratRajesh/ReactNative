@@ -1442,11 +1442,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           eligible_for_ai_compliment:
             otherUserGender === 'Female' &&
             userDetails?.gender === 'Male' &&
-            (config?.isAiComplimentEnabled ?? false),
+            (initData?.isAiComplimentEnabled ?? false),
         },
       });
     },
-    [config?.isAiComplimentEnabled, userDetails?.gender, userType]
+    [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
   );
 
   useEffect(() => {

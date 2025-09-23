@@ -36,22 +36,24 @@ const mergeComplimentData = (
       const oldItem = oldData[sectionKey]?.[itemId];
       const newRaw = newData[sectionKey]?.[itemId];
       const newItem = Array.isArray(newRaw)
-        ? { compliments: newRaw, retryCount: 0, edited: newRaw }
+        ? { compliments: newRaw, retryCount: 0 }
         : {
             compliments: newRaw.compliments ?? [],
             retryCount: newRaw.retryCount ?? 0,
-            edited: newRaw.edited ?? [],
           };
-      merged[sectionKey]![itemId] = {
-        compliments: [
+      const uniqueCompliments = Array.from(
+        new Set([
           ...(oldItem?.compliments ?? []),
           ...(newItem.compliments ?? []),
-        ],
+        ])
+      );
+      merged[sectionKey]![itemId] = {
+        compliments: uniqueCompliments,
         retryCount: oldItem?.retryCount ?? newItem.retryCount ?? 0,
-        edited: [...(oldItem?.edited ?? []), ...(newItem.edited ?? [])],
       };
     }
   }
+
   return merged;
 };
 

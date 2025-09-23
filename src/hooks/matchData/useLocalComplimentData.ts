@@ -17,6 +17,8 @@ type ComplimentData = {
   title: string;
   complimentDraft: string;
   aiCompliment?: string;
+  option_index?: number;
+  item_index?: number;
   complimentData?: Compliment;
 };
 

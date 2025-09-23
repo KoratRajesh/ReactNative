@@ -13,7 +13,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Dimensions, FlatList, Pressable, TextInput, View } from 'react-native';
+import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Props } from './types';
@@ -31,7 +31,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useAiComplimentNudgeSheet } from '../../hooks';
 
 const COMPLIMENT_MAX_LENGTH = 180;
-const ITEM_WIDTH = Dimensions.get('screen').width - 30;
+// const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
 
 const Compliment = ({
   onPressSend,
@@ -57,7 +57,9 @@ const Compliment = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
   const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
-  const [useAiButtonTitle, setUseAiButtonTitle] = useState('Use AI');
+  const [useAiButtonTitle, setUseAiButtonTitle] = useState<
+    'Use AI' | 'Make it better'
+  >('Use AI');
 
   const {
     data: aiGeneratedData,
@@ -108,7 +110,15 @@ const Compliment = ({
   }, [callApiForNewData, localComplimentData]);
 
   const setAiTextInCurrentCompliment = useCallback(
-    (aiText: string) => {
+    ({
+      aiText,
+      option_index,
+      item_index,
+    }: {
+      aiText: string;
+      option_index: number;
+      item_index: number;
+    }) => {
       setTimeout(() => {
         queryClient.setQueryData<LocalComplimentData>(
           QueryKeyGenerator.LocalComplimentData(),
@@ -117,6 +127,8 @@ const Compliment = ({
             const updatedCompliment = {
               ...currentCompliment,
               aiCompliment: aiText,
+              option_index: option_index,
+              item_index: item_index,
             };
             return {
               ...prev,
@@ -148,9 +160,11 @@ const Compliment = ({
     const currentKey = `${section}-${itemId}`;
 
     const itemData = aiGeneratedData?.[section]?.[itemId];
-    const apiData = itemData?.edited ?? [];
-    const apiOriginalData = itemData?.compliments ?? [];
+    const apiData = itemData?.compliments ?? [];
 
+    if (prevKeyRef.current !== currentKey) {
+      setUseAiButtonTitle('Use AI');
+    }
     if (prevKeyRef.current !== currentKey && apiData.length === 0) {
       prevKeyRef.current = currentKey;
       setRetryCount(0);
@@ -159,15 +173,17 @@ const Compliment = ({
       return;
     }
     prevKeyRef.current = currentKey;
-    setShowAiData(apiData.length > 0);
-
     const indexRetryKey = `${section}-${itemId}-${retryCount}-${currentIndex}`;
+    setShowAiData(apiData.length > 0);
+    console.log('====>', apiData);
+    console.log('====>', typingKeyRef.current);
+    console.log('====>', indexRetryKey);
+
     if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
       const totalRetry = itemData?.retryCount ?? 0;
       typingKeyRef.current = indexRetryKey;
       setRetryCount(totalRetry);
       const sliced = apiData.slice(0, totalRetry + 1);
-      const aiList = apiOriginalData.slice(0, totalRetry + 1);
       setComplimentList((prev) =>
         JSON.stringify(prev) !== JSON.stringify(sliced)
           ? sliced.length > 0
@@ -184,7 +200,11 @@ const Compliment = ({
       const currentIndexKey = `${section}-${itemId}-${currentIndex}`;
       if (aiSetKeyRef.current !== currentIndexKey) {
         aiSetKeyRef.current = currentIndexKey;
-        setAiTextInCurrentCompliment(aiList[currentIndex] ?? '');
+        setAiTextInCurrentCompliment({
+          aiText: sliced[currentIndex] ?? '',
+          item_index: currentIndex,
+          option_index: currentIndex,
+        });
       }
     }
 
@@ -280,8 +300,10 @@ const Compliment = ({
   const { markAiButtonClicked } = useAiComplimentNudgeSheet();
   const onTapMakeItBetter = () => {
     markAiButtonClicked(matchUserId);
-    logEvent(EventEnum.RizzCenter, 'Make it Better', {
+    logEvent(EventEnum.RizzCenter, 'Use AI', {
       complimented_field: localComplimentData?.currentCompliment.id,
+      compliment: complimentList[currentIndex],
+      cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
     });
     if (
       localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
@@ -323,9 +345,11 @@ const Compliment = ({
     const selectedAsset = complimentData?.complimentedOnAsset;
     if (!selectedAsset) return;
 
-    const itemData = aiGeneratedData?.[section]?.[selectedAsset.id];
     logEvent(EventEnum.RizzCenter, 'Retry Button', {
-      compliment: itemData?.edited[currentIndex],
+      compliment:
+        complimentList.length > currentIndex
+          ? complimentList[currentIndex]
+          : '',
       complimented_field: section,
       section,
       retryCount: count,
@@ -368,13 +392,13 @@ const Compliment = ({
   }, [complimentList, currentIndex, showAICompliment]);
 
   useEffect(() => {
-    if (!showAICompliment) return;
+    if (!showAICompliment || complimentList.length === 0) return;
     const inputToFocus = inputRefs.current[currentIndex];
     if (inputToFocus) {
       const id = setTimeout(() => inputToFocus.focus(), 150);
       return () => clearTimeout(id);
     }
-  }, [currentIndex, showAICompliment]);
+  }, [currentIndex, complimentList.length, showAICompliment]);
 
   const handleEditMessage = (index: number, newMessage: string) => {
     setComplimentList((prev) =>
@@ -423,14 +447,30 @@ const Compliment = ({
   }, [complimentList, currentIndex]);
 
   useEffect(() => {
-    if (currentIndex >= complimentList.length) {
+    if (complimentList.length === 0) {
       setCurrentIndex(0);
+      return;
+    }
+    if (currentIndex >= complimentList.length) {
+      setCurrentIndex(complimentList.length - 1);
     }
   }, [complimentList.length, currentIndex]);
 
   const callSendMessage = () => {
     onPressSend(complimentList[currentIndex]);
   };
+
+  const viewabilityConfig = { viewAreaCoveragePercentThreshold: 88 };
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      const index = viewableItems[0].index ?? 0;
+      console.log(index);
+      sharedActiveIndex.value = index;
+      if (index !== currentIndex) {
+        setCurrentIndex(index);
+      }
+    }
+  }).current;
 
   return (
     <View style={styles.wrapper}>
@@ -463,13 +503,8 @@ const Compliment = ({
           keyExtractor={(_, index) => index.toString()}
           renderItem={renderItem}
           showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={({ nativeEvent }) => {
-            const index = Math.round(nativeEvent.contentOffset.x / ITEM_WIDTH);
-            sharedActiveIndex.value = index;
-            if (index !== currentIndex) {
-              setCurrentIndex(index);
-            }
-          }}
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
         />
       </Show>
       {showLimitText ? (

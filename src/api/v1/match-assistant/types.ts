@@ -16,7 +16,6 @@ export type AiComplimentForMatchV3Raw = {
 type ComplimentItemData = {
   compliments: string[];
   retryCount: number;
-  edited: string[];
 };
 
 export type AiComplimentForMatchDataRaw = {

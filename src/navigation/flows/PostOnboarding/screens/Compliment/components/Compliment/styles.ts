@@ -7,7 +7,7 @@ import {
 } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
-const ITEM_WIDTH = Dimensions.get('screen').width - 30;
+const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
 
 const styles = StyleSheet.create({
   buttonsWrap: {
