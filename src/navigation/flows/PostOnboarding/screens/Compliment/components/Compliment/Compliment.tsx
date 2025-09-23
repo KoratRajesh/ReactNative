@@ -164,6 +164,7 @@ const Compliment = ({
 
     if (prevKeyRef.current !== currentKey) {
       setUseAiButtonTitle('Use AI');
+      typingKeyRef.current = '';
     }
     if (prevKeyRef.current !== currentKey && apiData.length === 0) {
       prevKeyRef.current = currentKey;
@@ -175,9 +176,6 @@ const Compliment = ({
     prevKeyRef.current = currentKey;
     const indexRetryKey = `${section}-${itemId}-${retryCount}-${currentIndex}`;
     setShowAiData(apiData.length > 0);
-    console.log('====>', apiData);
-    console.log('====>', typingKeyRef.current);
-    console.log('====>', indexRetryKey);
 
     if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
       const totalRetry = itemData?.retryCount ?? 0;
