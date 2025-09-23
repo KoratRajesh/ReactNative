@@ -280,41 +280,53 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
-  const callPurchaseDropOffAPI = useCallback(() => {
-    const time_spent_ms =
-      screenStartTimeRef.current > 0
-        ? Math.max(
-            Date.now() - screenStartTimeRef.current - totalBackgroundTime,
-            0
-          )
-        : 0;
-    const { productDetails } = selectedPlans[index];
-    if (productDetails) {
-      const dropOffPayload: PurchaseDropOffPayload = {
-        drop_off_type: 0,
-        flow_name: '',
-        product_details: {
-          base_plan_identifier: productDetails.basePlanIdentifier,
-          is_offer: productDetails.isOffer,
-          offer_identifier: productDetails.offerIdentifier,
-          price: productDetails.price,
-          product_group_type: productDetails.groupType,
-          product_sku_id: productDetails.productSkuId,
-          product_type: productDetails.type,
-          validity_type: productDetails.validityType,
-        },
-        screen_name: '',
-        source_name: '',
-        time_spent_ms,
-      };
-      mutateAsync({ payload: dropOffPayload });
-    }
-  }, [index, mutateAsync, selectedPlans, totalBackgroundTime]);
+  const callPurchaseDropOffAPI = useCallback(
+    ({ error, errorCode }: { error: string; errorCode: string }) => {
+      console.log('===>error ==>', error, errorCode);
+      const time_spent_ms =
+        screenStartTimeRef.current > 0
+          ? Math.max(
+              Date.now() - screenStartTimeRef.current - totalBackgroundTime,
+              0
+            )
+          : 0;
+      const { productDetails } = selectedPlans[index];
+      if (productDetails) {
+        const dropOffPayload: PurchaseDropOffPayload = {
+          drop_off_type: 1,
+          flow_name: ProductFlow.PurchaseFlow,
+          product_details: {
+            base_plan_identifier: productDetails.basePlanIdentifier,
+            is_offer: productDetails.isOffer,
+            offer_identifier: productDetails.offerIdentifier,
+            price: productDetails.price,
+            product_group_type: productDetails.groupType,
+            product_sku_id: productDetails.productSkuId,
+            product_type: productDetails.type,
+            validity_type: productDetails.validityType,
+          },
+          screen_name:
+            purchaseProducts[index]?.templateDetails?.headerText ?? '',
+          source_name: route.params.source ?? '',
+          time_spent_ms,
+        };
+        mutateAsync({ payload: dropOffPayload });
+      }
+    },
+    [
+      index,
+      mutateAsync,
+      purchaseProducts,
+      route.params.source,
+      selectedPlans,
+      totalBackgroundTime,
+    ]
+  );
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        callPurchaseDropOffAPI();
+        callPurchaseDropOffAPI({ error, errorCode });
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
