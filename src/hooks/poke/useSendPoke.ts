@@ -13,6 +13,7 @@ import useToPokeProfiles, {
 
 import { queryClient } from '@providers';
 import { useAuth } from '../auth';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type SendPokeApi = typeof sendPoke;
@@ -32,6 +33,8 @@ const useSendPoke = ({
   onMutate,
   ...options
 }: Options = {}) => {
+  const { mutate: mutateInitData } = useInitDataMutation();
+  const { data: initData } = useFetchInitData();
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
   const sendPokeMutation = useMutation({
@@ -80,6 +83,17 @@ const useSendPoke = ({
       if (filterList.length <= 3) {
         refetchPokeProfiles();
       }
+      if (filterList.length === 0) {
+        if (initData?.userAppConfig?.poke?.showPokeNotificationNudge) {
+          mutateInitData({
+            poke: {
+              ...(initData?.userAppConfig?.poke || {}),
+              showPokeNotificationNudge: true,
+            },
+          });
+        }
+      }
+
       // queryClient.setQueryData(queryKey, filterList);
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),

@@ -345,6 +345,7 @@ interface UserAppConfig {
   poke: {
     showPokeIntro: boolean;
     previousPokeDate: number;
+    showPokeNotificationNudge: boolean;
   };
   bookmarkIntro: {
     introModalShown: boolean;

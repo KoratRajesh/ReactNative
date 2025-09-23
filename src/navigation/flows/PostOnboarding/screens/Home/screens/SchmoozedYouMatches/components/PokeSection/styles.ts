@@ -73,6 +73,7 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     marginRight: dimensions[6],
     overflow: 'hidden',
+    flex: 1,
   },
 
   container: {

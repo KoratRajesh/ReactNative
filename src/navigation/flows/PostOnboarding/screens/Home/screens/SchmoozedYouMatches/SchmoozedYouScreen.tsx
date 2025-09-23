@@ -48,6 +48,7 @@ import {
   SchmoozedYouMatchesV2QueryData,
   useFetchInitData,
   useFetchSyBucketData,
+  useInitDataMutation,
   useMatchFeedbackNudge,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
@@ -85,8 +86,9 @@ import { PokedYou, ToPoke } from './components/PokeSection';
 import FastImage from '@d11/react-native-fast-image';
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
-  const [showNotifyMeNudge, setShowNotifyMeNudge] = useState(false);
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const { data: initData } = useFetchInitData();
+  const { mutate: initMutate } = useInitDataMutation();
   const pokeProfiles = useMemo(
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
@@ -798,13 +800,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
   }, [toggleFilter]);
   const onNotifyDismiss = useCallback(() => {
-    setShowNotifyMeNudge(false);
-  }, [setShowNotifyMeNudge]);
-  useEffect(() => {
-    if (!pokeProfiles?.length && !isLoading) {
-      setShowNotifyMeNudge(true);
-    }
-  }, [pokeProfiles?.length, setShowNotifyMeNudge, isLoading]);
+    initMutate({
+      poke: {
+        ...(initData?.userAppConfig?.poke || {}),
+        showPokeNotificationNudge: false,
+      },
+    });
+  }, [initData?.userAppConfig?.poke, initMutate]);
   const u2_pokes_count = useMemo(() => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
@@ -951,9 +953,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
-      {!!showNotifyMeNudge && (
-        <NotifyMeNudge onNotifyDismiss={onNotifyDismiss} />
-      )}
+      {!!initData?.userAppConfig?.poke?.showPokeNotificationNudge &&
+        !isLoading &&
+        !isRefetching && <NotifyMeNudge onNotifyDismiss={onNotifyDismiss} />}
     </>
   );
 };
@@ -1257,7 +1259,13 @@ export const PokeHeader = React.memo(
             </View>
           )}
         </View>
-        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: dimensions[2],
+          }}
+        >
           <View style={{ flexDirection: 'row' }}>
             {profiles.slice(0, 3).map((item, index) => {
               return (

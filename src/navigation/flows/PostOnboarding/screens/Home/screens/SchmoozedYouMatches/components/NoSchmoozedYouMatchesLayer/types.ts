@@ -32,4 +32,5 @@ export type SYFallbackStateProps = {
   isFemale: boolean;
   onPressSwipeMemes: () => void;
   isConditionsChecked: boolean;
+  pokeProfilesAvailable: boolean;
 };

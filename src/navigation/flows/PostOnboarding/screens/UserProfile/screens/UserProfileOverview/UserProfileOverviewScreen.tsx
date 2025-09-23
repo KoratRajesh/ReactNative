@@ -97,7 +97,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (pokeProfiles?.length) {
       return [
         {
-          icon: require('@images/poke/PokeWithBg.webp'),
+          icon: require('@images/poke/poke-circle.webp'),
           key: 'POKE',
           title: 'Poke',
         },
