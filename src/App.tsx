@@ -43,7 +43,9 @@ const App = () => {
           });
       }
     } catch (error) {
-      crashlytics().recordError(error);
+      setTimeout(() => {
+        crashlytics().recordError(error);
+      }, 0);
     }
   };
 
@@ -55,10 +57,17 @@ const App = () => {
   }
   useEffect(() => {
     const initGrowthBook = async () => {
-      growthbook.init({ streaming: true });
-      growthbook.setAttributes({
-        userId: userData?.userId?.toString() ?? '',
-      });
+      try {
+        growthbook.init({ streaming: true });
+        growthbook.setAttributes({
+          userId: userData?.userId?.toString() ?? '',
+        });
+      } catch (error) {
+        console.warn('GrowthBook initialization failed:', error);
+        setTimeout(() => {
+          crashlytics().recordError(error);
+        }, 0);
+      }
     };
     if (isInitComplete) {
       onFetchUpdateAsync();
