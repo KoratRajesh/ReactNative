@@ -455,6 +455,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           isEligible
         ) {
           setTimeout(() => {
+            Keyboard.dismiss();
+          }, 500);
+          setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
               groupType: 'COMPLIMENT',
               fromScreen: OfferVisibleOn.MATCH_REC,
