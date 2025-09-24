@@ -88,7 +88,7 @@ const useSendPoke = ({
           mutateInitData({
             poke: {
               ...(initData?.userAppConfig?.poke || {}),
-              showPokeNotificationNudge: true,
+              showPokeNotificationNudge: false,
             },
           });
         }
