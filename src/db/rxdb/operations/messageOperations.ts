@@ -115,7 +115,7 @@ const addMessagesToRxDB = async ({ messages }: { messages: DBMessage[] }) => {
       });
 
       if (
-        currentCachedMessage &&
+        !currentCachedMessage ||
         currentCachedMessage?.updatedAt !== newMessage.updatedAt
       ) {
         filteredMessages.push(newMessage);
@@ -126,7 +126,7 @@ const addMessagesToRxDB = async ({ messages }: { messages: DBMessage[] }) => {
     }
     await collection.bulkUpsert(filteredMessages);
   } catch (err) {
-    console.log('>>addMessagesToRxDB', err);
+    console.log('>>addMessagesToRxDB', err.message);
   }
 };
 

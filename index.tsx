@@ -17,7 +17,8 @@ import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 import { toastConfig } from '@components';
 import { withIAPContext } from 'react-native-iap';
-
+import { getDatabase } from '@db/rxdb/db';
+getDatabase();
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 if (!__DEV__) {
   console.log = () => {};
