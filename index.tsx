@@ -1,9 +1,5 @@
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import {
-  ChatMessageMedia,
-  Chatroom,
-  NotificationItem,
-} from '@db/realm';
+import { ChatMessageMedia, Chatroom, NotificationItem } from '@db/realm';
 import { DevCycleProvider, QueryProvider } from '@providers';
 
 import App from './src/App';
@@ -23,6 +19,13 @@ import { toastConfig } from '@components';
 import { withIAPContext } from 'react-native-iap';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
+if (!__DEV__) {
+  console.log = () => {};
+  console.warn = () => {};
+  console.error = () => {};
+  console.info = () => {};
+  console.debug = () => {};
+}
 enableScreens();
 
 const onMessageReceived = async () => {
