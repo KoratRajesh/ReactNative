@@ -172,6 +172,25 @@ const sendMatchFeedback = async ({
   );
 };
 
+const boostProfile = async () => {
+  const { data } = await fetcher<{
+    data: {
+      purchased_item_details: {
+        items_available: {
+          boost_profile: number;
+        };
+        items_allocated: {
+          boost_profile: number;
+        };
+      };
+    };
+  }>(`${PATH_PREFIX}/profile-boost/activate`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+  return data;
+};
+
 export {
   getMatchEquation,
   reactToMatch,
@@ -182,4 +201,5 @@ export {
   updateSyFilters,
   getShouldShowMatchFeedback,
   sendMatchFeedback,
+  boostProfile,
 };

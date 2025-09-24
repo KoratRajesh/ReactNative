@@ -335,4 +335,10 @@ export enum EventEnum {
 
   //Re-match
   RematchPopup = 'Rematch Popup',
+
+  //Profile Boost
+  ProfileBoostPopUp = 'Profile Boost Popup',
+  ProfileBoostActivated = 'Profile Boost Activated',
+  ProfileBoostRelaunchPopup = 'Profile Boost Relaunch Popup',
+  ProfileBoostWidget = 'Profile Boost Widget',
 }

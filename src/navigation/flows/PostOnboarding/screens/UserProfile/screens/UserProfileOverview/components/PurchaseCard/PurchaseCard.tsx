@@ -3,13 +3,13 @@ import { Divider, Show, StyledText } from '@components';
 import { Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
+import { useFetchAvailableItems, usePaginatedShortcutMatchQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
 import styles from './styles';
-import { useFetchAvailableItems, usePaginatedShortcutMatchQuery } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
@@ -34,6 +34,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         label: `${Math.max(data.itemsAvailable.poke, 0)} left`,
         source: require('@images/poke/poke.webp'),
         isVisible: !hasPremium && data.itemsAvailable.poke > 0,
+      },
+      {
+        id: 7,
+        groupType: 'BOOST_PROFILE',
+        label: `${Math.max(data.itemsAvailable.boostProfile, 0)} left`,
+        source: require('@images/profile-boost/profile-boost-icon.webp'),
+        isVisible: data.itemsAvailable.boostProfile > 0,
       },
       {
         id: 0,
@@ -156,6 +163,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
                   groupType: 'SUBSCRIPTION',
                   isSwipeable: true,
                   source: 'Profile Landing Page',
+                  onSuccess: onSuccess,
                 },
               });
             }}
