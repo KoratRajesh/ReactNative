@@ -6,7 +6,6 @@ import {
 } from '../../../../components';
 import {
   Message as ChatMessage,
-  DBMessage,
   MatchCompatibilityMessage,
   UserSentMessage as UMessage,
 } from '@types';
@@ -16,7 +15,7 @@ import type {
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
-import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
+import {  addOrUpdateMessageToRxDB, getRxDBMessageById } from '@db';
 import { useCallback, useRef } from 'react';
 import {
   useSendAIBotMessageMutation,
@@ -37,7 +36,6 @@ import styles from './styles';
 import { updateMessageInPages } from '@hooks/chatData/utils';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useReplyDetailsDispatcher } from '../../../../providers';
 
 const Message = ({
@@ -258,7 +256,6 @@ const UserSentMessageWithGesture = ({
   const { mutateAsync } = useSendMessageMutation();
   const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();
   const queryClient = useQueryClient();
-  const realm = useRealm();
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,
   });
@@ -326,8 +323,7 @@ const UserSentMessageWithGesture = ({
         }
       );
 
-      addOrUpdateMessageToRealm({
-        realm,
+      addOrUpdateMessageToRxDB({
         message: {
           chatMessage: JSON.stringify(message),
           chatroomId: chatRoomId,
@@ -339,17 +335,16 @@ const UserSentMessageWithGesture = ({
         },
       });
     },
-    [chatRoomId, queryClient, realm]
+    [chatRoomId, queryClient]
   );
 
   const isSentBySelf = message.senderId === selfUserId;
   const dispatchReply = useReplyDetailsDispatcher();
 
   const onPressPOVReply = (messageId: string, index: number) => {
-    const povMessage = getRealmMessageById({
-      realm,
+    const povMessage = getRxDBMessageById({
       messageId,
-    }) as DBMessage;
+    }) 
     if (!povMessage) return;
     const povJson = JSON.parse(
       povMessage.chatMessage

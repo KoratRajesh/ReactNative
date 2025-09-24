@@ -1,5 +1,9 @@
 import type { Message, MessageRaw } from '@types';
-import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
+import { 
+  addOrUpdateMessageToRxDB, 
+  deleteMessageFromRxDB, 
+  getMessageSnapshotByChatroomId 
+} from '@db';
 import {
   deleteMessageFromPages,
   transformRawMessage,
@@ -11,7 +15,7 @@ import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
 import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
+// import { useRealm } from '@realm/react'; // Replaced with RxDB
 import { useSignInStatus } from '../../auth';
 
 /**
@@ -23,9 +27,36 @@ const time = Date.now();
 const useRoomMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-  const realm = useRealm();
   useEffect(() => {
     if (isSignedIn) {
+      // Set up RxDB snapshot subscription for reactive UI updates
+      const rxdbSnapshot = getMessageSnapshotByChatroomId({
+        chatroomId: chatRoomId,
+        limit: 100
+      });
+
+      const rxdbUnsubscribe = rxdbSnapshot.subscribe((rxdbMessages) => {
+        const queryKey = QueryKeyGenerator.ChatMessages(chatRoomId);
+        const currentQueryData = queryClient.getQueryData<InfiniteData<Message[]>>(queryKey);
+        
+        if (currentQueryData && rxdbMessages.length > 0) {
+          // Transform RxDB documents to Message objects
+          const transformedMessages = rxdbMessages.map(doc => {
+            try {
+              return JSON.parse(doc.chatMessage) as Message;
+            } catch {
+              return null;
+            }
+          }).filter(Boolean) as Message[];
+
+          // Update React Query cache with RxDB data
+          queryClient.setQueryData(queryKey, {
+            ...currentQueryData,
+            pages: [transformedMessages, ...currentQueryData.pages.slice(1)]
+          });
+        }
+      });
+
       const query = firestore()
         .collection('chatrooms_v2')
         .doc(chatRoomId)
@@ -62,8 +93,8 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   messageUpdate.messageId,
                   updatedPages
                 );
-                deleteMessageFromRealm({
-                  realm,
+                await deleteMessageFromRxDB({
+                  database,
                   messageId: messageUpdate.messageId,
                 });
                 updatedPages = updatedPagesList;
@@ -87,7 +118,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
+                await addOrUpdateMessageToRxDB({ database, message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               else {
@@ -104,7 +135,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
+                await addOrUpdateMessageToRxDB({ database, message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               // else {
@@ -121,9 +152,10 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
 
       return () => {
         unsubscribe();
+        rxdbUnsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, realm]);
+  }, [chatRoomId, isSignedIn, queryClient]);
 };
 
 export default useRoomMessageSubscription;

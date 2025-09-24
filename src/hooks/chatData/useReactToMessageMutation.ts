@@ -12,11 +12,10 @@ import {
 import type { Message, UserProfile } from '@types';
 import { findMessageInPages, updateMessageInPages } from './utils';
 
-import { addOrUpdateMessageToRealm } from '@db';
+import {  addOrUpdateMessageToRxDB } from '@db';
 import { sendReaction } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 
 type SendReactionApi = typeof sendReaction;
 type ApiParams = Parameters<SendReactionApi>[0];
@@ -36,7 +35,6 @@ const useReactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
   const reactToMessageMutation = useMutation({
     mutationFn: ({ chatRoomId, messageId, reaction }) => {
       if (!authToken) {
@@ -97,8 +95,7 @@ const useReactToMessageMutation = ({
               messageToUpdate,
               data.pages
             );
-            addOrUpdateMessageToRealm({
-              realm,
+            addOrUpdateMessageToRxDB({
               message: {
                 chatMessage: JSON.stringify(messageToUpdate),
                 chatroomId: chatRoomId,

@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
-import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
+import { 
+  addOrUpdateMessageToRxDB, 
+  deleteMessageFromRxDB, 
+} from '@db';
 import {
   deleteMessageFromPages,
   transformRawMessage,
@@ -11,7 +14,6 @@ import type { Message } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
 
 /**
@@ -27,7 +29,6 @@ const useAIRoomMessageSubscription = (
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-  const realm = useRealm();
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
@@ -68,8 +69,7 @@ const useAIRoomMessageSubscription = (
                   messageUpdate.messageId,
                   updatedPages
                 );
-                deleteMessageFromRealm({
-                  realm,
+                await deleteMessageFromRxDB({
                   messageId: messageUpdate.messageId,
                 });
                 updatedPages = updatedPagesList;
@@ -94,7 +94,7 @@ const useAIRoomMessageSubscription = (
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
+                await addOrUpdateMessageToRxDB({ message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               else {
@@ -111,7 +111,7 @@ const useAIRoomMessageSubscription = (
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
+                await addOrUpdateMessageToRxDB({ message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               // else {
@@ -130,7 +130,7 @@ const useAIRoomMessageSubscription = (
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, messagesRef, realm, conversationId]);
+  }, [chatRoomId, isSignedIn, queryClient, messagesRef, conversationId]);
 };
 
 export default useAIRoomMessageSubscription;

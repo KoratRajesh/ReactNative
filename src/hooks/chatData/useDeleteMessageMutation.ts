@@ -9,14 +9,13 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { addMessageToRealm, deleteMessageFromRealm } from '@db';
+import { addMessageToRxDB, deleteMessageFromRxDB } from '@db';
 
 import type { Message } from '@types';
 import { deleteMessage } from '@api';
 import { deleteMessageFromPages } from './utils';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 
 type DeleteMessageApi = typeof deleteMessage;
 type ApiParams = Parameters<DeleteMessageApi>[0];
@@ -36,7 +35,6 @@ const useDeleteMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, checkMessageExists }) => {
       if (!authToken) {
@@ -57,7 +55,7 @@ const useDeleteMessageMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async ({ chatRoomId, messageId }) => {
-      deleteMessageFromRealm({ realm, messageId });
+      await deleteMessageFromRxDB({ messageId });
 
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       let deletedMessages: Message[] = [];
@@ -109,8 +107,7 @@ const useDeleteMessageMutation = ({
         (deletedMessages?.length ?? 0) > 0 &&
         deletedMessages[0].type != 'dateStamp'
       )
-        addMessageToRealm({
-          realm,
+        await addMessageToRxDB({
           message: {
             chatMessage: JSON.stringify(deleteMessage[0]),
             chatroomId: chatRoomId,

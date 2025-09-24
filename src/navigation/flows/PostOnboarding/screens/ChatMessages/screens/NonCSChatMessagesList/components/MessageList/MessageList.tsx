@@ -28,7 +28,7 @@ import type { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+import { getMessageSnapshotByChatroomId } from '@db';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
@@ -59,7 +59,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
     const [highlightIndex, setHighlightIndex] = useState(-1);
-    const realm = useRealm();
 
     const markedSeenRef = useRef(false);
     const hasOtherUserSentMessage = useRef(false);
@@ -69,30 +68,49 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const [currMessageId, setCurrMessageId] = useState('');
 
     useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
+      // Set up RxDB snapshot subscription for reactive updates
+      const snapshot = getMessageSnapshotByChatroomId({
+        chatroomId: chatRoomId,
+        // No limit - get all messages for this chatroom
+      });
+
+      // Initial state setup
       markedSeenRef.current = false;
       hasOtherUserSentMessage.current = false;
-      if (appState === 'active')
+      if (appState === 'active') {
         mutate({
           chatRoomId: chatRoomId,
           isCustomerSupport: false,
         });
-      setMessages(filteredObjects as unknown as DBMessage[]);
-      filteredObjects.addListener((collection) => {
+      }
+
+      // Subscribe to real-time RxDB changes
+      const unsubscribe = snapshot.subscribe((rxdbMessages) => {
+        // Convert RxDB documents to DBMessage format
+        const dbMessages = rxdbMessages
+          .map(doc => doc.toJSON() as DBMessage)
+          .sort((a, b) => b.createdAt - a.createdAt); // Sort by createdAt descending
+
+        // Reset state flags on each update
         markedSeenRef.current = false;
         hasOtherUserSentMessage.current = false;
-        setMessages(collection as unknown as DBMessage[]);
-        if (appState === 'active')
+        
+        // Update messages state
+        setMessages(dbMessages);
+        
+        // Mark as read if app is active
+        if (appState === 'active') {
           mutate({
             chatRoomId: chatRoomId,
             isCustomerSupport: false,
           });
+        }
       });
-      return () => filteredObjects.removeAllListeners();
-    }, [appState, chatRoomId, mutate, realm]);
+
+      return () => {
+        unsubscribe();
+      };
+    }, [appState, chatRoomId, mutate]);
     const messagesList = data?.pages.flat(1) ?? [];
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 

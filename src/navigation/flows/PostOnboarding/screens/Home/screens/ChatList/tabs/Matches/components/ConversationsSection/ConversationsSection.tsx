@@ -22,18 +22,19 @@ import { InfiniteData } from '@tanstack/react-query';
 import NoChatRoomFallback from '../NoChatRoomFallback';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { addMessagesToRealm } from '@db';
+import {  addMessagesToRxDB } from '@db';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { colors, dimensions } from '@foundation';
 import { queryClient } from '@providers';
 import styles from './styles';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
+import { useRealm } from '@realm/react';
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
+  const realm = useRealm()
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -41,7 +42,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
   });
-  const realm = useRealm();
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
@@ -105,8 +105,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       }
     }
 
-    addMessagesToRealm({
-      realm,
+    addMessagesToRxDB({
       messages: parsedMessages
         .filter((m) => m.type !== 'dateStamp')
         .map((m) => {

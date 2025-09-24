@@ -2,7 +2,6 @@ import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
   Chatroom,
-  Message,
   NotificationItem,
 } from '@db/realm';
 import { DevCycleProvider, QueryProvider } from '@providers';
@@ -78,7 +77,7 @@ const AppWithProviders = () => {
           closeOnUnmount={false}
           deleteRealmIfMigrationNeeded={__DEV__}
           // path={realmPath}
-          schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
+          schema={[Chatroom, ChatMessageMedia, NotificationItem]}
           schemaVersion={3}
         >
           <SafeAreaProvider>

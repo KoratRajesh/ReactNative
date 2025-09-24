@@ -12,11 +12,10 @@ import {
 import type { Message, Reaction } from '@types';
 import { findMessageInPages, updateMessageInPages } from './utils';
 
-import { addOrUpdateMessageToRealm } from '@db';
+import { addOrUpdateMessageToRxDB } from '@db';
 import { deleteReaction } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 
 type DeleteReactionApi = typeof deleteReaction;
 type ApiParams = Parameters<DeleteReactionApi>[0];
@@ -41,7 +40,6 @@ const useUnreactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
   const unreactToMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, reactionId }) => {
       if (!authToken) {
@@ -102,8 +100,7 @@ const useUnreactToMessageMutation = ({
             );
 
             // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
-            addOrUpdateMessageToRealm({
-              realm,
+            addOrUpdateMessageToRxDB({
               message: {
                 chatMessage: JSON.stringify(messageToUpdate),
                 chatroomId: chatRoomId,

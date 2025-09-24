@@ -2,10 +2,10 @@ import * as Haptics from 'expo-haptics';
 
 import { sendMessage, uploadImageToS3 } from '@api';
 import {
-  addMessageToRealm,
-  addOrUpdateMessageToRealm,
-  deleteMessageFromRealm,
-  getRealmMessageById,
+  addMessageToRxDB,
+  addOrUpdateMessageToRxDB,
+  deleteMessageFromRxDB,
+  getRxDBMessageById,
 } from '@db';
 import {
   InfiniteData,
@@ -27,7 +27,6 @@ import {
 } from './utils';
 
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
@@ -58,7 +57,6 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
 
   const inFlightMessages = useRef(new Set<string>());
   const messageTimeouts = useRef(new Map<string, NodeJS.Timeout>());
@@ -246,19 +244,18 @@ const useSendMessageMutation = ({
         }
 
         try {
-          const existingMessage = getRealmMessageById({
-            realm,
+          const existingMessage = await getRxDBMessageById({
             messageId: message.messageId,
           });
           if (existingMessage && existingMessage.status !== 'failed') {
             console.warn(
-              `Duplicate message prevented in Realm: ${message.messageId}`
+              `Duplicate message prevented in RxDB: ${message.messageId}`
             );
             return;
           }
         } catch (error) {
           console.error(
-            'Error checking for duplicate message in Realm:',
+            'Error checking for duplicate message in RxDB:',
             error
           );
         }
@@ -269,11 +266,10 @@ const useSendMessageMutation = ({
         message.updatedAt = message.updatedAt + 10;
       }
 
-      const realmUpdater = isRetry
-        ? addOrUpdateMessageToRealm
-        : addMessageToRealm;
-      realmUpdater({
-        realm,
+      const rxdbUpdater = isRetry
+        ? addOrUpdateMessageToRxDB
+        : addMessageToRxDB;
+      await rxdbUpdater({
         message: {
           chatMessage: JSON.stringify(message),
           chatroomId: chatRoomId,
@@ -301,7 +297,7 @@ const useSendMessageMutation = ({
         clearTimeout(existingTimeout);
       }
 
-      const timeoutId = setTimeout(() => {
+      const timeoutId = setTimeout(async () => {
         if (inFlightMessages.current.has(message.messageId)) {
           const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
           if (!data) return;
@@ -314,8 +310,7 @@ const useSendMessageMutation = ({
           if (pageMessage.type === 'dateStamp') return;
 
           if (pageMessage.sendStatus === 'sending') {
-            addOrUpdateMessageToRealm({
-              realm,
+            await addOrUpdateMessageToRxDB({
               message: {
                 chatMessage: JSON.stringify({
                   ...message,
@@ -354,7 +349,7 @@ const useSendMessageMutation = ({
         messageTimeouts.current.delete(message.messageId);
       }, 15000);
 
-      messageTimeouts.current.set(message.messageId, timeoutId);
+      messageTimeouts.current.set(message.messageId, timeoutId as NodeJS.Timeout);
       if (onMutate) {
         onMutate({ chatRoomId, message });
       }
@@ -374,8 +369,7 @@ const useSendMessageMutation = ({
 
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
-        const parentMessage = getRealmMessageById({
-          realm,
+        const parentMessage = await getRxDBMessageById({
           messageId: parentMessageId,
         }) as DBMessage;
 
@@ -395,8 +389,8 @@ const useSendMessageMutation = ({
           });
           return;
         } else {
-          deleteMessageFromRealm({ realm, messageId: parentMessageId });
-          deleteMessageFromRealm({ realm, messageId: message.messageId });
+          await deleteMessageFromRxDB({ messageId: parentMessageId });
+          await deleteMessageFromRxDB({messageId: message.messageId });
           const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
           if (!data) return;
           const { pages: updatedPages } = deleteMessageFromPages(
@@ -447,8 +441,7 @@ const useSendMessageMutation = ({
       //   database,
       //   messageId: message.messageId,
       // });
-      addOrUpdateMessageToRealm({
-        realm,
+      await addOrUpdateMessageToRxDB({
         message: {
           chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
           chatroomId: chatRoomId,
