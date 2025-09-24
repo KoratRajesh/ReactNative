@@ -80,6 +80,8 @@ const PokeMessage = React.memo(
     }, [pokeSuggestions?.compliments, retryCount]);
     const onChangeText = useCallback(
       (text: string) => {
+        text = text.trim();
+        if (text.length === 0) return;
         setInputTextList((prevList) => {
           const newList = [...prevList];
           newList[carouselIndex] = text;

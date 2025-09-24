@@ -5,6 +5,7 @@ import {
   usePaginatedMemeInsightsQuery,
   usePendingMatches,
   useProfileBoostQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -19,6 +20,9 @@ const BoostProfileWidget = ({
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
   });
+
+  const { data: userDetails } = useUserDetailsQuery({});
+  const isFemale = userDetails?.gender === 'Female';
   const ref = useRef(false);
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -37,7 +41,8 @@ const BoostProfileWidget = ({
   const isNotVisible =
     (lastPage?.remainingSwipeCount ?? 0) > 0 ||
     isProfileBoostActive ||
-    widgetDetails?.showWidget;
+    widgetDetails?.showWidget ||
+    isFemale;
 
   useEffect(() => {
     if (!ref.current && !isNotVisible) {
