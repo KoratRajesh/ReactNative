@@ -543,6 +543,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             );
             compliment.aiMessageSimilarityScore = similarity;
           }
+          if (
+            compliment.section === 'WATCHLIST' &&
+            compliment.meta?.watchlist
+          ) {
+            const { name, ...rest } = compliment.meta.watchlist;
+            console.log(name);
+            compliment.meta.watchlist = rest;
+          }
           compliments.push(compliment);
           Keyboard.dismiss();
           successSheetRef.current?.present();
