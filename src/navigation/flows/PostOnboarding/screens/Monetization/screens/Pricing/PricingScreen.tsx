@@ -240,7 +240,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const { sendEvents } = useSendAdEvents();
-  const { mutateAsync } = usePurchaseDropOffMutation({});
+  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -294,32 +294,32 @@ const PricingScreen = ({ navigation, route }: Props) => {
               0
             )
           : 0;
-      const { productDetails } = selectedPlans[index];
-      if (productDetails) {
+      const { productDetails: planDetails } = selectedPlans[index];
+      if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
           flow_name: ProductFlow.PurchaseFlow,
           product_details: {
-            base_plan_identifier: productDetails.basePlanIdentifier,
-            is_offer: productDetails.isOffer,
-            offer_identifier: productDetails.offerIdentifier,
-            price: productDetails.price,
-            product_group_type: productDetails.groupType,
-            product_sku_id: productDetails.productSkuId,
-            product_type: productDetails.type,
-            validity_type: productDetails.validityType,
+            base_plan_identifier: planDetails.basePlanIdentifier,
+            is_offer: planDetails.isOffer,
+            offer_identifier: planDetails.offerIdentifier,
+            price: planDetails.price,
+            product_group_type: planDetails.groupType,
+            product_sku_id: planDetails.productSkuId,
+            product_type: planDetails.type,
+            validity_type: planDetails.validityType,
           },
           screen_name:
             purchaseProducts[index]?.templateDetails?.headerText ?? '',
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        mutateAsync({ payload: dropOffPayload });
+        markPurchaseDropoff({ payload: dropOffPayload });
       }
     },
     [
       index,
-      mutateAsync,
+      markPurchaseDropoff,
       purchaseProducts,
       route.params.source,
       selectedPlans,
@@ -328,11 +328,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   useEffect(() => {
-    const navListener = navigation.addListener('beforeRemove', (e) => {
-      if (e.data.action.type === 'POP' || e.data.action.type === 'GO_BACK') {
-        if (!purchaseTrackerRef.current) {
-          callPurchaseDropOffAPI({ fromClose: true });
-        }
+    const navListener = navigation.addListener('beforeRemove', () => {
+      if (!purchaseTrackerRef.current) {
+        callPurchaseDropOffAPI({ fromClose: true });
       }
     });
 

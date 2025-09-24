@@ -6,7 +6,15 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Linking, Modal, Platform, Pressable, View } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   PaymentPendingModal,
   PaymentSuccessModal,
@@ -24,6 +32,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
+  PurchaseDropOffPayload,
 } from '@api/v1/products/types';
 import React from 'react';
 import { PurchasableGroupTypes } from '@types';
@@ -31,7 +40,8 @@ import { getProducts } from 'react-native-iap';
 import OfferCountdown from './OfferCountdown';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getUniqueSkusForFlow } from '../../utils';
-import { useFetchSingleFlowProducts } from '@hooks';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
+import { useFocusEffect } from '@react-navigation/native';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -168,16 +178,112 @@ const OffersScreen = ({ navigation, route }: Props) => {
     stopLoading,
   ]);
 
+  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
+
+  const screenStartTimeRef = useRef<number>(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
+    }, [])
+  );
+
+  const callPurchaseDropOffAPI = useCallback(
+    ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
+      const drop_off_type = fromClose
+        ? 1
+        : errorCode === 'E_USER_CANCELLED'
+        ? 2
+        : 3;
+      const time_spent_ms =
+        screenStartTimeRef.current > 0
+          ? Math.max(
+              Date.now() - screenStartTimeRef.current - totalBackgroundTime,
+              0
+            )
+          : 0;
+      const planDetails = selectedBasePlan;
+      if (planDetails) {
+        const dropOffPayload: PurchaseDropOffPayload = {
+          drop_off_type,
+          flow_name: ProductFlow.PurchaseFlow,
+          product_details: {
+            base_plan_identifier: planDetails.basePlanIdentifier,
+            is_offer: planDetails.isOffer,
+            offer_identifier: planDetails.offerIdentifier,
+            price: planDetails.price,
+            product_group_type: planDetails.groupType,
+            product_sku_id: planDetails.productSkuId,
+            product_type: planDetails.type,
+            validity_type: planDetails.validityType,
+          },
+          screen_name: purchaseProducts?.templateDetails.headerText ?? '',
+          source_name: route.params.source ?? '',
+          time_spent_ms,
+        };
+        markPurchaseDropoff({ payload: dropOffPayload });
+      }
+    },
+    [
+      markPurchaseDropoff,
+      purchaseProducts,
+      route.params.source,
+      selectedBasePlan,
+      totalBackgroundTime,
+    ]
+  );
+
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', () => {
+      if (!purchaseTrackerRef.current) {
+        callPurchaseDropOffAPI({ fromClose: true });
+      }
+    });
+
+    return navListener;
+  }, [callPurchaseDropOffAPI, navigation]);
+
   const onError = useCallback(
-    (error: string, pending: boolean) => {
+    (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        callPurchaseDropOffAPI({ errorCode });
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
         }
       }
     },
-    [stopLoading]
+    [callPurchaseDropOffAPI, stopLoading]
   );
   const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
     {
