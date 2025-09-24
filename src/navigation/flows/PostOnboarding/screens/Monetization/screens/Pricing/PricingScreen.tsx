@@ -281,8 +281,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const callPurchaseDropOffAPI = useCallback(
-    ({ error, errorCode }: { error: string; errorCode: string }) => {
-      console.log('===>error ==>', error, errorCode);
+    ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
+      const drop_off_type = fromClose
+        ? 1
+        : errorCode === 'E_USER_CANCELLED'
+        ? 2
+        : 3;
       const time_spent_ms =
         screenStartTimeRef.current > 0
           ? Math.max(
@@ -293,7 +297,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       const { productDetails } = selectedPlans[index];
       if (productDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
-          drop_off_type: 1,
+          drop_off_type,
           flow_name: ProductFlow.PurchaseFlow,
           product_details: {
             base_plan_identifier: productDetails.basePlanIdentifier,
@@ -323,10 +327,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
     ]
   );
 
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'POP' || e.data.action.type === 'GO_BACK') {
+        if (!purchaseTrackerRef.current) {
+          callPurchaseDropOffAPI({ fromClose: true });
+        }
+      }
+    });
+
+    return navListener;
+  }, [callPurchaseDropOffAPI, navigation]);
+
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        callPurchaseDropOffAPI({ error, errorCode });
+        callPurchaseDropOffAPI({ errorCode });
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
@@ -459,10 +475,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const initialIndex = useMemo(() => {
     return purchaseProducts.length > 0
       ? purchaseProducts.findIndex((item) => {
-          return (
-            item?.productDetails[0]?.groupType === route.params.groupType &&
-            item?.productDetails[0]?.availableOn != 'FREE_PREMIUM'
-          );
+          return item?.productDetails[0]?.groupType === route.params.groupType;
         })
       : -1;
   }, [purchaseProducts, route.params.groupType]);
@@ -501,11 +514,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
   useEffect(() => {
-    if (initialIndex >= 0) {
-      setIndex(initialIndex);
+    if (purchaseProducts.length > 0) {
+      const index = purchaseProducts.findIndex((item) => {
+        return item?.productDetails[0]?.groupType === route.params.groupType;
+      });
+      if (index >= 0) {
+        setIndex(index);
+      }
+      callOpenEvent(index);
     }
-    callOpenEvent(initialIndex);
-  }, [callOpenEvent, initialIndex]);
+  }, [callOpenEvent, purchaseProducts, route.params.groupType]);
 
   useEffect(() => {
     setIsCarouselSwipeable(route.params.isSwipeable);
