@@ -1,44 +1,33 @@
 import {
-  GetComplimentForMatchRawResponse,
-  GetComplimentForMatchV2RawResponse,
+  AiComplimentForMatchV3Raw,
+  AiComplimentMeta,
+  SectionType,
 } from './types';
-
 import { fetcher } from '@api/utils';
 
-const BASE_PATH = `/ai-bot/v2/match-assistant`;
-
-const getComplimentForMatch = async ({
+const BASE_PATH = `/ai-bot/v3/match-assistant`;
+const getComplimentForMatchV3 = async ({
   otherUserId,
+  section,
+  meta,
 }: {
   otherUserId: number;
+  section?: SectionType;
+  meta?: AiComplimentMeta;
 }) => {
-  const { data } = await fetcher<GetComplimentForMatchRawResponse>(
+  const request = { section, meta };
+  const { data } = await fetcher<AiComplimentForMatchV3Raw>(
     `${BASE_PATH}/compliment/generate`,
     {
       method: 'POST',
-
-      body: JSON.stringify({ other_user_id: otherUserId }),
+      body: JSON.stringify({
+        other_user_id: otherUserId,
+        ...(section && meta && request),
+      }),
     }
   );
 
   return data;
 };
 
-const getComplimentForMatchV2 = async ({
-  otherUserId,
-}: {
-  otherUserId: number;
-}) => {
-  const { data } = await fetcher<GetComplimentForMatchV2RawResponse>(
-    `${BASE_PATH}/compliment/generate`,
-    {
-      method: 'POST',
-
-      body: JSON.stringify({ other_user_id: otherUserId }),
-    }
-  );
-
-  return data;
-};
-
-export { getComplimentForMatch, getComplimentForMatchV2 };
+export { getComplimentForMatchV3 };

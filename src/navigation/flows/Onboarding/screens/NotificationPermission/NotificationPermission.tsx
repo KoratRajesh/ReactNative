@@ -99,7 +99,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
             padding: dimensions[2],
           }}
         >
-          {`Don’t miss out on your ${isUnderage ? 'BFFs' : 'matches'}  & chats`}
+          {`Don’t miss out on your ${isUnderage ? 'BFFs' : 'matches'} & chats`}
         </StyledText>
         <View style={{ height: dimensions[10] }} />
         <FastImage

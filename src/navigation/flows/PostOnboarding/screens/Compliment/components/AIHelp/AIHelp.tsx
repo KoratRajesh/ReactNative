@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+/*import * as Haptics from 'expo-haptics';
 import {
   BotIcon,
   CopyIcon,
@@ -33,7 +33,7 @@ import { AiComplimentMatchInfo } from '@navigation/flows/PostOnboarding/componen
 import { Compliment } from '@types';
 import { useUpdateComplimentData } from '../../hooks';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { SectionType } from '../../types';
+import { SectionType } from '@api/v1';
 
 const bgGadient = ['#0C6267', '#04242A'] as const;
 const COMPLIMENT_MAX_LENGTH = 180;
@@ -438,3 +438,4 @@ const AIHelp = ({ onSend, localMatch }: Props) => {
 };
 
 export default AIHelp;
+*/

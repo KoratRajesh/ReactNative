@@ -152,7 +152,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
     const onTapUseAiCompliment = () => {
       aiComplimentGuideSheetRef.current?.dismiss();
-      complimentMatch();
+      complimentMatch(true);
     };
 
     const commonMixPanelProperties = useMemo(() => {
@@ -393,8 +393,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
         const showModal = canShowNudge(data.otherUserProfile.userId);
         if (showModal) {
-          aiComplimentGuideSheetRef.current?.present();
           markNudgeShown();
+          aiComplimentGuideSheetRef.current?.present();
         }
       }
     }, [
@@ -405,7 +405,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       variant,
     ]);
 
-    const complimentMatch = () => {
+    const complimentMatch = (fromAi: boolean) => {
       if (show2xBlocker) {
         if (onPressCompliment) onPressCompliment();
       } else {
@@ -414,13 +414,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
-          section: showAICompliment ? 'AI_HELP' : 'PHOTO_DUMP',
+          section: 'PHOTO_DUMP',
           index: 0,
           nudgePrompted: profileNudgePrompted,
           flow: 'normal',
           profileID,
           userProfile: forShortcut ? data : undefined,
           onClose: onCloseComplimentScreen,
+          fromAICompliment: fromAi,
         });
       }
     };
@@ -716,7 +717,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             opacity={actionModalOpacity}
             showAICompliment={showAICompliment}
             onClose={hideActionModal}
-            onComplimentPress={complimentMatch}
+            onComplimentPress={() => complimentMatch(showAICompliment)}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}

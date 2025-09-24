@@ -1,8 +1,7 @@
-import { BotIcon, Chip } from '@components';
+import { Chip } from '@components';
 import { Animated, FlatList, View } from 'react-native';
 import styles from './styles';
 import { useCallback, useEffect, useRef } from 'react';
-import { SectionType } from '../../types';
 import { useQueryClient } from '@providers';
 import {
   ComplimentItemData,
@@ -12,17 +11,16 @@ import {
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { itemProps, Props } from './types';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { useAiComplimentNudgeSheet } from '../../hooks';
+import { SectionType } from '@api/v1';
 
-const ChipSection = ({ eligibleForAiCompliment, userId }: Props) => {
+const ChipSection = ({ eligibleForAiCompliment }: Props) => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
   const tabListRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
-  const { markAiButtonClicked } = useAiComplimentNudgeSheet();
 
   const onPressChip = useCallback(
     (id: SectionType, index: number) => {
@@ -37,9 +35,6 @@ const ChipSection = ({ eligibleForAiCompliment, userId }: Props) => {
           eligible_for_ai_compliment: eligibleForAiCompliment,
         },
       });
-      if (id === 'AI_HELP') {
-        markAiButtonClicked(userId);
-      }
       if (!localComplimentData) return;
 
       if (localComplimentData.currentCompliment.id === id) return;
@@ -60,14 +55,7 @@ const ChipSection = ({ eligibleForAiCompliment, userId }: Props) => {
         }
       );
     },
-    [
-      eligibleForAiCompliment,
-      localComplimentData,
-      markAiButtonClicked,
-      queryClient,
-      userId,
-      userType,
-    ]
+    [eligibleForAiCompliment, localComplimentData, queryClient, userType]
   );
   const sectionArray = Array.from(
     localComplimentData?.complimentableSections ?? []
@@ -106,15 +94,9 @@ const ChipSection = ({ eligibleForAiCompliment, userId }: Props) => {
     return (
       <Chip
         key={details.id}
-        iconPosition="left"
         isSelected={details.isSelected}
         label={details.title}
         selectedTextColor={colors.greenShades.gShadesGreen_3}
-        icon={
-          details.id === 'AI_HELP' ? (
-            <BotIcon size={dimensions[4]} />
-          ) : undefined
-        }
         onPress={() => onPressChip(details.id, index)}
       />
     );

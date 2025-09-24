@@ -1,6 +1,11 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-export type MatchReaction = 'schmooze' | 'snooze' | 'compliment' | 'superlike' | 'poke';
+export type MatchReaction =
+  | 'schmooze'
+  | 'snooze'
+  | 'compliment'
+  | 'superlike'
+  | 'poke';
 
 export type ComplimentPovRaw = {
   card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
@@ -46,6 +51,7 @@ export interface ComplimentRaw {
     watchlist?: {
       id?: number;
       url: string;
+      name?: string;
     };
     artists?: {
       id?: number;
