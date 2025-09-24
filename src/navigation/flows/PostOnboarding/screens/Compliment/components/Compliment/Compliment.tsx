@@ -289,9 +289,11 @@ const Compliment = ({
 
   useEffect(() => {
     setTimeout(() => {
-      setUseAiButtonTitle(
-        complimentList[currentIndex].length > 0 ? 'Make it better' : 'Use AI'
-      );
+      if (complimentList.length > currentIndex) {
+        setUseAiButtonTitle(
+          complimentList[currentIndex].length > 0 ? 'Make it better' : 'Use AI'
+        );
+      }
     }, 800);
   }, [complimentList, currentIndex]);
 
