@@ -15,7 +15,11 @@ import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import React, { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
-import { documentDirectory, makeDirectoryAsync } from 'expo-file-system';
+import {
+  documentDirectory,
+  makeDirectoryAsync,
+  getInfoAsync,
+} from 'expo-file-system';
 import { enableScreens } from 'react-native-screens';
 import { getDeviceKey } from '@utils';
 import messaging from '@react-native-firebase/messaging';
@@ -67,19 +71,43 @@ Adjust.processAndResolveDeeplink(
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {
-  const realmPath = documentDirectory
-    ? `${documentDirectory}default.realm`
-    : undefined;
+  const [realmPath, setRealmPath] = React.useState<string | undefined>(
+    undefined
+  );
+  const [isRealmReady, setIsRealmReady] = React.useState(false);
 
   React.useEffect(() => {
-    if (documentDirectory) {
-      makeDirectoryAsync(documentDirectory, { intermediates: true }).catch(
-        (error) => {
-          console.warn('Failed to create Realm directory:', error);
+    const setupRealmPath = async () => {
+      if (!documentDirectory) {
+        setIsRealmReady(true);
+        return;
+      }
+
+      try {
+        const dirInfo = await getInfoAsync(documentDirectory);
+
+        if (!dirInfo.exists) {
+          await makeDirectoryAsync(documentDirectory, { intermediates: true });
+          console.log('Created Realm directory:', documentDirectory);
         }
-      );
-    }
+
+        const finalPath = `${documentDirectory}default.realm`;
+        setRealmPath(finalPath);
+        console.log('>>realmPath', finalPath);
+        setIsRealmReady(true);
+      } catch (error) {
+        console.error('Failed to setup Realm directory:', error);
+        setRealmPath(undefined);
+        setIsRealmReady(true);
+      }
+    };
+
+    setupRealmPath();
   }, []);
+  if (!isRealmReady) {
+    return null;
+  }
+
   return (
     <DevCycleProvider>
       <QueryProvider>
