@@ -15,9 +15,9 @@ export type Props = CompositeScreenProps<
 
 export type NavigationProp = Props['navigation'];
 
-export type PremiumMap = {
+export type PremiumItem = {
   title: string;
   key: PurchasableGroupTypes;
   icon: FastImageProps['source'];
   discountAvailable?: boolean;
-}[];
+};

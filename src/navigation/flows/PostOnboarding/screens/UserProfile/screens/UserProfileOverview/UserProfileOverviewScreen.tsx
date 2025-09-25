@@ -25,6 +25,7 @@ import {
   MonetizationCard,
   ProfileInfoCard,
   PurchaseCard,
+  SubscriptionBalanceNudges,
 } from './components';
 import {
   BottomSheet,
@@ -42,7 +43,7 @@ import {
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type { PremiumMap, Props } from './types';
+import type { PremiumItem, Props } from './types';
 import {
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
@@ -139,7 +140,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     profileBoostData,
   ]);
 
-  const PREMIUM_MAP: PremiumMap = useMemo(() => {
+  const PREMIUM_MAP: PremiumItem[] = useMemo(() => {
     if (pokeProfiles?.length) {
       return [
         {
@@ -752,6 +753,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             >
               <ProfileInfoCard />
             </View>
+            <SubscriptionBalanceNudges />
             <Show
               when={purchasedAnyItems}
               fallback={
