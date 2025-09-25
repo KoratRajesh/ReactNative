@@ -29,7 +29,7 @@ const Bingelist = ({ bingeList, index }: Props) => {
   const setComplimentData = useCallback(
     (currentItem: RegisteredWatchlistItem) => {
       if (!currentItem) return;
-      const { id, thumbnailUrl } = currentItem;
+      const { id, thumbnailUrl, name } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
           id,
@@ -41,6 +41,7 @@ const Bingelist = ({ bingeList, index }: Props) => {
           watchlist: {
             id,
             url: thumbnailUrl,
+            name,
           },
         },
       };

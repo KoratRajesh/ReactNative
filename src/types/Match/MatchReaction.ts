@@ -51,6 +51,7 @@ export interface ComplimentRaw {
     watchlist?: {
       id?: number;
       url: string;
+      name?: string;
     };
     artists?: {
       id?: number;

@@ -5,7 +5,7 @@ import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useSignInStatus } from '../auth';
-import { SectionType } from '@navigation/flows/PostOnboarding/screens/Compliment/types';
+import { SectionType } from '@api/v1';
 import { Compliment } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
@@ -16,6 +16,9 @@ type ComplimentData = {
   isSelected: boolean;
   title: string;
   complimentDraft: string;
+  aiCompliment?: string;
+  option_index?: number;
+  item_index?: number;
   complimentData?: Compliment;
 };
 

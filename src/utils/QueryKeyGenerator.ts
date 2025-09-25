@@ -219,7 +219,12 @@ const QueryKeyGenerator = {
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
   NavigationState: () => ['navigation', 'state'],
   AICompliment: (otherUserId: number) => ['ai', 'compliment', otherUserId],
+  AIComplimentData: (otherUserId: number) => [
+    'ai-compliment-data',
+    otherUserId,
+  ],
   ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
+  AIComplimentFooter: (otherUserId: number) => ['ai', 'footer', otherUserId],
   ProfileBoost: () => ['profile', 'boost'],
 } as const;
 
