@@ -13,9 +13,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { PortalProvider } from '@gorhom/portal';
 import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StrictMode } from 'react';
+import React, { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
-// import { documentDirectory } from 'expo-file-system';
+import { documentDirectory, makeDirectoryAsync } from 'expo-file-system';
 import { enableScreens } from 'react-native-screens';
 import { getDeviceKey } from '@utils';
 import messaging from '@react-native-firebase/messaging';
@@ -67,17 +67,26 @@ Adjust.processAndResolveDeeplink(
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {
-  // const realmPath = documentDirectory
-  //   ? `${documentDirectory}default.realm`
-  //   : undefined;
+  const realmPath = documentDirectory
+    ? `${documentDirectory}default.realm`
+    : undefined;
 
+  React.useEffect(() => {
+    if (documentDirectory) {
+      makeDirectoryAsync(documentDirectory, { intermediates: true }).catch(
+        (error) => {
+          console.warn('Failed to create Realm directory:', error);
+        }
+      );
+    }
+  }, []);
   return (
     <DevCycleProvider>
       <QueryProvider>
         <RealmProvider
           closeOnUnmount={false}
           deleteRealmIfMigrationNeeded={__DEV__}
-          // path={realmPath}
+          path={realmPath}
           schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
           schemaVersion={3}
         >
