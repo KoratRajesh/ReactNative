@@ -52,6 +52,7 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { ProductDetails } from '@api/v1/products/types';
+import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
 
 const height = 20;
 const gradientColors = [
@@ -593,6 +594,8 @@ const ShortcutProfilesScreen = ({
     const formatted = parseFloat(
       (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
     ).toFixed(1);
+    const isPopularProfile =
+      item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
 
     return (
       <Pressable
@@ -696,6 +699,9 @@ const ShortcutProfilesScreen = ({
             </Show>
           </View>
         </View>
+        <Show when={isPopularProfile}>
+          <PopularTag variant={'blue'} />
+        </Show>
       </Pressable>
     );
   };

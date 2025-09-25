@@ -6,6 +6,7 @@ import {
   Show,
   StyledText,
   Tooltip,
+  UptrendIcon,
 } from '@components';
 import type { MatchRecToolTipProps, Props } from './types';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -20,6 +21,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
+import Svg, { Path } from 'react-native-svg';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -56,8 +58,9 @@ const ProfilePicTile = ({
   onPressMatchRec,
   likeSectionButton,
   activityStatus,
-  isPokeProfile=false,
-  pokeNote
+  isPokeProfile = false,
+  pokeNote,
+  isPopularProfile,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -87,7 +90,8 @@ const ProfilePicTile = ({
     select: (data) => data.other['ugc-fc-badge'],
   });
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const showMatchRecNudge = useMemo(() => {
     if (compliment || pokeNote) return false;
@@ -198,6 +202,9 @@ const ProfilePicTile = ({
           />
         </Pressable>
       </Show>
+      <Show when={isPopularProfile}>
+        <PopularTag variant={variant} />
+      </Show>
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={dimensions[5]}
@@ -294,3 +301,51 @@ const MatchRecToolTip = ({ isSuperLiked, text }: MatchRecToolTipProps) => {
     />
   );
 };
+
+export const PopularTag = ({ variant }: { variant: 'blue' | 'green' }) => {
+  const badgeColor =
+    variant === 'blue'
+      ? colors.background.arcticBlue
+      : colors.background.tidalGreen;
+
+  return (
+    <View style={styles.popularBadgeWrap}>
+      <Arc badgeColor={badgeColor} />
+      <View>
+        <View style={[styles.popularBadge, { backgroundColor: badgeColor }]}>
+          <View style={styles.popularBadgeInside}>
+            <UptrendIcon
+              color={colors.background.tidalGreen}
+              size={16}
+              strokeWidth={2}
+            />
+            <StyledText
+              style={{ color: colors.background.tidalGreen }}
+              variant="b2-m"
+            >
+              Popular
+            </StyledText>
+          </View>
+        </View>
+        <View style={{ alignSelf: 'flex-end' }}>
+          <Arc badgeColor={badgeColor} />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const Arc = ({ badgeColor }: { badgeColor: string }) => (
+  <Svg height={14} width={14}>
+    <Path
+      fill={badgeColor}
+      d={`
+          M 14 0
+          H 0
+          V 0
+          A 14 14 0 0 1 14 14
+          Z
+        `}
+    />
+  </Svg>
+);

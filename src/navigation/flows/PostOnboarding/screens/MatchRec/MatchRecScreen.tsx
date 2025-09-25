@@ -949,6 +949,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
+        shortcutProfile === undefined &&
         type === 'schmooze'
       ) {
         const isPopularProfile =

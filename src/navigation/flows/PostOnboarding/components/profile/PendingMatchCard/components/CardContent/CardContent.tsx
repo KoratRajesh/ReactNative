@@ -338,6 +338,9 @@ const CardContent = ({
             pokeNote={pokeNote}
             scrollPercent={scrollPercent}
             variant={variant}
+            isPopularProfile={
+              otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false
+            }
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
