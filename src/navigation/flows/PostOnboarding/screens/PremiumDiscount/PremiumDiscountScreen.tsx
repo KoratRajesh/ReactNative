@@ -276,7 +276,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
             product_type: planDetails.type,
             validity_type: planDetails.validityType,
           },
-          screen_name: purchaseProducts?.templateDetails?.headerText ?? '',
+          screen_name: purchaseProducts?.screenName ?? '',
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
@@ -285,7 +285,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     },
     [
       markPurchaseDropoff,
-      purchaseProducts?.templateDetails?.headerText,
+      purchaseProducts?.screenName,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,

@@ -309,8 +309,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             product_type: planDetails.type,
             validity_type: planDetails.validityType,
           },
-          screen_name:
-            purchaseProducts[index]?.templateDetails?.headerText ?? '',
+          screen_name: purchaseProducts[index]?.screenName ?? '',
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
