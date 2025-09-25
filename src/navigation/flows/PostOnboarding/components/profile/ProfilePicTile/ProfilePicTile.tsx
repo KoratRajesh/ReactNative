@@ -302,7 +302,13 @@ const MatchRecToolTip = ({ isSuperLiked, text }: MatchRecToolTipProps) => {
   );
 };
 
-export const PopularTag = ({ variant }: { variant: 'blue' | 'green' }) => {
+export const PopularTag = ({
+  variant,
+  isPopularShow = true,
+}: {
+  variant: 'blue' | 'green';
+  isPopularShow?: boolean;
+}) => {
   const badgeColor =
     variant === 'blue'
       ? colors.background.arcticBlue
@@ -319,12 +325,14 @@ export const PopularTag = ({ variant }: { variant: 'blue' | 'green' }) => {
               size={16}
               strokeWidth={2}
             />
-            <StyledText
-              style={{ color: colors.background.tidalGreen }}
-              variant="b2-m"
-            >
-              Popular
-            </StyledText>
+            <Show when={isPopularShow}>
+              <StyledText
+                style={{ color: colors.background.tidalGreen }}
+                variant="b2-m"
+              >
+                Popular
+              </StyledText>
+            </Show>
           </View>
         </View>
         <View style={{ alignSelf: 'flex-end' }}>

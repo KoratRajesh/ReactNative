@@ -321,6 +321,11 @@ const CardContent = ({
     },
     [setPovCardDimensions]
   );
+
+  const isPopularProfile =
+    variant !== 'blue' &&
+    (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -331,6 +336,7 @@ const CardContent = ({
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
             isPokeProfile={isPokeProfile}
+            isPopularProfile={isPopularProfile}
             isSuperLiked={isSuperliked}
             matchType={matchType}
             name={otherUserProfile.firstName}
@@ -338,9 +344,6 @@ const CardContent = ({
             pokeNote={pokeNote}
             scrollPercent={scrollPercent}
             variant={variant}
-            isPopularProfile={
-              otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false
-            }
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
