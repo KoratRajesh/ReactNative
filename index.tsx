@@ -26,6 +26,7 @@ import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 import { toastConfig } from '@components';
 import { withIAPContext } from 'react-native-iap';
+import { Platform } from 'react-native';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
@@ -114,7 +115,7 @@ const AppWithProviders = () => {
         <RealmProvider
           closeOnUnmount={false}
           deleteRealmIfMigrationNeeded={__DEV__}
-          path={realmPath}
+          path={Platform.OS === 'ios' ? realmPath : undefined}
           schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
           schemaVersion={3}
         >
