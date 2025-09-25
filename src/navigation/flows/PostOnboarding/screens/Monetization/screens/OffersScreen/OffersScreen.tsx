@@ -42,6 +42,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getUniqueSkusForFlow } from '../../utils';
 import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useFocusEffect } from '@react-navigation/native';
+import { debounce } from '@utils';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -273,17 +274,27 @@ const OffersScreen = ({ navigation, route }: Props) => {
     return navListener;
   }, [callPurchaseDropOffAPI, navigation]);
 
+  const debouncedDropOff = useMemo(
+    () =>
+      debounce(
+        'call-drop-off-api',
+        (errorCode: string) => callPurchaseDropOffAPI({ errorCode }),
+        500
+      ),
+    [callPurchaseDropOffAPI]
+  );
+
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        callPurchaseDropOffAPI({ errorCode });
+        debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
         }
       }
     },
-    [callPurchaseDropOffAPI, stopLoading]
+    [debouncedDropOff, stopLoading]
   );
   const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
     {

@@ -49,6 +49,7 @@ import { getProducts } from 'react-native-iap';
 import styles from './styles';
 import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import { useFocusEffect } from '@react-navigation/native';
+import { debounce } from '@utils';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
@@ -302,11 +303,21 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     return navListener;
   }, [callPurchaseDropOffAPI, navigation]);
 
+  const debouncedDropOff = useMemo(
+    () =>
+      debounce(
+        'call-drop-off-api',
+        (errorCode: string) => callPurchaseDropOffAPI({ errorCode }),
+        500
+      ),
+    [callPurchaseDropOffAPI]
+  );
+
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       stopLoading();
       if (!error) return;
-      callPurchaseDropOffAPI({ errorCode });
+      debouncedDropOff(errorCode);
       if (pending) {
         setPendingModalVisivle(true);
         logErrorEvents('Payment pending', {
@@ -335,7 +346,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         setErrorCode(undefined);
       }
     },
-    [callPurchaseDropOffAPI, logErrorEvents, stopLoading]
+    [debouncedDropOff, logErrorEvents, stopLoading]
   );
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();

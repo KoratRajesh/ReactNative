@@ -45,6 +45,7 @@ import { getProducts } from 'react-native-iap';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
+import { debounce } from '@utils';
 
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
@@ -289,11 +290,20 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     ]
   );
 
+  const debouncedDropOff = useMemo(
+    () =>
+      debounce(
+        'call-drop-off-api',
+        (errorCode: string) => callPurchaseDropOffAPI({ errorCode }),
+        500
+      ),
+    [callPurchaseDropOffAPI]
+  );
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       stopLoading();
       if (!error) return;
-      callPurchaseDropOffAPI({ errorCode });
+      debouncedDropOff(errorCode);
       if (pending) {
         setPendingModalVisivle(true);
         logErrorEvents('Payment pending', {
@@ -322,7 +332,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       }
     },
     [
-      callPurchaseDropOffAPI,
+      debouncedDropOff,
       logErrorEvents,
       onSaveInteraction,
       route.params.groupType,

@@ -35,7 +35,7 @@ import {
   TermsOfUseModal,
 } from './components';
 import type { Props, SelectedPlan } from './types';
-import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
+import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
 import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -336,10 +336,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return navListener;
   }, [callPurchaseDropOffAPI, navigation]);
 
+  const debouncedDropOff = useMemo(
+    () =>
+      debounce(
+        'call-drop-off-api',
+        (errorCode: string) => callPurchaseDropOffAPI({ errorCode }),
+        500
+      ),
+    [callPurchaseDropOffAPI]
+  );
+
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        callPurchaseDropOffAPI({ errorCode });
+        debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
@@ -367,7 +377,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [callPurchaseDropOffAPI, index, logErrorEvents, selectedPlans, stopLoading]
+    [debouncedDropOff, index, logErrorEvents, selectedPlans, stopLoading]
   );
 
   const queryClient = useQueryClient();
