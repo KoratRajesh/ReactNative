@@ -1,4 +1,10 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  newColors,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -53,11 +59,22 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     gap: dimensions[5],
     padding: dimensions[3],
-    width: dimensions[65],
   },
   premiumIcon: {
     aspectRatio: 1,
     width: 22,
+  },
+  productChipWrapper: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: newColors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
+    padding: dimensions[2],
   },
   purchasedInfoWrap: {
     backgroundColor: colors.primary.blueShadesBlue_10,

@@ -21,3 +21,8 @@ export type PremiumItem = {
   icon: FastImageProps['source'];
   discountAvailable?: boolean;
 };
+
+export type NudgeProductItem = {
+  title: string;
+  products: PremiumItem[];
+};
