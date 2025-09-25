@@ -56,7 +56,7 @@ const useOfferinterventionHandler = ({
           params: {
             flowName,
             isTimerOnTop,
-            source: `${flowName} offers screen`,
+            source: `${flow} offers screen`,
           },
         });
 
