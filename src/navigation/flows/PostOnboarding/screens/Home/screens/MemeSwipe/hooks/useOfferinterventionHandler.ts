@@ -53,7 +53,11 @@ const useOfferinterventionHandler = ({
 
         navigation.navigate('Monetization', {
           screen: 'OffersScreen',
-          params: { flowName, isTimerOnTop },
+          params: {
+            flowName,
+            isTimerOnTop,
+            source: `${flowName} offers screen`,
+          },
         });
 
         queryClient.setQueryData(

@@ -19,6 +19,7 @@ import type {
   MatchActionType,
   Message,
   OfferVisibleOn,
+  PremiumDiscountFlowSourceName,
   PurchasableGroupTypes,
 } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
@@ -225,7 +226,7 @@ type PostOnboardingFlowStackParamList = {
     fromScreen: OfferVisibleOn;
     matchId: number;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
-    source?: string;
+    source?: PremiumDiscountFlowSourceName;
   };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
@@ -253,7 +254,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
-    isPokeProfile?:boolean
+    isPokeProfile?: boolean;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
 };

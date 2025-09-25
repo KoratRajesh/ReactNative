@@ -21,6 +21,16 @@ export type PurchaseFlowSourceName =
   | 'Boost Profile Meme Intro Card'
   | 'Profile Boost Ended Modal';
 
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type ExhaustionFlowSourceName =
+  | 'Compliment Exhaustion'
+  | 'Supervibe Exhaustion';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type PremiumDiscountFlowSourceName =
+  | 'Subscription Offer Bottom Sheet (Supervibe drop off)'
+  | 'Subscription Offer Bottom Sheet (Compliment drop off)';
+
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
   | 'CHOCOLATE'
