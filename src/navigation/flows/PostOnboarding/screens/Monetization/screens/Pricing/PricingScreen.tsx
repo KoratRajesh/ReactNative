@@ -142,6 +142,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  const [currentGroupType, setCurrentGroupType] =
+    useState<PurchasableGroupTypes>();
   const abExperiment = useMemo(() => {
     const forAiCompliment = route.params?.forAiCompliment ?? false;
     if (forAiCompliment) {
@@ -152,9 +154,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eligible_for_ai_compliment: true,
       };
     }
-    const info = purchaseProducts[0] ?? null;
+    const info =
+      purchaseProducts.filter(
+        (item) => item.productDetails[0].groupType === currentGroupType
+      )[0] ?? null;
     return info?.abExperiment;
-  }, [purchaseProducts, route.params?.forAiCompliment, userType]);
+  }, [
+    currentGroupType,
+    purchaseProducts,
+    route.params?.forAiCompliment,
+    userType,
+  ]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -186,8 +196,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [bulletYOffset, setBulletYOffset] = useState(0);
   // const [errorMessage, setErrorMessage] = useState<string>();
   // const [errorCode, setErrorCode] = useState<string>();
-  const [currentGroupType, setCurrentGroupType] =
-    useState<PurchasableGroupTypes>();
 
   const { data: initData } = useFetchInitData({});
 

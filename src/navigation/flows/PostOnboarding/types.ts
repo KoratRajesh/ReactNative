@@ -29,7 +29,7 @@ import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { SectionType } from './screens/Compliment/types';
+import { SectionType } from '@api/v1';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -116,6 +116,7 @@ type PostOnboardingFlowStackParamList = {
     profileID?: number;
     userProfile?: MatchProfile;
     onClose?: () => void;
+    fromAICompliment: boolean;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
