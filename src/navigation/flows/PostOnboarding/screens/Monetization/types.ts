@@ -1,6 +1,6 @@
 import { IOfferFlow } from '@api/v1/products/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { PurchasableGroupTypes } from '@types';
+import { PurchasableGroupTypes, PurchaseFlowSourceName } from '@types';
 
 const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
 
@@ -15,7 +15,7 @@ type MonetizationFlowStackParamList = {
       didBuyAnything?: boolean,
       count?: number
     ) => void;
-    source?: string;
+    source?: PurchaseFlowSourceName;
     forAiCompliment?: boolean;
   };
   ExhaustionOffers: {
