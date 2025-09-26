@@ -487,14 +487,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [index, navigation, route.params, selectedPlans]);
 
-  const initialIndex = useMemo(() => {
-    return purchaseProducts.length > 0
-      ? purchaseProducts.findIndex((item) => {
-          return item?.productDetails[0]?.groupType === route.params.groupType;
-        })
-      : -1;
-  }, [purchaseProducts, route.params.groupType]);
-
   const onIndexChange = (i: number) => {
     if (index !== i) {
       const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
@@ -528,15 +520,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
+  const setInitialIndexRef = useRef(false);
   useEffect(() => {
-    if (purchaseProducts.length > 0) {
-      const index = purchaseProducts.findIndex((item) => {
+    if (!setInitialIndexRef.current && purchaseProducts.length > 0) {
+      const ind = purchaseProducts.findIndex((item) => {
         return item?.productDetails[0]?.groupType === route.params.groupType;
       });
-      if (index >= 0) {
-        setIndex(index);
+      if (ind >= 0) {
+        setIndex(ind);
       }
-      callOpenEvent(index);
+      setInitialIndexRef.current = true;
+      callOpenEvent(ind);
     }
   }, [callOpenEvent, purchaseProducts, route.params.groupType]);
 
@@ -711,7 +705,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           ref={carouselRef}
           pagingEnabled
           data={purchaseProducts}
-          defaultIndex={initialIndex >= 0 ? initialIndex : 0}
+          defaultIndex={index}
           enabled={isCarouselSwipeable}
           vertical={false}
           width={Dimensions.get('screen').width}
@@ -730,9 +724,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
           onSnapToItem={onIndexChange}
           onProgressChange={(_, absoluteProgress: number) => {
             if (
+              setInitialIndexRef.current &&
               carouselRef.current &&
-              (absoluteProgress > 0.5 ||
-                carouselRef.current?.getCurrentIndex() === 0)
+              absoluteProgress > 0.5
             ) {
               setIndex(carouselRef.current.getCurrentIndex());
             }
