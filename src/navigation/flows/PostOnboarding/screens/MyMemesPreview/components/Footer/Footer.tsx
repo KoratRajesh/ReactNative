@@ -31,6 +31,7 @@ const Footer = ({
       nudgePrompted: profileNudgePrompted,
       flow: 'normal',
       startTime: 0,
+      fromAICompliment: false,
     });
   };
   const shouldRenderDivider = showDivider.includes(footerType);

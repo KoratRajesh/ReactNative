@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
-import { SectionType } from '../../types';
+import { SectionType } from '@api/v1';
 
 export interface Props {
   children: ReactNode;

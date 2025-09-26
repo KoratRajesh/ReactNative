@@ -1,4 +1,4 @@
-import { MatchProfile } from '@api/v3/matches/types';
+/*import { MatchProfile } from '@api/v3/matches/types';
 
 export type Props = {
   onSend: (message: string) => void;
@@ -16,3 +16,4 @@ export type AiComplimentObject = {
     | 'UGC_MEMES'
     | 'USER_MEME_INSIGHTS';
 };
+*/
