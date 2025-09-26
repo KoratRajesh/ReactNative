@@ -1,5 +1,12 @@
-import { FlatList, Pressable, View } from 'react-native';
-import { Show, StyledText } from '@components';
+import {
+  Dimensions,
+  FlatList,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import { ForwardIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
@@ -7,7 +14,7 @@ import {
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './styles';
 import { NudgeProductItem, PremiumItem } from '../../types';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -16,18 +23,18 @@ import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProductChipProps } from './types';
-import { PurchasableGroupTypes } from '@types';
+// import { PurchasableGroupTypes } from '@types';
 
-const ICON_MAP: Record<PurchasableGroupTypes, string> = {
-  BOOST_PROFILE: require('@images/common/boost.webp'),
-  COMPLIMENT: require('@images/common/compliment.webp'),
-  SUPERLIKE: require('@images/common/supervibe-s.webp'),
-  POKE: require('@images/common/poke.webp'),
-  SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
-  SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
-  AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
-};
+// const ICON_MAP: Record<PurchasableGroupTypes, string> = {
+//   BOOST_PROFILE: require('@images/common/boost.webp'),
+//   COMPLIMENT: require('@images/common/compliment.webp'),
+//   SUPERLIKE: require('@images/common/supervibe-s.webp'),
+//   POKE: require('@images/common/poke.webp'),
+//   SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
+//   SUBSCRIPTION: require('@images/common/premium.webp'),
+//   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
+//   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
+// };
 
 // const PREMIUM_MAP: PremiumItem[] = () => {
 //   return [
@@ -161,7 +168,7 @@ const SubscriptionBalanceNudges = () => {
       products: [
         {
           key: 'COMPLIMENT',
-          icon: ICON_MAP['COMPLIMENT'],
+          icon: require('@images/user-profile/SuperlikeCircle.webp'),
           title: 'Compliments',
         },
         {
@@ -341,12 +348,49 @@ const NudgeCard = ({
   const onPressChip = () => {
     // handle action here
   };
+
+  const scrollRef = useRef<ScrollView>(null);
+  const [autoScroll, setAutoScroll] = useState(true);
+  const scrollX = useRef(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
+    if (autoScroll && contentWidth > containerWidth) {
+      interval = setInterval(() => {
+        if (scrollRef.current) {
+          scrollRef.current.scrollTo({
+            x: scrollX.current + 2,
+            animated: false,
+          });
+          scrollX.current += 2;
+          if (scrollX.current >= contentWidth - containerWidth) {
+            clearInterval(interval);
+            setAutoScroll(false);
+          }
+        }
+      }, 30);
+    }
+
+    return () => clearInterval(interval);
+  }, [autoScroll, contentWidth, containerWidth]);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollX.current = event.nativeEvent.contentOffset.x;
+  };
+
+  const handleUserTouch = () => {
+    setAutoScroll(false);
+  };
+
   return (
     <View
       style={[
         styles.nudgeCard,
-        { width: options.length > 1 ? dimensions[65] : dimensions[50] },
+        { width: options.length > 1 ? dimensions[60] : dimensions[50] },
       ]}
+      onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
       <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
         {title}
@@ -364,10 +408,17 @@ const NudgeCard = ({
         }
       >
         <ScrollView
+          ref={scrollRef}
           horizontal
           bounces={false}
           contentContainerStyle={styles.chipsWrapper}
+          scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
+          onContentSizeChange={(w) => setContentWidth(w)}
+          onMomentumScrollBegin={handleUserTouch}
+          onScroll={handleScroll}
+          onScrollBeginDrag={handleUserTouch}
+          onTouchStart={handleUserTouch}
         >
           {options.map((opt) => (
             <PurchasableChip
@@ -382,7 +433,6 @@ const NudgeCard = ({
     </View>
   );
 };
-
 const PurchasableChip = ({
   option,
   userMedia,
@@ -545,13 +595,23 @@ const PurchaseCard = ({ onSuccess }) => {
     </Show>
   ));
 
+  const [contentWidth, setContentWidth] = useState(0);
+  const { width: screenWidth } = Dimensions.get('window');
+
   return (
     <View>
       <ScrollView
         horizontal
-        contentContainerStyle={styles.scrollWrapper}
+        // contentContainerStyle={styles.scrollWrapper}
         showsHorizontalScrollIndicator={false}
-        style={{ alignSelf: 'center' }}
+        // style={{ alignSelf: 'center' }}
+        contentContainerStyle={[
+          styles.scrollWrapper,
+          contentWidth < screenWidth - 60 && {
+            justifyContent: 'center', // center only if smaller
+          },
+        ]}
+        onContentSizeChange={(w) => setContentWidth(w)}
       >
         {/* {isShortcutAvailable &&
         (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
@@ -583,6 +643,7 @@ const PurchaseCard = ({ onSuccess }) => {
             }}
           />
         ) : null} */}
+        {hasPremium ? <PremiumChip onPress={() => {}} /> : null}
         {renderProductChips}
       </ScrollView>
     </View>
@@ -607,42 +668,29 @@ const ProductChip = ({ label, conunt, onPress, source }: ProductChipProps) => {
   );
 };
 
-// const PremiumChip = ({ onPress }) => {
-//   return (
-//     <Pressable
-//       style={{
-//         justifyContent: 'center',
-//         flexDirection: 'row',
-//         backgroundColor: colors.background.arcticBlue,
-//         borderColor: colors.primary.yaleBlue,
-//         borderWidth: borderWidths.normal,
-//         borderRadius: borderRadii.full,
-//         padding: 8,
-//         gap: 8,
-//         alignItems: 'center',
-//       }}
-//       onPress={onPress}
-//     >
-//       <FastImage
-//         source={require('@images/user-profile/StarCrown.webp')}
-//         style={{ aspectRatio: 1, width: 16 }}
-//       />
-//       <View style={{ gap: 2, flexDirection: 'row', alignItems: 'center' }}>
-//         <StyledText
-//           style={{
-//             color: colors.primary.yaleBlue,
-//           }}
-//         >
-//           {`Premium`}
-//         </StyledText>
-//         <ForwardIcon
-//           color={colors.primary.yaleBlue}
-//           size={14}
-//           strokeWidth={2}
-//         />
-//       </View>
-//     </Pressable>
-//   );
-// };
+const PremiumChip = ({ onPress }) => {
+  return (
+    <Pressable style={styles.premiumChipWrap} onPress={onPress}>
+      <FastImage
+        source={require('@images/user-profile/StarCrown.webp')}
+        style={{ aspectRatio: 1, width: 16 }}
+      />
+      <View style={{ gap: 2, flexDirection: 'row', alignItems: 'center' }}>
+        <StyledText
+          style={{
+            color: colors.primary.yaleBlue,
+          }}
+        >
+          {`Premium`}
+        </StyledText>
+        <ForwardIcon
+          color={colors.primary.yaleBlue}
+          size={14}
+          strokeWidth={2}
+        />
+      </View>
+    </Pressable>
+  );
+};
 
 export default SubscriptionBalanceNudges;

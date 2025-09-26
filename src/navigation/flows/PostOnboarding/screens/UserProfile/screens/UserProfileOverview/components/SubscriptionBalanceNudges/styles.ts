@@ -60,6 +60,17 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
     padding: dimensions[3],
   },
+  premiumChipWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.background.arcticBlue,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    padding: 8,
+  },
   premiumIcon: {
     aspectRatio: 1,
     width: 22,
