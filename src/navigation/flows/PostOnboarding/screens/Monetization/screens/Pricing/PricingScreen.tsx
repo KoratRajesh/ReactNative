@@ -529,7 +529,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       if (ind >= 0) {
         setIndex(ind);
       }
-      setInitialIndexRef.current = true;
+      carouselRef.current?.scrollTo({ index: ind, animated: false });
+      setTimeout(() => {
+        setInitialIndexRef.current = true;
+      }, 150);
       callOpenEvent(ind);
     }
   }, [callOpenEvent, purchaseProducts, route.params.groupType]);
@@ -726,7 +729,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
             if (
               setInitialIndexRef.current &&
               carouselRef.current &&
-              absoluteProgress > 0.5
+              (absoluteProgress > 0.5 ||
+                carouselRef.current?.getCurrentIndex() === 0)
             ) {
               setIndex(carouselRef.current.getCurrentIndex());
             }
