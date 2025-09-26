@@ -7,7 +7,8 @@ export type ChEmptySectionEnum =
   | 'compliments'
   | 'supervibes'
   | 'verify yourself'
-  | 'edit profile';
+  | 'edit profile'
+  | 'boost profile';
 
 export type ChCommonEmptyProps = {
   title: string;
@@ -29,6 +30,10 @@ export type ChVerifyProfileNudgeProps = {
   onPressVerify: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
+};
+
+export type ChBoostProfileNudgeProps = {
+  onPressBoostProfile: (from: 'button' | 'graphic') => void;
 };
 
 export type ChFallbackStateProps = {

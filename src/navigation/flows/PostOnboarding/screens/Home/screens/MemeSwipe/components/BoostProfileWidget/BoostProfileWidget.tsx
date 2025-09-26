@@ -2,6 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { useEffect, useRef } from 'react';
 import {
+  useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
   usePendingMatches,
   useProfileBoostQuery,
@@ -31,6 +32,8 @@ const BoostProfileWidget = ({
 
   const { data: profileBoostData } = useProfileBoostQuery();
 
+  const { data: availableItems } = useFetchAvailableItems({});
+
   const isProfileBoostActive =
     profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
 
@@ -42,7 +45,8 @@ const BoostProfileWidget = ({
     (lastPage?.remainingSwipeCount ?? 0) > 0 ||
     isProfileBoostActive ||
     widgetDetails?.showWidget ||
-    isFemale;
+    isFemale ||
+    (availableItems?.itemsAvailable.boostProfile ?? 0) > 0;
 
   useEffect(() => {
     if (!ref.current && !isNotVisible) {

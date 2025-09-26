@@ -168,6 +168,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
           ) : (
             <>
               <StyledText
+                variant="h4"
                 style={{
                   textAlign: 'left',
                   width: '100%',

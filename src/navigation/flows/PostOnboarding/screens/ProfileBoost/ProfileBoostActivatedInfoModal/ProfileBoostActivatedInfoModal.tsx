@@ -113,7 +113,17 @@ const ProfileBoostActivatedInfoModal = ({
               ⌛ {timeLeftInMinutes}m
             </StyledText>
           </View>
+          <View
+            style={{
+              height: 1.2,
+              width: Dimensions.get('screen').width - 80,
+              backgroundColor: colors.divider.dividerWhiteDiv,
+              paddingHorizontal: 20,
+              marginVertical: 12,
+            }}
+          />
           <StyledText
+            variant="h4"
             style={{
               textAlign: 'left',
               width: '100%',
@@ -162,9 +172,8 @@ export const ShortcutProfileTipsCard = ({ image, description }) => {
       <FastImage
         source={image}
         style={{
-          height: 40,
-          width: 40,
-          borderRadius: 20,
+          height: 20,
+          width: 20,
         }}
       />
       <StyledText

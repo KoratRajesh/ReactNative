@@ -1,6 +1,10 @@
 import { JSX } from 'react';
 
-export type SyEmptySectionEnum = 'upgrade' | 'edit profile' | 'verify yourself';
+export type SyEmptySectionEnum =
+  | 'upgrade'
+  | 'edit profile'
+  | 'verify yourself'
+  | 'boost profile';
 
 export type SYCommonEmptyProps = {
   title: string;
@@ -22,6 +26,10 @@ export type SYVerifyProfileNudgeProps = {
   onPressVerify: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
+};
+
+export type SYBoostProfileNudgeProps = {
+  onPressBoostProfile: (from: 'button' | 'graphic') => void;
 };
 
 export type SYNoProfileYetProps = {

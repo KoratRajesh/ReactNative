@@ -1,18 +1,20 @@
-import { Suspense, useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, Pressable } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
-import { useUserDetailsQuery } from '@hooks';
+import { Suspense, useEffect, useRef } from 'react';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 
-import styles from './styles';
-
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
+import styles from './styles';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const anim = useRef(new Animated.Value(1));
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
+
+  const { data: availableItems } = useFetchAvailableItems({});
+
   useEffect(() => {
     // makes the sequence loop
     Animated.loop(
@@ -43,7 +45,8 @@ const HeaderProfileButton = ({ onPress }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       {renderedIcon}
-      {percentComplete == 100 ? null : (
+      {percentComplete == 100 ||
+      (availableItems?.itemsAvailable.boostProfile ?? 0) > 0 ? null : (
         <Animated.View style={styles.percentWrapper}>
           <StyledText variant="c1-m">{percentComplete}%</StyledText>
         </Animated.View>
@@ -53,16 +56,31 @@ const HeaderProfileButton = ({ onPress }: Props) => {
 };
 
 const Icon = () => {
+  const { data: availableItems } = useFetchAvailableItems({});
+
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
   return (
     <Show when={!!userMedia}>
-      <FastImage
-        resizeMode="cover"
-        source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
-        style={styles.image}
-      />
+      <View
+        style={{
+          flexDirection: 'row',
+        }}
+      >
+        <FastImage
+          resizeMode="cover"
+          source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
+          style={styles.image}
+        />
+        <Show when={(availableItems?.itemsAvailable.boostProfile ?? 0) > 0}>
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/profile-boost/profile-boost-icon.webp')}
+            style={[styles.image, { left: -8 }]}
+          />
+        </Show>
+      </View>
     </Show>
   );
 };

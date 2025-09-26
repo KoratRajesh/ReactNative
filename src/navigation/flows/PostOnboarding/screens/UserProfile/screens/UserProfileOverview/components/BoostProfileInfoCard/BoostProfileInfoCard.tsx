@@ -86,7 +86,9 @@ const BoostProfileInfoCard = ({
 
         <Pressable
           style={{
-            backgroundColor: colors.background.tidalGreen,
+            backgroundColor: isProfileBoostActive
+              ? colors.greenShades.gShadesGreen_9
+              : colors.background.tidalGreen,
             borderRadius: 16,
           }}
           onPress={onClickBoost}

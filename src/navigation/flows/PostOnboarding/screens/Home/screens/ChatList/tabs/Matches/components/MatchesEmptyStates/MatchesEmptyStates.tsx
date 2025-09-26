@@ -1,5 +1,4 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   ComplimentStrokeIcon,
@@ -7,13 +6,26 @@ import {
   EditIcon,
   PlayIcon,
   PrimaryButton,
+  ProfileBoostIcon,
   Show,
   StyledText,
   SupervibeIcon,
   VerifyIcon,
 } from '@components';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import {
+  ChBoostProfileNudgeProps,
+  ChCommonEmptyProps,
+  ChComplimentNudgeProps,
+  ChEditProfileNudgeProps,
+  ChEmptySectionEnum,
+  ChFallbackStateProps,
+  ChVerifyProfileNudgeProps,
+  Props,
+} from './types';
+import { ChatRoom, PurchasableGroupTypes } from '@types';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
@@ -21,23 +33,14 @@ import {
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
 } from '@hooks';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import {
-  ChCommonEmptyProps,
-  ChEditProfileNudgeProps,
-  ChComplimentNudgeProps,
-  ChVerifyProfileNudgeProps,
-  ChEmptySectionEnum,
-  ChFallbackStateProps,
-  Props,
-} from './types';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { ChatRoom, PurchasableGroupTypes } from '@types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+
 import { ChatListScreenNavigationProp } from '../../../../types';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import styles from './styles';
 import { useRealm } from '@realm/react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -165,9 +168,16 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   );
 
   const onPressUpgrade = useCallback(
-    (groupType: 'COMPLIMENT' | 'SUPERLIKE', from: 'button' | 'graphic') => {
+    (
+      groupType: 'COMPLIMENT' | 'SUPERLIKE' | 'BOOST_PROFILE',
+      from: 'button' | 'graphic'
+    ) => {
       logActionEvent(
-        groupType === 'SUPERLIKE' ? 'Get Supervibes' : 'Get Compliments',
+        groupType === 'SUPERLIKE'
+          ? 'Get Supervibes'
+          : groupType === 'COMPLIMENT'
+          ? 'Get Compliments'
+          : 'Boost profile',
         { from, has_schmooze_stories_chatroom: hasOutreach }
       );
       navigation.navigate('Monetization', {
@@ -203,6 +213,10 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         imageUrl={imageUrl}
         isFemale={isFemale}
         onPressVerify={onPressVerify}
+      />
+    ) : item === 'boost profile' ? (
+      <BoostProfileNudgeView
+        onPressBoostProfile={(from) => onPressUpgrade('BOOST_PROFILE', from)}
       />
     ) : (
       <View />
@@ -568,6 +582,37 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
           <Pressable
             style={styles.overlayButton}
             onPress={() => onPressUpgrade('graphic')}
+          />
+        </View>
+      }
+    />
+  );
+};
+
+const BoostProfileNudgeView = ({
+  onPressBoostProfile,
+}: ChBoostProfileNudgeProps) => {
+  return (
+    <CommonEmptyCard
+      title="Boost to get more Visibility → Likes → Matches"
+      button={
+        <PrimaryButton
+          icon={<ProfileBoostIcon />}
+          label="Boost profile"
+          size="md"
+          onPress={() => onPressBoostProfile('button')}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/profile-boost-empty.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressBoostProfile('graphic')}
           />
         </View>
       }

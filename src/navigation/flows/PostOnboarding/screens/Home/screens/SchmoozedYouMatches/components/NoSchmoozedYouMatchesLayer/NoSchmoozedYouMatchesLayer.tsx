@@ -1,37 +1,40 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   EditIcon,
   PremiumIcon,
   PrimaryButton,
+  ProfileBoostIcon,
   Show,
   StyledText,
   VerifyIcon,
 } from '@components';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  SYBoostProfileNudgeProps,
+  SYCommonEmptyProps,
+  SYEditProfileNudgeProps,
+  SYFallbackStateProps,
+  SYUpgradeNudgeProps,
+  SYVerifyProfileNudgeProps,
+  SyEmptySectionEnum,
+} from './types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
   useUserDetailsQuery,
 } from '@hooks';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { colors } from '@foundation';
-import {
-  SYCommonEmptyProps,
-  SYEditProfileNudgeProps,
-  SyEmptySectionEnum,
-  SYFallbackStateProps,
-  SYUpgradeNudgeProps,
-  SYVerifyProfileNudgeProps,
-} from './types';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
-import { PurchasableGroupTypes } from '@types';
+
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { PurchasableGroupTypes } from '@types';
+import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
+import { colors } from '@foundation';
+import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([
@@ -50,9 +53,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
-  const { data: hasPremium = false } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
-  });
+  const { data: availableItems } = useFetchAvailableItems({});
 
   const [pokeProfilesAvailable, setPokeProfilesAvailable] = useState(false);
   const translateY = useRef(
@@ -138,15 +139,18 @@ const NoSchmoozedYouMatchesLayer = () => {
         if (!isProfileComplete) cards.push('edit profile');
         if (!isProfileVerified) cards.push('verify yourself');
       } else {
-        if (!hasPremium) cards.push('upgrade');
+        if (!availableItems?.hasPremium) cards.push('upgrade');
         if (!isProfileVerified) cards.push('verify yourself');
         if (!isProfileComplete) cards.push('edit profile');
+        if (availableItems?.itemsAvailable.boostProfile == 0)
+          cards.push('boost profile');
       }
       setNudgeCards(cards.slice(0, 3));
       isConditionsChecked.current = true;
     }
   }, [
-    hasPremium,
+    availableItems?.hasPremium,
+    availableItems?.itemsAvailable.boostProfile,
     isFemale,
     isProfileComplete,
     isProfileVerified,
@@ -226,6 +230,21 @@ const NoSchmoozedYouMatchesLayer = () => {
     [navigation]
   );
 
+  const onPressBoostProfile = (from: 'button' | 'graphic') => {
+    logActionEvent('Boost profile', { from });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'BOOST_PROFILE',
+        isSwipeable: true,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Schmoozed You Tab',
+      },
+    });
+  };
+
+  console.log('nudgeCards sasas', nudgeCards);
+
   const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
     return item === 'upgrade' ? (
       <UpgradeNudgeView onPressUpgrade={onPressUpgrade} />
@@ -241,6 +260,8 @@ const NoSchmoozedYouMatchesLayer = () => {
         isFemale={isFemale}
         onPressVerify={onPressVerify}
       />
+    ) : item === 'boost profile' ? (
+      <BoostProfileNudgeView onPressBoostProfile={onPressBoostProfile} />
     ) : (
       <View />
     );
@@ -499,6 +520,37 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
           <Pressable
             style={styles.overlayButton}
             onPress={() => onPressUpgrade('graphic')}
+          />
+        </View>
+      }
+    />
+  );
+};
+
+const BoostProfileNudgeView = ({
+  onPressBoostProfile,
+}: SYBoostProfileNudgeProps) => {
+  return (
+    <CommonEmptyCard
+      title="Boost to get more Visibility → Likes → Matches"
+      button={
+        <PrimaryButton
+          icon={<ProfileBoostIcon />}
+          label="Boost profile"
+          size="md"
+          onPress={() => onPressBoostProfile('button')}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/profile-boost-empty.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressBoostProfile('graphic')}
           />
         </View>
       }
