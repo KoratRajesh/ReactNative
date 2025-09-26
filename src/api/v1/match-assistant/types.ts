@@ -18,6 +18,11 @@ type ComplimentItemData = {
   retryCount: number;
 };
 
+export type AiComplimentForMatchV2Raw = {
+  data: {
+    compliments: [{ message: string; section: SectionType }];
+  };
+};
 export type AiComplimentForMatchDataRaw = {
   [S in SectionType]: {
     [itemId: number]: ComplimentItemData;
