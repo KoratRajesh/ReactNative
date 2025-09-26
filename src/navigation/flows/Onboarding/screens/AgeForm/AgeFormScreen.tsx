@@ -1,15 +1,14 @@
 import * as Haptics from 'expo-haptics';
 
-import { AgeInput } from './components';
 import type { AgeRefProps, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BirthdayIcon,
   CenterModal,
   CenterModalRef,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
-  PrimaryButton,
 } from '@components';
 import { ConfirmationModal, ProfileProgressBar } from '../../components';
 import { colors, dimensions } from '@foundation';
@@ -23,16 +22,17 @@ import {
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import type { AgeData } from './components';
+import { AgeInput } from './components';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { View } from 'react-native';
 import { formatNumber } from './utils';
 import { getAge } from '@utils';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { View } from 'react-native';
 
 const AgeFormScreen = ({ navigation }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -196,7 +196,15 @@ const AgeFormScreen = ({ navigation }: Props) => {
             minAge={config?.minAgeAllowedOnApp ?? 13}
             setAgeData={setAgeData}
           />
-          <View
+          <View style={{ marginTop: 16 }}>
+            <PrimaryButton
+              isDisabled={isDisabled}
+              isLoading={isLoading}
+              label="Continue"
+              onPress={onSubmit}
+            />
+          </View>
+          {/* <View
             style={{
               flexDirection: 'row',
               alignSelf: 'center',
@@ -219,7 +227,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
                 onPress={onSubmit}
               />
             </View>
-          </View>
+          </View> */}
           {/* <View style={styles.buttonContainer}>
             <TopNavIconButton
               withBackground
