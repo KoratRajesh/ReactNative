@@ -105,7 +105,7 @@ const AppWithProviders = () => {
 
     setupRealmPath();
   }, []);
-  if (!isRealmReady) {
+  if (!isRealmReady && Platform.OS == 'ios') {
     return null;
   }
 
