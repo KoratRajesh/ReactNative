@@ -9,7 +9,8 @@ import {
   FetchOfferLimitsResponseRaw,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
-  PostResetRenewalOfferPayload,
+  PostPurchaseDropOffPayload,
+  PostPurchaseDropOffResponse,
   SaveOfferInteractionPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
@@ -185,15 +186,12 @@ const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
   };
 };
 
-const postResetRenewalOffer = async ({
+const postpurchaseDropOff = async ({
   authToken,
-  validity_type,
-}: PostResetRenewalOfferPayload) => {
-  const payload = {
-    other_meta: { validity_type },
-  };
-  const data = await fetcher<BaseSuccessResponse>(
-    `${PATH_PREFIX}/offers/reset-renewal-offer`,
+  payload,
+}: PostPurchaseDropOffPayload) => {
+  const data = await fetcher<PostPurchaseDropOffResponse>(
+    `${PATH_PREFIX}/track/purchase-drop-off`,
     {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -214,5 +212,5 @@ export {
   postOfferTriggerLimits,
   saveOfferInteraction,
   fetchFlowProducts,
-  postResetRenewalOffer,
+  postpurchaseDropOff,
 };
