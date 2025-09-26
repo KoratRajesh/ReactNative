@@ -166,6 +166,10 @@ export type PostOfferLimitsPayload = BaseFetchPayload & {
   offer_group_name: OfferLimitName;
 };
 
+export type PostResetRenewalOfferPayload = BaseFetchPayload & {
+  validity_type: string;
+};
+
 export type OfferLimitName = 'PREMIUM_OFFERS';
 
 export type PostOfferLimitsResponse = BaseSuccessResponse;
