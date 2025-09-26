@@ -204,7 +204,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
         />
         <AnimatedLottieView
           autoPlay
-          cacheComposition
+          cacheComposition={false}
           source={introLottie[useIntroLottie()]}
           style={styles.bglottie}
         />
@@ -234,7 +234,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
           </StyledText>
           <AnimatedLottieView
             ref={profilePrefLocRef}
-            cacheComposition
+            cacheComposition={false}
             loop={false}
             source={require('@lottie/Onboarding/profile-pref-loc.json')}
             style={styles.profilePrefLoclottie}
@@ -248,8 +248,8 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
         >
           <AnimatedLottieView
             ref={lottieRef}
-            cacheComposition
             autoPlay={false}
+            cacheComposition={false}
             loop={false}
             source={require('@lottie/Onboarding/sparkles.json')}
             style={styles.confetti}

@@ -74,7 +74,7 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
         <AnimatedLottieView
           ref={lottieRef}
           autoPlay
-          cacheComposition
+          cacheComposition={false}
           loop={false}
           source={introLottie[useIntroLottie()]}
           style={styles.lottie}
