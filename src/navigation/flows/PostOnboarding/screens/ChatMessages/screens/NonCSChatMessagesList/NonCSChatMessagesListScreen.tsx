@@ -1911,8 +1911,8 @@ const LongPressCopilotView = React.memo(
         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <AnimatedLottieView
             autoPlay
-            cacheComposition
             loop
+            cacheComposition={false}
             source={{ uri: LONG_PRESS_LOTTIE_URI }}
             style={{ width: Dimensions.get('window').width * 0.7, height: 369 }}
           />

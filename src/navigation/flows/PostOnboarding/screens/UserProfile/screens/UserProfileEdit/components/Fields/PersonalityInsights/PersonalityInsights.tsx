@@ -221,8 +221,8 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                   <AnimatedLottieView
                     ref={lottieRef}
                     autoPlay
-                    cacheComposition
                     loop
+                    cacheComposition={false}
                     source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
                     speed={1}
                     style={styles.piLottie}

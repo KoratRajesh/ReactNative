@@ -130,8 +130,8 @@ const LeaderboardUsersList = () => {
           <View style={styles.waitingLottieWrap}>
             <AnimatedLottieView
               autoPlay
-              cacheComposition
               loop
+              cacheComposition={false}
               source={require('@lottie/ugc/waiting.json')}
               style={styles.waitingLottie}
             />

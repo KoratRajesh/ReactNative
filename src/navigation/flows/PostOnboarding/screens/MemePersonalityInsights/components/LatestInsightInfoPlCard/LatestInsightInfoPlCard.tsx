@@ -90,8 +90,8 @@ const LatestInsightInfoPlCard = ({
           <View style={styles.feedbackStateWrapper}>
             <AnimatedLottieView
               autoPlay
-              cacheComposition
               loop
+              cacheComposition={false}
               source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
               speed={1}
               style={styles.emptyStateLottie}
@@ -228,8 +228,8 @@ const LatestInsightAddToProfileCard = ({
         >
           <AnimatedLottieView
             autoPlay
-            cacheComposition
             loop
+            cacheComposition={false}
             source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
             speed={1}
             style={styles.fallbackStateLottie}

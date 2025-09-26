@@ -33,8 +33,8 @@ const UploadModal = ({ progress }: Props) => {
       <View style={styles.innerView}>
         <AnimatedLottieView
           autoPlay
-          cacheComposition
           loop
+          cacheComposition={false}
           source={require('@lottie/common/uploading_.json')}
           style={styles.lottie}
         />

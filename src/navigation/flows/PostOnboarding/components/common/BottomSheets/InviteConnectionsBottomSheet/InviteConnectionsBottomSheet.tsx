@@ -391,7 +391,7 @@ const InviteConnectionsBottomSheet = forwardRef<
             >
               <AnimatedLottieView
                 autoPlay
-                cacheComposition
+                cacheComposition={false}
                 source={require('@lottie/common/loading-chat-shimmer.json')}
                 style={{
                   width: Dimensions.get('screen').width - 40,

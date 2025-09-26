@@ -13,8 +13,8 @@ const NoInternetModal = ({ onRetry }: Props) => {
       <AnimatedLottieView
         ref={lottieRef}
         autoPlay
-        cacheComposition
         loop
+        cacheComposition={false}
         source={require('@lottie/common/no-internet.json')}
         style={styles.lottie}
       />

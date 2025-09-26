@@ -19,7 +19,7 @@ const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
       <OutlinedText variant="h2-pro">Update Now!</OutlinedText>
       <AnimatedLottieView
         autoPlay
-        cacheComposition
+        cacheComposition={false}
         source={require('@assets/lottie/common/force-update.json')}
         style={styles.lottie}
       />

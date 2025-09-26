@@ -176,7 +176,7 @@ const SwiggyCouponModal = ({
           <AnimatedLottieView
             ref={lottieRef}
             autoPlay
-            cacheComposition
+            cacheComposition={false}
             loop={false}
             source={require('@lottie/common/confetti-sw.json')}
             style={{

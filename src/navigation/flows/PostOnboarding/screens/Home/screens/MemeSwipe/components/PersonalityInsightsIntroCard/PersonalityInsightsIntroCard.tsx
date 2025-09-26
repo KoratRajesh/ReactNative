@@ -50,8 +50,8 @@ const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
             Meme science at work, decoding your personality...
           </StyledText>
           <AnimatedLottieView
-            cacheComposition
             autoPlay={isFirst}
+            cacheComposition={false}
             loop={false}
             source={require('@lottie/personality-insights/countdown.json')}
             style={styles.lottie}

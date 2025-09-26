@@ -11,8 +11,8 @@ const TapLikeInfoView = ({ name, onPress }: Props) => {
     <Pressable style={styles.headerInfoWrap} onPress={onPress}>
       <AnimatedLottieView
         autoPlay
-        cacheComposition
         loop
+        cacheComposition={false}
         source={require('@lottie/match-recommendation/like-button.json')}
         style={styles.likeLottie}
       />
