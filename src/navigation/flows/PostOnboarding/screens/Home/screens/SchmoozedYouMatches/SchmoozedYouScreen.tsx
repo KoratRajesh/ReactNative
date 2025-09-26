@@ -863,23 +863,28 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     showsVerticalScrollIndicator={false}
                     stickySectionHeadersEnabled={false}
                     ListFooterComponent={
-                      pokeProfiles?.length ? (
-                        <View>
-                          {totalSyProfiles > 0 && (
-                            <FastImage
-                              source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                              style={{
-                                alignSelf: 'center',
-                                height: 4,
-                                width: dimensions[40],
-                                marginTop: dimensions[6],
-                                marginBottom: dimensions[3],
-                              }}
-                            />
-                          )}
-                          <ToPoke heading="They didn’t react yet. Nudge?" />
-                        </View>
-                      ) : null
+                      <>
+                        {pokeProfiles?.length ? (
+                          <View>
+                            {totalSyProfiles > 0 && (
+                              <FastImage
+                                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                                style={{
+                                  alignSelf: 'center',
+                                  height: 4,
+                                  width: dimensions[40],
+                                  marginTop: dimensions[6],
+                                  marginBottom: dimensions[3],
+                                }}
+                              />
+                            )}
+                            <ToPoke heading="They didn’t react yet. Nudge?" />
+                          </View>
+                        ) : null}
+                        {!!showNotifyMeNudge && (
+                          <NotifyMeNudge onNotifyDismiss={onNotifyDismiss} />
+                        )}
+                      </>
                     }
                     ListHeaderComponent={
                       syGrid?.findIndex(
@@ -951,9 +956,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
-      {!!showNotifyMeNudge && (
-        <NotifyMeNudge onNotifyDismiss={onNotifyDismiss} />
-      )}
     </>
   );
 };
@@ -1001,15 +1003,11 @@ const NotifyMeNudge = ({
   return (
     <Animated.View
       style={{
-        position: 'absolute',
-        left: dimensions[5],
-        right: dimensions[5],
-        bottom: dimensions[4],
-        // bottom: slideAnim,
         padding: dimensions[3],
         borderRadius: borderRadii.md,
         transform: [{ translateY: slideAnim }],
         backgroundColor: colors.primary.blueShadesBlue_11,
+        marginTop: dimensions[3],
       }}
     >
       <View style={{ flexDirection: 'row' }}>
