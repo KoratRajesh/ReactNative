@@ -75,6 +75,7 @@ const CardContent = ({
   profileID,
   forShortcut = false,
   isPokeProfile = false,
+  onPressPopularTag,
 }: Props) => {
   const {
     matchDetails,
@@ -353,6 +354,7 @@ const CardContent = ({
             }
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
+            onPressPopularTag={onPressPopularTag}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}

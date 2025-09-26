@@ -7,6 +7,7 @@ import {
 import {
   ActiveComplimentIcon,
   BotIcon,
+  ForwardIcon,
   InActiveComplimentIcon,
   PrimaryButton,
   ReloadIcon,
@@ -21,7 +22,6 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSharedValue } from 'react-native-reanimated';
-import Bullets from '@components/oasis/Carousel/Bullets';
 import { AiComplimentMeta, SectionType } from '@api/v1';
 import AnimatedLottieView from 'lottie-react-native';
 import { debounce, QueryKeyGenerator } from '@utils';
@@ -43,7 +43,6 @@ const Compliment = ({
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
 
-  const dummyInputRef = useRef<TextInput>(null);
   const inputRefs = useRef<Array<TextInput | null>>([]);
   const flatListRef = useRef<FlatList>(null);
   const prevKeyRef = useRef<string | null>(null);
@@ -344,6 +343,9 @@ const Compliment = ({
       localComplimentData.currentCompliment;
     const selectedAsset = complimentData?.complimentedOnAsset;
     if (!selectedAsset) return;
+    const apiData =
+      aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
+    if (apiData.length === count) return;
 
     logEvent(EventEnum.RizzCenter, 'Retry Button', {
       compliment:
@@ -426,7 +428,8 @@ const Compliment = ({
             styles.input,
             {
               paddingRight: showLimitText ? 34 : 0,
-              minHeight: dynamicHeight,
+              minHeight: isFetching ? 46 : dynamicHeight,
+              opacity: isFetching ? 0 : 1,
             },
           ]}
           onChangeText={(text) => handleEditMessage(index, text)}
@@ -434,6 +437,15 @@ const Compliment = ({
             handleContentSizeChange(index, e.nativeEvent.contentSize.height)
           }
         />
+        <Show when={isFetching}>
+          <AnimatedLottieView
+            autoPlay
+            cacheComposition
+            loop
+            source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+            style={styles.shimmerLottie}
+          />
+        </Show>
       </View>
     );
   };
@@ -464,7 +476,6 @@ const Compliment = ({
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
     if (viewableItems.length > 0) {
       const index = viewableItems[0].index ?? 0;
-      console.log(index);
       sharedActiveIndex.value = index;
       if (index !== currentIndex) {
         setCurrentIndex(index);
@@ -472,56 +483,45 @@ const Compliment = ({
     }
   }).current;
 
+  const onPressLeftArrow = () => {
+    const index = sharedActiveIndex.value - 1;
+    if (index >= 0) changeIndex(index);
+  };
+
+  const onPressRightArrow = () => {
+    const index = sharedActiveIndex.value + 1;
+    if (complimentList.length > index) changeIndex(index);
+  };
+
+  const changeIndex = (index: number) => {
+    setCurrentIndex(index);
+    setTimeout(() => {
+      flatListRef.current?.scrollToIndex({
+        index,
+        animated: true,
+      });
+    }, 500);
+  };
+
   return (
     <View style={styles.wrapper}>
-      <Show
-        when={!isFetching}
-        fallback={
-          <>
-            <TextInput
-              ref={dummyInputRef}
-              autoFocus
-              maxLength={0}
-              style={styles.dummyInput}
-            />
-            <AnimatedLottieView
-              autoPlay
-              cacheComposition
-              loop
-              source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
-              style={styles.shimmerLottie}
-            />
-          </>
-        }
-      >
-        <FlatList
-          ref={flatListRef}
-          horizontal
-          pagingEnabled
-          data={complimentList}
-          extraData={currentIndex}
-          keyExtractor={(_, index) => index.toString()}
-          renderItem={renderItem}
-          showsHorizontalScrollIndicator={false}
-          viewabilityConfig={viewabilityConfig}
-          onViewableItemsChanged={onViewableItemsChanged}
-        />
-      </Show>
+      <FlatList
+        ref={flatListRef}
+        horizontal
+        pagingEnabled
+        data={complimentList}
+        extraData={currentIndex}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={renderItem}
+        showsHorizontalScrollIndicator={false}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
       {showLimitText ? (
         <StyledText style={styles.remainingCount} variant="b2-m">
           {COMPLIMENT_MAX_LENGTH - messageLength}
         </StyledText>
       ) : null}
-      <Show when={complimentList.length > 1 && showAICompliment}>
-        <View style={{ paddingTop: 4 }}>
-          <Bullets
-            activeIndex={sharedActiveIndex}
-            color={colors.typography.blueDisabled_2}
-            count={complimentList.length}
-            disabledColor={colors.divider.dividerBlueDiv}
-          />
-        </View>
-      </Show>
       <View style={styles.buttonsWrap}>
         <Show when={!isFetching && showAICompliment}>
           <Show
@@ -536,15 +536,53 @@ const Compliment = ({
               />
             }
           >
-            <Show when={retryCount < 2 && !isFetching}>
-              <PrimaryButton
-                borderWidth={0}
-                icon={<ReloadIcon size={12} />}
-                label="Retry"
-                size="m2"
-                onPress={onRetry}
-              />
-            </Show>
+            <View style={styles.pageInfoWrap}>
+              <Show
+                fallback={<View />}
+                when={complimentList.length > 1 && showAICompliment}
+              >
+                <View style={styles.pageInfoInside}>
+                  <Pressable
+                    style={styles.leftArrow}
+                    onPress={onPressLeftArrow}
+                  >
+                    <ForwardIcon
+                      size={14}
+                      color={
+                        currentIndex > 0
+                          ? colors.primary.yaleBlue
+                          : colors.divider.dividerBlueDiv
+                      }
+                    />
+                  </Pressable>
+                  <StyledText>{`${currentIndex + 1}/${
+                    complimentList.length
+                  }`}</StyledText>
+                  <Pressable
+                    style={styles.rightArrow}
+                    onPress={onPressRightArrow}
+                  >
+                    <ForwardIcon
+                      size={14}
+                      color={
+                        currentIndex < complimentList.length - 1
+                          ? colors.primary.yaleBlue
+                          : colors.divider.dividerBlueDiv
+                      }
+                    />
+                  </Pressable>
+                </View>
+              </Show>
+              <Show when={retryCount < 2 && !isFetching}>
+                <PrimaryButton
+                  borderWidth={0}
+                  icon={<ReloadIcon size={12} />}
+                  label="Retry"
+                  size="m2"
+                  onPress={onRetry}
+                />
+              </Show>
+            </View>
           </Show>
           <Show when={retryCount < 2 && !isFetching}>
             <View style={styles.divider} />

@@ -61,6 +61,7 @@ const ProfilePicTile = ({
   isPokeProfile = false,
   pokeNote,
   isPopularProfile,
+  onPressPopularTag,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -203,7 +204,7 @@ const ProfilePicTile = ({
         </Pressable>
       </Show>
       <Show when={isPopularProfile}>
-        <PopularTag variant={variant} />
+        <PopularTag variant={variant} onPress={onPressPopularTag} />
       </Show>
       <Show when={showComplimentSection}>
         <ComplimentSection
@@ -305,9 +306,11 @@ const MatchRecToolTip = ({ isSuperLiked, text }: MatchRecToolTipProps) => {
 export const PopularTag = ({
   variant,
   isPopularShow = true,
+  onPress,
 }: {
   variant: 'blue' | 'green';
   isPopularShow?: boolean;
+  onPress?: () => void;
 }) => {
   const badgeColor =
     variant === 'blue'
@@ -315,7 +318,7 @@ export const PopularTag = ({
       : colors.background.tidalGreen;
 
   return (
-    <View style={styles.popularBadgeWrap}>
+    <Pressable style={styles.popularBadgeWrap} onPress={onPress}>
       <Arc badgeColor={badgeColor} />
       <View>
         <View style={[styles.popularBadge, { backgroundColor: badgeColor }]}>
@@ -339,7 +342,7 @@ export const PopularTag = ({
           <Arc badgeColor={badgeColor} />
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

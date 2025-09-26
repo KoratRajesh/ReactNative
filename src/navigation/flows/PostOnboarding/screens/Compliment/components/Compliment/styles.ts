@@ -42,9 +42,29 @@ const styles = StyleSheet.create({
     maxHeight: 150,
     textAlignVertical: 'top',
   },
+  leftArrow: {
+    padding: 4,
+    paddingHorizontal: 6,
+    transform: [{ rotate: '180deg' }],
+  },
   normalInput: {
     ...textVariants.b1,
     flex: 1,
+  },
+  pageInfoInside: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.primary.blueShadesBlue_8,
+    borderRadius: borderRadii.full,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  pageInfoWrap: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
   },
   remainingCount: {
     color: colors.typography.blueDisabled_2,
@@ -54,9 +74,16 @@ const styles = StyleSheet.create({
     top: dimensions[2],
     width: 24,
   },
+  rightArrow: {
+    padding: 4,
+    paddingHorizontal: 6,
+  },
   shimmerLottie: {
-    height: 52,
-    width: '100%',
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   text: { color: colors.typography.onyx, flex: 1 },
   textInputWrapper: {
@@ -72,7 +99,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.xs,
     borderWidth: borderWidths.thick,
-    gap: dimensions[2],
+    gap: dimensions[3],
     marginHorizontal: dimensions[2],
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],

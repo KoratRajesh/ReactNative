@@ -478,14 +478,20 @@ const ShortcutProfilesScreen = ({
     }
   };
 
-  const onPressProfile = (item: MatchProfile) => {
+  const onPressProfile = (item: MatchProfile, showPopularModal?: boolean) => {
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
+    const is_popular_profile =
+      item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: 'Clicked profile',
+      eventName: showPopularModal
+        ? 'Clicked popular profile tag'
+        : 'Clicked profile',
       properties: {
+        is_popular_profile,
         type: isSuperLiked
           ? 'Supervibed'
           : isComplimented
@@ -506,6 +512,7 @@ const ShortcutProfilesScreen = ({
         type: 'pending',
         parent: 'meme-swipe',
         userProfile: item,
+        showPopularModal,
       });
     }
   };
@@ -700,7 +707,10 @@ const ShortcutProfilesScreen = ({
           </View>
         </View>
         <Show when={isPopularProfile}>
-          <PopularTag variant={'blue'} />
+          <PopularTag
+            variant={'blue'}
+            onPress={() => onPressProfile(item, true)}
+          />
         </Show>
       </Pressable>
     );
