@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import {
+  AiComplimentForMatchDataRaw,
   AiComplimentMeta,
   getComplimentForMatchV3,
   SectionType,
@@ -23,11 +24,22 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
 }
+
+export const EMPTY_AI_DATA: AiComplimentForMatchDataRaw = {
+  POV_MEMES: {},
+  PHOTO_DUMP: {},
+  PROMPTS: {},
+  WATCHLIST: {},
+  ARTISTS: {},
+  UGC_MEMES: {},
+  USER_MEME_INSIGHTS: {},
+};
+
 const mergeComplimentData = (
   oldData: QueryData,
   newData: QueryData
 ): QueryData => {
-  if (!oldData) oldData = {} as QueryData;
+  if (!oldData) oldData = EMPTY_AI_DATA;
   const merged: QueryData = { ...oldData };
 
   for (const sectionKey of Object.keys(newData) as SectionType[]) {
@@ -36,10 +48,11 @@ const mergeComplimentData = (
       const oldItem = oldData[sectionKey]?.[itemId];
       const newRaw = newData[sectionKey]?.[itemId];
       const newItem = Array.isArray(newRaw)
-        ? { compliments: newRaw, retryCount: 0 }
+        ? { compliments: newRaw, retryCount: 0, updatedList: [] }
         : {
             compliments: newRaw.compliments ?? [],
             retryCount: newRaw.retryCount ?? 0,
+            updatedList: newRaw.updatedList ?? [],
           };
       const uniqueCompliments = Array.from(
         new Set([
@@ -47,13 +60,19 @@ const mergeComplimentData = (
           ...(newItem.compliments ?? []),
         ])
       );
+      const mergedUpdatedList = Array.from(
+        new Set([
+          ...(oldItem?.updatedList ?? []),
+          ...(newItem.updatedList ?? []),
+        ])
+      );
       merged[sectionKey]![itemId] = {
         compliments: uniqueCompliments,
         retryCount: oldItem?.retryCount ?? newItem.retryCount ?? 0,
+        updatedList: mergedUpdatedList,
       };
     }
   }
-
   return merged;
 };
 

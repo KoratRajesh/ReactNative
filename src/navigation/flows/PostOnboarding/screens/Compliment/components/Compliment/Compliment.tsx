@@ -25,7 +25,10 @@ import { useSharedValue } from 'react-native-reanimated';
 import { AiComplimentMeta, SectionType } from '@api/v1';
 import AnimatedLottieView from 'lottie-react-native';
 import { debounce, QueryKeyGenerator } from '@utils';
-import { AiComplimentModel } from '@hooks/matchData/useGetAIComplimentQuery';
+import {
+  AiComplimentModel,
+  EMPTY_AI_DATA,
+} from '@hooks/matchData/useGetAIComplimentQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useAiComplimentNudgeSheet } from '../../hooks';
@@ -160,6 +163,7 @@ const Compliment = ({
 
     const itemData = aiGeneratedData?.[section]?.[itemId];
     const apiData = itemData?.compliments ?? [];
+    const updatedList = itemData?.updatedList ?? [];
 
     if (prevKeyRef.current !== currentKey) {
       setUseAiButtonTitle('Use AI');
@@ -176,15 +180,27 @@ const Compliment = ({
     const indexRetryKey = `${section}-${itemId}-${retryCount}-${currentIndex}`;
     setShowAiData(apiData.length > 0);
 
-    if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
+    if (
+      (apiData.length > 0 || updatedList.length > 0) &&
+      typingKeyRef.current !== indexRetryKey
+    ) {
       const totalRetry = itemData?.retryCount ?? 0;
       typingKeyRef.current = indexRetryKey;
       setRetryCount(totalRetry);
+      const slicedApi = apiData.slice(0, totalRetry + 1);
+      const finalList = Array.from({
+        length: Math.max(slicedApi.length, updatedList.length),
+      }).map((_, i) =>
+        updatedList[i] && updatedList[i].trim() !== ''
+          ? updatedList[i]
+          : slicedApi[i] ?? ''
+      );
+
       const sliced = apiData.slice(0, totalRetry + 1);
       setComplimentList((prev) =>
-        JSON.stringify(prev) !== JSON.stringify(sliced)
-          ? sliced.length > 0
-            ? sliced
+        JSON.stringify(prev) !== JSON.stringify(finalList)
+          ? finalList.length > 0
+            ? finalList
             : ['']
           : prev
       );
@@ -231,53 +247,61 @@ const Compliment = ({
         localComplimentData.complimentableSections
       );
       const currentCompliment = localComplimentData.currentCompliment;
-      const selectedSection = localComplimentData.currentCompliment.id;
+      if (!currentCompliment) return;
+      const selectedSection = currentCompliment.id;
       const updatedCompliment = {
         ...currentCompliment,
         complimentDraft: text,
       };
-      if (!currentCompliment) return;
+
       updatedMap.set(selectedSection, updatedCompliment);
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
-        (prev: LocalComplimentData) => {
-          return {
-            ...prev,
-            complimentableSections: updatedMap,
-            currentCompliment: updatedCompliment,
-          };
-        }
+        (prev: LocalComplimentData) => ({
+          ...prev,
+          complimentableSections: updatedMap,
+          currentCompliment: updatedCompliment,
+        })
       );
 
-      // const selectedAsset =
-      //   currentCompliment.complimentData?.complimentedOnAsset;
-      // if (!selectedAsset) return;
-      // const itemId = selectedAsset.id;
-      // queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
-      //   if (!prev) return prev;
-      //   const sectionData = prev[selectedSection];
-      //   if (!sectionData) return prev;
-      //   const item = sectionData[itemId];
-      //   if (!item) return prev;
-      //   const updatedEdited = Array.from(
-      //     { length: Math.max(item.edited?.length ?? 0, currentIndex + 1) },
-      //     (_, i) => item.edited?.[i] ?? ''
-      //   );
-      //   updatedEdited[currentIndex] = text;
+      const selectedAsset =
+        currentCompliment.complimentData?.complimentedOnAsset;
+      if (!selectedAsset) return;
+      const itemId = selectedAsset.id;
 
-      //   return {
-      //     ...prev,
-      //     [selectedSection]: {
-      //       ...sectionData,
-      //       [itemId]: {
-      //         ...item,
-      //         edited: updatedEdited,
-      //       },
-      //     },
-      //   };
-      // });
+      queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
+        const safePrev: AiComplimentModel = prev
+          ? { ...prev }
+          : JSON.parse(JSON.stringify(EMPTY_AI_DATA));
+
+        const sectionData = safePrev[selectedSection]
+          ? { ...safePrev[selectedSection] }
+          : {};
+        const item = sectionData[itemId] ?? {
+          compliments: [],
+          retryCount: 0,
+          updatedList: [],
+        };
+
+        const updatedList = Array.from(
+          { length: Math.max(item.updatedList?.length ?? 0, currentIndex + 1) },
+          (_, i) => item.updatedList?.[i] ?? ''
+        );
+        updatedList[currentIndex] = text;
+
+        return {
+          ...safePrev,
+          [selectedSection]: {
+            ...sectionData,
+            [itemId]: {
+              ...item,
+              updatedList,
+            },
+          },
+        };
+      });
     },
-    [localComplimentData, queryClient]
+    [clubbedKey, currentIndex, localComplimentData, queryClient]
   );
 
   const debouncedSetCompliment = debounce(
@@ -418,7 +442,7 @@ const Compliment = ({
             inputRefs.current[index] = ref;
           }}
           multiline
-          maxLength={COMPLIMENT_MAX_LENGTH}
+          maxLength={isFetching ? 0 : COMPLIMENT_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.typography.tDisabled}
@@ -500,7 +524,7 @@ const Compliment = ({
         index,
         animated: true,
       });
-    }, 500);
+    }, 100);
   };
 
   return (
@@ -555,7 +579,7 @@ const Compliment = ({
                       }
                     />
                   </Pressable>
-                  <StyledText>{`${currentIndex + 1}/${
+                  <StyledText variant="b2-m">{`${currentIndex + 1}/${
                     complimentList.length
                   }`}</StyledText>
                   <Pressable

@@ -97,13 +97,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii.xs,
+    borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thick,
-    gap: dimensions[3],
+    gap: dimensions[4],
     marginHorizontal: dimensions[2],
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],
-    paddingTop: dimensions[1],
+    paddingTop: dimensions[2],
   },
 });
 

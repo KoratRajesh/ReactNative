@@ -837,6 +837,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             style={{
               paddingBottom:
                 Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+              paddingTop: 8,
             }}
           >
             <ComplimentSection
