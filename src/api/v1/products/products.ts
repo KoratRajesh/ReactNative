@@ -9,6 +9,8 @@ import {
   FetchOfferLimitsResponseRaw,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
+  PostPurchaseDropOffPayload,
+  PostPurchaseDropOffResponse,
   SaveOfferInteractionPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
@@ -184,6 +186,24 @@ const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
   };
 };
 
+const postpurchaseDropOff = async ({
+  authToken,
+  payload,
+}: PostPurchaseDropOffPayload) => {
+  const data = await fetcher<PostPurchaseDropOffResponse>(
+    `${PATH_PREFIX}/track/purchase-drop-off`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
 export {
   cancelSubscription,
   fetchAvailableItems,
@@ -192,4 +212,5 @@ export {
   postOfferTriggerLimits,
   saveOfferInteraction,
   fetchFlowProducts,
+  postpurchaseDropOff,
 };
