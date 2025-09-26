@@ -23,6 +23,7 @@ const metaData = {
   TISSUE_BOX: 'Tissue box',
   ROSE: 'Rose',
   AI_MESSAGE: 'Ai message',
+  POKE: 'Poke',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

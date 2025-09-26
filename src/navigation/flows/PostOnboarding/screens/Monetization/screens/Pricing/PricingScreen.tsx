@@ -18,6 +18,10 @@ import {
   View,
 } from 'react-native';
 import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+} from '@api/v1/products/types';
+import {
   Header,
   LoaderModal,
   Pagination,
@@ -28,6 +32,7 @@ import {
   TermsOfUseModal,
 } from './components';
 import type { Props, SelectedPlan } from './types';
+import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -37,26 +42,21 @@ import {
   usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { PurchasableGroupTypes } from '@types';
 import { Timer } from '../OffersScreen/OffersScreen';
 import { getProducts } from 'react-native-iap';
+import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
-import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
-import { PurchasableGroupTypes } from '@types';
-import remoteConfig from '@react-native-firebase/remote-config';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -137,6 +137,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  const [currentGroupType, setCurrentGroupType] =
+    useState<PurchasableGroupTypes>();
   const abExperiment = useMemo(() => {
     const forAiCompliment = route.params?.forAiCompliment ?? false;
     if (forAiCompliment) {
@@ -147,9 +149,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eligible_for_ai_compliment: true,
       };
     }
-    const info = purchaseProducts[0] ?? null;
+    const info =
+      purchaseProducts.filter(
+        (item) => item.productDetails[0].groupType === currentGroupType
+      )[0] ?? null;
     return info?.abExperiment;
-  }, [purchaseProducts, route.params?.forAiCompliment, userType]);
+  }, [
+    currentGroupType,
+    purchaseProducts,
+    route.params?.forAiCompliment,
+    userType,
+  ]);
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -181,8 +191,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [bulletYOffset, setBulletYOffset] = useState(0);
   // const [errorMessage, setErrorMessage] = useState<string>();
   // const [errorCode, setErrorCode] = useState<string>();
-  const [currentGroupType, setCurrentGroupType] =
-    useState<PurchasableGroupTypes>();
 
   const { data: initData } = useFetchInitData({});
 
@@ -343,7 +351,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         ? selectedPlans[index]?.productDetails?.type
         : '',
     },
-    selectedPlans.length > 0 && selectedPlans[index].productDetails.isOffer
+    selectedPlans.length > 0 && selectedPlans[index]?.productDetails?.isOffer
       ? 'offer'
       : 'normal',
     onSuccess,
@@ -372,8 +380,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return purchaseProducts.length > 0
       ? purchaseProducts.findIndex((item) => {
           return (
-            item.productDetails[0].groupType === route.params.groupType &&
-            item.productDetails[0].availableOn != 'FREE_PREMIUM'
+            item?.productDetails[0]?.groupType === route.params.groupType &&
+            item?.productDetails[0]?.availableOn != 'FREE_PREMIUM'
           );
         })
       : -1;
@@ -426,7 +434,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts.length > 0) {
       const { selectedPlanIds } = getSelectedPlanIdsForFlow(
-        purchaseProducts.map((flow) => flow.productDetails)
+        purchaseProducts.map((flow) => flow?.productDetails)
       );
       if (!isDataTransformed.current) {
         setSelectedPlans(selectedPlanIds);
@@ -601,7 +609,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             <PricingItem
               selectedState={selectedPlans}
               setHeight={setHeight}
-              skus={item.productDetails}
+              skus={item?.productDetails}
               templateDetails={item.templateDetails}
               onSelectPlan={onSelectPlan}
             />

@@ -9,9 +9,8 @@ export type Props = NativeStackScreenProps<
 
 export type RematchViewProps = {
   onPressRematch: () => void;
-  onPressDeleteChatroom: () => void;
+  onPressDismissChatroom: () => void;
   isLoading: boolean;
-  isDeleting: boolean;
   totalTime: number;
   availableRematch: number;
   name: string;

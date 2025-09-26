@@ -1,8 +1,7 @@
-import { BotIcon, Chip } from '@components';
+import { Chip } from '@components';
 import { Animated, FlatList, View } from 'react-native';
 import styles from './styles';
 import { useCallback, useEffect, useRef } from 'react';
-import { SectionType } from '../../types';
 import { useQueryClient } from '@providers';
 import {
   ComplimentItemData,
@@ -12,8 +11,9 @@ import {
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { itemProps, Props } from './types';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { SectionType } from '@api/v1';
 
 const ChipSection = ({ eligibleForAiCompliment }: Props) => {
   const queryClient = useQueryClient();
@@ -94,15 +94,9 @@ const ChipSection = ({ eligibleForAiCompliment }: Props) => {
     return (
       <Chip
         key={details.id}
-        iconPosition="left"
         isSelected={details.isSelected}
         label={details.title}
         selectedTextColor={colors.greenShades.gShadesGreen_3}
-        icon={
-          details.id === 'AI_HELP' ? (
-            <BotIcon size={dimensions[4]} />
-          ) : undefined
-        }
         onPress={() => onPressChip(details.id, index)}
       />
     );

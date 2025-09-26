@@ -1,5 +1,5 @@
-import { CsNotifMessageRaw } from '@types';
 import type { CamelCasedPropertiesDeep } from 'type-fest';
+import { CsNotifMessageRaw } from '@types';
 
 export type SaveDownloadMemeInteractionAPIPayload = {
   abortSignal?: AbortSignal;
@@ -93,8 +93,12 @@ export type SwipeableContentAPIItemBase = {
   platform_info?: string;
   creator_details?: CreatorDetails;
   action_meta?: ActionMetaRaw;
+  promo_meta?: PromoMetaRaw;
 };
 
+export type PromoMetaRaw = {
+  exhaustion_limit?: number;
+};
 export type ActionMetaRaw = {
   cs_messages?: CsNotifMessageRaw[];
 };
@@ -120,6 +124,7 @@ export type SwipeableContentAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
   hasVideo?: boolean;
+  memesInCache?: number;
 };
 
 export type SwipeableContentAPIRawResponse = {

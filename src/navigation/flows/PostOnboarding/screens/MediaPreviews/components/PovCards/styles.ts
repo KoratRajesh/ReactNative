@@ -1,5 +1,5 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const bg_color = 'rgba(0,0,0,0.40)';
 
@@ -119,7 +119,9 @@ const styles = StyleSheet.create({
   pressablePlay: {
     aspectRatio: 1,
     height: 64,
-    left: Dimensions.get('screen').width / 2 - 32,
+    left: '50%',
+    marginLeft: -32,
+    marginTop: -32,
     position: 'absolute',
     top: '50%',
   },

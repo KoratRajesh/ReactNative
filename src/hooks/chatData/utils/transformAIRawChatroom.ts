@@ -17,6 +17,7 @@ const transformAIRawChatroom = (rawChatRoom) => {
     isGiftEnabled: rawChatRoom.is_gift_enabled ?? false,
     currentConversationId: rawChatRoom.current_conversation_id,
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
+    dismissedUserIds: rawChatRoom.dismissed_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
     botType: camelise(rawChatRoom.bot_type),

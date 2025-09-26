@@ -24,4 +24,5 @@ export interface Props {
   show2xBlocker?: boolean;
   profileID?: number;
   forShortcut?: boolean;
+  isPokeProfile?: boolean;
 }

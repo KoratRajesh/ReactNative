@@ -237,15 +237,15 @@ const CollapsibleTabView = forwardRef(
         const isCurrentRoute = item.key === curRouteKey;
         const isScrollBelowHeader = scrollValue >= HeaderHeight;
 
-        if (!isCurrentRoute) {
-          const targetOffset = isScrollBelowHeader ? HeaderHeight : scrollValue;
-
-          if (item.value) {
+        if (!isCurrentRoute && item.value) {
+          const targetOffset = isScrollBelowHeader
+            ? HeaderHeight
+            : Math.max(scrollValue, 0);
+          if (listOffset.current[item.key] !== targetOffset) {
             item.value.scrollToOffset({
               offset: targetOffset,
               animated: false,
             });
-
             listOffset.current[item.key] = targetOffset;
           }
         }
@@ -265,6 +265,16 @@ const CollapsibleTabView = forwardRef(
       syncScrollOffset();
     };
 
+    const handleHeaderLayout = useCallback(
+      (e) => {
+        const measured = e.nativeEvent.layout.height;
+        if (headerHeight !== measured) {
+          setHeaderHeight(measured);
+        }
+      },
+      [headerHeight]
+    );
+
     const renderHeader = () => {
       if (
         ugcProfile?.state === 'NO_UGC_MEME_UPLOADED' ||
@@ -279,7 +289,7 @@ const CollapsibleTabView = forwardRef(
       return (
         <Animated.View
           style={[styles.header, { transform: [{ translateY: y }] }]}
-          onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+          onLayout={handleHeaderLayout}
         >
           {header}
         </Animated.View>
@@ -368,7 +378,7 @@ const CollapsibleTabView = forwardRef(
           onMomentumScrollEnd={onMomentumScrollEnd}
           onScrollEndDrag={onScrollEndDrag}
           onGetRef={(ref) => {
-            ref?.scrollToOffset({ offset: 0, animated: true });
+            // ref?.scrollToOffset({ offset: 0, animated: true });
             if (ref) {
               const found = listRefArr.current.find((e) => e.key === route.key);
               if (!found) {

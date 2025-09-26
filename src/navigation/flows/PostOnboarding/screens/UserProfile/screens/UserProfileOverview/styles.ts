@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[7],
   },
   purchaseCardWrap: {
-    paddingHorizontal: dimensions[5],
+    // paddingHorizontal: dimensions[5],
     paddingTop: dimensions[7],
   },
   spacingView: {
@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   yoursubscriptionTitle: {
     color: colors.typography.vampireBlack,
     paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
   },
 });
 

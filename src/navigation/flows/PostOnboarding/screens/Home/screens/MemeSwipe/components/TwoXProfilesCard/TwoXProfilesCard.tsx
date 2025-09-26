@@ -38,7 +38,7 @@ const gradientColors = [
   'rgba(0, 0, 0, 0)',
 ] as const;
 
-const TwoXProfilesCard = ({ isFirstCard }: Props) => {
+const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const ref = useRef<ICarouselInstance>(null);
@@ -65,10 +65,11 @@ const TwoXProfilesCard = ({ isFirstCard }: Props) => {
         properties: {
           enough_profiles: true,
           cta_variant: 'Get 2x profiles',
+          exhaustion_limit: exhaustionLimit,
         },
       });
     }
-  }, [isFirstCard]);
+  }, [exhaustionLimit, isFirstCard]);
 
   useEffect(() => {
     if (!isFirstCard || initialAutoScroll.current) return;
@@ -87,6 +88,7 @@ const TwoXProfilesCard = ({ isFirstCard }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeExhaustion,
       eventName: 'Clicked Get 2x profiles CTA on v2 card',
+      properties: { exhaustion_limit: exhaustionLimit },
     });
     navigation.navigate('Monetization', {
       screen: 'Pricing',
@@ -139,6 +141,7 @@ const TwoXProfilesCard = ({ isFirstCard }: Props) => {
         reactions_on_profile: ptofile?.matchActionOnUserCount ?? 0,
         is_popular_profile:
           ptofile?.popularProfileMeta?.isPopularProfile ?? false,
+        exhaustion_limit: exhaustionLimit,
       },
     });
   };

@@ -1,5 +1,5 @@
 import { ComplimentItemData } from '@hooks';
-import { SectionType } from '../../types';
+import { SectionType } from '@api/v1';
 
 export type Props = {
   eligibleForAiCompliment: boolean;

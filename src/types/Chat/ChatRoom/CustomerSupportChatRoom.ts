@@ -16,7 +16,7 @@ export type LastMessageDetails =
   | null;
 
 export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'RESOLVED';
-export type MatchActionType = 'NORMAL' | 'COMPLIMENT' | 'SUPERLIKE';
+export type MatchActionType = 'NORMAL' | 'COMPLIMENT' | 'SUPERLIKE' | 'POKE';
 
 interface CustomerSupportChatRoom extends ChatRoomBase {
   type: 'CUSTOMER_SUPPORT';
