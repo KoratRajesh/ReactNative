@@ -26,3 +26,12 @@ export type NudgeProductItem = {
   title: string;
   products: PremiumItem[];
 };
+
+export type PurchasedInfoItem = {
+  id: number;
+  groupType: PurchasableGroupTypes;
+  count: number;
+  suffix: string;
+  source: FastImageProps['source'];
+  isVisible: boolean;
+};

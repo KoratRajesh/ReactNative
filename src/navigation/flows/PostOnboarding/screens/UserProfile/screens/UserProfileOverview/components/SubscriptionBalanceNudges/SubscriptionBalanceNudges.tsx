@@ -1,5 +1,5 @@
+import * as Haptics from 'expo-haptics';
 import {
-  Dimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -7,108 +7,223 @@ import {
   View,
 } from 'react-native';
 import { ForwardIcon, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, constants, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
+  useFetchInitData,
   useIsFreeMemeExhausted,
   usePaginatedShortcutMatchQuery,
+  useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './styles';
-import { NudgeProductItem, PremiumItem } from '../../types';
+import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
 import { ScrollView } from 'react-native-gesture-handler';
 import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProductChipProps } from './types';
-// import { PurchasableGroupTypes } from '@types';
+import { PurchasableGroupTypes } from '@types';
 
-// const ICON_MAP: Record<PurchasableGroupTypes, string> = {
-//   BOOST_PROFILE: require('@images/common/boost.webp'),
-//   COMPLIMENT: require('@images/common/compliment.webp'),
-//   SUPERLIKE: require('@images/common/supervibe-s.webp'),
-//   POKE: require('@images/common/poke.webp'),
-//   SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
-//   SUBSCRIPTION: require('@images/common/premium.webp'),
-//   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
-//   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
-// };
+const reorderWithPremiumPriority = (
+  products: PremiumItem[],
+  hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>
+) => {
+  const subscription = products.find((p) => p.key === 'SUBSCRIPTION');
+  const others = products.filter((p) => p.key !== 'SUBSCRIPTION');
+  const reorderedOthers = others.sort((a, b) => {
+    const aHas = hasBalance[a.key] ?? false;
+    const bHas = hasBalance[b.key] ?? false;
+    return Number(aHas) - Number(bHas);
+  });
+  if (!hasBalance['SUBSCRIPTION'] && subscription) {
+    return [subscription, ...reorderedOthers];
+  }
+  return [...reorderedOthers, ...(subscription ? [subscription] : [])];
+};
 
-// const PREMIUM_MAP: PremiumItem[] = () => {
-//   return [
-//     {
-//       key: 'BOOST_PROFILE',
-//       icon: ICON_MAP['BOOST_PROFILE'],
-//       title: 'Boost',
-//     },
-//     {
-//       key: 'POKE',
-//       icon: ICON_MAP['POKE'],
-//       title: 'Poke',
-//     },
-//     {
-//       key: 'COMPLIMENT',
-//       icon: ICON_MAP['COMPLIMENT'],
-//       title: 'Compliments',
-//     },
-//     {
-//       key: 'SUPERLIKE',
-//       icon: ICON_MAP['SUPERLIKE'],
-//       title: 'Supervibes',
-//     },
-//     {
-//       key: 'SUBSCRIPTION',
-//       icon: ICON_MAP['SUBSCRIPTION'],
-//       title: 'Premium',
-//       discountAvailable: true,
-//     },
-//     {
-//       key: 'TWO_X_MEMES',
-//       icon: ICON_MAP['TWO_X_MEMES'],
-//       title: '2x profiles',
-//     },
-//   ];
-// };
+const reorderByBalance = (
+  products: PremiumItem[],
+  hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>
+) =>
+  products.sort((a, b) => {
+    const aHas = hasBalance[a.key] ?? false;
+    const bHas = hasBalance[b.key] ?? false;
+    return Number(aHas) - Number(bHas);
+  });
 
-const SubscriptionBalanceNudges = () => {
-  // const { data } = useFetchInitData();
-  // const { mutate } = useInitDataMutation();
+const getMaleList = ({
+  isFreeMemeExhausted,
+  isMoreThan7Days,
+  hasBalance,
+  isPokeProfilesAvailable,
+  isShortcutAvailable,
+}: {
+  isFreeMemeExhausted: boolean;
+  isMoreThan7Days: boolean;
+  hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>;
+  isPokeProfilesAvailable: boolean;
+  isShortcutAvailable: boolean;
+}): NudgeProductItem[] => {
+  const list: NudgeProductItem[] = [];
+  list.push({
+    title: 'Make your move stand out.',
+    products: reorderWithPremiumPriority(
+      [
+        {
+          key: 'COMPLIMENT',
+          title: 'Compliments',
+          icon: ICON_MAP['COMPLIMENT'],
+        },
+        { key: 'SUPERLIKE', title: 'Supervibes', icon: ICON_MAP['SUPERLIKE'] },
+        {
+          key: 'SUBSCRIPTION',
+          title: 'Premium',
+          icon: ICON_MAP['SUBSCRIPTION'],
+        },
+      ],
+      hasBalance
+    ),
+  });
 
-  // const { data: pokeProfilesData } = useToPokeProfiles();
-  // const pokeProfiles = useMemo(
-  //   () => pokeProfilesData?.suggestions,
-  //   [pokeProfilesData]
-  // );
+  const boostProducts: PremiumItem[] = [
+    { key: 'BOOST_PROFILE', title: 'Boost', icon: ICON_MAP['BOOST_PROFILE'] },
+  ];
+  if (isMoreThan7Days) {
+    list.unshift({
+      title: 'Boost your profile to get noticed!',
+      products: reorderByBalance(boostProducts, hasBalance),
+    });
+  } else {
+    list.push({
+      title: 'Want more visibility?',
+      products: reorderByBalance(boostProducts, hasBalance),
+    });
+  }
 
-  // Data fetching with optimized options
+  if (isPokeProfilesAvailable) {
+    list.push({
+      title: 'Didn’t get a like back? Poke now.',
+      products: reorderByBalance(
+        [{ key: 'POKE', title: 'Poke', icon: ICON_MAP['POKE'] }],
+        hasBalance
+      ),
+    });
+  }
+  if (isShortcutAvailable) {
+    list.push({
+      title: 'Jump straight in with a shortcut.',
+      products: [
+        {
+          key: 'SHORTCUT_PROFILE',
+          title: 'Shortcut',
+          icon: ICON_MAP['SHORTCUT'],
+        },
+      ],
+    });
+  }
+  if (isFreeMemeExhausted) {
+    list.push({
+      title: 'Double your chances with 2x profile',
+      products: [
+        {
+          key: 'TWO_X_MEMES',
+          title: '2x profile',
+          icon: ICON_MAP['TWO_X_MEMES'],
+        },
+      ],
+    });
+  }
+  return list.filter((section) => section.products.length > 0);
+};
+
+const getFemaleList = ({
+  isFreeMemeExhausted,
+  hasBalance,
+  isPokeProfilesAvailable,
+}: {
+  isFreeMemeExhausted: boolean;
+  hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>;
+  isPokeProfilesAvailable: boolean;
+}): NudgeProductItem[] => {
+  const list: NudgeProductItem[] = [];
+  list.push({
+    title: 'Did he stand out? Impress with your opening move.',
+    products: reorderWithPremiumPriority(
+      [
+        {
+          key: 'COMPLIMENT',
+          title: 'Compliments',
+          icon: ICON_MAP['COMPLIMENT'],
+        },
+        { key: 'SUPERLIKE', title: 'Supervibes', icon: ICON_MAP['SUPERLIKE'] },
+        {
+          key: 'SUBSCRIPTION',
+          title: 'Premium',
+          icon: ICON_MAP['SUBSCRIPTION'],
+        },
+      ],
+      hasBalance
+    ),
+  });
+  if (isPokeProfilesAvailable) {
+    list.push({
+      title: 'Didn’t get a like back? Poke now.',
+      products: reorderByBalance(
+        [{ key: 'POKE', title: 'Poke', icon: ICON_MAP['POKE'] }],
+        hasBalance
+      ),
+    });
+  }
+  if (isFreeMemeExhausted) {
+    list.push({
+      title: 'Double your chances with 2x profile',
+      products: [
+        {
+          key: 'TWO_X_MEMES',
+          title: '2x profile',
+          icon: ICON_MAP['TWO_X_MEMES'],
+        },
+      ],
+    });
+  }
+  return list.filter((section) => section.products.length > 0);
+};
+
+const ICON_MAP = {
+  BOOST_PROFILE: require('@images/common/boost.webp'),
+  COMPLIMENT: require('@images/common/compliment.webp'),
+  SUPERLIKE: require('@images/common/supervibe-s.webp'),
+  POKE: require('@images/common/poke.webp'),
+  SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
+  SUBSCRIPTION: require('@images/common/premium.webp'),
+  TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
+  AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
+};
+
+// ==== //
+const SubscriptionBalanceNudges = ({
+  offerType,
+  onSuccess,
+}: {
+  offerType: string;
+  onSuccess?: (
+    type: string,
+    label: string,
+    didBuyAnything?: boolean | undefined,
+    count?: number | undefined
+  ) => void;
+}) => {
+  const { data: initData } = useFetchInitData();
+  const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
 
-  // const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  // const isShortcutAvailable = useMemo(
-  //   () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-  //   [profilesList?.pages]
-  // );
+  const hasPremium = useMemo(() => {
+    return availableItems?.hasPremium ?? false;
+  }, [availableItems?.hasPremium]);
 
-  // if (pokeProfiles?.length) //TODO: show when pokeProfiles available
-
-  // useEffect(() => {
-  //   const shortcutIndex = PREMIUM_MAP.findIndex(
-  //     (item) => item.key === 'SHORTCUT_PROFILE'
-  //   );
-  //   if (isShortcutAvailable && shortcutIndex === -1) {
-  //     PREMIUM_MAP.unshift({
-  //       title: 'Shortcut',
-  //       icon: require('@images/shortcut/purchase-shortcut.webp'),
-  //       key: 'SHORTCUT_PROFILE',
-  //     });
-  //   } else if (!isShortcutAvailable && shortcutIndex !== -1) {
-  //     PREMIUM_MAP.splice(shortcutIndex, 1);
-  //   }
-  // }, [PREMIUM_MAP, isShortcutAvailable]);
-
-  // Memoized purchasedAnyItems
   const purchasedAnyItems = useMemo(() => {
     if (!availableItems) return false;
     if (availableItems.hasPremium) return true;
@@ -125,12 +240,110 @@ const SubscriptionBalanceNudges = () => {
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
   }, [availableItems]);
 
-  // const premiumPuchased = useMemo(() => {
-  //   return availableItems?.hasPremium;
-  // }, [availableItems?.hasPremium]);
-  // const pokeCount = useMemo(() => {
-  //   return availableItems?.itemsAvailable?.poke;
-  // }, [availableItems?.itemsAvailable?.poke]);
+  const isFreeMemeExhausted = useIsFreeMemeExhausted();
+  const isMoreThan7Days =
+    !!userDetails?.onboardingCompletedAt &&
+    Date.now() - Date.parse(userDetails.onboardingCompletedAt) >
+      constants.MS_IN_SEVEN_DAYS;
+
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const isPokeProfilesAvailable = useMemo(() => {
+    const pokeData = pokeProfilesData?.suggestions ?? [];
+    return pokeData.length > 0;
+  }, [pokeProfilesData]);
+
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const isShortcutAvailable = useMemo(
+    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
+    [profilesList?.pages]
+  );
+
+  const navigation = useNavigation<NavigationProp>();
+  const onPressBucketItem = (groupType: PurchasableGroupTypes) => {
+    navigateToPricing({ groupType: groupType, clicked_on: 'Card' });
+  };
+
+  const navigateToPricing = useCallback(
+    ({
+      clicked_on,
+      groupType,
+      type,
+    }: {
+      groupType: PurchasableGroupTypes;
+      clicked_on: 'Chip' | 'Card';
+      type?: string;
+    }) => {
+      if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName:
+          groupType === 'SHORTCUT_PROFILE'
+            ? 'Shortcut'
+            : groupType.toLowerCase(),
+        properties: { clicked_on, groupType },
+      });
+      if (!initData?.isMonetizationEnabled) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        return;
+      }
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType,
+          isSwipeable: true,
+          onSuccess: onSuccess,
+          source: 'Profile Landing Page',
+        },
+      });
+      type &&
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MyProfileScreen,
+          eventName: 'Schmooze Premium',
+          properties: {
+            'clicked on': clicked_on,
+            offer_type: offerType,
+          },
+        });
+    },
+    [
+      isShortcutAvailable,
+      initData?.isMonetizationEnabled,
+      navigation,
+      onSuccess,
+      offerType,
+    ]
+  );
+
+  const onPressPremiumCard = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: {
+        'clicked on': 'chip',
+        offer_type: offerType,
+      },
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: { clicked_on: 'Card' },
+    });
+    if (!initData?.isMonetizationEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      return;
+    }
+    if (availableItems?.hasPremium) {
+      navigation.navigate('UserPurchaseDetails');
+    } else {
+      navigateToPricing({ groupType: 'SUBSCRIPTION', clicked_on: 'Chip' });
+    }
+  }, [
+    offerType,
+    initData?.isMonetizationEnabled,
+    availableItems?.hasPremium,
+    navigation,
+    navigateToPricing,
+  ]);
 
   const renderItem = ({ item }: { item: NudgeProductItem }) => {
     return (
@@ -139,168 +352,141 @@ const SubscriptionBalanceNudges = () => {
         options={item.products}
         title={item.title}
         userMedia={userMedia}
+        onPressChip={onPressBucketItem}
       />
     );
   };
 
-  const isFreeMemeExhausted = useIsFreeMemeExhausted();
-  const twoXNudge = isFreeMemeExhausted
-    ? {
-        title: 'Unlock more people that match your energy',
-        products: [
-          {
-            key: 'TWO_X_MEMES',
-            title: '2x profile',
-            icon: require('@images/user-profile/ThunderCircle.webp'),
-          },
-          {
-            key: 'SHORTCUT_PROFILE',
-            title: 'Shortcut',
-            icon: require('@images/shortcut/purchase-shortcut.webp'),
-          },
-        ],
-      }
-    : {};
-  console.log(twoXNudge);
-  const MaleList: NudgeProductItem[] = [
-    {
-      title: 'wanna impress? Do it with your opening move.',
-      products: [
-        {
-          key: 'COMPLIMENT',
-          icon: require('@images/user-profile/SuperlikeCircle.webp'),
-          title: 'Compliments',
-        },
-        {
-          key: 'SUPERLIKE',
-          title: 'Supervibes',
-          icon: require('@images/user-profile/SuperlikeCircle.webp'),
-        },
-        {
-          key: 'SUBSCRIPTION',
-          title: 'Premium',
-          icon: require('@images/user-profile/PremiumCrown.webp'),
-        },
-      ],
-    },
-    {
-      title: 'Getting ghosted? Make them notice you.',
-      products: [
-        {
-          key: 'BOOST_PROFILE',
-          title: 'Boost',
-          icon: require('@images/poke/PokeWithBg.webp'),
-        },
-        {
-          key: 'POKE',
-          title: 'Poke',
-          icon: require('@images/poke/PokeWithBg.webp'),
-        },
-      ],
-    },
-    {
-      title: 'Unlock more people that match your energy',
-      products: [
-        {
-          key: 'SHORTCUT_PROFILE',
-          title: 'Shortcut',
-          icon: require('@images/shortcut/purchase-shortcut.webp'),
-        },
-      ],
-    },
-  ];
-  const FemaleList: NudgeProductItem[] = [
-    {
-      title: 'Did he stand out? Impress with your opening move.',
-      products: [
-        {
-          key: 'COMPLIMENT',
-          title: 'Compliments',
-          icon: require('@images/user-profile/ThunderCircle.webp'),
-        },
-        {
-          key: 'SUPERLIKE',
-          title: 'Supervibes',
-          icon: require('@images/user-profile/SuperlikeCircle.webp'),
-        },
-        {
-          key: 'SUBSCRIPTION',
-          title: 'Premium',
-          icon: require('@images/user-profile/PremiumCrown.webp'),
-        },
-      ],
-    },
-    {
-      title: 'Didn’t get a like back? Poke now.',
-      products: [
-        {
-          key: 'POKE',
-          title: 'Poke',
-          icon: require('@images/poke/PokeWithBg.webp'),
-        },
-      ],
-    },
-  ];
+  const hasBalance = useMemo<
+    Partial<Record<PurchasableGroupTypes, boolean>>
+  >(() => {
+    if (!availableItems) return {};
+    const itemsAvailable = availableItems.itemsAvailable;
+    return {
+      COMPLIMENT: itemsAvailable.compliment > 0,
+      READ_RECEIPT: itemsAvailable.readReceipt > 0,
+      SUBSCRIPTION: availableItems.hasPremium,
+      SUPERLIKE: itemsAvailable.superlike > 0,
+      SHORTCUT_PROFILE: itemsAvailable.shortcutProfile > 0,
+      TWO_X_MEMES: itemsAvailable.twoXMemes > 0,
+      POKE: itemsAvailable.poke > 0,
+      BOOST_PROFILE: itemsAvailable.boostProfile > 0,
+      REMATCH: itemsAvailable.rematch > 0,
+    };
+  }, [availableItems]);
 
-  const { data: userDetails } = useUserDetailsQuery({});
+  const maleList = getMaleList({
+    isFreeMemeExhausted,
+    isMoreThan7Days,
+    hasBalance,
+    isPokeProfilesAvailable,
+    isShortcutAvailable,
+  });
+  const femaleList = getFemaleList({
+    isFreeMemeExhausted,
+    hasBalance,
+    isPokeProfilesAvailable,
+  });
 
-  const isMoreThan7Days =
-    !!userDetails?.onboardingCompletedAt &&
-    Date.now() - Date.parse(userDetails.onboardingCompletedAt) >
-      7 * 24 * 60 * 60 * 1000;
-  console.log('=====> More than 7 days:', isMoreThan7Days);
-
-  const list = userDetails?.gender === 'Female' ? FemaleList : MaleList;
+  const list = userDetails?.gender === 'Male' ? maleList : femaleList;
   const userMedia =
     userDetails && userDetails.userMedia.length > 0
       ? userDetails.userMedia[0].photoUrl
       : '';
 
-  // const onPressPremiumCard = useCallback(
-  // () => {
-  // AnalyticsManager.logEvent({
-  //   eventType: EventEnum.MyProfileScreen,
-  //   eventName: 'Schmooze Premium',
-  //   properties: {
-  //     'clicked on': 'chip',
-  //     offer_type: offerType,
-  //   },
-  // });
-  // AnalyticsManager.logEvent({
-  //   eventType: EventEnum.MyProfileScreen,
-  //   eventName: 'Schmooze Premium',
-  //   properties: { clicked_on: 'Card' },
-  // });
-  // if (!initData?.isMonetizationEnabled) {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  //   return;
-  // }
-  // if (availableItems?.hasPremium) {
-  //   navigation.navigate('UserPurchaseDetails');
-  // } else {
-  //   navigateToPricing('SUBSCRIPTION');
-  // }
-  // },
-  // [
-  // offerType,
-  // initData?.isMonetizationEnabled,
-  // availableItems?.hasPremium,
-  // navigation,
-  // navigateToPricing,
-  // ]
-  // );
+  const chipsData = useMemo(() => {
+    if (!availableItems) return [];
+    const itemsAvailable = availableItems.itemsAvailable;
+    //TODO: confirm with design team
+    // const itemsAllocated = availableItems.itemsAllocated;
+    // const twoXMemes =
+    //   itemsAllocated.twoXMemes == 99999
+    //     ? 'Everyday'
+    //     : itemsAvailable.twoXMemes == 1
+    //     ? 'Ends today'
+    //     : `${Math.max(itemsAvailable.twoXMemes, 0)} days left`;
 
-  const onPaymentSuccess = useCallback(() =>
-    // groupType: PurchasableGroupTypes | '',
-    // label: string,
-    // didBuySomething: boolean
-    {
-      // if (didBuySomething) {
-      //   setType(groupType);
-      //   setInvoiceTitle(label);
-      //   setIsInvoiceModalVisible(true);
-      // }
-    }, []);
+    const chips: PurchasedInfoItem[] = [
+      {
+        id: 0,
+        groupType: 'POKE',
+        count: Math.max(itemsAvailable.poke, 0),
+        suffix: `Poke`,
+        source: ICON_MAP['POKE'],
+        isVisible: itemsAvailable.poke > 0,
+      },
+      {
+        id: 1,
+        groupType: 'BOOST_PROFILE',
+        count: Math.max(itemsAvailable.boostProfile, 0),
+        suffix: `Profile boost`,
+        source: ICON_MAP['BOOST_PROFILE'],
+        isVisible: itemsAvailable.boostProfile > 0,
+      },
+      {
+        id: 2,
+        groupType: 'SHORTCUT_PROFILE',
+        count: Math.max(itemsAvailable.shortcutProfile, 0),
+        suffix: `Shortcuts`,
+        source: ICON_MAP['SHORTCUT_PROFILE'],
+        isVisible: itemsAvailable.shortcutProfile > 0,
+      },
+      {
+        id: 3,
+        groupType: 'COMPLIMENT',
+        count: Math.max(itemsAvailable.compliment, 0),
+        suffix: `Compliment`,
+        source: ICON_MAP['COMPLIMENT'],
+        isVisible: itemsAvailable.compliment > 0 || hasPremium,
+      },
+      {
+        id: 4,
+        groupType: 'SUPERLIKE',
+        count: Math.max(itemsAvailable.superlike, 0),
+        suffix: `Supervibe`,
+        source: ICON_MAP['SUPERLIKE'],
+        isVisible: itemsAvailable.superlike > 0 || hasPremium,
+      },
+      {
+        id: 5,
+        groupType: 'TWO_X_MEMES',
+        suffix: '2x profile',
+        count: Math.max(itemsAvailable.twoXMemes, 0),
+        source: ICON_MAP['TWO_X_MEMES'],
+        isVisible: itemsAvailable.twoXMemes > 0,
+      },
+      {
+        id: 6,
+        groupType: 'READ_RECEIPT',
+        suffix: `Read Receipt`,
+        count: Math.max(itemsAvailable.readReceipt, 0),
+        source: ICON_MAP['READ_RECEIPT'],
+        isVisible: itemsAvailable.readReceipt > 0,
+      },
+      {
+        id: 7,
+        groupType: 'REMATCH',
+        suffix: `Rematch`,
+        count: Math.max(itemsAvailable.rematch, 0),
+        source: ICON_MAP['REMATCH'],
+        isVisible: itemsAvailable.rematch > 0,
+      },
+    ];
+    return chips;
+  }, [availableItems, hasPremium]);
+
+  const renderProductChips = chipsData.map((chip) => (
+    <Show key={chip.id} when={chip.isVisible}>
+      <ProductChip
+        conunt={chip.count}
+        label={chip.suffix}
+        source={chip.source}
+        onPress={() =>
+          navigateToPricing({ groupType: chip.groupType, clicked_on: 'Chip' })
+        }
+      />
+    </Show>
+  ));
 
   return (
     <View style={styles.wrapper}>
@@ -309,19 +495,9 @@ const SubscriptionBalanceNudges = () => {
       </StyledText>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
-          <ScrollView
-            horizontal
-            nestedScrollEnabled
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              // paddingHorizontal: dimensions[5],
-              minWidth: '100%',
-            }}
-          >
-            <PurchaseCard
-              // navigateToSubscriptionDetails={onPressPremiumCard}
-              onSuccess={onPaymentSuccess}
-            />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
+            {renderProductChips}
           </ScrollView>
         </View>
       </Show>
@@ -340,15 +516,13 @@ const NudgeCard = ({
   title,
   userMedia,
   options,
+  onPressChip,
 }: {
   title: string;
   userMedia: string;
   options: PremiumItem[];
+  onPressChip: (groupType: PurchasableGroupTypes) => void;
 }) => {
-  const onPressChip = () => {
-    // handle action here
-  };
-
   const scrollRef = useRef<ScrollView>(null);
   const [autoScroll, setAutoScroll] = useState(true);
   const scrollX = useRef(0);
@@ -372,7 +546,6 @@ const NudgeCard = ({
         }
       }, 30);
     }
-
     return () => clearInterval(interval);
   }, [autoScroll, contentWidth, containerWidth]);
 
@@ -392,7 +565,10 @@ const NudgeCard = ({
       ]}
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
-      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+      <StyledText
+        style={{ color: colors.typography.onyx, paddingHorizontal: 12 }}
+        variant="b2-m"
+      >
         {title}
       </StyledText>
       <Show
@@ -402,7 +578,7 @@ const NudgeCard = ({
             <PurchasableChip
               option={options[0]}
               userMedia={userMedia}
-              onPress={onPressChip}
+              onPress={() => onPressChip(options[0].key)}
             />
           </View>
         }
@@ -425,7 +601,7 @@ const NudgeCard = ({
               key={opt.key}
               option={opt}
               userMedia={userMedia}
-              onPress={onPressChip}
+              onPress={() => onPressChip(opt.key)}
             />
           ))}
         </ScrollView>
@@ -469,187 +645,6 @@ const PurchasableChip = ({
   </Pressable>
 );
 
-const PurchaseCard = ({ onSuccess }) => {
-  const { data } = useFetchAvailableItems();
-  const hasPremium = data?.hasPremium;
-
-  const navigation = useNavigation<NavigationProp>();
-  const chipsData = useMemo(() => {
-    if (!data) return [];
-
-    const twoXMemes =
-      data.itemsAllocated.twoXMemes == 99999
-        ? 'Everyday'
-        : data.itemsAvailable.twoXMemes == 1
-        ? 'Ends today'
-        : `${Math.max(data?.itemsAvailable.twoXMemes, 0)} days left`;
-
-    const chips = [
-      {
-        id: 0,
-        groupType: 'POKE',
-        count: Math.max(data.itemsAvailable.poke, 0),
-        label: `Poke`,
-        source: require('@images/poke/poke.webp'),
-        isVisible: !hasPremium && data.itemsAvailable.poke > 0,
-      },
-      {
-        id: 1,
-        groupType: 'BOOST_PROFILE',
-        count: Math.max(data.itemsAvailable.boostProfile, 0),
-        label: `left`,
-        source: require('@images/profile-boost/profile-boost-icon.webp'),
-        isVisible: data.itemsAvailable.boostProfile > 0,
-      },
-      {
-        id: 2,
-        groupType: 'SHORTCUT_PROFILE',
-        count: Math.max(data.itemsAvailable.shortcutProfile, 0),
-        label: `left`,
-        source: require('@images/shortcut/purchase-shortcut.webp'),
-        isVisible: data.itemsAvailable.shortcutProfile > 0,
-      },
-      {
-        id: 3,
-        groupType: 'COMPLIMENT',
-        count: Math.max(data.itemsAvailable.compliment, 0),
-        label: `Compliment`,
-        source: require('@images/user-profile/ThunderCircle.webp'),
-        isVisible: data.itemsAvailable.compliment > 0 || hasPremium,
-      },
-      {
-        id: 4,
-        groupType: 'SUPERLIKE',
-        count: Math.max(data.itemsAvailable.superlike, 0),
-        label: `left`,
-        source: require('@images/user-profile/SuperlikeCircle.webp'),
-        isVisible: data.itemsAvailable.superlike > 0 || hasPremium,
-      },
-      {
-        id: 5,
-        groupType: 'TWO_X_MEMES',
-        label: twoXMemes,
-        count: Math.max(data.itemsAvailable.twoXMemes, 0),
-        source: require('@images/match-recommendation-screen/two-x-profile.webp'),
-        isVisible: data.itemsAvailable.twoXMemes > 0,
-      },
-      {
-        id: 4,
-        groupType: 'READ_RECEIPT',
-        label: `left`,
-        count: Math.max(data.itemsAvailable.readReceipt, 0),
-        source: require('@images/common/read-receipt-icon.webp'),
-        isVisible: data.itemsAvailable.readReceipt > 0,
-      },
-      {
-        id: 5,
-        groupType: 'REMATCH',
-        label: `left`,
-        count: Math.max(data.itemsAvailable.rematch, 0),
-        source: require('@images/common/re-match.webp'),
-        isVisible: data.itemsAvailable.rematch > 0,
-      },
-    ];
-    return chips;
-  }, [data, hasPremium]);
-
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
-
-  const navigateToPricing = useCallback(
-    (groupType) => {
-      if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType,
-          isSwipeable: true,
-          onSuccess: onSuccess,
-          source: 'Profile Landing Page',
-        },
-      });
-
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MyProfileScreen,
-        eventName: groupType.toLowerCase(),
-        properties: {
-          clicked_on: 'Chip',
-          groupType,
-        },
-      });
-    },
-    [isShortcutAvailable, navigation, onSuccess]
-  );
-
-  const renderProductChips = chipsData.map((chip) => (
-    <Show key={chip.id} when={chip.isVisible ?? false}>
-      <ProductChip
-        conunt={chip.count}
-        label={chip.label}
-        source={chip.source}
-        onPress={() => navigateToPricing(chip.groupType)}
-      />
-    </Show>
-  ));
-
-  const [contentWidth, setContentWidth] = useState(0);
-  const { width: screenWidth } = Dimensions.get('window');
-
-  return (
-    <View>
-      <ScrollView
-        horizontal
-        // contentContainerStyle={styles.scrollWrapper}
-        showsHorizontalScrollIndicator={false}
-        // style={{ alignSelf: 'center' }}
-        contentContainerStyle={[
-          styles.scrollWrapper,
-          contentWidth < screenWidth - 60 && {
-            justifyContent: 'center', // center only if smaller
-          },
-        ]}
-        onContentSizeChange={(w) => setContentWidth(w)}
-      >
-        {/* {isShortcutAvailable &&
-        (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
-          <PremiumChip
-            onPress={() => {
-              navigation.navigate('Monetization', {
-                screen: 'Pricing',
-                params: {
-                  groupType: 'SHORTCUT_PROFILE',
-                  isSwipeable: false,
-                  source: 'Profile Landing Page',
-                },
-              });
-            }}
-          />
-        ) : null}
-        {!hasPremium ? (
-          <PremiumChip
-            onPress={() => {
-              navigation.navigate('Monetization', {
-                screen: 'Pricing',
-                params: {
-                  groupType: 'SUBSCRIPTION',
-                  isSwipeable: true,
-                  source: 'Profile Landing Page',
-                  onSuccess: onSuccess,
-                },
-              });
-            }}
-          />
-        ) : null} */}
-        {hasPremium ? <PremiumChip onPress={() => {}} /> : null}
-        {renderProductChips}
-      </ScrollView>
-    </View>
-  );
-};
-
 const ProductChip = ({ label, conunt, onPress, source }: ProductChipProps) => {
   return (
     <Pressable style={styles.productChipWrapper} onPress={onPress}>
@@ -672,17 +667,11 @@ const PremiumChip = ({ onPress }) => {
   return (
     <Pressable style={styles.premiumChipWrap} onPress={onPress}>
       <FastImage
-        source={require('@images/user-profile/StarCrown.webp')}
-        style={{ aspectRatio: 1, width: 16 }}
+        source={require('@images/common/premium.webp')}
+        style={styles.premiumImage}
       />
-      <View style={{ gap: 2, flexDirection: 'row', alignItems: 'center' }}>
-        <StyledText
-          style={{
-            color: colors.primary.yaleBlue,
-          }}
-        >
-          {`Premium`}
-        </StyledText>
+      <View style={styles.premiumChip}>
+        <StyledText style={styles.premiumText}>{`Premium`}</StyledText>
         <ForwardIcon
           color={colors.primary.yaleBlue}
           size={14}

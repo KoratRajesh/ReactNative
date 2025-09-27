@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
   chipsWrapper: {
     gap: dimensions[3],
     marginTop: 'auto',
+    paddingHorizontal: dimensions[3],
   },
   icon: {
     aspectRatio: 1,
@@ -58,22 +59,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.md,
     gap: dimensions[5],
-    padding: dimensions[3],
+    paddingVertical: dimensions[3],
   },
+  premiumChip: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   premiumChipWrap: {
     alignItems: 'center',
+    alignSelf: 'center',
     backgroundColor: colors.background.arcticBlue,
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: 8,
+    height: dimensions[8],
     justifyContent: 'center',
-    padding: 8,
+    paddingHorizontal: dimensions[2],
   },
-  premiumIcon: {
-    aspectRatio: 1,
-    width: 22,
+  premiumImage: { aspectRatio: 1, width: 16 },
+  premiumText: {
+    color: colors.primary.yaleBlue,
   },
   productChipWrapper: {
     alignItems: 'center',
@@ -84,8 +88,8 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: 6,
-    justifyContent: 'center',
-    padding: dimensions[2],
+    height: dimensions[8],
+    paddingHorizontal: dimensions[2],
   },
   purchasedInfoWrap: {
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -95,8 +99,6 @@ const styles = StyleSheet.create({
   },
   scrollWrapper: {
     gap: dimensions[2],
-    paddingLeft: 12,
-    paddingRight: 12,
   },
   title: {
     color: colors.typography.vampireBlack,
