@@ -22,7 +22,7 @@ import { InfiniteData } from '@tanstack/react-query';
 import NoChatRoomFallback from '../NoChatRoomFallback';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { addMessagesToRealm } from '@db';
+import { addMessagesToSQLite } from '@db';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { colors, dimensions } from '@foundation';
 import { queryClient } from '@providers';
@@ -32,6 +32,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
+import { useSQLiteContext } from 'expo-sqlite';
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -42,6 +43,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     select: (data) => data.other['new-contact-icon'],
   });
   const realm = useRealm();
+  const db = useSQLiteContext();
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
@@ -105,9 +107,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       }
     }
 
-    addMessagesToRealm({
-      realm,
-      messages: parsedMessages
+    addMessagesToSQLite(
+      db,
+      parsedMessages
         .filter((m) => m.type !== 'dateStamp')
         .map((m) => {
           return {
@@ -119,8 +121,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             type: m.type,
             updatedAt: m.updatedAt,
           };
-        }),
-    });
+        })
+    );
 
     queryClient.setQueryData<InfiniteData<Message[]>>(
       QueryKeyGenerator.ChatMessages(chatroomId),

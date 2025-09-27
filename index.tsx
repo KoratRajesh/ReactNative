@@ -1,12 +1,8 @@
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import {
-  ChatMessageMedia,
-  Chatroom,
-  Message,
-  NotificationItem,
-} from '@db/realm';
+import { ChatMessageMedia, Chatroom, NotificationItem } from '@db/realm';
+import { SQLiteProvider } from 'expo-sqlite';
+import { DATABASE_NAME, initializeDatabase } from '@db/sqllite';
 import { DevCycleProvider, QueryProvider } from '@providers';
-
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -74,26 +70,32 @@ const AppWithProviders = () => {
   return (
     <DevCycleProvider>
       <QueryProvider>
-        <RealmProvider
-          closeOnUnmount={false}
-          deleteRealmIfMigrationNeeded={__DEV__}
-          // path={realmPath}
-          schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
-          schemaVersion={3}
+        <SQLiteProvider
+          databaseName={DATABASE_NAME}
+          options={{ enableChangeListener: true }}
+          onInit={initializeDatabase}
         >
-          <SafeAreaProvider>
-            <KeyboardProvider statusBarTranslucent>
-              <PortalProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <StrictMode>
-                    <App />
-                    <Toast config={toastConfig} />
-                  </StrictMode>
-                </GestureHandlerRootView>
-              </PortalProvider>
-            </KeyboardProvider>
-          </SafeAreaProvider>
-        </RealmProvider>
+          <RealmProvider
+            closeOnUnmount={false}
+            deleteRealmIfMigrationNeeded={__DEV__}
+            // path={realmPath}
+            schema={[Chatroom, ChatMessageMedia, NotificationItem]}
+            schemaVersion={3}
+          >
+            <SafeAreaProvider>
+              <KeyboardProvider statusBarTranslucent>
+                <PortalProvider>
+                  <GestureHandlerRootView style={{ flex: 1 }}>
+                    <StrictMode>
+                      <App />
+                      <Toast config={toastConfig} />
+                    </StrictMode>
+                  </GestureHandlerRootView>
+                </PortalProvider>
+              </KeyboardProvider>
+            </SafeAreaProvider>
+          </RealmProvider>
+        </SQLiteProvider>
       </QueryProvider>
     </DevCycleProvider>
   );

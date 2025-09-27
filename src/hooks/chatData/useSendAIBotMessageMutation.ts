@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import type { DBMessage, Message } from '@types';
+import type { Message } from '@types';
 import {
   InfiniteData,
   UseMutationOptions,
@@ -13,10 +13,10 @@ import {
   retryDelayCondition,
 } from '@utils';
 import {
-  addMessageToRealm,
-  addOrUpdateMessageToRealm,
-  deleteMessageFromRealm,
-  getRealmMessageById,
+  addMessageToSQLite,
+  addOrUpdateMessageToSQLite,
+  deleteMessageFromSQLite,
+  getMessageById,
 } from '@db';
 import {
   addNewMessageToPages,
@@ -29,7 +29,7 @@ import { fetchAvailableItems, sendMessageToBot, uploadImageToS3 } from '@api';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
 
 // import { forceAddMessageToDB } from './useChatListQuery';
 
@@ -62,7 +62,7 @@ const useSendAIBotMessageMutation = ({
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const chatMessageMutation = useMutation({
     mutationFn: async ({
       chatRoomId,
@@ -225,30 +225,24 @@ const useSendAIBotMessageMutation = ({
       //   messagesRef: null,
       // });
       if (!isRetry) {
-        addMessageToRealm({
-          realm,
-          message: {
-            chatMessage: JSON.stringify({ ...message, conversationId }),
-            chatroomId: chatRoomId,
-            createdAt: message.createdAt,
-            messageId: message.messageId,
-            status: 'sending',
-            type: message.type,
-            updatedAt: message.updatedAt,
-          },
+        addMessageToSQLite(db, {
+          chatMessage: JSON.stringify({ ...message, conversationId }),
+          chatroomId: chatRoomId,
+          createdAt: message.createdAt,
+          messageId: message.messageId,
+          status: 'sending',
+          type: message.type,
+          updatedAt: message.updatedAt,
         });
       } else {
-        addOrUpdateMessageToRealm({
-          realm,
-          message: {
-            chatMessage: JSON.stringify({ ...message, conversationId }),
-            chatroomId: chatRoomId,
-            createdAt: message.createdAt,
-            messageId: message.messageId,
-            status: 'sending',
-            type: message.type,
-            updatedAt: message.updatedAt,
-          },
+        addOrUpdateMessageToSQLite(db, {
+          chatMessage: JSON.stringify({ ...message, conversationId }),
+          chatroomId: chatRoomId,
+          createdAt: message.createdAt,
+          messageId: message.messageId,
+          status: 'sending',
+          type: message.type,
+          updatedAt: message.updatedAt,
         });
       }
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
@@ -278,17 +272,14 @@ const useSendAIBotMessageMutation = ({
           //   database: database,
           //   messagesRef: undefined,
           // });
-          addOrUpdateMessageToRealm({
-            realm,
-            message: {
-              chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
-              chatroomId: chatRoomId,
-              createdAt: message.createdAt,
-              messageId: message.messageId,
-              status: 'failed',
-              type: message.type,
-              updatedAt: message.updatedAt,
-            },
+          addOrUpdateMessageToSQLite(db, {
+            chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
+            chatroomId: chatRoomId,
+            createdAt: message.createdAt,
+            messageId: message.messageId,
+            status: 'failed',
+            type: message.type,
+            updatedAt: message.updatedAt,
           });
           queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
             if (!data) {
@@ -345,10 +336,7 @@ const useSendAIBotMessageMutation = ({
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
             const parentMessageId = message.reply.messageId;
-            const parentMessage = getRealmMessageById({
-              realm,
-              messageId: parentMessageId,
-            }) as DBMessage;
+            const parentMessage = getMessageById(db, parentMessageId);
 
             if (parentMessage && authToken) {
               const messagePayload = JSON.parse(
@@ -370,8 +358,8 @@ const useSendAIBotMessageMutation = ({
               });
               return;
             } else {
-              deleteMessageFromRealm({ realm, messageId: parentMessageId });
-              deleteMessageFromRealm({ realm, messageId: message.messageId });
+              deleteMessageFromSQLite(db, parentMessageId);
+              deleteMessageFromSQLite(db, message.messageId);
               const data =
                 queryClient.getQueryData<InfiniteData<Message[]>>(query);
               if (!data) return;
@@ -423,17 +411,14 @@ const useSendAIBotMessageMutation = ({
       //   database,
       //   messageId: message.messageId,
       // });
-      addOrUpdateMessageToRealm({
-        realm,
-        message: {
-          chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
-          chatroomId: chatRoomId,
-          createdAt: message.createdAt,
-          messageId: message.messageId,
-          status: 'failed',
-          type: message.type,
-          updatedAt: message.updatedAt,
-        },
+      addOrUpdateMessageToSQLite(db, {
+        chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
+        chatroomId: chatRoomId,
+        createdAt: message.createdAt,
+        messageId: message.messageId,
+        status: 'failed',
+        type: message.type,
+        updatedAt: message.updatedAt,
       });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
