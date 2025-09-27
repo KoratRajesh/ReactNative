@@ -240,7 +240,7 @@ export const addMessageToSQLite = async (
       );
     });
   } catch (error) {
-    console.error('Error adding multiple messages:', error);
+    console.error('Error adding message:', error);
     throw error;
   }
 };

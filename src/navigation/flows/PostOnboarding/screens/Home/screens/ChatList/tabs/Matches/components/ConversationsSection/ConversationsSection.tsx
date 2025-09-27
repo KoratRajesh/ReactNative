@@ -106,7 +106,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         parsedMessages.push(parsedMessage);
       }
     }
-
     addMessagesToSQLite(
       db,
       parsedMessages
