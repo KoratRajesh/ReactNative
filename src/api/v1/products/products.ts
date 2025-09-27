@@ -12,6 +12,7 @@ import {
   PostPurchaseDropOffPayload,
   PostPurchaseDropOffResponse,
   SaveOfferInteractionPayload,
+  PostResetRenewalOfferPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import {
@@ -204,6 +205,27 @@ const postpurchaseDropOff = async ({
   };
 };
 
+const postResetRenewalOffer = async ({
+  authToken,
+  validity_type,
+}: PostResetRenewalOfferPayload) => {
+  const payload = {
+    other_meta: { validity_type },
+  };
+  const data = await fetcher<BaseSuccessResponse>(
+    `${PATH_PREFIX}/offers/reset-renewal-offer`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
 export {
   cancelSubscription,
   fetchAvailableItems,
@@ -213,4 +235,5 @@ export {
   saveOfferInteraction,
   fetchFlowProducts,
   postpurchaseDropOff,
+  postResetRenewalOffer,
 };
