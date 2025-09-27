@@ -92,6 +92,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
   },
   purchasedInfoWrap: {
+    alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii.full,
     marginHorizontal: dimensions[5],

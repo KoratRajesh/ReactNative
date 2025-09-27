@@ -132,7 +132,7 @@ const getMaleList = ({
     thirdBucketProducts.push({
       key: 'SHORTCUT_PROFILE',
       title: 'Shortcut',
-      icon: ICON_MAP['SHORTCUT'],
+      icon: ICON_MAP['SHORTCUT_PROFILE'],
     });
   }
   if (thirdBucketProducts.length > 0) {
@@ -498,6 +498,8 @@ const SubscriptionBalanceNudges = ({
       />
     </Show>
   ));
+  const [scrollViewWidth, setScrollViewWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
 
   return (
     <View style={styles.wrapper}>
@@ -506,7 +508,20 @@ const SubscriptionBalanceNudges = ({
       </StyledText>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{
+              flexDirection: 'row',
+              gap: dimensions[2],
+              justifyContent:
+                contentWidth < scrollViewWidth ? 'center' : 'flex-start',
+              width:
+                contentWidth < scrollViewWidth ? scrollViewWidth : undefined,
+            }}
+            onContentSizeChange={(w) => setContentWidth(w)}
+            onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
+          >
             {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
             {renderProductChips}
           </ScrollView>
