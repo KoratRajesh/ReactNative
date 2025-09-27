@@ -25,6 +25,7 @@ export type PremiumItem = {
 export type NudgeProductItem = {
   title: string;
   products: PremiumItem[];
+  discountAvailable: boolean;
 };
 
 export type PurchasedInfoItem = {

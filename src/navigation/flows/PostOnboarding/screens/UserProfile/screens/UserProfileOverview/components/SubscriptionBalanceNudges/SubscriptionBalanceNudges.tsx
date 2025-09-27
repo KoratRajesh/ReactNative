@@ -4,10 +4,12 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
+  StyleProp,
   View,
+  ViewStyle,
 } from 'react-native';
 import { ForwardIcon, Show, StyledText } from '@components';
-import { colors, constants, dimensions } from '@foundation';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -24,8 +26,9 @@ import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { ProductChipProps } from './types';
+import { NudgeCardProps, ProductChipProps, Props } from './types';
 import { PurchasableGroupTypes } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const reorderWithPremiumPriority = (
   products: PremiumItem[],
@@ -68,8 +71,10 @@ const getMaleList = ({
   isShortcutAvailable: boolean;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
+
+  //First bucket: Compliment, Superlike, Subscription
   list.push({
-    title: 'Make your move stand out.',
+    title: 'wanna impress? Do it with your opening move.',
     products: reorderWithPremiumPriority(
       [
         {
@@ -86,54 +91,55 @@ const getMaleList = ({
       ],
       hasBalance
     ),
+    discountAvailable: true,
   });
 
-  const boostProducts: PremiumItem[] = [
+  //Second bucket: Boost + optional Poke
+  const secondBucketProducts: PremiumItem[] = [
     { key: 'BOOST_PROFILE', title: 'Boost', icon: ICON_MAP['BOOST_PROFILE'] },
   ];
+  if (isPokeProfilesAvailable) {
+    secondBucketProducts.push({
+      key: 'POKE',
+      title: 'Poke',
+      icon: ICON_MAP['POKE'],
+    });
+  }
+  const secondBucketTitle = 'Getting ghosted? Make them notice you.';
   if (isMoreThan7Days) {
     list.unshift({
-      title: 'Boost your profile to get noticed!',
-      products: reorderByBalance(boostProducts, hasBalance),
+      title: secondBucketTitle,
+      products: reorderByBalance(secondBucketProducts, hasBalance),
+      discountAvailable: false,
     });
   } else {
     list.push({
-      title: 'Want more visibility?',
-      products: reorderByBalance(boostProducts, hasBalance),
+      title: secondBucketTitle,
+      products: reorderByBalance(secondBucketProducts, hasBalance),
+      discountAvailable: false,
     });
   }
-
-  if (isPokeProfilesAvailable) {
-    list.push({
-      title: 'Didn’t get a like back? Poke now.',
-      products: reorderByBalance(
-        [{ key: 'POKE', title: 'Poke', icon: ICON_MAP['POKE'] }],
-        hasBalance
-      ),
+  //Third bucket: TWO_X_MEMES + Shortcut (only if at least one exists)
+  const thirdBucketProducts: PremiumItem[] = [];
+  if (isFreeMemeExhausted) {
+    thirdBucketProducts.push({
+      key: 'TWO_X_MEMES',
+      title: '2x profile',
+      icon: ICON_MAP['TWO_X_MEMES'],
     });
   }
   if (isShortcutAvailable) {
-    list.push({
-      title: 'Jump straight in with a shortcut.',
-      products: [
-        {
-          key: 'SHORTCUT_PROFILE',
-          title: 'Shortcut',
-          icon: ICON_MAP['SHORTCUT'],
-        },
-      ],
+    thirdBucketProducts.push({
+      key: 'SHORTCUT_PROFILE',
+      title: 'Shortcut',
+      icon: ICON_MAP['SHORTCUT'],
     });
   }
-  if (isFreeMemeExhausted) {
+  if (thirdBucketProducts.length > 0) {
     list.push({
-      title: 'Double your chances with 2x profile',
-      products: [
-        {
-          key: 'TWO_X_MEMES',
-          title: '2x profile',
-          icon: ICON_MAP['TWO_X_MEMES'],
-        },
-      ],
+      title: 'Want more vibe-matching profiles? Unlock now.',
+      products: reorderByBalance(thirdBucketProducts, hasBalance),
+      discountAvailable: false,
     });
   }
   return list.filter((section) => section.products.length > 0);
@@ -149,6 +155,7 @@ const getFemaleList = ({
   isPokeProfilesAvailable: boolean;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
+  //First bucket: Compliment, Superlike, Subscription
   list.push({
     title: 'Did he stand out? Impress with your opening move.',
     products: reorderWithPremiumPriority(
@@ -167,7 +174,9 @@ const getFemaleList = ({
       ],
       hasBalance
     ),
+    discountAvailable: false,
   });
+  //Second bucket: Poke (only if available)
   if (isPokeProfilesAvailable) {
     list.push({
       title: 'Didn’t get a like back? Poke now.',
@@ -175,8 +184,10 @@ const getFemaleList = ({
         [{ key: 'POKE', title: 'Poke', icon: ICON_MAP['POKE'] }],
         hasBalance
       ),
+      discountAvailable: false,
     });
   }
+  //Third bucket: TWO_X_MEMES (only if free memes exhausted)
   if (isFreeMemeExhausted) {
     list.push({
       title: 'Double your chances with 2x profile',
@@ -187,8 +198,10 @@ const getFemaleList = ({
           icon: ICON_MAP['TWO_X_MEMES'],
         },
       ],
+      discountAvailable: false,
     });
   }
+  // Filter out any empty buckets
   return list.filter((section) => section.products.length > 0);
 };
 
@@ -207,15 +220,10 @@ const ICON_MAP = {
 const SubscriptionBalanceNudges = ({
   offerType,
   onSuccess,
-}: {
-  offerType: string;
-  onSuccess?: (
-    type: string,
-    label: string,
-    didBuyAnything?: boolean | undefined,
-    count?: number | undefined
-  ) => void;
-}) => {
+  showChip,
+  discountAvailable,
+  discount,
+}: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
@@ -349,7 +357,10 @@ const SubscriptionBalanceNudges = ({
     return (
       <NudgeCard
         key={item.title}
+        discount={discount}
+        discountAvailable={discountAvailable}
         options={item.products}
+        showChip={item.discountAvailable ? showChip : false}
         title={item.title}
         userMedia={userMedia}
         onPressChip={onPressBucketItem}
@@ -517,12 +528,13 @@ const NudgeCard = ({
   userMedia,
   options,
   onPressChip,
-}: {
-  title: string;
-  userMedia: string;
-  options: PremiumItem[];
-  onPressChip: (groupType: PurchasableGroupTypes) => void;
-}) => {
+  showChip,
+  discount,
+  discountAvailable,
+}: NudgeCardProps) => {
+  const discountText =
+    discountAvailable && discount ? `${discount}% OFF` : null;
+
   const scrollRef = useRef<ScrollView>(null);
   const [autoScroll, setAutoScroll] = useState(true);
   const scrollX = useRef(0);
@@ -557,55 +569,109 @@ const NudgeCard = ({
     setAutoScroll(false);
   };
 
+  const cardWidth = options.length > 1 ? dimensions[60] : dimensions[50];
+  const offerCardWidth = options.length > 1 ? dimensions[66] : dimensions[56];
+  const baseWidth = discountText && showChip ? offerCardWidth : cardWidth;
+  const cardStyle: StyleProp<ViewStyle> = [
+    styles.nudgeCard,
+    { width: baseWidth },
+    discountText && showChip ? { left: -16 } : {},
+  ];
+
   return (
     <View
-      style={[
-        styles.nudgeCard,
-        { width: options.length > 1 ? dimensions[60] : dimensions[50] },
-      ]}
-      onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+      style={{
+        flexDirection: 'row',
+        width: baseWidth + (discountText && showChip ? 22 : 0),
+      }}
     >
-      <StyledText
-        style={{ color: colors.typography.onyx, paddingHorizontal: 12 }}
-        variant="b2-m"
-      >
-        {title}
-      </StyledText>
-      <Show
-        when={options.length > 1}
-        fallback={
-          <View style={styles.chipsWrapper}>
-            <PurchasableChip
-              option={options[0]}
-              userMedia={userMedia}
-              onPress={() => onPressChip(options[0].key)}
-            />
-          </View>
-        }
-      >
-        <ScrollView
-          ref={scrollRef}
-          horizontal
-          bounces={false}
-          contentContainerStyle={styles.chipsWrapper}
-          scrollEventThrottle={16}
-          showsHorizontalScrollIndicator={false}
-          onContentSizeChange={(w) => setContentWidth(w)}
-          onMomentumScrollBegin={handleUserTouch}
-          onScroll={handleScroll}
-          onScrollBeginDrag={handleUserTouch}
-          onTouchStart={handleUserTouch}
+      {!!discountText && showChip ? (
+        <LinearGradient
+          colors={['#0C6267', '#05252C'].reverse()}
+          end={{ x: 0.9, y: 1 }}
+          locations={[0.053, 0.9579]}
+          start={{ x: 0.1, y: 0 }}
+          style={{
+            zIndex: -1,
+            width: 38,
+            borderTopLeftRadius: borderRadii.md,
+            borderBottomLeftRadius: borderRadii.md,
+          }}
         >
-          {options.map((opt) => (
-            <PurchasableChip
-              key={opt.key}
-              option={opt}
-              userMedia={userMedia}
-              onPress={() => onPressChip(opt.key)}
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 4,
+              transform: [{ rotate: `-90deg` }],
+              alignItems: 'center',
+              position: 'absolute',
+              bottom: 0,
+              top: 0,
+              right: 0,
+            }}
+          >
+            <FastImage
+              source={require('@images/common/boost.webp')}
+              style={{ height: 12, aspectRatio: 1 }}
             />
-          ))}
-        </ScrollView>
-      </Show>
+            {discountText ? (
+              <StyledText
+                style={{ color: colors.common.white, textAlign: 'center' }}
+                variant="c1-m"
+              >
+                {discountText}
+              </StyledText>
+            ) : null}
+          </View>
+        </LinearGradient>
+      ) : null}
+      <Pressable
+        style={cardStyle}
+        onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+        onPress={() => onPressChip(options[0].key)}
+      >
+        <StyledText
+          style={{ color: colors.typography.onyx, paddingHorizontal: 12 }}
+          variant="b2-m"
+        >
+          {title}
+        </StyledText>
+        <Show
+          when={options.length > 1}
+          fallback={
+            <View style={styles.chipsWrapper}>
+              <PurchasableChip
+                option={options[0]}
+                userMedia={userMedia}
+                onPress={() => onPressChip(options[0].key)}
+              />
+            </View>
+          }
+        >
+          <ScrollView
+            ref={scrollRef}
+            horizontal
+            bounces={false}
+            contentContainerStyle={styles.chipsWrapper}
+            scrollEventThrottle={16}
+            showsHorizontalScrollIndicator={false}
+            onContentSizeChange={(w) => setContentWidth(w)}
+            onMomentumScrollBegin={handleUserTouch}
+            onScroll={handleScroll}
+            onScrollBeginDrag={handleUserTouch}
+            onTouchStart={handleUserTouch}
+          >
+            {options.map((opt) => (
+              <PurchasableChip
+                key={opt.key}
+                option={opt}
+                userMedia={userMedia}
+                onPress={() => onPressChip(opt.key)}
+              />
+            ))}
+          </ScrollView>
+        </Show>
+      </Pressable>
     </View>
   );
 };
