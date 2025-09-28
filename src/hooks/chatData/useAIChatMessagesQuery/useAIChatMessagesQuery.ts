@@ -113,16 +113,8 @@ const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
           updatedAt: m.type === 'dateStamp' ? m.time : m.updatedAt,
         } as DBMessage;
       });
-      // Only insert messages that haven't been processed before
-      const newMessages = dbMessages.filter(
-        (msg) => !messagesRef.current.has(msg.messageId)
-      );
 
-      if (newMessages.length > 0) {
-        addMessagesToSQLite(db, newMessages);
-        // Update the ref to track processed messages
-        newMessages.forEach((msg) => messagesRef.current.add(msg.messageId));
-      }
+      addMessagesToSQLite(db, dbMessages);
 
       return parsedMessages ?? [];
     },
