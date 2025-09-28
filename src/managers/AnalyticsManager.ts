@@ -16,8 +16,8 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { setUserIdentifier } from '@embrace-io/react-native';
-
+// import { setUserIdentifier } from '@embrace-io/react-native';
+const setUserIdentifier = () => {};
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
 // const appsFlyerOptions: Record<string, string> =

@@ -34,12 +34,11 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         self.launchOptions = launchOptions // Store launch options
 
         // Configure Firebase and other services
-        DispatchQueue.global(qos: .background).async {
+        DispatchQueue.global(qos: .background).async { 
             FirebaseApp.configure()
         }
 
         if #available(iOS 10.0, *) {
-            EmbraceInitializer.start()
             UNUserNotificationCenter.current().delegate = self
         }
 

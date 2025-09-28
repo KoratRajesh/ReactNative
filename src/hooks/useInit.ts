@@ -7,7 +7,7 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 // import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { initialize as embraceInitialize } from '@embrace-io/react-native';
+// import { initialize as embraceInitialize } from '@embrace-io/react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
@@ -29,7 +29,7 @@ import { Adjust } from 'react-native-adjust';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
-
+const embraceInitialize = () => {};
 // const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */

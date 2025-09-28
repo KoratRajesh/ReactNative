@@ -151,7 +151,8 @@ import {
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { setUserIdentifier } from '@embrace-io/react-native';
+// import { setUserIdentifier } from '@embrace-io/react-native';
+const setUserIdentifier = () => {};
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,

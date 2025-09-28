@@ -10,14 +10,12 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25329E572DEDBD2E00684CC9 /* SplashViewController.swift */; };
 		25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */ = {isa = PBXBuildFile; fileRef = 25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */; };
-		259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 259C09EF2DE719C300DF234C /* Embrace-Info.plist */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */; };
 		7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 430DC25DA5E844B39626B837 /* GoogleService-Info.plist */; };
 		8F528B6DA56BBB955FACB07A /* Pods_Schmooze.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */; };
 		A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		FA3FF7D47B98BB4D47B54FB4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D41994A75A2E1AD2C1339C9C /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -29,14 +27,11 @@
 		20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Schmooze.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		25329E572DEDBD2E00684CC9 /* SplashViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewController.swift; sourceTree = "<group>"; };
 		25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = lottieSplashScreenIos.json; sourceTree = "<group>"; };
-		259C09EF2DE719C300DF234C /* Embrace-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Embrace-Info.plist"; sourceTree = "<group>"; };
-		259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbraceInitializer.swift; sourceTree = "<group>"; };
 		430DC25DA5E844B39626B837 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Schmooze/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Schmooze/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		8F057127CD7B7369D8A5D510 /* Pods-Schmooze.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.debug.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.debug.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Schmooze/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = EmbraceInitializer.swift; path = Schmooze/EmbraceInitializer.swift; sourceTree = "<group>"; };
 		D41994A75A2E1AD2C1339C9C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Schmooze/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Schmooze/AppDelegate.swift; sourceTree = "<group>"; };
@@ -61,8 +56,6 @@
 			isa = PBXGroup;
 			children = (
 				25329E572DEDBD2E00684CC9 /* SplashViewController.swift */,
-				259C09EF2DE719C300DF234C /* Embrace-Info.plist */,
-				259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */,
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
 				25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */,
 				F11748442D0722820044C1D9 /* Schmooze-Bridging-Header.h */,
@@ -73,7 +66,6 @@
 				430DC25DA5E844B39626B837 /* GoogleService-Info.plist */,
 				FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */,
 				D41994A75A2E1AD2C1339C9C /* PrivacyInfo.xcprivacy */,
-				BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */,
 			);
 			name = Schmooze;
 			sourceTree = "<group>";
@@ -168,7 +160,6 @@
 				F9DEFB2EFFEA15C1BFC8B7CF /* [CP] Copy Pods Resources */,
 				420831B7AB932C49BB0870A8 /* [CP-User] [RNFB] Core Configuration */,
 				1CCBDA1E206E65B0C03FE8D5 /* [CP-User] [RNFB] Crashlytics Configuration */,
-				1456B3A2CB614B99937162BD /* Upload Debug Symbols to Embrace */,
 			);
 			buildRules = (
 			);
@@ -220,7 +211,6 @@
 				25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */,
 				7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */,
 				A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */,
 				FA3FF7D47B98BB4D47B54FB4 /* PrivacyInfo.xcprivacy in Resources */,
@@ -243,21 +233,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n# The project root by default is one level up from the ios directory\nexport PROJECT_ROOT=\"$PROJECT_DIR\"/..\n\nif [[ \"$CONFIGURATION\" = *Debug* ]]; then\n  export SKIP_BUNDLING=1\nfi\nif [[ -z \"$ENTRY_FILE\" ]]; then\n  # Set the entry JS file using the bundler's entry resolution.\n  export ENTRY_FILE=\"$(\"$NODE_BINARY\" -e \"require('expo/scripts/resolveAppEntry')\" \"$PROJECT_ROOT\" ios absolute | tail -n 1)\"\nfi\n\nif [[ -z \"$CLI_PATH\" ]]; then\n  # Use Expo CLI\n  export CLI_PATH=\"$(\"$NODE_BINARY\" --print \"require.resolve('@expo/cli', { paths: [require.resolve('expo/package.json')] })\")\"\nfi\nif [[ -z \"$BUNDLE_COMMAND\" ]]; then\n  # Default Expo CLI command for bundling\n  export BUNDLE_COMMAND=\"export:embed\"\nfi\n\n# Source .xcode.env.updates if it exists to allow\n# SKIP_BUNDLING to be unset if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.updates\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.updates\"\nfi\n# Source local changes to allow overrides\n# if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\nmkdir -p \"$CONFIGURATION_BUILD_DIR/embrace-assets\"\nexport SOURCEMAP_FILE=\"$CONFIGURATION_BUILD_DIR/embrace-assets/main.jsbundle.map\";\n`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`\n\n";
-		};
-		1456B3A2CB614B99937162BD /* Upload Debug Symbols to Embrace */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "Upload Debug Symbols to Embrace";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "REACT_NATIVE_MAP_PATH=\"$CONFIGURATION_BUILD_DIR/embrace-assets/main.jsbundle.map\" EMBRACE_ID=9TV2M EMBRACE_TOKEN=9eabe91e6a2d4e95803a1974e1c506f8 \"${PODS_ROOT}/EmbraceIO/run.sh\"";
+			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n# The project root by default is one level up from the ios directory\nexport PROJECT_ROOT=\"$PROJECT_DIR\"/..\n\nif [[ \"$CONFIGURATION\" = *Debug* ]]; then\n  export SKIP_BUNDLING=1\nfi\nif [[ -z \"$ENTRY_FILE\" ]]; then\n  # Set the entry JS file using the bundler's entry resolution.\n  export ENTRY_FILE=\"$(\"$NODE_BINARY\" -e \"require('expo/scripts/resolveAppEntry')\" \"$PROJECT_ROOT\" ios absolute | tail -n 1)\"\nfi\n\nif [[ -z \"$CLI_PATH\" ]]; then\n  # Use Expo CLI\n  export CLI_PATH=\"$(\"$NODE_BINARY\" --print \"require.resolve('@expo/cli', { paths: [require.resolve('expo/package.json')] })\")\"\nfi\nif [[ -z \"$BUNDLE_COMMAND\" ]]; then\n  # Default Expo CLI command for bundling\n  export BUNDLE_COMMAND=\"export:embed\"\nfi\n\n# Source .xcode.env.updates if it exists to allow\n# SKIP_BUNDLING to be unset if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.updates\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.updates\"\nfi\n# Source local changes to allow overrides\n# if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\nexport SOURCEMAP_FILE=\"$CONFIGURATION_BUILD_DIR/main.jsbundle.map\";\n`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`\n\n";
 		};
 		1CCBDA1E206E65B0C03FE8D5 /* [CP-User] [RNFB] Crashlytics Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -281,25 +257,6 @@
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Schmooze/Pods-Schmooze-frameworks.sh",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/AdjustSignature/AdjustSigSdk.framework/AdjustSigSdk",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCaptureService/EmbraceCaptureService.framework/EmbraceCaptureService",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCommonInternal/EmbraceCommonInternal.framework/EmbraceCommonInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceConfigInternal/EmbraceConfigInternal.framework/EmbraceConfigInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceConfiguration/EmbraceConfiguration.framework/EmbraceConfiguration",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCore/EmbraceCore.framework/EmbraceCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCoreDataInternal/EmbraceCoreDataInternal.framework/EmbraceCoreDataInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCrash/EmbraceCrash.framework/EmbraceCrash",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceIO/EmbraceIO.framework/EmbraceIO",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceOTelInternal/EmbraceOTelInternal.framework/EmbraceOTelInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceObjCUtilsInternal/EmbraceObjCUtilsInternal.framework/EmbraceObjCUtilsInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceSemantics/EmbraceSemantics.framework/EmbraceSemantics",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceStorageInternal/EmbraceStorageInternal.framework/EmbraceStorageInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceUploadInternal/EmbraceUploadInternal.framework/EmbraceUploadInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/GRDB/GRDB.framework/GRDB",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashCore/KSCrashCore.framework/KSCrashCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashRecording/KSCrashRecording.framework/KSCrashRecording",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashRecordingCore/KSCrashRecordingCore.framework/KSCrashRecordingCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetryApi/OpenTelemetryApi.framework/OpenTelemetryApi",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetrySdk/OpenTelemetrySdk.framework/OpenTelemetrySdk",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/Giphy/GiphyUISDK.framework/GiphyUISDK",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Core/WebEngage.framework/WebEngage",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Location/WELocation.framework/WELocation",
@@ -308,25 +265,6 @@
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AdjustSigSdk.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCaptureService.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCommonInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceConfigInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceConfiguration.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCoreDataInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCrash.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceIO.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceOTelInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceObjCUtilsInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceSemantics.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceStorageInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceUploadInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GRDB.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashRecording.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashRecordingCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetryApi.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetrySdk.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GiphyUISDK.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WebEngage.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WELocation.framework",
@@ -522,7 +460,6 @@
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */,
-				EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */,
 				25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
