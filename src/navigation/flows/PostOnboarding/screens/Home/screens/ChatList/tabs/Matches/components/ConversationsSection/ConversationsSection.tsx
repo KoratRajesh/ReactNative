@@ -22,14 +22,17 @@ import { InfiniteData } from '@tanstack/react-query';
 import NoChatRoomFallback from '../NoChatRoomFallback';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { addMessagesToSQLite } from '@db';
+import {
+  addMessagesToSQLite,
+  getNonEmptyConversationsChatroomsFromSQLite,
+} from '@db';
+import { DatabaseChangeEvent, addDatabaseChangeListener } from 'expo-sqlite';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { colors, dimensions } from '@foundation';
 import { queryClient } from '@providers';
 import styles from './styles';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -42,39 +45,39 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
   });
-  const realm = useRealm();
   const db = useSQLiteContext();
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isEmpty != $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS'],
-      true
-    );
-
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
-    });
-
-    return () => {
-      filteredObjects.removeAllListeners();
+    const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
+      try {
+        if (event == null || event?.tableName === 'chatrooms') {
+          const nonEmptyChatrooms =
+            await getNonEmptyConversationsChatroomsFromSQLite(db);
+          const sortedChatrooms = sortChatRoomList(
+            nonEmptyChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[]
+          );
+          setChatrooms(sortedChatrooms);
+        }
+      } catch (error) {
+        console.error(
+          'Error updating non-empty conversations chatrooms:',
+          error
+        );
+      }
     };
-  }, [realm]);
+
+    updateChatrooms(null);
+
+    const removeListener = addDatabaseChangeListener(updateChatrooms);
+    return () => {
+      removeListener.remove();
+    };
+  }, [db]);
 
   const onceCheck = useRef(true);
 

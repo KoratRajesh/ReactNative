@@ -5,7 +5,8 @@ import { sortChatRoomList, useChatListQuery } from '@hooks';
 import type { Props } from './types';
 import { ChatRoom } from '@types';
 import { useEffect, useState } from 'react';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext, addDatabaseChangeListener } from 'expo-sqlite';
+import { getFriendChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 
 const FriendsList = ({ onTilePress }: Props) => {
   useChatListQuery({
@@ -15,39 +16,30 @@ const FriendsList = ({ onTilePress }: Props) => {
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
-  const realm = useRealm();
-  useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['FRIEND']
-    );
+  const db = useSQLiteContext();
 
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
+  useEffect(() => {
+    const processFriendChatrooms = async () => {
+      try {
+        const dbChatrooms = await getFriendChatroomsFromSQLite(db);
+        const friendChatrooms = dbChatrooms.map((m) =>
           JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
-    });
-    return () => {
-      filteredObjects.removeAllListeners();
+        ) as ChatRoom[];
+
+        setChatrooms(sortChatRoomList(friendChatrooms));
+      } catch (error) {
+        console.error('Error processing friend chatrooms:', error);
+      }
     };
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
-  }, [realm]);
+
+    processFriendChatrooms();
+
+    const removeListener = addDatabaseChangeListener(processFriendChatrooms);
+
+    return () => {
+      removeListener.remove();
+    };
+  }, [db]);
 
   return <TileList data={chatrooms} onTilePress={onTilePress} />;
 };
