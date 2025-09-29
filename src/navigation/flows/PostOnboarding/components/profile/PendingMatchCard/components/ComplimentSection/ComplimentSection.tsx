@@ -117,7 +117,6 @@ const ComplimentSection = ({
       };
     }
   }, [haveFreeCompliment, onScrollEnd, onScrollStart]);
-
   return (
     <Pressable
       style={[styles.wrapper, wrapeprStyles]}

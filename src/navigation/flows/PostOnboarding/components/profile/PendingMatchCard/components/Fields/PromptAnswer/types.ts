@@ -9,4 +9,5 @@ export interface Props {
   nudgeMessage?: string;
   nudgeHighlightedWords?: string[];
   likeSectionButton?: JSX.Element;
+  isPokeProfile?:boolean
 }

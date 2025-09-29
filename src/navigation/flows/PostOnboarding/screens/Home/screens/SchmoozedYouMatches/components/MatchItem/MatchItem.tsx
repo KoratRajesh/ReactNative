@@ -27,6 +27,7 @@ const MatchItem = ({
   isLocked = false,
 }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
+  const isPoke = Boolean(item.matchUserActions.pokeNote);
   const isComplimented = item.matchUserActions.compliments.length > 0;
   const imageOpacity = useSharedValue(0);
   const imageScale = useSharedValue(0.6);
@@ -34,7 +35,7 @@ const MatchItem = ({
 
   const compliment = isComplimented
     ? item.matchUserActions.compliments[0].message
-    : '';
+    : item.matchUserActions.pokeNote || ''; //ui of poke is same as complement so using the same variable
   const isVerified = item.otherUserProfile.isProfileVerified;
   const isCrushMatch = !!item.inviteYourCrushDetails;
   const crushText =
@@ -43,7 +44,7 @@ const MatchItem = ({
       : '♥️ Has a crush on you';
 
   const hasUserAction =
-    (isSuperliked || isComplimented || isCrushMatch) && !isLocked;
+    (isSuperliked || isComplimented || isCrushMatch || isPoke) && !isLocked;
   const gradientColors = isCrushMatch
     ? [colors.semantics.aquaGreen, colors.semantics.aquaGreen]
     : isSuperliked
@@ -137,6 +138,7 @@ const MatchItem = ({
               crushText={crushText}
               gradientColors={gradientColors}
               isCrushMatch={isCrushMatch}
+              isPoke={isPoke}
               isSuperLiked={isSuperliked}
             />
           </View>

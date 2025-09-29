@@ -31,6 +31,8 @@ const NewMatchTile = ({
         return require('@assets/images/chat-list-screen/compliment-s.webp');
       case 'SUPERLIKE':
         return require('@assets/images/chat-list-screen/suopervibe-s.webp');
+      case 'POKE':
+        return require('@assets/images/poke/circularPoke.webp');
       default:
         return null;
     }

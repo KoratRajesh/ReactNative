@@ -115,6 +115,7 @@ import {
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
   usePendingMatches,
+  useResetRenewalOffer,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
@@ -187,6 +188,7 @@ import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMes
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import { constants } from '@foundation';
+import { ProfileBoostEndedModal } from './screens/ProfileBoost';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -273,6 +275,13 @@ const screenConfig = [
   },
   {
     name: 'ShortcutMatch',
+    component: SuggestionScreen,
+    options: {
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'PokeProfile',
     component: SuggestionScreen,
     options: {
       gestureEnabled: false,
@@ -445,6 +454,8 @@ const PostOnboardingFlow = () => {
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
   const [showForceVerifyModal, setShowForceVerifyModal] = useState(false);
+  const [showProfileBoostEndedModal, setShowProfileBoostEndedModal] =
+    useState(false);
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -703,6 +714,18 @@ const PostOnboardingFlow = () => {
               };
             }
           );
+        } else if (keyVal === 'profile_boost_end_ts') {
+          client.setQueryData(QueryKeyGenerator.ProfileBoost(), (prev) => {
+            if (!prev) {
+              return {
+                profileBoostEndTs: dataValue * 1000,
+              };
+            }
+            return {
+              ...prev,
+              profileBoostEndTs: dataValue * 1000,
+            };
+          });
         }
 
         if (
@@ -781,6 +804,34 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, [client, config?.adEvents, initMutate, navigation, user]);
+
+  const { mutateAsync: resetRenewalMutate } = useResetRenewalOffer({
+    onSuccess: () => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRenewalOffer: true,
+          };
+        }
+      );
+    },
+  });
+  const renewalOfferIntevation = ({
+    validity_type,
+  }: {
+    validity_type?: string;
+  }) => {
+    if (validity_type) {
+      resetRenewalMutate({ validity_type });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RenewalOffer,
+        eventName: `Validity type not found`,
+      });
+    }
+  };
 
   const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatchesV2();
@@ -2384,7 +2435,7 @@ const PostOnboardingFlow = () => {
               interventionType: interventionData.type,
               interventionSubType: interventionData.subtype,
             });
-            console.log('>>interventionData', interventionData);
+
             if (interventionData.type === 'SWIGGY_REWARDS') {
               if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
                 surpriseGiftRef.current?.present();
@@ -2396,6 +2447,35 @@ const PostOnboardingFlow = () => {
                 consumed_at: Date.now(),
               });
               break;
+            } else if (interventionData.type === 'PROFILE_BOOST') {
+              if (interventionData.subtype === 'PROFILE_BOOST_ENDED') {
+                client.setQueryData(
+                  QueryKeyGenerator.ProfileBoost(),
+                  (prev) => {
+                    if (!prev) {
+                      return {
+                        matches:
+                          interventionData.modal_meta.other_meta
+                            ?.successful_matches,
+                        profileBoostEndTs: 0,
+                        boostReachText:
+                          interventionData.modal_meta.other_meta
+                            ?.boost_reach_text,
+                      };
+                    }
+                    return {
+                      ...prev,
+                      matches:
+                        interventionData.modal_meta.other_meta
+                          ?.successful_matches,
+                      boostReachText:
+                        interventionData.modal_meta.other_meta
+                          ?.boost_reach_text,
+                    };
+                  }
+                );
+                setShowProfileBoostEndedModal(true);
+              }
             }
             if (interventionData.type === 'ADJUST_EVENTS') {
               docChange.doc.ref.update({
@@ -2793,15 +2873,9 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'RENEWAL_OFFER' &&
               interventionData.subtype === 'TRIGGER'
             ) {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRenewalOffer: true,
-                  };
-                }
-              );
+              const validity_type =
+                interventionData.modal_meta?.other_meta?.validity_type;
+              renewalOfferIntevation({ validity_type });
             } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
@@ -3405,6 +3479,15 @@ const PostOnboardingFlow = () => {
         <BottomSheet ref={weMetGuideSheetRef}>
           <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
         </BottomSheet>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={showProfileBoostEndedModal}
+        >
+          <ProfileBoostEndedModal
+            onDismiss={() => setShowProfileBoostEndedModal(false)}
+          />
+        </Modal>
         {showForceVerifyModal ? (
           <AnimatedView
             style={{

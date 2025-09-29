@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     aspectRatio: 1 / 1,
     height: dimensions[10],
-    justifyContent: 'center',
+    justifyContent: 'center'
   },
   xlNormal: { height: dimensions[11] },
   xlShadowView: {

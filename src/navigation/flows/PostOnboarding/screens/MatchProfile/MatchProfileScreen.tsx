@@ -11,21 +11,15 @@ import { Card, Header, RematchPurchaseSuccess } from './components';
 import { ChatRoomIdProvider } from './providers';
 import type { Props, RematchViewProps } from './types';
 import { StackActions } from '@react-navigation/native';
-import {
-  Modal,
-  Pressable,
-  View,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { Modal, Pressable, View, TouchableOpacity } from 'react-native';
 import { colors, dimensions, borderRadii } from '@foundation';
 import styles from './styles';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  useBlockUserMutation,
   useFetchAvailableItems,
   useFetchInitData,
+  useHideRematchMutation,
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
@@ -85,11 +79,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.usermatchType,
   ]);
 
-  const { mutateAsync: deleteChatroom, isLoading: isDeleting } =
-    useBlockUserMutation({
-      onSuccess: navigateBack,
-    });
-
+  const { mutate: dismissChatroom } = useHideRematchMutation();
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
     onSuccess: (data) => {
       if (data.is_activated_now) {
@@ -165,15 +155,17 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onPressDeleteChatroom = () => {
+  const onPressDismissChatroom = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
-      eventName: 'Delete Chatroom',
+      eventName: 'Dismiss Chatroom',
     });
-    deleteChatroom({
-      userId: matchId,
-      reportedFromFlow: 'expired_match',
+    dismissChatroom({
+      chatRoomId: matchChatRoomId,
     });
+    setTimeout(() => {
+      navigateBack();
+    }, 400);
   };
 
   useEffect(() => {
@@ -233,11 +225,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
             <Show when={showRematch}>
               <RematchView
                 availableRematch={availableRematch}
-                isDeleting={isDeleting}
                 isLoading={isRemathcing}
                 name={name}
                 totalTime={totalTime}
-                onPressDeleteChatroom={onPressDeleteChatroom}
+                onPressDismissChatroom={onPressDismissChatroom}
                 onPressRematch={onPressRematch}
               />
             </Show>
@@ -336,9 +327,8 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
 const RematchView = React.memo(
   ({
     onPressRematch,
-    onPressDeleteChatroom,
+    onPressDismissChatroom,
     isLoading,
-    isDeleting,
     availableRematch,
     totalTime,
     name,
@@ -374,15 +364,10 @@ const RematchView = React.memo(
             onPress={onPressRematch}
           />
           <Pressable
-            style={styles.deleteChatroom}
-            onPress={onPressDeleteChatroom}
+            style={styles.dismissChatroom}
+            onPress={onPressDismissChatroom}
           >
-            <Show when={isDeleting}>
-              <ActivityIndicator color={colors.semantics.cinnamonRedRed_1} />
-            </Show>
-            <StyledText style={styles.deleteChatroomTitle}>
-              Delete chatroom
-            </StyledText>
+            <StyledText style={styles.dismissChatroomTitle}>Dismiss</StyledText>
           </Pressable>
         </View>
       </View>

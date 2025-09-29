@@ -44,6 +44,7 @@ const HumorMatchCard = ({
   isPovCardVisible,
   likeSectionButton,
   onTapPreview,
+  isPokeProfile,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const showPreview = likeSectionButton ? false : true;
@@ -56,7 +57,8 @@ const HumorMatchCard = ({
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
-  const showComplimentSection = variant === 'green' && matchType === 'pending';
+  const showComplimentSection =
+    variant === 'green' && matchType === 'pending' && !isPokeProfile;
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const closePreview = useCallback(() => {

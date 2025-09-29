@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+/*import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -76,3 +76,4 @@ const styles = StyleSheet.create({
 });
 
 export default styles;
+*/

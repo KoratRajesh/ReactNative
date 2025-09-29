@@ -14,7 +14,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { BottomSheet, BottomSheetRef } from '@components';
 import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
-import { SectionType } from '../Compliment/types';
+import { SectionType } from '@api/v1';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -27,6 +27,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    isPokeProfile = false,
   } = route.params;
 
   const onTapClose = () => {
@@ -73,8 +74,8 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge(data?.otherUserProfile.userId);
       if (showModal) {
-        aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
@@ -101,6 +102,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         profileID: profileID,
         userProfile: userProfile,
         onClose: onCloseComplimentScreen,
+        fromAICompliment: false,
       });
     },
     [
@@ -117,11 +119,12 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
 
   const onTapUseAiCompliment = () => {
     aiComplimentGuideSheetRef.current?.dismiss();
-    openCompliment(0, 'AI_HELP');
+    openCompliment(0, 'PHOTO_DUMP');
   };
 
   const onTapCompliment = useCallback(
     (index: number) => {
+      if (isPokeProfile) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.Preview,
         eventName: 'compliment CTA clicked',
@@ -129,7 +132,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       });
       openCompliment(index, field);
     },
-    [field, openCompliment]
+    [isPokeProfile, field, openCompliment]
   );
 
   return (
@@ -140,7 +143,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
           index={index}
           otherUserId={otherUserId}
           section={field}
-          showCompliment={matchType === 'pending'}
+          showCompliment={matchType === 'pending' && !isPokeProfile}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
         />

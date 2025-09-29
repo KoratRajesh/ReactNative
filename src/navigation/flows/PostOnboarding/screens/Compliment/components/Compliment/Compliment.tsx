@@ -1,45 +1,229 @@
 import {
   ComplimentItemData,
   LocalComplimentData,
+  useGetAIComplimentQuery,
   useLocalComplimentData,
-  usePopulateChatInputQuery,
 } from '@hooks';
-import { QueryKeyGenerator, debounce } from '@utils';
-import { Show, StyledText } from '@components';
-import { TextInput, View } from 'react-native';
+import {
+  ActiveComplimentIcon,
+  BotIcon,
+  InActiveComplimentIcon,
+  PrimaryButton,
+  ReloadIcon,
+  Show,
+  StyledText,
+} from '@components';
+import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Props } from './types';
-import { SectionType } from '../../types';
-import TextArea from '../TextArea';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
+import { useSharedValue } from 'react-native-reanimated';
+import Bullets from '@components/oasis/Carousel/Bullets';
+import { AiComplimentMeta, SectionType } from '@api/v1';
+import AnimatedLottieView from 'lottie-react-native';
+import { debounce, QueryKeyGenerator } from '@utils';
+import { AiComplimentModel } from '@hooks/matchData/useGetAIComplimentQuery';
+import { AnalyticsManager, EventEnum } from '@managers';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '../../hooks';
 
 const COMPLIMENT_MAX_LENGTH = 180;
+// const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
 
-export const textMap = {
-  POV_MEMES: 'compatibility memes',
-  PHOTO_DUMP: 'photo dump',
-  PROMPTS: 'prompt',
-  WATCHLIST: 'bingelist',
-  ARTISTS: 'playlist',
-  UGC_MEMES: 'memes',
-  USER_MEME_INSIGHTS: 'personality',
-};
-
-const Compliment = ({ onPressSend }: Props) => {
+const Compliment = ({
+  onPressSend,
+  showAICompliment,
+  matchUserId,
+  fromAICompliment,
+}: Props) => {
+  const clubbedKey = QueryKeyGenerator.AIComplimentData(matchUserId);
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
-  const { data: inputText } = usePopulateChatInputQuery();
-  const initialText = useMemo(() => {
-    if (!localComplimentData) return '';
-    const text = localComplimentData.currentCompliment.complimentDraft;
-    return text;
-  }, [localComplimentData]);
 
-  const [complimentText, setComplimentText] = useState(initialText);
-  const inputRef = useRef<TextInput>(null);
+  const dummyInputRef = useRef<TextInput>(null);
+  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const flatListRef = useRef<FlatList>(null);
+  const prevKeyRef = useRef<string | null>(null);
+  const callInitialAPI = useRef(false);
+  const aiSetKeyRef = useRef<string | null>(null);
+  const typingKeyRef = useRef<string | null>(null);
+
+  const [showAiData, setShowAiData] = useState(fromAICompliment);
+  const [complimentList, setComplimentList] = useState<string[]>(['']);
+  const sharedActiveIndex = useSharedValue(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
+  const [inputHeights, setInputHeights] = useState<Record<number, number>>({});
+  const [useAiButtonTitle, setUseAiButtonTitle] = useState<
+    'Use AI' | 'Make it better'
+  >('Use AI');
+
+  const {
+    data: aiGeneratedData,
+    isFetching,
+    refetchWithParams,
+  } = useGetAIComplimentQuery({
+    otherUserId: matchUserId,
+    enabled: showAICompliment && fromAICompliment,
+  });
+
+  const handleContentSizeChange = (index: number, height: number) => {
+    setInputHeights((prev) => {
+      if (prev[index] === height) return prev;
+      return { ...prev, [index]: height };
+    });
+  };
+
+  const callApiForNewData = useCallback(
+    (section: SectionType, apiMeta: AiComplimentMeta) => {
+      console.log('call refetch api ==> ');
+      refetchWithParams(section, apiMeta);
+    },
+    [refetchWithParams]
+  );
+
+  const getComplimentData = useCallback(() => {
+    if (!localComplimentData) return;
+    const { complimentData, id: section } =
+      localComplimentData.currentCompliment;
+
+    const selectedAsset = complimentData?.complimentedOnAsset;
+    if (!selectedAsset) return;
+
+    const insight_text = complimentData?.meta?.userMemeInsights?.insightText;
+    const watchlistTitle = complimentData?.meta?.watchlist?.name;
+    const artistsName = complimentData?.meta?.artists?.name;
+    const { url, meta, id } = selectedAsset;
+
+    callApiForNewData(section, {
+      id,
+      ...(url && { url }),
+      ...(insight_text && { insight_text }),
+      ...(watchlistTitle && { title: watchlistTitle }),
+      ...(artistsName && { name: artistsName }),
+      ...(meta?.prompt && { prompt: meta.prompt }),
+      ...(meta?.bio && { response: meta.bio }),
+    });
+  }, [callApiForNewData, localComplimentData]);
+
+  const setAiTextInCurrentCompliment = useCallback(
+    ({
+      aiText,
+      option_index,
+      item_index,
+    }: {
+      aiText: string;
+      option_index: number;
+      item_index: number;
+    }) => {
+      setTimeout(() => {
+        queryClient.setQueryData<LocalComplimentData>(
+          QueryKeyGenerator.LocalComplimentData(),
+          (prev: LocalComplimentData) => {
+            const { currentCompliment, complimentableSections } = prev;
+            const updatedCompliment = {
+              ...currentCompliment,
+              aiCompliment: aiText,
+              option_index: option_index,
+              item_index: item_index,
+            };
+            return {
+              ...prev,
+              currentCompliment:
+                currentCompliment.aiCompliment === aiText
+                  ? currentCompliment
+                  : updatedCompliment,
+              complimentableSections: new Map(complimentableSections).set(
+                currentCompliment.id,
+                updatedCompliment
+              ),
+            };
+          }
+        );
+      }, 500);
+    },
+    [queryClient]
+  );
+
+  useEffect(() => {
+    if (!localComplimentData) return;
+    const { complimentData, id: section } =
+      localComplimentData.currentCompliment;
+
+    const selectedAsset = complimentData?.complimentedOnAsset;
+    if (!selectedAsset) return;
+
+    const itemId = selectedAsset.id;
+    const currentKey = `${section}-${itemId}`;
+
+    const itemData = aiGeneratedData?.[section]?.[itemId];
+    const apiData = itemData?.compliments ?? [];
+
+    if (prevKeyRef.current !== currentKey) {
+      setUseAiButtonTitle('Use AI');
+      typingKeyRef.current = '';
+    }
+    if (prevKeyRef.current !== currentKey && apiData.length === 0) {
+      prevKeyRef.current = currentKey;
+      setRetryCount(0);
+      setCurrentIndex(0);
+      setComplimentList(['']);
+      return;
+    }
+    prevKeyRef.current = currentKey;
+    const indexRetryKey = `${section}-${itemId}-${retryCount}-${currentIndex}`;
+    setShowAiData(apiData.length > 0);
+
+    if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
+      const totalRetry = itemData?.retryCount ?? 0;
+      typingKeyRef.current = indexRetryKey;
+      setRetryCount(totalRetry);
+      const sliced = apiData.slice(0, totalRetry + 1);
+      setComplimentList((prev) =>
+        JSON.stringify(prev) !== JSON.stringify(sliced)
+          ? sliced.length > 0
+            ? sliced
+            : ['']
+          : prev
+      );
+      const initialHeights: Record<number, number> = {};
+      apiData.forEach((_, index) => {
+        initialHeights[index] = 40;
+      });
+      setInputHeights(initialHeights);
+
+      const currentIndexKey = `${section}-${itemId}-${currentIndex}`;
+      if (aiSetKeyRef.current !== currentIndexKey) {
+        aiSetKeyRef.current = currentIndexKey;
+        setAiTextInCurrentCompliment({
+          aiText: sliced[currentIndex] ?? '',
+          item_index: currentIndex,
+          option_index: currentIndex,
+        });
+      }
+    }
+
+    if (
+      aiGeneratedData === undefined &&
+      apiData.length === 0 &&
+      fromAICompliment
+    ) {
+      callInitialAPI.current = true;
+      getComplimentData();
+    }
+  }, [
+    aiGeneratedData,
+    complimentList,
+    currentIndex,
+    fromAICompliment,
+    getComplimentData,
+    localComplimentData,
+    retryCount,
+    setAiTextInCurrentCompliment,
+  ]);
 
   const complimentTextSetter = useCallback(
     (text: string) => {
@@ -65,6 +249,34 @@ const Compliment = ({ onPressSend }: Props) => {
           };
         }
       );
+
+      // const selectedAsset =
+      //   currentCompliment.complimentData?.complimentedOnAsset;
+      // if (!selectedAsset) return;
+      // const itemId = selectedAsset.id;
+      // queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
+      //   if (!prev) return prev;
+      //   const sectionData = prev[selectedSection];
+      //   if (!sectionData) return prev;
+      //   const item = sectionData[itemId];
+      //   if (!item) return prev;
+      //   const updatedEdited = Array.from(
+      //     { length: Math.max(item.edited?.length ?? 0, currentIndex + 1) },
+      //     (_, i) => item.edited?.[i] ?? ''
+      //   );
+      //   updatedEdited[currentIndex] = text;
+
+      //   return {
+      //     ...prev,
+      //     [selectedSection]: {
+      //       ...sectionData,
+      //       [itemId]: {
+      //         ...item,
+      //         edited: updatedEdited,
+      //       },
+      //     },
+      //   };
+      // });
     },
     [localComplimentData, queryClient]
   );
@@ -74,48 +286,291 @@ const Compliment = ({ onPressSend }: Props) => {
     complimentTextSetter,
     500
   );
-  const onChangeText = (text: string) => {
-    setComplimentText(text);
-    debouncedSetCompliment(text);
+
+  useEffect(() => {
+    setTimeout(() => {
+      if (complimentList.length > currentIndex) {
+        setUseAiButtonTitle(
+          complimentList[currentIndex].length > 0 ? 'Make it better' : 'Use AI'
+        );
+      }
+    }, 800);
+  }, [complimentList, currentIndex]);
+
+  const { markAiButtonClicked } = useAiComplimentNudgeSheet();
+  const onTapMakeItBetter = () => {
+    markAiButtonClicked(matchUserId);
+    logEvent(EventEnum.RizzCenter, 'Use AI', {
+      complimented_field: localComplimentData?.currentCompliment.id,
+      compliment: complimentList[currentIndex],
+      cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
+    });
+    if (
+      localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
+    ) {
+      setShowAiData(true);
+      getComplimentData();
+    }
+  };
+
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          otherUserId: matchUserId,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: showAICompliment,
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [matchUserId, showAICompliment, userType]
+  );
+
+  const onRetry = () => {
+    if (isFetching) return;
+    const count = retryCount + 1;
+    if (!localComplimentData) return;
+    const { complimentData, id: section } =
+      localComplimentData.currentCompliment;
+    const selectedAsset = complimentData?.complimentedOnAsset;
+    if (!selectedAsset) return;
+
+    logEvent(EventEnum.RizzCenter, 'Retry Button', {
+      compliment:
+        complimentList.length > currentIndex
+          ? complimentList[currentIndex]
+          : '',
+      complimented_field: section,
+      section,
+      retryCount: count,
+      item_index: currentIndex + 1,
+    });
+
+    setRetryCount((prev) => prev + 1);
+    const itemId = selectedAsset.id;
+    queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
+      if (!prev) return prev;
+      const sectionData = prev[section];
+      if (!sectionData) return prev;
+      const item = sectionData[itemId];
+      if (!item) return prev;
+      return {
+        ...prev,
+        [section]: {
+          ...sectionData,
+          [itemId]: {
+            ...item,
+            retryCount: (item.retryCount ?? 0) + 1,
+          },
+        },
+      };
+    });
+    setTimeout(() => {
+      flatListRef.current?.scrollToIndex({
+        index: count,
+        animated: true,
+      });
+    }, 500);
   };
 
   useEffect(() => {
-    setComplimentText(initialText);
-  }, [initialText]);
-
-  useEffect(() => {
-    if (inputText) {
-      setComplimentText(inputText.text);
-      complimentTextSetter(inputText.text);
-      queryClient.setQueryData(QueryKeyGenerator.PopulateChatInput(), () => {
-        return null;
+    if (complimentList.length > 0 && showAICompliment) {
+      requestAnimationFrame(() => {
+        inputRefs.current[currentIndex]?.focus();
       });
     }
-  }, [complimentTextSetter, inputText, queryClient]);
+  }, [complimentList, currentIndex, showAICompliment]);
+
+  useEffect(() => {
+    if (!showAICompliment || complimentList.length === 0) return;
+    const inputToFocus = inputRefs.current[currentIndex];
+    if (inputToFocus) {
+      const id = setTimeout(() => inputToFocus.focus(), 150);
+      return () => clearTimeout(id);
+    }
+  }, [currentIndex, complimentList.length, showAICompliment]);
+
+  const handleEditMessage = (index: number, newMessage: string) => {
+    setComplimentList((prev) =>
+      prev.map((item, i) => (i === index ? newMessage : item))
+    );
+    debouncedSetCompliment(newMessage);
+  };
+
+  const renderItem = ({ item, index }: { item: string; index: number }) => {
+    const dynamicHeight = inputHeights[index] ?? 44;
+    return (
+      <View style={styles.textInputWrapper}>
+        <TextInput
+          ref={(ref) => {
+            inputRefs.current[index] = ref;
+          }}
+          multiline
+          maxLength={COMPLIMENT_MAX_LENGTH}
+          numberOfLines={8}
+          placeholder={`Say something nice :)`}
+          placeholderTextColor={colors.typography.tDisabled}
+          textAlignVertical="top"
+          value={item}
+          style={[
+            styles.input,
+            {
+              paddingRight: showLimitText ? 34 : 0,
+              minHeight: dynamicHeight,
+            },
+          ]}
+          onChangeText={(text) => handleEditMessage(index, text)}
+          onContentSizeChange={(e) =>
+            handleContentSizeChange(index, e.nativeEvent.contentSize.height)
+          }
+        />
+      </View>
+    );
+  };
+
+  const { messageLength, showLimitText } = useMemo(() => {
+    const length = complimentList[currentIndex]?.length ?? 0;
+    return {
+      messageLength: length,
+      showLimitText: length >= COMPLIMENT_MAX_LENGTH - 50,
+    };
+  }, [complimentList, currentIndex]);
+
+  useEffect(() => {
+    if (complimentList.length === 0) {
+      setCurrentIndex(0);
+      return;
+    }
+    if (currentIndex >= complimentList.length) {
+      setCurrentIndex(complimentList.length - 1);
+    }
+  }, [complimentList.length, currentIndex]);
+
+  const callSendMessage = () => {
+    onPressSend(complimentList[currentIndex]);
+  };
+
+  const viewabilityConfig = { viewAreaCoveragePercentThreshold: 88 };
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      const index = viewableItems[0].index ?? 0;
+      console.log(index);
+      sharedActiveIndex.value = index;
+      if (index !== currentIndex) {
+        setCurrentIndex(index);
+      }
+    }
+  }).current;
 
   return (
     <View style={styles.wrapper}>
-      <TextArea
-        ref={inputRef}
-        autoFocus
-        blurOnSubmit={false}
-        isTextEmpty={complimentText.length === 0}
-        maxLength={COMPLIMENT_MAX_LENGTH}
-        placeholder={`Say something nice :)`}
-        placeholderTextColor={colors.typography.tDisabled}
-        value={complimentText}
-        onChangeText={onChangeText}
-        onPress={() => {
-          onPressSend(
-            localComplimentData?.currentCompliment.complimentDraft ?? ''
-          );
-        }}
-      />
-      <Show when={complimentText.length >= COMPLIMENT_MAX_LENGTH - 50}>
-        <StyledText style={styles.remainingCount} variant="b2-m">
-          {COMPLIMENT_MAX_LENGTH - complimentText.length}
-        </StyledText>
+      <Show
+        when={!isFetching}
+        fallback={
+          <>
+            <TextInput
+              ref={dummyInputRef}
+              autoFocus
+              maxLength={0}
+              style={styles.dummyInput}
+            />
+            <AnimatedLottieView
+              autoPlay
+              cacheComposition
+              loop
+              source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+              style={styles.shimmerLottie}
+            />
+          </>
+        }
+      >
+        <FlatList
+          ref={flatListRef}
+          horizontal
+          pagingEnabled
+          data={complimentList}
+          extraData={currentIndex}
+          keyExtractor={(_, index) => index.toString()}
+          renderItem={renderItem}
+          showsHorizontalScrollIndicator={false}
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
+        />
       </Show>
+      {showLimitText ? (
+        <StyledText style={styles.remainingCount} variant="b2-m">
+          {COMPLIMENT_MAX_LENGTH - messageLength}
+        </StyledText>
+      ) : null}
+      <Show when={complimentList.length > 1 && showAICompliment}>
+        <View style={{ paddingTop: 4 }}>
+          <Bullets
+            activeIndex={sharedActiveIndex}
+            color={colors.typography.blueDisabled_2}
+            count={complimentList.length}
+            disabledColor={colors.divider.dividerBlueDiv}
+          />
+        </View>
+      </Show>
+      <View style={styles.buttonsWrap}>
+        <Show when={!isFetching && showAICompliment}>
+          <Show
+            when={showAiData}
+            fallback={
+              <PrimaryButton
+                borderWidth={0}
+                icon={<BotIcon size={18} />}
+                label={useAiButtonTitle}
+                size="m2"
+                onPress={onTapMakeItBetter}
+              />
+            }
+          >
+            <Show when={retryCount < 2 && !isFetching}>
+              <PrimaryButton
+                borderWidth={0}
+                icon={<ReloadIcon size={12} />}
+                label="Retry"
+                size="m2"
+                onPress={onRetry}
+              />
+            </Show>
+          </Show>
+          <Show when={retryCount < 2 && !isFetching}>
+            <View style={styles.divider} />
+          </Show>
+        </Show>
+        <Pressable
+          disabled={!isFetching && messageLength === 0}
+          style={styles.iconView}
+          onPress={callSendMessage}
+        >
+          <Show
+            when={messageLength > 0}
+            fallback={
+              <InActiveComplimentIcon
+                color={colors.primary.blueShadesBlue_8}
+                size={dimensions[6]}
+              />
+            }
+          >
+            <ActiveComplimentIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[6]}
+            />
+          </Show>
+        </Pressable>
+      </View>
     </View>
   );
 };

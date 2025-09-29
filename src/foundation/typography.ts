@@ -79,6 +79,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 20,
   },
+  'h4-i': {
+    fontSize: 14,
+    fontFamily: GTMaruFont.ItalicBold,
+    letterSpacing: 0,
+    lineHeight: 20,
+  },
   'b-ultra': {
     fontSize: 17,
     fontFamily: GTMaruFont.Medium,

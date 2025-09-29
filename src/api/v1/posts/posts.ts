@@ -44,6 +44,7 @@ const getSwipeableContent = async ({
   abortSignal,
   authToken,
   hasVideo = true,
+  memesInCache = 0,
 }: SwipeableContentAPIPayload) => {
   const transformBulkNotificationMessages = (
     messages?: CsNotifMessageRaw[]
@@ -55,7 +56,7 @@ const getSwipeableContent = async ({
     return transformedData.filter((item) => item !== undefined);
   };
   const { data } = await fetcher<SwipeableContentAPIRawResponse>(
-    `${PATH_PREFIX}/fetch?v=${hasVideo}`,
+    `${PATH_PREFIX}/fetch?v=${hasVideo}&left_in_cache=${memesInCache}`,
     {
       headers: getHeaders({ authToken }),
       signal: abortSignal,
@@ -101,6 +102,11 @@ const getSwipeableContent = async ({
             csMessages: transformBulkNotificationMessages(
               item.action_meta.cs_messages
             ),
+          }
+        : undefined,
+      promoMeta: item.promo_meta
+        ? {
+            exhaustionLimit: item.promo_meta.exhaustion_limit,
           }
         : undefined,
     } satisfies SwipeableItemBase;

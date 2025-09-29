@@ -3,6 +3,7 @@ import type { ChatRoom } from '@types';
 const QueryKeyGenerator = {
   // Chat data
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
+  PokeProfiles: () => ['poke-profiles'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
   CsChatRoom: () => ['cs', 'chatRoom', 'support'],
   NotificationCenterTopics: () => ['notification', 'center', 'topics'],
@@ -218,7 +219,19 @@ const QueryKeyGenerator = {
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
   NavigationState: () => ['navigation', 'state'],
   AICompliment: (otherUserId: number) => ['ai', 'compliment', otherUserId],
+  PokeAICompliment: (otherUserId: number) => [
+    'ai',
+    'compliment',
+    'poke',
+    otherUserId,
+  ],
+  AIComplimentData: (otherUserId: number) => [
+    'ai-compliment-data',
+    otherUserId,
+  ],
   ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
+  AIComplimentFooter: (otherUserId: number) => ['ai', 'footer', otherUserId],
+  ProfileBoost: () => ['profile', 'boost'],
 } as const;
 
 export default QueryKeyGenerator;
