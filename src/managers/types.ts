@@ -340,4 +340,8 @@ export enum EventEnum {
   ProfileBoostPopUp = 'Profile Boost Popup',
   ProfileBoostActivated = 'Profile Boost Activated',
   ProfileBoostRelaunchPopup = 'Profile Boost Relaunch Popup',
+  ProfileBoostWidget = 'Profile Boost Widget',
+
+  //Renewal Offer
+  RenewalOffer = 'Renewal Offer',
 }

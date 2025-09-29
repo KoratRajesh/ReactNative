@@ -115,6 +115,7 @@ import {
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
   usePendingMatches,
+  useResetRenewalOffer,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
@@ -820,6 +821,34 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, [client, config?.adEvents, initMutate, navigation, user]);
+
+  const { mutateAsync: resetRenewalMutate } = useResetRenewalOffer({
+    onSuccess: () => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRenewalOffer: true,
+          };
+        }
+      );
+    },
+  });
+  const renewalOfferIntevation = ({
+    validity_type,
+  }: {
+    validity_type?: string;
+  }) => {
+    if (validity_type) {
+      resetRenewalMutate({ validity_type });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RenewalOffer,
+        eventName: `Validity type not found`,
+      });
+    }
+  };
 
   const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatchesV2();
@@ -2861,15 +2890,9 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'RENEWAL_OFFER' &&
               interventionData.subtype === 'TRIGGER'
             ) {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRenewalOffer: true,
-                  };
-                }
-              );
+              const validity_type =
+                interventionData.modal_meta?.other_meta?.validity_type;
+              renewalOfferIntevation({ validity_type });
             } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'

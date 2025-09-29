@@ -1,12 +1,3 @@
-export type SectionType =
-  | 'POV_MEMES'
-  | 'PHOTO_DUMP'
-  | 'PROMPTS'
-  | 'WATCHLIST'
-  | 'ARTISTS'
-  | 'UGC_MEMES'
-  | 'USER_MEME_INSIGHTS'
-  | 'AI_HELP';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '../../types';
 

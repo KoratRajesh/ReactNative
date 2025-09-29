@@ -185,6 +185,7 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
                   groupType: 'BOOST_PROFILE',
                   isSwipeable: true,
                   onSuccess: onPaymentSuccess,
+                  source: 'Boost Profile Meme Intro Card',
                 },
               });
             }

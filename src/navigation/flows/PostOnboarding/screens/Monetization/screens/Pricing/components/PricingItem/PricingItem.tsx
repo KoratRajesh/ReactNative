@@ -93,7 +93,7 @@ const PricingItem = ({
               plan,
               label,
               skus.filter(
-                (item) => item?.productSkuId === plan?.productSkuId
+                (item) => item?.basePlanIdentifier === plan?.basePlanIdentifier
               )[0]
             );
           }}

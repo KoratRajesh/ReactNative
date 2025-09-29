@@ -1095,6 +1095,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            fromAICompliment: false,
           });
         }, 100);
       }
@@ -1308,16 +1309,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { updateProfileView, canShowNudge, markNudgeShown } =
     useAiComplimentNudgeSheet();
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+
   const onTapUseAiCompliment = () => {
     aiComplimentGuideSheetRef.current?.dismiss();
     navigation.navigate('Compliment', {
       startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
       index: 0,
-      section: 'AI_HELP',
+      section: 'PHOTO_DUMP',
       flow: 'normal',
       nudgePrompted,
       profileID: profileId,
       userProfile: shortcutProfile,
+      fromAICompliment: true,
     });
   };
 
@@ -1325,8 +1328,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (localMatchData?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge(localMatchData?.otherUserProfile.userId);
       if (showModal) {
-        aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
@@ -1352,6 +1355,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           profileID: profileId,
           userProfile: shortcutProfile,
           onClose: onCloseComplimentScreen,
+          fromAICompliment: false,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -1436,11 +1440,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
-            otherUserGender === 'Female' && userDetails?.gender === 'Male',
+            otherUserGender === 'Female' &&
+            userDetails?.gender === 'Male' &&
+            (initData?.isAiComplimentEnabled ?? false),
         },
       });
     },
-    [userDetails?.gender, userType]
+    [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
   );
 
   useEffect(() => {

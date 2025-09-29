@@ -146,6 +146,28 @@ export interface AIConsumptionDataRaw {
   item_url: string;
 }
 
+export type PostPurchaseDropOffResponse = BaseSuccessResponse;
+export type PostPurchaseDropOffPayload = BaseFetchPayload & {
+  payload: PurchaseDropOffPayload;
+};
+export type PurchaseDropOffPayload = {
+  drop_off_type: number;
+  flow_name: string;
+  product_details: {
+    base_plan_identifier: string;
+    is_offer: boolean;
+    offer_identifier: string;
+    price: number;
+    product_group_type: string;
+    product_sku_id: string;
+    product_type: string;
+    validity_type: string;
+  };
+  screen_name: string;
+  source_name: string;
+  time_spent_ms: number;
+};
+
 export type SaveOfferInteractionPayload = BaseFetchPayload & {
   payload: {
     flow: IOfferFlow;
@@ -164,6 +186,10 @@ export type FetchOfferLimitsPayload = BaseFetchPayload;
 
 export type PostOfferLimitsPayload = BaseFetchPayload & {
   offer_group_name: OfferLimitName;
+};
+
+export type PostResetRenewalOfferPayload = BaseFetchPayload & {
+  validity_type: string;
 };
 
 export type OfferLimitName = 'PREMIUM_OFFERS';

@@ -10,7 +10,7 @@ import useButtonStyleProps from './useButtonStyleProps';
 
 import styles from './styles';
 import colorSchemes from './colorSchemes';
-import { borderRadii } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -65,6 +65,7 @@ const IconButton = ({
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
+      hitSlop={dimensions[4]}
       testID={testID}
       style={[
         styles.wrapper,

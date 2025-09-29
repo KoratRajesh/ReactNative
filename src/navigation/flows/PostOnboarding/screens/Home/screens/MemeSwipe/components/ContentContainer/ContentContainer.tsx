@@ -26,6 +26,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
+import BoostProfileWidget from '../BoostProfileWidget';
 import CardStack from '../CardStack';
 import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
@@ -35,14 +36,14 @@ import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
 import { Props } from './types';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
-import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -553,6 +554,19 @@ const ContentContainer = ({
   const onPressRetry = useCallback(() => {
     refetch();
   }, [refetch]);
+
+  const onPressBoostProfileWidget = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ProfileBoostWidget,
+      eventName: 'Clicked CTA',
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
+  }, [navigation]);
   const onPokeHeaderPress = useCallback(() => {
     navigation.navigate('SchmoozedYou');
     setHidePokeHeader(true);
@@ -576,6 +590,9 @@ const ContentContainer = ({
               <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
             </MatchWidgetVisibilityDetector>
             <LockedInsightsWidget onPress={onPressInsightWidget} />
+            <BoostProfileWidget
+              onPressBoostProfileWidget={onPressBoostProfileWidget}
+            />
           </>
         ))}
       <Show

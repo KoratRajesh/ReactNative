@@ -102,6 +102,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
+  const { data: availableItems } = useFetchAvailableItems({
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
   const { openBoostProfile } = route.params;
   const { data: profileBoostData } = useProfileBoostQuery({});
   const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
@@ -116,10 +119,25 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
         setIsBoostProfileInfoModalVisible(true);
       } else {
-        setIsActivateBoostModalVisible(true);
+        if (availableItems?.itemsAvailable.boostProfile ?? 0 > 0) {
+          setIsActivateBoostModalVisible(true);
+        } else {
+          navigation.navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType: 'BOOST_PROFILE',
+              isSwipeable: true,
+            },
+          });
+        }
       }
     }
-  }, [openBoostProfile, profileBoostData]);
+  }, [
+    availableItems?.itemsAvailable.boostProfile,
+    navigation,
+    openBoostProfile,
+    profileBoostData,
+  ]);
 
   const PREMIUM_MAP: PremiumMap = useMemo(() => {
     if (pokeProfiles?.length) {
@@ -204,9 +222,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   };
 
   // Data fetching with optimized options
-  const { data: availableItems } = useFetchAvailableItems({
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-  });
+
   const { data: user } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],

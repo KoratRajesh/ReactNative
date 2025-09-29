@@ -43,5 +43,6 @@ export interface ModalMeta {
     successful_matches?: { photo_url: string }[];
     views_count?: number;
     boost_reach_text?: string;
+    validity_type?: string;
   };
 }
