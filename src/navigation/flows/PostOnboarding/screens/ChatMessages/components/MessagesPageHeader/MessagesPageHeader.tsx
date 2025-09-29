@@ -22,15 +22,23 @@ const MessagesPageHeader = ({
         size="md"
         onPress={onBackPress}
       />
-      <Pressable style={styles.headingWrapper} onPress={onProfilePress}>
-        {/* TODO: Use image icon component here */}
-        {<FastImage source={{ uri: avatarUrl }} style={styles.image} />}
-        <View style={{ gap: dimensions[1] }}>
-          <OutlinedText debounce variant="h3-pro">
-            {name}
-          </OutlinedText>
-        </View>
-      </Pressable>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'flex-start',
+          justifyContent: 'flex-start',
+        }}
+      >
+        <Pressable style={styles.headingWrapper} onPress={onProfilePress}>
+          {/* TODO: Use image icon component here */}
+          {<FastImage source={{ uri: avatarUrl }} style={styles.image} />}
+          <View style={{ gap: dimensions[1] }}>
+            <OutlinedText debounce variant="h3-pro">
+              {name}
+            </OutlinedText>
+          </View>
+        </Pressable>
+      </View>
       {rightButton}
     </View>
   );

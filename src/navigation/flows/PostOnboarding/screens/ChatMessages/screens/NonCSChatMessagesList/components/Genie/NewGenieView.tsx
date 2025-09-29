@@ -21,9 +21,11 @@ import {
   Dimensions,
   FlatList,
   Image,
+  LayoutAnimation,
   Platform,
   Pressable,
   TouchableOpacity,
+  UIManager,
   View,
 } from 'react-native';
 import {
@@ -81,7 +83,6 @@ import { BlurView } from 'expo-blur';
 import FastImage from '@d11/react-native-fast-image';
 import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
 import { LinearGradient } from 'expo-linear-gradient';
-import LottieView from 'lottie-react-native';
 import MagicWand from '@components/oasis/Icon/MagicWand';
 import { Message } from '@types';
 import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
@@ -91,6 +92,14 @@ import { getSessionId } from '@hooks/genie/createSingleReadQuery';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
 const THRESHOLD_MESSAGES = 50;
+// Enable LayoutAnimation on Android
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 const NewGenieView = forwardRef<
   {
     getMessages: () => Message[];
@@ -208,6 +217,26 @@ const NewGenieView = forwardRef<
     const messages = useMemo(() => {
       return aiMessages?.pages?.flat() || [];
     }, [aiMessages]);
+
+    const prevMessagesLength = useRef(0);
+
+    // Trigger smooth animation when new messages are added
+    useEffect(() => {
+      const currentLength = messages.length;
+      if (currentLength > prevMessagesLength.current) {
+        LayoutAnimation.configureNext({
+          duration: 300,
+          create: {
+            type: LayoutAnimation.Types.easeInEaseOut,
+            property: LayoutAnimation.Properties.opacity,
+          },
+          update: {
+            type: LayoutAnimation.Types.easeInEaseOut,
+          },
+        });
+      }
+      prevMessagesLength.current = currentLength;
+    }, [lastMessageDetails, messages.length, selfId]);
     const sendMessage = useCallback(
       (
         type: ActionType | null,
@@ -328,7 +357,9 @@ const NewGenieView = forwardRef<
             isRetry: isRetry,
           });
           setLastMessageDetails(transformGenieMessage(messageWithModel));
-          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+          setTimeout(() => {
+            flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+          }, 100);
           clearAiHelperCallback?.();
         }, 500);
         if (isRetry) {
@@ -883,7 +914,7 @@ const NewGenieView = forwardRef<
                               marginTop: index ? dimensions[4] : 0,
                               borderRadius: borderRadii.sm,
                               paddingRight: dimensions[4],
-                              backgroundColor: colors.background.lightGreyish,
+                              // backgroundColor: colors.background.lightGreyish,
                               padding: dimensions[2],
                             }}
                           >
@@ -1107,38 +1138,8 @@ const NewGenieView = forwardRef<
         if (!item) return null;
         const { content } = item;
         const isLastMessage = index === 0;
-        if (isLastMessage && !!lastMessageDetails) {
-          return (
-            <AnimatedView key={item.messageId}>
-              <View style={styles.messageContainer}>
-                {item.sender == selfId && <View style={styles.flexSpacer} />}
-                {item.sender == selfId ? (
-                  <Pressable style={styles.userMessageContainer}>
-                    <View style={styles.userMessageTriangle}>
-                      <RightAngleTriangle
-                        color={colors.background.white}
-                        size={dimensions[3]}
-                      />
-                    </View>
-                    {content?.messages?.map(({ text }: { text: string }) => (
-                      <StyledText
-                        key={text}
-                        style={{ color: colors.typography.vampireBlack }}
-                        variant="b2-m"
-                      >
-                        {text}
-                      </StyledText>
-                    ))}
-                  </Pressable>
-                ) : (
-                  renderOtherUserMessage(item, index)
-                )}
-                {item.sender != selfId && <View style={{ flex: 1 }} />}
-              </View>
-            </AnimatedView>
-          );
-        }
-        return (
+
+        const messageContent = (
           <View style={styles.messageContainer}>
             {item.sender == selfId && <View style={styles.flexSpacer} />}
             {item.sender == selfId ? (
@@ -1165,6 +1166,14 @@ const NewGenieView = forwardRef<
             {item.sender != selfId && <View style={{ flex: 1 }} />}
           </View>
         );
+
+        if (isLastMessage && !!lastMessageDetails) {
+          return (
+            <AnimatedView key={item.messageId}>{messageContent}</AnimatedView>
+          );
+        }
+
+        return messageContent;
       },
       [lastMessageDetails, renderOtherUserMessage, selfId]
     );
@@ -1259,12 +1268,15 @@ const NewGenieView = forwardRef<
           inverted
           contentContainerStyle={styles.flatListContentContainer}
           data={messages}
+          initialNumToRender={10}
           keyExtractor={keyExtractor}
           keyboardShouldPersistTaps="handled"
           maxToRenderPerBatch={20}
+          removeClippedSubviews={Platform.OS === 'android'}
           renderItem={renderItem}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
+          windowSize={10}
           ListFooterComponent={
             messages.length ? (
               <AiListHeader
@@ -1282,19 +1294,13 @@ const NewGenieView = forwardRef<
                 !!lastMessageDetails && lastMessageDetails?.sender == selfId
               }
             >
-              <LottieView
-                autoPlay
-                renderMode="HARDWARE"
-                resizeMode="cover"
-                source={{ uri: AI_THINKING_LOTTIE }}
-                style={{
-                  height: 68 * 1.02,
-                  width: 176 * 1.02,
-                  marginBottom: dimensions[3],
-                }}
-              />
+              <LottieAnimatedView />
             </Show>
           }
+          maintainVisibleContentPosition={{
+            minIndexForVisible: 0,
+            autoscrollToTopThreshold: 100,
+          }}
           onEndReached={onEndReached}
         />
 
@@ -1454,7 +1460,33 @@ const NewGenieView = forwardRef<
     );
   }
 );
-
+const LottieAnimatedView = React.memo(() => {
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }, 300);
+  }, [opacity]);
+  return (
+    <Animated.View style={{ opacity: opacity }}>
+      <AnimatedLottieView
+        autoPlay
+        renderMode="HARDWARE"
+        resizeMode="cover"
+        source={{ uri: AI_THINKING_LOTTIE }}
+        style={{
+          height: 68 * 1.02,
+          width: 176 * 1.02,
+          marginBottom: dimensions[3],
+        }}
+      />
+    </Animated.View>
+  );
+});
 const AiListHeader = React.memo(
   ({ otherUserData, avatarUrl }: AiListHeaderProps) => {
     return (
@@ -1688,7 +1720,7 @@ const AskAiBottomSheet = React.memo(
                 <TouchableOpacity
                   style={{
                     height: 130,
-                    borderRadius: borderRadii.md,
+                    borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: colors.monoVariants.chillGrey_1,
                   }}
@@ -1725,7 +1757,7 @@ const AskAiBottomSheet = React.memo(
                 <TouchableOpacity
                   style={{
                     height: 130,
-                    borderRadius: borderRadii.md,
+                    borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: colors.monoVariants.chillGrey_1,
                   }}
@@ -1773,7 +1805,7 @@ const AskAiBottomSheet = React.memo(
                   disabled={!notRepliedToPreviousMesssage}
                   style={{
                     height: 130,
-                    borderRadius: borderRadii.md,
+                    borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
                       ? colors.monoVariants.chillGrey_1
@@ -1831,7 +1863,7 @@ const AskAiBottomSheet = React.memo(
                   disabled={!notRepliedToPreviousMesssage}
                   style={{
                     height: 130,
-                    borderRadius: borderRadii.md,
+                    borderRadius: 15,
                     padding: dimensions[4],
                     backgroundColor: notRepliedToPreviousMesssage
                       ? colors.monoVariants.chillGrey_1
@@ -2066,20 +2098,32 @@ const AskAiLanguageBottomSheet = React.memo(
 
 const AnimatedView = React.memo(
   ({ children }: { children: React.ReactNode }) => {
-    const translateY = useRef(new Animated.Value(120)).current;
+    const translateY = useRef(new Animated.Value(80)).current;
+    const opacity = useRef(new Animated.Value(0)).current;
+
     useEffect(() => {
       Animated.parallel([
         Animated.spring(translateY, {
           toValue: 0,
-          stiffness: 150,
-          damping: 15,
-          mass: 1,
+          tension: 100,
+          friction: 8,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 400,
           useNativeDriver: true,
         }),
       ]).start();
-    }, [translateY]);
+    }, [translateY, opacity]);
+
     return (
-      <Animated.View style={{ transform: [{ translateY: translateY }] }}>
+      <Animated.View
+        style={{
+          transform: [{ translateY: translateY }],
+          opacity: opacity,
+        }}
+      >
         {children}
       </Animated.View>
     );
