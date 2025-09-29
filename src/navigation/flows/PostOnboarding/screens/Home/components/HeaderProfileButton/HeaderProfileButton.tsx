@@ -1,7 +1,11 @@
 import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { Suspense, useEffect, useRef } from 'react';
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useProfileBoostQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
@@ -14,6 +18,8 @@ const HeaderProfileButton = ({ onPress }: Props) => {
   });
 
   const { data: availableItems } = useFetchAvailableItems({});
+
+  const { data: profileBoostData } = useProfileBoostQuery({});
 
   useEffect(() => {
     // makes the sequence loop
@@ -42,6 +48,14 @@ const HeaderProfileButton = ({ onPress }: Props) => {
     </Suspense>
   );
 
+  const timeLeft =
+    profileBoostData?.profileBoostEndTs &&
+    profileBoostData.profileBoostEndTs - Date.now();
+  const timeLeftInMinutes = timeLeft ? Math.floor(timeLeft / 60 / 1000) : 0;
+
+  const isProfileBoostActive =
+    profileBoostData?.profileBoostEndTs &&
+    profileBoostData.profileBoostEndTs > Date.now();
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       {renderedIcon}
@@ -51,6 +65,9 @@ const HeaderProfileButton = ({ onPress }: Props) => {
           <StyledText variant="c1-m">{percentComplete}%</StyledText>
         </Animated.View>
       )}
+      {isProfileBoostActive ? <Animated.View style={styles.timeLeftWrapper}>
+          <StyledText variant="c1-m">{timeLeftInMinutes}m</StyledText>
+        </Animated.View> : null}
     </Pressable>
   );
 };

@@ -1,5 +1,6 @@
-import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   image: {
@@ -17,6 +18,19 @@ const styles = StyleSheet.create({
     bottom: 1,
     height: 16,
     left: 0,
+    position: 'absolute',
+    width: 28,
+  },
+  timeLeftWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.semantics.cosmicYellowYellow_1,
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    bottom: 1,
+    height: 16,
+    left: 8,
     position: 'absolute',
     width: 28,
   },
