@@ -15,6 +15,7 @@ const BingeListField = ({
   onAddItem,
   likeSectionButton,
   onTapPreview,
+  isPokeProfile
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const interestList = data.map((artist) => ({
@@ -58,7 +59,7 @@ const BingeListField = ({
     );
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending';
+  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const placeholders = Array(4).fill({});
   const renderEmptyCards = ({ index }) => {

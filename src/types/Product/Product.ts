@@ -1,4 +1,36 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type PurchaseFlowSourceName =
+  | 'Profilerec Supervibes'
+  | 'Profilerec Compliments'
+  | 'Match Chatroom'
+  | 'Popular profile'
+  | 'FAQ'
+  | 'Empty Chats Tab'
+  | 'Meme Exhaustion'
+  | 'TwoX Profiles Card'
+  | 'Empty Schmoozed You Tab'
+  | 'Shortcut screen'
+  | 'Rematch screen'
+  | 'Memes Exhaustion'
+  | 'Shortcut Nudge'
+  | 'Profilerec Poke'
+  | 'Profile Landing Page'
+  | 'Profile Landing Page Offer'
+  | 'Boost Profile Meme Intro Card'
+  | 'Profile Boost Ended Modal';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type ExhaustionFlowSourceName =
+  | 'Compliment Exhaustion'
+  | 'Supervibe Exhaustion';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type PremiumDiscountFlowSourceName =
+  | 'Subscription Offer Bottom Sheet (Supervibe drop off)'
+  | 'Subscription Offer Bottom Sheet (Compliment drop off)';
+
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
   | 'CHOCOLATE'
@@ -15,8 +47,10 @@ export type NormalPurchasableGroupTypes =
   | 'SUBSCRIPTION'
   | 'SUPERLIKE'
   | 'SHORTCUT_PROFILE'
-  | 'REMATCH'
-  | 'TWO_X_MEMES';
+  | 'TWO_X_MEMES'
+  | 'POKE'
+  | 'BOOST_PROFILE'
+  | 'REMATCH';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

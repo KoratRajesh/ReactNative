@@ -63,7 +63,7 @@ const genderMap = {
   'Non-Binary': 'two-x-nb',
 };
 
-const LastMemeCard = ({ variant, isFirstCard }: Props) => {
+const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
@@ -147,7 +147,10 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Get 2x memes v2',
-        properties: { variant },
+        properties: {
+          variant,
+          exhaustion_limit: exhaustionLimit,
+        },
       });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -185,10 +188,11 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
         properties: {
           enough_profiles: exhaustionEnoughProfiles,
           cta_variant: buttonTitle.toLowerCase(),
+          exhaustion_limit: exhaustionLimit,
         },
       });
     }
-  }, [buttonTitle, exhaustionEnoughProfiles, isFirstCard]);
+  }, [buttonTitle, exhaustionEnoughProfiles, exhaustionLimit, isFirstCard]);
 
   useEffect(() => {
     if (!!type && !!invoiceTitle) {

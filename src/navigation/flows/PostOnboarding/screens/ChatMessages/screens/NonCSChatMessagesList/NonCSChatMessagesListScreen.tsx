@@ -63,7 +63,13 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  constants,
+  dimensions,
+} from '@foundation';
 import {
   useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
@@ -121,8 +127,6 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
@@ -1167,9 +1171,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventName: 'Chatroom Opened',
       properties: {
         chatRoomId,
+        is_poke: data?.u1MatchActionType == 'POKE',
       },
     });
-  }, [chatRoomId]);
+  }, [chatRoomId, data?.u1MatchActionType]);
 
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
@@ -1239,12 +1244,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const msLeft = useMemo(() => {
     return (
-      (data?.expireAfter ?? (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS) -
-      Date.now()
+      (data?.expireAfter ??
+        (route.params.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now()
     );
   }, [data?.expireAfter, route.params.createdOn]);
   const hoursLeft = useMemo(() => {
-    return Math.floor(msLeft / MS_IN_HOUR);
+    return Math.floor(msLeft / constants.MS_IN_HOUR);
   }, [msLeft]);
   const showTimerHeader = useMemo(() => {
     const isDeleted =
@@ -1419,14 +1424,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               </StyledText>
             )}
           </View>
-          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-            <FastImage
-              source={require('@images/common/doodle-black.webp')}
-              style={styles.doodle}
-            />
-            {isDeleted ||
-            isSchmoozeStoriesChatRoom ||
-            chatRoomDetailsLoading ? (
+
+          {isDeleted || isSchmoozeStoriesChatRoom || chatRoomDetailsLoading ? (
+            <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+              <FastImage
+                source={require('@images/common/doodle-black.webp')}
+                style={styles.doodle}
+              />
               <MessageList
                 ref={listRef}
                 _aiHelperCallback={_aiHelperCallback}
@@ -1446,14 +1450,20 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
-            ) : (
-              <PagerView
-                ref={pagerRef}
-                initialPage={inititalTab.current}
-                scrollEnabled={Platform.OS !== 'ios'}
-                style={{ flex: 1 }}
-                onPageSelected={onPageChange}
-              >
+            </KeyboardAdjustableFrame>
+          ) : (
+            <PagerView
+              ref={pagerRef}
+              initialPage={inititalTab.current}
+              scrollEnabled={Platform.OS !== 'ios'}
+              style={{ flex: 1 }}
+              onPageSelected={onPageChange}
+            >
+              <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+                <FastImage
+                  source={require('@images/common/doodle-black.webp')}
+                  style={styles.doodle}
+                />
                 <MessageList
                   ref={listRef}
                   _aiHelperCallback={_aiHelperCallback}
@@ -1473,105 +1483,103 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     onReportCallback(data, 'message', meta)
                   }
                 />
-
-                <NewGenieView
-                  ref={newGenieViewRef}
-                  actionType={actionType}
-                  chatRoomId={chatRoomId}
-                  clearAiHelperCallback={clearAiHelperCallback}
-                  lastMessage={lastMessage}
-                  messageId={messageId}
-                  otherUserData={otherUserData}
-                  selectedTab={selectedTab}
-                  selfId={selfUserId}
-                  setShowLinearGradientBg={setShowLinearGradientBg}
-                  avatarUrl={
-                    isDeleted
-                      ? icon ?? ''
-                      : avatarUrl.includes('cloudinary')
-                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                          avatarUrl
-                        )}`
-                      : avatarUrl
-                  }
-                  onCopyMessage={onCopyMessage}
-                />
-              </PagerView>
-            )}
-            <Show when={otherUserData?.userId === 18868}>
-              <InstagramFollowContainer />
-            </Show>
-            {!selectedTab && (
-              <Show
-                fallback={
-                  <StyledText
-                    style={{
-                      alignSelf: 'center',
-                      backgroundColor: colors.background.arcticBlue,
-                      width: '100%',
-                      paddingTop: 12,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {!isDeleted
-                      ? ''
-                      : `${otherUserData?.firstName} left the chat`}
-                  </StyledText>
-                }
-                when={
-                  !isDeleted &&
-                  otherUserData?.userId !== 18868 &&
-                  !(data?.isInputDisabled ?? false)
-                }
-              >
+                <Show when={otherUserData?.userId === 18868}>
+                  <InstagramFollowContainer />
+                </Show>
                 <Show
                   fallback={
-                    <SuspiciousActivityPrompt
-                      onClickIgnore={onClickIgnore}
-                      onClickReport={onReportCatfish}
-                    />
+                    <StyledText
+                      style={{
+                        alignSelf: 'center',
+                        backgroundColor: colors.background.arcticBlue,
+                        width: '100%',
+                        paddingTop: 12,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {!isDeleted
+                        ? ''
+                        : `${otherUserData?.firstName} left the chat`}
+                    </StyledText>
                   }
                   when={
-                    !(
-                      (selfUserData &&
-                        (selfUserData[0]?.showSuspiciousActivityPrompt ??
-                          false)) ??
-                      false
-                    )
+                    !isDeleted &&
+                    otherUserData?.userId !== 18868 &&
+                    !(data?.isInputDisabled ?? false)
                   }
                 >
-                  <View style={{ marginBottom: 4 }}>
-                    <Show
-                      when={
-                        showReadReceiptContainer || showSecondReadReceiptNudge
-                      }
-                    >
-                      <ReadReceiptContainer
-                        onPressCrossIcon={onPressReadReceiptCross}
-                        onPressGetReadReceipt={onPressGetReadReceipt}
+                  <Show
+                    fallback={
+                      <SuspiciousActivityPrompt
+                        onClickIgnore={onClickIgnore}
+                        onClickReport={onReportCatfish}
                       />
-                    </Show>
-                    <Show
-                      when={
-                        !showReadReceiptContainer && !showSecondReadReceiptNudge
-                      }
-                    >
-                      <SchmoozeSafetyBox
-                        navigateToCsChatroom={navigateToCsChatroom}
+                    }
+                    when={
+                      !(
+                        (selfUserData &&
+                          (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                            false)) ??
+                        false
+                      )
+                    }
+                  >
+                    <View style={{ marginBottom: 4 }}>
+                      <Show
+                        when={
+                          showReadReceiptContainer || showSecondReadReceiptNudge
+                        }
+                      >
+                        <ReadReceiptContainer
+                          onPressCrossIcon={onPressReadReceiptCross}
+                          onPressGetReadReceipt={onPressGetReadReceipt}
+                        />
+                      </Show>
+                      <Show
+                        when={
+                          !showReadReceiptContainer &&
+                          !showSecondReadReceiptNudge
+                        }
+                      >
+                        <SchmoozeSafetyBox
+                          navigateToCsChatroom={navigateToCsChatroom}
+                        />
+                      </Show>
+                      <InputBox
+                        chatRoomId={chatRoomId}
+                        prefilledInput={prefilledInput}
+                        scrollToBottom={scrollToBottom}
+                        selfUserId={selfUserId}
+                        onPressChatAssistant={onPressChatAssistant}
                       />
-                    </Show>
-                    <InputBox
-                      chatRoomId={chatRoomId}
-                      prefilledInput={prefilledInput}
-                      scrollToBottom={scrollToBottom}
-                      selfUserId={selfUserId}
-                      onPressChatAssistant={onPressChatAssistant}
-                    />
-                  </View>
+                    </View>
+                  </Show>
                 </Show>
-              </Show>
-            )}
-          </KeyboardAdjustableFrame>
+              </KeyboardAdjustableFrame>
+              <NewGenieView
+                ref={newGenieViewRef}
+                actionType={actionType}
+                chatRoomId={chatRoomId}
+                clearAiHelperCallback={clearAiHelperCallback}
+                lastMessage={lastMessage}
+                messageId={messageId}
+                otherUserData={otherUserData}
+                selectedTab={selectedTab}
+                selfId={selfUserId}
+                setShowLinearGradientBg={setShowLinearGradientBg}
+                avatarUrl={
+                  isDeleted
+                    ? icon ?? ''
+                    : avatarUrl.includes('cloudinary')
+                    ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                        avatarUrl
+                      )}`
+                    : avatarUrl
+                }
+                onCopyMessage={onCopyMessage}
+              />
+            </PagerView>
+          )}
         </View>
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent

@@ -64,10 +64,20 @@ const PercentageContainer = ({
   }, [selfPhotoY, matchPhotoY]);
 
   useEffect(() => {
-    if (isPovCardVisible && !isEmptyData) {
+    if (
+      isPovCardVisible &&
+      !isEmptyData &&
+      selfPhotoY.value === initialOffset
+    ) {
       triggerAnimation();
     }
-  }, [isPovCardVisible, isEmptyData, triggerAnimation]);
+  }, [
+    isPovCardVisible,
+    isEmptyData,
+    triggerAnimation,
+    selfPhotoY.value,
+    initialOffset,
+  ]);
 
   const selfPhotoStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: selfPhotoY.value }],

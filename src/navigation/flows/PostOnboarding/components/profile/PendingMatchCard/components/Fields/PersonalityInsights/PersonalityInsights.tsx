@@ -20,6 +20,7 @@ const PersonalityInsightsField = ({
   matchType,
   likeSectionButton,
   onTapPreview,
+  isPokeProfile
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -31,7 +32,7 @@ const PersonalityInsightsField = ({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   };
-  const showComplimentSection = variant == 'green' && matchType === 'pending';
+  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const viewabilityConfig = useRef({

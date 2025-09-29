@@ -45,6 +45,7 @@ import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
+import BookmarkPopupView from './components/BookmarkPopupView';
 import Constants from 'expo-constants';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
@@ -713,6 +714,7 @@ const MemeSwipeScreen = () => {
   const showInsightIntroView = useMemo(() => {
     return !shortcutTabVisible && showInsightIntroduction;
   }, [shortcutTabVisible, showInsightIntroduction]);
+  const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -729,11 +731,16 @@ const MemeSwipeScreen = () => {
             />
           </View>
         </View>
+        <BookmarkPopupView
+          isVisible={showBookmarkAdded}
+          onHide={() => setShowBookmarkAdded(false)}
+        />
       </ScreenFrame>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onAddBookmark={() => setShowBookmarkAdded(true)}
             onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
             onPresShare={() => {

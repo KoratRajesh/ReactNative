@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScreenFrame, Show, StyledText } from '@components';
 import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
-import  { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   useAvailableCommunitiesQuery,
   useUpdateLastReadTimeMutation,
@@ -12,18 +12,19 @@ import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
 import type { Props } from './types';
 import { Pressable, View } from 'react-native';
-import {  dimensions } from '@foundation';
+import { constants, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRealm } from '@realm/react';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ChatRoom } from '@types';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const [showGradient,setShowGradient] = useState(false)
+  const [showGradient, setShowGradient] = useState(false);
   const realm = useRealm();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
@@ -89,14 +90,31 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
     );
     const updateHasArchivedChats = (collection) => {
-      setHasArchivedChats(collection.length > 0);
+      const chatrooms = collection.map((m) =>
+        JSON.parse(m.chatroom as string)
+      ) as ChatRoom[];
+      const validChats = chatrooms.filter((chatroom) => {
+        if (chatroom.type === 'MATCH') {
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(
+            userData?.userId ?? -1
+          );
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+        }
+        return true;
+      });
+      setHasArchivedChats(validChats.length > 0);
     };
     updateHasArchivedChats(filtered);
-    filtered.addListener(updateHasArchivedChats);
+    filtered.addListener((collection) => updateHasArchivedChats(collection));
     return () => {
       filtered.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, userData?.userId]);
 
   useEffect(() => {
     const query = firestore()
@@ -134,7 +152,12 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const renderedTab: ReactNode = useMemo(() => {
     switch (selectedTab) {
       case 'Matches':
-        return <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} setShowLinearGradient={setShowGradient} />;
+        return (
+          <MatchesTab
+            maxVisibleConversations={MAX_CHATROOMS_VISIBLE}
+            setShowLinearGradient={setShowGradient}
+          />
+        );
       case 'Friends':
         return <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
       case 'Community':
@@ -152,20 +175,28 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
-      {!!showGradient && <LinearGradient
-        end={{ x: 0, y: 1 }}   // Bottom
-        locations={[0, 0.1464, 0.3021, 0.65, 1]}
-        start={{ x: 0, y: 0 }} // Top
-        style={{position:'absolute',top:0,left:0,right:0,bottom:0, zIndex: 100}}
-        colors={[
-          'rgba(7, 39, 63, 0.2208)', // 0% - semi-transparent
-          'rgba(7, 39, 63, 0.368)',  // 14.64%
-          'rgba(7, 39, 63, 0.552)',  // 30.21%
-          'rgba(5, 25, 40, 0.782)',  // 65%
-          'rgba(4, 20, 32, 0.92)',   // 100% - nearly opaque
-        ]}
-
-            />}
+        {!!showGradient && (
+          <LinearGradient
+            end={{ x: 0, y: 1 }} // Bottom
+            locations={[0, 0.1464, 0.3021, 0.65, 1]}
+            start={{ x: 0, y: 0 }} // Top
+            colors={[
+              'rgba(7, 39, 63, 0.2208)', // 0% - semi-transparent
+              'rgba(7, 39, 63, 0.368)', // 14.64%
+              'rgba(7, 39, 63, 0.552)', // 30.21%
+              'rgba(5, 25, 40, 0.782)', // 65%
+              'rgba(4, 20, 32, 0.92)', // 100% - nearly opaque
+            ]}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 100,
+            }}
+          />
+        )}
         <Header
           changeSelectedTab={changeSelectedTab}
           selectedTab={selectedTab}
@@ -197,4 +228,3 @@ const ChatListScreen = ({ navigation, route }: Props) => {
 };
 
 export default ChatListScreen;
-

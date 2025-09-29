@@ -15,6 +15,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     height: dimensions[11],
   },
+  m2ShadowView: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  m2Wrapper: {
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.full,
+    height: dimensions[7],
+  },
   mdShadowView: {
     alignItems: 'center',
     height: '100%',

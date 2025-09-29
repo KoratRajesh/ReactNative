@@ -11,14 +11,6 @@ export type ScrollToComponent =
   | 'memes'
   | 'personalityInsight';
 
-export type SectionType =
-  | 'POV_MEMES'
-  | 'PHOTO_DUMP'
-  | 'PROMPTS'
-  | 'WATCHLIST'
-  | 'ARTISTS'
-  | 'UGC_MEMES'
-  | 'USER_MEME_INSIGHTS';
 export interface Props {
   isOnTop?: boolean;
   profileNudgePrompted?: boolean;
@@ -38,6 +30,7 @@ export interface Props {
   onSupervibePress?: () => void;
   profileID?: number;
   forShortcut?: boolean;
+  isPokeProfile?: boolean;
 }
 
 export type PendingMatchRef = {

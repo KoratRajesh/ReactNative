@@ -6,4 +6,5 @@ export interface Props {
   variant: 'blue' | 'green';
   likeSectionButton?: (id: number) => JSX.Element;
   onTapPreview?: (index: number) => void;
+  isPokeProfile?:boolean
 }

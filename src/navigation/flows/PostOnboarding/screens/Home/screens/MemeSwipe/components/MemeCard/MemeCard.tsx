@@ -35,6 +35,7 @@ import { useQueryClient } from '@providers';
 // import MemeReplayAction from '../MemeReplayAction';
 import MemeReactionsBar from '../MemeReactionsBar';
 import { Blurhash } from 'react-native-blurhash';
+import BookmarkPopupView from '../BookmarkPopupView';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -63,6 +64,7 @@ const MemeCard = ({
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
+  const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
   const buttonOverlayStyles = useAnimatedStyle(() => {
     const opacityY = interpolate(
@@ -213,6 +215,7 @@ const MemeCard = ({
       const postId = data.id;
 
       if (bookmarkId < 0) {
+        setShowBookmarkAdded(true);
         const { bookmarkId } = await mutateAsync({
           postId,
         });
@@ -365,6 +368,10 @@ const MemeCard = ({
           </Show> */}
         </ReAnimated.View>
       </Show>
+      <BookmarkPopupView
+        isVisible={showBookmarkAdded}
+        onHide={() => setShowBookmarkAdded(false)}
+      />
       <Show when={!!data.handleName && isFirst}>
         <ReAnimated.View
           style={[

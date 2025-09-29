@@ -11,21 +11,15 @@ import { Card, Header, RematchPurchaseSuccess } from './components';
 import { ChatRoomIdProvider } from './providers';
 import type { Props, RematchViewProps } from './types';
 import { StackActions } from '@react-navigation/native';
-import {
-  Modal,
-  Pressable,
-  View,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { Modal, Pressable, View, TouchableOpacity } from 'react-native';
 import { colors, dimensions, borderRadii } from '@foundation';
 import styles from './styles';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  useBlockUserMutation,
   useFetchAvailableItems,
   useFetchInitData,
+  useHideRematchMutation,
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
@@ -85,11 +79,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.usermatchType,
   ]);
 
-  const { mutateAsync: deleteChatroom, isLoading: isDeleting } =
-    useBlockUserMutation({
-      onSuccess: navigateBack,
-    });
-
+  const { mutate: dismissChatroom } = useHideRematchMutation();
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
     onSuccess: (data) => {
       if (data.is_activated_now) {
@@ -165,15 +155,17 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onPressDeleteChatroom = () => {
+  const onPressDismissChatroom = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
-      eventName: 'Delete Chatroom',
+      eventName: 'Dismiss Chatroom',
     });
-    deleteChatroom({
-      userId: matchId,
-      reportedFromFlow: 'expired_match',
+    dismissChatroom({
+      chatRoomId: matchChatRoomId,
     });
+    setTimeout(() => {
+      navigateBack();
+    }, 400);
   };
 
   useEffect(() => {
@@ -233,11 +225,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
             <Show when={showRematch}>
               <RematchView
                 availableRematch={availableRematch}
-                isDeleting={isDeleting}
                 isLoading={isRemathcing}
                 name={name}
                 totalTime={totalTime}
-                onPressDeleteChatroom={onPressDeleteChatroom}
+                onPressDismissChatroom={onPressDismissChatroom}
                 onPressRematch={onPressRematch}
               />
             </Show>
@@ -255,80 +246,80 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               onPressRematch={onPressModalRematch}
             />
           </Modal>
-        </ScreenFrame>
-      </BottomSheetProvider>
-      {typeof chatIdeaCallback === 'function' && (
-        <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 112,
-            padding: dimensions[5],
-            paddingBottom: dimensions[5],
-          }}
-        >
-          <BlurView
-            experimentalBlurMethod="dimezisBlurView"
-            tint="light"
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-            }}
-          />
-          <TouchableOpacity
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              padding: dimensions[3],
-              backgroundColor: colors.background.white,
-              borderRadius: borderRadii.md,
-            }}
-            onPress={onChatIdeaPress}
-          >
-            <AnimatedLottieView
-              autoPlay
-              loop
-              cacheComposition={false}
-              source={{ uri: LOTTIE_URI }}
-              style={{
-                width: 40,
-                height: 40,
-              }}
-            />
-            <StyledText
-              numberOfLines={2}
-              variant="b1-m"
-              style={{
-                color: colors.primary.yaleBlue,
-                maxWidth: '75%',
-                marginLeft: dimensions[1],
-              }}
-            >
-              Want chat idea’s based on {otherUserPronoun || ''} profile?
-            </StyledText>
-
+          {typeof chatIdeaCallback === 'function' && (
             <View
               style={{
-                padding: dimensions[1],
-                flex: 1,
-                alignItems: 'flex-end',
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 112,
+                padding: dimensions[5],
+                paddingBottom: dimensions[5],
               }}
             >
-              <MagicWand
-                showBackground
-                fillColor={colors.background.white}
-                strokeColor={colors.background.white}
+              <BlurView
+                experimentalBlurMethod="dimezisBlurView"
+                tint="light"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                }}
               />
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  padding: dimensions[3],
+                  backgroundColor: colors.background.white,
+                  borderRadius: borderRadii.md,
+                }}
+                onPress={onChatIdeaPress}
+              >
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  cacheComposition={false}
+                  source={{ uri: LOTTIE_URI }}
+                  style={{
+                    width: 40,
+                    height: 40,
+                  }}
+                />
+                <StyledText
+                  numberOfLines={2}
+                  variant="b1-m"
+                  style={{
+                    color: colors.primary.yaleBlue,
+                    maxWidth: '75%',
+                    marginLeft: dimensions[1],
+                  }}
+                >
+                  Want chat idea’s based on {otherUserPronoun || ''} profile?
+                </StyledText>
+
+                <View
+                  style={{
+                    padding: dimensions[1],
+                    flex: 1,
+                    alignItems: 'flex-end',
+                  }}
+                >
+                  <MagicWand
+                    showBackground
+                    fillColor={colors.background.white}
+                    strokeColor={colors.background.white}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
-          </TouchableOpacity>
-        </View>
-      )}
+          )}
+        </ScreenFrame>
+      </BottomSheetProvider>
     </ChatRoomIdProvider>
   );
 };
@@ -336,9 +327,8 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
 const RematchView = React.memo(
   ({
     onPressRematch,
-    onPressDeleteChatroom,
+    onPressDismissChatroom,
     isLoading,
-    isDeleting,
     availableRematch,
     totalTime,
     name,
@@ -374,15 +364,10 @@ const RematchView = React.memo(
             onPress={onPressRematch}
           />
           <Pressable
-            style={styles.deleteChatroom}
-            onPress={onPressDeleteChatroom}
+            style={styles.dismissChatroom}
+            onPress={onPressDismissChatroom}
           >
-            <Show when={isDeleting}>
-              <ActivityIndicator color={colors.semantics.cinnamonRedRed_1} />
-            </Show>
-            <StyledText style={styles.deleteChatroomTitle}>
-              Delete chatroom
-            </StyledText>
+            <StyledText style={styles.dismissChatroomTitle}>Dismiss</StyledText>
           </Pressable>
         </View>
       </View>

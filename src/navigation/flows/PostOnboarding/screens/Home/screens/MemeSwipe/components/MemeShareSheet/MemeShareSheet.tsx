@@ -5,11 +5,16 @@ import {
   ShareWithContactsSheetContent,
 } from './components';
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { sortChatRoomList, useJoinedCommunitiesQuery } from '@hooks';
+import {
+  sortChatRoomList,
+  useJoinedCommunitiesQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { ChatRoom } from '@types';
 import type { Props } from './types';
 import { useRealm } from '@realm/react';
+import { constants } from '@foundation';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -41,6 +46,10 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
     const realm = useRealm();
+    const { data: userId } = useUserDetailsQuery({
+      select: (data) => data.userId,
+      notifyOnChangeProps: ['data'],
+    });
 
     useEffect(() => {
       const messageObject = realm.objects('Chatroom');
@@ -48,31 +57,34 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         'type IN $0  AND isArchived != true AND isDeleted != true',
         ['MATCH', 'FRIEND']
       );
-
-      setChatList(
-        sortChatRoomList(
-          (
-            filteredObjects.map((m) =>
-              JSON.parse(m.chatroom as string)
-            ) as ChatRoom[]
-          ).filter((c) => c.invisibleToUserIds?.length === 0)
-        )
-      );
+      const filterMatchNotExpired = (objects) => {
+        return objects
+          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+          .filter((chatroom) => {
+            const isVisible =
+              !chatroom?.invisibleToUserIds ||
+              chatroom.invisibleToUserIds.length === 0;
+            if (!isVisible) return false;
+            if (chatroom?.type !== 'MATCH') return true;
+            const msLeft =
+              (chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+            const hasLastMessage = !!chatroom?.lastMessageDetails;
+            if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+            const isActive = hasLastMessage || msLeft > 0;
+            return isActive;
+          });
+      };
+      setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
       filteredObjects.addListener((collection) => {
-        setChatList(
-          sortChatRoomList(
-            (
-              collection.map((m) =>
-                JSON.parse(m.chatroom as string)
-              ) as ChatRoom[]
-            ).filter((c) => c.invisibleToUserIds?.length === 0)
-          )
-        );
+        setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
       });
       return () => {
         filteredObjects.removeAllListeners();
       };
-    }, [realm]);
+    }, [realm, userId]);
 
     return (
       <>

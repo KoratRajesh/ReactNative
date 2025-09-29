@@ -29,15 +29,12 @@ import NewMatchTile from '../NewMatchTile';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { colors, constants } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { AskAiTooltipProps } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import RematchUserDeleteModal from '../RematchUserDeleteModal';
 import { emitDeepLink } from '@utils';
-
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -48,6 +45,10 @@ const NewMatchesSection = () => {
   }, [initData?.newMatchExpiryTimeHours]);
 
   const isFocused = useIsFocused();
+  const { data: selfUserId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   const realm = useRealm();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
@@ -56,9 +57,9 @@ const NewMatchesSection = () => {
     let active = 0;
     let inactive = 0;
     for (const chatroom of chatrooms) {
-      const createdAt = chatroom.createdOn ?? 0;
-      const expireAfter = chatroom.expireAfter;
-      const expiryAt = expireAfter ?? createdAt + MS_IN_TWO_DAYS;
+      const createdAt = chatroom?.createdOn ?? 0;
+      const expireAfter = chatroom?.expireAfter;
+      const expiryAt = expireAfter ?? createdAt + constants.MS_IN_TWO_DAYS;
       const msLeft = expiryAt - now;
       if (msLeft > 0) {
         active++;
@@ -98,37 +99,42 @@ const NewMatchesSection = () => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
+        filteredObjects
+          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+          .filter((chatroom) => {
+            const msLeft =
+              (chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+            if (msLeft < 0 && isDismissed) return false;
+            return true;
+          })
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+          collection
+            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+            .filter((chatroom) => {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed =
+                chatroom.dismissedUserIds?.includes(selfUserId);
+              if (msLeft < 0 && isDismissed) return false;
+              return true;
+            })
         )
       );
     });
-    /*const filterNotExpired = (objects) => {
-      return objects
-        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-        .filter((chatroom) => {
-          const createdAt = chatroom.createdOn ?? 0;
-          const expireAfter = chatroom.expireAfter;
-          const expiryAt = expireAfter ?? createdAt + MS_IN_TWO_DAYS;
-          const msLeft = expiryAt - Date.now();
-          return msLeft > 0;
-        });
-    };
-    setChatrooms(sortChatRoomList(filterNotExpired(filteredObjects)));
-    filteredObjects.addListener((collection) => {
-      setChatrooms(sortChatRoomList(filterNotExpired(collection)));
-    });*/
+
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [realm, selfUserId]);
 
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
   const [userName, setUserName] = useState('');
@@ -145,11 +151,6 @@ const NewMatchesSection = () => {
     setIsModalVisible(false);
     mutate({ firstTimeNewMatchModalShown: true });
   };
-
-  const { data: selfUserId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-    notifyOnChangeProps: ['data'],
-  });
 
   const isEmpty = chatrooms ? chatrooms.length === 0 : true;
   const dataToRender = useMemo(() => {
@@ -176,8 +177,8 @@ const NewMatchesSection = () => {
 
     const navigateToChatScreen = () => {
       const msLeft =
-        (item.expireAfter ?? (item.createdOn ?? 0) + MS_IN_TWO_DAYS) -
-        Date.now();
+        (item?.expireAfter ??
+          (item.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now();
       logProfileClickedEvent(msLeft);
       if (msLeft > 0) {
         navigation.navigate('ChatMessages', {
@@ -214,7 +215,7 @@ const NewMatchesSection = () => {
       <NewMatchTile
         key={matchDetails.userId}
         createdAt={chatRoomDetails.createdOn}
-        expireAfter={chatRoomDetails.expireAfter}
+        expireAfter={chatRoomDetails?.expireAfter}
         matchtype={chatRoomDetails.u1MatchActionType}
         profilePicUrl={matchDetails.profilePicUrl}
         totalTime={totalTime}
@@ -244,7 +245,7 @@ const NewMatchesSection = () => {
           <NewMatchTile
             key={matchDetails.userId}
             createdAt={chatRoomDetails.createdOn}
-            expireAfter={chatRoomDetails.expireAfter}
+            expireAfter={chatRoomDetails?.expireAfter}
             matchtype={chatRoomDetails.u1MatchActionType}
             profilePicUrl={matchDetails.profilePicUrl}
             totalTime={totalTime}
@@ -311,8 +312,8 @@ const NewMatchesSection = () => {
     if (dataToRender.length > 0) {
       const item = dataToRender[0];
       const msLeft =
-        (item?.expireAfter ?? (item?.createdOn ?? 0) + MS_IN_TWO_DAYS) -
-        Date.now();
+        (item?.expireAfter ??
+          (item?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now();
       if (msLeft > 0) {
         onPressCloseAskAI();
         emitDeepLink({
@@ -379,7 +380,7 @@ const NewMatchesSection = () => {
               showsHorizontalScrollIndicator={false}
             />
           </View>
-          <Show when={!shownAskAiTooltipInNewMatch}>
+          <Show when={!shownAskAiTooltipInNewMatch && active_matches > 0}>
             <AskAINudgeTooltip
               onClose={onPressCloseAskAI}
               onTapAsk={onPressAskAI}

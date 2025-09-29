@@ -39,6 +39,9 @@ export class InterventionPriorityQueue {
       if (a.priority !== b.priority) {
         return (b.priority || 0) - (a.priority || 0); // Higher priority first
       }
+      if (a.type !== b.type) {
+        return a.type.localeCompare(b.type);
+      }
       return (a.created_at || 0) - (b.created_at || 0); // Older first for same priority
     });
   }
@@ -168,6 +171,27 @@ export const useInterventionQueue = () => {
     [queryClient]
   );
 
+  const consumeIntervention = useCallback(
+    (interventionId: string) => {
+      if (!userId) return;
+      firestore()
+        .collection('user_interventions')
+        .doc(userId.toString())
+        .collection('interventions')
+        .doc(interventionId)
+        .update({
+          is_consumed: true,
+          consumed_at: Date.now(),
+        });
+      updateQueueState({
+        queue: queueRef.current.getAll(),
+        currentIntervention: null,
+        isProcessing: false,
+      });
+    },
+    [updateQueueState, userId]
+  );
+
   // Process next intervention in queue
   const processNextIntervention = useCallback(() => {
     if (isProcessingRef.current) return;
@@ -272,6 +296,14 @@ export const useInterventionQueue = () => {
     [updateQueueState]
   );
 
+  const peekIntervention = useCallback(() => {
+    return queueRef.current.peek();
+  }, []);
+
+  const dequeueIntervention = useCallback(() => {
+    return queueRef.current.dequeue();
+  }, []);
+
   // Clear entire queue
   const clearQueue = useCallback(() => {
     queueRef.current.clear();
@@ -296,6 +328,9 @@ export const useInterventionQueue = () => {
     processNextIntervention,
     getQueueSize,
     getQueueState,
+    peekIntervention,
+    dequeueIntervention,
+    consumeIntervention,
     // Direct access to queue state via React Query
     queueState: getQueueState(),
   };

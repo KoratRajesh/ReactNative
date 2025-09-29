@@ -30,6 +30,8 @@ import { LayoutChangeEvent, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 
 const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -57,6 +59,7 @@ const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
 };
 
 const CardContent = ({ userData, paddingBottom }: Props) => {
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
@@ -121,17 +124,48 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
     [getDynamicMessage]
   );
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
-    povCardDimensions.height !== e.nativeEvent.layout.height ||
-      (povCardDimensions.y !== e.nativeEvent.layout.y &&
-        setPovCardDimensions(e.nativeEvent.layout));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const _setPovCardDimensions = useCallback(
+    (e: LayoutChangeEvent) => {
+      (povCardDimensions.height !== e.nativeEvent.layout.height ||
+        povCardDimensions.y !== e.nativeEvent.layout.y) &&
+        setPovCardDimensions(e.nativeEvent.layout);
+    },
+    [povCardDimensions.height, povCardDimensions.y]
+  );
+
   const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
     e.nativeEvent.layout.height !== contentHeight &&
       setContentHeight(e.nativeEvent.layout.height);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const openPreviewScreen = useCallback(() => {
+    const index = 0,
+      field = 'POV_MEMES';
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: userData,
+      index,
+      matchType: 'schmooze',
+      profileNudgePrompted: false,
+      profileID: undefined,
+      userProfile: undefined,
+    });
+  }, [navigation, otherUserProfile.userId, userData]);
+  const onPressPhoto = useCallback(() => {
+    const index = 0,
+      field = 'PHOTO_DUMP';
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: userData,
+      index,
+      matchType: 'schmooze',
+      profileNudgePrompted: false,
+      profileID: undefined,
+      userProfile: undefined,
+    });
+  }, [navigation, otherUserProfile.userId, userData]);
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -209,6 +243,7 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
               screen="MatchProfile"
               variant={variant}
               version={matchCompatibility.version}
+              onTapPreview={openPreviewScreen}
             />
           </View>
         </Show>
@@ -237,6 +272,7 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
                 photoUrl: item.photoUrl,
                 photoId: item.userMediaId,
               }))}
+              onPressPhoto={onPressPhoto}
             />
           </PaddedWrapper>
         </Show>

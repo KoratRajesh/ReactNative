@@ -1,3 +1,11 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BotIcon,
+  BottomModal,
+  BottomModalRef,
+  Show,
+  StyledText,
+} from '@components';
 import {
   ConversationsSection,
   MatchesEmptyStates,
@@ -11,12 +19,9 @@ import {
   View,
 } from 'react-native';
 import {
-  BotIcon,
-  BottomModal,
-  BottomModalRef,
-  Show,
-  StyledText,
-} from '@components';
+  LOTTIE_URI,
+  SHOW_LANGUAGE_SELECTION_KEY,
+} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import React, {
   useCallback,
   useEffect,
@@ -24,33 +29,34 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
 import {
   sortChatRoomList,
   useAppAssets,
   useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import type { Props } from './types';
-import styles from './styles';
-import { useRealm } from '@realm/react';
-import { borderRadii, colors, dimensions } from '@foundation';
+
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
+import type { Props } from './types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
+import styles from './styles';
+import { useRealm } from '@realm/react';
 
-import {
-  SHOW_LANGUAGE_SELECTION_KEY,
-  LOTTIE_URI,
-} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
-import { AnalyticsManager, EventEnum } from '@managers';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 const MatchesTab = ({
   maxVisibleConversations,
   setShowLinearGradient,
 }: Props) => {
   const [showAskAiFloatingButton, setShowAskAiFloatingButton] = useState(false);
   const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
     hasOutreach: false,
@@ -70,22 +76,32 @@ const MatchesTab = ({
 
   const realm = useRealm();
 
-  const calculateHasMatches = useCallback((list) => {
-    if (!list) return;
-    if (list.length === 0) return;
+  const calculateHasMatches = useCallback(
+    (list) => {
+      if (!list) return;
+      if (list.length === 0) return;
 
-    const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
-    const hasMatches = list.some(
-      (chatroom) =>
-        chatroom.type === 'MATCH' ||
-        chatroom.type === 'REWARDS' ||
-        chatroom.type === 'EXTERNAL'
-    );
-    setChatRoomBooleans({
-      hasMatches,
-      hasOutreach,
-    });
-  }, []);
+      const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
+      const hasMatches = list.some((chatroom) => {
+        if (chatroom.type === 'MATCH') {
+          const msLeft =
+            (chatroom?.expireAfter ??
+              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+            Date.now();
+          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          return true;
+        }
+        return chatroom.type === 'REWARDS' || chatroom.type === 'EXTERNAL';
+      });
+      setChatRoomBooleans({
+        hasMatches,
+        hasOutreach,
+      });
+    },
+    [userId]
+  );
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -185,20 +201,29 @@ const ChatRoomSheet = React.memo(
       const messageObject = realm.objects('Chatroom');
       const filteredObjects = messageObject.filtered(
         'type IN $0 AND isArchived != true AND isDeleted != true',
-        ['MATCH', 'OUTREACH', 'EXTERNAL', 'REWARDS']
+        ['MATCH']
       );
 
       setChatrooms(
         sortChatRoomList(
           filteredObjects
             .map((m) => JSON.parse(m.chatroom as string))
-            .filter(
-              (chatroom) =>
+            .filter((chatroom) => {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+              const hasMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasMessage && isDismissed) return false;
+              return (
                 !chatroom.userIds?.includes(filterId) &&
                 !chatroom?.invisibleToUserIds?.length &&
                 !chatroom?.isDeleted &&
-                !chatroom?.isClosed
-            ) as ChatRoom[]
+                !chatroom?.isClosed &&
+                (hasMessage || msLeft > 0)
+              );
+            }) as ChatRoom[]
         )
       );
       filteredObjects.addListener((collection) => {
@@ -206,24 +231,33 @@ const ChatRoomSheet = React.memo(
           sortChatRoomList(
             collection
               .map((m) => JSON.parse(m.chatroom as string))
-              .filter(
-                (chatroom) =>
+              .filter((chatroom) => {
+                const msLeft =
+                  (chatroom?.expireAfter ??
+                    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                  Date.now();
+                const isDismissed = chatroom.dismissedUserIds?.includes(userId);
+                const hasMessage = !!chatroom?.lastMessageDetails;
+                if (msLeft < 0 && !hasMessage && isDismissed) return false;
+                return (
                   !chatroom.userIds?.includes(filterId) &&
                   !chatroom?.invisibleToUserIds?.length &&
                   !chatroom?.isDeleted &&
-                  !chatroom?.isClosed
-              ) as ChatRoom[]
+                  !chatroom?.isClosed &&
+                  (hasMessage || msLeft > 0)
+                );
+              }) as ChatRoom[]
           )
         );
       });
-    }, [realm]);
+    }, [realm, userId]);
     useEffect(() => {
       if (chatrooms.length) {
         setShowAskAiFloatingButton(true);
       } else {
         setShowAskAiFloatingButton(false);
       }
-    }, [chatrooms.length, setShowAskAiFloatingButton]);
+    }, [chatrooms, setShowAskAiFloatingButton]);
     const keyExtractor = (item: ChatRoom) => item.chatRoomId.toString();
     const profileImageSource = useMemo(
       () => (profilePicUrl: string) =>

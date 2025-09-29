@@ -40,5 +40,9 @@ export interface ModalMeta {
     highlighted_words?: string[];
     expiry_time?: number;
     show_shortcut_nudge?: boolean;
+    successful_matches?: { photo_url: string }[];
+    views_count?: number;
+    boost_reach_text?: string;
+    validity_type?: string;
   };
 }

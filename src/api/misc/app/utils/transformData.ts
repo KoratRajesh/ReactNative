@@ -284,6 +284,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      boostProfileIntroCardShown:
+        rawData.user_app_config.boostProfileIntroCardShown ?? false,
       behaviorScore: {
         cardShownCount:
           rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
@@ -389,6 +391,16 @@ const transformInitData = (rawData: Init_Raw) => {
           rawData.user_app_config.shortcutNudgeModal?.modalShownCount ?? 0,
         modalShownDate:
           rawData.user_app_config?.shortcutNudgeModal?.modalShownDate ?? '',
+      },
+      poke: {
+        showPokeIntro: rawData.user_app_config.poke?.showPokeIntro ?? false,
+        previousPokeDate: rawData.user_app_config.poke?.previousPokeDate ?? 0,
+      },
+      bookmarkIntro: {
+        introModalShown:
+          rawData.user_app_config.bookmarkIntro?.introModalShown ?? false,
+        tooltipShown:
+          rawData.user_app_config?.bookmarkIntro?.tooltipShown ?? false,
       },
     },
     cancelSubscription: rawData.cancel_subscription,

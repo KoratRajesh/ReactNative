@@ -11,6 +11,10 @@ import {
 } from './components';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { BottomSheet, BottomSheetRef } from '@components';
+import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { SectionType } from '@api/v1';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -23,6 +27,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    isPokeProfile = false,
   } = route.params;
 
   const onTapClose = () => {
@@ -63,46 +68,93 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime]);
 
-  const onTapCompliment = useCallback(
-    (index: number) => {
+  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+  const onCloseComplimentScreen = useCallback(() => {
+    if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
+      const showModal = canShowNudge(data?.otherUserProfile.userId);
+      if (showModal) {
+        markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
+      }
+    }
+  }, [
+    canShowNudge,
+    data?.otherUserProfile.gender,
+    data?.otherUserProfile.userId,
+    markNudgeShown,
+    matchType,
+  ]);
+
+  const openCompliment = useCallback(
+    (index: number, section: SectionType) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Preview,
         eventName: 'compliment CTA clicked',
         properties: { section: field },
       });
       navigation.navigate('Compliment', {
-        section: field,
+        section,
         index: index,
         nudgePrompted: profileNudgePrompted ?? false,
         flow: 'normal',
         startTime: Math.max(startTime - totalBackgroundTime, 0),
         profileID: profileID,
         userProfile: userProfile,
+        onClose: onCloseComplimentScreen,
+        fromAICompliment: false,
       });
     },
     [
       field,
       navigation,
-      userProfile,
-      profileID,
       profileNudgePrompted,
       startTime,
       totalBackgroundTime,
+      profileID,
+      userProfile,
+      onCloseComplimentScreen,
     ]
   );
 
+  const onTapUseAiCompliment = () => {
+    aiComplimentGuideSheetRef.current?.dismiss();
+    openCompliment(0, 'PHOTO_DUMP');
+  };
+
+  const onTapCompliment = useCallback(
+    (index: number) => {
+      if (isPokeProfile) return;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Preview,
+        eventName: 'compliment CTA clicked',
+        properties: { section: field },
+      });
+      openCompliment(index, field);
+    },
+    [isPokeProfile, field, openCompliment]
+  );
+
   return (
-    <View style={styles.wrapper}>
-      <RenderedFieldList
-        data={data}
-        index={index}
-        otherUserId={otherUserId}
-        section={field}
-        showCompliment={matchType === 'pending'}
-        onTapClose={onTapClose}
-        onTapCompliment={onTapCompliment}
-      />
-    </View>
+    <>
+      <View style={styles.wrapper}>
+        <RenderedFieldList
+          data={data}
+          index={index}
+          otherUserId={otherUserId}
+          section={field}
+          showCompliment={matchType === 'pending' && !isPokeProfile}
+          onTapClose={onTapClose}
+          onTapCompliment={onTapCompliment}
+        />
+      </View>
+      <BottomSheet ref={aiComplimentGuideSheetRef}>
+        <AiComplimentNudgeSheet
+          name={data?.otherUserProfile?.firstName ?? ''}
+          onTapUseAiCompliment={onTapUseAiCompliment}
+        />
+      </BottomSheet>
+    </>
   );
 };
 

@@ -4,24 +4,19 @@ import DesignSystem from '@utils/DesignSystem';
 import { StyleSheet } from 'react-native';
 const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
-  bottomBorderRadius: {
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
-  },
   discountWrapper: {
     alignItems: 'center',
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
     paddingHorizontal: 4,
     paddingVertical: 12,
+    transform: [{ scale: 1.015 }],
   },
   labelText: { color: colors.typography.onyx, textAlign: 'center' },
   originalPrice: {
-    color: colors.typography.tDisabled,
+    color: colors.primary.yaleBlue,
     textDecorationLine: 'line-through',
   },
   originalPriceText: {
-    color: colors.typography.tDisabled,
+    color: colors.primary.yaleBlue,
   },
   popularWrapper: {
     position: 'absolute',
@@ -40,6 +35,8 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     borderRadius: dimensions[3],
+    borderWidth: 1.2,
+    overflow: 'hidden',
     width: designSystem.calculateWidthByColumns(20, 3),
   },
 });

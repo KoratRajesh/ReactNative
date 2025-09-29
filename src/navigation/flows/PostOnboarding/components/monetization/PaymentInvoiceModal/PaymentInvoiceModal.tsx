@@ -1,7 +1,3 @@
-import { View, Pressable } from 'react-native';
-
-import { styles } from './styles';
-import type { Props } from './types';
 import {
   BaseButton,
   BottomSheet,
@@ -9,12 +5,16 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
-import { InfoSheet } from '../SubscriptionInfo/components';
+import { Pressable, View } from 'react-native';
 import { useRef, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { InfoSheet } from '../SubscriptionInfo/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { Props } from './types';
+import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
+import { colors } from '@foundation';
+import { styles } from './styles';
 
 const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
@@ -44,9 +44,17 @@ const metaData = {
     source: require('@images/common/read-receipt-icon.webp'),
     metaText: `Know when your messages have been read with Read Receipts.`,
   },
+  POKE: {
+    source: require('@images/poke/PokeWithBg.webp'),
+    metaText: ``,
+  },
   REMATCH: {
     source: require('@images/common/re-match.webp'),
     metaText: `You can use rematch to DM your expired matches`,
+  },
+  BOOST_PROFILE: {
+    source: require('@images/profile-boost/profile-boost-icon.webp'),
+    metaText: `You can use boost now to get more views on your profile`,
   },
 };
 const PaymentInvoiceModal = ({
