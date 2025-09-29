@@ -510,7 +510,11 @@ const SubscriptionBalanceNudges = ({
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.title} variant="h4">
-        Schmooze subscription
+        {`${
+          purchasedAnyItems
+            ? 'Schmooze subscription'
+            : 'Get best out of schmooze'
+        }`}
       </StyledText>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
