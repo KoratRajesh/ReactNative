@@ -18,7 +18,7 @@ module.exports = function(api) {
     visitor: {
       JSXOpeningElement(path) {
         // Check if this is a Pressable element
-        if (
+      /*  if (
           t.isJSXIdentifier(path.node.name) && 
           path.node.name.name === 'Pressable'
         ) {
@@ -29,7 +29,6 @@ module.exports = function(api) {
             attr.name.name === 'hitSlop'
           );
           
-          // If no hitSlop, add it
           if (!hasHitSlop) {
             const hitSlopValue = t.objectExpression([
               t.objectProperty(t.identifier('top'), t.numericLiteral(16)),
@@ -45,7 +44,7 @@ module.exports = function(api) {
             
             path.node.attributes.push(hitSlopAttr);
           }
-        }
+        }*/
       }
     }
   };
