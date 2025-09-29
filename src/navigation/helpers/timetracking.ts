@@ -22,13 +22,13 @@ export const logTimeOnMixpanel = async ({
     primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
   const data: TimeTrackerQueryData = JSON.parse(prevData);
 
+  const serverTimestampDelta =
+    primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ?? 0;
+
   const startTime =
-    primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? 0;
-  const timeSpent =
-    new Date().getTime() +
-    (primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
-      0) -
-    startTime;
+    primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ??
+    0 + serverTimestampDelta;
+  const timeSpent = new Date().getTime() + serverTimestampDelta - startTime;
   if (Object.keys(data).length === 0) {
     const timeProperties: TimeTrackerQueryData = {
       latestScreen: lastScreen,
