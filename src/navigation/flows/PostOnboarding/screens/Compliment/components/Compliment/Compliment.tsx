@@ -82,6 +82,7 @@ const Compliment = ({
   const callApiForNewData = useCallback(
     (section: SectionType, apiMeta: AiComplimentMeta) => {
       console.log('call refetch api ==> ');
+      typingKeyRef.current = '';
       refetchWithParams(section, apiMeta);
     },
     [refetchWithParams]
@@ -151,6 +152,7 @@ const Compliment = ({
   );
 
   useEffect(() => {
+    if (isFetching) return;
     if (!localComplimentData) return;
     const { complimentData, id: section } =
       localComplimentData.currentCompliment;
@@ -235,6 +237,7 @@ const Compliment = ({
     currentIndex,
     fromAICompliment,
     getComplimentData,
+    isFetching,
     localComplimentData,
     retryCount,
     setAiTextInCurrentCompliment,

@@ -60,16 +60,29 @@ const mergeComplimentData = (
           ...(newItem.compliments ?? []),
         ])
       );
-      const mergedUpdatedList = Array.from(
-        new Set([
-          ...(oldItem?.updatedList ?? []),
-          ...(newItem.updatedList ?? []),
-        ])
-      );
+      let mergedUpdatedList: string[];
+      const firstApiArrival =
+        (oldItem?.compliments?.length ?? 0) === 0 &&
+        newItem.compliments.length > 0 &&
+        !oldItem?.hasApiDataArrived;
+
+      if (firstApiArrival) {
+        mergedUpdatedList = [];
+      } else {
+        mergedUpdatedList = Array.from(
+          new Set([
+            ...(oldItem?.updatedList ?? []),
+            ...(newItem.updatedList ?? []),
+          ])
+        );
+      }
       merged[sectionKey]![itemId] = {
         compliments: uniqueCompliments,
         retryCount: oldItem?.retryCount ?? newItem.retryCount ?? 0,
         updatedList: mergedUpdatedList,
+        hasApiDataArrived:
+          (oldItem?.hasApiDataArrived ?? false) ||
+          newItem.compliments.length > 0,
       };
     }
   }
