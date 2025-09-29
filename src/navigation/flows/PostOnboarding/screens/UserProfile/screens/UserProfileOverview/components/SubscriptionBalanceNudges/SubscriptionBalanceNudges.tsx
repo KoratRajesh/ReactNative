@@ -2,14 +2,12 @@ import * as Haptics from 'expo-haptics';
 import {
   Dimensions,
   FlatList,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   Pressable,
   StyleProp,
   View,
   ViewStyle,
 } from 'react-native';
-import { ForwardIcon, Show, StyledText } from '@components';
+import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
 import { borderRadii, colors, constants, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
@@ -19,7 +17,7 @@ import {
   useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import styles from './styles';
 import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -139,7 +137,7 @@ const getMaleList = ({
     });
   }
   if (thirdBucketProducts.length > 0) {
-    list.push({
+    list.unshift({
       title: 'Want more vibe-matching profiles? Unlock now.',
       products: reorderByBalance(thirdBucketProducts, hasBalance),
       discountAvailable: false,
@@ -192,7 +190,7 @@ const getFemaleList = ({
   }
   //Third bucket: TWO_X_MEMES (only if free memes exhausted)
   if (isFreeMemeExhausted) {
-    list.push({
+    list.unshift({
       title: 'Want more vibe-matching profiles? Unlock now.',
       products: [
         {
@@ -509,13 +507,6 @@ const SubscriptionBalanceNudges = ({
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.title} variant="h4">
-        {`${
-          purchasedAnyItems
-            ? 'Schmooze subscription'
-            : 'Get best out of schmooze'
-        }`}
-      </StyledText>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
           <ScrollView
@@ -537,14 +528,23 @@ const SubscriptionBalanceNudges = ({
           </ScrollView>
         </View>
       </Show>
-      <FlatList
-        horizontal
-        contentContainerStyle={styles.listView}
-        data={list}
-        renderItem={renderItem}
-        scrollEnabled={list.length > 1}
-        showsHorizontalScrollIndicator={false}
-      />
+      <View style={{ gap: 12 }}>
+        <StyledText style={styles.title} variant="h4">
+          {`${
+            purchasedAnyItems
+              ? 'Recommended for you'
+              : 'Get best out of schmooze'
+          }`}
+        </StyledText>
+        <FlatList
+          horizontal
+          contentContainerStyle={styles.listView}
+          data={list}
+          renderItem={renderItem}
+          scrollEnabled={list.length > 1}
+          showsHorizontalScrollIndicator={false}
+        />
+      </View>
     </View>
   );
 };
@@ -563,38 +563,43 @@ const NudgeCard = ({
     discountAvailable && discount ? `${discount}% OFF` : null;
 
   const scrollRef = useRef<ScrollView>(null);
-  const [autoScroll, setAutoScroll] = useState(true);
-  const scrollX = useRef(0);
-  const [contentWidth, setContentWidth] = useState(0);
-  const [containerWidth, setContainerWidth] = useState(0);
+  // const [autoScroll, setAutoScroll] = useState(true);
+  // const scrollX = useRef(0);
+  // const [contentWidth, setContentWidth] = useState(0);
+  // const [containerWidth, setContainerWidth] = useState(0);
 
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (autoScroll && contentWidth > containerWidth) {
-      interval = setInterval(() => {
-        if (scrollRef.current) {
-          scrollRef.current.scrollTo({
-            x: scrollX.current + 2,
-            animated: false,
-          });
-          scrollX.current += 2;
-          if (scrollX.current >= contentWidth - containerWidth) {
-            clearInterval(interval);
-            setAutoScroll(false);
-          }
-        }
-      }, 30);
-    }
-    return () => clearInterval(interval);
-  }, [autoScroll, contentWidth, containerWidth]);
+  // const scrollAnim = useRef(new Animated.Value(0)).current;
+  // useEffect(() => {
+  //   if (autoScroll && contentWidth > containerWidth) {
+  //     const animation = Animated.timing(scrollAnim, {
+  //       toValue: contentWidth - containerWidth,
+  //       duration: 8000,
+  //       useNativeDriver: false,
+  //     });
+  //     animation.start(({ finished }) => {
+  //       if (finished) setAutoScroll(false);
+  //     });
+  //     return () => animation.stop();
+  //   }
+  // }, [autoScroll, contentWidth, containerWidth, scrollAnim]);
 
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    scrollX.current = event.nativeEvent.contentOffset.x;
-  };
+  // useEffect(() => {
+  //   const listenerId = scrollAnim.addListener(({ value }) => {
+  //     if (scrollRef.current) {
+  //       scrollRef.current.scrollTo({ x: value, animated: false });
+  //     }
+  //   });
+  //   return () => scrollAnim.removeListener(listenerId);
+  // }, [scrollAnim]);
 
-  const handleUserTouch = () => {
-    setAutoScroll(false);
-  };
+  // const handleUserTouch = () => {
+  //   scrollAnim.stopAnimation();
+  //   setAutoScroll(false);
+  // };
+
+  // const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+  //   scrollX.current = event.nativeEvent.contentOffset.x;
+  // };
 
   const cardWidth = options.length > 1 ? dimensions[60] : dimensions[50];
   const offerCardWidth = options.length > 1 ? dimensions[66] : dimensions[56];
@@ -634,13 +639,14 @@ const NudgeCard = ({
               alignItems: 'center',
               position: 'absolute',
               bottom: 0,
-              top: 0,
+              top: 12,
               right: 0,
             }}
           >
-            <FastImage
-              source={require('@images/common/boost.webp')}
-              style={{ height: 12, aspectRatio: 1 }}
+            <PremiumIcon
+              color={colors.common.white}
+              size={14}
+              strokeWidth={1.6}
             />
             {discountText ? (
               <StyledText
@@ -655,7 +661,7 @@ const NudgeCard = ({
       ) : null}
       <Pressable
         style={cardStyle}
-        onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+        // onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
         onPress={() => onPressChip(options[0].key)}
       >
         <StyledText
@@ -683,11 +689,9 @@ const NudgeCard = ({
             contentContainerStyle={styles.chipsWrapper}
             scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
-            onContentSizeChange={(w) => setContentWidth(w)}
-            onMomentumScrollBegin={handleUserTouch}
-            onScroll={handleScroll}
-            onScrollBeginDrag={handleUserTouch}
-            onTouchStart={handleUserTouch}
+            // onContentSizeChange={(w) => setContentWidth(w)}
+            // onScroll={handleScroll}
+            // onScrollBeginDrag={handleUserTouch}
           >
             {options.map((opt) => (
               <PurchasableChip

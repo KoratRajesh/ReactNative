@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   nudgeCard: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.md,
-    gap: dimensions[5],
+    gap: dimensions[4],
     paddingVertical: dimensions[3],
   },
   premiumChip: { alignItems: 'center', flexDirection: 'row', gap: 2 },
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     width: dimensions[7.5],
   },
   wrapper: {
-    gap: dimensions[3],
+    gap: dimensions[7],
     paddingTop: dimensions[6],
   },
 });
