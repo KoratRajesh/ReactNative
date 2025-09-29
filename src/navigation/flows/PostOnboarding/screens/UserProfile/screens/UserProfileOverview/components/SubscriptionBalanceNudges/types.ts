@@ -16,6 +16,7 @@ export type NudgeCardProps = {
   showChip?: boolean;
   discountAvailable?: boolean;
   discount?: number;
+  isSingleObject: boolean;
 };
 
 export type Props = {

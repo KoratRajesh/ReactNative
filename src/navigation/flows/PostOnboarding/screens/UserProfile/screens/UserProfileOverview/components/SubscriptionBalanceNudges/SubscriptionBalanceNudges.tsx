@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import {
+  Dimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -29,6 +30,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { NudgeCardProps, ProductChipProps, Props } from './types';
 import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
+
+const screenWidth = Dimensions.get('window').width;
 
 const reorderWithPremiumPriority = (
   products: PremiumItem[],
@@ -190,7 +193,7 @@ const getFemaleList = ({
   //Third bucket: TWO_X_MEMES (only if free memes exhausted)
   if (isFreeMemeExhausted) {
     list.push({
-      title: 'Double your chances with 2x profile',
+      title: 'Want more vibe-matching profiles? Unlock now.',
       products: [
         {
           key: 'TWO_X_MEMES',
@@ -249,6 +252,7 @@ const SubscriptionBalanceNudges = ({
   }, [availableItems]);
 
   const isFreeMemeExhausted = useIsFreeMemeExhausted();
+  // const isFreeMemeExhausted = true;
   const isMoreThan7Days =
     !!userDetails?.onboardingCompletedAt &&
     Date.now() - Date.parse(userDetails.onboardingCompletedAt) >
@@ -256,6 +260,7 @@ const SubscriptionBalanceNudges = ({
 
   const { data: pokeProfilesData } = useToPokeProfiles();
   const isPokeProfilesAvailable = useMemo(() => {
+    // return true;
     const pokeData = pokeProfilesData?.suggestions ?? [];
     return pokeData.length > 0;
   }, [pokeProfilesData]);
@@ -359,6 +364,7 @@ const SubscriptionBalanceNudges = ({
         key={item.title}
         discount={discount}
         discountAvailable={discountAvailable}
+        isSingleObject={list.length === 1}
         options={item.products}
         showChip={item.discountAvailable ? showChip : false}
         title={item.title}
@@ -532,6 +538,7 @@ const SubscriptionBalanceNudges = ({
         contentContainerStyle={styles.listView}
         data={list}
         renderItem={renderItem}
+        scrollEnabled={list.length > 1}
         showsHorizontalScrollIndicator={false}
       />
     </View>
@@ -546,6 +553,7 @@ const NudgeCard = ({
   showChip,
   discount,
   discountAvailable,
+  isSingleObject,
 }: NudgeCardProps) => {
   const discountText =
     discountAvailable && discount ? `${discount}% OFF` : null;
@@ -587,9 +595,10 @@ const NudgeCard = ({
   const cardWidth = options.length > 1 ? dimensions[60] : dimensions[50];
   const offerCardWidth = options.length > 1 ? dimensions[66] : dimensions[56];
   const baseWidth = discountText && showChip ? offerCardWidth : cardWidth;
+  const fullWidth = screenWidth - dimensions[10];
   const cardStyle: StyleProp<ViewStyle> = [
     styles.nudgeCard,
-    { width: baseWidth },
+    { width: isSingleObject ? fullWidth : baseWidth },
     discountText && showChip ? { left: -16 } : {},
   ];
 
