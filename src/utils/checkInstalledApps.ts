@@ -49,7 +49,7 @@ const APP_CONFIG = {
     ios: 'com.amazon.mobile.shopping://',
     android: 'in.amazon.mShop.android.shopping',
   },
-  snapchat: { ios: 'snapchat://', android: 'com.snapchat.android' },
+  // snapchat: { ios: 'snapchat://', android: 'com.snapchat.android' },
 };
 
 const checkAppInstalled = async (app: string): Promise<boolean> => {

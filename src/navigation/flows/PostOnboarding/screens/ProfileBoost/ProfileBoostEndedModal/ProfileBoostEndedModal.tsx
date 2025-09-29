@@ -222,6 +222,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                   params: {
                     groupType: 'BOOST_PROFILE',
                     isSwipeable: true,
+                    source: 'Profile Boost Ended Modal',
                   },
                 });
               }
