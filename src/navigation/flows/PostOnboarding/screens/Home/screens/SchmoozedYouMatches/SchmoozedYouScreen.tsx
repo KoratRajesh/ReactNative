@@ -803,6 +803,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (!pokeProfiles?.length && !isLoading) {
       setShowNotifyMeNudge(true);
+    } else {
+      setShowNotifyMeNudge(false);
     }
   }, [pokeProfiles?.length, setShowNotifyMeNudge, isLoading]);
   const u2_pokes_count = useMemo(() => {
