@@ -13,7 +13,7 @@ import {
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -38,6 +38,7 @@ import {
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
   useShortcutBluredInfo,
+  useShortcutConfigInfo,
   useShortcutNotifyMe,
   useUserDetailsQuery,
 } from '@hooks';
@@ -52,7 +53,6 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { ProductDetails } from '@api/v1/products/types';
-import useShortcutConfigInfo from '@hooks/useShortcutConfigInfo';
 
 const height = 20;
 const gradientColors = [
@@ -66,7 +66,8 @@ const gradientColors = [
 const ShortcutScreen = () => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const { data: shortcutConfig } = useShortcutConfigInfo();
+  const { data: shortcutConfig, eligiblePlans } = useShortcutConfigInfo();
+  //FIREBASE
   const { lastPage } = useMemo(() => {
     const pages = profilesList?.pages ?? [];
     return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
@@ -76,21 +77,8 @@ const ShortcutScreen = () => {
     return lastPage?.isShortcutMinPostsInteracted ?? false;
   }, [lastPage?.isShortcutMinPostsInteracted]);
 
-  // const isShortcutMatchAvailable = useMemo(() => {
-  //   return !!lastPage?.isShortcutMatchAvailable;
-  // }, [lastPage?.isShortcutMatchAvailable]);
-
-  //FIREBASE
-  // const isShortcutMatchAvailable = useMemo(() => {
-  //   return shortcutConfig?.shortcutMatchAvailabilityState === 2;
-  // }, [shortcutConfig?.shortcutMatchAvailabilityState]);
-  const [isShortcutMatchAvailable, setIsShortcutMatchAvailable] = useState(
-    shortcutConfig?.shortcutMatchAvailabilityState === 2
-  );
-  useEffect(() => {
-    setIsShortcutMatchAvailable(
-      shortcutConfig?.shortcutMatchAvailabilityState === 2
-    );
+  const isShortcutMatchAvailable = useMemo(() => {
+    return shortcutConfig?.shortcutMatchAvailabilityState === 2;
   }, [shortcutConfig?.shortcutMatchAvailabilityState]);
 
   const showShortcutIntro = useMemo(() => {
@@ -120,11 +108,8 @@ const ShortcutScreen = () => {
     }`;
   };
   const shortcutPlanOptions = useMemo(
-    () =>
-      formatProfiles(
-        profilesList?.pages?.at(-1)?.shortcutScreen?.productDetails ?? []
-      ),
-    [profilesList?.pages]
+    () => formatProfiles(eligiblePlans),
+    [eligiblePlans]
   );
 
   const showListState = useMemo(
@@ -379,10 +364,10 @@ const ShortcutProfilesScreen = ({
     isRefetching,
   } = usePaginatedShortcutMatchQuery();
 
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
 
   const blurredData: string[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];

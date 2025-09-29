@@ -187,8 +187,8 @@ import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMes
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import { constants } from '@foundation';
-import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
+import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -718,22 +718,18 @@ const PostOnboardingFlow = () => {
         } else if (keyVal === 'shortcut_match_availability_state') {
           client.setQueryData(
             QueryKeyGenerator.ShortcutConfigIfno(),
-            (oldData: ShortcutConfigInfo) => {
-              return {
-                ...oldData,
-                shortcutMatchAvailabilityState: dataValue,
-              };
-            }
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailabilityState: dataValue,
+            })
           );
         } else if (keyVal === 'shortcut_match_available_count') {
           client.setQueryData(
             QueryKeyGenerator.ShortcutConfigIfno(),
-            (oldData: ShortcutConfigInfo) => {
-              return {
-                ...oldData,
-                shortcutMatchAvailableCount: dataValue,
-              };
-            }
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailableCount: dataValue,
+            })
           );
         } else if (keyVal === 'profile_boost_end_ts') {
           client.setQueryData(QueryKeyGenerator.ProfileBoost(), (prev) => {

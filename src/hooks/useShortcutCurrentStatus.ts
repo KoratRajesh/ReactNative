@@ -1,25 +1,28 @@
 import { useMemo } from 'react';
 import { usePaginatedShortcutMatchQuery } from './matchData';
 import { useFetchInitData } from './misc';
-import { MatchProfile } from '@types';
 import { UserClickedNotifyMe } from '@navigation/flows/PostOnboarding/screens/Home/screens/Shortcut/types';
+import useShortcutConfigInfo from './useShortcutConfigInfo';
 
 const useShortcutCurrentStatus = (): string => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const currentStatus = useMemo(() => {
+  const { data: shortcutConfig, eligiblePlans } = useShortcutConfigInfo();
+
+  return useMemo(() => {
     const pages = profilesList?.pages ?? [];
     const lastPage = pages.at(-1);
     const isShortcutMinPostsInteracted =
-      lastPage?.isShortcutMinPostsInteracted ?? false;
-    const isShortcutMatchAvailable = !!lastPage?.isShortcutMatchAvailable;
+      !!lastPage?.isShortcutMinPostsInteracted;
+    const isShortcutMatchAvailable =
+      shortcutConfig?.shortcutMatchAvailabilityState === 2;
     const canScheduleReminder = !!lastPage?.canScheduleReminder;
-    const showShortcutIntro = configData?.userAppConfig?.showShortcutIntro;
+    const showShortcutIntro = !!configData?.userAppConfig?.showShortcutIntro;
     const totalProfiles = lastPage?.pendingMatchesTotalCount ?? 0;
-    const isShortcutAvailable = lastPage?.shortcutScreen !== undefined;
-    // Deduplicate profiles
+    const isShortcutAvailable = eligiblePlans.length > 0;
+    // Deduplicate pending matches by userId
     const seen = new Set<number>();
-    const filteredData: MatchProfile[] = pages
+    const filteredData = pages
       .flatMap((p) => p.pendingMatchList ?? [])
       .filter(
         (m) =>
@@ -49,9 +52,12 @@ const useShortcutCurrentStatus = (): string => {
     }
 
     return notifyClicked ? 'Will notify you' : 'Notify me';
-  }, [profilesList, configData]);
-
-  return currentStatus;
+  }, [
+    profilesList?.pages,
+    shortcutConfig?.shortcutMatchAvailabilityState,
+    configData?.userAppConfig?.showShortcutIntro,
+    eligiblePlans.length,
+  ]);
 };
 
 export default useShortcutCurrentStatus;

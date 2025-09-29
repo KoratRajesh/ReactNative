@@ -61,8 +61,8 @@ import {
   useFetchInitData,
   useFetchSingleFlowProducts,
   useFetchUgcProfile,
-  usePaginatedShortcutMatchQuery,
   useProfileBoostQuery,
+  useShortcutConfigInfo,
   useToPokeProfiles,
 } from '@hooks';
 
@@ -675,10 +675,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       ?.offerExpiresAt,
   ]);
 
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const { eligiblePlans } = useShortcutConfigInfo();
   const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
+    () => eligiblePlans.length > 0,
+    [eligiblePlans.length]
   );
 
   useEffect(() => {

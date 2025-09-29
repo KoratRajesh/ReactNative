@@ -39,7 +39,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
-  usePaginatedShortcutMatchQuery,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -89,11 +89,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const shortcutScreen = useMemo(
-    () => profilesList?.pages?.[0]?.shortcutScreen ?? null,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
   const formatProfiles = (profiles: ProductDetails[]): string => {
     const counts = profiles
       .map((p) => Number(p.labelCount))
@@ -107,8 +103,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }`;
   };
   const shortcutScreenOptions = useMemo(
-    () => formatProfiles(shortcutScreen?.productDetails ?? []),
-    [shortcutScreen?.productDetails]
+    () => formatProfiles(eligiblePlans),
+    [eligiblePlans]
   );
 
   const { data: products, refetch: refetchProducts } =
@@ -126,8 +122,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
-    return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
-  }, [products, shortcutScreen]);
+    if (eligiblePlans.length === 0) {
+      return flowDetails.filter(
+        (item) => item.screenName !== 'PURCHASE_FLOW__SHORTCUT'
+      );
+    }
+    return flowDetails;
+  }, [products, eligiblePlans]);
 
   const offerType = useMemo(
     () =>
