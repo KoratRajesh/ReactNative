@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   aiMessageGradient: {
     alignSelf: 'flex-start',
     backgroundColor: undefined, // Platform specific
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.background.greyish,
     borderRadius: borderRadii.md,
     borderTopLeftRadius: 0,
     borderWidth: 1,
@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
   //eslint-disable-next-line
   copyButton: {
     alignItems: 'center',
-    backgroundColor: colors.background.iconBackgorundPrimary,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
     height: dims[5],
     justifyContent: 'center',
@@ -78,14 +78,14 @@ export const styles = StyleSheet.create({
 
   // Message content styles
   messageContent: {
-    backgroundColor: colors.primary.blueShadesBlue_0,
+    backgroundColor: colors.background.lightGreyish,
     borderRadius: borderRadii.sm,
     padding: dims[2],
     paddingRight: dims[3],
   },
 
   messageText: {
-    color: colors.background.arcticBlue,
+    color: colors.primary.blueShadesBlue_0,
   },
 
   // Retry button styles
@@ -606,8 +606,7 @@ export const styles = StyleSheet.create({
 export const getPlatformSpecificStyles = (Platform: { OS: string }) => ({
   aiMessageGradient: {
     ...styles.aiMessageGradient,
-    backgroundColor:
-      Platform.OS === 'ios' ? undefined : colors.background.white,
+    backgroundColor: colors.background.greyish,
   },
   blurView: {
     ...styles.blurView,
@@ -638,13 +637,13 @@ export const getRetryButtonStyles = (isRetryDisabled: boolean) => ({
   retryButton: {
     ...styles.retryButton,
     borderColor: isRetryDisabled
-      ? colors.primary.blueShadesBlue_2
-      : colors.typography.onyx,
+      ? colors.typography.blueDisabled
+      : colors.primary.yaleBlue,
   },
   retryButtonText: {
     ...styles.retryButtonText,
     color: isRetryDisabled
-      ? colors.primary.blueShadesBlue_2
-      : colors.background.tidalGreen,
+      ? colors.typography.blueDisabled
+      : colors.primary.yaleBlue,
   },
 });

@@ -154,7 +154,9 @@ const ShortcutIntroView = ({
   const { mutate: initMutate } = useInitDataMutation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const translateY = useSharedValue(-height);
+  const translateY = useSharedValue(
+    configData?.userAppConfig?.showShortcutIntro ?? false ? 0 : -height
+  );
   const [isSecondPlay, setIsSecondPlay] = useState(false);
   const introLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -247,7 +249,7 @@ const ShortcutIntroView = ({
         <AnimatedLottieView
           ref={introLottieRef}
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           loop={false}
           source={require('@lottie/shortcut/shortcut-intro.json')}
           style={styles.shortcutIntroLottie}

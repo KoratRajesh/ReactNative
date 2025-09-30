@@ -362,8 +362,8 @@ const LatestInsightAddToProfileCard = ({
           <View style={styles.loaderBg} />
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.loaderLottie}
           />

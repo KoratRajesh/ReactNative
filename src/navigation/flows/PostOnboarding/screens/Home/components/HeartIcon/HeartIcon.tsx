@@ -3,14 +3,14 @@ import Animated, {
   useAnimatedProps,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useMemo, useRef } from 'react';
 
 import { StyledText } from '@components';
 import type { TabBarIconProps } from '../types';
 import { View } from 'react-native';
 import styles from './styles';
-import { useSchmoozedYouMatchesV2 } from '@hooks';
+import { useSchmoozedYouMatchesV2, useToPokeProfiles } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -19,7 +19,11 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
   const pathRef = useRef(null); // Ref for AnimatedPath
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data } = useSchmoozedYouMatchesV2();
-
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfilesCount = useMemo(
+    () => pokeProfilesData?.suggestions?.length || 0,
+    [pokeProfilesData]
+  );
   const hasMatches = useMemo(() => {
     if (!data) return false;
     return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
@@ -71,6 +75,29 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
               </StyledText>
             </View>
           </View>
+        </View>
+      ) : pokeProfilesCount ? (
+        <View
+          style={{
+            position: 'absolute',
+            backgroundColor: colors.greenShades.gShadesGreen_9,
+            borderRadius: borderRadii.full,
+            padding: 1.6,
+            height: dimensions[3],
+            width: dimensions[3],
+            right: -3,
+            top: -3,
+          }}
+        >
+          <View
+            style={{
+              width: '100%',
+              height: '100%',
+              borderRadius: borderRadii.full,
+              backgroundColor: colors.semantics.cinnamonRed,
+              padding: 1.6,
+            }}
+          />
         </View>
       ) : null}
     </View>

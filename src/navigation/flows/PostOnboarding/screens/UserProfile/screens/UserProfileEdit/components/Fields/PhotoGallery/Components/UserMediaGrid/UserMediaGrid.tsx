@@ -277,8 +277,8 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
       >
         <AnimatedLottieView
           autoPlay
+          cacheComposition
           loop
-          cacheComposition={false}
           source={require('@lottie/common/loader.json')}
           style={styles.loader}
         />
@@ -314,7 +314,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
         <AnimatedLottieView
           autoPlay
           loop
-          cacheComposition={false}
+          cacheComposition
           source={require('@lottie/common/loader.json')}
           style={styles.loader}
         />

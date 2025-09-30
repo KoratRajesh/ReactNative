@@ -45,8 +45,8 @@ const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
         <View style={styles.lottieView}>
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />
