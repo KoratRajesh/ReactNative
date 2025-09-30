@@ -10,6 +10,8 @@ import {
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
+  AppState,
+  AppStateStatus,
   Dimensions,
   Linking,
   Modal,
@@ -20,6 +22,7 @@ import {
 import {
   FlowScreenProductsResponse,
   ProductDetails,
+  PurchaseDropOffPayload,
 } from '@api/v1/products/types';
 import {
   Header,
@@ -32,7 +35,7 @@ import {
   TermsOfUseModal,
 } from './components';
 import type { Props, SelectedPlan } from './types';
-import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
+import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
 import { colors, dimensions } from '@foundation';
 import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -40,6 +43,7 @@ import {
   useFetchInitData,
   useFetchSingleFlowProducts,
   usePaginatedShortcutMatchQuery,
+  usePurchaseDropOffMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -57,6 +61,7 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
+import { useFocusEffect } from '@react-navigation/native';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -243,10 +248,116 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const { sendEvents } = useSendAdEvents();
+  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
+
+  const screenStartTimeRef = useRef<number>(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
+    }, [])
+  );
+
+  const callPurchaseDropOffAPI = useCallback(
+    ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
+      const drop_off_type = fromClose
+        ? 1
+        : errorCode === 'E_USER_CANCELLED'
+        ? 2
+        : 3;
+      const time_spent_ms =
+        screenStartTimeRef.current > 0
+          ? Math.max(
+              Date.now() - screenStartTimeRef.current - totalBackgroundTime,
+              0
+            )
+          : 0;
+      const { productDetails: planDetails } = selectedPlans[index];
+      if (planDetails) {
+        const dropOffPayload: PurchaseDropOffPayload = {
+          drop_off_type,
+          flow_name: ProductFlow.PurchaseFlow,
+          product_details: {
+            base_plan_identifier: planDetails.basePlanIdentifier,
+            is_offer: planDetails.isOffer,
+            offer_identifier: planDetails.offerIdentifier,
+            price: planDetails.price,
+            product_group_type: planDetails.groupType,
+            product_sku_id: planDetails.productSkuId,
+            product_type: planDetails.type,
+            validity_type: planDetails.validityType,
+          },
+          screen_name: purchaseProducts[index]?.screenName ?? '',
+          source_name: route.params.source ?? '',
+          time_spent_ms,
+        };
+        markPurchaseDropoff({ payload: dropOffPayload });
+      }
+    },
+    [
+      index,
+      markPurchaseDropoff,
+      purchaseProducts,
+      route.params.source,
+      selectedPlans,
+      totalBackgroundTime,
+    ]
+  );
+
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', () => {
+      if (!purchaseTrackerRef.current) {
+        callPurchaseDropOffAPI({ fromClose: true });
+      }
+    });
+
+    return navListener;
+  }, [callPurchaseDropOffAPI, navigation]);
+
+  const debouncedDropOff = useMemo(
+    () =>
+      debounce(
+        'call-drop-off-api',
+        (errorCode: string) => callPurchaseDropOffAPI({ errorCode }),
+        500
+      ),
+    [callPurchaseDropOffAPI]
+  );
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
@@ -274,7 +385,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [index, logErrorEvents, selectedPlans, stopLoading]
+    [debouncedDropOff, index, logErrorEvents, selectedPlans, stopLoading]
   );
 
   const queryClient = useQueryClient();
@@ -376,17 +487,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [index, navigation, route.params, selectedPlans]);
 
-  const initialIndex = useMemo(() => {
-    return purchaseProducts.length > 0
-      ? purchaseProducts.findIndex((item) => {
-          return (
-            item?.productDetails[0]?.groupType === route.params.groupType &&
-            item?.productDetails[0]?.availableOn != 'FREE_PREMIUM'
-          );
-        })
-      : -1;
-  }, [purchaseProducts, route.params.groupType]);
-
   const onIndexChange = (i: number) => {
     if (index !== i) {
       const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
@@ -420,12 +520,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
+  const setInitialIndexRef = useRef(false);
   useEffect(() => {
-    if (initialIndex >= 0) {
-      setIndex(initialIndex);
+    if (!setInitialIndexRef.current && purchaseProducts.length > 0) {
+      const ind = purchaseProducts.findIndex((item) => {
+        return item?.productDetails[0]?.groupType === route.params.groupType;
+      });
+      if (ind >= 0) {
+        setIndex(ind);
+      }
+      carouselRef.current?.scrollTo({ index: ind, animated: false });
+      setTimeout(() => {
+        setInitialIndexRef.current = true;
+      }, 150);
+      callOpenEvent(ind);
     }
-    callOpenEvent(initialIndex);
-  }, [callOpenEvent, initialIndex]);
+  }, [callOpenEvent, purchaseProducts, route.params.groupType]);
 
   useEffect(() => {
     setIsCarouselSwipeable(route.params.isSwipeable);
@@ -594,56 +704,45 @@ const PricingScreen = ({ navigation, route }: Props) => {
       screenName="Pricing screen"
     >
       <View style={styles.wrapper}>
-        {initialIndex < 0 ? (
-          <View style={styles.lottieWrapper}>
-            <AnimatedLottieView
-              autoPlay
-              cacheComposition
-              loop
-              source={require('@lottie/common/loader.json')}
-              style={styles.lottie}
+        <Carousel
+          ref={carouselRef}
+          pagingEnabled
+          data={purchaseProducts}
+          defaultIndex={index}
+          enabled={isCarouselSwipeable}
+          vertical={false}
+          width={Dimensions.get('screen').width}
+          panGestureHandlerProps={{
+            activeOffsetX: [-10, 10],
+          }}
+          renderItem={({ item }) => (
+            <PricingItem
+              selectedState={selectedPlans}
+              setHeight={setHeight}
+              skus={item?.productDetails}
+              templateDetails={item.templateDetails}
+              onSelectPlan={onSelectPlan}
             />
-          </View>
-        ) : (
-          <Carousel
-            ref={carouselRef}
-            pagingEnabled
-            data={purchaseProducts}
-            defaultIndex={initialIndex >= 0 ? initialIndex : 0}
-            enabled={isCarouselSwipeable}
-            vertical={false}
-            width={Dimensions.get('screen').width}
-            panGestureHandlerProps={{
-              activeOffsetX: [-10, 10],
-            }}
-            renderItem={({ item }) => (
-              <PricingItem
-                selectedState={selectedPlans}
-                setHeight={setHeight}
-                skus={item?.productDetails}
-                templateDetails={item.templateDetails}
-                onSelectPlan={onSelectPlan}
-              />
-            )}
-            onSnapToItem={onIndexChange}
-            onProgressChange={(_, absoluteProgress: number) => {
-              if (
-                carouselRef.current &&
-                (absoluteProgress > 0.5 ||
-                  carouselRef.current?.getCurrentIndex() === 0)
-              ) {
-                setIndex(carouselRef.current.getCurrentIndex());
-              }
-            }}
-          />
-        )}
+          )}
+          onSnapToItem={onIndexChange}
+          onProgressChange={(_, absoluteProgress: number) => {
+            if (
+              setInitialIndexRef.current &&
+              carouselRef.current &&
+              (absoluteProgress > 0.5 ||
+                carouselRef.current?.getCurrentIndex() === 0)
+            ) {
+              setIndex(carouselRef.current.getCurrentIndex());
+            }
+          }}
+        />
         <View style={[styles.header, wrapperStyles]}>
           <Header
             navigateToPrevScreen={navigateToPrevScreen}
             title={purchaseProducts[index]?.templateDetails?.headerText ?? ''}
           />
         </View>
-        <Show when={isCarouselSwipeable ? initialIndex >= 0 : null}>
+        <Show when={isCarouselSwipeable}>
           <View
             style={[styles.paginationContainer, { top: bulletYOffset - 30 }]}
           >
@@ -666,7 +765,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </View>
-      {initialIndex >= 0 && (
+      { (
         <View style={styles.buttonWrapper}>
           {purchaseProducts[index]?.offerExpiresAt &&
           offerEndTime > Date.now() ? (

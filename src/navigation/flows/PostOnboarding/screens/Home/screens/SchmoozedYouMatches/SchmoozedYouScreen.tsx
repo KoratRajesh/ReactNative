@@ -2,7 +2,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
-  CrossIcon,
   FlashIcon,
   HeartIcon,
   OutlinedText,
@@ -32,8 +31,8 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  Animated,
-  Dimensions,
+  // Animated,
+  // Dimensions,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -86,7 +85,7 @@ import { PokedYou, ToPoke } from './components/PokeSection';
 import FastImage from '@d11/react-native-fast-image';
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
-  const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const { data: pokeProfilesData } = useToPokeProfiles();
   const { data: initData } = useFetchInitData();
   const { mutate: initMutate } = useInitDataMutation();
   const pokeProfiles = useMemo(
@@ -799,13 +798,27 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       eventName: 'See all poked you',
     });
   }, [toggleFilter]);
-  const onNotifyDismiss = useCallback(() => {
-    initMutate({
-      poke: {
-        ...(initData?.userAppConfig?.poke || {}),
-        showPokeNotificationNudge: false,
-      },
-    });
+  useEffect(() => {
+    setTimeout(() => {
+      if (initData?.userAppConfig?.poke?.showPokeNotificationNudge) {
+        Toast.show({
+          type: 'pokeToast',
+          onHide: () => {
+            initMutate({
+              poke: {
+                ...(initData?.userAppConfig?.poke || {}),
+                showPokeNotificationNudge: false,
+              },
+            });
+          },
+          text1:
+            'No profiles to Poke right now. We’ll notify you when new profiles appears.',
+          props: {
+            imageSource: require('@images/poke/poke-circle.webp'),
+          },
+        });
+      }
+    }, 2000);
   }, [initData?.userAppConfig?.poke, initMutate]);
   const u2_pokes_count = useMemo(() => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
@@ -953,9 +966,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
-      {!!initData?.userAppConfig?.poke?.showPokeNotificationNudge &&
-        !isLoading &&
-        !isRefetching && <NotifyMeNudge onNotifyDismiss={onNotifyDismiss} />}
     </>
   );
 };
@@ -970,88 +980,84 @@ const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
 
 export default SchmoozedYouScreenWithContext;
 
-const WINDOW_WIDTH = Dimensions.get('window').width;
-const NotifyMeNudge = ({
-  onNotifyDismiss,
-}: {
-  isDisabled?: boolean;
-  onNotifyPress?: () => void;
-  onNotifyDismiss?: () => void;
-}) => {
-  const slideAnim = useRef(
-    new Animated.Value(Dimensions.get('window').height)
-  ).current;
+// const WINDOW_WIDTH = Dimensions.get('window').width;
+// const NotifyMeNudge = ({
+//   onNotifyDismiss,
+// }: {
+//   isDisabled?: boolean;
+//   onNotifyPress?: () => void;
+//   onNotifyDismiss?: () => void;
+// }) => {
+//   const slideAnim = useRef(
+//     new Animated.Value(Dimensions.get('window').height)
+//   ).current;
 
-  useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: 0,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, [slideAnim]);
+//   useEffect(() => {
+//     Animated.timing(slideAnim, {
+//       toValue: 0,
+//       duration: 300,
+//       useNativeDriver: true,
+//     }).start();
+//   }, [slideAnim]);
 
-  const handleDismiss = () => {
-    Animated.timing(slideAnim, {
-      toValue: Dimensions.get('window').height,
-      duration: 300,
-      useNativeDriver: true,
-    }).start(() => {
-      onNotifyDismiss?.();
-    });
-  };
+//   const handleDismiss = () => {
+//     Animated.timing(slideAnim, {
+//       toValue: Dimensions.get('window').height,
+//       duration: 300,
+//       useNativeDriver: true,
+//     }).start(() => {
+//       onNotifyDismiss?.();
+//     });
+//   };
 
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: dimensions[5],
-        right: dimensions[5],
-        bottom: dimensions[4],
-        // bottom: slideAnim,
-        padding: dimensions[3],
-        borderRadius: borderRadii.md,
-        transform: [{ translateY: slideAnim }],
-        backgroundColor: colors.primary.blueShadesBlue_11,
-      }}
-    >
-      <View style={{ flexDirection: 'row' }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            maxWidth: WINDOW_WIDTH * 0.78,
-          }}
-        >
-          <FastImage
-            source={require('@images/poke/PokeWithBg.webp')}
-            style={{ width: 44, aspectRatio: 1, marginRight: dimensions[3] }}
-          />
-          <StyledText
-            numberOfLines={0}
-            style={{ color: colors.typography.onyx, flexShrink: 1 }}
-            variant="b2-m"
-          >
-            No profiles to Poke at this time. We’ll notify you as soon as new
-            profiles appear.
-          </StyledText>
-        </View>
-        <View style={{ flex: 1 }} />
-        <TouchableOpacity hitSlop={dimensions[4]} onPress={handleDismiss}>
-          <CrossIcon color={colors.typography.tDisabled} size={dimensions[4]} />
-        </TouchableOpacity>
-      </View>
-      {/* {isDisabled?<View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.divider.dividerBlueDiv,alignSelf:'flex-end'}}>
-      <StyledText style={{color:colors.divider.dividerBlueDiv}} variant='b2-m'>
-      Notifications ON
-      </StyledText>
-      </View>:<TouchableOpacity style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.primary.yaleBlue,alignSelf:'flex-end'}} onPress={onNotifyPress}>
-        <StyledText style={{color:colors.primary.yaleBlue}} variant='b2-m'>
-        Notify me
-        </StyledText>
-        </TouchableOpacity>} */}
-    </Animated.View>
-  );
-};
+//   return (
+//     <Animated.View
+//       style={{
+//         padding: dimensions[3],
+//         borderRadius: borderRadii.md,
+//         transform: [{ translateY: slideAnim }],
+//         backgroundColor: colors.primary.blueShadesBlue_11,
+//         marginTop: dimensions[3],
+//       }}
+//     >
+//       <View style={{ flexDirection: 'row' }}>
+//         <View
+//           style={{
+//             flexDirection: 'row',
+//             alignItems: 'center',
+//             maxWidth: WINDOW_WIDTH * 0.78,
+//           }}
+//         >
+//           <FastImage
+//             source={require('@images/poke/PokeWithBg.webp')}
+//             style={{ width: 44, aspectRatio: 1, marginRight: dimensions[3] }}
+//           />
+//           <StyledText
+//             numberOfLines={0}
+//             style={{ color: colors.typography.onyx, flexShrink: 1 }}
+//             variant="b2-m"
+//           >
+//             No profiles to Poke at this time. We’ll notify you as soon as new
+//             profiles appear.
+//           </StyledText>
+//         </View>
+//         <View style={{ flex: 1 }} />
+//         <TouchableOpacity hitSlop={dimensions[4]} onPress={handleDismiss}>
+//           <CrossIcon color={colors.typography.tDisabled} size={dimensions[4]} />
+//         </TouchableOpacity>
+//       </View>
+//       {/* {isDisabled?<View style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.divider.dividerBlueDiv,alignSelf:'flex-end'}}>
+//       <StyledText style={{color:colors.divider.dividerBlueDiv}} variant='b2-m'>
+//       Notifications ON
+//       </StyledText>
+//       </View>:<TouchableOpacity style={{paddingHorizontal:dimensions[2],paddingVertical:dimensions[1],borderRadius:borderRadii.md,borderWidth:1,borderColor:colors.primary.yaleBlue,alignSelf:'flex-end'}} onPress={onNotifyPress}>
+//         <StyledText style={{color:colors.primary.yaleBlue}} variant='b2-m'>
+//         Notify me
+//         </StyledText>
+//         </TouchableOpacity>} */}
+//     </Animated.View>
+//   );
+// };
 
 export const PokeHeader = React.memo(
   ({

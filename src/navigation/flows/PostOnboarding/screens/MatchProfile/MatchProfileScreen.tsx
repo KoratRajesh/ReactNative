@@ -282,8 +282,8 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               >
                 <AnimatedLottieView
                   autoPlay
+                  cacheComposition
                   loop
-                  cacheComposition={false}
                   source={{ uri: LOTTIE_URI }}
                   style={{
                     width: 40,
@@ -296,10 +296,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
                   style={{
                     color: colors.primary.yaleBlue,
                     maxWidth: '75%',
-                    marginLeft: dimensions[1],
+                    marginLeft: dimensions[3],
                   }}
                 >
-                  Want chat idea’s based on {otherUserPronoun || ''} profile?
+                  Want chat ideas based on {otherUserPronoun || ''} profile?
                 </StyledText>
 
                 <View

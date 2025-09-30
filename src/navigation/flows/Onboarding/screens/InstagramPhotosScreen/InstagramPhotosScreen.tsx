@@ -141,8 +141,8 @@ const InstagramPhotosScreen = ({
             >
               <AnimatedLottieView
                 autoPlay
+                cacheComposition
                 loop
-                cacheComposition={false}
                 source={require('@lottie/common/loader.json')}
                 style={{
                   height: 80,

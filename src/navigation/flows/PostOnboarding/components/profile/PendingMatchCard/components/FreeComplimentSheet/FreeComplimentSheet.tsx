@@ -9,7 +9,7 @@ const FreeComplimentSheet = () => {
       <StyledText variant="h3">1 free compliment added today</StyledText>
       <AnimatedLottieView
         autoPlay
-        cacheComposition={false}
+        cacheComposition
         source={require('@assets/lottie/meme-swipe/use-free-compliment.json')}
         style={styles.lottie}
       />

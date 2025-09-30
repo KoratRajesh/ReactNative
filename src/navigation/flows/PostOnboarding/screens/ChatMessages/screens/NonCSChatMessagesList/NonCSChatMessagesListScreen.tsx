@@ -1390,17 +1390,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 onProfilePress={_onProfilePress}
               />
             </View>
-            <Show when={showTimerHeader}>
-              <View style={styles.timeLeftInfo}>
-                <TimerIcon />
-                <StyledText style={styles.timeHrInfo} variant="c1-m">
-                  {`Only ${hoursLeft} Hrs left!`}
-                  <StyledText style={styles.timeInfo} variant="c1-m">
-                    {` Text them first to break the ice!`}
-                  </StyledText>
-                </StyledText>
-              </View>
-            </Show>
             {isDeleted ||
             isSchmoozeStoriesChatRoom ||
             chatRoomDetailsLoading ? null : (
@@ -1411,18 +1400,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 />
               </View>
             )}
-            {!!showLinearGradientBg && (
-              <StyledText
-                variant="c1-m"
-                style={{
-                  textAlign: 'center',
-                  marginVertical: dimensions[3],
-                  marginHorizontal: dimensions[4],
-                }}
+            {!!showLinearGradientBg && selectedTab === 1 && (
+              <View
+                style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
               >
-                Schmooze AI can help you craft messages
-              </StyledText>
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    textAlign: 'center',
+                    marginVertical: dimensions[3],
+                    marginHorizontal: dimensions[4],
+                  }}
+                >
+                  Schmooze AI can help you craft messages
+                </StyledText>
+              </View>
             )}
+            <Show when={showTimerHeader ? selectedTab === 0 : false}>
+              <View style={styles.timeLeftInfo}>
+                <TimerIcon />
+                <StyledText style={styles.timeHrInfo} variant="c1-m">
+                  {`Only ${hoursLeft} Hrs left!`}
+                  <StyledText style={styles.timeInfo} variant="c1-m">
+                    {` Text them first to break the ice!`}
+                  </StyledText>
+                </StyledText>
+              </View>
+            </Show>
           </View>
 
           {isDeleted || isSchmoozeStoriesChatRoom || chatRoomDetailsLoading ? (
