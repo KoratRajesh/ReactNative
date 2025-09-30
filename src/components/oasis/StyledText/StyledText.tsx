@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import React, { forwardRef } from 'react';
 import { Text, View } from 'react-native';
 
 import styles from './styles';
@@ -61,4 +61,4 @@ const StyledText = forwardRef<Text, Props>(
   }
 );
 
-export default StyledText;
+export default React.memo(StyledText);

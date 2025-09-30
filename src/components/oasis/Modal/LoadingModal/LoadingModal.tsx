@@ -15,8 +15,8 @@ const LoadingModal = ({ text }: Props) => {
       <View>
         <AnimatedLottieView
           autoPlay
+          cacheComposition
           loop
-          cacheComposition={false}
           source={require('@lottie/common/loader.json')}
           style={styles.lottie}
         />

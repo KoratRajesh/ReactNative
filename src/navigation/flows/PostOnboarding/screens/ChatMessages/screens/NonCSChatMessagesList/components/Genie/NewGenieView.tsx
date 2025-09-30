@@ -2001,8 +2001,8 @@ const AskAiLanguageBottomSheet = React.memo(
         >
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={{ uri: LOTTIE_URI }}
             style={{
               position: 'absolute',

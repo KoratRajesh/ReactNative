@@ -5,8 +5,8 @@ const MatchLoadingFallback = () => {
   return (
     <AnimatedLottieView
       autoPlay
+      cacheComposition
       loop
-      cacheComposition={false}
       source={require('@lottie/match-recommendation/sy-match-loader.json')}
       style={styles.lottie}
     />

@@ -18,7 +18,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../Home/screens/MemeSwipe/types';
 import { ShortcutProfileTipsCard } from '../ProfileBoostActivatedInfoModal';
 import { convertBase100ToHex } from '@utils';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 
 const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
@@ -233,4 +233,4 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   );
 };
 
-export default ProfileBoostEndedModal;
+export default React.memo(ProfileBoostEndedModal);
