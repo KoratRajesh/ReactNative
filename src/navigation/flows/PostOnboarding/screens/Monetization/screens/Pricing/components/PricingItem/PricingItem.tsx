@@ -142,7 +142,9 @@ const PricingItem = ({
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         <View style={styles.innerWrapper}>
           <View style={{ paddingHorizontal: 20 }}>
-            <StyledText variant="h4">{templateDetails.headerText}</StyledText>
+            <StyledText variant="h4">
+              {templateDetails?.otherMeta?.itemSelectorText ?? ''}
+            </StyledText>
           </View>
           <ScrollView
             bounces
