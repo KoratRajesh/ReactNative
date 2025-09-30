@@ -531,10 +531,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Opened',
         properties: {
           nudge_type: offerType,
+          is_discount_visible: isOfferActive,
         },
       });
     }
-  }, [offerType]);
+  }, [isOfferActive, offerType]);
 
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;

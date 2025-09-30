@@ -270,29 +270,32 @@ const SubscriptionBalanceNudges = ({
   );
 
   const navigation = useNavigation<NavigationProp>();
-  const onPressBucketItem = (groupType: PurchasableGroupTypes) => {
-    navigateToPricing({ groupType: groupType, clicked_on: 'Card' });
+  const onPressBucketItem = (
+    groupType: PurchasableGroupTypes,
+    isCardClick: boolean,
+    allOptions: PremiumItem[],
+    cardIndex: number,
+    productIndex: number
+  ) => {
+    const otherKeys = allOptions
+      .filter((item) => item.key !== groupType)
+      .map((item) => item.key);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: isCardClick ? 'Card clicked' : 'Product selected',
+      properties: {
+        is_discount_visible: discountAvailable,
+        card_index: cardIndex + 1,
+        product_index: productIndex + 1,
+        product: groupType,
+        other_product: otherKeys.join(','),
+      },
+    });
+    navigateToPricing({ groupType: groupType });
   };
 
   const navigateToPricing = useCallback(
-    ({
-      clicked_on,
-      groupType,
-      type,
-    }: {
-      groupType: PurchasableGroupTypes;
-      clicked_on: 'Chip' | 'Card';
-      type?: string;
-    }) => {
-      if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MyProfileScreen,
-        eventName:
-          groupType === 'SHORTCUT_PROFILE'
-            ? 'Shortcut'
-            : groupType.toLowerCase(),
-        properties: { clicked_on, groupType },
-      });
+    ({ groupType }: { groupType: PurchasableGroupTypes }) => {
       if (!initData?.isMonetizationEnabled) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
@@ -306,23 +309,8 @@ const SubscriptionBalanceNudges = ({
           source: 'Profile Landing Page',
         },
       });
-      type &&
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MyProfileScreen,
-          eventName: 'Schmooze Premium',
-          properties: {
-            'clicked on': clicked_on,
-            offer_type: offerType,
-          },
-        });
     },
-    [
-      isShortcutAvailable,
-      initData?.isMonetizationEnabled,
-      navigation,
-      onSuccess,
-      offerType,
-    ]
+    [initData?.isMonetizationEnabled, navigation, onSuccess]
   );
 
   const onPressPremiumCard = useCallback(() => {
@@ -330,36 +318,28 @@ const SubscriptionBalanceNudges = ({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
       properties: {
-        'clicked on': 'chip',
+        clicked_on: 'chip',
         offer_type: offerType,
       },
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Schmooze Premium',
-      properties: { clicked_on: 'Card' },
     });
     if (!initData?.isMonetizationEnabled) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       return;
     }
-    if (availableItems?.hasPremium) {
-      navigation.navigate('UserPurchaseDetails');
-    } else {
-      navigateToPricing({ groupType: 'SUBSCRIPTION', clicked_on: 'Chip' });
-    }
-  }, [
-    offerType,
-    initData?.isMonetizationEnabled,
-    availableItems?.hasPremium,
-    navigation,
-    navigateToPricing,
-  ]);
+    navigation.navigate('UserPurchaseDetails');
+  }, [offerType, initData?.isMonetizationEnabled, navigation]);
 
-  const renderItem = ({ item }: { item: NudgeProductItem }) => {
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: NudgeProductItem;
+    index: number;
+  }) => {
     return (
       <NudgeCard
         key={item.title}
+        cardIndex={index}
         discount={discount}
         discountAvailable={discountAvailable}
         isSingleObject={list.length === 1}
@@ -490,15 +470,24 @@ const SubscriptionBalanceNudges = ({
     return chips;
   }, [availableItems, hasPremium]);
 
+  const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
+    if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName:
+        groupType === 'SHORTCUT_PROFILE' ? 'Shortcut' : groupType.toLowerCase(),
+      properties: { clicked_on: 'Chip', groupType },
+    });
+    navigateToPricing({ groupType });
+  };
+
   const renderProductChips = chipsData.map((chip) => (
     <Show key={chip.id} when={chip.isVisible}>
       <ProductChip
         conunt={chip.count}
         label={chip.suffix}
         source={chip.source}
-        onPress={() =>
-          navigateToPricing({ groupType: chip.groupType, clicked_on: 'Chip' })
-        }
+        onPress={() => onPressBalanceChip(chip.groupType)}
       />
     </Show>
   ));
@@ -550,6 +539,7 @@ const SubscriptionBalanceNudges = ({
 };
 
 const NudgeCard = ({
+  cardIndex,
   title,
   userMedia,
   options,
@@ -662,7 +652,7 @@ const NudgeCard = ({
       <Pressable
         style={cardStyle}
         // onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
-        onPress={() => onPressChip(options[0].key)}
+        onPress={() => onPressChip(options[0].key, true, options, cardIndex, 0)}
       >
         <StyledText
           style={{ color: colors.typography.onyx, paddingHorizontal: 12 }}
@@ -677,7 +667,9 @@ const NudgeCard = ({
               <PurchasableChip
                 option={options[0]}
                 userMedia={userMedia}
-                onPress={() => onPressChip(options[0].key)}
+                onPress={() =>
+                  onPressChip(options[0].key, false, options, cardIndex, 0)
+                }
               />
             </View>
           }
@@ -693,12 +685,14 @@ const NudgeCard = ({
             // onScroll={handleScroll}
             // onScrollBeginDrag={handleUserTouch}
           >
-            {options.map((opt) => (
+            {options.map((opt, index) => (
               <PurchasableChip
                 key={opt.key}
                 option={opt}
                 userMedia={userMedia}
-                onPress={() => onPressChip(opt.key)}
+                onPress={() =>
+                  onPressChip(opt.key, false, options, cardIndex, index)
+                }
               />
             ))}
           </ScrollView>
