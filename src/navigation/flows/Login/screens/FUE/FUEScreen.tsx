@@ -20,6 +20,7 @@ import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
+import { deleteDatabase } from '@db';
 
 const OVERLAY = [
   'rgba(0, 0, 0, 0)',
@@ -50,6 +51,7 @@ const FUEScreen = ({ navigation }: Props) => {
     realm.write(() => {
       realm.deleteAll();
     });
+    deleteDatabase();
   };
 
   useEffect(() => {

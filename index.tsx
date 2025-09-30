@@ -1,5 +1,5 @@
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import { ChatMessageMedia, Chatroom, NotificationItem } from '@db/realm';
+import { ChatMessageMedia, NotificationItem } from '@db/realm';
 import { SQLiteProvider } from 'expo-sqlite';
 import { DATABASE_NAME, initializeDatabase } from '@db/sqllite';
 import { DevCycleProvider, QueryProvider } from '@providers';
@@ -79,7 +79,7 @@ const AppWithProviders = () => {
             closeOnUnmount={false}
             deleteRealmIfMigrationNeeded={__DEV__}
             // path={realmPath}
-            schema={[Chatroom, ChatMessageMedia, NotificationItem]}
+            schema={[ChatMessageMedia, NotificationItem]}
             schemaVersion={3}
           >
             <SafeAreaProvider>

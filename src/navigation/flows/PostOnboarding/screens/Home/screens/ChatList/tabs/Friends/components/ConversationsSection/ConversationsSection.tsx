@@ -1,4 +1,9 @@
-import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
+import type {
+  ChatRoom,
+  DBChatroom,
+  MatchActionType,
+  UserSentMessage,
+} from '@types';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
@@ -16,7 +21,12 @@ import type { Props } from './types';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { getChatroomsWithListener } from '@db';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const screenHeight = Dimensions.get('screen').height;
@@ -33,41 +43,33 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-  const realm = useRealm();
+  const db = useSQLiteContext();
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['FRIEND']
-    );
+    const setupFriendChatrooms = async (event: DatabaseChangeEvent | null) => {
+      if (event == null || event?.tableName === 'chatrooms') {
+        try {
+          const { chatrooms: initialChatrooms } =
+            await getChatroomsWithListener(db, ['FRIEND'], false);
 
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
-    });
+          const mapChatrooms = (dbChatrooms: DBChatroom[]) => {
+            return dbChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[];
+          };
 
-    return () => {
-      filteredObjects.removeAllListeners();
+          setChatrooms(sortChatRoomList(mapChatrooms(initialChatrooms)));
+        } catch (error) {
+          console.error('Error setting up friend chatrooms:', error);
+        }
+      }
     };
 
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
-  }, [realm]);
+    setupFriendChatrooms(null);
+    const removeListener = addDatabaseChangeListener(setupFriendChatrooms);
+    return () => {
+      removeListener.remove();
+    };
+  }, [db]);
 
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;

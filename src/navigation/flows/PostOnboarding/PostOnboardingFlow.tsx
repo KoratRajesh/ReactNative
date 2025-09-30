@@ -189,6 +189,7 @@ import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMes
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import { constants } from '@foundation';
+import { deleteDatabase } from '@db';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -1596,6 +1597,7 @@ const PostOnboardingFlow = () => {
           }
           case 'database-reset-messages':
             realm.deleteAll();
+            deleteDatabase();
             break;
           case 'we-met-nudge':
             setWeMetChatroomData({

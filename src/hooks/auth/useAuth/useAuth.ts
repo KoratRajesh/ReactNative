@@ -23,6 +23,7 @@ import { create } from 'zustand';
 import { queryClient } from '@providers';
 import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { deleteDatabase } from '@db';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -580,6 +581,7 @@ const useAuth = create<Auth>((set, get) => ({
           realm.deleteAll();
         });
       }
+      deleteDatabase();
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();

@@ -268,3 +268,90 @@ export const getArchivedChatroomsFromSQLite = async (
     throw error;
   }
 };
+
+export const getChatroomsWithListener = async (
+  db: SQLite.SQLiteDatabase,
+  types: string[],
+  isArchived: boolean = false
+): Promise<{
+  chatrooms: DBChatroom[];
+}> => {
+  const typeParams = types.map(() => '?').join(', ');
+  const query = `SELECT * FROM chatrooms WHERE type IN (${typeParams}) AND isArchived = ? AND isDeleted = 0 ORDER BY lastMessageTime DESC`;
+  const params = [...types, isArchived ? 1 : 0];
+
+  const getChatrooms = async (): Promise<DBChatroom[]> => {
+    try {
+      const result = await db.getAllAsync<DBChatroom>(query, params);
+      return result.map((row) => ({
+        chatroomId: row.chatroomId,
+        chatroom: row.chatroom,
+        lastMessageTime: row.lastMessageTime,
+        type: row.type,
+        isArchived: row.isArchived === true,
+        lastMessageDetails: row.lastMessageDetails,
+        isDeleted: row.isDeleted === true,
+        isEmpty: row.isEmpty === true,
+      }));
+    } catch (error) {
+      console.error('Error getting chatrooms from SQLite:', error);
+      throw error;
+    }
+  };
+
+  const initialChatrooms = await getChatrooms();
+  return {
+    chatrooms: initialChatrooms,
+  };
+};
+export const getOutreachChatroomsFromSQLite = async (
+  db: SQLite.SQLiteDatabase
+): Promise<DBChatroom[]> => {
+  try {
+    const result = await db.getAllAsync<DBChatroom>(
+      'SELECT * FROM chatrooms WHERE type = ? AND isArchived = 1 AND isDeleted = 1',
+      ['OUTREACH']
+    );
+    return result.map((row) => ({
+      chatroomId: row.chatroomId,
+      chatroom: row.chatroom,
+      lastMessageTime: row.lastMessageTime,
+      type: row.type,
+      isArchived: row.isArchived === true,
+      lastMessageDetails: row.lastMessageDetails,
+      isDeleted: row.isDeleted === true,
+      isEmpty: row.isEmpty === true,
+    }));
+  } catch (error) {
+    console.error('Error getting outreach chatrooms from SQLite:', error);
+    throw error;
+  }
+};
+
+// Get MATCH and FRIEND chatrooms for MemeShareSheet and similar components
+export const getMatchAndFriendChatroomsFromSQLite = async (
+  db: SQLite.SQLiteDatabase
+): Promise<DBChatroom[]> => {
+  try {
+    const result = await db.getAllAsync<DBChatroom>(
+      'SELECT * FROM chatrooms WHERE type IN (?, ?) AND isArchived = 0 AND isDeleted = 0 ORDER BY lastMessageTime DESC',
+      ['MATCH', 'FRIEND']
+    );
+    return result.map((row) => ({
+      chatroomId: row.chatroomId,
+      chatroom: row.chatroom,
+      lastMessageTime: row.lastMessageTime,
+      type: row.type,
+      isArchived: row.isArchived === true,
+      lastMessageDetails: row.lastMessageDetails,
+      isDeleted: row.isDeleted === true,
+      isEmpty: row.isEmpty === true,
+    }));
+  } catch (error) {
+    console.error(
+      'Error getting match and friend chatrooms from SQLite:',
+      error
+    );
+    throw error;
+  }
+};

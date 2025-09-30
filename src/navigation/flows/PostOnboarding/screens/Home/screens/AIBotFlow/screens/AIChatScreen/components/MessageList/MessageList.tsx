@@ -30,6 +30,12 @@ import { colors } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
 import { useRealm } from '@realm/react';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { getMessagesByChatroomId } from '@db';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -119,27 +125,22 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
     const [highlightIndex, setHighlightIndex] = useState(-1);
-
+    const db = useSQLiteContext();
     useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
-
-      setMessages(
-        filteredObjects.filter(
-          (a) => JSON.parse(a.chatMessage).conversationId === conversationId
-        ) as unknown as DBMessage[]
-      );
-      filteredObjects.addListener((collection) => {
-        setMessages(
-          collection.filter(
-            (a) => JSON.parse(a.chatMessage).conversationId === conversationId
-          ) as unknown as DBMessage[]
-        );
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [chatRoomId, conversationId, realm]);
+      const getMessages = async (event: DatabaseChangeEvent | null) => {
+        if (event == null || event?.tableName === 'messages') {
+          const messages = await getMessagesByChatroomId(db, chatRoomId);
+          setMessages(
+            messages.filter(
+              (a) => JSON.parse(a.chatMessage).conversationId === conversationId
+            ) as unknown as DBMessage[]
+          );
+        }
+      };
+      getMessages(null);
+      const removeListener = addDatabaseChangeListener(getMessages);
+      return () => removeListener.remove();
+    }, [chatRoomId, conversationId, db, realm]);
 
     const categorizeTimeDifference = useCallback((timestamp) => {
       const now = Date.now(); // Current time in milliseconds
