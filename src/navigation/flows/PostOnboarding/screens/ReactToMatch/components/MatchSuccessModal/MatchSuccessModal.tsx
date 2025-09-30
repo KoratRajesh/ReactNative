@@ -244,39 +244,39 @@ const MatchSuccessModal = ({
               </StyledText>
             </View>
           </View>
-          <Show when={forShortcut}>
-            <View
-              style={{
-                alignSelf: 'center',
-                marginBottom: 20,
+          {/* <Show when={forShortcut}> */}
+          <View
+            style={{
+              alignSelf: 'center',
+              marginBottom: 20,
+            }}
+          >
+            <PrimaryButton
+              label="Start Chatting"
+              size="lg"
+              icon={
+                <FastImage
+                  source={require('@images/common/chat-icon-white.webp')}
+                  style={{
+                    height: 20,
+                    aspectRatio: 1,
+                  }}
+                />
+              }
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MatchSuccessScreen,
+                  eventName: 'CTA clicked',
+                  properties: {
+                    type: 'Start chatting',
+                  },
+                });
+                callNextAction.current = true;
+                navigateToChatScreen();
               }}
-            >
-              <PrimaryButton
-                label="Start Chatting"
-                size="lg"
-                icon={
-                  <FastImage
-                    source={require('@images/common/chat-icon-white.webp')}
-                    style={{
-                      height: 20,
-                      aspectRatio: 1,
-                    }}
-                  />
-                }
-                onPress={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.MatchSuccessScreen,
-                    eventName: 'CTA clicked',
-                    properties: {
-                      type: 'Start chatting',
-                    },
-                  });
-                  callNextAction.current = true;
-                  navigateToChatScreen();
-                }}
-              />
-            </View>
-          </Show>
+            />
+          </View>
+          {/* </Show> */}
         </View>
       </View>
     </ScreenFrame>

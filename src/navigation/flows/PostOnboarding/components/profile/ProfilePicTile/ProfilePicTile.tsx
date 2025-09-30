@@ -181,7 +181,7 @@ const ProfilePicTile = ({
           </Show>
           {children}
         </LinearGradient>
-        <Show when={!!activityStatus}>
+        <Show when={!!activityStatus && !isPopularProfile}>
           <ActiveTag title={activityStatus ?? ''} />
         </Show>
         <Show when={!!likeSectionButton}>

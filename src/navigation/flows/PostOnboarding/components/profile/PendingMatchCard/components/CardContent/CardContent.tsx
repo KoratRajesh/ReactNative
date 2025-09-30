@@ -363,6 +363,9 @@ const CardContent = ({
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={
+                !!otherUserProfile.activityStatus && isPopularProfile
+              }
               onClickVerifiedBadge={openVerifiedSheet}
             />
           </ProfilePicTile>

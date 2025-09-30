@@ -603,6 +603,7 @@ const ShortcutProfilesScreen = ({
     ).toFixed(1);
     const isPopularProfile =
       item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+    const showPopularBadge = isPopularProfile && !showTag;
 
     return (
       <Pressable
@@ -706,7 +707,7 @@ const ShortcutProfilesScreen = ({
             </Show>
           </View>
         </View>
-        <Show when={isPopularProfile}>
+        <Show when={showPopularBadge}>
           <PopularTag
             variant={'blue'}
             onPress={() => onPressProfile(item, true)}
