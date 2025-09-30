@@ -196,7 +196,7 @@ import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingl
 import { constants } from '@foundation';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
-
+import { transformFlowProducts } from '@api/v1/products/utils';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -853,6 +853,32 @@ const PostOnboardingFlow = () => {
         eventName: `Validity type not found`,
       });
     }
+  };
+
+  const shortcutDropOoffOffer = async (interventionData: Intervention) => {
+    const other_meta = interventionData.modal_meta.other_meta;
+    if (!other_meta) return;
+    const flow_details = other_meta?.flow_details;
+    const is_ios_subscription_offers_enabled =
+      other_meta?.is_ios_subscription_offers_enabled;
+    const profile_landing_config = other_meta?.profile_landing_config;
+    const screenDetails = transformFlowProducts({
+      flow_details,
+      is_ios_subscription_offers_enabled,
+      profile_landing_config,
+    });
+    client.setQueryData(
+      QueryKeyGenerator.Intervention(),
+      (data: InterventionQueryData) => {
+        return {
+          ...data,
+          showShortcutPurchaseDropOff: {
+            showIntervention: true,
+            screenDetails,
+          },
+        };
+      }
+    );
   };
 
   const { mutate: weMetMutate } = useWeMetMutation();
@@ -2913,6 +2939,8 @@ const PostOnboardingFlow = () => {
               interventionData.subtype === 'REFETCH_ALL'
             ) {
               refetchAllProducts();
+            } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+              shortcutDropOoffOffer(interventionData);
             } else if (
               interventionData.type === 'RENEWAL_OFFER' &&
               interventionData.subtype === 'TRIGGER'
