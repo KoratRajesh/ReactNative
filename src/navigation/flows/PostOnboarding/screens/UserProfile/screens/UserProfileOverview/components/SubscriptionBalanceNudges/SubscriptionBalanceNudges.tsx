@@ -500,6 +500,7 @@ const SubscriptionBalanceNudges = ({
         <View style={styles.purchasedInfoWrap}>
           <ScrollView
             horizontal
+            scrollEnabled={contentWidth > scrollViewWidth}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{
               flexDirection: 'row',
