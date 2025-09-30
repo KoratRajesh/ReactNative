@@ -1,6 +1,11 @@
 import { BottomModalRef, Props } from './types';
 import { Modal, Pressable, View } from 'react-native';
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useState,
+} from 'react';
 
 import { colors } from '@foundation';
 import styles from './styles';
@@ -55,4 +60,4 @@ const BottomModal = forwardRef<BottomModalRef, Props>(
   }
 );
 
-export default BottomModal;
+export default React.memo(BottomModal);

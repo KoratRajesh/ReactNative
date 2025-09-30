@@ -210,6 +210,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   has_enabled_read_receipts: boolean;
   community_handle_name?: string;
   obfuscated_refferrer_id?: string;
+  onboarding_completed_at?: string;
 }
 
 interface SeedRaw {

@@ -101,8 +101,8 @@ const HomePageLoadingView = () => {
     >
       <AnimatedLottieView
         autoPlay
+        cacheComposition
         loop
-        cacheComposition={false}
         source={require('@lottie/meme-preference-results/flying-doge-circle.json')}
         style={{
           aspectRatio: 1,

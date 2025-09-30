@@ -6,7 +6,7 @@ import { BaseButton, Show, StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const InviteCrushModal = ({ onClose, data }: Props) => {
@@ -50,4 +50,4 @@ const InviteCrushModal = ({ onClose, data }: Props) => {
   );
 };
 
-export default InviteCrushModal;
+export default React.memo(InviteCrushModal);
