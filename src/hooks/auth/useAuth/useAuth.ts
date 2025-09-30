@@ -555,7 +555,7 @@ const useAuth = create<Auth>((set, get) => ({
       queryClient.clear();
     }
   },
-  deleteAccount: async (reason, realm, moreText) => {
+  deleteAccount: async (reason, moreText) => {
     const { token } = get();
     if (!token) {
       throw new Error('User not authenticated!');
@@ -575,11 +575,6 @@ const useAuth = create<Auth>((set, get) => ({
           text1: 'Something went wrong! Please try again',
         });
         return;
-      }
-      if (realm) {
-        realm.write(() => {
-          realm.deleteAll();
-        });
       }
       deleteDatabase();
       await GoogleSignin.signOut();

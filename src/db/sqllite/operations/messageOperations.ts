@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { MessageSQLite } from '../models/Message';
+import { ChatMessageMediaSQLite } from '../models/ChatMessageMedia';
 import { DBMessage } from '@types';
 
 // Create a new message
@@ -295,6 +296,78 @@ export const addOrUpdateMessageToSQLite = async (
     );
   } catch (error) {
     console.error('Error adding or updating message:', error);
+    throw error;
+  }
+};
+
+// Chat Message Media Operations
+
+// Save image size to database (INSERT only, not update)
+export const saveChatMessageMedia = async (
+  db: SQLite.SQLiteDatabase,
+  messageId: string,
+  width: number,
+  height: number
+): Promise<void> => {
+  try {
+    await db.runAsync(
+      `INSERT INTO chat_message_media (messageId, width, height)
+       VALUES (?, ?, ?)`,
+      [messageId, width, height]
+    );
+  } catch (error) {
+    console.error('Error saving chat message media:', error);
+    throw error;
+  }
+};
+
+// Get chat message media by messageId
+export const getChatMessageMedia = async (
+  db: SQLite.SQLiteDatabase,
+  messageId: string
+): Promise<ChatMessageMediaSQLite | null> => {
+  try {
+    const result = await db.getFirstAsync<ChatMessageMediaSQLite>(
+      'SELECT * FROM chat_message_media WHERE messageId = ?',
+      [messageId]
+    );
+    return result || null;
+  } catch (error) {
+    console.error('Error getting chat message media:', error);
+    throw error;
+  }
+};
+
+// Add or update chat message media
+export const addOrUpdateChatMessageMedia = async (
+  db: SQLite.SQLiteDatabase,
+  messageId: string,
+  width: number,
+  height: number
+): Promise<void> => {
+  try {
+    await db.runAsync(
+      `INSERT OR REPLACE INTO chat_message_media (messageId, width, height)
+       VALUES (?, ?, ?)`,
+      [messageId, width, height]
+    );
+  } catch (error) {
+    console.error('Error adding or updating chat message media:', error);
+    throw error;
+  }
+};
+
+// Delete chat message media
+export const deleteChatMessageMedia = async (
+  db: SQLite.SQLiteDatabase,
+  messageId: string
+): Promise<void> => {
+  try {
+    await db.runAsync('DELETE FROM chat_message_media WHERE messageId = ?', [
+      messageId,
+    ]);
+  } catch (error) {
+    console.error('Error deleting chat message media:', error);
     throw error;
   }
 };

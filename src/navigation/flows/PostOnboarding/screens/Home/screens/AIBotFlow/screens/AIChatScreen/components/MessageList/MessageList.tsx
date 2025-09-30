@@ -29,7 +29,6 @@ import { Props } from './types';
 import { colors } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
-import { useRealm } from '@realm/react';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
@@ -117,7 +116,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [messages, scrollToIndexOrOffset]
     );
-    const realm = useRealm();
     const { data: chatroom } = useAIChatRoomDetailsQuery({
       roomId: chatRoomId,
     });
@@ -140,7 +138,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       getMessages(null);
       const removeListener = addDatabaseChangeListener(getMessages);
       return () => removeListener.remove();
-    }, [chatRoomId, conversationId, db, realm]);
+    }, [chatRoomId, conversationId, db]);
 
     const categorizeTimeDifference = useCallback((timestamp) => {
       const now = Date.now(); // Current time in milliseconds

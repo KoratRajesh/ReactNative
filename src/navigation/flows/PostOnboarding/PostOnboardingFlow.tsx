@@ -169,7 +169,6 @@ import messaging, {
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useRealm } from '@realm/react';
 import { useSQLiteContext, addDatabaseChangeListener } from 'expo-sqlite';
 import { getAllChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 import AnimatedLottieView from 'lottie-react-native';
@@ -952,7 +951,6 @@ const PostOnboardingFlow = () => {
   const onDismissMetFeedback = () => {
     metFeedbackSheetRef.current?.dismiss();
   };
-  const realm = useRealm();
   const db = useSQLiteContext();
 
   const onDismissPause = () => {
@@ -1596,7 +1594,6 @@ const PostOnboardingFlow = () => {
             break;
           }
           case 'database-reset-messages':
-            realm.deleteAll();
             deleteDatabase();
             break;
           case 'we-met-nudge':
@@ -1647,7 +1644,6 @@ const PostOnboardingFlow = () => {
       handleSYRefetch,
       navigation,
       notificationMutate,
-      realm,
       refetch,
       refetchAvailableCommunities,
     ]

@@ -1,7 +1,6 @@
 import { ActivityIndicator, Keyboard, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRealm } from '@realm/react';
 
 import {
   useAppAssets,
@@ -53,7 +52,6 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     select: (data) => data.userLoginMethod,
   });
 
-  const realm = useRealm();
   const isUnderageFlowActive = route.params.isUnderageFlowActive;
 
   const isEmailMatch = useCallback((email: string) => {
@@ -88,7 +86,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
         });
         promises.push(promiseOne);
       }
-      const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
+      const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`);
       promises.push(promiseTwo);
 
       await Promise.all(promises);
@@ -101,7 +99,6 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     deleteAccountFromServer,
     email,
     hasLoggedInViaEmail,
-    realm,
     saveEmailInServer,
     userLoginMethod,
   ]);

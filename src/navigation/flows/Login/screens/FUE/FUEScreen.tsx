@@ -16,7 +16,6 @@ import { dimensions, gradients } from '@foundation';
 import styles from './styles';
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -44,13 +43,9 @@ const FUEScreen = ({ navigation }: Props) => {
     navigation.navigate('PhoneNumber');
   };
   const client = useQueryClient();
-  const realm = useRealm();
 
   const resetDatabase = async () => {
     client.removeQueries();
-    realm.write(() => {
-      realm.deleteAll();
-    });
     deleteDatabase();
   };
 

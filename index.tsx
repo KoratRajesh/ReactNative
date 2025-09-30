@@ -1,5 +1,4 @@
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import { ChatMessageMedia, NotificationItem } from '@db/realm';
 import { SQLiteProvider } from 'expo-sqlite';
 import { DATABASE_NAME, initializeDatabase } from '@db/sqllite';
 import { DevCycleProvider, QueryProvider } from '@providers';
@@ -7,7 +6,6 @@ import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { PortalProvider } from '@gorhom/portal';
-import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
@@ -75,26 +73,18 @@ const AppWithProviders = () => {
           options={{ enableChangeListener: true }}
           onInit={initializeDatabase}
         >
-          <RealmProvider
-            closeOnUnmount={false}
-            deleteRealmIfMigrationNeeded={__DEV__}
-            // path={realmPath}
-            schema={[ChatMessageMedia, NotificationItem]}
-            schemaVersion={3}
-          >
-            <SafeAreaProvider>
-              <KeyboardProvider statusBarTranslucent>
-                <PortalProvider>
-                  <GestureHandlerRootView style={{ flex: 1 }}>
-                    <StrictMode>
-                      <App />
-                      <Toast config={toastConfig} />
-                    </StrictMode>
-                  </GestureHandlerRootView>
-                </PortalProvider>
-              </KeyboardProvider>
-            </SafeAreaProvider>
-          </RealmProvider>
+          <SafeAreaProvider>
+            <KeyboardProvider statusBarTranslucent>
+              <PortalProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <StrictMode>
+                    <App />
+                    <Toast config={toastConfig} />
+                  </StrictMode>
+                </GestureHandlerRootView>
+              </PortalProvider>
+            </KeyboardProvider>
+          </SafeAreaProvider>
         </SQLiteProvider>
       </QueryProvider>
     </DevCycleProvider>

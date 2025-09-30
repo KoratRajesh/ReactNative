@@ -1,6 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 import { MESSAGE_INDEXES, MESSAGE_TABLE_SCHEMA } from '.';
 import { CHATROOM_INDEXES, CHATROOM_TABLE_SCHEMA } from '.';
+import { NOTIFICATION_INDEXES, NOTIFICATION_TABLE_SCHEMA } from '.';
+import { CHAT_MESSAGE_MEDIA_INDEXES, CHAT_MESSAGE_MEDIA_TABLE_SCHEMA } from '.';
 
 // Global reference to the database instance (set by SQLiteProvider)
 let globalDbInstance: SQLite.SQLiteDatabase | null = null;
@@ -62,6 +64,18 @@ const createTables = async (db: SQLite.SQLiteDatabase): Promise<void> => {
     for (const index of CHATROOM_INDEXES) {
       await db.execAsync(index);
     }
+    // creating notification table
+    await db.execAsync(NOTIFICATION_TABLE_SCHEMA);
+    // Create indexes for notifications
+    for (const index of NOTIFICATION_INDEXES) {
+      await db.execAsync(index);
+    }
+    // creating chat message media table
+    await db.execAsync(CHAT_MESSAGE_MEDIA_TABLE_SCHEMA);
+    // Create indexes for chat message media
+    for (const index of CHAT_MESSAGE_MEDIA_INDEXES) {
+      await db.execAsync(index);
+    }
     console.log('>>All tables created successfully');
   } catch (error) {
     console.error('>>Error creating tables:', error);
@@ -76,58 +90,28 @@ export const deleteDatabase = async (
     // Use provided instance or global instance
     const dbInstance = db || globalDbInstance;
 
-    // If a database instance is available, close it first
-    if (dbInstance) {
-      try {
-        await dbInstance.closeAsync();
-        console.log('>>Database connection closed');
-      } catch (closeError) {
-        console.log(
-          '>>Database was already closed or close failed:',
-          closeError
-        );
-      }
+    if (!dbInstance) {
+      console.log('>>No database instance available to clear');
+      return;
     }
 
-    // Also close the global database instance if it's different
-    if (!db && globalDbInstance) {
-      await closeGlobalDatabase();
-    }
+    // Clear all table contents instead of deleting the database file
+    // Execute deletes sequentially without a transaction wrapper
+    await dbInstance.runAsync('DELETE FROM messages;');
+    console.log('>>Cleared messages table');
 
-    // Wait a small amount to ensure the connection is fully closed
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await dbInstance.runAsync('DELETE FROM chatrooms;');
+    console.log('>>Cleared chatrooms table');
 
-    // Try to delete the database
-    await SQLite.deleteDatabaseAsync(DATABASE_NAME);
-    console.log('>>Database deleted successfully');
+    await dbInstance.runAsync('DELETE FROM notifications;');
+    console.log('>>Cleared notifications table');
 
-    // Clear the global instance reference
-    globalDbInstance = null;
+    await dbInstance.runAsync('DELETE FROM chat_message_media;');
+    console.log('>>Cleared chat_message_media table');
+
+    console.log('>>All database tables cleared successfully');
   } catch (error) {
-    console.error('>>Error deleting database:', error);
-
-    // If the error is about the database being in use, try to force close all connections
-    if (
-      error.message?.includes('database is locked') ||
-      error.message?.includes('database is in use')
-    ) {
-      try {
-        console.log('>>Attempting to force close database connections...');
-
-        // Ensure global database is closed
-        await closeGlobalDatabase();
-
-        // Wait a bit longer and try again
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        await SQLite.deleteDatabaseAsync(DATABASE_NAME);
-        console.log('>>Database deleted successfully on retry');
-        return;
-      } catch (retryError) {
-        console.error('>>Failed to delete database on retry:', retryError);
-        throw retryError;
-      }
-    }
-
+    console.error('>>Error clearing database tables:', error);
     throw error;
   }
 };
