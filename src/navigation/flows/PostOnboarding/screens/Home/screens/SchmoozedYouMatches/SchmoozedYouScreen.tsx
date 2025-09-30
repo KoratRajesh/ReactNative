@@ -795,9 +795,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       eventName: 'See all poked you',
     });
   }, [toggleFilter]);
+  const toastShown = useRef(false);
   useEffect(() => {
     setTimeout(() => {
-      if (!pokeProfiles?.length && !isLoading) {
+      if (!pokeProfiles?.length && !isLoading && !toastShown.current) {
+        toastShown.current = true;
         Toast.show({
           type: 'pokeToast',
           text1:
