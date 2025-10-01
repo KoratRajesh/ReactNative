@@ -90,11 +90,6 @@ const ShortcutDropOff = ({
     return purchaseProducts?.productDetails ?? [];
   }, [purchaseProducts?.productDetails]);
 
-  // const isIosSubscriptionOffersEnabled = useMemo(() => {
-  //   if (Platform.OS === 'android') return true;
-  //   return screenDetails?.isIosSubscriptionOffersEnabled ?? false;
-  // }, [screenDetails?.isIosSubscriptionOffersEnabled]);
-
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -105,28 +100,41 @@ const ShortcutDropOff = ({
       }, 100);
     }
     openSuccessModal();
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PaymentSuccessPopup,
-    //   eventName: 'Appeared',
-    //   properties: {
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     product_ab_exp_variant:
-    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-    //     source: flowName,
-    //     option: selectedBasePlan?.validityType,
-    //     validityCount: selectedBasePlan?.validityCount ?? '',
-    //     validityType: selectedBasePlan?.validityType,
-    //     groupType: selectedBasePlan?.groupType,
-    //   },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PaymentSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        source: flowName,
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        validityCount: selectedBasePlan?.validityCount ?? '',
+        validityType: selectedBasePlan?.validityType,
+        groupType: selectedBasePlan?.groupType,
+      },
+    });
   }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
     openSuccessModal,
     refetchProfiles,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
     selectedBasePlan?.groupType,
+    selectedBasePlan?.label,
+    selectedBasePlan?.labelCount,
+    selectedBasePlan?.validityCount,
+    selectedBasePlan?.validityType,
     stopLoading,
   ]);
 
@@ -287,8 +295,9 @@ const ShortcutDropOff = ({
   }, [purchaseProducts]);
 
   const callBuyButtonEvent = useCallback(() => {
+    console.log(selectedBasePlan);
     AnalyticsManager.logEvent({
-      eventType: EventEnum.PremiumOfferScreen,
+      eventType: EventEnum.ShortcutOfferScreen,
       eventName: 'Buy Button',
       properties: {
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
@@ -296,7 +305,9 @@ const ShortcutDropOff = ({
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
           selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        option: selectedBasePlan?.validityType ?? '',
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         source: flowName,
@@ -307,11 +318,7 @@ const ShortcutDropOff = ({
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
     flowName,
-    // isTimerOnTop,
-    selectedBasePlan?.abExperiment?.abExpName,
-    selectedBasePlan?.abExperiment?.abExpVariant,
-    selectedBasePlan?.abExperiment?.abPlatform,
-    selectedBasePlan?.validityType,
+    selectedBasePlan,
   ]);
 
   const onPressBuyButton = async () => {
@@ -319,44 +326,44 @@ const ShortcutDropOff = ({
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
     setCurrentGroupType(selectedBasePlan?.groupType);
     setHasInitiatedPurchase(true);
-    // if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-    //   const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
-    //   const offerIdentifier = selectedBasePlan?.offerIdentifier;
-    //   const isOffer = selectedBasePlan?.isOffer;
-    //   if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-    //     const offerCode = selectedBasePlan?.offerCode;
-    //     const offerType = selectedBasePlan?.offerType;
-    //     if (offerType === 'CUSTOM_CODE' && offerCode) {
-    //       Linking.openURL(
-    //         `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
-    //       );
-    //     } else if (
-    //       offerType === 'PROMOTIONAL' &&
-    //       offerIdentifier &&
-    //       offerSignatures
-    //     ) {
-    //       const iosOfferDetails = offerSignatures[offerIdentifier];
-    //       startLoading();
-    //       initiateSubscription(
-    //         productSkuId,
-    //         basePlanIdentifier,
-    //         offerIdentifier,
-    //         iosOfferDetails
-    //       );
-    //     }
-    //   } else {
-    //     startLoading();
-    //     initiateSubscription(
-    //       productSkuId,
-    //       basePlanIdentifier,
-    //       offerIdentifier,
-    //       undefined
-    //     );
-    //   }
-    // } else {
-    startLoading();
-    initiatePurchase(productSkuId);
-    // }
+    if (selectedBasePlan?.type === 'SUBSCRIPTION') {
+      // const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
+      // const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      // const isOffer = selectedBasePlan?.isOffer;
+      // if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+      //   const offerCode = selectedBasePlan?.offerCode;
+      //   const offerType = selectedBasePlan?.offerType;
+      //   if (offerType === 'CUSTOM_CODE' && offerCode) {
+      //     Linking.openURL(
+      //       `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+      //     );
+      //   } else if (
+      //     offerType === 'PROMOTIONAL' &&
+      //     offerIdentifier &&
+      //     offerSignatures
+      //   ) {
+      //     const iosOfferDetails = offerSignatures[offerIdentifier];
+      //     startLoading();
+      //     initiateSubscription(
+      //       productSkuId,
+      //       basePlanIdentifier,
+      //       offerIdentifier,
+      //       iosOfferDetails
+      //     );
+      //   }
+      // } else {
+      //   startLoading();
+      //   initiateSubscription(
+      //     productSkuId,
+      //     basePlanIdentifier,
+      //     offerIdentifier,
+      //     undefined
+      //   );
+      // }
+    } else {
+      startLoading();
+      initiatePurchase(productSkuId);
+    }
   };
 
   const discountText = useMemo(
@@ -364,27 +371,45 @@ const ShortcutDropOff = ({
     [selectedBasePlan?.discountText]
   );
 
-  // const firstTimeRef = useRef(true);
-  // useEffect(() => {
-  //   if (firstTimeRef.current) {
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.PremiumOfferScreen,
-  //       eventName: 'Screen Opened',
-  //       properties: {
-  //         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-  //         screen_ab_exp_name: abExperiment?.abExpName ?? '',
-  //         screen_ab_platform: abExperiment?.abPlatform ?? '',
-  //         source: flowName,
-  //       },
-  //     });
-  //     firstTimeRef.current = false;
-  //   }
-  // }, [
-  //   abExperiment?.abExpName,
-  //   abExperiment?.abExpVariant,
-  //   abExperiment?.abPlatform,
-  //   flowName,
-  // ]);
+  const formatProfiles = (profiles: ProductDetails[]): string => {
+    const counts = profiles
+      .map((p) => Number(p.labelCount))
+      .filter((c) => !isNaN(c) && c > 0);
+    if (counts.length === 0) return '';
+    const countStrings = counts.map((c) => `${c} profile${c > 1 ? 's' : ''}`);
+    if (countStrings.length === 1) return countStrings[0];
+    return `${countStrings.slice(0, -1).join(', ')} and ${
+      countStrings[countStrings.length - 1]
+    }`;
+  };
+  const shortcutPlanOptions = useMemo(
+    () => formatProfiles(baseplans),
+    [baseplans]
+  );
+
+  const firstTimeRef = useRef(true);
+  useEffect(() => {
+    if (firstTimeRef.current) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ShortcutOfferScreen,
+        eventName: 'Offer Triggered',
+        properties: {
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+          source: flowName,
+          options: shortcutPlanOptions,
+        },
+      });
+      firstTimeRef.current = false;
+    }
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    shortcutPlanOptions,
+  ]);
 
   useEffect(() => {
     if (selectedBasePlan === undefined && baseplans.length > 0) {
@@ -406,25 +431,38 @@ const ShortcutDropOff = ({
     selectedBasePlan?.price,
   ]);
 
-  const onClickPlan = useCallback((plan: ProductDetails, label: string) => {
-    console.log(label);
-    // if (loading) return;
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PremiumOfferScreen,
-    //   eventName: 'Option Selected',
-    //   properties: {
-    //     option: plan.validityType,
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
-    //     product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
-    //     product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
-    //     source: flowName,
-    //   },
-    // });
-    setSelectedBasePlan(plan);
-  }, []);
+  const onClickPlan = useCallback(
+    (plan: ProductDetails, label: string) => {
+      console.log(label);
+      if (loading) return;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ShortcutOfferScreen,
+        eventName: 'Option Selected',
+        properties: {
+          option: `${selectedBasePlan?.labelCount ?? ''} ${
+            selectedBasePlan?.label ?? ''
+          }`,
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+          product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
+          product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
+          product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
+          source: flowName,
+        },
+      });
+      setSelectedBasePlan(plan);
+    },
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      flowName,
+      loading,
+      selectedBasePlan?.label,
+      selectedBasePlan?.labelCount,
+    ]
+  );
 
   return (
     <>

@@ -1140,6 +1140,7 @@ const PostOnboardingFlow = () => {
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
   const {
+    data: availableItems,
     refetch: refetchAvailableItems,
     // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
@@ -3180,6 +3181,8 @@ const PostOnboardingFlow = () => {
   >('');
 
   const shortcutDropOoffOffer = async (interventionData: Intervention) => {
+    if (availableItems && availableItems?.itemsAllocated.shortcutProfile > 0)
+      return;
     const other_meta = interventionData.modal_meta.other_meta;
     if (!other_meta) return;
     const flow_details = other_meta?.flow_details;
