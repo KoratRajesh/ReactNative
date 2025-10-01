@@ -84,14 +84,12 @@ const useSendPoke = ({
         refetchPokeProfiles();
       }
       if (filterList.length === 0) {
-        if (initData?.userAppConfig?.poke?.showPokeNotificationNudge) {
-          mutateInitData({
-            poke: {
-              ...(initData?.userAppConfig?.poke || {}),
-              showPokeNotificationNudge: false,
-            },
-          });
-        }
+        mutateInitData({
+          poke: {
+            ...(initData?.userAppConfig?.poke || {}),
+            showPokeNotificationNudge: true,
+          },
+        });
       }
 
       // queryClient.setQueryData(queryKey, filterList);

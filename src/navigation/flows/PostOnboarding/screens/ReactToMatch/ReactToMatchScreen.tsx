@@ -342,7 +342,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       const isPokeProfile = !!currentMatch?.matchUserActions?.pokeNote;
 
-      if (!shouldShowModal.current && !isPokeProfile) {
+      if (shouldShowModal.current && !isPokeProfile) {
         e.preventDefault();
         openTimesVisitModal();
       } else {
@@ -389,7 +389,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const onPressCancel = () => {
     confirmationModalRef.current?.dismiss();
-    shouldShowModal.current = true; // Allow navigation without showing modal again
     navigateToPrevScreen();
   };
 
