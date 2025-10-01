@@ -31,6 +31,7 @@ const ZoomableImage = ({ uri, style }) => {
   const panGesture = Gesture.Pan()
     .maxPointers(1)
     .shouldCancelWhenOutside(false)
+    .enabled(false)
     .onStart(() => {
       savedTranslateX.value = translateX.value;
       savedTranslateY.value = translateY.value;
@@ -65,20 +66,20 @@ const ZoomableImage = ({ uri, style }) => {
       savedScale.value = scale.value;
     })
     .onUpdate((event) => {
-      const newScale = savedScale.value * event.scale;
-      scale.value = Math.max(1, Math.min(3, newScale));
+      if (event.numberOfPointers >= 2) {
+        const newScale = savedScale.value * event.scale;
+        scale.value = Math.max(1, Math.min(3, newScale));
 
-      if (scale.value <= 1.1) {
-        translateX.value = withSpring(0);
-        translateY.value = withSpring(0);
+        if (scale.value <= 1.1) {
+          translateX.value = withSpring(0);
+          translateY.value = withSpring(0);
+        }
       }
     })
     .onEnd(() => {
-      if (scale.value < 1.1) {
-        scale.value = withSpring(1);
-        translateX.value = withSpring(0);
-        translateY.value = withSpring(0);
-      }
+      scale.value = withSpring(1);
+      translateX.value = withSpring(0);
+      translateY.value = withSpring(0);
     });
 
   const composedGestures = Gesture.Simultaneous(pinchGesture, panGesture);
@@ -93,23 +94,9 @@ const ZoomableImage = ({ uri, style }) => {
     };
   });
 
-  // Only render GestureDetector when zoomed or actively pinching
-  if (scale.value > 1.05) {
-    return (
-      <ReanimatedAnimated.View style={[style, { overflow: 'hidden' }]}>
-        <GestureDetector gesture={composedGestures}>
-          <ReanimatedAnimated.View style={animatedStyle}>
-            <FastImage source={{ uri }} style={style} />
-          </ReanimatedAnimated.View>
-        </GestureDetector>
-      </ReanimatedAnimated.View>
-    );
-  }
-
-  // When not zoomed, only enable pinch gesture
   return (
     <ReanimatedAnimated.View style={[style, { overflow: 'hidden' }]}>
-      <GestureDetector gesture={pinchGesture}>
+      <GestureDetector gesture={composedGestures}>
         <ReanimatedAnimated.View style={animatedStyle}>
           <FastImage source={{ uri }} style={style} />
         </ReanimatedAnimated.View>
