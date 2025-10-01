@@ -1,8 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
+  useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
+  usePaginatedShortcutMatchQuery,
   usePendingMatches,
   useProfileBoostQuery,
   useUserDetailsQuery,
@@ -29,6 +31,17 @@ const BoostProfileWidget = ({
     enabled: true,
   });
 
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const isShortcutAvailable = useMemo(
+    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
+    [profilesList?.pages]
+  );
+  const { data: availableItems } = useFetchAvailableItems();
+  const isShortcutPurchased = useMemo(
+    () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,
+    [availableItems?.itemsAvailable?.shortcutProfile]
+  );
+
   const { data: profileBoostData } = useProfileBoostQuery();
 
   const isProfileBoostActive =
@@ -42,7 +55,8 @@ const BoostProfileWidget = ({
     (lastPage?.remainingSwipeCount ?? 0) > 0 ||
     isProfileBoostActive ||
     widgetDetails?.showWidget ||
-    isFemale;
+    isFemale ||
+    (isShortcutAvailable && !isShortcutPurchased);
 
   useEffect(() => {
     if (!ref.current && !isNotVisible) {
