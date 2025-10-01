@@ -74,7 +74,31 @@ const getMaleList = ({
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
 
-  //First bucket: Compliment, Superlike, Subscription
+  //First bucket: TWO_X_MEMES + Shortcut (only if at least one exists)
+  const firstBucketProducts: PremiumItem[] = [];
+  if (isFreeMemeExhausted) {
+    firstBucketProducts.push({
+      key: 'TWO_X_MEMES',
+      title: '2x profile',
+      icon: ICON_MAP['TWO_X_MEMES'],
+    });
+  }
+  if (isShortcutAvailable) {
+    firstBucketProducts.push({
+      key: 'SHORTCUT_PROFILE',
+      title: 'Shortcut',
+      icon: ICON_MAP['SHORTCUT_PROFILE'],
+    });
+  }
+  if (firstBucketProducts.length > 0) {
+    list.unshift({
+      title: 'Want more vibe-matching profiles? Unlock now.',
+      products: reorderByBalance(firstBucketProducts, hasBalance),
+      discountAvailable: false,
+    });
+  }
+
+  //Second bucket: Compliment, Superlike, Subscription
   list.push({
     title: 'wanna impress? Do it with your opening move.',
     products: reorderWithPremiumPriority(
@@ -96,7 +120,7 @@ const getMaleList = ({
     discountAvailable: true,
   });
 
-  //Second bucket: Boost + optional Poke
+  //Third bucket: Boost + optional Poke
   const secondBucketProducts: PremiumItem[] = [
     { key: 'BOOST_PROFILE', title: 'Boost', icon: ICON_MAP['BOOST_PROFILE'] },
   ];
@@ -118,29 +142,6 @@ const getMaleList = ({
     list.push({
       title: secondBucketTitle,
       products: reorderByBalance(secondBucketProducts, hasBalance),
-      discountAvailable: false,
-    });
-  }
-  //Third bucket: TWO_X_MEMES + Shortcut (only if at least one exists)
-  const thirdBucketProducts: PremiumItem[] = [];
-  if (isFreeMemeExhausted) {
-    thirdBucketProducts.push({
-      key: 'TWO_X_MEMES',
-      title: '2x profile',
-      icon: ICON_MAP['TWO_X_MEMES'],
-    });
-  }
-  if (isShortcutAvailable) {
-    thirdBucketProducts.push({
-      key: 'SHORTCUT_PROFILE',
-      title: 'Shortcut',
-      icon: ICON_MAP['SHORTCUT_PROFILE'],
-    });
-  }
-  if (thirdBucketProducts.length > 0) {
-    list.unshift({
-      title: 'Want more vibe-matching profiles? Unlock now.',
-      products: reorderByBalance(thirdBucketProducts, hasBalance),
       discountAvailable: false,
     });
   }
