@@ -2460,8 +2460,27 @@ const PostOnboardingFlow = () => {
   }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
-    onClick() {
-      return;
+    onClick(data) {
+      const type = data['type'];
+      if (type === 'PURCHASE_NUDGE') {
+        const groupType = data['group_type'];
+        setTimeout(() => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PurchaseOptionsScreen,
+            eventName: 'Opened through Notification',
+            properties: {
+              group_type: groupType,
+            },
+          });
+          navigation.navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType,
+              isSwipeable: true,
+            },
+          });
+        }, 1000);
+      }
     },
   });
   const timeoutRef = useRef<NodeJS.Timeout>(null);
