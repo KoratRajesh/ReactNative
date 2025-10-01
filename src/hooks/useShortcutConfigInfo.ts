@@ -53,7 +53,7 @@ const useShortcutConfigInfo = <
 
   const shortcutScreen = products?.data.flowDetails[
     ProductFlow.PurchaseFlow
-  ]?.find((item) => item.screenName === 'PURCHASE_FLOW__COMPLIMENT'); //TODO: PURCHASE_FLOW__SHORTCUT
+  ]?.find((item) => item.screenName === 'PURCHASE_FLOW__SHORTCUT');
 
   const { shortcutMatchAvailabilityState, shortcutMatchAvailableCount } =
     shortcutConfigQuery.data ?? {};

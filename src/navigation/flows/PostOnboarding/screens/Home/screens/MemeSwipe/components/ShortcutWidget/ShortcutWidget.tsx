@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { useFetchAvailableItems, usePaginatedShortcutMatchQuery } from '@hooks';
+import { useFetchAvailableItems, useShortcutConfigInfo } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
@@ -11,11 +11,10 @@ const ShortcutWidget = ({
 }: {
   onPressShortcutWidget: () => void;
 }) => {
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
   const { data: availableItems } = useFetchAvailableItems();
   const isShortcutPurchased = useMemo(
     () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,
