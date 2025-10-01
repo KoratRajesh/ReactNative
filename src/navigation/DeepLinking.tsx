@@ -109,9 +109,7 @@ const DeepLinking = ({ children }: Props) => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,
-      new Date().getTime() +
-        (primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ??
-          0)
+      new Date().getTime()
     );
     return () => {
       inValidateQuery();

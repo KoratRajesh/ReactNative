@@ -26,8 +26,9 @@ export const logTimeOnMixpanel = async ({
     primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ?? 0;
 
   const startTime =
-    primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ??
-    0 + serverTimestampDelta;
+    (primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? 0) +
+    serverTimestampDelta;
+
   const timeSpent = new Date().getTime() + serverTimestampDelta - startTime;
   if (Object.keys(data).length === 0) {
     const timeProperties: TimeTrackerQueryData = {
