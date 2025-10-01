@@ -30,7 +30,7 @@ import {
 } from 'react-native';
 import { getAge, openNotificationSettings, QueryKeyGenerator } from '@utils';
 import { PurchasableGroupTypes } from '@types';
-import { ShortcutDropOff, ShortcutPurchaseSuccess } from './components';
+import { ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import {
   InterventionQueryData,
@@ -59,6 +59,7 @@ import {
   ProductDetails,
 } from '@api/v1/products/types';
 import { useQueryClient } from '@providers';
+import ShortcutDropOff from './components/ShortcutDropOff';
 
 const height = 20;
 const gradientColors = [
@@ -520,25 +521,6 @@ const ShortcutProfilesScreen = ({
       setType(type);
       setInvoiceTitle(label);
       setIsInvoiceModalVisible(true);
-    } else {
-      console.log('===>');
-      // const isEligible = checkForSubscriptionOfferEligibility();
-      // setTimeout(() => {
-      //   setPurchaseDropoffModalVisible(true);
-      // }, 1000);
-      //   queryClient.setQueryData<LocalComplimentData>(
-      //     QueryKeyGenerator.LocalComplimentData(),
-      //     (prev: LocalComplimentData) => {
-      //       return {
-      //         ...prev,
-      //         meta: {
-      //           ...prev.meta,
-      //           showComplimentNudge: true,
-      //           complimentSection: route.params.section,
-      //         },
-      //       };
-      //     }
-      //   );
     }
   };
 
@@ -905,9 +887,16 @@ const ShortcutProfilesScreen = ({
         <ShortcutDropOff
           highlightedText={headerHighlightedText}
           screenDetails={dropOffData}
-          source=""
-          onPaymentSuccess={onPaymentSuccess}
+          source="Shortcut drop off"
           onTapClose={onTapCloseDropOffModal}
+          onPaymentSuccess={(type, label, didBuyAnything) => {
+            setPurchaseDropoffModalVisible(false);
+            if (didBuyAnything) {
+              setType(type);
+              setInvoiceTitle(label);
+              setIsInvoiceModalVisible(true);
+            }
+          }}
         />
       </Modal>
     </ScreenFrame>
