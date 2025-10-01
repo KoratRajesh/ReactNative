@@ -862,6 +862,7 @@ const PostOnboardingFlow = () => {
     const is_ios_subscription_offers_enabled =
       other_meta?.is_ios_subscription_offers_enabled;
     const profile_landing_config = other_meta?.profile_landing_config;
+    const highlightedWords = other_meta?.highlighted_words;
     const screenDetails = transformFlowProducts({
       flow_details,
       is_ios_subscription_offers_enabled,
@@ -875,6 +876,7 @@ const PostOnboardingFlow = () => {
           showShortcutPurchaseDropOff: {
             showIntervention: true,
             screenDetails,
+            highlightedWords,
           },
         };
       }

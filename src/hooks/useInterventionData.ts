@@ -49,6 +49,7 @@ export type QueryData = {
   showShortcutPurchaseDropOff: {
     showIntervention: boolean;
     screenDetails: FetchFlowProductsResponse;
+    highlightedWords: string[];
   };
 };
 interface Options<TData>
