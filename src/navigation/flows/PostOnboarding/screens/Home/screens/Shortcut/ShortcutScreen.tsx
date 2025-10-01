@@ -13,7 +13,7 @@ import {
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -28,16 +28,14 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { getAge, openNotificationSettings, QueryKeyGenerator } from '@utils';
+import { getAge, openNotificationSettings } from '@utils';
 import { PurchasableGroupTypes } from '@types';
 import { ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import {
-  InterventionQueryData,
   useAuth,
   useFetchInitData,
   useInitDataMutation,
-  useInterventionDataQuery,
   usePaginatedShortcutMatchQuery,
   useShortcutBluredInfo,
   useShortcutConfigInfo,
@@ -54,12 +52,7 @@ import {
 } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
-  FetchFlowProductsResponse,
-  ProductDetails,
-} from '@api/v1/products/types';
-import { useQueryClient } from '@providers';
-import ShortcutDropOff from './components/ShortcutDropOff';
+import { ProductDetails } from '@api/v1/products/types';
 
 const height = 20;
 const gradientColors = [
@@ -361,8 +354,6 @@ const ShortcutProfilesScreen = ({
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
-  const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
-    useState(false);
 
   const {
     refetch: refetchProfiles,
@@ -372,40 +363,6 @@ const ShortcutProfilesScreen = ({
     isFetchingNextPage,
     isRefetching,
   } = usePaginatedShortcutMatchQuery();
-
-  const [headerHighlightedText, setHeaderHighlightedText] = useState<string[]>(
-    []
-  );
-  const [dropOffData, setDropOffData] = useState<
-    FetchFlowProductsResponse | undefined
-  >(undefined);
-  const queryClient = useQueryClient();
-  const { data: interventionData } = useInterventionDataQuery();
-  useEffect(() => {
-    if (interventionData?.showShortcutPurchaseDropOff.showIntervention) {
-      const screenInfo =
-        interventionData?.showShortcutPurchaseDropOff.screenDetails;
-      const highlightedWords =
-        interventionData?.showShortcutPurchaseDropOff.highlightedWords;
-      console.log('===>', JSON.stringify(screenInfo));
-      setDropOffData(screenInfo);
-      setHeaderHighlightedText(highlightedWords);
-      setTimeout(() => {
-        setPurchaseDropoffModalVisible(true);
-      }, 100);
-      queryClient.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showShortcutPurchaseDropOff: {
-              showIntervention: false,
-            },
-          };
-        }
-      );
-    }
-  }, [interventionData?.showShortcutPurchaseDropOff, queryClient]);
 
   const { eligiblePlans } = useShortcutConfigInfo();
   const isShortcutAvailable = useMemo(() => {
@@ -509,9 +466,6 @@ const ShortcutProfilesScreen = ({
     });
   };
 
-  const onTapCloseDropOffModal = () => {
-    setPurchaseDropoffModalVisible(false);
-  };
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
@@ -877,27 +831,6 @@ const ShortcutProfilesScreen = ({
             onClose={() => setIsInvoiceModalVisible(false)}
           />
         )}
-      </Modal>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={purchaseDropoffModalVisible}
-      >
-        <ShortcutDropOff
-          highlightedText={headerHighlightedText}
-          screenDetails={dropOffData}
-          source="Shortcut drop off"
-          onTapClose={onTapCloseDropOffModal}
-          onPaymentSuccess={(type, label, didBuyAnything) => {
-            setPurchaseDropoffModalVisible(false);
-            if (didBuyAnything) {
-              setType(type);
-              setInvoiceTitle(label);
-              setIsInvoiceModalVisible(true);
-            }
-          }}
-        />
       </Modal>
     </ScreenFrame>
   );

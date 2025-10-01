@@ -14,7 +14,6 @@ export interface Props {
     didBuyAnything?: boolean,
     count?: number
   ) => void;
-  highlightedText: string[];
 }
 
 export type PlanSectionProps = {

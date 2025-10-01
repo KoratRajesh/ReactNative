@@ -18,7 +18,6 @@ import {
   CrossIcon,
   HighlightedText,
   PrimaryButton,
-  ScreenFrame,
   Show,
   StyledText,
 } from '@components';
@@ -26,7 +25,10 @@ import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { usePurchaseDropOffMutation } from '@hooks';
+import {
+  usePaginatedShortcutMatchQuery,
+  usePurchaseDropOffMutation,
+} from '@hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import { debounce } from '@utils';
 import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
@@ -48,7 +50,6 @@ const ShortcutDropOff = ({
   screenDetails,
   source,
   onPaymentSuccess,
-  highlightedText,
 }: Props) => {
   const flowName = ProductFlow.ShortcutDropOffFlow;
 
@@ -94,9 +95,15 @@ const ShortcutDropOff = ({
   //   return screenDetails?.isIosSubscriptionOffersEnabled ?? false;
   // }, [screenDetails?.isIosSubscriptionOffersEnabled]);
 
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const onSuccess = useCallback(() => {
     stopLoading();
     purchaseTrackerRef.current = true;
+    if (selectedBasePlan?.groupType === 'SHORTCUT_PROFILE') {
+      setTimeout(() => {
+        refetchProfiles();
+      }, 100);
+    }
     openSuccessModal();
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.PaymentSuccessPopup,
@@ -116,7 +123,12 @@ const ShortcutDropOff = ({
     //     groupType: selectedBasePlan?.groupType,
     //   },
     // });
-  }, [openSuccessModal, stopLoading]);
+  }, [
+    openSuccessModal,
+    refetchProfiles,
+    selectedBasePlan?.groupType,
+    stopLoading,
+  ]);
 
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
@@ -191,7 +203,6 @@ const ShortcutDropOff = ({
           source_name: source,
           time_spent_ms,
         };
-        console.log(dropOffPayload);
         markPurchaseDropoff({ payload: dropOffPayload });
       }
     },
@@ -226,7 +237,11 @@ const ShortcutDropOff = ({
     setTimeout(() => {
       onPaymentSuccess(
         selectedBasePlan?.groupType ?? 'SHORTCUT_PROFILE',
-        `You bought ${selectedBasePlan?.label?.slice(4)}`,
+        `You bought ${
+          selectedBasePlan?.labelCount === 'inf'
+            ? ''
+            : selectedBasePlan?.labelCount
+        } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`,
         purchaseTrackerRef.current,
         selectedBasePlan?.validityCount
       );
@@ -379,6 +394,8 @@ const ShortcutDropOff = ({
 
   const headerText = purchaseProducts.templateDetails?.headerText ?? '';
   const bgUrl = purchaseProducts.templateDetails?.otherMeta.bgUrl ?? '';
+  const highlightedText =
+    purchaseProducts.templateDetails?.otherMeta.highlightedWords ?? [];
   const buttonLabel = useMemo(() => {
     return `Get ${
       selectedBasePlan?.labelCount === 'inf' ? '' : selectedBasePlan?.labelCount
@@ -410,7 +427,7 @@ const ShortcutDropOff = ({
   }, []);
 
   return (
-    <ScreenFrame screenName="ShortcutDropoff">
+    <>
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={onPressClose} />
         <View style={styles.bottomContainer}>
@@ -506,7 +523,7 @@ const ShortcutDropOff = ({
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
-    </ScreenFrame>
+    </>
   );
 };
 

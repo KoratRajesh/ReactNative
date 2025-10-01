@@ -8,13 +8,19 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTabBarIconAnimation } from '../../hooks';
 import { useMemo } from 'react';
-import { Show } from '@components';
-import { usePaginatedShortcutMatchQuery } from '@hooks';
+import { Show, StyledText } from '@components';
+import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
+
+  const { data: configData } = useFetchInitData({});
+  const hideNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
+  }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
+
   const totalProfiles: number = useMemo(() => {
     const data = profilesList?.pages;
     if (!data) return 0;
@@ -79,7 +85,7 @@ const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={4}
         />
       </Svg>
-      <Show when={totalProfiles > 0}>
+      <Show when={totalProfiles > 0 && hideNewTag}>
         <View
           style={{
             position: 'absolute',
@@ -101,6 +107,34 @@ const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
               padding: 1.6,
             }}
           />
+        </View>
+      </Show>
+      <Show when={!hideNewTag}>
+        <View
+          style={{
+            alignItems: 'center',
+            position: 'absolute',
+            backgroundColor: colors.greenShades.gShadesGreen_9,
+            borderRadius: borderRadii.full,
+            paddingHorizontal: 2,
+            paddingVertical: 1.5,
+            left: 2,
+            right: -12,
+            top: -6,
+          }}
+        >
+          <View
+            style={{
+              borderRadius: borderRadii.full,
+              backgroundColor: colors.semantics.cinnamonRed,
+              paddingHorizontal: 2,
+              paddingVertical: 1.5,
+            }}
+          >
+            <StyledText style={{ color: colors.common.white }} variant="c2-m">
+              New
+            </StyledText>
+          </View>
         </View>
       </Show>
     </View>

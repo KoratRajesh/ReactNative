@@ -62,6 +62,7 @@ import {
   InitData,
   Intervention,
   MemeSwipeableItem,
+  PurchasableGroupTypes,
   // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
@@ -197,6 +198,9 @@ import { constants } from '@foundation';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { transformFlowProducts } from '@api/v1/products/utils';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -853,34 +857,6 @@ const PostOnboardingFlow = () => {
         eventName: `Validity type not found`,
       });
     }
-  };
-
-  const shortcutDropOoffOffer = async (interventionData: Intervention) => {
-    const other_meta = interventionData.modal_meta.other_meta;
-    if (!other_meta) return;
-    const flow_details = other_meta?.flow_details;
-    const is_ios_subscription_offers_enabled =
-      other_meta?.is_ios_subscription_offers_enabled;
-    const profile_landing_config = other_meta?.profile_landing_config;
-    const highlightedWords = other_meta?.highlighted_words;
-    const screenDetails = transformFlowProducts({
-      flow_details,
-      is_ios_subscription_offers_enabled,
-      profile_landing_config,
-    });
-    client.setQueryData(
-      QueryKeyGenerator.Intervention(),
-      (data: InterventionQueryData) => {
-        return {
-          ...data,
-          showShortcutPurchaseDropOff: {
-            showIntervention: true,
-            screenDetails,
-            highlightedWords,
-          },
-        };
-      }
-    );
   };
 
   const { mutate: weMetMutate } = useWeMetMutation();
@@ -2912,6 +2888,8 @@ const PostOnboardingFlow = () => {
               });
             } else if (interventionData.type === 'SHORTCUT_MATCH') {
               shortcutActivity(interventionData.subtype === 'CREATED');
+            } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+              shortcutDropOoffOffer(interventionData);
             } else if (interventionData.type === 'MATCH_EXHAUSTED') {
               addExpandMatchFilterCard();
             } else if (
@@ -2941,8 +2919,6 @@ const PostOnboardingFlow = () => {
               interventionData.subtype === 'REFETCH_ALL'
             ) {
               refetchAllProducts();
-            } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
-              shortcutDropOoffOffer(interventionData);
             } else if (
               interventionData.type === 'RENEWAL_OFFER' &&
               interventionData.subtype === 'TRIGGER'
@@ -3190,6 +3166,35 @@ const PostOnboardingFlow = () => {
         }
       );
     }
+  };
+
+  const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
+    useState(false);
+  const [shortcutDropOffData, setShortcutDropOffData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [invoiceGroupType, setInvoiceGroupType] = useState<
+    PurchasableGroupTypes | ''
+  >('');
+
+  const shortcutDropOoffOffer = async (interventionData: Intervention) => {
+    const other_meta = interventionData.modal_meta.other_meta;
+    if (!other_meta) return;
+    const flow_details = other_meta?.flow_details;
+    const is_ios_subscription_offers_enabled =
+      other_meta?.is_ios_subscription_offers_enabled;
+    const profile_landing_config = other_meta?.profile_landing_config;
+    const screenDetails = transformFlowProducts({
+      flow_details,
+      is_ios_subscription_offers_enabled,
+      profile_landing_config,
+    });
+    setShortcutDropOffData(screenDetails);
+    setTimeout(() => {
+      setPurchaseDropoffModalVisible(true);
+    }, 100);
   };
   //Shortcut Logic End
 
@@ -3505,6 +3510,46 @@ const PostOnboardingFlow = () => {
             onDismiss={() => setShowProfileBoostEndedModal(false)}
           />
         </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={purchaseDropoffModalVisible}
+        >
+          <ShortcutDropOff
+            screenDetails={shortcutDropOffData}
+            source="Shortcut drop off"
+            onTapClose={() => setPurchaseDropoffModalVisible(false)}
+            onPaymentSuccess={(type, label, didBuyAnything) => {
+              setPurchaseDropoffModalVisible(false);
+              if (didBuyAnything) {
+                setInvoiceGroupType(type);
+                setInvoiceTitle(label);
+                setIsInvoiceModalVisible(true);
+              }
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isInvoiceModalVisible}
+        >
+          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
+            <ShortcutPurchaseSuccess
+              label={invoiceTitle}
+              onDismiss={() => setIsInvoiceModalVisible(false)}
+            />
+          ) : (
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={invoiceGroupType}
+              onClose={() => setIsInvoiceModalVisible(false)}
+            />
+          )}
+        </Modal>
+
         {showForceVerifyModal ? (
           <AnimatedView
             style={{
