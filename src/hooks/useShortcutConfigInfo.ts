@@ -18,7 +18,13 @@ export type ShortcutConfigInfo = {
 export const getEligiblePlans = (
   count: number,
   products: ProductDetails[]
-): ProductDetails[] => products.filter((plan) => count >= plan.validityCount);
+): ProductDetails[] => {
+  return products.filter((plan) => {
+    const labelCountNum = Number(plan.labelCount);
+    if (isNaN(labelCountNum)) return false;
+    return count >= labelCountNum;
+  });
+};
 
 type Options<TData> = Omit<
   UseQueryOptions<ShortcutConfigInfo | null, unknown, TData, string[]>,

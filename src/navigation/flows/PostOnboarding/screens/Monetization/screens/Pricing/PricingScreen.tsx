@@ -19,11 +19,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  PurchaseDropOffPayload,
-} from '@api/v1/products/types';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import {
   Header,
   LoaderModal,
@@ -124,16 +120,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 
-  const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
+  const purchaseProducts = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
-    if (eligiblePlans.length === 0) {
-      return flowDetails.filter(
-        (item) => item.screenName !== 'PURCHASE_FLOW__SHORTCUT'
-      );
-    }
-    return flowDetails;
-  }, [products, eligiblePlans]);
+    return flowDetails
+      .filter((item) => {
+        if (item.screenName === 'PURCHASE_FLOW__SHORTCUT') {
+          return eligiblePlans.length > 0;
+        }
+        return true;
+      })
+      .map((item) => {
+        return {
+          ...item,
+          productDetails:
+            item.screenName === 'PURCHASE_FLOW__SHORTCUT'
+              ? eligiblePlans
+              : item.productDetails,
+        };
+      });
+  }, [eligiblePlans, products?.data?.flowDetails]);
 
   const offerType = useMemo(
     () =>

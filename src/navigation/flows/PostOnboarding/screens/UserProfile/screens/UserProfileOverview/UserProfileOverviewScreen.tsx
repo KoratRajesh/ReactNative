@@ -58,7 +58,6 @@ import {
   useFetchSingleFlowProducts,
   useFetchUgcProfile,
   useProfileBoostQuery,
-  useShortcutConfigInfo,
 } from '@hooks';
 
 import { CreateHandleBottomSheet } from './components';
@@ -522,12 +521,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta
       ?.offerExpiresAt,
   ]);
-
-  const { eligiblePlans } = useShortcutConfigInfo();
-  const isShortcutAvailable = useMemo(
-    () => eligiblePlans.length > 0,
-    [eligiblePlans.length]
-  );
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
