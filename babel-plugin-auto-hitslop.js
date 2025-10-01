@@ -1,24 +1,24 @@
 /**
  * Babel plugin that automatically adds hitSlop to Pressable components
  * that don't already have hitSlop defined.
- * 
+ *
  * This provides a global solution for increasing touch targets without
  * requiring changes to existing code.
- * 
+ *
  * Applied hitSlop: {top: 16, left: 16, right: 16, bottom: 16}
  */
 
-const { types: t } = require('@babel/core');
+// const { types: t } = require('@babel/core');
 
-module.exports = function(api) {
-  api.cache(true);
-  
-  return {
-    name: 'auto-hitslop',
-    visitor: {
-      JSXOpeningElement(path) {
-        // Check if this is a Pressable element
-      /*  if (
+// module.exports = function(api) {
+//   api.cache(true);
+
+//   return {
+//     name: 'auto-hitslop',
+//     visitor: {
+//       JSXOpeningElement(path) {
+// Check if this is a Pressable element
+/*  if (
           t.isJSXIdentifier(path.node.name) && 
           path.node.name.name === 'Pressable'
         ) {
@@ -45,7 +45,7 @@ module.exports = function(api) {
             path.node.attributes.push(hitSlopAttr);
           }
         }*/
-      }
-    }
-  };
-};
+//       }
+//     }
+//   };
+// };

@@ -9,14 +9,22 @@ export type ProductChipProps = {
 };
 
 export type NudgeCardProps = {
+  cardIndex: number;
   title: string;
   userMedia: string;
   options: PremiumItem[];
-  onPressChip: (groupType: PurchasableGroupTypes) => void;
+  onPressChip: (
+    groupType: PurchasableGroupTypes,
+    isCardClick: boolean,
+    allOptions: PremiumItem[],
+    cardIndex: number,
+    prodictIndex: number
+  ) => void;
   showChip?: boolean;
   discountAvailable?: boolean;
   discount?: number;
   isSingleObject: boolean;
+  isFullyVisible: boolean;
 };
 
 export type Props = {
