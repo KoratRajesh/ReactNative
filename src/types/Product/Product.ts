@@ -31,6 +31,8 @@ export type PremiumDiscountFlowSourceName =
   | 'Subscription Offer Bottom Sheet (Supervibe drop off)'
   | 'Subscription Offer Bottom Sheet (Compliment drop off)';
 
+export type ShortcutFlowSourceName = 'Shortcut drop off';
+
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
   | 'CHOCOLATE'

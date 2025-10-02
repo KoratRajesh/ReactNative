@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import {
   useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
-  usePaginatedShortcutMatchQuery,
   usePendingMatches,
   useProfileBoostQuery,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -31,11 +31,11 @@ const BoostProfileWidget = ({
     enabled: true,
   });
 
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
+
   const { data: availableItems } = useFetchAvailableItems();
   const isShortcutPurchased = useMemo(
     () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,

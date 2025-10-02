@@ -14,7 +14,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useIsFreeMemeExhausted,
-  usePaginatedShortcutMatchQuery,
+  useShortcutConfigInfo,
   useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
@@ -265,11 +265,10 @@ const SubscriptionBalanceNudges = ({
     return pokeData.length > 0;
   }, [pokeProfilesData]);
 
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
 
   const navigation = useNavigation<NavigationProp>();
   const onPressBucketItem = (

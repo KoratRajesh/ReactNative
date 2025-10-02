@@ -16,7 +16,6 @@ import { transformMatchList, transformWidgetState } from './utils';
 import { BasePayload } from '@api/misc/app/types';
 import { ReactToMatchAPIResponse } from '@api/v1/matches/types';
 import { transformAvailableItemsData } from '@api/v1/products/utils';
-import { transformFlowDetailItems } from '@api/v1/products/utils/transformFlowProductsData';
 import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 
 const PATH_PREFIX = '/v4/matches';
@@ -127,12 +126,8 @@ const getShortcutPendingMatches = async ({
     pendingMatchesTotalCount: data.pending_matches_total_count ?? 0,
     blurredPhotos: data.blurred_photos ?? [],
     isEligibleForShortcutV2: data.is_eligible_for_shortcut_v2,
-    isShortcutMatchAvailable: data.is_shortcut_match_available,
     isShortcutMinPostsInteracted: data.is_shortcut_min_posts_interacted,
     canScheduleReminder: data.can_schedule_reminder,
-    shortcutScreen: data.shortcut_screen
-      ? transformFlowDetailItems(data.shortcut_screen)
-      : undefined,
     gratificationMeta:
       data.gratification_meta?.map((meta) => ({
         profilePhoto: meta.profile_photo,
