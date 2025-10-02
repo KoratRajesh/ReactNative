@@ -1,5 +1,10 @@
 import { Pressable, View } from 'react-native';
-import { useFetchAvailableItems, useShortcutConfigInfo } from '@hooks';
+import {
+  useFetchAvailableItems,
+  usePaginatedMemeInsightsQuery,
+  useShortcutConfigInfo,
+  usePendingMatches,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
@@ -16,12 +21,26 @@ const ShortcutWidget = ({
     return eligiblePlans.length > 0;
   }, [eligiblePlans.length]);
   const { data: availableItems } = useFetchAvailableItems();
+  const { data: widgetDetails } = usePendingMatches({
+    select: (data) => data.matchWidget,
+  });
+  const { data } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const lastPage = data?.pages?.length
+    ? data.pages[data.pages.length - 1]
+    : undefined;
+
+  const isNotVisible =
+    (lastPage?.remainingSwipeCount ?? 0) > 0 || widgetDetails?.showWidget;
+
   const isShortcutPurchased = useMemo(
     () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,
     [availableItems?.itemsAvailable?.shortcutProfile]
   );
 
-  if (!isShortcutAvailable || isShortcutPurchased) return null;
+  if (!isShortcutAvailable || isShortcutPurchased || isNotVisible) return null;
   return (
     <Pressable
       style={{
