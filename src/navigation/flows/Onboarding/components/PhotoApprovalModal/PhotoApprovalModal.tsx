@@ -52,8 +52,8 @@ const PhotoApprovalModal = ({ onSubmit }: Props) => {
       <View style={styles.innerWrapper}>
         <AnimatedLottieView
           ref={lottieRef}
+          cacheComposition
           autoPlay={false}
-          cacheComposition={false}
           loop={false}
           source={require('@lottie/common/success.json')}
           speed={1.5}

@@ -18,7 +18,7 @@ import FastImage from '@d11/react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUserDetailsQuery } from '@hooks';
 
@@ -80,7 +80,7 @@ const SwiggyCouponModal = ({
         />
         <AnimatedLottieView
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           loop={false}
           resizeMode="cover"
           source={require('@lottie/common/confetti.json')}
@@ -219,4 +219,4 @@ const SwiggyCouponModal = ({
   );
 };
 
-export default SwiggyCouponModal;
+export default React.memo(SwiggyCouponModal);

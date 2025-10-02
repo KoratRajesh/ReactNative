@@ -11,4 +11,5 @@ export interface Props {
   onClickVerifiedBadge?: () => void;
   distance?: number;
   isPokeProfile?: boolean;
+  showActiveStatus: boolean;
 }

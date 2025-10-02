@@ -15,6 +15,7 @@ const BasicDetails = ({
   isVerified,
   distance,
   onClickVerifiedBadge,
+  showActiveStatus,
 }: Props) => {
   const onPressVerify = () => {
     if (onClickVerifiedBadge) {
@@ -47,6 +48,17 @@ const BasicDetails = ({
         </View>
 
         <View style={styles.pronounWrapper}>
+          <Show when={showActiveStatus}>
+            <View style={styles.activeStatus}>
+              <View style={styles.activeIndicatorDot} />
+              <StyledText
+                style={{ color: colors.monoVariants.chillGrey_5 }}
+                variant="b2-m"
+              >
+                Active now
+              </StyledText>
+            </View>
+          </Show>
           {renderedPronouns}
           <Show when={distance ? distance <= 10 && distance >= 0 : false}>
             <PronounChip pronoun={`< ${distance} km away`} />

@@ -949,19 +949,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
+        shortcutProfile === undefined &&
         type === 'schmooze'
       ) {
-        const isPopularProfile =
-          localMatchData?.otherUserProfile?.popularProfileMeta
-            ?.isPopularProfile ?? false;
-        if (isPopularProfile) {
-          setNudgePrompted(true);
-          openPopularModal();
-          return;
-        } else if (
-          isFreeComplimentAvailable &&
-          timeSpent > TIME_SPENT_THRESHOLD
-        ) {
+        if (isFreeComplimentAvailable && timeSpent > TIME_SPENT_THRESHOLD) {
           openFreeCompModal();
           return;
         }
@@ -1067,7 +1058,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       initMutation,
       setMatchFeedbackNudge,
       isFreeComplimentAvailable,
-      openPopularModal,
       openFreeCompModal,
       localComplimentMeta?.nudgeShown,
       mutate,
@@ -1449,6 +1439,28 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
   );
 
+  const onPressPopularTag = () => {
+    logEvent(EventEnum.MatchRecCard, 'Clicked popular profile tag');
+    setNudgePrompted(true);
+    openPopularModal();
+  };
+  const popularClickLogicRef = useRef(false);
+  useEffect(() => {
+    if (!popularClickLogicRef.current && localMatchData && shortcutProfile) {
+      const showPopularModal = route.params?.showPopularModal ?? false;
+      popularClickLogicRef.current = true;
+      if (showPopularModal) {
+        setNudgePrompted(true);
+        openPopularModal();
+      }
+    }
+  }, [
+    localMatchData,
+    openPopularModal,
+    route.params?.showPopularModal,
+    shortcutProfile,
+  ]);
+
   useEffect(() => {
     if (pokeProfile) {
       setLocalMatchData(pokeProfile);
@@ -1654,6 +1666,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
               onAction={(type) => reactToMatch(type)}
+              onPressPopularTag={onPressPopularTag}
               onReportPress={onReportPress}
               onSupervibePress={onSupervibePress}
               onPressCompliment={
@@ -2028,6 +2041,7 @@ const ModalProvider = React.memo(
             <PopularProfileModal
               freeComplimentAvailable={isFreeComplimentAvailable}
               gender={localMatchData?.otherUserProfile.gender}
+              name={localMatchData?.otherUserProfile?.firstName ?? ''}
               uri={selfProfilePhoto}
               isVerified={
                 localMatchData?.otherUserProfile.isProfileVerified ?? false

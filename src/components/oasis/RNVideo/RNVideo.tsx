@@ -64,8 +64,8 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
           <View style={{ position: 'absolute', top: '40%', left: '40%' }}>
             <AnimatedLottieView
               autoPlay
+              cacheComposition
               loop
-              cacheComposition={false}
               source={require('@lottie/common/loader.json')}
               style={{
                 height: 80,

@@ -9,8 +9,8 @@ const LoaderModal = forwardRef<AnimatedLottieView>((_, ref) => {
       <View style={styles.backgroundWrapper} />
       <AnimatedLottieView
         ref={ref}
+        cacheComposition
         loop
-        cacheComposition={false}
         source={require('@lottie/common/loader.json')}
         style={styles.lottie}
       />

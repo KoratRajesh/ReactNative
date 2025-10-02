@@ -32,6 +32,7 @@ const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
       <AnimatedLottieView
         ref={lottieRef}
         autoPlay
+        cacheComposition
         loop
         source={require('@assets/lottie/match-recommendation/ai-compliment.json')}
         style={styles.container}
