@@ -3200,23 +3200,25 @@ const PostOnboardingFlow = () => {
   >('');
 
   const shortcutDropOoffOffer = async (interventionData: Intervention) => {
-    if (availableItems && availableItems?.itemsAllocated.shortcutProfile > 0)
-      return;
     const other_meta = interventionData.modal_meta.other_meta;
-    if (!other_meta) return;
-    const flow_details = other_meta?.flow_details;
-    const is_ios_subscription_offers_enabled =
-      other_meta?.is_ios_subscription_offers_enabled;
-    const profile_landing_config = other_meta?.profile_landing_config;
-    const screenDetails = transformFlowProducts({
-      flow_details,
-      is_ios_subscription_offers_enabled,
-      profile_landing_config,
-    });
-    setShortcutDropOffData(screenDetails);
-    setTimeout(() => {
-      setPurchaseDropoffModalVisible(true);
-    }, 100);
+    if (availableItems && availableItems?.itemsAllocated.shortcutProfile > 0) {
+      //
+    } else if (other_meta) {
+      const flow_details = other_meta?.flow_details;
+      const is_ios_subscription_offers_enabled =
+        other_meta?.is_ios_subscription_offers_enabled;
+      const profile_landing_config = other_meta?.profile_landing_config;
+
+      const screenDetails = transformFlowProducts({
+        flow_details,
+        is_ios_subscription_offers_enabled,
+        profile_landing_config,
+      });
+      setShortcutDropOffData(screenDetails);
+      setTimeout(() => {
+        setPurchaseDropoffModalVisible(true);
+      }, 100);
+    }
   };
   //Shortcut Logic End
 
