@@ -231,6 +231,9 @@ export interface OtherUserProfileRaw {
     body: string;
     nudge_for: 'COMPLIMENT' | 'SUPERLIKE' | 'ALL';
   };
+  boost_nudge_meta: {
+    should_nudge: boolean;
+  };
   compliment_buy_drop_off_nudge_meta?: {
     should_nudge: boolean;
   };

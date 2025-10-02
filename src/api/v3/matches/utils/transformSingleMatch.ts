@@ -97,6 +97,9 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
             isPopularProfile: false,
             nudgeFor: 'SUPERLIKE',
           },
+      boostNudgeMeta: {
+        shouldNudge: other_user_profile.boost_nudge_meta?.should_nudge ?? false,
+      },
       complimentBuyDropOffNudgeMeta:
         other_user_profile.compliment_buy_drop_off_nudge_meta
           ? {

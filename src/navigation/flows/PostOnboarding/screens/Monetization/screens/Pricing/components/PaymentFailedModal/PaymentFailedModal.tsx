@@ -13,6 +13,7 @@ const metaData = {
   SUPERLIKE: 'Supervibes',
   SHORTCUT_PROFILE: 'Shortcut',
   REMATCH: 'Rematch',
+  BOOST_PROFILE: 'Boost',
   TWO_X_MEMES: '2x profiles',
   CANDLE: 'Candle',
   CHOCOLATE: 'Chocolate',

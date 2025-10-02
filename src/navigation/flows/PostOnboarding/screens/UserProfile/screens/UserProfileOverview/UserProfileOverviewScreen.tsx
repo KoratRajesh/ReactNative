@@ -94,7 +94,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
-  const { openBoostProfile } = route.params;
+  const { openBoostProfile, showBoostPurchaseSuccess } = route.params;
   const { data: profileBoostData } = useProfileBoostQuery({});
   const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
     useState(false);
@@ -253,6 +253,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     },
     []
   );
+
+  useEffect(() => {
+    if (showBoostPurchaseSuccess) {
+      onPaymentSuccess(
+        'BOOST_PROFILE',
+        'You can activate it anytime from the profile page. ',
+        true
+      );
+    }
+  }, [onPaymentSuccess, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
