@@ -25,4 +25,5 @@ export interface Props {
   profileID?: number;
   forShortcut?: boolean;
   isPokeProfile?: boolean;
+  onPressPopularTag?: () => void;
 }

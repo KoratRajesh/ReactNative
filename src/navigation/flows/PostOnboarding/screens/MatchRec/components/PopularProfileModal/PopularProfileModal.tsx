@@ -23,19 +23,19 @@ const PopularProfileModal = ({
   onPressSupervibe,
   onPressFreeCompliment,
   uri,
-  gender,
+  name,
   onDismiss,
   freeComplimentAvailable,
   isVerified,
 }: Props) => {
-  const pronouns =
-    gender === 'Non-Binary' ? 'them' : gender === 'Female' ? 'her' : 'him';
+  // const pronouns =
+  //   gender === 'Non-Binary' ? 'them' : gender === 'Female' ? 'her' : 'him';
   const title = freeComplimentAvailable
     ? `You’ve got free compliment today`
-    : `Give ${pronouns} special treatment`;
+    : `${name} is getting lot of attention`;
   const subTitle = freeComplimentAvailable
     ? `Use your charm and win them over`
-    : `5X your chance of matching`;
+    : `Stand out with a Compliment to get their attention!`;
 
   return (
     <View style={styles.wrapper}>
