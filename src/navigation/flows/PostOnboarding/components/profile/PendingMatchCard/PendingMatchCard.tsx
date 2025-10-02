@@ -92,6 +92,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileID,
       forShortcut = false,
       isPokeProfile,
+      onPressPopularTag,
     },
     ref
   ) => {
@@ -698,6 +699,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             variant={variant}
             onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
+            onPressPopularTag={onPressPopularTag}
             onReportPress={onReportPress}
           />
         </ScrollView>
