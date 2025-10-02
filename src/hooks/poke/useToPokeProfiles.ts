@@ -81,12 +81,13 @@ const useToPokeProfiles = () => {
       );
       if (
         suggestions.length > 0 &&
-        !config.userAppConfig?.poke?.showPokeIntro
+        !config?.userAppConfig?.poke?.showPokeIntro
       ) {
         addPokeIntroCard();
         initData({
           poke: {
-            previousPokeDate: config.userAppConfig?.poke?.previousPokeDate ?? 0,
+            previousPokeDate:
+              config?.userAppConfig?.poke?.previousPokeDate ?? 0,
             showPokeIntro: true,
           },
         });

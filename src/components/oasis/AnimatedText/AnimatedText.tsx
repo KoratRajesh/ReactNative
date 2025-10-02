@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Animated, Platform, Vibration, View } from 'react-native';
 import StyledText from '../StyledText';
 import styles from './styles';
@@ -118,4 +118,4 @@ const AnimatedText = ({
   );
 };
 
-export default AnimatedText;
+export default React.memo(AnimatedText);

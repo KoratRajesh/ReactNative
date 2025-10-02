@@ -1,7 +1,7 @@
 import { LayoutChangeEvent, Platform, TextStyle, View } from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 import { colors, stroke, typographyShadows } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 
 import type { Props } from './types';
 import type { ReactNode } from 'react';
@@ -99,111 +99,119 @@ const OutlinedText = ({
   );
 };
 
-export default OutlinedText;
+export default React.memo(OutlinedText);
 
-const OutlinedTextIOS = ({
-  children,
-  style,
-  wrapperStyle,
-  outlineThickness = stroke.lg,
-  outlineColor = colors.common.black,
-  variant = 'h2-pro',
-  ...props
-}: Props) => {
-  outlineThickness = (outlineThickness || 1) * 2.2;
-  const [textDimensions, setTextDimensions] = useState({ width: 0, height: 0 });
-  const textRef = useRef<Text>(null);
-
-  const fontStyle = textVariants[variant] || {};
-  const fontSize = getSafeFontSize(style, fontStyle.fontSize || 20);
-  const fontFamily = style?.fontFamily || fontStyle.fontFamily || 'System';
-  const fontWeight = style?.fontWeight || '900';
-  const lineHeight =
-    style?.lineHeight || fontStyle.lineHeight || fontSize * 1.2;
-  const letterSpacing = style?.letterSpacing || 0.4;
-  const textColor =
-    style?.color || styles.contentColorStyles?.color || colors.common.white;
-  const shadowColor = '#050505';
-  const shadowOffsetX = 1;
-  const shadowOpacity = 1;
-
-  const handleLayout = useCallback((e: LayoutChangeEvent) => {
-    const { width, height } = e.nativeEvent.layout;
-    setTextDimensions((prev) => {
-      if (prev.width !== width || prev.height !== height) {
-        return { width, height };
-      }
-      return prev;
+const OutlinedTextIOS = React.memo(
+  ({
+    children,
+    style,
+    wrapperStyle,
+    outlineThickness = stroke.lg,
+    outlineColor = colors.common.black,
+    variant = 'h2-pro',
+    ...props
+  }: Props) => {
+    outlineThickness = (outlineThickness || 1) * 2.2;
+    const [textDimensions, setTextDimensions] = useState({
+      width: 0,
+      height: 0,
     });
-  }, []);
+    const textRef = useRef<Text>(null);
 
-  return (
-    <View style={[styles.wrapper, wrapperStyle]}>
-      <Text
-        ref={textRef}
-        allowFontScaling={false}
-        style={[
-          {
-            fontSize,
-            fontFamily,
-            fontWeight,
-            lineHeight,
-            letterSpacing,
-            color: colors.common.transparent,
-            opacity: textDimensions.width > 0 ? 0 : 1,
-            zIndex: -1,
-          },
-          style,
-        ]}
-        onLayout={handleLayout}
-      >
-        {' ' + children + ' '}
-      </Text>
+    const fontStyle = textVariants[variant] || {};
+    const fontSize = getSafeFontSize(style, fontStyle.fontSize || 20);
+    const fontFamily = style?.fontFamily || fontStyle.fontFamily || 'System';
+    const fontWeight = style?.fontWeight || '900';
+    const lineHeight =
+      style?.lineHeight || fontStyle.lineHeight || fontSize * 1.2;
+    const letterSpacing = style?.letterSpacing || 0.4;
+    const textColor =
+      style?.color || styles.contentColorStyles?.color || colors.common.white;
+    const shadowColor = '#050505';
+    const shadowOffsetX = 1;
+    const shadowOpacity = 1;
 
-      {textDimensions.width > 0 && textDimensions.height > 0 && (
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: textDimensions.width,
-            height: textDimensions.height,
-            pointerEvents: 'none',
-          }}
+    const handleLayout = useCallback((e: LayoutChangeEvent) => {
+      const { width, height } = e.nativeEvent.layout;
+      setTextDimensions((prev) => {
+        if (prev.width !== width || prev.height !== height) {
+          return { width, height };
+        }
+        return prev;
+      });
+    }, []);
+
+    return (
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <Text
+          ref={textRef}
+          allowFontScaling={false}
+          style={[
+            {
+              fontSize,
+              fontFamily,
+              fontWeight,
+              lineHeight,
+              letterSpacing,
+              color: colors.common.transparent,
+              opacity: textDimensions.width > 0 ? 0 : 1,
+              zIndex: -1,
+            },
+            style,
+          ]}
+          onLayout={handleLayout}
         >
-          <Svg height={textDimensions.height} width={textDimensions.width + 1}>
-            <SvgText
-              fill={shadowColor}
-              fillOpacity={shadowOpacity}
-              fontFamily={fontFamily}
-              fontSize={fontSize}
-              fontWeight={fontWeight}
-              letterSpacing={letterSpacing}
-              stroke={outlineColor}
-              strokeWidth={outlineThickness}
-              textAnchor="start"
-              x={shadowOffsetX}
-              y={textDimensions.height / 2 + fontSize / 3}
-              {...props}
+          {' ' + children + ' '}
+        </Text>
+
+        {textDimensions.width > 0 && textDimensions.height > 0 && (
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: textDimensions.width,
+              height: textDimensions.height,
+              pointerEvents: 'none',
+            }}
+          >
+            <Svg
+              height={textDimensions.height}
+              width={textDimensions.width + 1}
             >
-              {' ' + children + ' '}
-            </SvgText>
-            <SvgText
-              fill={textColor}
-              fontFamily={fontFamily}
-              fontSize={fontSize}
-              fontWeight={fontWeight}
-              letterSpacing={letterSpacing}
-              textAnchor="start"
-              x={0}
-              y={textDimensions.height / 2 + fontSize / 3}
-              {...props}
-            >
-              {' ' + children + ' '}
-            </SvgText>
-          </Svg>
-        </View>
-      )}
-    </View>
-  );
-};
+              <SvgText
+                fill={shadowColor}
+                fillOpacity={shadowOpacity}
+                fontFamily={fontFamily}
+                fontSize={fontSize}
+                fontWeight={fontWeight}
+                letterSpacing={letterSpacing}
+                stroke={outlineColor}
+                strokeWidth={outlineThickness}
+                textAnchor="start"
+                x={shadowOffsetX}
+                y={textDimensions.height / 2 + fontSize / 3}
+                {...props}
+              >
+                {' ' + children + ' '}
+              </SvgText>
+              <SvgText
+                fill={textColor}
+                fontFamily={fontFamily}
+                fontSize={fontSize}
+                fontWeight={fontWeight}
+                letterSpacing={letterSpacing}
+                textAnchor="start"
+                x={0}
+                y={textDimensions.height / 2 + fontSize / 3}
+                {...props}
+              >
+                {' ' + children + ' '}
+              </SvgText>
+            </Svg>
+          </View>
+        )}
+      </View>
+    );
+  }
+);

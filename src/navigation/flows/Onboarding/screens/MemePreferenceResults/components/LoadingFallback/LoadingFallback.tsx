@@ -12,7 +12,7 @@ const LoadingFallback = () => {
       <View>
         <AnimatedLottieView
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           source={require('@lottie/meme-preference-results/flying-doge-circle.json')}
           style={styles.lottie}
         />

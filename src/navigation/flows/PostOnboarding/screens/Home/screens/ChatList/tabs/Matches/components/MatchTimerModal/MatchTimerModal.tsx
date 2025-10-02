@@ -35,8 +35,8 @@ const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
           <View style={styles.tooltip}>
             <AnimatedLottieView
               autoPlay
+              cacheComposition
               loop
-              cacheComposition={false}
               source={require('@lottie/common/timer.json')}
               style={{ height: 40, aspectRatio: 1 }}
             />

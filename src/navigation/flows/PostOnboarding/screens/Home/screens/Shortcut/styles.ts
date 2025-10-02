@@ -1,6 +1,6 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   },
   cardTopWrap: {
     gap: 12,
-    height: '46%',
+    height: '42%',
     justifyContent: 'flex-end',
     width: '100%',
   },
@@ -154,10 +154,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   infoWrap: {
-    gap: Platform.OS === 'android' ? dimensions[5] : dimensions[8],
-    height: '56%',
+    flex: 1,
+    gap: dimensions[5],
     paddingHorizontal: dimensions[5],
-    top: 64,
+    top: 60,
   },
   introducing: {
     color: colors.typography.blueDisabled_2,
@@ -264,12 +264,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   shortcutIntroLottie: {
-    bottom: dimensions[29],
+    bottom: dimensions[25],
     height: dimensions[40],
     width: '100%',
   },
   swipeMore: { color: colors.typography.onyx, textAlign: 'center' },
-  titleInfo: { gap: 12, width: '100%' },
+  titleInfo: { gap: 8, width: '100%' },
   tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,
   verifiedIcon: {

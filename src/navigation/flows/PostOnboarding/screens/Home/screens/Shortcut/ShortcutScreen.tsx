@@ -52,6 +52,7 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { ProductDetails } from '@api/v1/products/types';
+import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
 
 const height = 20;
 const gradientColors = [
@@ -155,7 +156,9 @@ const ShortcutIntroView = ({
   const { mutate: initMutate } = useInitDataMutation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const translateY = useSharedValue(-height);
+  const translateY = useSharedValue(
+    configData?.userAppConfig?.showShortcutIntro ?? false ? 0 : -height
+  );
   const [isSecondPlay, setIsSecondPlay] = useState(false);
   const introLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -248,7 +251,7 @@ const ShortcutIntroView = ({
         <AnimatedLottieView
           ref={introLottieRef}
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           loop={false}
           source={require('@lottie/shortcut/shortcut-intro.json')}
           style={styles.shortcutIntroLottie}
@@ -477,14 +480,20 @@ const ShortcutProfilesScreen = ({
     }
   };
 
-  const onPressProfile = (item: MatchProfile) => {
+  const onPressProfile = (item: MatchProfile, showPopularModal?: boolean) => {
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
+    const is_popular_profile =
+      item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: 'Clicked profile',
+      eventName: showPopularModal
+        ? 'Clicked popular profile tag'
+        : 'Clicked profile',
       properties: {
+        is_popular_profile,
         type: isSuperLiked
           ? 'Supervibed'
           : isComplimented
@@ -505,6 +514,7 @@ const ShortcutProfilesScreen = ({
         type: 'pending',
         parent: 'meme-swipe',
         userProfile: item,
+        showPopularModal,
       });
     }
   };
@@ -593,6 +603,9 @@ const ShortcutProfilesScreen = ({
     const formatted = parseFloat(
       (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
     ).toFixed(1);
+    const isPopularProfile =
+      item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+    const showPopularBadge = isPopularProfile && !showTag;
 
     return (
       <Pressable
@@ -696,6 +709,12 @@ const ShortcutProfilesScreen = ({
             </Show>
           </View>
         </View>
+        <Show when={showPopularBadge}>
+          <PopularTag
+            variant={'blue'}
+            onPress={() => onPressProfile(item, true)}
+          />
+        </Show>
       </Pressable>
     );
   };

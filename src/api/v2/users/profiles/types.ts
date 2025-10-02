@@ -143,7 +143,9 @@ export type RegisterProfileViewPayload = {
       | 'MATCH_REC_VIEW'
       | 'U1_MATCH_REC_VIEW'
       | 'MATCH_FEEDBACK_VIEW'
-      | 'SHORTCUT_FULL_VIEW' | 'POKE_MINI_VIEW' | 'POKE_FULL_VIEW';
+      | 'SHORTCUT_FULL_VIEW'
+      | 'POKE_MINI_VIEW'
+      | 'POKE_FULL_VIEW';
     other_user_ids: number[];
   };
 };
@@ -208,6 +210,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   has_enabled_read_receipts: boolean;
   community_handle_name?: string;
   obfuscated_refferrer_id?: string;
+  onboarding_completed_at?: string;
 }
 
 interface SeedRaw {

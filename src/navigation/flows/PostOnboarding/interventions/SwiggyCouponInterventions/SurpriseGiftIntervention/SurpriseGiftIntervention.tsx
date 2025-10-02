@@ -6,6 +6,7 @@ import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
+import React from 'react';
 
 const SWIGGY_COLOR = '#FF5200';
 
@@ -104,4 +105,4 @@ const SurpriseGiftIntervention = ({
   );
 };
 
-export default SurpriseGiftIntervention;
+export default React.memo(SurpriseGiftIntervention);

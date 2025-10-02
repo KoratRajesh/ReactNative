@@ -42,8 +42,8 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       >
         <AnimatedLottieView
           autoPlay
+          cacheComposition
           loop
-          cacheComposition={false}
           source={require('@lottie/common/loader.json')}
           style={{ height: 20, width: 20 }}
         />

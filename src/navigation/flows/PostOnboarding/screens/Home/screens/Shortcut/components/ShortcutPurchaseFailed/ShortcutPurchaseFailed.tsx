@@ -29,11 +29,11 @@ const ShortcutPurchaseFailed = ({ onDismiss }: Props) => {
         </Pressable>
         <AnimatedLottieView
           ref={lottieRef}
+          cacheComposition
           autoPlay={false}
-          cacheComposition={false}
-          // loop={false}
           source={require('@lottie/common/error.json')}
           style={styles.lottie}
+          // loop={false}
         />
         <HighlightedText
           color={colors.semantics.cinnamonRed}
