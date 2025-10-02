@@ -230,7 +230,7 @@ const QueryKeyGenerator = {
     otherUserId,
   ],
   ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
-  ShortcutConfigIfno: () => ['shortcut', 'config', 'info'],
+  ShortcutConfigInfo: () => ['shortcut', 'config', 'info'],
   AIComplimentFooter: (otherUserId: number) => ['ai', 'footer', otherUserId],
   ProfileBoost: () => ['profile', 'boost'],
 } as const;

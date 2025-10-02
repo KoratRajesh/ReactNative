@@ -20,9 +20,11 @@ export const getEligiblePlans = (
   products: ProductDetails[]
 ): ProductDetails[] => {
   return products.filter((plan) => {
-    const labelCountNum = Number(plan.labelCount);
-    if (isNaN(labelCountNum)) return false;
-    return count >= labelCountNum;
+    const shortcutItem = plan.items?.find(
+      (item) => item.name === 'SHORTCUT_PROFILE'
+    );
+    if (!shortcutItem) return false;
+    return count >= shortcutItem.itemLimit;
   });
 };
 
@@ -43,7 +45,7 @@ const useShortcutConfigInfo = <
   });
 
   const shortcutConfigQuery = useQuery({
-    queryKey: QueryKeyGenerator.ShortcutConfigIfno(),
+    queryKey: QueryKeyGenerator.ShortcutConfigInfo(),
     queryFn: async ({ queryKey }) =>
       queryClient.getQueryData<ShortcutConfigInfo>(queryKey) ?? null,
     enabled: isSignedIn,

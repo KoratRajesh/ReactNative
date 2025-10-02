@@ -727,7 +727,7 @@ const PostOnboardingFlow = () => {
           );
         } else if (keyVal === 'shortcut_match_availability_state') {
           client.setQueryData(
-            QueryKeyGenerator.ShortcutConfigIfno(),
+            QueryKeyGenerator.ShortcutConfigInfo(),
             (oldData: ShortcutConfigInfo | undefined) => ({
               ...(oldData ?? {}),
               shortcutMatchAvailabilityState: dataValue,
@@ -735,7 +735,7 @@ const PostOnboardingFlow = () => {
           );
         } else if (keyVal === 'shortcut_match_available_count') {
           client.setQueryData(
-            QueryKeyGenerator.ShortcutConfigIfno(),
+            QueryKeyGenerator.ShortcutConfigInfo(),
             (oldData: ShortcutConfigInfo | undefined) => ({
               ...(oldData ?? {}),
               shortcutMatchAvailableCount: dataValue,
