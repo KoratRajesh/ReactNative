@@ -6,6 +6,7 @@ import {
   StyleProp,
   View,
   ViewStyle,
+  ViewToken,
 } from 'react-native';
 import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
 import { borderRadii, colors, constants, dimensions } from '@foundation';
@@ -73,7 +74,31 @@ const getMaleList = ({
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
 
-  //First bucket: Compliment, Superlike, Subscription
+  //First bucket: TWO_X_MEMES + Shortcut (only if at least one exists)
+  const firstBucketProducts: PremiumItem[] = [];
+  if (isFreeMemeExhausted) {
+    firstBucketProducts.push({
+      key: 'TWO_X_MEMES',
+      title: '2x profile',
+      icon: ICON_MAP['TWO_X_MEMES'],
+    });
+  }
+  if (isShortcutAvailable) {
+    firstBucketProducts.push({
+      key: 'SHORTCUT_PROFILE',
+      title: 'Shortcut',
+      icon: ICON_MAP['SHORTCUT_PROFILE'],
+    });
+  }
+  if (firstBucketProducts.length > 0) {
+    list.unshift({
+      title: 'Want more vibe-matching profiles? Unlock now.',
+      products: reorderByBalance(firstBucketProducts, hasBalance),
+      discountAvailable: false,
+    });
+  }
+
+  //Second bucket: Compliment, Superlike, Subscription
   list.push({
     title: 'wanna impress? Do it with your opening move.',
     products: reorderWithPremiumPriority(
@@ -95,7 +120,7 @@ const getMaleList = ({
     discountAvailable: true,
   });
 
-  //Second bucket: Boost + optional Poke
+  //Third bucket: Boost + optional Poke
   const secondBucketProducts: PremiumItem[] = [
     { key: 'BOOST_PROFILE', title: 'Boost', icon: ICON_MAP['BOOST_PROFILE'] },
   ];
@@ -117,29 +142,6 @@ const getMaleList = ({
     list.push({
       title: secondBucketTitle,
       products: reorderByBalance(secondBucketProducts, hasBalance),
-      discountAvailable: false,
-    });
-  }
-  //Third bucket: TWO_X_MEMES + Shortcut (only if at least one exists)
-  const thirdBucketProducts: PremiumItem[] = [];
-  if (isFreeMemeExhausted) {
-    thirdBucketProducts.push({
-      key: 'TWO_X_MEMES',
-      title: '2x profile',
-      icon: ICON_MAP['TWO_X_MEMES'],
-    });
-  }
-  if (isShortcutAvailable) {
-    thirdBucketProducts.push({
-      key: 'SHORTCUT_PROFILE',
-      title: 'Shortcut',
-      icon: ICON_MAP['SHORTCUT_PROFILE'],
-    });
-  }
-  if (thirdBucketProducts.length > 0) {
-    list.unshift({
-      title: 'Want more vibe-matching profiles? Unlock now.',
-      products: reorderByBalance(thirdBucketProducts, hasBalance),
       discountAvailable: false,
     });
   }
@@ -342,6 +344,7 @@ const SubscriptionBalanceNudges = ({
         cardIndex={index}
         discount={discount}
         discountAvailable={discountAvailable}
+        isFullyVisible={visibleCards.includes(index)}
         isSingleObject={list.length === 1}
         options={item.products}
         showChip={item.discountAvailable ? showChip : false}
@@ -392,14 +395,6 @@ const SubscriptionBalanceNudges = ({
   const chipsData = useMemo(() => {
     if (!availableItems) return [];
     const itemsAvailable = availableItems.itemsAvailable;
-    //TODO: confirm with design team
-    // const itemsAllocated = availableItems.itemsAllocated;
-    // const twoXMemes =
-    //   itemsAllocated.twoXMemes == 99999
-    //     ? 'Everyday'
-    //     : itemsAvailable.twoXMemes == 1
-    //     ? 'Ends today'
-    //     : `${Math.max(itemsAvailable.twoXMemes, 0)} days left`;
 
     const chips: PurchasedInfoItem[] = [
       {
@@ -493,6 +488,19 @@ const SubscriptionBalanceNudges = ({
   ));
   const [scrollViewWidth, setScrollViewWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
+  const [visibleCards, setVisibleCards] = useState<number[]>([]);
+  const onViewableItemsChanged = useRef<
+    ({
+      viewableItems,
+    }: {
+      viewableItems: Array<ViewToken<NudgeProductItem>>;
+    }) => void
+  >(({ viewableItems }) => {
+    const fullyVisible = viewableItems
+      .filter((v) => v.index !== null)
+      .map((v) => v.index as number);
+    setVisibleCards(fullyVisible);
+  }).current;
 
   return (
     <View style={styles.wrapper}>
@@ -530,9 +538,12 @@ const SubscriptionBalanceNudges = ({
           horizontal
           contentContainerStyle={styles.listView}
           data={list}
+          keyExtractor={(_, i) => i.toString()}
           renderItem={renderItem}
           scrollEnabled={list.length > 1}
           showsHorizontalScrollIndicator={false}
+          viewabilityConfig={{ itemVisiblePercentThreshold: 100 }}
+          onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
     </View>
@@ -549,6 +560,7 @@ const NudgeCard = ({
   discount,
   discountAvailable,
   isSingleObject,
+  isFullyVisible,
 }: NudgeCardProps) => {
   const discountText =
     discountAvailable && discount ? `${discount}% OFF` : null;
@@ -680,6 +692,7 @@ const NudgeCard = ({
             horizontal
             bounces={false}
             contentContainerStyle={styles.chipsWrapper}
+            scrollEnabled={isFullyVisible}
             scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
             // onContentSizeChange={(w) => setContentWidth(w)}
@@ -747,7 +760,7 @@ const ProductChip = ({ label, conunt, onPress, source }: ProductChipProps) => {
         style={{ aspectRatio: 1, height: 16 }}
       />
       <StyledText style={{ color: colors.primary.yaleBlue }} variant="b-ultra">
-        {conunt}
+        {conunt === 99999 ? '∞' : conunt}
       </StyledText>
       <StyledText style={{ color: colors.typography.onyx }} variant="b2">
         {label}
