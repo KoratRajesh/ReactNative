@@ -7,15 +7,13 @@ import useShortcutConfigInfo from './useShortcutConfigInfo';
 const useShortcutCurrentStatus = (): string => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const { data: shortcutConfig, eligiblePlans } = useShortcutConfigInfo();
+  const { isShortcutMatchAvailable, eligiblePlans } = useShortcutConfigInfo();
 
   return useMemo(() => {
     const pages = profilesList?.pages ?? [];
     const lastPage = pages.at(-1);
     const isShortcutMinPostsInteracted =
       !!lastPage?.isShortcutMinPostsInteracted;
-    const isShortcutMatchAvailable =
-      shortcutConfig?.shortcutMatchAvailabilityState === 2;
     const canScheduleReminder = !!lastPage?.canScheduleReminder;
     const showShortcutIntro = !!configData?.userAppConfig?.showShortcutIntro;
     const totalProfiles = lastPage?.pendingMatchesTotalCount ?? 0;
@@ -54,9 +52,9 @@ const useShortcutCurrentStatus = (): string => {
     return notifyClicked ? 'Will notify you' : 'Notify me';
   }, [
     profilesList?.pages,
-    shortcutConfig?.shortcutMatchAvailabilityState,
     configData?.userAppConfig?.showShortcutIntro,
     eligiblePlans.length,
+    isShortcutMatchAvailable,
   ]);
 };
 

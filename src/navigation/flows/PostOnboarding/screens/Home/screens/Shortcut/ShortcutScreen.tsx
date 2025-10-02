@@ -66,7 +66,7 @@ const gradientColors = [
 const ShortcutScreen = () => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const { data: shortcutConfig, eligiblePlans } = useShortcutConfigInfo();
+  const { isShortcutMatchAvailable, eligiblePlans } = useShortcutConfigInfo();
   //FIREBASE
   const { lastPage } = useMemo(() => {
     const pages = profilesList?.pages ?? [];
@@ -76,10 +76,6 @@ const ShortcutScreen = () => {
   const isShortcutMinPostsInteracted = useMemo(() => {
     return lastPage?.isShortcutMinPostsInteracted ?? false;
   }, [lastPage?.isShortcutMinPostsInteracted]);
-
-  const isShortcutMatchAvailable = useMemo(() => {
-    return shortcutConfig?.shortcutMatchAvailabilityState === 2;
-  }, [shortcutConfig?.shortcutMatchAvailabilityState]);
 
   const showShortcutIntro = useMemo(() => {
     return configData?.userAppConfig.showShortcutIntro;

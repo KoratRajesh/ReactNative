@@ -68,7 +68,7 @@ const useShortcutConfigInfo = <
 
   return {
     ...shortcutConfigQuery,
-    isEligibleForShortcut: shortcutMatchAvailabilityState === 3,
+    isShortcutMatchAvailable: shortcutMatchAvailabilityState === 2,
     eligiblePlans: getEligiblePlans(
       shortcutMatchAvailableCount ?? 0,
       shortcutScreen?.productDetails ?? []
