@@ -75,6 +75,7 @@ const CardContent = ({
   profileID,
   forShortcut = false,
   isPokeProfile = false,
+  onPressPopularTag,
 }: Props) => {
   const {
     matchDetails,
@@ -321,6 +322,11 @@ const CardContent = ({
     },
     [setPovCardDimensions]
   );
+
+  const isPopularProfile =
+    variant !== 'blue' &&
+    (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -331,6 +337,7 @@ const CardContent = ({
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
             isPokeProfile={isPokeProfile}
+            isPopularProfile={isPopularProfile}
             isSuperLiked={isSuperliked}
             matchType={matchType}
             name={otherUserProfile.firstName}
@@ -347,6 +354,7 @@ const CardContent = ({
             }
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
+            onPressPopularTag={onPressPopularTag}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
@@ -355,6 +363,9 @@ const CardContent = ({
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={
+                !!otherUserProfile.activityStatus && isPopularProfile
+              }
               onClickVerifiedBadge={openVerifiedSheet}
             />
           </ProfilePicTile>

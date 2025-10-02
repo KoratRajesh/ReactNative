@@ -5,6 +5,22 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const bg_color = 'rgba(91, 91, 91, 0.35)';
 
 const styles = StyleSheet.create({
+  activeIndicatorDot: {
+    aspectRatio: 1,
+    backgroundColor: colors.semantics.aquaGreen,
+    borderRadius: borderRadii.full,
+    height: 8,
+  },
+  activeStatus: {
+    alignItems: 'center',
+    backgroundColor: bg_color,
+    borderRadius: borderRadii['full'],
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
+  },
   buttonWrapper: {
     alignItems: 'center',
     backgroundColor: bg_color,
