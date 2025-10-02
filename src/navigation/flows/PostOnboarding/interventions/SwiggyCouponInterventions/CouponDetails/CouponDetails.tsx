@@ -3,6 +3,7 @@ import { HighlightedText, StyledText } from '@components';
 import { ScrollView } from 'react-native-gesture-handler';
 import { View } from 'react-native';
 import { colors } from '@foundation';
+import React from 'react';
 
 const CouponDetails = () => {
   const data = {
@@ -121,4 +122,4 @@ const CouponDetails = () => {
   );
 };
 
-export default CouponDetails;
+export default React.memo(CouponDetails);

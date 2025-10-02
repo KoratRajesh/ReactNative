@@ -8,6 +8,7 @@ import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
+import React from 'react';
 
 const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: obfuscatedReferrerId } = useUserDetailsQuery({
@@ -121,4 +122,4 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
   );
 };
 
-export default ReferredModal;
+export default React.memo(ReferredModal);

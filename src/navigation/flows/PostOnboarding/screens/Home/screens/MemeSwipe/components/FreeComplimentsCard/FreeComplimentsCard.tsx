@@ -46,7 +46,7 @@ const FreeComplimentsCard = ({ isFirstCard }: Props) => {
         <View style={styles.normalContentWrapper}>
           <AnimatedLottieView
             ref={lottieRef}
-            cacheComposition={false}
+            cacheComposition
             loop={false}
             source={require('@lottie/meme-swipe/free-complimets.json')}
             style={styles.lottie}

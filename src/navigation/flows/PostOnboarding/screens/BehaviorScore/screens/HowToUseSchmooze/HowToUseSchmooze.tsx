@@ -75,8 +75,8 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
             <View style={styles.loaderWrapper}>
               <AnimatedLottieView
                 autoPlay
+                cacheComposition
                 loop
-                cacheComposition={false}
                 source={require('@lottie/meme-preference-results/flying-doge-circle.json')}
                 style={styles.lottie}
               />

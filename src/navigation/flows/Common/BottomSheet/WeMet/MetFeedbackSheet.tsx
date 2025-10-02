@@ -1,5 +1,6 @@
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
+import React from 'react';
 import { View } from 'react-native';
 
 const MetFeedbackSheet = ({ onDismiss }) => {
@@ -35,4 +36,4 @@ const MetFeedbackSheet = ({ onDismiss }) => {
   );
 };
 
-export default MetFeedbackSheet;
+export default React.memo(MetFeedbackSheet);

@@ -6,7 +6,7 @@ import {
   StyledText,
 } from '@components';
 import { Pressable, View } from 'react-native';
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { InfoSheet } from '../SubscriptionInfo/components';
@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { Props } from './types';
 import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
 import { colors } from '@foundation';
-import { styles } from './styles';
+import  { styles } from './styles';
 
 const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
@@ -127,4 +127,4 @@ const PaymentInvoiceModal = ({
   );
 };
 
-export default PaymentInvoiceModal;
+export default React.memo(PaymentInvoiceModal);

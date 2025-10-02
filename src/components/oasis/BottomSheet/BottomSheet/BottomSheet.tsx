@@ -10,7 +10,7 @@ import Backdrop from '../Backdrop';
 import { ReduceMotion } from 'react-native-reanimated';
 import Show from '../../Show';
 import { dimensions } from '@foundation';
-import { forwardRef } from 'react';
+import React, { forwardRef } from 'react';
 import styles from './styles';
 import { useBottomSheetBackHandler } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -88,4 +88,4 @@ const BottomSheet = forwardRef<Ref, Props>(
   }
 );
 
-export default BottomSheet;
+export default React.memo(BottomSheet);

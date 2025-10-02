@@ -3,6 +3,7 @@ import { Dimensions, Linking, Platform, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 import AnimatedLottieView from 'lottie-react-native';
+import React from 'react';
 
 const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
   const openStore = () => {
@@ -33,7 +34,7 @@ const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
   );
 };
 
-export default ForceUpdateBottomSheetContent;
+export default React.memo(ForceUpdateBottomSheetContent);
 
 const styles = StyleSheet.create({
   bodyText: { color: colors.typography.onyx, textAlign: 'center' },

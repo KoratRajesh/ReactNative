@@ -202,7 +202,7 @@ const PovCards = memo(
                     <AnimatedLottieView
                       autoPlay
                       loop
-                      cacheComposition={false}
+                      cacheComposition
                       source={require('@lottie/common/loader.json')}
                       style={styles.lottie}
                     />

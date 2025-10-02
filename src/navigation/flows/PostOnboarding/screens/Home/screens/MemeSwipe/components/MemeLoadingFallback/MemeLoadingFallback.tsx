@@ -28,8 +28,8 @@ const MemeLoadingFallback = () => {
       </View>
       <AnimatedLottieView
         autoPlay
+        cacheComposition
         loop
-        cacheComposition={false}
         source={require('@lottie/meme-swipe/pulling_memes.json')}
         style={styles.lottie}
       />
