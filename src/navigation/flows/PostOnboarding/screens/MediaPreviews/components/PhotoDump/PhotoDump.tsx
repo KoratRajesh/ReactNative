@@ -6,6 +6,7 @@ import ReanimatedAnimated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
@@ -77,9 +78,9 @@ const ZoomableImage = ({ uri, style }) => {
       }
     })
     .onEnd(() => {
-      scale.value = withSpring(1);
-      translateX.value = withSpring(0);
-      translateY.value = withSpring(0);
+      scale.value = withTiming(1, { duration: 200 });
+      translateX.value = withTiming(0, { duration: 200 });
+      translateY.value = withTiming(0, { duration: 200 });
     });
 
   const composedGestures = Gesture.Simultaneous(pinchGesture, panGesture);
