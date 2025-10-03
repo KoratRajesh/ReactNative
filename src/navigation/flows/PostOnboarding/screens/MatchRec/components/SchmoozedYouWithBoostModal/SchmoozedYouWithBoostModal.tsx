@@ -61,7 +61,7 @@ const SchmoozedYouWithBoostModal = ({
               </StyledText>
             </View>
           </View>
-          <View style={styles.boostUpsellWrap}>
+          <Pressable style={styles.boostUpsellWrap} onPress={onPressBoost}>
             <View style={styles.boostImageWrap}>
               <FastImage
                 source={{ uri: photoUrl }}
@@ -73,14 +73,14 @@ const SchmoozedYouWithBoostModal = ({
               />
             </View>
             <StyledText style={styles.boostInfo} variant="h3">
-              Boost your profile to get more Visibility → Likes → Matches{' '}
+              Boost your profile to get more Visibility → Likes → Matches
             </StyledText>
             <PrimaryButton
               icon={<ProfileBoostIcon />}
               label="Get boost"
               onPress={onPressBoost}
             />
-          </View>
+          </Pressable>
         </View>
       </View>
     </ScreenFrame>
