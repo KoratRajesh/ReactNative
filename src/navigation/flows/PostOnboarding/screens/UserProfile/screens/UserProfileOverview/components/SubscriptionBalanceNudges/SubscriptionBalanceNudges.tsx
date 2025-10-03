@@ -121,6 +121,9 @@ const getMaleList = ({
     });
   }
 
+  if (!isOfferActive) {
+    list.push(premiumBucket);
+  }
   // second bucket: Boost + optional Poke
   const secondBucketProducts: PremiumItem[] = [
     { key: 'BOOST_PROFILE', title: 'Boost', icon: ICON_MAP['BOOST_PROFILE'] },
@@ -147,7 +150,6 @@ const getMaleList = ({
   if (isOfferActive) {
     return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
   }
-  list.push(premiumBucket);
   return list.filter((s) => s.products.length > 0);
 };
 
@@ -183,6 +185,9 @@ const getFemaleList = ({
     ),
     discountAvailable: false,
   };
+  if (!isOfferActive) {
+    list.push(premiumBucket);
+  }
   // second bucket: Poke
   if (isPokeProfilesAvailable) {
     list.push({
@@ -212,7 +217,7 @@ const getFemaleList = ({
   if (isOfferActive) {
     return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
   }
-  return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
+  return list.filter((s) => s.products.length > 0);
 };
 
 const ICON_MAP = {
