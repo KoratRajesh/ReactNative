@@ -69,6 +69,7 @@ import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -254,15 +255,26 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  //boost payment success
+  const [
+    isPaymentSuccessInfoModalVisible,
+    setIsPaymentSuccessInfoModalVisible,
+  ] = useState(false);
+  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
+
+  const onTapClosePaymentSuccessInfoModal = () => {
+    setIsPaymentSuccessInfoModalVisible(false);
+    if (groupType === 'BOOST_PROFILE') {
+      setIsActivateBoostModalVisible(true);
+    }
+  };
+
   useEffect(() => {
     if (showBoostPurchaseSuccess) {
-      onPaymentSuccess(
-        'BOOST_PROFILE',
-        'You can activate it anytime from the profile page. ',
-        true
-      );
+      setGroupType('BOOST_PROFILE');
+      setIsPaymentSuccessInfoModalVisible(true);
     }
-  }, [onPaymentSuccess, showBoostPurchaseSuccess]);
+  }, [groupType, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -626,6 +638,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 setIsActivateBoostModalVisible(true);
               }
             }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isPaymentSuccessInfoModalVisible}
+        >
+          <PaymentSuccessInfoModal
+            groupType={groupType}
+            onClose={onTapClosePaymentSuccessInfoModal}
           />
         </Modal>
         <BottomSheet ref={ratingReviewRef}>

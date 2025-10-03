@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     gap: dimensions[12],
-    justifyContent: 'center',
+    paddingTop: dimensions[15],
   },
   boostFirstImage: {
     borderRadius: 20,

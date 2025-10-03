@@ -128,6 +128,9 @@ export interface MatchRaw {
   match_user_actions: MatchUserActionsRaw;
   poke_suggestion_meta?: PokeSuggestionMetaRaw;
   match_profile_highlights?: { icon_url: string; text: string }[];
+  boost_nudge_meta?: {
+    should_nudge: boolean;
+  };
 }
 
 export interface PokeSuggestionMetaRaw {
@@ -227,9 +230,6 @@ export interface OtherUserProfileRaw {
     is_popular_profile: boolean;
     body: string;
     nudge_for: 'COMPLIMENT' | 'SUPERLIKE' | 'ALL';
-  };
-  boost_nudge_meta: {
-    should_nudge: boolean;
   };
   compliment_buy_drop_off_nudge_meta?: {
     should_nudge: boolean;

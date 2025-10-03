@@ -56,7 +56,7 @@ const SchmoozedYouSheet = ({ photoUrl, onClose, onPressBoost }: Props) => {
                 style={styles.boostSecondImage}
               />
             </View>
-            <StyledText style={styles.boostInfo}>
+            <StyledText style={styles.boostInfo} variant="h3">
               Boost your profile to get more Visibility → Likes → Matches{' '}
             </StyledText>
             <PrimaryButton
