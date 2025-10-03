@@ -19,11 +19,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  PurchaseDropOffPayload,
-} from '@api/v1/products/types';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import {
   Header,
   LoaderModal,
@@ -42,7 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
-  usePaginatedShortcutMatchQuery,
+  useShortcutConfigInfo,
   usePurchaseDropOffMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -94,11 +90,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const shortcutScreen = useMemo(
-    () => profilesList?.pages?.[0]?.shortcutScreen ?? null,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
   const formatProfiles = (profiles: ProductDetails[]): string => {
     const counts = profiles
       .map((p) => Number(p.labelCount))
@@ -112,8 +104,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }`;
   };
   const shortcutScreenOptions = useMemo(
-    () => formatProfiles(shortcutScreen?.productDetails ?? []),
-    [shortcutScreen?.productDetails]
+    () => formatProfiles(eligiblePlans),
+    [eligiblePlans]
   );
 
   const { data: products, refetch: refetchProducts } =
@@ -128,11 +120,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 
-  const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
+  const purchaseProducts = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
-    return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
-  }, [products, shortcutScreen]);
+    return flowDetails
+      .filter((item) => {
+        if (item.screenName === 'PURCHASE_FLOW__SHORTCUT') {
+          return eligiblePlans.length > 0;
+        }
+        return true;
+      })
+      .map((item) => {
+        return {
+          ...item,
+          productDetails:
+            item.screenName === 'PURCHASE_FLOW__SHORTCUT'
+              ? eligiblePlans
+              : item.productDetails,
+        };
+      });
+  }, [eligiblePlans, products?.data?.flowDetails]);
 
   const offerType = useMemo(
     () =>

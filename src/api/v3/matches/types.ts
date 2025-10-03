@@ -1,4 +1,3 @@
-import { FlowScreenProductsResponseRaw } from '@api/v1/products/types';
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { ComplimentRaw, Gender, Prompt } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
@@ -46,10 +45,8 @@ export interface GetShortcutPendingMatchAPIResponse {
     blurred_photos: string[];
     gratification_meta: GratificationMetaRaw[];
     is_eligible_for_shortcut_v2: boolean;
-    is_shortcut_match_available: boolean;
     is_shortcut_min_posts_interacted: boolean;
     can_schedule_reminder: boolean;
-    shortcut_screen?: FlowScreenProductsResponseRaw;
   };
 }
 export interface GratificationMetaRaw {
