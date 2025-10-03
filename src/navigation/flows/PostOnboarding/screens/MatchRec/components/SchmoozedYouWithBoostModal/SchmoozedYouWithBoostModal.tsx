@@ -13,7 +13,11 @@ import { colors, gradients } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
 
-const SchmoozedYouSheet = ({ photoUrl, onClose, onPressBoost }: Props) => {
+const SchmoozedYouWithBoostModal = ({
+  photoUrl,
+  onClose,
+  onPressBoost,
+}: Props) => {
   return (
     <ScreenFrame colors={gradients.tidalGreen}>
       <View style={styles.wrapper}>
@@ -71,4 +75,4 @@ const SchmoozedYouSheet = ({ photoUrl, onClose, onPressBoost }: Props) => {
   );
 };
 
-export default SchmoozedYouSheet;
+export default SchmoozedYouWithBoostModal;

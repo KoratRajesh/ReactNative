@@ -527,7 +527,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'BOOST_PROFILE',
         isSwipeable: false,
         onSuccess: onBoostPaymentSuccess,
-        source: 'Boost Upsell',
+        source: 'Boost Upsell Nudge',
       },
     });
   }, [navigation, onBoostPaymentSuccess]);
