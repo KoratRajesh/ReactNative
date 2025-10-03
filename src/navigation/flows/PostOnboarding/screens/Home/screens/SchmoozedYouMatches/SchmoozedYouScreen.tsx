@@ -47,6 +47,7 @@ import {
   SchmoozedYouMatchesV2QueryData,
   useFetchInitData,
   useFetchSyBucketData,
+  useInitDataMutation,
   useMatchFeedbackNudge,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
@@ -84,7 +85,9 @@ import { PokedYou, ToPoke } from './components/PokeSection';
 import FastImage from '@d11/react-native-fast-image';
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
-  const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const { data: initData } = useFetchInitData();
+  const { mutate: initMutate } = useInitDataMutation();
   const pokeProfiles = useMemo(
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
@@ -798,10 +801,21 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const toastShown = useRef(false);
   useEffect(() => {
     setTimeout(() => {
-      if (!pokeProfiles?.length && !isLoading && !toastShown.current) {
+      if (
+        initData?.userAppConfig?.poke?.showPokeNotificationNudge &&
+        !toastShown.current
+      ) {
         toastShown.current = true;
         Toast.show({
           type: 'pokeToast',
+          onHide: () => {
+            initMutate({
+              poke: {
+                ...(initData?.userAppConfig?.poke || {}),
+                showPokeNotificationNudge: false,
+              },
+            });
+          },
           text1:
             'No profiles to Poke right now. We’ll notify you when new profiles appears.',
           props: {
@@ -810,7 +824,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         });
       }
     }, 2000);
-  }, [pokeProfiles?.length, isLoading]);
+  }, [initData?.userAppConfig?.poke, initMutate]);
   const u2_pokes_count = useMemo(() => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
@@ -1256,7 +1270,13 @@ export const PokeHeader = React.memo(
             </View>
           )}
         </View>
-        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: dimensions[2],
+          }}
+        >
           <View style={{ flexDirection: 'row' }}>
             {profiles.slice(0, 3).map((item, index) => {
               return (

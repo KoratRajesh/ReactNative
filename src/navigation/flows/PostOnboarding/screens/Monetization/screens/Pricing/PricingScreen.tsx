@@ -772,80 +772,83 @@ const PricingScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </View>
-      <View style={styles.buttonWrapper}>
-        {purchaseProducts[index]?.offerExpiresAt &&
-        offerEndTime > Date.now() ? (
-          <Timer
-            timeInMs={offerEndTime - Date.now()}
-            onTimeEnd={invalidateProducts}
-          />
-        ) : null}
-        <PrimaryButton
-          isLoading={loading}
-          label={buttonLabel ?? ''}
-          icon={
-            selectedPlans[index] ? (
-              selectedPlans[index]?.productDetails?.availableOn ===
-              'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.common.white} strokeWidth={3} />
+      { (
+        <View style={styles.buttonWrapper}>
+          {purchaseProducts[index]?.offerExpiresAt &&
+          offerEndTime > Date.now() ? (
+            <Timer
+              timeInMs={offerEndTime - Date.now()}
+              onTimeEnd={invalidateProducts}
+            />
+          ) : null}
+          <PrimaryButton
+            isLoading={loading}
+            label={buttonLabel ?? ''}
+            icon={
+              selectedPlans[index] ? (
+                selectedPlans[index]?.productDetails?.availableOn ===
+                'FREE_PREMIUM' ? (
+                  <ShareIcon color={colors.common.white} strokeWidth={3} />
+                ) : null
               ) : null
-            ) : null
-          }
-          isDisabled={
-            loading || selectedPlans[index]
-              ? selectedPlans[index].isDisabled
-              : false
-          }
-          onPress={onPressPurchase}
-        />
-        <View style={{ gap: 2 }}>
-          <Show
-            when={
-              selectedPlans[index]
-                ? selectedPlans[index]?.productDetails?.type === 'SUBSCRIPTION'
+            }
+            isDisabled={
+              loading || selectedPlans[index]
+                ? selectedPlans[index].isDisabled
                 : false
             }
-          >
-            <StyledText style={styles.metaText} variant="c1-m">
-              This is a recurring subscription that you can cancel anytime
-            </StyledText>
-          </Show>
-          <Show
-            fallback={
+            onPress={onPressPurchase}
+          />
+          <View style={{ gap: 2 }}>
+            <Show
+              when={
+                selectedPlans[index]
+                  ? selectedPlans[index]?.productDetails?.type ===
+                    'SUBSCRIPTION'
+                  : false
+              }
+            >
+              <StyledText style={styles.metaText} variant="c1-m">
+                This is a recurring subscription that you can cancel anytime
+              </StyledText>
+            </Show>
+            <Show
+              fallback={
+                <View>
+                  {selectedPlans[index] && Platform.OS === 'android' ? (
+                    <Pressable onPress={openTermsOfUseModal}>
+                      <StyledText style={styles.termsText} variant="c1-m">
+                        Terms of use
+                      </StyledText>
+                    </Pressable>
+                  ) : null}
+                </View>
+              }
+              when={
+                selectedPlans[index]
+                  ? selectedPlans[index]?.productDetails?.groupType ===
+                    'READ_RECEIPT'
+                  : false
+              }
+            >
               <View>
-                {selectedPlans[index] && Platform.OS === 'android' ? (
-                  <Pressable onPress={openTermsOfUseModal}>
-                    <StyledText style={styles.termsText} variant="c1-m">
-                      Terms of use
+                {selectedPlans[index] ? (
+                  <Pressable
+                    onPress={() => {
+                      logPurchaseScreenEvents('Read Receipts Info');
+                      readReceiptsBottomSheetRef.current?.present();
+                    }}
+                  >
+                    <StyledText style={styles.readRecieptsText} variant="b2-m">
+                      How do Read Receipts work?
                     </StyledText>
                   </Pressable>
                 ) : null}
               </View>
-            }
-            when={
-              selectedPlans[index]
-                ? selectedPlans[index]?.productDetails?.groupType ===
-                  'READ_RECEIPT'
-                : false
-            }
-          >
-            <View>
-              {selectedPlans[index] ? (
-                <Pressable
-                  onPress={() => {
-                    logPurchaseScreenEvents('Read Receipts Info');
-                    readReceiptsBottomSheetRef.current?.present();
-                  }}
-                >
-                  <StyledText style={styles.readRecieptsText} variant="b2-m">
-                    How do Read Receipts work?
-                  </StyledText>
-                </Pressable>
-              ) : null}
-            </View>
-          </Show>
+            </Show>
+          </View>
         </View>
-      </View>
+      )}
 
       {/* pending modal */}
       <PaymentPendingModal
