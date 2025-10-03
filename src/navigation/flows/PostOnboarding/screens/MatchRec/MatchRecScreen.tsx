@@ -1037,7 +1037,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                   updateInitData();
                 }, 2500);
               }
-              if (shouldBoostNudge) {
+              if (shouldBoostNudge && type === 'schmooze') {
                 schmoozedYouWithBoostRef.current?.present();
               } else {
                 schmoozedYouRef.current?.present();
