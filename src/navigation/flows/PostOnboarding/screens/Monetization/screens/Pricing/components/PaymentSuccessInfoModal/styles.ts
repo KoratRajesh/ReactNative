@@ -1,11 +1,11 @@
-import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.black,
-    opacity: 0.6,
+    opacity: 0.75,
   },
   closeButton: {
     alignSelf: 'flex-end',
@@ -13,26 +13,25 @@ const styles = StyleSheet.create({
     right: 16,
     top: 16,
   },
-  image: { aspectRatio: 1, height: dimensions[20] },
-  infoIcon: {
-    alignSelf: 'flex-start',
-    transform: [{ scaleY: -1 }],
+  image: {
+    aspectRatio: 1,
+    height: dimensions[20],
   },
-  infoWrap: { alignItems: 'center', gap: dimensions[6] },
+  infoText: {
+    color: colors.typography.vampireBlack,
+    textAlign: 'center',
+  },
+  infoWrap: { alignItems: 'center', gap: 24 },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
     paddingBottom: dimensions[7],
     paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[5],
+    paddingTop: dimensions[6],
   },
-  text: {
-    textAlign: 'center',
-  },
-  textGroup: {
-    flexDirection: 'column',
-    gap: dimensions[3],
-  },
+  message: { color: colors.typography.onyx, textAlign: 'center' },
+  textGroup: { gap: dimensions[2] },
+  title: { color: colors.typography.vampireBlack, textAlign: 'center' },
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -41,4 +40,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export { styles };
+export default styles;
