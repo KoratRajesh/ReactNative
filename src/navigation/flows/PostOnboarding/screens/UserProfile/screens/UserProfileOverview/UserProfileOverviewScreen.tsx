@@ -701,6 +701,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         visible={isActivateBoostModalVisible}
       >
         <ActivateBoostModal
+          source={
+            showBoostPurchaseSuccess
+              ? 'Boost Upsell Nudge'
+              : 'Profile Landing Page'
+          }
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
             setIsBoostActivationModalVisible(true);

@@ -12,12 +12,24 @@ import { colors, gradients } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect } from 'react';
 
 const SchmoozedYouWithBoostModal = ({
   photoUrl,
   onClose,
   onPressBoost,
 }: Props) => {
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Boost Nudge Appeared',
+      properties: {
+        type: '2x_memes_activation',
+      },
+    });
+  }, []);
+
   return (
     <ScreenFrame colors={gradients.tidalGreen}>
       <View style={styles.wrapper}>

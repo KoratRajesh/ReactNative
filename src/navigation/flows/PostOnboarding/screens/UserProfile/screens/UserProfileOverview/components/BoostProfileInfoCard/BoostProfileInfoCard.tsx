@@ -6,6 +6,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Pressable } from 'react-native';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const BoostProfileInfoCard = ({
   onClickBoost,
@@ -30,6 +31,13 @@ const BoostProfileInfoCard = ({
   }, [isProfileBoostActive, profileBoostData]);
   (profileBoostData && profileBoostData.profileBoostEndTs - Date.now()) ?? 0;
   const timeLeftInMinutes = Math.floor(timeLeft / 1000 / 60);
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Boost Widget Appeared',
+    });
+  }, []);
 
   return (
     <BlurView

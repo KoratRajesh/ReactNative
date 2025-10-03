@@ -167,6 +167,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: complimentCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.compliment,
   });
+  const { data: boostCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.boostProfile,
+  });
 
   const { data: userDetails } = useUserDetailsQuery({});
 
@@ -294,8 +297,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [profileId, twoxProfileDays]);
 
   const shouldBoostNudge = useMemo(() => {
+    if (boostCount > 0) return false;
     return localMatchData?.boostNudgeMeta?.shouldNudge ?? false;
-  }, [localMatchData?.boostNudgeMeta?.shouldNudge]);
+  }, [boostCount, localMatchData?.boostNudgeMeta?.shouldNudge]);
 
   const [twoXMemeProfile, setTwoXMemeProfile] = useState<MatchProfile>();
   useEffect(() => {
@@ -521,6 +525,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressBoost = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Boost Nudge Clicked',
+      properties: {
+        type: '2x_memes_activation',
+      },
+    });
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
