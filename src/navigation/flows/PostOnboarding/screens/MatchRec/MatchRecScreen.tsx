@@ -294,10 +294,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [profileId, twoxProfileDays]);
 
   const shouldBoostNudge = useMemo(() => {
-    return (
-      localMatchData?.otherUserProfile?.boostNudgeMeta?.shouldNudge ?? false
-    );
-  }, [localMatchData?.otherUserProfile?.boostNudgeMeta?.shouldNudge]);
+    return localMatchData?.boostNudgeMeta?.shouldNudge ?? false;
+  }, [localMatchData?.boostNudgeMeta?.shouldNudge]);
 
   const [twoXMemeProfile, setTwoXMemeProfile] = useState<MatchProfile>();
   useEffect(() => {
@@ -509,29 +507,30 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     ) => {
       if (didBuyAnything) {
         schmoozedYouWithBoostRef.current?.dismiss();
-        navigation.replace('UserProfile', {
-          screen: 'UserProfileOverview',
-          params: {
-            showBoostPurchaseSuccess: true,
-          },
-        });
+        setTimeout(() => {
+          navigation.replace('UserProfile', {
+            screen: 'UserProfileOverview',
+            params: {
+              showBoostPurchaseSuccess: true,
+            },
+          });
+        }, 300);
       }
     },
     [navigation]
   );
 
   const onPressBoost = useCallback(() => {
-    onBoostPaymentSuccess('BOOST_PROFILE', '', true);
-    // navigation.navigate('Monetization', {
-    //   screen: 'Pricing',
-    //   params: {
-    //     groupType: 'BOOST_PROFILE',
-    //     isSwipeable: false,
-    //     onSuccess: onBoostPaymentSuccess,
-    //     source: 'Profilerec Compliments',
-    //   },
-    // });
-  }, [onBoostPaymentSuccess]);
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'BOOST_PROFILE',
+        isSwipeable: false,
+        onSuccess: onBoostPaymentSuccess,
+        source: 'Boost Upsell',
+      },
+    });
+  }, [navigation, onBoostPaymentSuccess]);
 
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowSupervibe,
@@ -1022,7 +1021,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               matchRecCount =
                 primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
                 0;
-              if (matchRecCount > 2) {
+              if (matchRecCount > 2 && !shouldBoostNudge) {
                 setTimeout(() => {
                   updateInitData();
                 }, 2500);
@@ -1068,6 +1067,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                   : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+            boostNudgeMeta:
+              type === 'schmooze' && shouldBoostNudge
+                ? { boostNudgeFlag: true }
+                : undefined,
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
             nudge_to_verify_meta: shouldNudgeToVerify
@@ -1872,11 +1875,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             userId={
               localMatchData ? localMatchData.otherUserProfile.userId : -1
             }
-            // onClose={navigateBack}
+            onClose={updateInitData}
             onPressBoost={onPressBoost}
-            onClose={() => {
-              schmoozedYouWithBoostRef.current?.dismiss();
-            }}
           />
         </Suspense>
       </BottomSheet>
