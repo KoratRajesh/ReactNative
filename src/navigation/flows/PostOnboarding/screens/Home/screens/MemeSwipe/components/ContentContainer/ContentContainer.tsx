@@ -46,6 +46,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import Header from './Header';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -601,6 +602,7 @@ const ContentContainer = ({
   }, [syGrid]);
   return (
     <>
+    <Header/>
       {/* <PiHeaderView /> */}
       {!hidePokeHeader &&
         (pokeProfiles?.length ? (
