@@ -17,7 +17,10 @@ const Header = React.memo(() => {
             return;
         }
         const unsubscribe = query.onSnapshot((snapshot) => {
-            const data = snapshot.docs[0].data() as HeaderDataPropsRaw;
+            const data = snapshot.docs?.[0]?.data() as HeaderDataPropsRaw;
+            if(!data){
+                return
+            }
             const result = convertKeysToCamel(data) as HeaderDataProps;
             setHeaderData(result);
         });
