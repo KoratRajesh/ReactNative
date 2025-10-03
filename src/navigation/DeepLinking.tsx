@@ -19,7 +19,13 @@ import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
-import { addDeepLinkListener, removeDeepLinkListener, type DeepLinkData } from '@utils/deepLinkingUtils';
+import {
+  addDeepLinkListener,
+  removeDeepLinkListener,
+  type DeepLinkData,
+  getDataFromDeeplink,
+} from '@utils/deepLinkingUtils';
+import { EventRegister } from 'react-native-event-listeners';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -160,10 +166,9 @@ const DeepLinking = ({ children }: Props) => {
     };
   }, [queryClient]);
 
-  // saperate useeffect hook for Deep linking event listener 
+  // saperate useeffect hook for Deep linking event listener
   useEffect(() => {
     const deepLinkListener = addDeepLinkListener((data: DeepLinkData) => {
-      
       if (data?.type === 'chat' && data?.chatRoomId) {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
@@ -173,16 +178,16 @@ const DeepLinking = ({ children }: Props) => {
             params: {
               chatRoomId: data.chatRoomId,
               lastMessage: data.lastMessage || null,
-              selectedTab: data.selectedTab
+              selectedTab: data.selectedTab,
             },
           });
         }
-      }else if(data?.type === 'GenieSettings'){
+      } else if (data?.type === 'GenieSettings') {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (navigation as any).navigate('GenieSettings', {
-            chatRoomId: data.chatRoomId
+            chatRoomId: data.chatRoomId,
           });
         }
       }
@@ -194,7 +199,34 @@ const DeepLinking = ({ children }: Props) => {
       }
     };
   }, []);
-
+  const handleDeepLink = useCallback((result, componentId: string) => {
+    if (!result || !result['type'] || !result.name) {
+      return;
+    }
+    const navigation = navigationRef.current;
+    const { name, data } = result; //eslint-disable-line @typescript-eslint/no-unused-vars
+    if (name?.toLowerCase() == 'howtouseschmooze') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate(componentId, {
+        screen: 'HowToUseSchmooze',
+      });
+    }
+  }, []);
+  //for backend driven deeplinks
+  useEffect(() => {
+    EventRegister.addEventListener(
+      'deeplink',
+      ({ url, componentId }: { url: string; componentId: string }) => {
+        const result = getDataFromDeeplink(url);
+        if (result['type'] == 'deeplink') {
+          handleDeepLink(result, componentId);
+        }
+      }
+    );
+    return () => {
+      EventRegister.removeAllListeners();
+    };
+  }, [handleDeepLink]);
   return (
     <NavigationContainer
       ref={navigationRefVal}
@@ -202,6 +234,11 @@ const DeepLinking = ({ children }: Props) => {
       onReady={onReady}
       onStateChange={onStateChange}
     >
+      {/* <TouchableOpacity style={{height:200,width:200,backgroundColor:'red'}}
+      onPress={()=>EventRegister.emit('deeplink',{url:'schmooze://howtouseschmooze',componentId:'BehaviorScore'})}
+      >
+        <StyledText>Go to</StyledText>
+      </TouchableOpacity> */}
       <EmbraceNavigationTracker
         ref={navigationRef}
 
