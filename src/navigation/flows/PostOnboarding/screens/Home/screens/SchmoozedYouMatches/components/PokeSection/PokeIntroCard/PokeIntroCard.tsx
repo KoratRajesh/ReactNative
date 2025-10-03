@@ -81,7 +81,8 @@ const PokeIntroCard = ({ isFirstCard }: Props) => {
             </OutlinedText>
           </View>
           <StyledText style={styles.infoText}>
-            She viewed your profile but didn’t Schmooze yet. POKE to stand out!
+            {userData?.gender === 'Female' ? 'He' : 'She'} viewed your profile
+            but didn’t Schmooze yet. POKE to stand out!
           </StyledText>
           <PrimaryButton
             label="Try POKE now"

@@ -3,6 +3,8 @@ import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 import {
   useAIBotFeatureQuery,
+  useFetchInitData,
+  useInitDataMutation,
   useShortcutCurrentStatus,
   useShortcutTabVisible,
 } from '@hooks';
@@ -35,6 +37,11 @@ const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
   const shortcutCurrentStatus = useShortcutCurrentStatus();
+  const { mutate: initMutate } = useInitDataMutation();
+  const { data: configData } = useFetchInitData({});
+  const hideNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
+  }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
 
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
@@ -60,6 +67,9 @@ const TabBar = ({ navigation, state }: Props) => {
           ...(isShortcutTab && { cta: shortcutCurrentStatus }),
         },
       });
+      if (isShortcutTab && !hideNewTag) {
+        initMutate({ hideShortcutTabNewTag: true });
+      }
       if (route.name === 'AIBot') {
         const type = data?.chatroomDetails.chatroomType ?? '';
         AnalyticsManager.logEvent({

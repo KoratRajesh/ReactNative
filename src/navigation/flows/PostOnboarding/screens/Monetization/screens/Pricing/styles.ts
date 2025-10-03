@@ -17,6 +17,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  lottie: {
+    alignSelf: 'center',
+    height: 80,
+    width: 80,
+  },
+  lottieWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   metaText: {
     color: colors.typography.onyx,
     textAlign: 'center',

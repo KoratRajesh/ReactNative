@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import {
   useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
-  usePaginatedShortcutMatchQuery,
+  useShortcutConfigInfo,
   usePendingMatches,
 } from '@hooks';
 
@@ -16,11 +16,10 @@ const ShortcutWidget = ({
 }: {
   onPressShortcutWidget: () => void;
 }) => {
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
   const { data: availableItems } = useFetchAvailableItems();
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,

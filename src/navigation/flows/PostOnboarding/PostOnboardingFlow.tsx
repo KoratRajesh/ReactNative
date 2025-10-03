@@ -62,6 +62,7 @@ import {
   InitData,
   Intervention,
   MemeSwipeableItem,
+  PurchasableGroupTypes,
   // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
@@ -195,6 +196,11 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import { constants } from '@foundation';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
+import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
+import { transformFlowProducts } from '@api/v1/products/utils';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -719,6 +725,22 @@ const PostOnboardingFlow = () => {
               };
             }
           );
+        } else if (keyVal === 'shortcut_match_availability_state') {
+          client.setQueryData(
+            QueryKeyGenerator.ShortcutConfigInfo(),
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailabilityState: dataValue,
+            })
+          );
+        } else if (keyVal === 'shortcut_match_available_count') {
+          client.setQueryData(
+            QueryKeyGenerator.ShortcutConfigInfo(),
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailableCount: dataValue,
+            })
+          );
         } else if (keyVal === 'profile_boost_end_ts') {
           client.setQueryData(QueryKeyGenerator.ProfileBoost(), (prev) => {
             if (!prev) {
@@ -732,7 +754,6 @@ const PostOnboardingFlow = () => {
             };
           });
         }
-
         if (
           keyName in user &&
           dataValue != user[camalize(keyVal)] &&
@@ -1119,6 +1140,7 @@ const PostOnboardingFlow = () => {
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
   const {
+    data: availableItems,
     refetch: refetchAvailableItems,
     // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
@@ -1142,6 +1164,13 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
+    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppInfo,
+        eventName: 'Installer Package Name',
+        properties: { installerPackageName: installerPackageName },
+      });
+    });
     DeviceInfo.isEmulator().then((isEmulator) => {
       if (isEmulator) {
         AnalyticsManager.logEvent({
@@ -2886,6 +2915,8 @@ const PostOnboardingFlow = () => {
               });
             } else if (interventionData.type === 'SHORTCUT_MATCH') {
               shortcutActivity(interventionData.subtype === 'CREATED');
+            } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+              shortcutDropOoffOffer(interventionData);
             } else if (interventionData.type === 'MATCH_EXHAUSTED') {
               addExpandMatchFilterCard();
             } else if (
@@ -3161,6 +3192,39 @@ const PostOnboardingFlow = () => {
           };
         }
       );
+    }
+  };
+
+  const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
+    useState(false);
+  const [shortcutDropOffData, setShortcutDropOffData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [invoiceGroupType, setInvoiceGroupType] = useState<
+    PurchasableGroupTypes | ''
+  >('');
+
+  const shortcutDropOoffOffer = async (interventionData: Intervention) => {
+    const other_meta = interventionData.modal_meta.other_meta;
+    if (availableItems && availableItems?.itemsAllocated.shortcutProfile > 0) {
+      //
+    } else if (other_meta) {
+      const flow_details = other_meta?.flow_details;
+      const is_ios_subscription_offers_enabled =
+        other_meta?.is_ios_subscription_offers_enabled;
+      const profile_landing_config = other_meta?.profile_landing_config;
+
+      const screenDetails = transformFlowProducts({
+        flow_details,
+        is_ios_subscription_offers_enabled,
+        profile_landing_config,
+      });
+      setShortcutDropOffData(screenDetails);
+      setTimeout(() => {
+        setPurchaseDropoffModalVisible(true);
+      }, 100);
     }
   };
   //Shortcut Logic End
@@ -3477,6 +3541,46 @@ const PostOnboardingFlow = () => {
             onDismiss={() => setShowProfileBoostEndedModal(false)}
           />
         </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={purchaseDropoffModalVisible}
+        >
+          <ShortcutDropOff
+            screenDetails={shortcutDropOffData}
+            source="Shortcut drop off"
+            onTapClose={() => setPurchaseDropoffModalVisible(false)}
+            onPaymentSuccess={(type, label, didBuyAnything) => {
+              setPurchaseDropoffModalVisible(false);
+              if (didBuyAnything) {
+                setInvoiceGroupType(type);
+                setInvoiceTitle(label);
+                setIsInvoiceModalVisible(true);
+              }
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isInvoiceModalVisible}
+        >
+          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
+            <ShortcutPurchaseSuccess
+              label={invoiceTitle}
+              onDismiss={() => setIsInvoiceModalVisible(false)}
+            />
+          ) : (
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={invoiceGroupType}
+              onClose={() => setIsInvoiceModalVisible(false)}
+            />
+          )}
+        </Modal>
+
         {showForceVerifyModal ? (
           <AnimatedView
             style={{
