@@ -38,4 +38,5 @@ export type Props = {
   showChip?: boolean;
   discountAvailable?: boolean;
   discount?: number;
+  isOfferActive: boolean;
 };
