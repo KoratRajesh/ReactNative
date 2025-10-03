@@ -21,6 +21,13 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
     reply.type === 'media' || reply.type === 'mediaReply'
       ? !!reply.content[0].caption
       : false;
+  if (
+    !text &&
+    reply.type == 'matchUserAction' &&
+    reply.meta?.matchUserActions?.pokeNote?.length > 0
+  ) {
+    text = reply.meta.matchUserActions.pokeNote;
+  }
   if (text.length > REPLY_CHAR_LIMIT) {
     text = `${text.substring(0, REPLY_CHAR_LIMIT)}...`;
   }

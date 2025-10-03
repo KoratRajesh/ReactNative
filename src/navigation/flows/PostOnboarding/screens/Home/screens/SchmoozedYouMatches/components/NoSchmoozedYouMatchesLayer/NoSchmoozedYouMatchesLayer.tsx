@@ -1,4 +1,11 @@
-import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  LayoutChangeEvent,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
   EditIcon,
@@ -42,6 +49,11 @@ const disablePressStates = new Set([
 ]);
 
 const NoSchmoozedYouMatchesLayer = () => {
+  const [
+    animatedBottomSheetWrapperHeight,
+    setAnimatedBottomSheetWrapperHeight,
+  ] = useState(0);
+  const [fallbackViewWrapperHeight, setFallbackViewWrapperHeight] = useState(0);
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
   const pokeProfiles = useMemo(
     () => pokeProfilesData?.suggestions,
@@ -105,11 +117,11 @@ const NoSchmoozedYouMatchesLayer = () => {
           duration: 500,
           useNativeDriver: true,
         }),
-        Animated.timing(carouselTransaltionY, {
+        /*Animated.timing(carouselTransaltionY, {
           toValue: (Dimensions.get('window').height / 3.5) * -1,
           duration: 500,
           useNativeDriver: true,
-        }),
+        }),*/
       ]).start();
     }
   }, [translateY, carouselTransaltionY, pokeProfilesAvailable]);
@@ -279,22 +291,57 @@ const NoSchmoozedYouMatchesLayer = () => {
       }
     }
   };
-
+  const onLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      if (!pokeProfilesAvailable) {
+        return;
+      }
+      const finalHeight = event.nativeEvent.layout.height;
+      if (animatedBottomSheetWrapperHeight === finalHeight) {
+        return;
+      }
+      setAnimatedBottomSheetWrapperHeight(finalHeight);
+    },
+    [animatedBottomSheetWrapperHeight, pokeProfilesAvailable]
+  );
+  const onLayoutWrapper = useCallback(
+    (event: LayoutChangeEvent) => {
+      if (!pokeProfilesAvailable) {
+        return;
+      }
+      const finalHeight = event.nativeEvent.layout.height;
+      if (fallbackViewWrapperHeight === finalHeight) {
+        return;
+      }
+      setFallbackViewWrapperHeight(finalHeight);
+    },
+    [fallbackViewWrapperHeight, pokeProfilesAvailable]
+  );
   return (
     <>
       <Show
         when={nudgeCards.length > 0 && !pokeProfiles?.length}
         fallback={
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1 }} onLayout={onLayoutWrapper}>
             <Animated.View
               style={[
                 styles.cardWrapper,
-                { transform: [{ translateY: carouselTransaltionY }] },
+                pokeProfilesAvailable &&
+                animatedBottomSheetWrapperHeight &&
+                fallbackViewWrapperHeight
+                  ? {
+                      maxHeight:
+                        fallbackViewWrapperHeight -
+                        animatedBottomSheetWrapperHeight,
+                      alignSelf: 'center',
+                    }
+                  : {},
               ]}
             >
               <FallbackEmptyState
                 isConditionsChecked={isConditionsChecked.current}
                 isFemale={isFemale}
+                pokeProfilesAvailable={pokeProfilesAvailable}
                 onPressSwipeMemes={onPressSwipeMemes}
               />
             </Animated.View>
@@ -305,15 +352,14 @@ const NoSchmoozedYouMatchesLayer = () => {
                   bottom: 0,
                   left: 0,
                   right: 0,
-                  top: 0,
                   transform: [{ translateY }],
                 }}
+                onLayout={onLayout}
               >
                 <Pressable
                   style={{
                     flex: 1,
                     alignItems: 'flex-end',
-                    justifyContent: 'flex-end',
                     zIndex: -1,
                   }}
                 >
@@ -510,9 +556,10 @@ const FallbackEmptyState = ({
   isFemale,
   onPressSwipeMemes,
   isConditionsChecked,
+  pokeProfilesAvailable,
 }: SYFallbackStateProps) => {
   const isMemeExhausted = useIsMemeExhausted();
-  const showSwipeMemes = isFemale && !isMemeExhausted;
+  const showSwipeMemes = isFemale && !isMemeExhausted && !pokeProfilesAvailable;
 
   useEffect(() => {
     if (isConditionsChecked) {
