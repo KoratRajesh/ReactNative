@@ -38,10 +38,10 @@ const AnimatedPicTileHeader = ({
   const isPoked = useMemo(() => !!pokeNote, [pokeNote]);
   const estimatedHeight = useMemo(() => {
     if (pokeNote) {
-      const minHeight = 72;
+      const minHeight = 50;
       const charCount = pokeNote.length;
       const lines = Math.ceil(charCount / charPerLine);
-      return Math.max(minHeight, 28 + lines * 20);
+      return Math.max(minHeight, 28 + lines * 12);
     }
     if (!isComplimented || !compliment?.message) return 0;
     const charCount = compliment.message.length;

@@ -32,6 +32,7 @@ import type {
   PurchasableGroupTypes,
 } from '@types';
 import {
+  AvailableItemsQueryData,
   InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
@@ -157,7 +158,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
-  const { data: availableItems } = useFetchAvailableItems();
   const { data: complimentCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.compliment,
   });
@@ -1592,7 +1592,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!text) {
         return;
       }
-      if (availableItems?.itemsAvailable?.poke > 0) {
+      const freshAvailableItems =
+        queryClient.getQueryData<AvailableItemsQueryData>(
+          QueryKeyGenerator.AvailableItems()
+        );
+      const pokeCount = freshAvailableItems?.itemsAvailable?.poke ?? 0;
+
+      if (pokeCount > 0) {
         sendPokeMutation({
           otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
           pokeNote: text,
@@ -1601,6 +1607,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         setAction('poke');
         sendPokeBottomSheetRef.current?.dismiss();
       } else {
+        sendPokeBottomSheetRef.current?.dismiss();
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -1611,14 +1618,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           },
         });
       }
-      sendPokeBottomSheetRef.current?.dismiss();
       Keyboard.dismiss();
     },
     [
-      availableItems?.itemsAvailable?.poke,
       localMatchData?.otherUserProfile.userId,
       navigation,
       onPaymentSuccess,
+      queryClient,
       sendPokeMutation,
     ]
   );

@@ -1164,6 +1164,13 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
+    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppInfo,
+        eventName: 'Installer Package Name',
+        properties: { installerPackageName: installerPackageName },
+      });
+    });
     DeviceInfo.isEmulator().then((isEmulator) => {
       if (isEmulator) {
         AnalyticsManager.logEvent({
