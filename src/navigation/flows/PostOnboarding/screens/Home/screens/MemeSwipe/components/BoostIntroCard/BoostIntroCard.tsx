@@ -234,6 +234,7 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
         visible={isActivateBoostModalVisible}
       >
         <ActivateBoostModal
+          source="Boost Profile Meme Intro Card"
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
             setIsBoostActivationModalVisible(true);

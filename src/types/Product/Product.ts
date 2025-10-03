@@ -19,7 +19,8 @@ export type PurchaseFlowSourceName =
   | 'Profile Landing Page'
   | 'Profile Landing Page Offer'
   | 'Boost Profile Meme Intro Card'
-  | 'Profile Boost Ended Modal';
+  | 'Profile Boost Ended Modal'
+  | 'Boost Upsell Nudge';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ExhaustionFlowSourceName =

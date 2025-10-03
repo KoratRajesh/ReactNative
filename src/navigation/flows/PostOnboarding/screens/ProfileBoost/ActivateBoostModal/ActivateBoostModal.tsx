@@ -6,13 +6,19 @@ import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { useBoostProfileMutation } from '@hooks';
 import { useUserDetailsQuery } from '@hooks/userDetails';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ActivateBoostModal = ({
   onDismiss,
   onBoostProfile,
+  source,
 }: {
   onDismiss: () => void;
   onBoostProfile: () => void;
+  source:
+    | 'Boost Profile Meme Intro Card'
+    | 'Profile Landing Page'
+    | 'Boost Upsell Nudge';
 }) => {
   const { data: profilePhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia[0].photoUrl,
@@ -105,6 +111,13 @@ const ActivateBoostModal = ({
             label="Boost now"
             size="mdStreach"
             onPress={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.ProfileBoostPopUp,
+                eventName: 'Activate Boost',
+                properties: {
+                  source,
+                },
+              });
               boostProfile({});
               onBoostProfile();
               onDismiss();
