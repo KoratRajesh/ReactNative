@@ -30,7 +30,7 @@ const Header = React.memo(() => {
     const handleAction = useCallback(()=>{
         const { action } = headerData ?? {};
         if(action?.type === actionTypeEnum.DEEPLINK){
-           EventRegister.emit('deeplinkv2', {url: action.url ?? '', componentId: 'MemeSwipe'});
+           EventRegister.emit('deeplink', {url: action.url ?? '', componentId: 'MemeSwipe'});
         }
     },[headerData])
     if(!headerData){
