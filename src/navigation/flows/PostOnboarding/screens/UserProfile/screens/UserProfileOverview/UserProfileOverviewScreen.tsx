@@ -583,6 +583,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             <SubscriptionBalanceNudges
               discount={offerdiscountPercentage}
               discountAvailable={isOfferActive}
+              isOfferActive={isOfferActive}
               offerType={offerType}
               showChip={isIosSubscriptionOffersEnabled}
               onSuccess={onPaymentSuccess}
@@ -590,24 +591,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             {cardList}
             <FooterCard />
           </ScrollView>
-          <Show when={showDiscountOfferCard}>
-            <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
-              <DiscountOfferCard
-                discount={offerdiscountPercentage}
-                dismissModal={dismissDiscountOffer}
-                subTitle={
-                  offerEndTime ? (
-                    <Timer
-                      color={colors.background.tidalGreen}
-                      prefix="Ends in "
-                      timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={dismissDiscountOffer}
-                    />
-                  ) : null
-                }
-              />
-            </Pressable>
-          </Show>
           <Header opacity={opacity} />
           <Show when={!hasSeenIntro}>
             <View style={styles.overlay} />
@@ -667,6 +650,24 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
+      <Show when={showDiscountOfferCard}>
+        <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
+          <DiscountOfferCard
+            discount={offerdiscountPercentage}
+            dismissModal={dismissDiscountOffer}
+            subTitle={
+              offerEndTime ? (
+                <Timer
+                  color={colors.background.tidalGreen}
+                  prefix="Ends in "
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={dismissDiscountOffer}
+                />
+              ) : null
+            }
+          />
+        </Pressable>
+      </Show>
       <Modal
         transparent
         animationType="fade"

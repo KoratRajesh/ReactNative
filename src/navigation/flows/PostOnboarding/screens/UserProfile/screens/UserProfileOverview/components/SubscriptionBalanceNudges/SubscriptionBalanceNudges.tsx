@@ -65,41 +65,18 @@ const getMaleList = ({
   hasBalance,
   isPokeProfilesAvailable,
   isShortcutAvailable,
+  isOfferActive,
 }: {
   isFreeMemeExhausted: boolean;
   isMoreThan7Days: boolean;
   hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>;
   isPokeProfilesAvailable: boolean;
   isShortcutAvailable: boolean;
+  isOfferActive: boolean;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
-
-  //First bucket: TWO_X_MEMES + Shortcut (only if at least one exists)
-  const firstBucketProducts: PremiumItem[] = [];
-  if (isFreeMemeExhausted) {
-    firstBucketProducts.push({
-      key: 'TWO_X_MEMES',
-      title: '2x profile',
-      icon: ICON_MAP['TWO_X_MEMES'],
-    });
-  }
-  if (isShortcutAvailable) {
-    firstBucketProducts.push({
-      key: 'SHORTCUT_PROFILE',
-      title: 'Shortcut',
-      icon: ICON_MAP['SHORTCUT_PROFILE'],
-    });
-  }
-  if (firstBucketProducts.length > 0) {
-    list.unshift({
-      title: 'Want more vibe-matching profiles? Unlock now.',
-      products: reorderByBalance(firstBucketProducts, hasBalance),
-      discountAvailable: false,
-    });
-  }
-
-  //Second bucket: Compliment, Superlike, Subscription
-  list.push({
+  // bucket: Compliment, Superlike, Subscription
+  const premiumBucket: NudgeProductItem = {
     title: 'wanna impress? Do it with your opening move.',
     products: reorderWithPremiumPriority(
       [
@@ -118,9 +95,33 @@ const getMaleList = ({
       hasBalance
     ),
     discountAvailable: true,
-  });
+  };
 
-  //Third bucket: Boost + optional Poke
+  //first bucket: 2x profile + Shortcut (only if at least one exists)
+  const firstBucketProducts: PremiumItem[] = [];
+  if (isFreeMemeExhausted) {
+    firstBucketProducts.push({
+      key: 'TWO_X_MEMES',
+      title: '2x profile',
+      icon: ICON_MAP['TWO_X_MEMES'],
+    });
+  }
+  if (isShortcutAvailable) {
+    firstBucketProducts.push({
+      key: 'SHORTCUT_PROFILE',
+      title: 'Shortcut',
+      icon: ICON_MAP['SHORTCUT_PROFILE'],
+    });
+  }
+  if (firstBucketProducts.length > 0) {
+    list.push({
+      title: 'Want more vibing profiles? Unlock now!',
+      products: reorderByBalance(firstBucketProducts, hasBalance),
+      discountAvailable: false,
+    });
+  }
+
+  // second bucket: Boost + optional Poke
   const secondBucketProducts: PremiumItem[] = [
     { key: 'BOOST_PROFILE', title: 'Boost', icon: ICON_MAP['BOOST_PROFILE'] },
   ];
@@ -131,35 +132,38 @@ const getMaleList = ({
       icon: ICON_MAP['POKE'],
     });
   }
-  const secondBucketTitle = 'Getting ghosted? Make them notice you.';
+  const secondBucket: NudgeProductItem = {
+    title: 'Getting ghosted? Make them notice you.',
+    products: reorderByBalance(secondBucketProducts, hasBalance),
+    discountAvailable: false,
+  };
   if (isMoreThan7Days) {
-    list.unshift({
-      title: secondBucketTitle,
-      products: reorderByBalance(secondBucketProducts, hasBalance),
-      discountAvailable: false,
-    });
+    list.unshift(secondBucket);
   } else {
-    list.push({
-      title: secondBucketTitle,
-      products: reorderByBalance(secondBucketProducts, hasBalance),
-      discountAvailable: false,
-    });
+    list.push(secondBucket);
   }
-  return list.filter((section) => section.products.length > 0);
+
+  // when offer active premium bucket always comes first
+  if (isOfferActive) {
+    return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
+  }
+  list.push(premiumBucket);
+  return list.filter((s) => s.products.length > 0);
 };
 
 const getFemaleList = ({
   isFreeMemeExhausted,
   hasBalance,
   isPokeProfilesAvailable,
+  isOfferActive,
 }: {
   isFreeMemeExhausted: boolean;
   hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>;
   isPokeProfilesAvailable: boolean;
+  isOfferActive: boolean;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
-  //First bucket: Compliment, Superlike, Subscription
-  list.push({
+  const premiumBucket: NudgeProductItem = {
     title: 'Did he stand out? Impress with your opening move.',
     products: reorderWithPremiumPriority(
       [
@@ -178,8 +182,8 @@ const getFemaleList = ({
       hasBalance
     ),
     discountAvailable: false,
-  });
-  //Second bucket: Poke (only if available)
+  };
+  // second bucket: Poke
   if (isPokeProfilesAvailable) {
     list.push({
       title: 'Didn’t get a like back? Poke now.',
@@ -190,10 +194,10 @@ const getFemaleList = ({
       discountAvailable: false,
     });
   }
-  //Third bucket: TWO_X_MEMES (only if free memes exhausted)
+  // third bucket: 2x profile
   if (isFreeMemeExhausted) {
     list.unshift({
-      title: 'Want more vibe-matching profiles? Unlock now.',
+      title: 'Want more vibing profiles? Unlock now!',
       products: [
         {
           key: 'TWO_X_MEMES',
@@ -204,8 +208,11 @@ const getFemaleList = ({
       discountAvailable: false,
     });
   }
-  // Filter out any empty buckets
-  return list.filter((section) => section.products.length > 0);
+  // when offer active premium bucket always comes first
+  if (isOfferActive) {
+    return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
+  }
+  return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
 };
 
 const ICON_MAP = {
@@ -226,6 +233,7 @@ const SubscriptionBalanceNudges = ({
   showChip,
   discountAvailable,
   discount,
+  isOfferActive,
 }: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: userDetails } = useUserDetailsQuery({});
@@ -378,11 +386,13 @@ const SubscriptionBalanceNudges = ({
     hasBalance,
     isPokeProfilesAvailable,
     isShortcutAvailable,
+    isOfferActive,
   });
   const femaleList = getFemaleList({
     isFreeMemeExhausted,
     hasBalance,
     isPokeProfilesAvailable,
+    isOfferActive,
   });
 
   const list = userDetails?.gender === 'Male' ? maleList : femaleList;
