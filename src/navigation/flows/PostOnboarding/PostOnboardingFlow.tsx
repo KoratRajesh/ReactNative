@@ -459,6 +459,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
+      ProductFlow.ComboOffer,
     ],
   });
 

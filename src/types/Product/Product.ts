@@ -53,7 +53,8 @@ export type NormalPurchasableGroupTypes =
   | 'TWO_X_MEMES'
   | 'POKE'
   | 'BOOST_PROFILE'
-  | 'REMATCH';
+  | 'REMATCH'
+  | 'CMB__SCP_BSP';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

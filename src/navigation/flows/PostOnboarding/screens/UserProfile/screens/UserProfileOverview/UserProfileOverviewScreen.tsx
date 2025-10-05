@@ -582,7 +582,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </View>
             <SubscriptionBalanceNudges
               discount={offerdiscountPercentage}
-              discountAvailable={isOfferActive}
               isOfferActive={isOfferActive}
               offerType={offerType}
               showChip={isIosSubscriptionOffersEnabled}

@@ -1,6 +1,12 @@
 import { FastImageProps } from '@d11/react-native-fast-image';
 import { PremiumItem } from '../../types';
 import { PurchasableGroupTypes } from '@types';
+
+export type PurchasableChipProps = {
+  option: PremiumItem;
+  onPress: () => void;
+};
+
 export type ProductChipProps = {
   conunt: number;
   label: string;
@@ -11,7 +17,6 @@ export type ProductChipProps = {
 export type NudgeCardProps = {
   cardIndex: number;
   title: string;
-  userMedia: string;
   options: PremiumItem[];
   onPressChip: (
     groupType: PurchasableGroupTypes,
@@ -25,6 +30,8 @@ export type NudgeCardProps = {
   discount?: number;
   isSingleObject: boolean;
   isFullyVisible: boolean;
+  isCombo?: boolean;
+  chipText?: string;
 };
 
 export type Props = {
@@ -36,7 +43,6 @@ export type Props = {
     count?: number | undefined
   ) => void;
   showChip?: boolean;
-  discountAvailable?: boolean;
   discount?: number;
   isOfferActive: boolean;
 };
