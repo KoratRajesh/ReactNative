@@ -539,12 +539,19 @@ const NewGenieView = forwardRef<
       return item.messageId;
     }, []);
     const copyMessageAndSendEvent = useCallback(
-      (text: string, source: 'CTA' | 'long_press') => {
+      (
+        text: string,
+        source: 'CTA' | 'long_press',
+        type?: string,
+        header?: string
+      ) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.DATING_COACH_V2,
           eventName: 'Copy Button',
           properties: {
             source,
+            flow: type,
+            category: cleanText(header || ''),
           },
         });
         onCopyMessage?.(text);
@@ -633,11 +640,20 @@ const NewGenieView = forwardRef<
                   <Pressable
                     ref={(ref) => (messagesRef.current[index] = ref)}
                     disabled={isCopilotView}
-                    onPress={() => copyMessageAndSendEvent(text, 'CTA')}
+                    onPress={() =>
+                      copyMessageAndSendEvent(text, 'CTA', item.messageType, '')
+                    }
                   >
                     <TouchableOpacity
                       style={styles.copyButton}
-                      onPress={() => copyMessageAndSendEvent(text, 'CTA')}
+                      onPress={() =>
+                        copyMessageAndSendEvent(
+                          text,
+                          'CTA',
+                          item.messageType,
+                          ''
+                        )
+                      }
                     >
                       <CopyIcon
                         color={colors.primary.yaleBlue}
@@ -759,7 +775,12 @@ const NewGenieView = forwardRef<
                               paddingRight: dimensions[4],
                             }}
                             onPress={() =>
-                              copyMessageAndSendEvent(message.text, 'CTA')
+                              copyMessageAndSendEvent(
+                                message.text,
+                                'CTA',
+                                item.messageType,
+                                header
+                              )
                             }
                           >
                             <TouchableOpacity
@@ -777,7 +798,12 @@ const NewGenieView = forwardRef<
                                 justifyContent: 'center',
                               }}
                               onPress={() =>
-                                copyMessageAndSendEvent(message.text, 'CTA')
+                                copyMessageAndSendEvent(
+                                  message.text,
+                                  'CTA',
+                                  item.messageType,
+                                  item.header
+                                )
                               }
                             >
                               <CopyIcon
@@ -1017,7 +1043,12 @@ const NewGenieView = forwardRef<
                               paddingRight: dimensions[4],
                             }}
                             onPress={() =>
-                              copyMessageAndSendEvent(message.text, 'CTA')
+                              copyMessageAndSendEvent(
+                                message.text,
+                                'CTA',
+                                item.messageType,
+                                header
+                              )
                             }
                           >
                             <TouchableOpacity
@@ -1035,7 +1066,12 @@ const NewGenieView = forwardRef<
                                 justifyContent: 'center',
                               }}
                               onPress={() =>
-                                copyMessageAndSendEvent(message.text, 'CTA')
+                                copyMessageAndSendEvent(
+                                  message.text,
+                                  'CTA',
+                                  item.messageType,
+                                  item.header
+                                )
                               }
                             >
                               <CopyIcon
