@@ -1075,7 +1075,7 @@ export const PokeHeader = React.memo(
     u2_pokes_count: number;
   }) => {
     const { data: pokeProfilesData } = useToPokeProfiles();
-
+    const { sections: syGrid } = useCalculateSyGrid();
     const pokeProfiles = useMemo(
       () => pokeProfilesData?.suggestions,
       [pokeProfilesData]
@@ -1130,11 +1130,25 @@ export const PokeHeader = React.memo(
         properties: {
           screen: source,
           type: u2_pokes_count > 0 ? 'u2_poke' : 'poke',
-          total_u2_profiles: u2_pokes_count,
+          u2_pokes: u2_pokes_count,
           pokeProfiles: pokeProfiles?.length,
         },
       });
     }, [source, pokeProfiles?.length, u2_pokes_count]);
+    useEffect(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Opened',
+        properties: {
+          u2_pokes: u2_pokes_count,
+          pokeProfiles: pokeProfiles?.length,
+          syProfiles: syGrid.reduce(
+            (acc, curr) => acc + (curr?.data?.length || 0),
+            0
+          ),
+        },
+      });
+    }, [pokeProfiles?.length, syGrid, u2_pokes_count]);
     const firstUserName = useMemo(() => {
       if (!profiles?.length) return '';
       return profiles[0].otherUserProfile?.firstName ?? '';
