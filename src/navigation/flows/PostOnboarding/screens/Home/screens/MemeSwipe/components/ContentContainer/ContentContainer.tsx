@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { BottomSheetRef, Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
@@ -47,7 +47,8 @@ import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
 import Header from './Header';
-
+import FirstProfileModal from './FirstProfileModal';
+import { colors } from '@foundation';
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
@@ -58,6 +59,7 @@ const ContentContainer = ({
   trackingTime,
   closeOptionsBottomSheet,
 }: Props) => {
+  const firstProfileBottomSheetRef = useRef<BottomSheetRef>(null);
   const { sections: syGrid } = useCalculateSyGrid();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const [hidePokeHeader, setHidePokeHeader] = useState(false);
@@ -600,9 +602,12 @@ const ContentContainer = ({
   const u2_pokes_count = useMemo(() => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
+  const handleAction = useCallback(() => {
+    //TODO amir handleAction from here
+  }, []);
   return (
     <>
-    <Header/>
+      <Header />
       {/* <PiHeaderView /> */}
       {!hidePokeHeader &&
         (pokeProfiles?.length ? (
@@ -645,6 +650,27 @@ const ContentContainer = ({
         showRewardCard
       />
       <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
+      <BottomSheet
+        ref={firstProfileBottomSheetRef}
+        disableBottomPadding
+        backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
+      >
+        <FirstProfileModal
+          handleAction={handleAction}
+          data={{
+            cta: {
+              text: 'know more',
+            },
+            title: 'First profile is a few swipes away',
+            subtitle:
+              'Every meme you swipe helps us find people who match your vibe. Keep swiping to see your first profile!',
+            imageLeft:
+              'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+            imageRight:
+              'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-male-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072940Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=81b09de938f2d9cb09bbb5b1d0b14ae01c184860de465331d1010044fd975b0f',
+          }}
+        />
+      </BottomSheet>
     </>
   );
 };

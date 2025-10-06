@@ -10,13 +10,13 @@ export type Props = {
 };
 
 export enum actionTypeEnum {
-  MEME_SWIPE = "MEME_SWIPE",
-  DEEPLINK = "deeplink",
-  OPEN_FIRST_PROFILE_MODAL = "OPEN_FIRST_PROFILE_MODAL",
-  OPEN_AI_PRODUCT_COPILOT_MODAL = "OPEN_AI_PRODUCT_COPILOT_MODAL",
-  OPEN_FREE_PRODUCT_MODAL = "OPEN_FREE_PRODUCT_MODAL",
+  MEME_SWIPE = 'MEME_SWIPE',
+  DEEPLINK = 'deeplink',
+  OPEN_FIRST_PROFILE_MODAL = 'OPEN_FIRST_PROFILE_MODAL',
+  OPEN_AI_PRODUCT_COPILOT_MODAL = 'OPEN_AI_PRODUCT_COPILOT_MODAL',
+  OPEN_FREE_PRODUCT_MODAL = 'OPEN_FREE_PRODUCT_MODAL',
 }
-export type Action = 
+export type Action =
   | {
       type: actionTypeEnum.OPEN_FIRST_PROFILE_MODAL;
       data?: FirstProfileModalDataRaw;
@@ -35,9 +35,9 @@ export type Action =
   | {
       type: actionTypeEnum.MEME_SWIPE | actionTypeEnum.DEEPLINK;
       data?: null;
-      url?:  null;
+      url?: null;
     };
-export type ProgressMeta = {
+type ProgressMeta = {
   initial: number;
   final: number;
   step: number;
@@ -45,7 +45,8 @@ export type ProgressMeta = {
   on_change_action: {
     type: actionTypeEnum;
   };
-}
+};
+export type ProgressMetaCamelCase = CamelCasedPropertiesDeep<ProgressMeta>;
 export type HeaderDataPropsRaw = {
   title: string;
   subtitle: string;
@@ -61,7 +62,7 @@ export type MediaType = 'IMAGE' | 'LOTTIE';
 export type Media = {
   type: MediaType;
   url: string;
-}
+};
 
 export type FirstProfileModalDataRaw = {
   title: string;
@@ -69,22 +70,21 @@ export type FirstProfileModalDataRaw = {
   cta: {
     text: string;
     action?: Action;
-  },
-  image_left?:string;
-  image_right?:string;
+  };
+  image_left?: string;
+  image_right?: string;
   media?: Media;
   progress_meta?: ProgressMeta;
-}
-export type FirstProfileModalData = CamelCasedPropertiesDeep<FirstProfileModalDataRaw>;
-
-
+};
+export type FirstProfileModalData =
+  CamelCasedPropertiesDeep<FirstProfileModalDataRaw>;
 
 export type AiProductCopilotModalDataRaw = {
-  title: string 
+  title: string;
   media: Media;
-}
-export type AiProductCopilotModalData = CamelCasedPropertiesDeep<AiProductCopilotModalDataRaw>;
-
+};
+export type AiProductCopilotModalData =
+  CamelCasedPropertiesDeep<AiProductCopilotModalDataRaw>;
 
 export type FreeProductModalDataRaw = {
   generic_header_image: string;
@@ -92,18 +92,19 @@ export type FreeProductModalDataRaw = {
     title: string;
     subtitle: string;
     image: string;
-    productIcon: string
-  }
+    productIcon: string;
+  };
   title: string;
   subtitle: string;
-  info?:{
-    title:string;
-    icon: string
+  info?: {
+    title: string;
+    icon: string;
   };
   button?: {
-    title?:string,
-    icon?:string
-  }
-}
+    title?: string;
+    icon?: string;
+  };
+};
 
-export type FreeProductModalData = CamelCasedPropertiesDeep<FreeProductModalDataRaw>;
+export type FreeProductModalData =
+  CamelCasedPropertiesDeep<FreeProductModalDataRaw>;
