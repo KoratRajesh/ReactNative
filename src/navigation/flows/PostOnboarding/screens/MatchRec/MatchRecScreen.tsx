@@ -1032,7 +1032,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               matchRecCount =
                 primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
                 0;
-              if (matchRecCount > 2 && !shouldBoostNudge) {
+              if (
+                matchRecCount > 2 &&
+                !(shouldBoostNudge && type === 'schmooze')
+              ) {
                 setTimeout(() => {
                   updateInitData();
                 }, 2500);
