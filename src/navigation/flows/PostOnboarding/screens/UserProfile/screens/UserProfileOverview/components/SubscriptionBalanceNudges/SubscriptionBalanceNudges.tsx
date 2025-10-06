@@ -37,6 +37,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 const screenWidth = Dimensions.get('window').width;
 
+// ============================================================================================================ //
 const reorderWithPremiumPriority = (
   products: PremiumItem[],
   hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>
@@ -53,7 +54,7 @@ const reorderWithPremiumPriority = (
   }
   return [...reorderedOthers, ...(subscription ? [subscription] : [])];
 };
-
+// ============================================================================================================ //
 const reorderByBalance = (
   products: PremiumItem[],
   hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>
@@ -63,6 +64,7 @@ const reorderByBalance = (
     const bHas = hasBalance[b.key] ?? false;
     return Number(aHas) - Number(bHas);
   });
+// ============================================================================================================ //
 
 const getMaleList = ({
   isFreeMemeExhausted,
@@ -184,6 +186,7 @@ const getMaleList = ({
   }
   return list.filter((s) => s.products.length > 0);
 };
+// ============================================================================================================ //
 
 const getFemaleList = ({
   isFreeMemeExhausted,
@@ -252,6 +255,7 @@ const getFemaleList = ({
   return list.filter((s) => s.products.length > 0);
 };
 
+// ============================================================================================================ //
 const ICON_MAP = {
   BOOST_PROFILE: require('@images/common/boost.webp'),
   COMPLIMENT: require('@images/common/compliment.webp'),
@@ -262,8 +266,8 @@ const ICON_MAP = {
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
 };
-
-// ==== //
+// ============================================================================================================ //
+// ============================================================================================================ //
 const SubscriptionBalanceNudges = ({
   offerType,
   onSuccess,
@@ -346,10 +350,10 @@ const SubscriptionBalanceNudges = ({
         return;
       }
       navigation.navigate('Monetization', {
-        screen: 'Pricing',
+        screen: groupType === 'CMB__SCP_BSP' ? 'ComboOfferScreen' : 'Pricing',
         params: {
           groupType,
-          isSwipeable: true,
+          isSwipeable: false,
           onSuccess: onSuccess,
           source: 'Profile Landing Page',
         },
@@ -427,7 +431,7 @@ const SubscriptionBalanceNudges = ({
     isMoreThan7Days,
     hasBalance,
     isPokeProfilesAvailable,
-    isShortcutAvailable,
+    isShortcutAvailable: true,
     isOfferActive,
     userMedia,
   });

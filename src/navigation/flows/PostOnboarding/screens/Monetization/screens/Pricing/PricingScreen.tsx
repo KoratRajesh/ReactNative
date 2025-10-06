@@ -596,16 +596,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, logPurchaseScreenEvents, selectedPlans]
   );
 
-  const label = useMemo(() => {
-    return selectedPlans
-      ? selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.label === 'Days'
-          ? `Days of 2x Memes`
-          : selectedPlans[index]?.productDetails?.label
-        : ''
-      : '';
-  }, [index, selectedPlans]);
-
   useEffect(() => {
     if (userData?.pauseStatus) {
       setShowPauseModal(true);
@@ -772,7 +762,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </View>
-      { (
+      {
         <View style={styles.buttonWrapper}>
           {purchaseProducts[index]?.offerExpiresAt &&
           offerEndTime > Date.now() ? (
@@ -848,7 +838,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             </Show>
           </View>
         </View>
-      )}
+      }
 
       {/* pending modal */}
       <PaymentPendingModal
@@ -938,7 +928,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
-            label={label}
             onClose={closeTermsOfUseModal}
           />
         </Modal>

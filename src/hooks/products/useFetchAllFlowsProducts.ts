@@ -60,6 +60,7 @@ export enum ProductScreenName {
   WELCOME_OFFER = 'WELCOME_OFFER',
   WEEKEND_OFFER = 'WEEKEND_OFFER',
   RENEWAL_OFFER = 'RENEWAL_OFFER',
+  COMBO_OFFER__ROCKET = 'COMBO_OFFER__ROCKET',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(

@@ -33,6 +33,12 @@ type MonetizationFlowStackParamList = {
     isTimerOnTop: boolean;
     source?: string;
   };
+  ComboOfferScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: string;
+  };
 };
 
 export { MonetizationFlowRoutes };
