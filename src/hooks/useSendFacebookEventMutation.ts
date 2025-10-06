@@ -14,6 +14,7 @@ type ApiReturnType = ReturnType<SnapchatConversionEvent>;
 
 interface MutationArgs {
   eventName: ApiParams['eventName'];
+  revenue?: number;
 }
 
 type Options = Omit<
@@ -27,7 +28,7 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
   });
 
   const mutation = useMutation({
-    mutationFn: async ({ eventName }) => {
+    mutationFn: async ({ eventName, revenue }) => {
       const data = queryClient.getQueryData<UserProfile>(
         QueryKeyGenerator.SelfUser()
       );
@@ -68,6 +69,7 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
         hashedName,
         hashedGender,
         fbAccessToken: creds?.fbAccessToken ?? '',
+        revenue,
       });
     },
     onError(error, variables, context) {
