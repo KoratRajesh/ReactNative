@@ -37,7 +37,7 @@ import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
-import { Props } from './types';
+import { Action, Props } from './types';
 import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
@@ -49,6 +49,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import Header from './Header';
 import FirstProfileModal from './FirstProfileModal';
 import { colors } from '@foundation';
+import AiProductModal from './AiProductModal';
+import FreeProductModal from './FreeProductModal';
+import { EventRegister } from 'react-native-event-listeners';
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
@@ -60,6 +63,8 @@ const ContentContainer = ({
   closeOptionsBottomSheet,
 }: Props) => {
   const firstProfileBottomSheetRef = useRef<BottomSheetRef>(null);
+  const aiProductModalRef = useRef<BottomSheetRef>(null);
+  const freeProductModalRef = useRef<BottomSheetRef>(null);
   const { sections: syGrid } = useCalculateSyGrid();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const [hidePokeHeader, setHidePokeHeader] = useState(false);
@@ -602,8 +607,13 @@ const ContentContainer = ({
   const u2_pokes_count = useMemo(() => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
-  const handleAction = useCallback(() => {
-    //TODO amir handleAction from here
+  const handleAction = useCallback((action: Action) => {
+    if (!action || !action.type) {
+      return;
+    }
+    if (action.type == 'deeplink') {
+      EventRegister.emit('deeplink', { url: action.url, componentId: 'Home' });
+    }
   }, []);
   return (
     <>
@@ -650,6 +660,47 @@ const ContentContainer = ({
         showRewardCard
       />
       <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
+      <BottomSheet
+        ref={freeProductModalRef}
+        disableBottomPadding
+        backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
+      >
+        <FreeProductModal
+          handleAction={handleAction}
+          data={{
+            genericHeaderImage: {
+              url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+            },
+            title:
+              'You have 1 FREE compliment. Guys respond better to compliments!',
+            subtitle: '1 compliment left',
+            info: {
+              title: 'Compliments are 3x more likely to get a match!',
+              icon: 'http://some url',
+            },
+            button: {
+              title: 'Get Compliment',
+              icon: 'http://some url',
+              action: {
+                type: 'deeplink',
+                url: 'schmooze://pricing',
+              },
+            },
+          }}
+        />
+      </BottomSheet>
+      <BottomSheet ref={aiProductModalRef}>
+        <AiProductModal
+          data={{
+            title:
+              'Use “AI COMPLIMENT” for any profile recommendation who caught your eye 👀',
+            media: {
+              type: 'IMAGE',
+              url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+            },
+          }}
+        />
+      </BottomSheet>
       <BottomSheet
         ref={firstProfileBottomSheetRef}
         disableBottomPadding

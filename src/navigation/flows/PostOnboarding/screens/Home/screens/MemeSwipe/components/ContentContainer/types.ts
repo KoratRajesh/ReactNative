@@ -1,4 +1,6 @@
+import { ImageStyle } from '@d11/react-native-fast-image';
 import { MemeSwipeableItem } from '@types';
+import { StyleProp } from 'react-native';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type Props = {
@@ -87,7 +89,10 @@ export type AiProductCopilotModalData =
   CamelCasedPropertiesDeep<AiProductCopilotModalDataRaw>;
 
 export type FreeProductModalDataRaw = {
-  generic_header_image: string;
+  generic_header_image: {
+    url: string;
+    style?: StyleProp<ImageStyle>;
+  };
   profile_section: {
     title: string;
     subtitle: string;
@@ -103,6 +108,7 @@ export type FreeProductModalDataRaw = {
   button?: {
     title?: string;
     icon?: string;
+    action?: Action;
   };
 };
 

@@ -145,7 +145,7 @@ const FirstProfileModal = React.memo(
     );
   }
 );
-const MediaPlayer = React.memo(({ media }: { media: Media }) => {
+export const MediaPlayer = React.memo(({ media }: { media: Media }) => {
   if (media.type === 'IMAGE') {
     return (
       <FastImage
@@ -154,7 +154,6 @@ const MediaPlayer = React.memo(({ media }: { media: Media }) => {
       />
     );
   } else if (media.type === 'LOTTIE') {
-    console.log('>>media', media.url);
     return (
       <LottieView
         autoPlay
