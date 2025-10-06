@@ -2557,6 +2557,7 @@ const PostOnboardingFlow = () => {
                 is_consumed: true,
                 consumed_at: Date.now(),
               });
+
               switch (interventionData.subtype) {
                 case 'FIRST_SUCCESSFUL_MATCH': {
                   const gender =
@@ -2594,6 +2595,10 @@ const PostOnboardingFlow = () => {
                     facebookMutate({
                       eventName: `First Purchase - ${user?.gender}`,
                     });
+                    facebookMutate({
+                      eventName: 'Purchase',
+                      revenue: interventionData.modal_meta.other_meta?.price,
+                    });
                     AnalyticsManager.registerAdsEvent(
                       `first_purchase_${user?.gender.toLowerCase()}`
                     );
@@ -2608,6 +2613,10 @@ const PostOnboardingFlow = () => {
                   );
                   facebookMutate({
                     eventName: `Repeated Purchase - ${user?.gender}`,
+                  });
+                  facebookMutate({
+                    eventName: 'Purchase',
+                    revenue: interventionData.modal_meta.other_meta?.price,
                   });
                   break;
                 }

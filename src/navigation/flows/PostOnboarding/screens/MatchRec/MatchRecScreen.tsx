@@ -1659,6 +1659,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!text) {
         return;
       }
+      text = text.trim();
       const freshAvailableItems =
         queryClient.getQueryData<AvailableItemsQueryData>(
           QueryKeyGenerator.AvailableItems()

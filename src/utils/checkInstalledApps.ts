@@ -100,4 +100,57 @@ const checkInstalledApps = async (): Promise<string[]> => {
   return installedApps;
 };
 
+const checkHasDatingApps = async (): Promise<boolean> => {
+  const list = [
+    'bumble',
+    'hinge',
+    'tinder',
+    'boo',
+    'trulymadly',
+    'okcupid',
+    'aisle',
+    'happn',
+    'arike',
+    'neetho',
+    'anbe',
+    'neene',
+    'badoo',
+    'jalebi',
+  ];
+
+  for (const app of list) {
+    if (await checkAppInstalled(app)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const checkHasPremiumApps = async (): Promise<boolean> => {
+  const list = [
+    'netflix',
+    'cred',
+    'jeevansathi',
+    'groww',
+    'kite',
+    'newme',
+    'snitch',
+    'urbanclap',
+    'dream11',
+    'spotify',
+    'meesho',
+    'myntra',
+    'flipkart',
+    'amazon',
+  ];
+  for (const app of list) {
+    if (await checkAppInstalled(app)) {
+      return true;
+    }
+  }
+  return false;
+};
+
 export default checkInstalledApps;
+
+export { checkHasDatingApps, checkHasPremiumApps };
