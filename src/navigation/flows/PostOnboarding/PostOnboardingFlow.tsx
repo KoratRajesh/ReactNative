@@ -644,6 +644,16 @@ const PostOnboardingFlow = () => {
           }
         }
       }
+
+      if (chatroomsIntervention.current.length > 0) {
+        isMultipleChatrooms.current = false;
+        setChatroomCreatedData((prev) => {
+          return {
+            ...prev,
+            showModal: true,
+          };
+        });
+      }
       setTimeout(() => {
         const showModal = chatroomCreatedData.showModal;
         if (!showModal) {
@@ -1053,7 +1063,6 @@ const PostOnboardingFlow = () => {
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);
-          consumeCurrentIntervention();
           while (peekIntervention()?.type === 'CHATROOM_CREATED') {
             const interventionId = peekIntervention()?.intervention_id;
             consumeIntervention(interventionId as string);
