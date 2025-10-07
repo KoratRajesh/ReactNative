@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   CrossIcon,
   OutlinedText,
-  PlusIcon,
+  PlusWithBgIcon,
   PrimaryButton,
   ScreenFrame,
   StyledText,
@@ -356,7 +356,6 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       product_sku_id: productSkuId,
       base_pkan_identifier: id,
     });
-    // const currentPlan = selectedPlans[index];
     if (productDetails?.type === 'SUBSCRIPTION') {
       const isOffer = productDetails.isOffer;
       if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
@@ -674,13 +673,11 @@ const ComboOfferDetailPageView = ({
         scrollEnabled={false}
         ItemSeparatorComponent={() => (
           <View style={styles.productInfoListSeprator}>
-            <View style={styles.productInfoListSepratorInside}>
-              <PlusIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[5]}
-                strokeWidth={1.8}
-              />
-            </View>
+            <PlusWithBgIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[10]}
+              stroke={1}
+            />
           </View>
         )}
       />
