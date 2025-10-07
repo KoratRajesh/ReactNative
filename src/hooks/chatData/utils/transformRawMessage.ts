@@ -25,6 +25,10 @@ import type {
   Compliment,
   ComplimentRaw,
 } from '@types';
+import {
+  GenieMessageModel,
+  GenieMessageModelRaw,
+} from '@api/v1/chat/send/types';
 
 interface Args {
   isRepliedMessage?: boolean;
@@ -264,6 +268,7 @@ const transformRawMessage = ({
               (compliment) => complimentTransformer(compliment)
             ),
             isSuperliked: rawMessage.meta.match_user_actions.is_superliked,
+            pokeNote: rawMessage.meta.match_user_actions.poke_note,
           },
         },
         senderId: rawMessage.sender,
@@ -463,4 +468,27 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
   return transformedCompliment;
 };
 
+export const transformGenieMessage = (
+  rawMessage: GenieMessageModelRaw
+): GenieMessageModel => {
+  const finalMessage: GenieMessageModel = {
+    messageId: rawMessage.message_id,
+    messageType: rawMessage.message_type,
+    createdAt: rawMessage.created_at,
+    updatedAt: rawMessage.updated_at,
+    content: {
+      header: rawMessage.content.header,
+      sectionType: rawMessage.content.section_type,
+      messages: (rawMessage.content.messages || []).map((message) => ({
+        text: message.text,
+        subHeader: message.sub_header,
+      })),
+    },
+    sender: rawMessage.sender,
+    parentMessageId: rawMessage.parent_message_id,
+    otherUserId: rawMessage.other_user_id,
+    retryCount: rawMessage.retry_count,
+  };
+  return finalMessage;
+};
 export default transformRawMessage;

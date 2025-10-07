@@ -18,6 +18,10 @@ const transformAvailableItemsData = (
       tissueBox: rawData.items_allocated?.tissue_box ?? -1,
       aiMessage: rawData.items_allocated?.ai_message ?? -1,
       rose: rawData.items_allocated?.rose ?? -1,
+      shortcutProfile: rawData.items_allocated?.shortcut_profile ?? -1,
+      poke: rawData.items_allocated?.poke ?? -1,
+      rematch: rawData.items_allocated?.rematch ?? -1,
+      boostProfile: rawData.items_allocated?.boost_profile ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -33,6 +37,10 @@ const transformAvailableItemsData = (
       tissueBox: rawData.items_available?.tissue_box ?? -1,
       aiMessage: rawData.items_available?.ai_message ?? -1,
       rose: rawData.items_available?.rose ?? -1,
+      shortcutProfile: rawData.items_available?.shortcut_profile ?? -1,
+      poke: rawData.items_available?.poke ?? -1,
+      rematch: rawData.items_available?.rematch ?? -1,
+      boostProfile: rawData.items_available?.boost_profile ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',
@@ -45,6 +53,11 @@ const transformAvailableItemsData = (
       renewalDate: rawData.premium_details?.renewal_date ?? '',
       subscriptionName: rawData.premium_details?.subscription_name ?? '',
       skuId: rawData.premium_details?.sku_id ?? '',
+      items: rawData.premium_details?.items?.map((i) => ({
+        itemLimitType: i.item_limit_type,
+        itemLimit: i.item_limit,
+        name: i.name,
+      })),
     },
     hasPremium: rawData.premium_details ? true : false,
   };

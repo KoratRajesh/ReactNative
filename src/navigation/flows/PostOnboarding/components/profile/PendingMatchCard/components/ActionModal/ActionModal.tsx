@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useCallback, useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
@@ -10,13 +10,30 @@ import Reanimated, {
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { TrapezoidButton } from '@components';
+import { CrossIcon, Show, StyledText, TrapezoidButton } from '@components';
+import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',
   'rgba(0, 0, 0, 0.8)',
   'rgba(0, 0, 0, 1)',
+  'rgba(0, 0, 0, 1)',
+];
+
+const borderColors = ['#A0AC7C', '#768253', '#4A542A'];
+const bgColors = [
+  'rgba(256, 256, 256, 0)',
+  'rgba(256, 256, 256, 0)',
+  'rgba(256, 256, 256, 0.5)',
+  'rgba(256, 256, 256, 1)',
+];
+const pendingGradient = [
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0.6)',
+  'rgba(0, 0, 0, 0.88)',
   'rgba(0, 0, 0, 1)',
 ];
 
@@ -27,7 +44,9 @@ const ActionModal = ({
   onSchmoozePress,
   onSnoozePress,
   onSupervibePress,
+  onComplimentPress,
   isPendingMatchRec,
+  showAICompliment = false,
   opacity,
 }: Props) => {
   const actionModalStyle = useAnimatedStyle(() => {
@@ -37,21 +56,28 @@ const ActionModal = ({
     };
   }, []);
   const actionData = useMemo(() => {
-    const pendingMatchRecButtons = [
+    const pendingAIMatchRecButtons = [
       {
-        key: 'Snooze',
-        icon: require('@images/match-recommendation-screen/snooze.webp'),
-        functionCall: onSnoozePress,
+        key: 'AI Compliment',
+        icon: require('@images/match-recommendation-screen/ai-bot-compliment.webp'),
+        functionCall: onComplimentPress,
       },
       {
         key: 'Supervibe',
-        icon: require('@images/match-recommendation-screen/super.webp'),
+        icon: require('@images/match-recommendation-screen/supre-vibed.webp'),
         functionCall: onSupervibePress,
       },
+    ];
+    const pendingMatchRecButtons = [
       {
-        key: 'Schmooze',
-        icon: require('@images/match-recommendation-screen/schmooze.webp'),
-        functionCall: onSchmoozePress,
+        key: 'Compliment',
+        icon: require('@images/match-recommendation-screen/compliment.webp'),
+        functionCall: onComplimentPress,
+      },
+      {
+        key: 'Supervibe',
+        icon: require('@images/match-recommendation-screen/supre-vibed.webp'),
+        functionCall: onSupervibePress,
       },
     ];
     const schmoozedYouButtons = [
@@ -66,8 +92,19 @@ const ActionModal = ({
         functionCall: onSchmoozePress,
       },
     ];
-    return isPendingMatchRec ? pendingMatchRecButtons : schmoozedYouButtons;
-  }, [onSnoozePress, onSupervibePress, onSchmoozePress, isPendingMatchRec]);
+    return isPendingMatchRec
+      ? showAICompliment
+        ? pendingAIMatchRecButtons
+        : pendingMatchRecButtons
+      : schmoozedYouButtons;
+  }, [
+    showAICompliment,
+    onComplimentPress,
+    onSupervibePress,
+    onSnoozePress,
+    onSchmoozePress,
+    isPendingMatchRec,
+  ]);
 
   const onPressButton = useCallback(
     (fn: () => void) => {
@@ -92,28 +129,109 @@ const ActionModal = ({
     ));
   }, [actionData, onPressButton]);
 
+  const callEvent = (section: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ProfileRec,
+      eventName: 'quick action',
+      properties: {
+        section,
+      },
+    });
+  };
+
   const renderedPendingMatchRecButtons = useMemo(() => {
     return actionData.map(({ key, icon, functionCall }) => (
-      <Pressable key={key} onPress={() => onPressButton(functionCall)}>
-        <FastImage source={icon} style={styles.icon} />
+      <Pressable
+        key={key}
+        onPress={() => {
+          callEvent(key);
+          onPressButton(functionCall);
+        }}
+      >
+        <LinearGradient colors={borderColors} style={styles.borderGradient} />
+        <View style={styles.buttonWrap}>
+          <LinearGradient colors={bgColors} style={styles.optionBgGradient} />
+          <FastImage source={icon} style={styles.icon} />
+          <StyledText style={styles.buttonTitle} variant="b2-m">
+            {key}
+          </StyledText>
+        </View>
       </Pressable>
     ));
   }, [actionData, onPressButton]);
 
   return (
-    <AnimatedGradient
-      colors={gradientColors}
-      style={[styles.wrapper, actionModalStyle]}
+    <Show
+      when={isPendingMatchRec}
+      fallback={
+        <AnimatedGradient
+          colors={gradientColors}
+          style={[styles.wrapper, actionModalStyle]}
+        >
+          <Reanimated.View
+            entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
+            style={styles.btnWrapper}
+          >
+            {renderedTrapeziodButtons}
+          </Reanimated.View>
+        </AnimatedGradient>
+      }
     >
-      <Reanimated.View
-        entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
-        style={styles.btnWrapper}
-      >
-        {isPendingMatchRec
-          ? renderedPendingMatchRecButtons
-          : renderedTrapeziodButtons}
-      </Reanimated.View>
-    </AnimatedGradient>
+      <View style={styles.pendingWrapper}>
+        <Pressable style={styles.backgroundWrapper} onPress={onClose}>
+          <AnimatedGradient
+            colors={pendingGradient}
+            locations={[0, 0.5, 0.74, 0.88, 1]}
+            style={[actionModalStyle, styles.backgroundWrapper]}
+          />
+        </Pressable>
+        <Reanimated.View
+          entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
+          style={styles.pendingMatchRecWrap}
+        >
+          <View style={styles.compSuperWrap}>
+            <View style={styles.makeImpressWrap}>
+              <LinearGradient
+                colors={['#093B5D', '#03253A']}
+                style={styles.bgGradient}
+              />
+              <StyledText
+                variant="b2-m"
+                style={{
+                  color: colors.divider.dividerDark,
+                  textAlign: 'center',
+                }}
+              >
+                Make an impression with
+              </StyledText>
+              <View style={styles.buttonsRow}>
+                {renderedPendingMatchRecButtons}
+              </View>
+            </View>
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.primary.blueShadesBlue_3,
+                textAlign: 'center',
+              }}
+            >
+              3x{' '}
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="c1-m"
+              >
+                your chance of getting a match!
+              </StyledText>
+            </StyledText>
+          </View>
+          <Pressable style={styles.floatingButton} onPress={onClose}>
+            <View style={styles.menuIcon}>
+              <CrossIcon color={colors.primary.yaleBlue} size={24} />
+            </View>
+          </Pressable>
+        </Reanimated.View>
+      </View>
+    </Show>
   );
 };
 

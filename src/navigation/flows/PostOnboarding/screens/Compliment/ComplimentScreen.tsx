@@ -24,12 +24,13 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useFetchInitData,
-  useFetchOfferProducts,
   useLocalComplimentData,
   useFetchOfferLimits,
   useMatchFeedbackNudge,
   useInitDataMutation,
   useUserDetailsQuery,
+  ShortcutProfilesQueryData,
+  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -39,19 +40,32 @@ import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
 import { Compliment, OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import { SectionType, type Props } from './types';
+import { Props } from './types';
+import { SectionType } from '@api/v1';
 
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection, memes, startTime } = route.params;
-  const { data: availableItems, checkForSubscriptionOfferEligibility } =
-    useFetchAvailableItems();
+  const {
+    index,
+    section: selectedSection,
+    memes,
+    startTime,
+    profileID,
+    userProfile,
+    fromAICompliment,
+  } = route.params;
+  const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
@@ -59,14 +73,46 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { data: offerLimits } = useFetchOfferLimits();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
   });
 
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ExhaustionFlowCompliment,
   });
+  const { data: dropoffProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseDropOffFlow,
+  });
+  const checkForSubscriptionOfferEligibility = useCallback(() => {
+    const flowDetails =
+      dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+      [];
+    return flowDetails.some(
+      (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+    );
+  }, [dropoffProducts?.data?.flowDetails]);
+
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
+  const hasOffers = useMemo(() => {
+    const flowDetails =
+      products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
+    return flowDetails.length > 0;
+  }, [products?.data?.flowDetails]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'GO_BACK') {
+        route.params?.onClose?.();
+      }
+    });
+    return unsubscribe;
+  }, [navigation, route.params]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -114,7 +160,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           navigation.navigate('Monetization', {
-            screen: 'Offer',
+            screen: 'ExhaustionOffers',
             params: {
               groupType: 'COMPLIMENT',
               flow: 'EXHAUSTION',
@@ -127,6 +173,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const { mutate: initMutate } = useInitDataMutation();
+  const { data: userDetails } = useUserDetailsQuery({});
   const { data: config } = useFetchInitData();
   const updateFreeComplimentState = () => {
     if (config?.userAppConfig?.isFreeComplimentAvailable) {
@@ -143,10 +190,62 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
+  const normalizedWordSimilarity = (str1: string, str2: string): number => {
+    const normalize = (str: string) =>
+      str
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .trim();
+
+    const normalized1 = normalize(str1);
+    const normalized2 = normalize(str2);
+
+    if (normalized1 === normalized2) return 1.0;
+
+    const words1 = normalized1.split(/\s+/).filter((word) => word.length > 0);
+    const words2 = normalized2.split(/\s+/).filter((word) => word.length > 0);
+
+    if (words1.length === 0 && words2.length === 0) return 1.0;
+    if (words1.length === 0 || words2.length === 0) return 0.0;
+
+    // Calculate word-level Jaccard similarity
+    const set1 = new Set(words1);
+    const set2 = new Set(words2);
+    const intersection = new Set([...set1].filter((word) => set2.has(word)));
+    const union = new Set([...set1, ...set2]);
+
+    return Math.round((intersection.size / union.size) * 100) / 100;
+  };
   const localMatch = useMemo(() => {
-    if (!matchList) return null;
-    return matchList[0];
-  }, [matchList]);
+    if (userProfile) {
+      return userProfile;
+    } else if (profileID) {
+      const twoXMemePendingMatchs =
+        queryClient.getQueryData<TwoXMemeMatchQueryData>(
+          QueryKeyGenerator.TwoXMemePendingMatches()
+        );
+      const list = twoXMemePendingMatchs?.pendingMatchList ?? [];
+      const selectedProfile = list.find((user) => {
+        return user?.otherUserProfile?.userId === profileID;
+      });
+      return selectedProfile;
+    } else if (matchList && matchList.length > 0) {
+      return matchList[0];
+    }
+    return null;
+  }, [matchList, userProfile, profileID, queryClient]);
+
+  const eligible_for_ai_compliment = useMemo(
+    () =>
+      localMatch?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (config?.isAiComplimentEnabled ?? false),
+    [
+      config?.isAiComplimentEnabled,
+      localMatch?.otherUserProfile.gender,
+      userDetails?.gender,
+    ]
+  );
 
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
@@ -248,7 +347,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [localMatch, povList.length, queryClient, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const { data: userDetails } = useUserDetailsQuery({});
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatch?.otherUserProfile;
     if (!profileData) return {};
@@ -291,10 +389,24 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           ...commonMixPanelProperties,
           ...(properties ?? {}),
           time_spent,
+          compliment_balance: availableItems?.itemsAvailable?.compliment ?? 0,
+          has_compliment_balance:
+            (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment,
         },
       });
     },
-    [commonMixPanelProperties, startTime, totalBackgroundTime]
+    [
+      availableItems?.itemsAvailable?.compliment,
+      commonMixPanelProperties,
+      eligible_for_ai_compliment,
+      startTime,
+      totalBackgroundTime,
+      userType,
+    ]
   );
 
   const logEvents = useCallback(
@@ -339,9 +451,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
-          isEligible &&
-          Platform.OS !== 'ios'
+          isIosSubscriptionOffersEnabled &&
+          isEligible
         ) {
+          setTimeout(() => {
+            Keyboard.dismiss();
+          }, 500);
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
               groupType: 'COMPLIMENT',
@@ -373,6 +488,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
+      isIosSubscriptionOffersEnabled,
       queryClient,
       navigation,
       onOfferPaymentSuccess,
@@ -383,11 +499,28 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
       const nudgePrompted = route.params.nudgePrompted ?? false;
+      const localData = queryClient.getQueryData<LocalComplimentData>(
+        QueryKeyGenerator.LocalComplimentData()
+      );
+      const aiMessage = localData?.currentCompliment.aiCompliment ?? '';
+      const option_index = localData?.currentCompliment.option_index;
+      const item_index = localData?.currentCompliment.item_index;
+      const is_edited =
+        aiMessage.length > 0 && aiMessage !== compliment.message;
       logComplementEvents('Send button clicked', {
         complimented_field: compliment.section,
+        is_edited: is_edited,
+        ai_compliment: aiMessage,
+        option_index,
+        item_index,
       });
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-        logEvents('Rizz Purchase Screen Appeared V2');
+        logEvents('Rizz Purchase Screen Appeared V2', {
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: eligible_for_ai_compliment,
+        });
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -397,29 +530,57 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             source: nudgePrompted
               ? 'Popular profile'
               : 'Profilerec Compliments',
+            forAiCompliment:
+              localMatch?.otherUserProfile?.gender === 'Female' &&
+              userDetails?.gender === 'Male',
           },
         });
       } else {
         if (compliment.message.length > 0) {
           const compliments: Compliment[] = [];
-
+          if (aiMessage.length > 0) {
+            compliment.aiMessage = aiMessage;
+            const similarity = normalizedWordSimilarity(
+              compliment.message,
+              aiMessage
+            );
+            compliment.aiMessageSimilarityScore = similarity;
+          }
+          if (
+            compliment.section === 'WATCHLIST' &&
+            compliment.meta?.watchlist
+          ) {
+            const { name, ...rest } = compliment.meta.watchlist;
+            console.log(name);
+            compliment.meta.watchlist = rest;
+          }
           compliments.push(compliment);
           Keyboard.dismiss();
           successSheetRef.current?.present();
-          setTimeout(() => {
-            navigation.dispatch(StackActions.popToTop());
-          }, 2500);
+          if (userProfile === undefined) {
+            setTimeout(() => {
+              primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+              primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
+              navigation.dispatch(StackActions.popToTop());
+            }, 2500);
+          }
           setCompliments(compliments);
         }
       }
     },
     [
       availableItems,
+      eligible_for_ai_compliment,
+      localMatch?.otherUserProfile?.gender,
       logComplementEvents,
       logEvents,
       navigation,
       onPaymentSuccess,
+      queryClient,
       route.params.nudgePrompted,
+      userDetails?.gender,
+      userProfile,
+      userType,
     ]
   );
 
@@ -437,6 +598,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         eventName: 'compliments tab',
         properties: {
           section: 'Balance',
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: eligible_for_ai_compliment,
         },
       });
       navigation.navigate('Monetization', {
@@ -446,12 +611,100 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Profilerec Compliments',
+          forAiCompliment:
+            localMatch?.otherUserProfile?.gender === 'Female' &&
+            userDetails?.gender === 'Male',
         },
       });
     }
   };
 
-  //TODO: get complimented_field from queryClient
+  //Shortcut Continuous Flow
+  const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
+    number | null
+  >(null);
+  const callNextProfileAction = useRef(false);
+  const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
+    );
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
+
+  useEffect(() => {
+    if (userProfile === undefined) return;
+    findShortcutProfileIndex();
+  }, [findShortcutProfileIndex, userProfile]);
+
+  const navigateBack = useCallback(() => {
+    navigation.dispatch(StackActions.pop());
+  }, [navigation]);
+
+  const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) {
+      return navigateBack();
+    }
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
+    );
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
+    if (nextIndex >= filterList.length) {
+      return navigateBack();
+    }
+    const nextMatch = filterList[nextIndex];
+    const isSameProfile =
+      nextMatch?.otherUserProfile?.userId ===
+      userProfile?.otherUserProfile?.userId;
+    if (!nextMatch || isSameProfile) {
+      return navigateBack();
+    }
+    const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    navigateBack();
+    if (isSchmooze) {
+      navigation.replace('ReactToMatch', {
+        from: 'shortcut',
+        item: nextMatch,
+        indexOfMatch: nextIndex,
+      });
+    } else {
+      navigation.replace('ShortcutMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: nextMatch,
+      });
+    }
+  }, [
+    navigateBack,
+    navigation,
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
+
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
@@ -459,9 +712,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       QueryKeyGenerator.LocalComplimentData()
     );
     logComplementEvents('Complement sent', {
-      complimented_field: compData?.currentCompliment?.id ?? 'NA',
+      complimented_field:
+        compData?.currentCompliment?.complimentData?.section ??
+        compData?.currentCompliment?.id ??
+        'NA',
+      // is_edited: AiComplimentMatchInfo.isEdited,
     });
-
     const rawTimeSpent = startTime > 0 ? Date.now() - startTime : 0;
     const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
     const complimentPayload: ReactToMatchData = {
@@ -471,7 +727,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         nudgeShown: compData?.meta?.nudgeShown ?? false,
       },
 
-      screenType: 'PENDING_MATCH',
+      screenType: userProfile !== undefined ? 'SHORTCUT' : 'PENDING_MATCH',
       screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
@@ -500,7 +756,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressCompliment = useCallback(
-    (message) => {
+    (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       if (
         !localComplimentData ||
@@ -546,6 +802,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       <View style={styles.wrapper}>
         <ComplimentHeader
           navigateToPrevScreen={navigateToPrevScreen}
+          eligibleForAiCompliment={
+            localMatch?.otherUserProfile?.gender === 'Female' &&
+            userDetails?.gender === 'Male'
+          }
           onTap0Count={onTap0Count}
         />
         <KeyboardAdjustableFrame
@@ -560,9 +820,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             keyboardShouldPersistTaps={'always'}
             contentContainerStyle={{
               flexGrow: 1,
+              flex: 1,
             }}
           >
             <RenderedCompliment
+              profileID={profileID}
+              userProfile={userProfile}
               initialParams={{
                 index,
                 section: selectedSection,
@@ -574,10 +837,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             style={{
               paddingBottom:
                 Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+              paddingTop: 8,
             }}
           >
             <ComplimentSection
-              section="artists"
+              fromAICompliment={fromAICompliment}
+              matchUserId={localMatch.otherUserProfile.userId}
+              showAICompliment={eligible_for_ai_compliment}
               onPressSend={onPressCompliment}
             />
           </View>
@@ -594,9 +860,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         onDismiss={onDismissSuccessModal}
       >
         <SchmoozedYouSheet
+          forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+          showClose={userProfile !== undefined}
           userId={localMatch.otherUserProfile.userId}
+          navigateToShortcutNextProfile={
+            userProfile ? navigateToShortcutNextProfile : undefined
+          }
           photoUrl={
             localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
           }

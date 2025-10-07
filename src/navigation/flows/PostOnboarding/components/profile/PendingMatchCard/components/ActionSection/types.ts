@@ -6,4 +6,5 @@ export interface Props {
   variant: 'blue' | 'green';
   fromGuideModal?: boolean;
   matchType?: 'pending' | 'schmooze';
+  show2xBlocker?: boolean;
 }

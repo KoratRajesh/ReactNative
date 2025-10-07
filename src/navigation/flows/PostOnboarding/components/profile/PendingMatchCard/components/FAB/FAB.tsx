@@ -33,8 +33,15 @@ const FAB = ({ floatingButtonOpacity, onModalPress, variant }: Props) => {
     >
       <LinearGradient colors={BG_COLORS} style={styles.linearGradient}>
         <FastImage
-          source={require('@images/common/schmooze.webp')}
-          style={styles.floatingButtonIcon}
+          source={
+            variant === 'green'
+              ? require('@images/common/menu-pr.webp')
+              : require('@images/common/schmooze.webp')
+          }
+          style={[
+            styles.floatingButtonIcon,
+            variant === 'green' && { height: 24 },
+          ]}
         />
       </LinearGradient>
     </AnimatedPressable>

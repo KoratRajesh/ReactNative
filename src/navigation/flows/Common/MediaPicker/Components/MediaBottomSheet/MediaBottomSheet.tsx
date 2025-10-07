@@ -367,9 +367,10 @@ const MediaBottomSheet = ({
                   <View
                     style={{
                       width: WINDOW_WIDTH,
-                      height: 150,
+                      height: bottomSheetIndex.current == 0 ? 500 : 150,
                       alignItems: 'center',
-                      justifyContent: 'center',
+                      justifyContent:
+                        bottomSheetIndex.current == 0 ? 'flex-start' : 'center',
                     }}
                   >
                     <ActivityIndicator
@@ -383,12 +384,19 @@ const MediaBottomSheet = ({
                     fallback={
                       <View
                         style={{
-                          height: 150,
+                          height: bottomSheetIndex.current == 0 ? 500 : 150,
                         }}
                       />
                     }
                   >
-                    <View style={styles.limitedAccessContainer}>
+                    <View
+                      style={[
+                        styles.limitedAccessContainer,
+                        bottomSheetIndex.current == 0
+                          ? { height: 550, justifyContent: 'flex-start' }
+                          : {},
+                      ]}
+                    >
                       <StyledText
                         variant="h4"
                         style={{

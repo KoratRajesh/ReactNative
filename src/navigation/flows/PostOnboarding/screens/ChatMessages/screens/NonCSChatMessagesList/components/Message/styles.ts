@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   csQueryInitiationWrapper: {
@@ -21,6 +21,17 @@ const styles = StyleSheet.create({
     right: 10,
   },
   otherUserWrapper: { alignSelf: 'flex-start' },
+  rematchInfo: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.xs,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    marginHorizontal: dimensions[5],
+    marginVertical: dimensions[3],
+    padding: dimensions[2],
+  },
   selfWrapper: { alignSelf: 'flex-end' },
   wrapper: { marginTop: 0 },
 });

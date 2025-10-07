@@ -8,6 +8,7 @@ import {
   ChatListScreen,
   MemeSwipeScreen,
   SchmoozedYouMatchesScreen,
+  ShortcutScreen,
 } from './screens';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
@@ -39,7 +40,6 @@ import {
 import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
-  useAIBotFeatureQuery,
   useAuth,
   useChatListQuery,
   useFetchInitData,
@@ -47,6 +47,7 @@ import {
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
+  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
@@ -60,17 +61,17 @@ import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { colors } from '@foundation';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
   headerShown: false,
   freezeOnBlur: true,
-  tabBarStyle: { display: 'none' },
+  tabBarStyle: { display: 'none', backgroundColor: colors.common.transparent },
 };
 
 const MIN_MEME_VIBE_SELECTIONS: number =
@@ -106,17 +107,7 @@ const HomeScreen = ({ navigation }: Props) => {
     }),
   });
 
-  const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
-
-  // const { data: insightsData } = usePaginatedMemeInsightsQuery({
-  //   insights_type: 'ALL',
-  //   enabled: true,
-  // });
-  // const lastPage = insightsData?.pages?.length
-  //   ? insightsData.pages[insightsData.pages.length - 1]
-  //   : undefined;
-  // const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
@@ -310,6 +301,10 @@ const HomeScreen = ({ navigation }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { data: userInfo } = useUserDetailsQuery();
+  const isProfileNotCompleted =
+    (userInfo?.profileCompletionPercentage ?? 0) < 80;
+
   useEffect(() => {
     updateFCMToken();
   }, [updateFCMToken]);
@@ -354,7 +349,7 @@ const HomeScreen = ({ navigation }: Props) => {
           }
         );
       } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
-        setIsMemeSwipesEditModalOpen(true);
+        setIsMemeSwipesEditModalOpen(isProfileNotCompleted);
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -462,6 +457,7 @@ const HomeScreen = ({ navigation }: Props) => {
     isFocused,
     openMailPromptSheet,
     navigation,
+    isProfileNotCompleted,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
@@ -505,44 +501,33 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const shortcutTabVisible = useShortcutTabVisible();
   return (
     <>
       <BottomSheetProvider>
         <ScreenFrame>
-          {aiBotData?.isFeatureEnabled ?? true ? (
+          {shortcutTabVisible ? (
             <HomeScreenTabs.Navigator
               initialRouteName="MemeSwipe"
-              sceneContainerStyle={styles.wrapper}
+              // sceneContainerStyle={styles.wrapper}
               screenOptions={tabBarOptions}
               tabBar={(props) => (
                 <TabBar {...(props as unknown as TabBarProps)} />
               )}
             >
-              {/* TODO: Add screen for other tabs */}
               <HomeScreenTabs.Screen
                 component={MemeSwipeScreen}
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
+                component={ShortcutScreen}
+                name="Shortcut"
+              />
+              <HomeScreenTabs.Screen
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-
-              <HomeScreenTabs.Screen
-                component={AIBotFlow}
-                name="AIBot"
-                options={
-                  {
-                    // tabBarStyle: { display: 'none' },
-                  }
-                }
-              />
-              {/* {insightsData && firstInsightGenerated ? ( */}
-              <HomeScreenTabs.Screen
-                component={MemePersonalityInsights}
-                name="Insights"
-              />
-              {/* ) : null} */}
+              <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -551,13 +536,12 @@ const HomeScreen = ({ navigation }: Props) => {
           ) : (
             <HomeScreenTabs.Navigator
               initialRouteName="MemeSwipe"
-              sceneContainerStyle={styles.wrapper}
+              // sceneContainerStyle={styles.wrapper}
               screenOptions={tabBarOptions}
               tabBar={(props) => (
                 <TabBar {...(props as unknown as TabBarProps)} />
               )}
             >
-              {/* TODO: Add screen for other tabs */}
               <HomeScreenTabs.Screen
                 component={MemeSwipeScreen}
                 name="MemeSwipe"
@@ -566,12 +550,11 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-              {/* {insightsData && firstInsightGenerated ? ( */}
+              <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
               <HomeScreenTabs.Screen
                 component={MemePersonalityInsights}
                 name="Insights"
               />
-              {/* ) : null} */}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"

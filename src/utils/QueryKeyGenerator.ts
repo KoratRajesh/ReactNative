@@ -3,6 +3,7 @@ import type { ChatRoom } from '@types';
 const QueryKeyGenerator = {
   // Chat data
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
+  PokeProfiles: () => ['poke-profiles'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
   CsChatRoom: () => ['cs', 'chatRoom', 'support'],
   NotificationCenterTopics: () => ['notification', 'center', 'topics'],
@@ -40,7 +41,9 @@ const QueryKeyGenerator = {
     chatRoomId,
     conversationId,
   ],
-
+  GenieLanguagePreferences: () => ['genie-language-preferences'],
+  GenieChatMessages: (chatRoomId: string) => ['genieChatMessages', chatRoomId],
+  GenieLanguage: () => ['genie', 'language'],
   AIFlirtData: (chatroomId: string, sessionId: string) => [
     'ai',
     'flirt',
@@ -73,6 +76,7 @@ const QueryKeyGenerator = {
   SchmoozedYouLocalData: () => ['match', 'schmoozedYou', 'localData'],
   ScmYouMatches: () => ['match', 'scmYou'],
   PendingMatches: () => ['match', 'pending'],
+  TwoXMemePendingMatches: () => ['twoXMeme', 'pending', 'match'],
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
@@ -163,9 +167,12 @@ const QueryKeyGenerator = {
 
   // Products
   AllProducts: () => ['products', 'all'],
-  AllDiscountedProducts: () => ['products', 'all', 'discounted'],
+  // AllDiscountedProducts: () => ['products', 'all', 'discounted'],
   AvailableItems: () => ['products', 'available', 'purchased'],
   AIConsumedProducts: () => ['products', 'ai', 'consumed'],
+  FlowProducts: (flowName: string) => ['products', 'flow', flowName],
+  AllFlowProducts: () => ['all', 'flow', 'products'],
+  OffersItems: (flowName: string) => ['products', 'flow', flowName],
 
   // Referral
   ReferralCard: () => ['referral', 'card'],
@@ -211,6 +218,21 @@ const QueryKeyGenerator = {
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
   NavigationState: () => ['navigation', 'state'],
+  AICompliment: (otherUserId: number) => ['ai', 'compliment', otherUserId],
+  PokeAICompliment: (otherUserId: number) => [
+    'ai',
+    'compliment',
+    'poke',
+    otherUserId,
+  ],
+  AIComplimentData: (otherUserId: number) => [
+    'ai-compliment-data',
+    otherUserId,
+  ],
+  ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
+  ShortcutConfigInfo: () => ['shortcut', 'config', 'info'],
+  AIComplimentFooter: (otherUserId: number) => ['ai', 'footer', otherUserId],
+  ProfileBoost: () => ['profile', 'boost'],
 } as const;
 
 export default QueryKeyGenerator;

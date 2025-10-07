@@ -11,11 +11,13 @@ interface PurchasedItemDetailsRaw {
     compliment: number;
     superlike: number;
     two_x_memes: number;
+    shortcut_profile: number;
   };
   items_available: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
+    shortcut_profile: number;
   };
   premium_details: {
     validity_type: string;
@@ -26,6 +28,7 @@ interface PurchasedItemDetailsRaw {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+    items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
 }
 
@@ -43,6 +46,7 @@ interface VerifyPurchasePlayStorePayload extends BaseAPIPayload {
       purchase_token: string | undefined;
       purchase_time: number;
     };
+    purchased_from?: string;
   };
 }
 
@@ -54,6 +58,7 @@ interface VerifyPurchaseAppStorePayload extends BaseAPIPayload {
       product_id: string;
       transaction_date: number;
     };
+    purchased_from?: string;
   };
 }
 interface VerifyPendingPurchasePayload extends BaseAPIPayload {
@@ -87,22 +92,6 @@ interface VerifyPendingPurchaseResponse {
   };
 }
 
-interface OfferSignatureResponseRaw extends BaseSuccessResponse {
-  data: {
-    signature_details: Record<string, OfferSignatureRaw>;
-  };
-}
-
-type OfferSignaturePayload = BaseAPIPayload & {
-  offer_details: OfferDetail[];
-};
-
-type OfferDetail = {
-  app_account_token: string;
-  offer_identifier: string;
-  product_sku_id: string;
-};
-
 type OfferSignatureRaw = {
   signature: string;
   nonce: string;
@@ -119,16 +108,32 @@ interface VerifyPurchaseResponse {
   };
 }
 
+interface OfferSignatureResponseRaw extends BaseSuccessResponse {
+  data: {
+    signature_details: Record<string, OfferSignatureRaw>;
+  };
+}
+
+type OfferSignaturePayload = BaseAPIPayload & {
+  offer_details: OfferDetail[];
+};
+
+type OfferDetail = {
+  app_account_token: string;
+  offer_identifier: string;
+  product_sku_id: string;
+};
 type OfferSignatureResponse =
   CamelCasedPropertiesDeep<OfferSignatureResponseRaw>;
+
 type OfferSignature = CamelCasedPropertiesDeep<OfferSignatureRaw>;
 
 export {
   FinishTransactionResponse,
-  OfferSignatureResponse,
-  OfferSignatureResponseRaw,
   OfferSignature,
   OfferSignaturePayload,
+  OfferSignatureResponse,
+  OfferSignatureResponseRaw,
   VerifyPendingPurchasePayload,
   VerifyPendingPurchaseResponse,
   VerifyPendingPurchasesAndroidPayload,

@@ -11,26 +11,37 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { createContext, JSX, useCallback, useMemo, useState } from 'react';
-
-import ActionSection from '../ActionSection';
-import BasicUserDetails from '../../../BasicUserDetails';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import ProfilePicTile from '../../../ProfilePicTile';
-import type { Props } from './types';
-import { SectionType } from '../../types';
-import { Show } from '@components';
-import { View } from 'react-native';
-import { dimensions } from '@foundation';
-import { getAge } from '@utils';
-import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
+import {
+  JSX,
+  createContext,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   usePromptNudge,
   useUserDetailsQuery,
 } from '@hooks';
+
+import ActionSection from '../ActionSection';
+import BasicUserDetails from '../../../BasicUserDetails';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import ProfilePicTile from '../../../ProfilePicTile';
+import type { Props } from './types';
+import { SectionType } from '@api/v1';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import AiIComplimentView from '../AiICompliment';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -59,6 +70,12 @@ const CardContent = ({
   setActionButtonY,
   startTime = 0,
   backgroundTime = 0,
+  onPressCompliment,
+  show2xBlocker = false,
+  profileID,
+  forShortcut = false,
+  isPokeProfile = false,
+  onPressPopularTag,
 }: Props) => {
   const {
     matchDetails,
@@ -81,6 +98,8 @@ const CardContent = ({
     [getDynamicMessage, otherUserProfile.gender]
   );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
+
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
@@ -104,7 +123,7 @@ const CardContent = ({
   };
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  const { compliments, isSuperliked } = matchUserActions;
+  const { compliments, isSuperliked, pokeNote } = matchUserActions;
 
   const { data: config } = useFetchInitData();
   const haveFreeCompliment = useMemo(() => {
@@ -141,6 +160,7 @@ const CardContent = ({
           is_popular_profile:
             profileData?.popularProfileMeta?.isPopularProfile ?? false,
           popular_profile_nudge_shown: profileNudgePrompted,
+          from_shortcut: forShortcut,
           time_spent,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
@@ -151,6 +171,7 @@ const CardContent = ({
       availableItems?.itemsAvailable?.compliment,
       backgroundTime,
       data?.otherUserProfile,
+      forShortcut,
       haveFreeCompliment,
       profileNudgePrompted,
       startTime,
@@ -159,8 +180,49 @@ const CardContent = ({
     ]
   );
 
+  const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const onTapUseAiCompliment = () => {
+    aiComplimentGuideSheetRef.current?.dismiss();
+    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
+  };
+  const { canShowNudge, markNudgeShown, markAiButtonClicked } =
+    useAiComplimentNudgeSheet();
+  const onCloseComplimentScreen = useCallback(() => {
+    if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
+      const showModal = canShowNudge(data.otherUserProfile.userId);
+      if (showModal) {
+        markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
+      }
+    }
+  }, [
+    canShowNudge,
+    data.otherUserProfile.gender,
+    data.otherUserProfile.userId,
+    markNudgeShown,
+    matchType,
+  ]);
+
+  const showAICompliment = useMemo(
+    () =>
+      otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      matchType === 'pending' &&
+      (config?.isAiComplimentEnabled ?? false),
+    [
+      config?.isAiComplimentEnabled,
+      matchType,
+      otherUserProfile.gender,
+      userDetails?.gender,
+    ]
+  );
+
   const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
+    (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
+      if (onPressCompliment) {
+        onPressCompliment();
+        if (show2xBlocker) return;
+      }
       logAddComplimentsEvent(section);
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
@@ -173,17 +235,41 @@ const CardContent = ({
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
+        profileID,
+        userProfile: forShortcut ? data : undefined,
+        onClose: onCloseComplimentScreen,
+        fromAICompliment: fromAi ?? false,
       });
     },
     [
       backgroundTime,
+      data,
+      forShortcut,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
+      onCloseComplimentScreen,
+      onPressCompliment,
+      profileID,
       profileNudgePrompted,
+      show2xBlocker,
       startTime,
     ]
   );
+  const onPressTryNowAiCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Try AI Compliment',
+      properties: {
+        screen_ab_exp_variant: userType,
+        screen_ab_exp_name: 'ai_compliment_variant',
+        screen_ab_platform: 'Firebase',
+        eligible_for_ai_compliment: true,
+      },
+    });
+    markAiButtonClicked(data.otherUserProfile.userId);
+    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
+  };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
     AnalyticsManager.logEvent({
@@ -199,9 +285,12 @@ const CardContent = ({
       field,
       data: data,
       index,
-      matchType,
+      matchType: show2xBlocker || variant === 'blue' ? 'schmooze' : 'pending',
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
+      profileID,
+      userProfile: forShortcut ? data : undefined,
+      isPokeProfile,
     });
   };
 
@@ -227,6 +316,16 @@ const CardContent = ({
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
   };
+  const _setPovCardDimensions = useCallback(
+    (e: LayoutChangeEvent) => {
+      setPovCardDimensions(e.nativeEvent.layout);
+    },
+    [setPovCardDimensions]
+  );
+
+  const isPopularProfile =
+    variant !== 'blue' &&
+    (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
 
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
@@ -237,10 +336,13 @@ const CardContent = ({
             compliment={compliments.length > 0 ? compliments[0] : null}
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
+            isPokeProfile={isPokeProfile}
+            isPopularProfile={isPopularProfile}
             isSuperLiked={isSuperliked}
             matchType={matchType}
             name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
+            pokeNote={pokeNote}
             scrollPercent={scrollPercent}
             variant={variant}
             mediaDetails={{
@@ -252,21 +354,27 @@ const CardContent = ({
             }
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
+            onPressPopularTag={onPressPopularTag}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
               distance={matchDetails.distance}
+              isPokeProfile={isPokeProfile}
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={
+                !!otherUserProfile.activityStatus && isPopularProfile
+              }
               onClickVerifiedBadge={openVerifiedSheet}
             />
           </ProfilePicTile>
         </PaddedWrapper>
         <Show when={matchCompatibility.showCard}>
-          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
+          <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
+              isPokeProfile={isPokeProfile}
               isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
@@ -291,12 +399,17 @@ const CardContent = ({
           }
         >
           <PaddedWrapper>
-            <ProfessionField profession={profession} variant={variant} />
+            <ProfessionField
+              isPokeProfile={isPokeProfile}
+              profession={profession}
+              variant={variant}
+            />
           </PaddedWrapper>
         </Show>
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
+              isPokeProfile={isPokeProfile}
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
@@ -322,6 +435,7 @@ const CardContent = ({
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
+              isPokeProfile={isPokeProfile}
               matchType={matchType}
               matchUserPic={otherUserProfile.userMedia[0].photoUrl ?? ''}
               nudgeHighlightedWords={highlightedWords}
@@ -352,11 +466,15 @@ const CardContent = ({
               backgroundTime={backgroundTime}
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
+              isPokeProfile={isPokeProfile}
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              profileID={profileID}
               profileNudgePrompted={profileNudgePrompted}
+              show2xBlocker={show2xBlocker}
               startTime={startTime}
+              userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
@@ -370,6 +488,7 @@ const CardContent = ({
           <PaddedWrapper>
             <BingeListField
               data={otherUserProfile.watchlist}
+              isPokeProfile={isPokeProfile}
               matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
@@ -382,6 +501,7 @@ const CardContent = ({
           <PaddedWrapper>
             <MusicListField
               data={otherUserProfile.artists}
+              isPokeProfile={isPokeProfile}
               matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
@@ -394,6 +514,7 @@ const CardContent = ({
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[1].response}
               index={1}
+              isPokeProfile={isPokeProfile}
               matchType={matchType}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
               variant={variant}
@@ -410,20 +531,35 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-
-        <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
-          <PaddedWrapper>
-            <ActionSection
-              matchType={matchType}
-              variant={variant}
-              onReportPress={onReportPress}
-              onSchmooze={schmoozeMatch}
-              onSnooze={snoozeMatch}
-              onSuperVibe={superVibeMatch}
-            />
-          </PaddedWrapper>
-        </View>
+        {showAICompliment && !isPokeProfile ? (
+          <AiIComplimentView
+            gender={otherUserProfile.gender}
+            name={otherUserProfile.firstName}
+            onPressTryNow={onPressTryNowAiCompliment}
+          />
+        ) : null}
+        {!isPokeProfile && (
+          <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
+            <PaddedWrapper>
+              <ActionSection
+                matchType={matchType}
+                show2xBlocker={show2xBlocker}
+                variant={variant}
+                onReportPress={onReportPress}
+                onSchmooze={schmoozeMatch}
+                onSnooze={snoozeMatch}
+                onSuperVibe={superVibeMatch}
+              />
+            </PaddedWrapper>
+          </View>
+        )}
       </View>
+      <BottomSheet ref={aiComplimentGuideSheetRef}>
+        <AiComplimentNudgeSheet
+          name={data?.otherUserProfile?.firstName ?? ''}
+          onTapUseAiCompliment={onTapUseAiCompliment}
+        />
+      </BottomSheet>
     </ComplimentSectionContext.Provider>
   );
 };

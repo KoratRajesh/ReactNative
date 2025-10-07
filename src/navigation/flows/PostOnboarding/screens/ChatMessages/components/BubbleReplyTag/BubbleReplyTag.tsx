@@ -179,9 +179,15 @@ const BubbleReplyTag = ({
     );
   } else if (message.type === 'matchUserAction') {
     const text =
-      message.content.length > REPLY_CHAR_LIMIT
-        ? `${message.content.substring(0, REPLY_CHAR_LIMIT)}...`
-        : message.content;
+      (message.content.length ||
+        message?.meta?.matchUserActions?.pokeNote?.length ||
+        0) > REPLY_CHAR_LIMIT
+        ? `${(
+            message.content ||
+            message?.meta?.matchUserActions?.pokeNote ||
+            ''
+          ).substring(0, REPLY_CHAR_LIMIT)}...`
+        : message.content || message?.meta?.matchUserActions?.pokeNote || '';
 
     renderedMessage = (
       <StyledText style={styles.text} variant="b2-m">

@@ -21,7 +21,11 @@ interface BaseAPIResponse {
 
 interface ReactToMatchData {
   status: MatchReaction;
-  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
+  screenType:
+    | 'SCHMOOZED_YOU'
+    | 'PENDING_MATCH'
+    | 'PENDING_MATCH_SCM_YOU_REC'
+    | 'SHORTCUT';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
     nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
@@ -35,6 +39,9 @@ interface ReactToMatchData {
   nudge_to_verify_meta?: { is_nudged: boolean };
   complimentBuyDropOffNudgeMeta?: {
     nudgeShown: boolean;
+  };
+  boostNudgeMeta?: {
+    boostNudgeFlag: boolean;
   };
   screenTimeMs?: number;
 }
@@ -71,7 +78,11 @@ interface ReactToMatchAPIRawPayload {
     compliments?: ComplimentRaw[];
     is_superliked?: boolean;
   };
-  screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
+  screen_type:
+    | 'SCHMOOZED_YOU'
+    | 'PENDING_MATCH'
+    | 'PENDING_MATCH_SCM_YOU_REC'
+    | 'SHORTCUT';
   match_reaction: MatchReaction;
   nudge_to_verify_meta?: { is_nudged: boolean };
   /*
@@ -84,6 +95,9 @@ interface ReactToMatchAPIRawPayload {
   };
   compliment_buy_drop_off_nudge_meta?: {
     nudge_shown: boolean;
+  };
+  boost_nudge_meta?: {
+    boost_nudge_flag: boolean;
   };
   screen_time_ms?: number;
 }

@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -9,23 +8,19 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { CardContent, Fab, FreeComplimentSheet } from './components';
-import type { PendingMatchRef, Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+  useFetchAvailableItems,
+  useFetchSingleFlowProducts,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useInitDataMutation,
+  useSchmoozedYouCache,
+  useScrollPercent,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import {
   forwardRef,
   useCallback,
@@ -37,27 +32,43 @@ import {
   useState,
 } from 'react';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useInitDataMutation,
-  useSchmoozedYouCache,
-  useScrollPercent,
-  useUserDetailsQuery,
-} from '@hooks';
+  LayoutChangeEvent,
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import {
+  AiComplimentNudgeSheet,
+  CardContent,
+  Fab,
+  FreeComplimentSheet,
+} from './components';
+import type { PendingMatchRef, Props } from './types';
 
-import { ActionModal } from './components';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
-import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PaymentInvoiceModal } from '../../monetization';
+import { colors, dimensions } from '@foundation';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { ScrollView } from 'react-native-gesture-handler';
-import { colors } from '@foundation';
-import styles from './styles';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
+import { EventEmitter } from 'events';
+import { ScrollView } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '../../monetization';
+import AnimatedPicTileHeader, {
+  AnimatedPicTileStickyHeader,
+} from '../AnimatedPicTileHeader';
+import { ActionModal } from './components';
+import styles from './styles';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -75,6 +86,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileNudgePrompted = false,
       startTime = 0,
       backgroundTime = 0,
+      onPressCompliment,
+      show2xBlocker,
+      onSupervibePress,
+      profileID,
+      forShortcut = false,
+      isPokeProfile,
+      onPressPopularTag,
     },
     ref
   ) => {
@@ -91,6 +109,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
+    const { data: dropoffProducts } = useFetchSingleFlowProducts({
+      flowName: ProductFlow.PurchaseDropOffFlow,
+    });
+    const isIosSubscriptionOffersEnabled = useMemo(() => {
+      if (Platform.OS === 'android') return true;
+      return dropoffProducts?.data.isIosSubscriptionOffersEnabled ?? false;
+    }, [dropoffProducts?.data.isIosSubscriptionOffersEnabled]);
+
+    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+    const checkForSubscriptionOfferEligibility = useCallback(() => {
+      const flowDetails =
+        dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
+        [];
+      return flowDetails.some(
+        (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
+      );
+    }, [dropoffProducts?.data?.flowDetails]);
 
     const { data: syCacheData } = useSchmoozedYouCache({
       select: (data) => ({
@@ -108,6 +143,18 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, [syCacheData?.recentMatches]);
 
     const { data: userDetails } = useUserDetailsQuery({});
+    const showAICompliment = useMemo(() => {
+      return (
+        data.otherUserProfile.gender === 'Female' &&
+        userDetails?.gender === 'Male' &&
+        matchType === 'pending'
+      );
+    }, [data.otherUserProfile.gender, matchType, userDetails?.gender]);
+    const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+    const onTapUseAiCompliment = () => {
+      aiComplimentGuideSheetRef.current?.dismiss();
+      complimentMatch(true);
+    };
 
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
@@ -147,6 +194,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             : matchType === 'pending'
             ? 'match_rec'
             : 'u1_match_rec',
+        from_shortcut: forShortcut,
       };
     }, [
       recentMatches,
@@ -158,6 +206,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       userDetails?.gender,
       profileNudgePrompted,
       matchType,
+      forShortcut,
     ]);
 
     const onOfferPaymentSuccess = useCallback(
@@ -174,11 +223,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
-    const {
-      data: purchasedItemsDetails,
-      checkForSubscriptionOfferEligibility,
-    } = useFetchAvailableItems();
-
     const onPaymentSuccess = useCallback(
       (
         type: PurchasableGroupTypes | '',
@@ -194,7 +238,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
             !purchasedItemsDetails?.hasPremium &&
-            Platform.OS !== 'ios' &&
+            isIosSubscriptionOffersEnabled &&
             isEligible
           ) {
             setTimeout(() => {
@@ -212,6 +256,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [
         checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
+        isIosSubscriptionOffersEnabled,
         navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,
@@ -242,12 +287,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onUpdate: (percent, _, offsetY) => {
         const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
         const minHeight = povCardDimensions.height * 0.65;
-        if (offsetY > notVisible) {
-          setIsPovCardVisible(false);
-        } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-          setIsPovCardVisible(true);
-        } else {
-          setIsPovCardVisible(false);
+        const shouldBeVisible =
+          notVisible >= offsetY &&
+          contentHeight + offsetY > minHeight + povCardDimensions.y;
+        if (shouldBeVisible != isPovCardVisible) {
+          setIsPovCardVisible(shouldBeVisible);
         }
         const isVisible = contentHeight + offsetY < actionButtonY;
         floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
@@ -297,6 +341,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
+        if (show2xBlocker && onSupervibePress) {
+          onSupervibePress();
+          return;
+        }
         logMatchEvent('Superlike Button', {
           isFloatingButton: floatingButton,
           has_superlike_balance:
@@ -315,8 +363,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         logMatchEvent,
         navigateToPricing,
         onAction,
+        onSupervibePress,
         profileNudgePrompted,
         purchasedItemsDetails?.itemsAvailable?.superlike,
+        show2xBlocker,
       ]
     );
 
@@ -338,6 +388,44 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
+    const { canShowNudge, markNudgeShown, markAiButtonClicked } =
+      useAiComplimentNudgeSheet();
+    const onCloseComplimentScreen = useCallback(() => {
+      if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
+        const showModal = canShowNudge(data.otherUserProfile.userId);
+        if (showModal) {
+          markNudgeShown();
+          aiComplimentGuideSheetRef.current?.present();
+        }
+      }
+    }, [
+      canShowNudge,
+      data.otherUserProfile.gender,
+      data.otherUserProfile.userId,
+      markNudgeShown,
+      variant,
+    ]);
+
+    const complimentMatch = (fromAi: boolean) => {
+      if (show2xBlocker) {
+        if (onPressCompliment) onPressCompliment();
+      } else {
+        if (showAICompliment) {
+          markAiButtonClicked(data.otherUserProfile.userId);
+        }
+        navigate('Compliment', {
+          startTime: Math.max(startTime - backgroundTime, 0),
+          section: 'PHOTO_DUMP',
+          index: 0,
+          nudgePrompted: profileNudgePrompted,
+          flow: 'normal',
+          profileID,
+          userProfile: forShortcut ? data : undefined,
+          onClose: onCloseComplimentScreen,
+          fromAICompliment: fromAi,
+        });
+      }
+    };
 
     const snoozeMatch = async (floatingButton: boolean) => {
       logMatchEvent('Snooze Button', {
@@ -360,14 +448,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, []);
 
     const onPressHeader = useCallback(() => {
-      if (data.matchUserActions.compliments.length > 0) {
+      if (
+        data.matchUserActions.compliments.length > 0 ||
+        data.matchUserActions.pokeNote
+      ) {
         scrollToTop(true);
       } else {
         if (matchRecBottomSheetRef.current) {
           matchRecBottomSheetRef.current.present();
         }
       }
-    }, [scrollToTop, data.matchUserActions.compliments.length]);
+    }, [
+      data.matchUserActions.compliments.length,
+      data.matchUserActions.pokeNote,
+      scrollToTop,
+    ]);
 
     useEffect(() => {
       if (!!type && !!invoiceTitle) {
@@ -450,12 +545,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const showAnimatedHeader = useMemo(() => {
-      if (data.matchUserActions.compliments.length > 0) return true;
+      if (data.matchUserActions.pokeNote) return true;
+      else if (data.matchUserActions.compliments.length > 0) return true;
       const isU1MatchRec = matchType === 'schmooze';
 
       return isU1MatchRec && !showPositiveReactionNudge;
     }, [
       data.matchUserActions.compliments.length,
+      data.matchUserActions.pokeNote,
       matchType,
       showPositiveReactionNudge,
     ]);
@@ -478,9 +575,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       config?.userAppConfig?.shownFreeComplimentAddedHeader,
     ]);
     const [showFreeCompliment, setShowFreeCompliment] = useState(false);
+    const [isHeaderExpanded, setIsHeaderExpanded] = useState(false);
     useEffect(() => {
-      setShowFreeCompliment(variant === 'green' && showHeader);
-    }, [showHeader, variant]);
+      setShowFreeCompliment(
+        variant === 'green' && showHeader && !isPokeProfile
+      );
+    }, [isPokeProfile, showHeader, variant]);
 
     const onPressCloseFreeComp = () => {
       setShowFreeCompliment(false);
@@ -493,10 +593,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       });
       freeComplimentAddedSheetRef.current?.present();
     };
+
+    const toggleHeaderExpand = useCallback(() => {
+      setIsHeaderExpanded((prev) => !prev);
+    }, []);
     const onMomentumScrollBegin = useCallback(() => {
       pendingMatchCardScrollEventEmitter.emit('scrollStart');
     }, []);
 
+    const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
+      setContentHeight(e.nativeEvent.layout.height);
+    }, []);
     return (
       <Reanimated.View
         style={[
@@ -509,19 +616,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         ]}
       >
-        <Show when={showAnimatedHeader}>
-          <AnimatedPicTileHeader
-            isSuperliked={data.matchUserActions.isSuperliked}
-            name={data.otherUserProfile.firstName}
-            variant={variant}
-            compliment={
-              data.matchUserActions.compliments.length > 0
-                ? data.matchUserActions.compliments[0]
-                : null
-            }
-            onPressHeader={onPressHeader}
-          />
-        </Show>
         <Show when={showFreeCompliment}>
           <Pressable
             style={styles.freeComplimentHeader}
@@ -532,19 +626,38 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               style={styles.complimentIcon}
             />
             <StyledText style={styles.freeComplimentText} variant="b2-m">
-              1 free compliment added
+              Use your free compliment
             </StyledText>
             <Pressable style={styles.crossIcon} onPress={onPressCloseFreeComp}>
               <CrossIcon color={colors.common.white} size={20} />
             </Pressable>
           </Pressable>
         </Show>
+        <Show when={showAnimatedHeader}>
+          <AnimatedPicTileStickyHeader
+            isExpanded={isHeaderExpanded}
+            isSuperliked={data.matchUserActions.isSuperliked}
+            name={data.otherUserProfile.firstName}
+            pokeNote={data.matchUserActions.pokeNote}
+            variant={variant}
+            compliment={
+              data.matchUserActions.compliments.length > 0
+                ? data.matchUserActions.compliments[0]
+                : null
+            }
+            onPressHeader={onPressHeader}
+            onToggleExpand={toggleHeaderExpand}
+          />
+        </Show>
         <ScrollView
           ref={scrollRef}
           bounces={false}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
-          onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
+          contentContainerStyle={{
+            paddingBottom: isPokeProfile ? dimensions[10] : undefined,
+          }}
+          onLayout={_setContentHeight}
           onMomentumScrollBegin={onMomentumScrollBegin}
           onMomentumScrollEnd={onMomentumScrollEnd}
           onScroll={updateScrollPercent}
@@ -552,39 +665,61 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onScrollEndDrag={onScrollEndDrag}
           onTouchStart={hideActionModal}
         >
+          <Show when={showAnimatedHeader}>
+            <AnimatedPicTileHeader
+              isExpanded={isHeaderExpanded}
+              pokeNote={data.matchUserActions.pokeNote}
+              variant={variant}
+              compliment={
+                data.matchUserActions.compliments.length > 0
+                  ? data.matchUserActions.compliments[0]
+                  : null
+              }
+            />
+          </Show>
           <CardContent
             backgroundTime={backgroundTime}
             data={data}
+            forShortcut={forShortcut}
+            isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}
             openVerifiedSheet={openVerifiedSheet}
+            profileID={profileID}
             profileNudgePrompted={profileNudgePrompted}
             schmoozeMatch={() => schmoozeMatch(false)}
             scrollPercent={scrollPercent}
             setActionButtonY={setActionButtonY}
             setPovCardDimensions={setPovCardDimensions}
+            show2xBlocker={show2xBlocker}
             snoozeMatch={() => snoozeMatch(false)}
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
+            onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
+            onPressPopularTag={onPressPopularTag}
             onReportPress={onReportPress}
           />
         </ScrollView>
         <View style={styles.scrollIndicatorWrapper}>
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
-        <Fab
-          floatingButtonOpacity={floatingButtonOpacity}
-          variant={variant}
-          onModalPress={onPressFab}
-        />
+        <Show when={!isPokeProfile}>
+          <Fab
+            floatingButtonOpacity={floatingButtonOpacity}
+            variant={variant}
+            onModalPress={onPressFab}
+          />
+        </Show>
         <Reanimated.View style={actionModalStyle}>
           <ActionModal
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
+            showAICompliment={showAICompliment}
             onClose={hideActionModal}
+            onComplimentPress={() => complimentMatch(showAICompliment)}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}
@@ -618,6 +753,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         </BottomSheet>
         <BottomSheet ref={freeComplimentAddedSheetRef}>
           <FreeComplimentSheet />
+        </BottomSheet>
+        <BottomSheet ref={aiComplimentGuideSheetRef}>
+          <AiComplimentNudgeSheet
+            name={data?.otherUserProfile?.firstName ?? ''}
+            onTapUseAiCompliment={onTapUseAiCompliment}
+          />
         </BottomSheet>
       </Reanimated.View>
     );

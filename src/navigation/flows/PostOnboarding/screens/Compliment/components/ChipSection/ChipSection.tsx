@@ -2,7 +2,6 @@ import { Chip } from '@components';
 import { Animated, FlatList, View } from 'react-native';
 import styles from './styles';
 import { useCallback, useEffect, useRef } from 'react';
-import { SectionType } from '../../types';
 import { useQueryClient } from '@providers';
 import {
   ComplimentItemData,
@@ -11,21 +10,29 @@ import {
 } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { itemProps } from './types';
+import { itemProps, Props } from './types';
+import { colors } from '@foundation';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { SectionType } from '@api/v1';
 
-const ChipSection = () => {
+const ChipSection = ({ eligibleForAiCompliment }: Props) => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
   const tabListRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
+  const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const onPressChip = useCallback(
     (id: SectionType, index: number) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
+        eventType: EventEnum.RizzCenter,
         eventName: 'compliments tab',
         properties: {
-          section: id,
+          tab: id,
+          screen_ab_exp_variant: userType,
+          screen_ab_exp_name: 'ai_compliment_variant',
+          screen_ab_platform: 'Firebase',
+          eligible_for_ai_compliment: eligibleForAiCompliment,
         },
       });
       if (!localComplimentData) return;
@@ -48,7 +55,7 @@ const ChipSection = () => {
         }
       );
     },
-    [localComplimentData, queryClient]
+    [eligibleForAiCompliment, localComplimentData, queryClient, userType]
   );
   const sectionArray = Array.from(
     localComplimentData?.complimentableSections ?? []
@@ -89,6 +96,7 @@ const ChipSection = () => {
         key={details.id}
         isSelected={details.isSelected}
         label={details.title}
+        selectedTextColor={colors.greenShades.gShadesGreen_3}
         onPress={() => onPressChip(details.id, index)}
       />
     );

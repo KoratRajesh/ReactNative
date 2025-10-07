@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   Divider,
   OutlinedText,
   ScreenFrame,
@@ -111,7 +111,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
       </View>
       <Show when={data.premiumDetails.autoRenewEnabled}>
         <View style={styles.buttonWrapper}>
-          <BaseButton
+          <PrimaryButton
             label="Cancel Subscription"
             onPress={() => {
               logEvent('Cancel my subscription');

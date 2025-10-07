@@ -3,9 +3,15 @@ const colors = {
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   common: {
+    white_11: '#FFFFFF1C',
     white: '#FFFFFF',
     black: '#000000',
     transparent: 'transparent',
+    lowOpacityBlack: '#00000099',
+    // black_80: '#050505B3',
+    black_rgba: 'rgba(5, 5, 5, 0.5)',
+    white_50: '#FFFFFF80',
+    black_20: '#05050515',
   },
   others: {
     paleBlue: '#D9EEFB',
@@ -25,6 +31,10 @@ const colors = {
     green: '#0E393C',
     blueDisabled: '#D6E5EF',
     lightBlack: '#00000099',
+    iconBackgorundPrimary: '#083858',
+    modalBackground: '#000000B3',
+    greyish: '#C0D8E7',
+    lightGreyish: '#D8ECF8',
   },
   typography: {
     vampireBlack: '#050505',
@@ -34,10 +44,13 @@ const colors = {
     blueDisabled: '#9CC3DE',
     blueDisabled_2: '#7DAECE',
     typoWhite: '#FFFFFF',
+    blueDivText: '#4080AA',
   },
   divider: {
     dividerWhiteDiv: '#E1EDF4',
     dividerBlueDiv: '#BDD5E5',
+    dividerDark: '#4080AA',
+    dividerGreenDiv: '#E5EEC8',
   },
   greenShades: {
     matchRecCard: '#D7EB9B',
@@ -54,6 +67,7 @@ const colors = {
     gShadesGreen_9: '#EDFAC5',
     gShadesGreen_10: '#FAFFEB',
     greenBorderDark: '#1A3239',
+    neonGreen: '#04242A',
   },
   monoVariants: {
     chillGrey_1: '#F5F5F5',
@@ -64,6 +78,7 @@ const colors = {
   },
   primary: {
     yaleBlue: '#0F5E92',
+    blueShadesBlue_0: '#071C2C',
     blueShadesBlue_1: '#0D3B5C',
     blueShadesBlue_2: '#0C476F',
     blueShadesBlue_3: '#0E5E91',
@@ -75,6 +90,7 @@ const colors = {
     blueShadesBlue_9: '#DBEEFC',
     blueShadesBlue_10: '#EDF6FF',
     blueShadesBlue_11: '#F5FAFF',
+    blueShades_12: '#083A44',
     greenPrimary: '#62D9B2',
   },
   secondary: {

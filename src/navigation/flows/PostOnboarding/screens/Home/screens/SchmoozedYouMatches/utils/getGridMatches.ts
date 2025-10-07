@@ -1,7 +1,7 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import { SyBucket } from '@api/v5/matches/types';
 
-const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED'];
+const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED', 'POKE'];
 // Utility to fill remaining slots using compliments if likes are exhausted
 
 const getDistributedSlots = (

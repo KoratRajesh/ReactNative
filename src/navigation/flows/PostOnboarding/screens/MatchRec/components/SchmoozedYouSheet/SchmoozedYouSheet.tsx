@@ -1,17 +1,29 @@
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, View, Animated as RnAnimated } from 'react-native';
-import Animated from 'react-native-reanimated';
+import {
+  ActivityIndicator,
+  View,
+  Animated as RnAnimated,
+  Pressable,
+} from 'react-native';
+import Animated, {
+  runOnJS,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 
 import {
-  BaseButton,
+  ArrowIcon,
   CircularProgress,
+  CrossIcon,
   OutlinedText,
+  PrimaryButton,
+  ProgressBar,
   ScreenFrame,
   Show,
   StyledText,
 } from '@components';
-import { useFetchAvailableItems } from '@hooks';
+import { useFetchAvailableItems, useFetchInitData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 
@@ -22,28 +34,56 @@ import { AnimatedRings } from '../../../ReactToMatch/components';
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const SchmoozedYouSheet = ({
+  navigateToShortcutNextProfile,
   navigateToSwipeMemes,
   name,
   photoUrl,
   metaText,
   action,
   userId,
+  showClose,
+  onClose,
+  forShortcut,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const opacity = useRef(new RnAnimated.Value(0));
-
+  const { data: initData } = useFetchInitData();
   const { data: availableItems } = useFetchAvailableItems();
+  const progress = useSharedValue(100);
 
   const navigateToMemes = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Swipe memes button',
-      properties: {
-        userId,
-      },
-    });
-    if (navigateToSwipeMemes) {
-      navigateToSwipeMemes();
+    if (forShortcut) {
+      if (navigateToShortcutNextProfile) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchSuccessScreen,
+          eventName: 'CTA clicked',
+          properties: {
+            type: 'Next profile',
+          },
+        });
+        navigateToShortcutNextProfile();
+      }
+    } else if (action == 'poke') {
+      navigateToShortcutNextProfile?.();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchSuccessScreen,
+        eventName: 'CTA clicked',
+        properties: {
+          type: 'See Next profile',
+          gender: initData?.gender,
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Swipe memes button',
+        properties: {
+          userId,
+        },
+      });
+      if (navigateToSwipeMemes) {
+        navigateToSwipeMemes();
+      }
     }
   };
 
@@ -65,13 +105,53 @@ const SchmoozedYouSheet = ({
     }).start();
   }, []);
 
+  useEffect(() => {
+    // Start the progress animation
+    progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
+      if (
+        isFinished &&
+        (forShortcut || action == 'poke') &&
+        navigateToShortcutNextProfile
+      ) {
+        runOnJS(navigateToShortcutNextProfile)();
+      }
+    });
+  }, [action, forShortcut, navigateToShortcutNextProfile, progress]);
+
   return (
     <ScreenFrame colors={BACKGROUND}>
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <View style={styles.headerWrapper}>
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
-          </OutlinedText>
+      <View style={styles.wrapper}>
+        <View style={{ gap: dimensions[3] }}>
+          <View style={[styles.headerWrapper, wrapperStyles]}>
+            <View style={styles.topHearts}>
+              <FastImage
+                source={require('@images/match-recommendation-screen/hearts-header.webp')}
+                style={{ flex: 1 }}
+              />
+            </View>
+            <Show when={showClose}>
+              <Pressable style={styles.closeButton} onPress={onClose}>
+                <CrossIcon color={colors.primary.yaleBlue} size={20} />
+              </Pressable>
+            </Show>
+            <OutlinedText shadowVariant="lg" variant="h2-pro">
+              {action === 'superlike'
+                ? 'Supervibed'
+                : action == 'poke'
+                ? 'Poked'
+                : 'Schmoozed'}
+            </OutlinedText>
+          </View>
+          <Show when={forShortcut || action == 'poke'}>
+            <ProgressBar
+              backgroundColor={colors.greenShades.gShadesGreen_10}
+              borderRadius={0}
+              color={colors.greenShades.greenDull1}
+              isDamped={false}
+              progress={progress}
+              variant="xs"
+            />
+          </Show>
         </View>
         <Show
           fallback={<ActivityIndicator animating size={'large'} />}
@@ -80,7 +160,12 @@ const SchmoozedYouSheet = ({
           <>
             <View style={{ gap: 20, flexDirection: 'column' }}>
               <StyledText style={{ textAlign: 'center' }} variant="h3">
-                You {action === 'superlike' ? 'supervibed with' : 'schmoozed'}{' '}
+                You{' '}
+                {action === 'superlike'
+                  ? 'supervibed with'
+                  : action == 'poke'
+                  ? 'poked'
+                  : 'schmoozed'}{' '}
                 {name}
               </StyledText>
               <AnimatedRings colorScheme="green">
@@ -91,6 +176,8 @@ const SchmoozedYouSheet = ({
                     source={
                       action === 'superlike'
                         ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                        : action == 'poke'
+                        ? require('@images/match-recommendation-screen/pokedBadge.webp')
                         : require('@images/match-recommendation-screen/schmoozeBadge.webp')
                     }
                   />
@@ -126,12 +213,21 @@ const SchmoozedYouSheet = ({
             <StyledText variant="b1-m">Supervibe left</StyledText>
           </View>
         </Show>
-        <Show when={!!navigateToSwipeMemes}>
+        <Show when={!!navigateToSwipeMemes || !!navigateToShortcutNextProfile}>
           <View style={{ flex: 1 }}>
-            <BaseButton
-              label="Swipe Memes"
+            <PrimaryButton
+              iconPosition="right"
               size="lg"
-              variant="gradientBlue"
+              icon={
+                forShortcut || action == 'poke' ? (
+                  <ArrowIcon color={colors.common.white} size={12} />
+                ) : null
+              }
+              label={
+                forShortcut || action == 'poke'
+                  ? 'See next profile'
+                  : 'Swipe Memes'
+              }
               onPress={navigateToMemes}
             />
           </View>

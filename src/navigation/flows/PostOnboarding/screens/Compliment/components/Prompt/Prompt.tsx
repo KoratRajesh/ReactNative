@@ -48,12 +48,12 @@ const Prompt = ({ bioPromptResponses, index }: Props) => {
   };
 
   const setComplimentData = useCallback(
-    (currentItem: IPrompt) => {
+    (currentItem: IPrompt, itemIndex: number) => {
       if (!currentItem) return;
       const { prompt, response } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
-          id: 0,
+          id: itemIndex,
           meta: {
             bio: response,
             prompt,
@@ -79,22 +79,23 @@ const Prompt = ({ bioPromptResponses, index }: Props) => {
       }
       if (!viewableItems.length) return;
       const currentItem = viewableItems[0].item as IPrompt;
+      const currentIndex = viewableItems[0].index;
       if (!currentItem) return;
 
-      setComplimentData(currentItem);
+      setComplimentData(currentItem, currentIndex);
     },
     [setComplimentData]
   );
 
   useEffect(() => {
     if (bioPromptResponses.length > 0 && firstTimeRef.current) {
-      setComplimentData(bioPromptResponses[index]);
+      setComplimentData(bioPromptResponses[index], index);
       firstTimeRef.current = false;
     }
   }, [bioPromptResponses, index, setComplimentData]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: number;
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({

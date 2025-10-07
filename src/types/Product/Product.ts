@@ -1,4 +1,39 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type PurchaseFlowSourceName =
+  | 'Profilerec Supervibes'
+  | 'Profilerec Compliments'
+  | 'Match Chatroom'
+  | 'Popular profile'
+  | 'FAQ'
+  | 'Empty Chats Tab'
+  | 'Meme Exhaustion'
+  | 'TwoX Profiles Card'
+  | 'Empty Schmoozed You Tab'
+  | 'Shortcut screen'
+  | 'Rematch screen'
+  | 'Memes Exhaustion'
+  | 'Shortcut Nudge'
+  | 'Profilerec Poke'
+  | 'Profile Landing Page'
+  | 'Profile Landing Page Offer'
+  | 'Boost Profile Meme Intro Card'
+  | 'Profile Boost Ended Modal'
+  | 'Boost Upsell Nudge';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type ExhaustionFlowSourceName =
+  | 'Compliment Exhaustion'
+  | 'Supervibe Exhaustion';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type PremiumDiscountFlowSourceName =
+  | 'Subscription Offer Bottom Sheet (Supervibe drop off)'
+  | 'Subscription Offer Bottom Sheet (Compliment drop off)';
+
+export type ShortcutFlowSourceName = 'Shortcut drop off';
+
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
   | 'CHOCOLATE'
@@ -14,7 +49,11 @@ export type NormalPurchasableGroupTypes =
   | 'READ_RECEIPT'
   | 'SUBSCRIPTION'
   | 'SUPERLIKE'
-  | 'TWO_X_MEMES';
+  | 'SHORTCUT_PROFILE'
+  | 'TWO_X_MEMES'
+  | 'POKE'
+  | 'BOOST_PROFILE'
+  | 'REMATCH';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
@@ -24,32 +63,9 @@ export interface CardMetaItemRaw {
   title_desc: string;
 }
 
-export interface ProductsRaw {
-  google_playstore: StoreRaw;
-  apple_appstore: StoreRaw;
-  free_premium: StoreRaw;
-  card_meta: {
-    subscription?: ProductCardMetaRaw;
-    superlike?: ProductCardMetaRaw;
-    compliment?: ProductCardMetaRaw;
-    two_x_memes?: ProductCardMetaRaw;
-    read_receipt?: ProductCardMetaRaw;
-  };
-}
 export type ProductCardMetaRaw = {
   item_desc_url: string;
 };
-export interface OfferProductsRaw {
-  google_playstore: StoreRaw;
-  apple_appstore: StoreRaw;
-  card_meta: {
-    compliment?: CardMetaItemRaw;
-    superlike?: CardMetaItemRaw;
-    subscription?: CardMetaItemRaw;
-    two_x_memes?: CardMetaItemRaw;
-    read_receipt?: CardMetaItemRaw;
-  };
-}
 
 export interface StoreRaw {
   consumable: SKURaw[];
@@ -117,10 +133,6 @@ export type BaseplanOfferRaw = {
   price_per_unit_before_discount: number;
 };
 
-export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
-export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw> & {
-  hasOffers: boolean;
-};
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type BaseplanOffer = CamelCasedPropertiesDeep<BaseplanOfferRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;

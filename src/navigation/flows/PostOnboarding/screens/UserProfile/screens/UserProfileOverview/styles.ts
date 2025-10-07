@@ -21,6 +21,11 @@ const styles = StyleSheet.create({
     paddingRight: dimensions[5],
     paddingTop: 4,
   },
+  offerWrapper: {
+    bottom: 28,
+    left: 20,
+    position: 'absolute',
+  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.transparent,
@@ -53,16 +58,11 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[7],
   },
   purchaseCardWrap: {
-    paddingHorizontal: dimensions[5],
+    // paddingHorizontal: dimensions[5],
     paddingTop: dimensions[7],
   },
   spacingView: {
     height: 28,
-  },
-  valentineOfferWrapper: {
-    bottom: 28,
-    left: 20,
-    position: 'absolute',
   },
   viewHeight: {
     height: 20,
@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   yoursubscriptionTitle: {
     color: colors.typography.vampireBlack,
     paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
   },
 });
 

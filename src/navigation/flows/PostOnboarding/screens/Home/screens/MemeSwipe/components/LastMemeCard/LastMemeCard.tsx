@@ -1,15 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PrimaryButton, StyledText, UnlockIcon } from '@components';
-import { Modal, Platform, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import {
-  useAppAssets,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useUserDetailsQuery,
-} from '@hooks';
+import { PurchasableGroupTypes } from '@types';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useEffect, useMemo, useState } from 'react';
 
 import CardFrame from '../CardFrame';
@@ -69,7 +63,7 @@ const genderMap = {
   'Non-Binary': 'two-x-nb',
 };
 
-const LastMemeCard = ({ variant, isFirstCard }: Props) => {
+const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
@@ -95,22 +89,22 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const { data: offerLimits } = useFetchOfferLimits();
-  const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
-  const onOfferPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    didBuyAnything: boolean
-  ) => {
-    if (!didBuyAnything) return;
-    setIsInvoiceModalVisible(true);
-    setType(type);
-    setInvoiceTitle(label);
-    queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.SwipeableMemes(),
-    });
-  };
+  // const { data: offerLimits } = useFetchOfferLimits();
+  // const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
+  // const onOfferPaymentSuccess = (
+  //   type: PurchasableGroupTypes | '',
+  //   label: string,
+  //   didBuyAnything: boolean
+  // ) => {
+  //   if (!didBuyAnything) return;
+  //   setIsInvoiceModalVisible(true);
+  //   setType(type);
+  //   setInvoiceTitle(label);
+  //   queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+  //   queryClient.invalidateQueries({
+  //     queryKey: QueryKeyGenerator.SwipeableMemes(),
+  //   });
+  // };
 
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
@@ -126,23 +120,23 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
-      const isEligible = checkForSubscriptionOfferEligibility();
-      if (
-        (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-        isEligible &&
-        Platform.OS !== 'ios'
-      ) {
-        setTimeout(() => {
-          navigation.navigate('PremiumDiscount', {
-            groupType: 'TWO_X_MEMES',
-            fromScreen: OfferVisibleOn.MEME_SWIPE,
-            matchId: -1,
-            onSuccess: onOfferPaymentSuccess,
-            source:
-              'Subscription Offer Bottom Sheet (Meme Exhaustion drop off)',
-          });
-        }, 1000);
-      }
+      // const isEligible = checkForSubscriptionOfferEligibility();
+      // if (
+      //   (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+      //   isEligible &&
+      //   Platform.OS !== 'ios'
+      // ) {
+      //   setTimeout(() => {
+      //     navigation.navigate('PremiumDiscount', {
+      //       groupType: 'TWO_X_MEMES',
+      //       fromScreen: OfferVisibleOn.MEME_SWIPE,
+      //       matchId: -1,
+      //       onSuccess: onOfferPaymentSuccess,
+      //       source:
+      //         'Subscription Offer Bottom Sheet (Meme Exhaustion drop off)',
+      //     });
+      //   }, 1000);
+      // }
     }
   };
 
@@ -153,7 +147,10 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Get 2x memes v2',
-        properties: { variant },
+        properties: {
+          variant,
+          exhaustion_limit: exhaustionLimit,
+        },
       });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -191,10 +188,11 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
         properties: {
           enough_profiles: exhaustionEnoughProfiles,
           cta_variant: buttonTitle.toLowerCase(),
+          exhaustion_limit: exhaustionLimit,
         },
       });
     }
-  }, [buttonTitle, exhaustionEnoughProfiles, isFirstCard]);
+  }, [buttonTitle, exhaustionEnoughProfiles, exhaustionLimit, isFirstCard]);
 
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
@@ -211,7 +209,7 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
           <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
             <FastImage
               resizeMode="contain"
-              source={require('@images/user-profile/two-x-profile.webp')}
+              source={require('@images/match-recommendation-screen/two-x-profile.webp')}
               style={styles.logo}
             />
             <View style={styles.bottomContentWrapper}>

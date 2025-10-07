@@ -221,7 +221,7 @@ const FilterList = ({
   }, [selectedChip, visibleFilters]);
 
   return (
-    <View>
+    <View style={styles.wrapper}>
       <FlatList
         ref={flatlistRef}
         horizontal

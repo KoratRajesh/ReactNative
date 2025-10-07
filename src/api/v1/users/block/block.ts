@@ -1,6 +1,7 @@
 import { fetcher, getHeaders } from '@api/utils';
 
-import { BlockReportPayload } from './types';
+import { BlockReportPayload, ReportMatchAPIResponse } from './types';
+import { transformAvailableItemsData } from '@api/v1/products/utils';
 
 const PATH_PREFIX = '/v2/users';
 
@@ -42,8 +43,13 @@ const blockAndReportUser = async ({
       reported_from_flow: reportedFromFlow,
     };
   }
+  if (reportedFromFlow === 'expired_match') {
+    rawPayload = {
+      reported_from_flow: reportedFromFlow,
+    };
+  }
 
-  const { success } = await fetcher<{ success: boolean }>(
+  const { data } = await fetcher<ReportMatchAPIResponse>(
     `${PATH_PREFIX}/block/${userId}`,
     {
       body: JSON.stringify(rawPayload),
@@ -51,7 +57,9 @@ const blockAndReportUser = async ({
       method: 'POST',
     }
   );
-  return { success };
+  return data?.purchased_item_details
+    ? transformAvailableItemsData(data.purchased_item_details)
+    : null;
 };
 
 export { blockAndReportUser };

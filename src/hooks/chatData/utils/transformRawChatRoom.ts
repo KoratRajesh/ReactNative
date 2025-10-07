@@ -57,10 +57,13 @@ function transformRawChatRoom(
     userList: transformUserList(rawChatRoom.users),
     archived: rawChatRoom.archived ?? [],
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
+    dismissedUserIds: rawChatRoom.dismissed_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
     activatedReadReceipts: rawChatRoom.activated_read_receipts,
     shownReadReceiptPrompt: rawChatRoom.shown_read_receipt_prompt,
+    shownReadReceiptSecondNudge: rawChatRoom.shown_read_receipt_second_nudge,
+    readReceiptPromptTimestamps: rawChatRoom.read_receipt_prompt_timestamps,
     seenPickupLineNudge: rawChatRoom.seen_pickup_line_nudge ?? [],
     isInputDisabled: rawChatRoom.is_input_disabled ?? false,
   } satisfies Omit<ChatRoomBase, 'type'>;
@@ -92,6 +95,8 @@ function transformRawChatRoom(
         type,
         humorMatchPercentage: rawChatRoom.humor_match_percentage,
         u1MatchActionType: rawChatRoom.u1_match_action_type,
+        expireAfter: rawChatRoom.expire_after,
+        activatedRematch: rawChatRoom.activated_rematch,
         matchReasonList: rawChatRoom.match_reasons
           ? transformMatchReason(rawChatRoom.match_reasons)
           : [],

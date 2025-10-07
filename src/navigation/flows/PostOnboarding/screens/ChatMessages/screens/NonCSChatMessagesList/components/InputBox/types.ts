@@ -20,6 +20,7 @@ export interface Props {
   onPressChatAssistant?: () => void;
   onShowKeyboard?: () => void;
   onHideKeyboard?: () => void;
+  prefilledInput?: string;
 }
 
 export interface GifSendButtonProps extends Props {

@@ -941,7 +941,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
                   "gallery",
                   result.imagePath,
                   result.embeddings,
-                  result.photoTimestamp,
+                  result.photoTimestamp
               )
           }
       }

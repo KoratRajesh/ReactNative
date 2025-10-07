@@ -3,13 +3,13 @@ import { Divider, Show, StyledText } from '@components';
 import { Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
+import { useFetchAvailableItems, useShortcutConfigInfo } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
 import styles from './styles';
-import { useFetchAvailableItems } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
@@ -29,39 +29,74 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
 
     const chips = [
       {
+        id: 6,
+        groupType: 'POKE',
+        label: `${Math.max(data.itemsAvailable.poke, 0)} left`,
+        source: require('@images/poke/poke.webp'),
+        isVisible: !hasPremium && data.itemsAvailable.poke > 0,
+      },
+      {
+        id: 7,
+        groupType: 'BOOST_PROFILE',
+        label: `${Math.max(data.itemsAvailable.boostProfile, 0)} left`,
+        source: require('@images/profile-boost/profile-boost-icon.webp'),
+        isVisible: data.itemsAvailable.boostProfile > 0,
+      },
+      {
         id: 0,
-        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
-        source: require('@images/user-profile/SuperlikeCircle.webp'),
-        groupType: 'SUPERLIKE',
-        isVisible: data.itemsAvailable.superlike > 0,
+        groupType: 'SHORTCUT_PROFILE',
+        label: `${Math.max(data.itemsAvailable.shortcutProfile, 0)} left`,
+        source: require('@images/shortcut/purchase-shortcut.webp'),
+        isVisible: data.itemsAvailable.shortcutProfile > 0,
       },
       {
         id: 1,
         label: `${Math.max(data.itemsAvailable.compliment, 0)} left`,
         source: require('@images/user-profile/ThunderCircle.webp'),
         groupType: 'COMPLIMENT',
-        isVisible: data.itemsAvailable.compliment > 0,
+        isVisible: data.itemsAvailable.compliment > 0 || hasPremium,
       },
       {
         id: 2,
-        groupType: 'TWO_X_MEMES',
-        label: twoXMemes,
-        source: require('@images/user-profile/two-x-profile.webp'),
-        isVisible: data.itemsAvailable.twoXMemes > 0,
+        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
+        source: require('@images/user-profile/SuperlikeCircle.webp'),
+        groupType: 'SUPERLIKE',
+        isVisible: data.itemsAvailable.superlike > 0 || hasPremium,
       },
       {
         id: 3,
+        groupType: 'TWO_X_MEMES',
+        label: twoXMemes,
+        source: require('@images/match-recommendation-screen/two-x-profile.webp'),
+        isVisible: data.itemsAvailable.twoXMemes > 0,
+      },
+      {
+        id: 4,
         groupType: 'READ_RECEIPT',
         label: `${Math.max(data.itemsAvailable.readReceipt, 0)} left`,
         source: require('@images/common/read-receipt-icon.webp'),
         isVisible: data.itemsAvailable.readReceipt > 0,
       },
+      {
+        id: 5,
+        groupType: 'REMATCH',
+        label: `${Math.max(data.itemsAvailable.rematch, 0)} left`,
+        source: require('@images/common/re-match.webp'),
+        isVisible: data.itemsAvailable.rematch > 0,
+      },
     ];
     return chips;
-  }, [data]);
+  }, [data, hasPremium]);
+
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(
+    () => eligiblePlans.length > 0,
+    [eligiblePlans.length]
+  );
 
   const navigateToPricing = useCallback(
     (groupType) => {
+      if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -81,7 +116,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         },
       });
     },
-    [navigation, onSuccess]
+    [isShortcutAvailable, navigation, onSuccess]
   );
 
   const renderProductChips = chipsData.map((chip) => (
@@ -102,8 +137,25 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >
+        {isShortcutAvailable &&
+        (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
+          <PremiumChip
+            forShortcut
+            onPress={() => {
+              navigation.navigate('Monetization', {
+                screen: 'Pricing',
+                params: {
+                  groupType: 'SHORTCUT_PROFILE',
+                  isSwipeable: false,
+                  source: 'Profile Landing Page',
+                },
+              });
+            }}
+          />
+        ) : null}
         {!hasPremium ? (
           <PremiumChip
+            forShortcut={false}
             onPress={() => {
               navigation.navigate('Monetization', {
                 screen: 'Pricing',
@@ -111,6 +163,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
                   groupType: 'SUBSCRIPTION',
                   isSwipeable: true,
                   source: 'Profile Landing Page',
+                  onSuccess: onSuccess,
                 },
               });
             }}

@@ -1,2 +1,3 @@
 export { default as PricingScreen } from './Pricing';
-export { default as OfferScreen } from './Offer';
+export { default as ExhaustionOffers } from './ExhaustionOffers';
+export { default as OffersScreen } from './OffersScreen';

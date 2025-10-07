@@ -13,7 +13,7 @@ import { borderRadii, borderWidths } from '@foundation';
 
 import type { Props } from './types';
 import useButtonStyleProps from './useButtonStyleProps';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 const PrimaryButton = ({
   icon,
@@ -27,6 +27,7 @@ const PrimaryButton = ({
   iconPosition = 'left',
   textColor,
   borderWidth,
+  customChild,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -59,7 +60,8 @@ const PrimaryButton = ({
     icon
   );
 
-  const textVariant = size === 'sm' ? 'b2-m' : size === 'md' ? 'b1-m' : 'h4';
+  const textVariant =
+    size === 'sm' ? 'b2-m' : size === 'md' || size === 'm2' ? 'b1-m' : 'h4';
   const labelStyle = {
     color: textColor
       ? textColor
@@ -70,13 +72,15 @@ const PrimaryButton = ({
   const borderMap = {
     xl: borderRadii.md,
     lg: borderRadii.md,
-    md: borderRadii.full,
-    sm: borderRadii.full,
+    md: 18, //height is 36
+    m2: 16, //height is 28
+    sm: 12, //height is 24
   };
 
   const borderWidthMap = {
     xl: 0,
     lg: 0,
+    m2: borderWidth ?? borderWidths.normal,
     md: borderWidth ?? borderWidths.normal,
     sm: borderWidth ?? borderWidths.normal,
   };
@@ -111,19 +115,28 @@ const PrimaryButton = ({
             contentWrapperStyle,
             {
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
-              gap: size === 'sm' ? 4 : 8,
-              paddingHorizontal: 12,
+              gap: size === 'sm' ? 4 : size === 'm2' ? 6 : 8,
+              paddingHorizontal: size === 'm2' ? 8 : 12,
             },
           ]}
         >
-          {renderedIcon ?? (
-            <AnimatedIconColorProvider colorValue={animatedContentColor}>
-              {renderedIcon}
-            </AnimatedIconColorProvider>
-          )}
-          <StyledText style={labelStyle} variant={textVariant}>
-            {label}
-          </StyledText>
+          <Show
+            when={customChild !== undefined}
+            fallback={
+              <>
+                {renderedIcon ?? (
+                  <AnimatedIconColorProvider colorValue={animatedContentColor}>
+                    {renderedIcon}
+                  </AnimatedIconColorProvider>
+                )}
+                <StyledText style={labelStyle} variant={textVariant}>
+                  {label}
+                </StyledText>
+              </>
+            }
+          >
+            {customChild}
+          </Show>
         </Animated.View>
       </AnimatedShadowView>
     </Pressable>

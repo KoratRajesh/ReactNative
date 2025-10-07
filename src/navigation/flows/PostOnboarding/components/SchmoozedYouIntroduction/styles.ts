@@ -1,11 +1,10 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   divider: {
@@ -15,8 +14,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   heartIcon: {
-    alignSelf: 'center',
-    position: 'absolute',
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: borderRadii.full,
+    bottom: -12,
+    height: 46,
+    justifyContent: 'center',
   },
   imageWrapper: {
     alignSelf: 'center',
@@ -30,17 +34,19 @@ const styles = StyleSheet.create({
     top: 57 + (Dimensions.get('screen').width - 40) / 2 - 124,
     width: 199,
   },
-  innerWrapper: {
+  innerWrap: {
     alignSelf: 'center',
     backgroundColor: colors.common.white,
     borderRadius: 12,
-
-    bottom: 80,
     gap: dimensions[5],
     paddingHorizontal: 20,
     paddingVertical: 20,
-    position: 'absolute',
+    top: 6,
     width: Dimensions.get('screen').width - 40,
+  },
+  innerWrapper: {
+    alignSelf: 'center',
+    position: 'absolute',
   },
   lottie: {
     alignSelf: 'center',
@@ -57,11 +63,9 @@ const styles = StyleSheet.create({
     color: colors.primary.yaleBlue,
   },
   tooltip: {
-    alignSelf: 'center',
-    bottom: 66,
+    aspectRatio: 1,
     height: 20,
-    position: 'absolute',
-    width: 20,
+    left: 12,
   },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(70),

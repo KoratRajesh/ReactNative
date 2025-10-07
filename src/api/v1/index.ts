@@ -17,3 +17,4 @@ export * from './rewards';
 export * from './attribution';
 export * from './tags';
 export * from './meme-insights';
+export * from './match-assistant';

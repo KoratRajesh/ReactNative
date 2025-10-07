@@ -103,7 +103,7 @@ const BehaviorScoreCard = ({
           fallback={
             <AnimatedLottieView
               autoPlay
-              cacheComposition={false}
+              cacheComposition
               loop={false}
               source={require('@lottie/behaviour-score/calculating-score.json')}
               style={styles.lottie}

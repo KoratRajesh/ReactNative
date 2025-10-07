@@ -1,4 +1,4 @@
-import { InitData, UserAppConfig } from '@types';
+import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -8,8 +8,10 @@ import {
 import {
   PendingMatchQueryData,
   SYFiltersData,
+  ShortcutProfilesQueryData,
   useAuth,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   useFetchSyBucketData,
   useInitDataMutation,
   useUserDetailsQuery,
@@ -20,10 +22,12 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import { MetaInfoStorageKeys } from '@storage';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { primitiveStorage } from '@storage';
 import { useCallback } from 'react';
@@ -53,6 +57,9 @@ const useReactToMatchMutation = ({
   const { toggleVerificationFilter } = useFetchSyBucketData();
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
+  });
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
   });
   const queryClient = useQueryClient();
 
@@ -104,13 +111,60 @@ const useReactToMatchMutation = ({
     const newData = { ...oldData };
     queryClient.setQueryData(QueryKeyGenerator.PendingMatches(), () => ({
       ...newData,
-      pendingMatchList: oldData.pendingMatchList.filter(
+      pendingMatchList: oldData.pendingMatchList?.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
-      schmoozedYouList: oldData.schmoozedYouList.filter(
+      schmoozedYouList: oldData.schmoozedYouList?.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
     }));
+  };
+
+  const checkIfEmptyThenRefetch = () => {
+    const previousData = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const data = previousData?.pages;
+    if (data?.length) {
+      const lastPage = data[data.length - 1];
+      const restCount = lastPage?.pendingMatchesTotalCount ?? 0;
+      if (restCount === 0) {
+        refetchShortcuts();
+      }
+    }
+  };
+
+  const updateShortcutMatches = (matchId: number) => {
+    queryClient.setQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => {
+            const filteredPending = page.pendingMatchList?.filter(
+              (match) => match.otherUserProfile.userId !== matchId
+            );
+            const removedCount =
+              page.pendingMatchList.length - filteredPending.length;
+            return {
+              ...page,
+              pendingMatchList: filteredPending,
+              pendingMatchesTotalCount: Math.max(
+                0,
+                page.pendingMatchesTotalCount - removedCount
+              ),
+            };
+          }),
+        };
+      }
+    );
+  };
+
+  const refetchShortcuts = () => {
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
+    });
   };
 
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
@@ -122,7 +176,7 @@ const useReactToMatchMutation = ({
         newData.bucketedSyMatches = newData.bucketedSyMatches.map((bucket) => {
           return {
             ...bucket,
-            matches: bucket.matches.filter(
+            matches: bucket.matches?.filter(
               (item) => item.otherUserProfile.userId !== matchId
             ),
           };
@@ -171,7 +225,7 @@ const useReactToMatchMutation = ({
         if (!data) return data;
         return {
           ...data,
-          recentMatches: data.recentMatches.filter(
+          recentMatches: data.recentMatches?.filter(
             (match) => match.otherUserProfile.userId !== matchId
           ),
         };
@@ -197,7 +251,9 @@ const useReactToMatchMutation = ({
     },
 
     onMutate: (variables) => {
-      if (variables.payload.screenType === 'PENDING_MATCH') {
+      if (variables.payload.screenType === 'SHORTCUT') {
+        updateShortcutMatches(variables.matchId);
+      } else if (variables.payload.screenType === 'PENDING_MATCH') {
         primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
         primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
         updateMatchesCache('PENDING_MATCH', 'pendingMatches', variables);
@@ -257,11 +313,26 @@ const useReactToMatchMutation = ({
       if (onSuccess) {
         onSuccess(data, payload, context);
       }
+      if (payload.payload.screenType === 'SHORTCUT') {
+        checkIfEmptyThenRefetch();
+      }
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
           const itemsAllocated = {
+            poke:
+              data.itemsAllocated?.poke >= 0
+                ? data.itemsAllocated?.poke
+                : oldData.itemsAllocated?.poke,
+            boostProfile:
+              data.itemsAllocated?.boostProfile >= 0
+                ? data.itemsAllocated?.boostProfile
+                : oldData.itemsAllocated?.boostProfile,
+            shortcutProfile:
+              data.itemsAllocated?.shortcutProfile >= 0
+                ? data.itemsAllocated?.shortcutProfile
+                : oldData.itemsAllocated?.shortcutProfile,
             compliment:
               data.itemsAllocated?.compliment >= 0
                 ? data.itemsAllocated?.compliment
@@ -278,6 +349,10 @@ const useReactToMatchMutation = ({
               data.itemsAllocated?.readReceipt >= 0
                 ? data.itemsAllocated?.readReceipt
                 : oldData.itemsAllocated?.readReceipt,
+            rematch:
+              data.itemsAllocated?.rematch >= 0
+                ? data.itemsAllocated?.rematch
+                : oldData.itemsAllocated?.rematch,
             candle:
               data.itemsAllocated?.candle >= 0
                 ? data.itemsAllocated?.candle
@@ -316,6 +391,18 @@ const useReactToMatchMutation = ({
                 : oldData.itemsAllocated?.rose,
           };
           const itemsAvailable = {
+            poke:
+              data.itemsAvailable?.poke >= 0
+                ? data.itemsAvailable?.poke
+                : oldData.itemsAvailable?.poke,
+            boostProfile:
+              data.itemsAvailable?.boostProfile >= 0
+                ? data.itemsAvailable?.boostProfile
+                : oldData.itemsAvailable?.boostProfile,
+            shortcutProfile:
+              data.itemsAvailable?.shortcutProfile >= 0
+                ? data.itemsAvailable?.shortcutProfile
+                : oldData.itemsAvailable?.shortcutProfile,
             compliment:
               data.itemsAvailable?.compliment >= 0
                 ? data.itemsAvailable?.compliment
@@ -332,6 +419,10 @@ const useReactToMatchMutation = ({
               data.itemsAvailable?.readReceipt >= 0
                 ? data.itemsAvailable?.readReceipt
                 : oldData.itemsAvailable?.readReceipt,
+            rematch:
+              data.itemsAvailable?.rematch >= 0
+                ? data.itemsAvailable?.rematch
+                : oldData.itemsAvailable?.rematch,
             candle:
               data.itemsAvailable?.candle >= 0
                 ? data.itemsAvailable?.candle
@@ -397,6 +488,9 @@ const useReactToMatchMutation = ({
             skuId: data.premiumDetails?.skuId
               ? data.premiumDetails?.skuId
               : oldData.premiumDetails?.skuId,
+            items: data.premiumDetails?.items
+              ? data.premiumDetails?.items
+              : oldData.premiumDetails?.items,
           };
           return {
             ...oldData,
@@ -422,6 +516,49 @@ const useReactToMatchMutation = ({
         payload.payload.screenType === 'SCHMOOZED_YOU'
       ) {
         localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
+      }
+
+      if (
+        config &&
+        !config.userAppConfig.boostProfileIntroCardShown &&
+        (products?.data.flowDetails[ProductFlow.PurchaseFlow]?.filter(
+          (item) => item.productDetails[0].groupType === 'BOOST_PROFILE'
+        ).length ?? 0) > 0
+      ) {
+        localUserAppConfig['boostProfileIntroCardShown'] = true;
+        const boostProfileIntroCard: MemeSwipeableItem = {
+          id: -16,
+          hasAudio: false,
+          meta: '',
+          score: 0,
+          type: 'image',
+          tags: [],
+          bucket: 'boost_intro_card',
+          thumbnailUrl: '',
+          blurhash: '',
+          contentUrl: '',
+          isLastItem: false,
+          shareThumbnailUrl: '',
+          shareUrl: '',
+          isPromo: false,
+        };
+        queryClient.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: SwipeableContentQueryData) => {
+            if (!oldData) return oldData;
+            const updatedList = oldData.list.filter(
+              (item) => item.bucket !== 'boost_intro_card'
+            );
+            return {
+              ...oldData,
+              list: [
+                ...updatedList.slice(0, 1),
+                boostProfileIntroCard,
+                ...updatedList.slice(1),
+              ],
+            };
+          }
+        );
       }
 
       if (Object.keys(localUserAppConfig).length > 0) {

@@ -1,7 +1,12 @@
+import * as Crypto from 'expo-crypto';
+import * as FileSystem from 'expo-file-system';
+
+import { BotType, GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import { Dimensions, Image } from 'react-native';
+
+import { Gender } from '@types';
 // videoCache.js
 import { PhotoData } from '@navigation/aiphotopicker/ScanPhotos';
-import * as FileSystem from 'expo-file-system';
-import { Dimensions, Image } from 'react-native';
 
 // Helper function to generate a safe file name from a URL
 const getFileNameFromUrl = (url) => {
@@ -29,6 +34,42 @@ export const convertToProxy = async (url: string) => {
   }
 };
 
+export const getMessageModel = (
+  message: string,
+  type: BotType,
+  sender: number,
+  parentMessageId: string,
+  matchChatRoomId: string,
+  createdChatRoomId: string,
+  conversationId: string,
+  otherUserId: number,
+  retryCount?: number,
+  sectionType?: string
+) => {
+  const messageWithModel: GenieMessageModelRaw = {
+    message_id: Crypto.randomUUID(),
+    message_type: type,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    content: {
+      header: '',
+      messages: [{ text: message, sub_header: '' }],
+      section_type: sectionType,
+    },
+    sender: sender,
+    parent_message_id: parentMessageId,
+    match_chatroom_id: matchChatRoomId,
+    chatroom_id: createdChatRoomId,
+    conversation_id: conversationId,
+    other_user_id: otherUserId,
+    retry_count: retryCount || 0,
+  };
+  return messageWithModel;
+};
+
+export const cleanText = (input: string) => {
+  return input.replace(/[^\p{L}\p{N}\p{Z}]/gu, '');
+};
 export default convertToProxy;
 const monthNames = [
   'January',
@@ -227,3 +268,14 @@ export async function getImageAutoHeightWithAspectRatio(
     return 0;
   }
 }
+
+export const getPronoun = (gender?: Gender) => {
+  if (!gender) {
+    return '';
+  }
+  return gender?.toLowerCase() == 'female'
+    ? 'her'
+    : gender?.toLowerCase() == 'male'
+    ? 'him'
+    : 'them';
+};

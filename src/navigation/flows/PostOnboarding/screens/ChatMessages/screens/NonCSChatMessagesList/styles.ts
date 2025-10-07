@@ -42,18 +42,20 @@ const styles = StyleSheet.create({
   moreButton: {
     transform: [{ rotate: '-90deg' }],
   },
-  timeHrInfo: { color: colors.typography.vampireBlack, flex: 1 },
+  timeHrInfo: { color: colors.typography.vampireBlack, textAlign: 'center' },
   timeInfo: { color: colors.typography.onyx },
   timeLeftInfo: {
+    alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
     flexDirection: 'row',
     gap: dimensions[1],
+    justifyContent: 'center',
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[2],
+    paddingVertical: dimensions[3],
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[2],
+    // gap: dimensions[2],
   },
 });
 

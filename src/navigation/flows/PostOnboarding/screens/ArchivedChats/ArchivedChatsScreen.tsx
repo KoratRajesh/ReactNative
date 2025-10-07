@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -20,8 +20,8 @@ import type {
   NonEmptyChatsCardProps,
   Props,
 } from './types';
-import { Pressable, View } from 'react-native';
-import { dimensions, gridSystem } from '@foundation';
+import { Modal, Pressable, View } from 'react-native';
+import { dimensions, gridSystem, constants } from '@foundation';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import { useEffect, useState } from 'react';
 
@@ -30,13 +30,24 @@ import { FlashList } from '@shopify/flash-list';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
+import RematchUserDeleteModal from '../Home/screens/ChatList/tabs/Matches/components/RematchUserDeleteModal';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const { top, bottom } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const bottomStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
   const realm = useRealm();
 
+  const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
+  const isFocused = useIsFocused();
+  const [userName, setUserName] = useState('');
+
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const { data: selfUserId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -47,15 +58,36 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
+        filteredObjects
+          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+          .filter((chatroom) => {
+            const msLeft =
+              (chatroom?.expireAfter ??
+                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+              Date.now();
+            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+            const hasLastMessage = !!chatroom?.lastMessageDetails;
+            if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+            return true;
+          })
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+          collection
+            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+            .filter((chatroom) => {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed =
+                chatroom.dismissedUserIds?.includes(selfUserId);
+              const hasLastMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+              return true;
+            })
         )
       );
     });
@@ -70,7 +102,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     // return () => {
     //   // Clean up the listener when the component unmounts
     // };
-  }, [realm]);
+  }, [realm, selfUserId]);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsArchivedScreen,
@@ -80,24 +112,63 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+  const onUserDeleted = () => {
+    setShowDeleteUserModal(true);
+  };
 
   const navigateToChatScreen = (data: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
+    chatRoomData?: ChatRoom;
+    userName?: string;
+    userId?: number;
   }) => {
-    navigation.navigate('ChatMessages', {
-      screen: 'NonCSChatMessagesList',
-      params: {
-        chatRoomId: data.chatRoomId,
-        lastMessage: data.lastMessage,
-      },
-    });
+    const chatData = data?.chatRoomData;
+    if (chatData && chatData.type === 'MATCH') {
+      const isDeleted =
+        (chatData.invisibleToUserIds?.length ?? 0) > 0 || chatData.isClosed;
+      const expiryAt =
+        chatData?.expireAfter ??
+        (chatData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS;
+      const msLeft = expiryAt - Date.now();
+      const hasMessage = !!chatData?.lastMessageDetails;
+      const isExpired = !hasMessage && msLeft <= 0;
+      setUserName(data.userName ?? '');
+      if (!isDeleted && isExpired) {
+        navigation.navigate('MatchProfile', {
+          chatRoomId: data.chatRoomId,
+          userId: data.userId ?? -1,
+          showRematch: true,
+          name: data.userName ?? '',
+          lastMessage: chatData?.lastMessageDetails,
+          createdOn: chatData?.createdOn,
+          usermatchType: chatData?.u1MatchActionType,
+          showDeletedModal: onUserDeleted,
+        });
+      } else {
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId: data.chatRoomId,
+            lastMessage: data.lastMessage,
+          },
+        });
+      }
+    } else {
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: data.chatRoomId,
+          lastMessage: data.lastMessage,
+        },
+      });
+    }
   };
 
   return (
     <ScreenFrame screenName="Archived chats screen">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.header}>
+      <View style={[styles.wrapper, bottomStyle]}>
+        <View style={[styles.header, wrapperStyle]}>
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
             onPress={navigateToPrevScreen}
@@ -119,6 +190,19 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
           />
         </Show>
       </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showDeleteUserModal ? isFocused : false}
+      >
+        <RematchUserDeleteModal
+          name={userName}
+          onDismiss={() => {
+            setShowDeleteUserModal(false);
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };
@@ -140,7 +224,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
             paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
           }}
         >
-          <BaseButton label="Go to chats" onPress={onButtonPress} />
+          <PrimaryButton label="Go to chats" onPress={onButtonPress} />
         </View>
       </View>
     </View>
@@ -186,6 +270,9 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
       onTilePress({
         chatRoomId: chatRoomDetails.chatRoomId,
         lastMessage: chatRoomDetails.lastMessageDetails,
+        chatRoomData: chatRoomDetails,
+        userName: otherUser?.firstName ?? '',
+        userId: otherUser?.userId ?? 0,
       });
     };
 
@@ -193,6 +280,13 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
 
+    const isExpired: boolean =
+      chatRoomDetails?.type === 'MATCH' &&
+      !chatRoomDetails?.lastMessageDetails &&
+      (chatRoomDetails?.expireAfter ??
+        (chatRoomDetails?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+        Date.now() <=
+        0;
     const usermatchType: MatchActionType | undefined = (
       chatRoomDetails as Partial<{ u1MatchActionType: MatchActionType }>
     )?.u1MatchActionType;
@@ -202,6 +296,7 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
         <ChatRoomTile
           createdAtTimestamp={chatRoomDetails.createdOn}
           isDeleted={isDeleted}
+          isExpired={isExpired}
           isMessageSentBySelf={isMessageSentBySelf}
           lastMessageDetails={lastMessage}
           matchtype={usermatchType}
@@ -218,14 +313,18 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
       </Pressable>
     );
   };
+  const divider = () => {
+    return (
+      <View style={{ paddingHorizontal: 20 }}>
+        <ChatRoomTileDivider />
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
-      <StyledText style={{ paddingLeft: 20 }} variant="h4">
-        Swipe to restore chats
-      </StyledText>
       <FlashList
-        ItemSeparatorComponent={ChatRoomTileDivider}
+        ItemSeparatorComponent={divider}
         data={list}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item }) => {

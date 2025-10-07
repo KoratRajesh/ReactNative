@@ -1,3 +1,5 @@
+import { MatchProfile } from '@api/v3/matches/types';
+
 export type Props = {
   title: string;
   otherUserId: number;
@@ -6,4 +8,7 @@ export type Props = {
   profileNudgePrompted?: boolean; // not related to ugc
   startTime?: number;
   backgroundTime?: number;
+  show2xBlocker?: boolean;
+  profileID?: number;
+  userProfile?: MatchProfile;
 };

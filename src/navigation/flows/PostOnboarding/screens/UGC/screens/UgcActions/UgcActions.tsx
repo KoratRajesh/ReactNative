@@ -41,8 +41,8 @@ const UgcActions = ({ navigation, route }: Props) => {
         {isFetchingNextPage ? (
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.loader}
           />

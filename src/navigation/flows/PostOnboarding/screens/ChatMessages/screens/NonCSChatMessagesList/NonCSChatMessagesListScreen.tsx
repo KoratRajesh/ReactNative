@@ -18,7 +18,16 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-import { Alert, BackHandler, Keyboard, Modal, View } from 'react-native';
+import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -26,14 +35,17 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  CenterModal,
   LoadingModal,
   MenuHorizontalIcon,
   ScreenFrame,
+  SettingsIcon,
   Show,
   StyledText,
   TimerIcon,
   TopNavIconButton,
 } from '@components';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
 import {
   KeyboardAdjustableFrame,
@@ -51,7 +63,13 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  constants,
+  dimensions,
+} from '@foundation';
 import {
   useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
@@ -59,17 +77,25 @@ import {
   useArchiveChatRoomMutation,
   useAskAssistantMutation,
   useBlockUserMutation,
+  useChatMessagesQuery,
   useChatRoomDetailsQuery,
   useFetchAvailableItems,
   useFetchInitData,
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
+  useOtherUserDetailsQuery,
   useSendSwiggyValentineRewardsMessage,
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
@@ -85,14 +111,29 @@ import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
+import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NewGenieView } from './components/Genie';
+import PagerView, {
+  PagerViewOnPageSelectedEvent,
+} from 'react-native-pager-view';
+import AnimatedLottieView from 'lottie-react-native';
 
+import {
+  LONG_PRESS_LOTTIE_URI,
+  SHOW_COPILOT_VIEW_KEY,
+  USER_CAME_COUNT,
+} from './components/Genie/constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
+  const pagerRef = useRef<PagerView>(null);
+  const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
+  const [messageId, setMessageId] = useState<string>();
+  const [prefilledInput, setPrefilledInput] = useState('');
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -106,7 +147,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
-  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+  const { data, isLoading: chatRoomDetailsLoading } = useChatRoomDetailsQuery({
+    roomId: chatRoomId,
+  });
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -122,6 +165,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
+  const [showLinearGradientBg, setShowLinearGradientBg] = useState(false);
+  const inititalTab = useRef(route.params.selectedTab ?? 0);
+  const [selectedTab, setSelectedTab] = useState(inititalTab.current);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -141,7 +187,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       return true;
     },
   });
-
+  const newGenieViewRef = useRef<{ getMessages: () => unknown }>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -163,6 +209,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const maxLimitPerUser = swiggyCampaign?.maxLimitPerUser ?? 0;
   // const maxLimitPerDay = swiggyCampaign?.maxLimitPerDay ?? 0;
   const today = useMemo(() => new Date().toISOString().split('T')[0], []); // Memoized Today's date in YYYY-MM-DD format
+
+  const openSchmoozeAI = route.params.openSchmoozeAI ?? false;
+  const fromRouteOpenSchmoozeAI = useRef(false);
+
+  useEffect(() => {
+    if (!fromRouteOpenSchmoozeAI.current && openSchmoozeAI) {
+      fromRouteOpenSchmoozeAI.current = true;
+      Keyboard.dismiss();
+      pickupLineBottomSheetRef.current?.present();
+    }
+  }, [openSchmoozeAI]);
 
   // const getMessageCount = async () => {
   //   try {
@@ -255,14 +312,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     isDeleted,
   ]);
 
-  const onHowToRedeemPress = () => {
+  const onHowToRedeemPress = useCallback(() => {
     tapToRevealSheetRef.current?.dismiss();
     setTimeout(() => {
       couponDetailsRef.current?.present();
     }, 400);
-  };
+  }, []);
 
-  const onDismissTapToRevealSheet = () => {
+  const onDismissTapToRevealSheet = useCallback(() => {
     Toast.show({
       type: 'customToast',
       autoHide: false,
@@ -271,7 +328,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
       text1: 'Your Swiggy coupon is saved in the chats section.',
     });
-  };
+  }, []);
 
   const [sessionId, setSessionId] = useState(
     Crypto?.randomUUID() || Math.random().toString()
@@ -287,26 +344,53 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: weMetMutate } = useWeMetMutation();
   const { mutate: hideReadReceiptContainerMutate } =
     useHideReadReceiptContainerMutation();
-
+  const { mutate: hideReadReceiptSecondNudgeMutate } =
+    useHideReadReceiptSecondNudgeMutation();
   const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
     useState(false);
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
-  const otherChatroomUser = userList?.filter(
-    (user) => user.userId !== selfData?.userId
-  ) as ChatRoomUser[];
-  const otherUserData =
-    otherChatroomUser && otherChatroomUser.length > 0
-      ? otherChatroomUser[0]
-      : null;
-  const selfUserData = userList?.filter(
-    (user) => user.userId === selfData?.userId
-  ) as ChatRoomUser[];
+  const otherChatroomUser = useMemo(
+    () =>
+      userList?.filter(
+        (user) => user.userId !== selfData?.userId
+      ) as ChatRoomUser[],
+    [userList, selfData]
+  );
+  const otherUserData = useMemo(
+    () =>
+      otherChatroomUser && otherChatroomUser.length > 0
+        ? otherChatroomUser[0]
+        : null,
+    [otherChatroomUser]
+  );
+  const selfUserData = useMemo(
+    () =>
+      userList?.filter(
+        (user) => user.userId === selfData?.userId
+      ) as ChatRoomUser[],
+    [userList, selfData]
+  );
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
+
+  const rematchInfo = useMemo(() => {
+    const activatedRematch = data?.activatedRematch as
+      | Record<string, number>
+      | undefined;
+    if (!activatedRematch) return undefined;
+    const { userId } = Object.entries(activatedRematch).reduce(
+      (latest, [userId, ts]) =>
+        ts > latest.ts ? { userId: Number(userId), ts } : latest,
+      { userId: null as number | null, ts: -Infinity }
+    );
+    return userId === selfUserId
+      ? `You rematched with ${otherUserData?.firstName ?? ''}`
+      : `${otherUserData?.firstName ?? ''} rematched with you`;
+  }, [data?.activatedRematch, otherUserData?.firstName, selfUserId]);
 
   const isReadReceiptEnabled =
     data &&
@@ -321,20 +405,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !!data?.lastMessageDetails &&
     !isReadReceiptEnabled;
 
-  const navigateToPrevScreen = () => {
-    lastReadMutate({
-      chatRoomId: chatRoomId,
-      isCustomerSupport: false,
-    });
-    markSeenPickupLineNudge();
-    if (route.params.fromSchmoozedYou) {
-      navigation.navigate('Home', { screen: 'SchmoozedYou' });
-    } else {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
-    }
-  };
+  const showSecondReadReceiptNudge =
+    !!data &&
+    canBuyReadReceipt &&
+    !data?.shownReadReceiptSecondNudge?.includes(selfUserId) &&
+    !!data?.lastMessageDetails &&
+    data.lastMessageDetails.senderId === selfUserId &&
+    Date.now() - data.lastMessageDetails.createdAt > 1000 * 60 * 60 * 1 &&
+    !isReadReceiptEnabled &&
+    !showReadReceiptContainer &&
+    Date.now() - (data?.readReceiptPromptTimestamps?.[selfUserId] ?? 0) >
+      1000 * 60 * 60 * 24;
+
   const markSeenPickupLineNudge = useCallback(async () => {
     const chatRoomQuery = firestore()
       .collection('chatrooms_v2')
@@ -359,16 +441,39 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       { merge: true }
     );
   }, [chatRoomId, selfUserId]);
-
-  const logChatroomEvents = ({ eventName }) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName,
-      properties: {
-        chatroomId: chatRoomId,
-      },
+  const navigateToPrevScreen = useCallback(() => {
+    lastReadMutate({
+      chatRoomId: chatRoomId,
+      isCustomerSupport: false,
     });
-  };
+    markSeenPickupLineNudge();
+    if (route.params.fromSchmoozedYou) {
+      navigation.navigate('Home', { screen: 'SchmoozedYou' });
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }
+  }, [
+    chatRoomId,
+    lastReadMutate,
+    route.params.fromSchmoozedYou,
+    navigation,
+    markSeenPickupLineNudge,
+  ]);
+
+  const logChatroomEvents = useCallback(
+    ({ eventName }) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName,
+        properties: {
+          chatroomId: chatRoomId,
+        },
+      });
+    },
+    [chatRoomId]
+  );
 
   useEffect(() => {
     const snapshot = firestore()
@@ -387,15 +492,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     };
   }, [otherUserData?.userId]);
 
-  const type = data?.type;
-  const isArchived = data?.archived?.includes(selfUserId) ?? false;
-  const chatroomType = isArchived
-    ? 'archived'
-    : type === 'MATCH' || type === 'OUTREACH'
-    ? 'matchesAndOutreach'
-    : 'friends';
+  const type = useMemo(() => data?.type, [data]);
+  const isArchived = useMemo(
+    () => data?.archived?.includes(selfUserId) ?? false,
+    [data, selfUserId]
+  );
+  const chatroomType = useMemo(
+    () =>
+      isArchived
+        ? 'archived'
+        : type === 'MATCH' || type === 'OUTREACH'
+        ? 'matchesAndOutreach'
+        : 'friends',
+    [type, isArchived]
+  );
 
-  const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
+  const roomType = useMemo(
+    () => (data?.lastMessageDetails != null ? 'nonEmpty' : 'empty'),
+    [data]
+  );
 
   const shownWeMet = useRef(false);
 
@@ -405,74 +520,96 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   };
 
-  const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Archive Button',
-      properties: { chatRoomId, openedVia: from },
-    });
-    bottomMenuSheetRef.current?.dismiss();
-    deletedBottomMenuSheetRef.current?.dismiss();
-    archiveMutate({
-      chatRoomId: chatRoomId,
-      chatRoomType: chatroomType,
-      chatType: isArchived ? 'both' : roomType,
-    });
-    if (!isArchived)
-      Toast.show({
-        type: 'successToast',
-        text1: 'Chat archived',
-        text2: 'You can find it in the Archived chats section',
+  const onPressArchive = useCallback(
+    (from?: 'Bottom Sheet' | 'Top bar') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Archive Button',
+        properties: { chatRoomId, openedVia: from ? from : 'Bottom Sheet' },
       });
-    else {
-      Toast.show({
-        type: 'successToast',
-        text1: 'Chat restored',
-        text2: 'You can find it in the Chats section',
+      bottomMenuSheetRef.current?.dismiss();
+      deletedBottomMenuSheetRef.current?.dismiss();
+      archiveMutate({
+        chatRoomId: chatRoomId,
+        chatRoomType: chatroomType,
+        chatType: isArchived ? 'both' : roomType,
       });
-    }
-    // if (navigation.canGoBack()) {
-    //   navigation.goBack();
-    // }
-  };
-  const onPressReport = () => {
+      if (!isArchived)
+        Toast.show({
+          type: 'successToast',
+          text1: 'Chat archived',
+          text2: 'You can find it in the Archived chats section',
+        });
+      else {
+        Toast.show({
+          type: 'successToast',
+          text1: 'Chat restored',
+          text2: 'You can find it in the Chats section',
+        });
+      }
+      // if (navigation.canGoBack()) {
+      //   navigation.goBack();
+      // }
+    },
+    [
+      chatRoomId,
+      chatroomType,
+      roomType,
+      isArchived,
+      bottomMenuSheetRef,
+      deletedBottomMenuSheetRef,
+      archiveMutate,
+    ]
+  );
+  const onPressReport = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     deletedBottomMenuSheetRef.current?.dismiss();
     reportProfileRef.current?.openL1Sheet();
-  };
-  const onPressUnmatch = () => {
+  }, []);
+  const onPressUnmatch = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.present();
-  };
+  }, []);
 
-  const onUnmatch = async ({ isDelete }) => {
-    let otherUserId = otherUserData?.userId;
-    if (!otherUserId) {
-      const otherUserData = data?.userList.filter(
-        (user) => user.userId !== selfData?.userId
-      );
-      if (otherUserData && otherUserData?.length > 0) {
-        otherUserId = otherUserData[0].userId;
+  const onUnmatch = useCallback(
+    async ({ isDelete }) => {
+      let otherUserId = otherUserData?.userId;
+      if (!otherUserId) {
+        const otherUserData = data?.userList.filter(
+          (user) => user.userId !== selfData?.userId
+        );
+        if (otherUserData && otherUserData?.length > 0) {
+          otherUserId = otherUserData[0].userId;
+        }
       }
-    }
+      await unmatchMutate({
+        chatroomId: chatRoomId,
+        chatroomType: chatroomType,
+        userId: otherUserId ?? -1,
+        isReport: false,
+        roomType: roomType,
+        reportedFromFlow: 'chat',
+      });
 
-    await unmatchMutate({
-      chatroomId: chatRoomId,
-      chatroomType: chatroomType,
-      userId: otherUserId ?? -1,
-      isReport: false,
-      roomType: roomType,
-      reportedFromFlow: 'chat',
-    });
-
-    Toast.show({
-      type: 'successToast',
-      text1: isDelete
-        ? `You deleted ${otherUserData?.firstName ?? ''}`
-        : `You unmatched ${otherUserData?.firstName ?? ''}`,
-      text2: `You won't see this user again`,
-    });
-  };
+      Toast.show({
+        type: 'successToast',
+        text1: isDelete
+          ? `You deleted ${otherUserData?.firstName ?? ''}`
+          : `You unmatched ${otherUserData?.firstName ?? ''}`,
+        text2: `You won't see this user again`,
+      });
+    },
+    [
+      chatRoomId,
+      chatroomType,
+      data?.userList,
+      otherUserData?.firstName,
+      otherUserData?.userId,
+      roomType,
+      selfData?.userId,
+      unmatchMutate,
+    ]
+  );
 
   const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
   const notMetSheetRef = useRef<BottomSheetRef>(null);
@@ -507,7 +644,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   }, [selfUserData, chatRoomId]);
 
-  const onDismissQuestionSheet = () => {
+  const onDismissQuestionSheet = useCallback(() => {
     const responded = respondedToWeMet.current;
     if (!responded) {
       // AnalyticsManager.logEvent({
@@ -545,64 +682,67 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         });
       }
     }, 500);
-  };
+  }, [chatRoomId, initDataMutate, userAppConfig, weMetMutate, weMetVariant]);
 
-  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
-    respondedToWeMet.current = true;
-    weMetQuestionSheetRef.current?.dismiss();
+  const onPressMetFeedback = useCallback(
+    (answer: 'YES' | 'NO') => {
+      respondedToWeMet.current = true;
+      weMetQuestionSheetRef.current?.dismiss();
 
-    const chatroomId = chatRoomId;
-    AnalyticsManager.logEvent({
-      eventType:
-        weMetVariant === 'normal'
-          ? EventEnum.WeMetPrompt
-          : EventEnum.WeMetLikeToSeeAgain,
-      eventName: `${answer} Button`,
-      properties: {
-        chatroomId: chatroomId,
-      },
-    });
-    const mutateData = {
-      chatroomId,
+      const chatroomId = chatRoomId;
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `${answer} Button`,
+        properties: {
+          chatroomId: chatroomId,
+        },
+      });
+      const mutateData = {
+        chatroomId,
 
-      ...(weMetVariant === 'metFeedback'
-        ? { wouldLikeToSeeAgain: answer }
-        : { action: answer }),
-    };
+        ...(weMetVariant === 'metFeedback'
+          ? { wouldLikeToSeeAgain: answer }
+          : { action: answer }),
+      };
 
-    const presentSheet = (sheetRef, delay = 1000) => {
-      setTimeout(() => {
-        sheetRef.current?.present();
-      }, delay);
-    };
+      const presentSheet = (sheetRef, delay = 1000) => {
+        setTimeout(() => {
+          sheetRef.current?.present();
+        }, delay);
+      };
 
-    if (answer === 'NO') {
-      if (weMetVariant === 'normal') {
-        presentSheet(notMetSheetRef, 2000);
-      } else presentSheet(metFeedbackSheetRef, 2000);
+      if (answer === 'NO') {
+        if (weMetVariant === 'normal') {
+          presentSheet(notMetSheetRef, 2000);
+        } else presentSheet(metFeedbackSheetRef, 2000);
+        setTimeout(() => {
+          weMetMutate({ ...mutateData, source: 'IN_CR' });
+        }, 1000);
+        return;
+      }
       setTimeout(() => {
         weMetMutate({ ...mutateData, source: 'IN_CR' });
       }, 1000);
-      return;
-    }
-    setTimeout(() => {
-      weMetMutate({ ...mutateData, source: 'IN_CR' });
-    }, 1000);
 
-    if (weMetVariant === 'metFeedback') {
-      setTimeout(() => {
-        setWeMetVariant('normal');
-      }, 1500);
-      presentSheet(pauseAccountSheetRef, 2000);
-    } else {
-      setTimeout(() => {
-        setWeMetVariant('metFeedback');
-      }, 1500);
-      presentSheet(weMetQuestionSheetRef, 2000);
-    }
-  };
+      if (weMetVariant === 'metFeedback') {
+        setTimeout(() => {
+          setWeMetVariant('normal');
+        }, 1500);
+        presentSheet(pauseAccountSheetRef, 2000);
+      } else {
+        setTimeout(() => {
+          setWeMetVariant('metFeedback');
+        }, 1500);
+        presentSheet(weMetQuestionSheetRef, 2000);
+      }
+    },
+    [chatRoomId, weMetMutate, weMetVariant]
+  );
 
-  const onPressWeMet = () => {
+  const onPressWeMet = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
       eventName: 'We Met Button',
@@ -617,9 +757,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       weMetQuestionSheetRef.current?.present();
     }, 300);
-  };
+  }, [chatRoomId, initDataMutate]);
 
-  const onNotMetDismissed = () => {
+  const onNotMetDismissed = useCallback(() => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.WemetIfYouMeet,
     //   eventName: 'Dismissed Prompt',
@@ -627,9 +767,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //     chatroomId: chatRoomId,
     //   },
     // });
-  };
+  }, []);
 
-  const onDismissNotMet = () => {
+  const onDismissNotMet = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WemetIfYouMeet,
       eventName: 'Ok,got it Button',
@@ -640,13 +780,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       notMetSheetRef.current?.dismiss();
     }, 200);
-  };
+  }, [chatRoomId]);
 
-  const onDismissMetFeedback = () => {
+  const onDismissMetFeedback = useCallback(() => {
     metFeedbackSheetRef.current?.dismiss();
-  };
+  }, []);
 
-  const onDismissPause = () => {
+  const onDismissPause = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WeMetPauseAccount,
       eventName: 'Ok,got it button',
@@ -655,8 +795,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     pauseAccountSheetRef.current?.dismiss();
-  };
-  const onPauseDismissed = () => {
+  }, [chatRoomId]);
+  const onPauseDismissed = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WeMetPauseAccount,
       eventName: 'Dismissed Prompt',
@@ -664,9 +804,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroomId: chatRoomId,
       },
     });
-  };
+  }, [chatRoomId]);
 
-  const onPressPreferences = () => {
+  const onPressPreferences = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WeMetPauseAccount,
       eventName: 'Preferences Button',
@@ -679,9 +819,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       preference: PreferenceTypes.MATCH_PREFERENCE,
       scrollToPauseAccount: true,
     });
-  };
+  }, [chatRoomId, navigation]);
 
-  const onReportCatfish = async () => {
+  const onReportCatfish = useCallback(async () => {
     await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
@@ -691,83 +831,119 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       reportedFromFlow: 'catfish_alert',
       reportReason: '',
     });
-  };
-
-  const navigateToMatchProfileScreen = () => {
+  }, [
+    chatRoomId,
+    chatroomType,
+    otherUserData?.userId,
+    roomType,
+    unmatchMutate,
+  ]);
+  const onChatIdeaPress = useCallback(() => {
+    setActionType(AIHelperCallbackEnum.PERSONALIZE_TEXT);
+    setTimeout(() => {
+      pagerRef.current?.setPage(1);
+    }, 1000);
+  }, []);
+  const { data: fullOtherUserData } = useOtherUserDetailsQuery({
+    userId: otherUserData?.userId || 0,
+  });
+  const getPossessivePronoun = useCallback(() => {
+    const gender = (
+      fullOtherUserData?.otherUserProfile?.gender || ''
+    ).toLowerCase();
+    if (gender === 'male') return 'his';
+    if (gender === 'female') return 'her';
+    return 'their';
+  }, [fullOtherUserData?.otherUserProfile?.gender]);
+  const navigateToMatchProfileScreen = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.Chatroom,
-      //   eventName: 'Profile Opened',
-      //   properties: { otherUserId: otherUserData.userId, openedVia: from },
-      // });
       if (otherUserData.userId !== 18868 && !(data?.isInputDisabled ?? false))
         navigation.navigate('MatchProfile', {
           chatRoomId,
           userId: otherUserData.userId,
+          chatIdeaCallback: onChatIdeaPress,
+          otherUserPronoun: getPossessivePronoun(),
         });
     }
-  };
+  }, [
+    otherUserData,
+    data?.isInputDisabled,
+    navigation,
+    chatRoomId,
+    onChatIdeaPress,
+    getPossessivePronoun,
+  ]);
 
-  const onReportCallback = async (
-    data: ReportFnProps,
-    flow: 'profile' | 'message',
-    metaData?: BlockUserMeta
-  ) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Report Button',
-      properties: {
-        chatRoomId,
-        reason: data.l1Reason,
-      },
-    });
-    const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
-    const meta = flow === 'message' ? metaData : undefined;
-    await unmatchMutate({
-      chatroomId: chatRoomId,
-      chatroomType: chatroomType,
-      userId: otherUserData?.userId ?? -1,
-      isReport: data.isReport ?? true,
-      roomType: roomType,
-      reportReason: data.l1Reason,
-      reportSubReason: data.l2Reason,
-      reportReasonMoreText: data.otherReason,
-      reportedFromFlow,
-      meta,
-    });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Toast.show({
-      type: 'successToast',
-      text1: `You reported ${otherUserData?.firstName ?? ''}`,
-      text2: `We will review this profile`,
-    });
-  };
+  const onReportCallback = useCallback(
+    async (
+      data: ReportFnProps,
+      flow: 'profile' | 'message',
+      metaData?: BlockUserMeta
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Report Button',
+        properties: {
+          chatRoomId,
+          reason: data.l1Reason,
+        },
+      });
+      const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
+      const meta = flow === 'message' ? metaData : undefined;
+      await unmatchMutate({
+        chatroomId: chatRoomId,
+        chatroomType: chatroomType,
+        userId: otherUserData?.userId ?? -1,
+        isReport: data.isReport ?? true,
+        roomType: roomType,
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
+        reportedFromFlow,
+        meta,
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Toast.show({
+        type: 'successToast',
+        text1: `You reported ${otherUserData?.firstName ?? ''}`,
+        text2: `We will review this profile`,
+      });
+    },
+    [
+      chatRoomId,
+      chatroomType,
+      otherUserData?.firstName,
+      otherUserData?.userId,
+      roomType,
+      unmatchMutate,
+    ]
+  );
 
-  const onClickIgnore = () => {
+  const onClickIgnore = useCallback(() => {
     ignoreMutate({
       chatroomId: chatRoomId,
     });
-  };
+  }, [chatRoomId, ignoreMutate]);
 
-  const navigateToCsChatroom = () => {
+  const navigateToCsChatroom = useCallback(() => {
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.Chatroom,
     //   eventName: 'Opened chatroom through safety box',
     // });
-  };
-  const scrollToIndexOrOffset = ({ index, offset }) => {
+  }, [navigation]);
+  const scrollToIndexOrOffset = useCallback(({ index, offset }) => {
     if (index) listRef.current?.scrollToIndex({ index, animated: true });
     else if (offset)
       listRef.current?.scrollToOffset({ offset, animated: true });
-  };
-  const onCloseDateSafetyModal = () => {
+  }, []);
+  const onCloseDateSafetyModal = useCallback(() => {
     setIsDateSafetyModalVisible(false);
     initDataMutate({ isDateSafetyModalShown: true });
-  };
+  }, [initDataMutate]);
 
-  const onPaymentSuccess = async (type, label, didBuyAnything) => {
+  const onPaymentSuccess = useCallback(async (type, label, didBuyAnything) => {
     // await activateReadReceipts({ chatroomId: chatRoomId });
 
     if (didBuyAnything) {
@@ -780,9 +956,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //     purchasedItems?.itemsAvailable.readReceipt - 1
     //   } left`,
     // });
-  };
+  }, []);
 
-  const onPressPickupLineBottomSheetBack = () => {
+  const onPressPickupLineBottomSheetBack = useCallback(() => {
     resetSessionRef.current = false;
     pickupLineBottomSheetRef.current?.dismiss();
     setTimeout(() => {
@@ -791,9 +967,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       resetSessionRef.current = true;
     }, 1300);
-  };
+  }, []);
 
-  const onPressAskMeAnything = () => {
+  const onPressAskMeAnything = useCallback(() => {
     coachBottomSheetRef.current?.close();
     setTimeout(() => {
       textInputBottomSheetRef.current?.present();
@@ -807,11 +983,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     // aiAssistantResponseBottomSheetRef.current?.present();
-  };
+  }, [chatRoomId]);
 
   const resetSessionRef = useRef(true);
 
-  const onPressPickupLineOption = () => {
+  const onPressPickupLineOption = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DatingCoachPopUp,
       eventName: 'Option Selected',
@@ -828,21 +1004,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       resetSessionRef.current = true;
     }, 1300);
-  };
+  }, [chatRoomId]);
 
-  const onPressChatAssistant = () => {
-    markSeenPickupLineNudge();
-    coachBottomSheetRef.current?.present();
+  const onPressChatAssistant = useCallback(() => {
+    pagerRef.current?.setPage(1);
+    // markSeenPickupLineNudge();
+    // coachBottomSheetRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
-      eventName: 'Dating AI Coach Button',
+      eventName: 'Dating Coach V2 Button',
       properties: {
         chatroomId: chatRoomId,
       },
     });
-  };
+  }, [chatRoomId]);
 
-  const onPressActivateReadReceipt = async () => {
+  const onPressActivateReadReceipt = useCallback(async () => {
     setShowPaymentModal(false);
     if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
@@ -882,28 +1059,50 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       });
       setShowReadReceiptUnavailableModal(true);
     }
-  };
+  }, [
+    activateReadReceipts,
+    canBuyReadReceipt,
+    chatRoomId,
+    isReadReceiptEnabled,
+    logChatroomEvents,
+    navigation,
+    onPaymentSuccess,
+    purchasedItems?.itemsAvailable.readReceipt,
+  ]);
 
-  const onDismissReadReceiptUnavailableModal = () => {
+  const onDismissReadReceiptUnavailableModal = useCallback(() => {
     setShowReadReceiptUnavailableModal(false);
-  };
+  }, []);
 
-  const hideReadReceiptContainer = () => {
+  const hideReadReceiptContainer = useCallback(() => {
     hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
-  };
+  }, [chatRoomId, hideReadReceiptContainerMutate]);
 
-  const onPressReadReceiptCross = () => {
+  const hideReadReceiptSecondNudge = useCallback(() => {
+    hideReadReceiptSecondNudgeMutate({ chatRoomId: chatRoomId });
+  }, [chatRoomId, hideReadReceiptSecondNudgeMutate]);
+
+  const onPressReadReceiptCross = useCallback(() => {
     // logChatroomEvents({
     //   eventName: 'Dismiss Read Receipts',
     // });
     hideReadReceiptContainer();
+    if (showSecondReadReceiptNudge) {
+      hideReadReceiptSecondNudge();
+    }
     if (userAppConfig && userAppConfig.showReadReceiptGuide) {
       setReadReceiptGuideVisible(true);
       initDataMutate({
         showReadReceiptGuide: false,
       });
     }
-  };
+  }, [
+    hideReadReceiptContainer,
+    hideReadReceiptSecondNudge,
+    initDataMutate,
+    showSecondReadReceiptNudge,
+    userAppConfig,
+  ]);
 
   const { mutateAsync: aiAssistantMutate, isLoading } =
     useAskAssistantMutation();
@@ -913,39 +1112,58 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     sessionId: aiAssistantSessionId,
   });
 
-  const onSendAssistantMessage = async (message: string) => {
-    aiAssistantMutate({
-      chatroomId: chatRoomId,
-      content: {
-        text: message,
-      },
-      sessionId: aiAssistantSessionId,
-      otherUserId: otherUserData?.userId ?? 0,
-      previousMessages: aiAssistantResponse
-        ? aiAssistantResponse
-            ?.map((a) => {
-              return {
-                content: a.content,
-                sender: a.sender,
-              };
-            })
-            .reverse()
-        : [],
-    });
-    textInputBottomSheetRef.current?.dismiss();
-    Keyboard.dismiss();
-    setTimeout(() => {
-      aiAssistantResponseBottomSheetRef.current?.present();
-    }, 1000);
-  };
-  const onPressGetReadReceipt = () => {
-    logChatroomEvents({
-      eventName: 'Get Read Receipts - Floating v2',
-    });
+  const onSendAssistantMessage = useCallback(
+    async (message: string) => {
+      aiAssistantMutate({
+        chatroomId: chatRoomId,
+        content: {
+          text: message,
+        },
+        sessionId: aiAssistantSessionId,
+        otherUserId: otherUserData?.userId ?? 0,
+        previousMessages: aiAssistantResponse
+          ? aiAssistantResponse
+              ?.map((a) => {
+                return {
+                  content: a.content,
+                  sender: a.sender,
+                };
+              })
+              .reverse()
+          : [],
+      });
+      textInputBottomSheetRef.current?.dismiss();
+      Keyboard.dismiss();
+      setTimeout(() => {
+        aiAssistantResponseBottomSheetRef.current?.present();
+      }, 1000);
+    },
+    [
+      aiAssistantMutate,
+      aiAssistantResponse,
+      aiAssistantSessionId,
+      chatRoomId,
+      otherUserData?.userId,
+    ]
+  );
+  const onPressGetReadReceipt = useCallback(() => {
+    if (showSecondReadReceiptNudge) {
+      logChatroomEvents({
+        eventName: 'Get Read Receipts - Second Nudge',
+      });
+    } else
+      logChatroomEvents({
+        eventName: 'Get Read Receipts - Floating v2',
+      });
 
     hideReadReceiptContainer();
     onPressActivateReadReceipt();
-  };
+  }, [
+    hideReadReceiptContainer,
+    logChatroomEvents,
+    onPressActivateReadReceipt,
+    showSecondReadReceiptNudge,
+  ]);
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -953,9 +1171,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventName: 'Chatroom Opened',
       properties: {
         chatRoomId,
+        is_poke: data?.u1MatchActionType == 'POKE',
       },
     });
-  }, [chatRoomId]);
+  }, [chatRoomId, data?.u1MatchActionType]);
 
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
@@ -979,7 +1198,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     purchasedItems?.itemsAvailable.readReceipt,
   ]);
 
-  const onRestartAIConversation = () => {
+  const onRestartAIConversation = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DatingCoachPopUp,
       eventName: 'Restart button',
@@ -1005,18 +1224,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         },
       ]
     );
-  };
-
-  // const [keyboardVisible, setKeyboardVisible] = useState(false);
-
-  const onHideKeyboard = () => {
-    // setKeyboardVisible(false);
-  };
-
-  const onShowKeyboard = () => {
-    // setKeyboardVisible(true);
-  };
-
+  }, [aiAssistantSessionId, chatRoomId]);
+  useEffect(() => {
+    AsyncStorage.getItem(USER_CAME_COUNT).then((count) => {
+      if (count) {
+        AsyncStorage.setItem(USER_CAME_COUNT, (parseInt(count) + 1).toString());
+      } else {
+        AsyncStorage.setItem(USER_CAME_COUNT, '1');
+      }
+    });
+  }, []);
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       navigation.dispatch(StackActions.pop(2));
@@ -1024,10 +1241,106 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     return () => listener.remove();
   }, [navigation]);
-  const msLeft = (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
-  const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
-  const showTimerHeader = hoursLeft > 0 && data?.lastMessageDetails === null;
 
+  const msLeft = useMemo(() => {
+    return (
+      (data?.expireAfter ??
+        (route.params.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) - Date.now()
+    );
+  }, [data?.expireAfter, route.params.createdOn]);
+  const hoursLeft = useMemo(() => {
+    return Math.floor(msLeft / constants.MS_IN_HOUR);
+  }, [msLeft]);
+  const showTimerHeader = useMemo(() => {
+    const isDeleted =
+      (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
+    return msLeft > 0 && data?.lastMessageDetails === null && !isDeleted;
+  }, [
+    data?.invisibleToUserIds?.length,
+    data?.isClosed,
+    data?.lastMessageDetails,
+    msLeft,
+  ]);
+
+  const _openPickupLineSheet = useCallback(() => {
+    Keyboard.dismiss();
+    pickupLineBottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventName: 'Ask Genie - Floating action button',
+      eventType: EventEnum.Chatroom,
+      properties: {
+        chatroom_id: chatRoomId,
+      },
+    });
+  }, [chatRoomId]);
+
+  const onNavIconPress = useCallback(() => {
+    Keyboard.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'More options button',
+    });
+    setTimeout(() => {
+      isDeleted
+        ? deletedBottomMenuSheetRef.current?.present()
+        : bottomMenuSheetRef.current?.present();
+    }, 300);
+  }, [isDeleted]);
+  const _onProfilePress = useCallback(() => {
+    if (!isDeleted) {
+      navigateToMatchProfileScreen();
+    }
+  }, [isDeleted, navigateToMatchProfileScreen]);
+  const onPressDelete = useCallback(() => {
+    onUnmatch({ isDelete: true });
+  }, [onUnmatch]);
+  const onPageChange = (e: PagerViewOnPageSelectedEvent) => {
+    setSelectedTab(e.nativeEvent.position);
+  };
+  const onSettingsPress = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DATING_COACH_V2,
+      eventName: 'Settings',
+    });
+    navigation.navigate('GenieSettings', {
+      chatRoomId: chatRoomId,
+      getMessages: newGenieViewRef.current?.getMessages,
+    });
+  }, [chatRoomId, navigation]);
+  const onCopyMessage = useCallback((text: string) => {
+    Clipboard.setString(text);
+    pagerRef.current?.setPage(0);
+    setPrefilledInput(text);
+  }, []);
+  const _aiHelperCallback = useCallback(
+    (type: AIHelperCallbackEnum, messageId: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DATING_COACH_V2,
+        eventName: 'Long Press - Option Selected',
+        properties: {
+          flow: type,
+        },
+      });
+      setActionType(type);
+      setMessageId(messageId);
+      setTimeout(() => {
+        pagerRef.current?.setPage(1);
+      }, 1000);
+    },
+    []
+  );
+  const clearAiHelperCallback = useCallback(() => {
+    setActionType(undefined);
+    setMessageId(undefined);
+  }, []);
+  useEffect(() => {
+    if (selectedTab === 1) {
+      setPrefilledInput('');
+    }
+  }, [selectedTab]);
+  const isSchmoozeStoriesChatRoom = useMemo(() => {
+    return otherUserData?.userId === 18868;
+  }, [otherUserData?.userId]);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1054,36 +1367,56 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       <TopNavIconButton
                         size="md"
                         icon={
-                          <MenuHorizontalIcon
-                            color={colors.primary.yaleBlue}
-                            size={dimensions[5]}
-                          />
+                          !selectedTab ? (
+                            <MenuHorizontalIcon
+                              color={colors.primary.yaleBlue}
+                              size={dimensions[5]}
+                            />
+                          ) : (
+                            <SettingsIcon
+                              color={colors.primary.yaleBlue}
+                              size={dimensions[5]}
+                            />
+                          )
                         }
-                        onPress={() => {
-                          Keyboard.dismiss();
-                          AnalyticsManager.logEvent({
-                            eventType: EventEnum.Chatroom,
-                            eventName: 'More options button',
-                          });
-                          setTimeout(() => {
-                            isDeleted
-                              ? deletedBottomMenuSheetRef.current?.present()
-                              : bottomMenuSheetRef.current?.present();
-                          }, 300);
-                        }}
+                        onPress={
+                          !selectedTab ? onNavIconPress : onSettingsPress
+                        }
                       />
                     </View>
                   )
                 }
                 onBackPress={navigateToPrevScreen}
-                onProfilePress={() => {
-                  if (!isDeleted) {
-                    navigateToMatchProfileScreen();
-                  }
-                }}
+                onProfilePress={_onProfilePress}
               />
             </View>
-            <Show when={showTimerHeader}>
+            {isDeleted ||
+            isSchmoozeStoriesChatRoom ||
+            chatRoomDetailsLoading ? null : (
+              <View style={{ marginTop: showTimerHeader ? 6 : 0 }}>
+                <PagerViewHeader
+                  pagerRef={pagerRef}
+                  selectedTab={selectedTab}
+                />
+              </View>
+            )}
+            {!!showLinearGradientBg && selectedTab === 1 && (
+              <View
+                style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
+              >
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    textAlign: 'center',
+                    marginVertical: dimensions[3],
+                    marginHorizontal: dimensions[4],
+                  }}
+                >
+                  Schmooze AI can help you craft messages
+                </StyledText>
+              </View>
+            )}
+            <Show when={showTimerHeader ? selectedTab === 0 : false}>
               <View style={styles.timeLeftInfo}>
                 <TimerIcon />
                 <StyledText style={styles.timeHrInfo} variant="c1-m">
@@ -1095,126 +1428,162 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               </View>
             </Show>
           </View>
-          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-            <FastImage
-              source={require('@images/common/doodle-black.webp')}
-              style={styles.doodle}
-            />
-            <MessageList
-              ref={listRef}
-              avatarUrl={otherUserData?.profilePicUrl ?? ''}
-              chatRoomId={chatRoomId}
-              isReadReceiptEnabled={isReadReceiptEnabled ?? false}
-              lastMessage={lastMessage}
-              lastReadTime={otherUserData?.lastReadTime ?? 0}
-              otherUserName={otherUserData?.firstName ?? ''}
-              scrollToIndexOrOffset={scrollToIndexOrOffset}
-              selfId={selfUserId}
-              usermatchType={route.params.usermatchType}
-              openPickupLineSheet={() => {
-                Keyboard.dismiss();
-                pickupLineBottomSheetRef.current?.present();
-                AnalyticsManager.logEvent({
-                  eventName: 'Ask Genie - Floating action button',
-                  eventType: EventEnum.Chatroom,
-                  properties: {
-                    chatroom_id: chatRoomId,
-                  },
-                });
-              }}
-              onReportProfile={(data, meta) =>
-                onReportCallback(data, 'message', meta)
-              }
-            />
 
-            <Show when={otherUserData?.userId === 18868}>
-              <InstagramFollowContainer />
-            </Show>
-            <Show
-              fallback={
-                <StyledText
-                  style={{
-                    alignSelf: 'center',
-                    backgroundColor: colors.background.arcticBlue,
-                    width: '100%',
-                    paddingTop: 12,
-                    textAlign: 'center',
-                  }}
-                >
-                  {!isDeleted
-                    ? ''
-                    : `${otherUserData?.firstName} left the chat`}
-                </StyledText>
-              }
-              when={
-                !isDeleted &&
-                otherUserData?.userId !== 18868 &&
-                !(data?.isInputDisabled ?? false)
-              }
+          {isDeleted || isSchmoozeStoriesChatRoom || chatRoomDetailsLoading ? (
+            <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+              <FastImage
+                source={require('@images/common/doodle-black.webp')}
+                style={styles.doodle}
+              />
+              <MessageList
+                ref={listRef}
+                _aiHelperCallback={_aiHelperCallback}
+                avatarUrl={otherUserData?.profilePicUrl ?? ''}
+                chatRoomId={chatRoomId}
+                isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                lastMessage={lastMessage}
+                lastReadTime={otherUserData?.lastReadTime ?? 0}
+                openPickupLineSheet={_openPickupLineSheet}
+                otherUserName={otherUserData?.firstName ?? ''}
+                rematchInfo={rematchInfo}
+                scrollToIndexOrOffset={scrollToIndexOrOffset}
+                selfId={selfUserId}
+                showAiPickupline={false}
+                usermatchType={route.params.usermatchType}
+                onReportProfile={(data, meta) =>
+                  onReportCallback(data, 'message', meta)
+                }
+              />
+            </KeyboardAdjustableFrame>
+          ) : (
+            <PagerView
+              ref={pagerRef}
+              initialPage={inititalTab.current}
+              scrollEnabled={Platform.OS !== 'ios'}
+              style={{ flex: 1 }}
+              onPageSelected={onPageChange}
             >
-              <Show
-                fallback={
-                  <SuspiciousActivityPrompt
-                    onClickIgnore={onClickIgnore}
-                    onClickReport={onReportCatfish}
-                  />
-                }
-                when={
-                  !(
-                    (selfUserData &&
-                      (selfUserData[0]?.showSuspiciousActivityPrompt ??
-                        false)) ??
-                    false
-                  )
-                }
-              >
-                <View style={{ marginBottom: 4 }}>
-                  <Show when={showReadReceiptContainer}>
-                    <ReadReceiptContainer
-                      onPressCrossIcon={onPressReadReceiptCross}
-                      onPressGetReadReceipt={onPressGetReadReceipt}
-                    />
-                  </Show>
-                  <Show when={!showReadReceiptContainer}>
-                    <SchmoozeSafetyBox
-                      navigateToCsChatroom={navigateToCsChatroom}
-                    />
-                  </Show>
-                  <InputBox
-                    chatRoomId={chatRoomId}
-                    scrollToBottom={scrollToBottom}
-                    selfUserId={selfUserId}
-                    onHideKeyboard={onHideKeyboard}
-                    onPressChatAssistant={onPressChatAssistant}
-                    onShowKeyboard={onShowKeyboard}
-                  />
-                  {/* <Show
+              <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+                <FastImage
+                  source={require('@images/common/doodle-black.webp')}
+                  style={styles.doodle}
+                />
+                <MessageList
+                  ref={listRef}
+                  _aiHelperCallback={_aiHelperCallback}
+                  avatarUrl={otherUserData?.profilePicUrl ?? ''}
+                  chatRoomId={chatRoomId}
+                  isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                  lastMessage={lastMessage}
+                  lastReadTime={otherUserData?.lastReadTime ?? 0}
+                  openPickupLineSheet={_openPickupLineSheet}
+                  otherUserName={otherUserData?.firstName ?? ''}
+                  rematchInfo={rematchInfo}
+                  scrollToIndexOrOffset={scrollToIndexOrOffset}
+                  selfId={selfUserId}
+                  showAiPickupline={false}
+                  usermatchType={route.params.usermatchType}
+                  onReportProfile={(data, meta) =>
+                    onReportCallback(data, 'message', meta)
+                  }
+                />
+                <Show when={otherUserData?.userId === 18868}>
+                  <InstagramFollowContainer />
+                </Show>
+                <Show
+                  fallback={
+                    <StyledText
+                      style={{
+                        alignSelf: 'center',
+                        backgroundColor: colors.background.arcticBlue,
+                        width: '100%',
+                        paddingTop: 12,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {!isDeleted
+                        ? ''
+                        : `${otherUserData?.firstName} left the chat`}
+                    </StyledText>
+                  }
+                  when={
+                    !isDeleted &&
+                    otherUserData?.userId !== 18868 &&
+                    !(data?.isInputDisabled ?? false)
+                  }
+                >
+                  <Show
+                    fallback={
+                      <SuspiciousActivityPrompt
+                        onClickIgnore={onClickIgnore}
+                        onClickReport={onReportCatfish}
+                      />
+                    }
                     when={
-                      !!data &&
-                      !data?.seenPickupLineNudge?.includes(selfUserId) &&
-                      !keyboardVisible &&
-                      !data.lastMessageDetails
+                      !(
+                        (selfUserData &&
+                          (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                            false)) ??
+                        false
+                      )
                     }
                   >
-                    <GenieTooltip
-                      onDismiss={markSeenPickupLineNudge}
-                      onPress={() => {
-                        markSeenPickupLineNudge();
-                        coachBottomSheetRef.current?.present();
-                        AnalyticsManager.logEvent({
-                          eventName: 'Ask Genie - Tool tip button',
-                          eventType: EventEnum.Chatroom,
-                          properties: {
-                            chatroom_id: chatRoomId,
-                          },
-                        });
-                      }}
-                    />
-                  </Show> */}
-                </View>
-              </Show>
-            </Show>
-          </KeyboardAdjustableFrame>
+                    <View style={{ marginBottom: 4 }}>
+                      <Show
+                        when={
+                          showReadReceiptContainer || showSecondReadReceiptNudge
+                        }
+                      >
+                        <ReadReceiptContainer
+                          onPressCrossIcon={onPressReadReceiptCross}
+                          onPressGetReadReceipt={onPressGetReadReceipt}
+                        />
+                      </Show>
+                      <Show
+                        when={
+                          !showReadReceiptContainer &&
+                          !showSecondReadReceiptNudge
+                        }
+                      >
+                        <SchmoozeSafetyBox
+                          navigateToCsChatroom={navigateToCsChatroom}
+                        />
+                      </Show>
+                      <InputBox
+                        chatRoomId={chatRoomId}
+                        prefilledInput={prefilledInput}
+                        scrollToBottom={scrollToBottom}
+                        selfUserId={selfUserId}
+                        onPressChatAssistant={onPressChatAssistant}
+                      />
+                    </View>
+                  </Show>
+                </Show>
+              </KeyboardAdjustableFrame>
+              <NewGenieView
+                ref={newGenieViewRef}
+                actionType={actionType}
+                chatRoomId={chatRoomId}
+                clearAiHelperCallback={clearAiHelperCallback}
+                lastMessage={lastMessage}
+                messageId={messageId}
+                otherUserData={otherUserData}
+                selectedTab={selectedTab}
+                selfId={selfUserId}
+                setShowLinearGradientBg={setShowLinearGradientBg}
+                avatarUrl={
+                  isDeleted
+                    ? icon ?? ''
+                    : avatarUrl.includes('cloudinary')
+                    ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                        avatarUrl
+                      )}`
+                    : avatarUrl
+                }
+                onCopyMessage={onCopyMessage}
+              />
+            </PagerView>
+          )}
         </View>
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
@@ -1232,23 +1601,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 : false
             }
             onPressActivateReadReceipt={onPressActivateReadReceipt}
-            onPressArchive={() => onPressArchive('Bottom Sheet')}
+            onPressArchive={onPressArchive}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
-            onPressViewProfile={() => navigateToMatchProfileScreen()}
+            onPressViewProfile={navigateToMatchProfileScreen}
             onPressWeMet={onPressWeMet}
           />
         </BottomModal>
         <BottomModal ref={deletedBottomMenuSheetRef}>
           <DeletedBottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
+            onPressArchive={onPressArchive}
+            onPressDelete={onPressDelete}
             onPressReport={onPressReport}
-            onPressArchive={() => {
-              onPressArchive('Bottom Sheet');
-            }}
-            onPressDelete={() => {
-              onUnmatch({ isDelete: true });
-            }}
           />
         </BottomModal>
         <BottomSheet ref={unmatchSheetRef}>
@@ -1444,8 +1809,143 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </BottomSheet>
+      {!!chatRoomId && <LongPressCopilotView chatRoomId={chatRoomId} />}
     </BottomSheetProvider>
   );
 };
 
 export default NonCSChatMessagesListScreen;
+
+const PagerViewHeader = React.memo(
+  ({
+    pagerRef,
+    selectedTab,
+  }: {
+    pagerRef: React.RefObject<PagerView>;
+    selectedTab: number;
+  }) => {
+    return (
+      <View
+        style={{
+          width: '100%',
+          borderBottomWidth: 2,
+          borderBottomColor: colors.divider.dividerBlueDiv,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-evenly',
+        }}
+      >
+        <TouchableOpacity
+          style={{
+            paddingHorizontal: dimensions[3],
+            paddingBottom: dimensions[3],
+            borderBottomWidth: selectedTab === 0 ? 2 : 0,
+            borderBottomColor: colors.primary.yaleBlue,
+            marginBottom: -2,
+          }}
+          onPress={() => pagerRef.current?.setPage(0)}
+        >
+          <StyledText
+            style={{
+              color:
+                selectedTab === 0
+                  ? colors.primary.yaleBlue
+                  : colors.typography.onyx,
+            }}
+          >
+            Chat
+          </StyledText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            paddingHorizontal: dimensions[3],
+            paddingBottom: dimensions[3],
+            borderBottomWidth: selectedTab === 1 ? 2 : 0,
+            borderBottomColor: colors.primary.yaleBlue,
+            marginBottom: -2,
+          }}
+          onPress={() => pagerRef.current?.setPage(1)}
+        >
+          <StyledText
+            style={{
+              color:
+                selectedTab === 1
+                  ? colors.primary.yaleBlue
+                  : colors.typography.onyx,
+            }}
+          >
+            Ask AI
+          </StyledText>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+);
+
+const LongPressCopilotView = React.memo(
+  ({ chatRoomId }: { chatRoomId: string }) => {
+    const { data: chatMessages } = useChatMessagesQuery({
+      chatRoomId,
+    });
+    const messages = useMemo(
+      () => chatMessages?.pages?.flat() ?? [],
+      [chatMessages]
+    );
+    const ref = useRef(null);
+    useEffect(() => {
+      if (messages.length >= 10) {
+        setTimeout(async () => {
+          const showCopilotView = await AsyncStorage.getItem(
+            SHOW_COPILOT_VIEW_KEY
+          );
+          if (!showCopilotView) {
+            ref.current?.present();
+          }
+        }, 1000);
+      }
+    }, [messages]);
+    return (
+      <CenterModal
+        ref={ref}
+        dismissible
+        onDismiss={() => {
+          AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
+        }}
+      >
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={{ uri: LONG_PRESS_LOTTIE_URI }}
+            style={{ width: Dimensions.get('window').width * 0.7, height: 369 }}
+          />
+          <TouchableOpacity
+            style={{
+              alignItems: 'center',
+              borderColor: colors.primary.yaleBlue,
+              borderRadius: borderRadii['full'],
+              borderWidth: borderWidths['medium'],
+              height: 36,
+              justifyContent: 'center',
+              alignSelf: 'center',
+              paddingHorizontal: dimensions[3],
+              marginTop: dimensions[4],
+            }}
+            onPress={() => {
+              AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true');
+              ref.current?.dismiss();
+            }}
+          >
+            <StyledText
+              style={{ color: colors.primary.yaleBlue }}
+              variant="b1-m"
+            >
+              Ok, got it
+            </StyledText>
+          </TouchableOpacity>
+        </View>
+      </CenterModal>
+    );
+  }
+);

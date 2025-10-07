@@ -1,12 +1,8 @@
 import * as Crypto from 'expo-crypto';
-import {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
 
+import { AddPhotoRef, Props, SubmitProps } from './types';
+import { Alert, Linking, Modal, Platform, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -14,6 +10,8 @@ import {
   BottomSheetRef,
   LoadingModal,
 } from '@components';
+import { ClearPhotoSheet, InvalidPhotoModal, PhotoMenuSheet, UserMediaGrid } from './components';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useFetchInitData,
@@ -22,43 +20,41 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { InitData, UserMedia, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
   debounce,
   getProfilePicFromGallery,
 } from '@utils';
-import { Alert, Linking, Modal, Platform, View } from 'react-native';
 import {
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  UserMediaGrid,
-} from './components';
-import { AddPhotoRef, Props, SubmitProps } from './types';
-
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
-import { Positions } from '@components/shared/SortableList/config';
-import { navigate } from '@navigation';
-import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { useQueryClient } from '@providers';
-import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
-import { useCameraPermission } from 'react-native-vision-camera';
+import { Positions } from '@components/shared/SortableList/config';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import SectionHeader from '../../SectionHeader';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { navigate } from '@navigation/NavigationService';
 import { styles } from './styles';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { useNavigation } from '@react-navigation/native';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useQueryClient } from '@providers';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
+
+const MAX_PHOTOS = 6;
 const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const navigation = useNavigation<NavigationProp>();
   const { mutateAsync } = useUserMediaMutation({});
@@ -347,7 +343,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       } else {
         navigation.navigate('MediaPicker', {
           isOnboarding: false,
-          maxLimit: 5 - userMedia.length,
+          maxLimit: MAX_PHOTOS - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
             setIsLoading(true);
             const idMap: Map<string, string> = new Map();
@@ -736,7 +732,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       <Modal visible={isVisible}>
         <InstagramPhotosScreen
           isOnboarding={false}
-          maxLimit={5 - userMedia.length}
+          maxLimit={MAX_PHOTOS - userMedia.length}
           onClose={() => {
             setIsVisible(false);
           }}

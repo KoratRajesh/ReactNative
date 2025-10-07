@@ -1,4 +1,4 @@
-import { MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { JSX } from 'react';
 
 export interface Props {
@@ -15,4 +15,8 @@ export interface Props {
   onTapPreview?: (index: number) => void;
   startTime?: number;
   backgroundTime?: number;
+  show2xBlocker?: boolean;
+  profileID?: number;
+  userProfile?: MatchProfile;
+  isPokeProfile?:boolean
 }

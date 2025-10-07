@@ -18,6 +18,7 @@ import {
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
+  ShortcutProfilesQueryData,
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
@@ -49,13 +50,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import FastImage from '@d11/react-native-fast-image';
 import { useFocusEffect } from '@react-navigation/native';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch, item: currentMatch } = route.params;
+  const { indexOfMatch, item: currentMatch, from = '' } = route.params;
+  const isFromShortcut = from === 'shortcut';
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -98,7 +101,18 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           firstSchmoozedYouMatchShown: true,
         });
       }
-      handlePostMatchAction();
+      if (isFromShortcut) {
+        if (
+          actionRef.current === 'schmooze' ||
+          actionRef.current === 'superlike'
+        ) {
+          successMatchRef.current?.present();
+        } else {
+          navigateToShortcutNextProfile();
+        }
+      } else {
+        handlePostMatchAction();
+      }
     },
     onSuccess: () => {
       checkForRefetch();
@@ -237,7 +251,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
         payload: {
           matchReaction: type,
-          screenType: 'SCHMOOZED_YOU',
+          screenType: isFromShortcut ? 'SHORTCUT' : 'SCHMOOZED_YOU',
           status: type,
           userActions: { isSuperliked: type === 'superlike' },
           screenTimeMs: timeSpent,
@@ -249,6 +263,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
       currentMatch?.otherUserProfile.userMedia,
+      isFromShortcut,
       mutate,
       queryClient,
       setMatchFeedbackNudge,
@@ -315,10 +330,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   };
 
   // useScreenCapture();
-
+  const openTimesVisitModal = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ThreeTimesVisitModal,
+      eventName: 'Appear',
+    });
+    shouldShowModal.current = false;
+    confirmationModalRef.current?.present();
+  }, []);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      if (shouldShowModal.current) {
+      const isPokeProfile = !!currentMatch?.matchUserActions?.pokeNote;
+
+      if (shouldShowModal.current && !isPokeProfile) {
         e.preventDefault();
         openTimesVisitModal();
       } else {
@@ -355,16 +379,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     return () => {
       listener();
     };
-  }, [currentMatch?.otherUserProfile.userId, navigation, queryClient]);
-
-  const openTimesVisitModal = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ThreeTimesVisitModal,
-      eventName: 'Appear',
-    });
-    shouldShowModal.current = false;
-    confirmationModalRef.current?.present();
-  };
+  }, [
+    currentMatch?.matchUserActions?.pokeNote,
+    currentMatch?.otherUserProfile.userId,
+    navigation,
+    openTimesVisitModal,
+    queryClient,
+  ]);
 
   const onPressCancel = () => {
     confirmationModalRef.current?.dismiss();
@@ -384,11 +405,91 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   useEffect(() => {
     viewProfileMutate({
       payload: {
-        flow_name: 'SY_FULL_VIEW',
+        flow_name: isFromShortcut ? 'SHORTCUT_FULL_VIEW' : 'SY_FULL_VIEW',
         other_user_ids: [route.params.item.otherUserProfile.userId],
       },
     });
-  }, [route.params, viewProfileMutate]);
+  }, [isFromShortcut, route.params, viewProfileMutate]);
+
+  //Shortcut Continuous Flow
+  const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
+    number | null
+  >(null);
+  const callNextProfileAction = useRef(false);
+  const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
+      (p) =>
+        p.otherUserProfile.userId === currentMatch?.otherUserProfile?.userId
+    );
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [queryClient, currentMatch, shortcutProfileIndex]);
+
+  const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) {
+      return navigateToPrevScreen();
+    }
+    const liveIndex = filterList.findIndex(
+      (p) =>
+        p.otherUserProfile.userId === currentMatch?.otherUserProfile?.userId
+    );
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
+    if (nextIndex >= filterList.length) {
+      return navigateToPrevScreen();
+    }
+    const nextMatch = filterList[nextIndex];
+    const isSameProfile =
+      nextMatch?.otherUserProfile?.userId ===
+      currentMatch?.otherUserProfile?.userId;
+    if (!nextMatch || isSameProfile) {
+      return navigateToPrevScreen();
+    }
+    const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    if (isSchmooze) {
+      navigation.replace('ReactToMatch', {
+        from: 'shortcut',
+        item: nextMatch,
+        indexOfMatch: nextIndex,
+      });
+    } else {
+      navigation.replace('ShortcutMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: nextMatch,
+      });
+    }
+  }, [
+    currentMatch?.otherUserProfile?.userId,
+    navigateToPrevScreen,
+    navigation,
+    queryClient,
+    shortcutProfileIndex,
+  ]);
+
+  useEffect(() => {
+    if (isFromShortcut) {
+      findShortcutProfileIndex();
+    }
+  }, [findShortcutProfileIndex, isFromShortcut]);
 
   return (
     <BottomSheetProvider>
@@ -445,8 +546,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         }}
       >
         <MatchSuccessModal
+          forShortcut={isFromShortcut}
           navigateToChatScreen={navigateToChatScreen}
           navigateToPrevScreen={navigateToPrevScreen}
+          navigateToShortcutNextProfile={navigateToShortcutNextProfile}
           routeParams={{
             matchId: currentMatch?.otherUserProfile.userId ?? -1,
             matchName: currentMatch?.otherUserProfile.firstName ?? '',

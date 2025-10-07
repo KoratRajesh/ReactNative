@@ -54,13 +54,7 @@ import {
   NotificationManager,
 } from '@managers';
 
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-} from '@components';
+import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
@@ -71,6 +65,7 @@ import {
   Intervention,
   MemeSwipeableItem,
   PurchasableGroupTypes,
+  // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -111,19 +106,22 @@ import {
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchOfferProducts,
-  useFetchProducts,
+  // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
   useNotificationChannelQuery,
   useNotificationReadMutation,
+  usePaginatedShortcutMatchQuery,
   usePendingMatches,
+  useResetRenewalOffer,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
   useSessionStartMutation,
+  useShortcutTooltipNudge,
   useSwiggyRewardRegisterActionMutation,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
@@ -140,7 +138,13 @@ import {
   QueryKeyGenerator,
   checkInstalledApps,
 } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -155,7 +159,6 @@ import {
 
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import FastImage from '@d11/react-native-fast-image';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
@@ -182,16 +185,24 @@ import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
-import { TwoXMemeIntervention } from './components';
 import {
   BehaviorScoreToastProvider,
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
 import Monetization from './screens/Monetization';
-import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
+import { constants } from '@foundation';
+import { ProfileBoostEndedModal } from './screens/ProfileBoost';
+import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
+import { transformFlowProducts } from '@api/v1/products/utils';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -273,6 +284,20 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
       animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'ShortcutMatch',
+    component: SuggestionScreen,
+    options: {
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'PokeProfile',
+    component: SuggestionScreen,
+    options: {
       gestureEnabled: false,
     },
   },
@@ -397,22 +422,18 @@ const screenConfig = [
     name: 'ScanPhotos',
     component: ScanPhotos,
   },
+
   {
-    name: 'Offersnew',
-    component: Offersnew,
-    options: {
-      animation: 'slide_from_bottom',
-    },
+    name: 'GenieSettings',
+    component: GenieSettingsScreen,
   },
 ] as const;
 
 const PostOnboardingFlow = () => {
-  const twoXMemeModalRef = useRef<BottomModalRef>(null);
   const surpriseGiftRef = useRef<BottomSheetRef>(null);
   const couponDetailsRef = useRef<BottomSheetRef>(null);
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
-  const hasTakenSurpriseGiftAction = useRef(false);
 
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -439,16 +460,28 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
-  const { data: hasOffers } = useFetchOfferProducts({
-    select: (data) => data.hasOffers,
-  });
+  // const { data: hasOffers } = useFetchOfferProducts({
+  //   select: (data) => data.hasOffers,
+  // });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
-  useFetchProducts();
+  const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
+    flowNames: [
+      ProductFlow.ExhaustionFlowCompliment,
+      ProductFlow.ExhaustionFlowSupervibe,
+      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseFlow,
+      ProductFlow.RantAiGift,
+      ProductFlow.RoastAiGift,
+      ProductFlow.SexualWellnessAiGift,
+    ],
+  });
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
   const [showForceVerifyModal, setShowForceVerifyModal] = useState(false);
+  const [showProfileBoostEndedModal, setShowProfileBoostEndedModal] =
+    useState(false);
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -469,10 +502,10 @@ const PostOnboardingFlow = () => {
     select: (data) => data.pendingMatchList,
   });
 
-  const { data: isOffersFlowEnabled } = useFetchInitData({
-    select: (data) => data.isOffersFlowEnabled,
-    notifyOnChangeProps: ['data'],
-  });
+  // const { data: isOffersFlowEnabled } = useFetchInitData({
+  //   select: (data) => data.isOffersFlowEnabled,
+  //   notifyOnChangeProps: ['data'],
+  // });
 
   const { data: isReferralFlowEnabled } = useFetchInitData({
     select: (data) => data.isReferralFlowEnabled,
@@ -517,6 +550,9 @@ const PostOnboardingFlow = () => {
     user?.humanFaceReviewState,
     user?.shouldForceVerify,
   ]);
+  useEffect(() => {
+    getGenieChatroomsCountAndSendAnalytics(user?.userId);
+  }, [user?.userId]);
 
   useEffect(() => {
     if (showForceVerifyModal || isBlockerModalVisible) {
@@ -704,8 +740,35 @@ const PostOnboardingFlow = () => {
               };
             }
           );
+        } else if (keyVal === 'shortcut_match_availability_state') {
+          client.setQueryData(
+            QueryKeyGenerator.ShortcutConfigInfo(),
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailabilityState: dataValue,
+            })
+          );
+        } else if (keyVal === 'shortcut_match_available_count') {
+          client.setQueryData(
+            QueryKeyGenerator.ShortcutConfigInfo(),
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailableCount: dataValue,
+            })
+          );
+        } else if (keyVal === 'profile_boost_end_ts') {
+          client.setQueryData(QueryKeyGenerator.ProfileBoost(), (prev) => {
+            if (!prev) {
+              return {
+                profileBoostEndTs: dataValue * 1000,
+              };
+            }
+            return {
+              ...prev,
+              profileBoostEndTs: dataValue * 1000,
+            };
+          });
         }
-
         if (
           keyName in user &&
           dataValue != user[camalize(keyVal)] &&
@@ -782,6 +845,34 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, [client, config?.adEvents, initMutate, navigation, user]);
+
+  const { mutateAsync: resetRenewalMutate } = useResetRenewalOffer({
+    onSuccess: () => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRenewalOffer: true,
+          };
+        }
+      );
+    },
+  });
+  const renewalOfferIntevation = ({
+    validity_type,
+  }: {
+    validity_type?: string;
+  }) => {
+    if (validity_type) {
+      resetRenewalMutate({ validity_type });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RenewalOffer,
+        eventName: `Validity type not found`,
+      });
+    }
+  };
 
   const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatchesV2();
@@ -912,7 +1003,7 @@ const PostOnboardingFlow = () => {
     }
   };
 
-  const onNotMetDismissed = () => {
+  const onNotMetDismissed = useCallback(() => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.WemetIfYouMeet,
     //   eventName: 'Dismissed Prompt',
@@ -920,11 +1011,11 @@ const PostOnboardingFlow = () => {
     //     chatroomId: weMetChatroomData?.chatroomId,
     //   },
     // });
-  };
+  }, []);
 
   useEffect(() => {
     const listener = AppState.addEventListener('memoryWarning', () => {
-      FastImage.clearMemoryCache();
+      // FastImage.clearMemoryCache();
     });
     return () => listener.remove();
   }, []);
@@ -1011,11 +1102,6 @@ const PostOnboardingFlow = () => {
     body2: '',
   });
 
-  const [twoXData, setTwoXData] = useState({
-    body1: '',
-    title: '',
-  });
-
   const [externalChatroomData, setExternalChatroomData] = useState<{
     modalMeta: {
       body: string;
@@ -1069,8 +1155,9 @@ const PostOnboardingFlow = () => {
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
   const {
+    data: availableItems,
     refetch: refetchAvailableItems,
-    checkForSubscriptionOfferEligibility,
+    // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
@@ -1092,6 +1179,13 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
+    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppInfo,
+        eventName: 'Installer Package Name',
+        properties: { installerPackageName: installerPackageName },
+      });
+    });
     DeviceInfo.isEmulator().then((isEmulator) => {
       if (isEmulator) {
         AnalyticsManager.logEvent({
@@ -1374,11 +1468,33 @@ const PostOnboardingFlow = () => {
       screen: 'CsFaq',
     });
   }, [navigation]);
+  const getChatroomData = useCallback(
+    async (chatroomId: string, type: 'FRIEND' | 'MATCH') => {
+      const snapshot = await firestore()
+        .collection('chatrooms_v2')
+        .doc(chatroomId)
+        .get();
 
+      if (!snapshot) {
+        throw new Error('No chatroom found');
+      }
+
+      const chatroom = snapshot.data() as ChatRoomRaw;
+      return transformRawChatRoom(chatroom, type);
+    },
+    []
+  );
   const handleChatRouting = useCallback(
-    (data, checkForOpenChatroom) => {
+    async (data, checkForOpenChatroom) => {
       const chatRoomId = data['chatroomId'];
-
+      if (data['campaign_code'] === 'match_expiry_timer') {
+        const chatroomData = await getChatroomData(chatRoomId, 'MATCH');
+        const msLeft =
+          (chatroomData?.expireAfter ??
+            (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+          Date.now();
+        if (msLeft < 0) return;
+      }
       if (checkForOpenChatroom) {
         const state = navigation.getState();
         if (!state) {
@@ -1410,7 +1526,7 @@ const PostOnboardingFlow = () => {
         });
       }
     },
-    [navigation]
+    [getChatroomData, navigation]
   );
 
   const handleCommunityChatRouting = useCallback(
@@ -2095,133 +2211,143 @@ const PostOnboardingFlow = () => {
 
   const appState = useRef(AppState.currentState);
 
-  const getChatroomData = async (
-    chatroomId: string,
-    type: 'FRIEND' | 'MATCH'
-  ) => {
-    const snapshot = await firestore()
-      .collection('chatrooms_v2')
-      .doc(chatroomId)
-      .get();
-
-    if (!snapshot) {
-      throw new Error('No chatroom found');
-    }
-
-    const chatroom = snapshot.data() as ChatRoomRaw;
-    return transformRawChatRoom(chatroom, type);
-  };
-  const shouldShowChatroom = (
-    chatroomData: ChatRoom | null,
-    selfUser: ChatRoomUser | undefined,
-    userId: number
-  ) => {
-    return (
-      (!selfUser || !selfUser.lastReadTime || selfUser.lastReadTime === 0) &&
-      !(
-        chatroomData?.isClosed ||
-        chatroomData?.invisibleToUserIds?.includes(userId)
-      )
-    );
-  };
-
-  const handleFirstChatroom = (config, chatroomId: string, initMutate) => {
-    if (config && config.firstChatroomId === 'NA') {
-      initMutate({ firstChatroomId: chatroomId });
-    }
-  };
-
-  const createInitialChatroomData = (
-    interventionData: Intervention,
-    type: 'BFF' | 'MATCH'
-  ): ChatroomInterventionData => ({
-    body1: interventionData.modal_meta.body_1,
-    body2: interventionData.modal_meta.body_2,
-    otherMeta: {
-      chatroomId: interventionData.modal_meta.other_meta?.chatroom_id,
-      otherUserId: interventionData.modal_meta.other_meta?.other_user_id,
-      otherUserName: interventionData.modal_meta.other_meta?.other_user_name,
-      otherUserUrl: interventionData.modal_meta.other_meta?.other_user_pic_url,
+  const shouldShowChatroom = useCallback(
+    (
+      chatroomData: ChatRoom | null,
+      selfUser: ChatRoomUser | undefined,
+      userId: number
+    ) => {
+      return (
+        (!selfUser || !selfUser.lastReadTime || selfUser.lastReadTime === 0) &&
+        !(
+          chatroomData?.isClosed ||
+          chatroomData?.invisibleToUserIds?.includes(userId)
+        )
+      );
     },
-    friendsCount: type === 'BFF' ? 1 : 0,
-    matchCount: type === 'MATCH' ? 1 : 0,
-    showModal: false,
-    isMultiple: false,
-    title: interventionData.modal_meta.title,
-    isMatch: true,
-  });
+    []
+  );
 
-  const updateMultipleChatroomData =
-    (interventionData: Intervention, type: 'BFF' | 'MATCH') =>
-    (prev: ChatroomInterventionData): ChatroomInterventionData => ({
-      ...prev,
-      isMultiple: true,
-      friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
-      matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
-      multiplePhotos: [
-        prev.otherMeta?.otherUserUrl ?? '',
-        interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
-      ],
-    });
-
-  const handleChatroomIntervention = async ({
-    interventionData,
-    userId,
-    config,
-    initMutate,
-    chatroomsIntervention,
-    isMultipleChatrooms,
-    setChatroomCreatedData,
-    setExternalChatroomData,
-  }: ChatroomInterventionProps) => {
-    const chatroomId =
-      interventionData.modal_meta.other_meta?.chatroom_id ?? '';
-
-    if (interventionData.subtype === 'EXTERNAL') {
-      setExternalChatroomData({
-        modalMeta: {
-          body: interventionData.modal_meta.body_1,
-          title: interventionData.modal_meta.title,
-          chatroomId,
-          photoUrl: interventionData.modal_meta.other_meta?.logo ?? '',
-          showModal: true,
-        },
-      });
-      return;
-    }
-
-    const type = interventionData.subtype as 'BFF' | 'MATCH';
-    if (type === 'MATCH') {
-      handleFirstChatroom(config, chatroomId, initMutate);
-    }
-
-    const chatroomData = await getChatroomData(
-      chatroomId,
-      type === 'BFF' ? 'FRIEND' : 'MATCH'
-    );
-    const selfUser = chatroomData?.userList.find(
-      (user) => user.userId === userId
-    );
-
-    if (!shouldShowChatroom(chatroomData, selfUser, userId)) {
-      return;
-    }
-
-    if (!chatroomsIntervention.current.includes(chatroomId)) {
-      chatroomsIntervention.current.push(chatroomId);
-
-      if (!isMultipleChatrooms.current) {
-        setChatroomCreatedData(
-          createInitialChatroomData(interventionData, type)
-        );
-        isMultipleChatrooms.current = true;
-      } else {
-        setChatroomCreatedData(
-          updateMultipleChatroomData(interventionData, type)
-        );
+  const handleFirstChatroom = useCallback(
+    (config, chatroomId: string, initMutate) => {
+      if (config && config.firstChatroomId === 'NA') {
+        initMutate({ firstChatroomId: chatroomId });
       }
-    }
-  };
+    },
+    []
+  );
+
+  const createInitialChatroomData = useCallback(
+    (
+      interventionData: Intervention,
+      type: 'BFF' | 'MATCH'
+    ): ChatroomInterventionData => ({
+      body1: interventionData.modal_meta.body_1,
+      body2: interventionData.modal_meta.body_2,
+      otherMeta: {
+        chatroomId: interventionData.modal_meta.other_meta?.chatroom_id,
+        otherUserId: interventionData.modal_meta.other_meta?.other_user_id,
+        otherUserName: interventionData.modal_meta.other_meta?.other_user_name,
+        otherUserUrl:
+          interventionData.modal_meta.other_meta?.other_user_pic_url,
+      },
+      friendsCount: type === 'BFF' ? 1 : 0,
+      matchCount: type === 'MATCH' ? 1 : 0,
+      showModal: false,
+      isMultiple: false,
+      title: interventionData.modal_meta.title,
+      isMatch: true,
+    }),
+    []
+  );
+
+  const updateMultipleChatroomData = useCallback(
+    (interventionData: Intervention, type: 'BFF' | 'MATCH') =>
+      (prev: ChatroomInterventionData): ChatroomInterventionData => ({
+        ...prev,
+        isMultiple: true,
+        friendsCount:
+          type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
+        matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
+        multiplePhotos: [
+          prev.otherMeta?.otherUserUrl ?? '',
+          interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
+        ],
+      }),
+    []
+  );
+
+  const handleChatroomIntervention = useCallback(
+    async ({
+      interventionData,
+      userId,
+      config,
+      initMutate,
+      chatroomsIntervention,
+      isMultipleChatrooms,
+      setChatroomCreatedData,
+      setExternalChatroomData,
+    }: ChatroomInterventionProps) => {
+      const chatroomId =
+        interventionData.modal_meta.other_meta?.chatroom_id ?? '';
+
+      if (interventionData.subtype === 'EXTERNAL') {
+        setExternalChatroomData({
+          modalMeta: {
+            body: interventionData.modal_meta.body_1,
+            title: interventionData.modal_meta.title,
+            chatroomId,
+            photoUrl: interventionData.modal_meta.other_meta?.logo ?? '',
+            showModal: true,
+          },
+        });
+        return;
+      }
+
+      const type = interventionData.subtype as 'BFF' | 'MATCH';
+      if (type === 'MATCH') {
+        handleFirstChatroom(config, chatroomId, initMutate);
+      }
+
+      const chatroomData = await getChatroomData(
+        chatroomId,
+        type === 'BFF' ? 'FRIEND' : 'MATCH'
+      );
+      const selfUser = chatroomData?.userList.find(
+        (user) => user.userId === userId
+      );
+      const msLeft =
+        (chatroomData?.expireAfter ??
+          (chatroomData?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+        Date.now();
+      if (msLeft < 0) return;
+      if (!shouldShowChatroom(chatroomData, selfUser, userId)) {
+        return;
+      }
+
+      if (!chatroomsIntervention.current.includes(chatroomId)) {
+        chatroomsIntervention.current.push(chatroomId);
+
+        if (!isMultipleChatrooms.current) {
+          setChatroomCreatedData(
+            createInitialChatroomData(interventionData, type)
+          );
+          isMultipleChatrooms.current = true;
+        } else {
+          setChatroomCreatedData(
+            updateMultipleChatroomData(interventionData, type)
+          );
+        }
+      }
+    },
+    [
+      createInitialChatroomData,
+      getChatroomData,
+      handleFirstChatroom,
+      shouldShowChatroom,
+      updateMultipleChatroomData,
+    ]
+  );
 
   const startUxCamRecordingIfEligible = useCallback(async () => {
     if (!navigationState?.routes) return;
@@ -2356,8 +2482,27 @@ const PostOnboardingFlow = () => {
   }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
-    onClick() {
-      return;
+    onClick(data) {
+      const type = data['type'];
+      if (type === 'PURCHASE_NUDGE') {
+        const groupType = data['group_type'];
+        setTimeout(() => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PurchaseOptionsScreen,
+            eventName: 'Opened through Notification',
+            properties: {
+              group_type: groupType,
+            },
+          });
+          navigation.navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType,
+              isSwipeable: true,
+            },
+          });
+        }, 1000);
+      }
     },
   });
   const timeoutRef = useRef<NodeJS.Timeout>(null);
@@ -2380,7 +2525,7 @@ const PostOnboardingFlow = () => {
               interventionType: interventionData.type,
               interventionSubType: interventionData.subtype,
             });
-            console.log('>>interventionData', interventionData);
+
             if (interventionData.type === 'SWIGGY_REWARDS') {
               if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
                 surpriseGiftRef.current?.present();
@@ -2392,12 +2537,42 @@ const PostOnboardingFlow = () => {
                 consumed_at: Date.now(),
               });
               break;
+            } else if (interventionData.type === 'PROFILE_BOOST') {
+              if (interventionData.subtype === 'PROFILE_BOOST_ENDED') {
+                client.setQueryData(
+                  QueryKeyGenerator.ProfileBoost(),
+                  (prev) => {
+                    if (!prev) {
+                      return {
+                        matches:
+                          interventionData.modal_meta.other_meta
+                            ?.successful_matches,
+                        profileBoostEndTs: 0,
+                        boostReachText:
+                          interventionData.modal_meta.other_meta
+                            ?.boost_reach_text,
+                      };
+                    }
+                    return {
+                      ...prev,
+                      matches:
+                        interventionData.modal_meta.other_meta
+                          ?.successful_matches,
+                      boostReachText:
+                        interventionData.modal_meta.other_meta
+                          ?.boost_reach_text,
+                    };
+                  }
+                );
+                setShowProfileBoostEndedModal(true);
+              }
             }
             if (interventionData.type === 'ADJUST_EVENTS') {
               docChange.doc.ref.update({
                 is_consumed: true,
                 consumed_at: Date.now(),
               });
+
               switch (interventionData.subtype) {
                 case 'FIRST_SUCCESSFUL_MATCH': {
                   const gender =
@@ -2435,6 +2610,10 @@ const PostOnboardingFlow = () => {
                     facebookMutate({
                       eventName: `First Purchase - ${user?.gender}`,
                     });
+                    facebookMutate({
+                      eventName: 'Purchase',
+                      revenue: interventionData.modal_meta.other_meta?.price,
+                    });
                     AnalyticsManager.registerAdsEvent(
                       `first_purchase_${user?.gender.toLowerCase()}`
                     );
@@ -2449,6 +2628,10 @@ const PostOnboardingFlow = () => {
                   );
                   facebookMutate({
                     eventName: `Repeated Purchase - ${user?.gender}`,
+                  });
+                  facebookMutate({
+                    eventName: 'Purchase',
+                    revenue: interventionData.modal_meta.other_meta?.price,
                   });
                   break;
                 }
@@ -2662,40 +2845,40 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 'first_install'
               );
-            } else if (
-              isOffersFlowEnabled &&
-              hasOffers &&
-              interventionData.type === 'OFFER_NUDGE'
-            ) {
-              const { api_type, fetch_api } = interventionData.api_fetch_meta;
-              fetchApiFromIntervention({ api_type, fetch_api });
-              const groupType =
-                interventionData.subtype as PurchasableGroupTypes;
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.PurchaseOfferScreen,
-                eventName: 'Nudge',
-                properties: {
-                  group_type: groupType,
-                },
-              });
-              const isEligible = checkForSubscriptionOfferEligibility();
-              if (isEligible) {
-                navigation.navigate('Monetization', {
-                  screen: 'Offer',
-                  params: {
-                    groupType: groupType,
-                    flow:
-                      groupType === 'SUBSCRIPTION'
-                        ? 'PREMIUM_NUDGE'
-                        : 'INTERVENTION',
-                    source: 'Offer Intervention',
-                  },
-                });
-              }
-              docChange.doc.ref.update({
-                is_consumed: true,
-                consumed_at: Date.now(),
-              });
+              // } else if (
+              //   isOffersFlowEnabled &&
+              //   hasOffers &&
+              //   interventionData.type === 'OFFER_NUDGE'
+              // ) {
+              //   const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              //   fetchApiFromIntervention({ api_type, fetch_api });
+              //   const groupType =
+              //     interventionData.subtype as PurchasableGroupTypes;
+              //   AnalyticsManager.logEvent({
+              //     eventType: EventEnum.PurchaseOfferScreen,
+              //     eventName: 'Nudge',
+              //     properties: {
+              //       group_type: groupType,
+              //     },
+              //   });
+              //   const isEligible = checkForSubscriptionOfferEligibility();
+              //   if (isEligible) {
+              //     navigation.navigate('Monetization', {
+              //       screen: 'ExhaustionOffers',
+              //       params: {
+              //         groupType: groupType,
+              //         flow:
+              //           groupType === 'SUBSCRIPTION'
+              //             ? 'PREMIUM_NUDGE'
+              //             : 'INTERVENTION',
+              //         source: 'Offer Intervention',
+              //       },
+              //     });
+              //   }
+              //   docChange.doc.ref.update({
+              //     is_consumed: true,
+              //     consumed_at: Date.now(),
+              //   });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({
@@ -2720,11 +2903,15 @@ const PostOnboardingFlow = () => {
               }
             } else if (interventionData.type === 'TWO_X_MEMES') {
               if (interventionData.subtype === 'ACTIVATED') {
-                twoXMemeModalRef.current?.present();
-                setTwoXData({
-                  body1: interventionData.modal_meta.body_1,
-                  title: interventionData.modal_meta.title,
-                });
+                client.setQueryData(
+                  QueryKeyGenerator.Intervention(),
+                  (data: InterventionQueryData) => {
+                    return {
+                      ...data,
+                      showTwoXMemeModalActive: true,
+                    };
+                  }
+                );
               }
             } else if (interventionData.type === 'EDIT_PROFILE') {
               if (
@@ -2750,6 +2937,12 @@ const PostOnboardingFlow = () => {
                 showModal: true,
                 title: interventionData.modal_meta.title,
               });
+            } else if (interventionData.type === 'SHORTCUT_MATCH') {
+              shortcutActivity(interventionData.subtype === 'CREATED');
+            } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+              shortcutDropOoffOffer(interventionData);
+            } else if (interventionData.type === 'MATCH_EXHAUSTED') {
+              addExpandMatchFilterCard();
             } else if (
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
@@ -2759,20 +2952,44 @@ const PostOnboardingFlow = () => {
               onFreeComplimentAdd(expireTime);
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
+            } else if (interventionData.type === 'WELCOME_OFFER') {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showWelcomeOffer: {
+                      showIntervention: true,
+                      isForReminder: interventionData.subtype === 'REMINDER',
+                    },
+                  };
+                }
+              );
+            } else if (
+              interventionData.type === 'PRODUCTS_API_V2' &&
+              interventionData.subtype === 'REFETCH_ALL'
+            ) {
+              refetchAllProducts();
+            } else if (
+              interventionData.type === 'RENEWAL_OFFER' &&
+              interventionData.subtype === 'TRIGGER'
+            ) {
+              const validity_type =
+                interventionData.modal_meta?.other_meta?.validity_type;
+              renewalOfferIntevation({ validity_type });
             } else if (
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
             ) {
-              Platform.OS == 'android' &&
-                client.setQueryData(
-                  QueryKeyGenerator.Intervention(),
-                  (data: InterventionQueryData) => {
-                    return {
-                      ...data,
-                      showWeekendOffer: true,
-                    };
-                  }
-                );
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showWeekendOffer: true,
+                  };
+                }
+              );
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
@@ -2806,27 +3023,30 @@ const PostOnboardingFlow = () => {
     user?.userId,
   ]);
 
-  const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
-    if (flow === 'OFFER') {
-      navigation.navigate('Monetization', {
-        screen: 'Offer',
-        params: {
-          groupType,
-          flow: 'INTERVENTION',
-        },
-      });
-    } else {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileOverview',
-        params: {
-          initialCard: groupType,
-        },
-      });
-    }
-    setPaymentErrorData({ ...paymentErrorData, showModal: false });
-  };
+  const onErrorModalClose = useCallback(
+    (groupType, flow: 'NORMAL' | 'OFFER') => {
+      if (flow === 'OFFER') {
+        navigation.navigate('Monetization', {
+          screen: 'ExhaustionOffers',
+          params: {
+            groupType,
+            flow: 'INTERVENTION',
+          },
+        });
+      } else {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileOverview',
+          params: {
+            initialCard: groupType,
+          },
+        });
+      }
+      setPaymentErrorData({ ...paymentErrorData, showModal: false });
+    },
+    [navigation, paymentErrorData]
+  );
 
-  const onChatroomCreatedModalDismiss = () => {
+  const onChatroomCreatedModalDismiss = useCallback(() => {
     isMultipleChatrooms.current = false;
     setChatroomCreatedData((prev) => {
       return {
@@ -2846,31 +3066,31 @@ const PostOnboardingFlow = () => {
         }));
       }, 1000);
     }
-  };
+  }, [openReferralAfterTimeout]);
 
-  const onPressSchmoozeTab = () => {
+  const onPressSchmoozeTab = useCallback(() => {
     setShowSchmoozedYouIntroduction(false);
     Toast.hide();
     navigateToSchmoozedYouMatches();
-  };
+  }, [navigateToSchmoozedYouMatches]);
 
-  const onCloseInviteCrushModal = () => {
+  const onCloseInviteCrushModal = useCallback(() => {
     setInviteCrushData((prev) => {
       return {
         ...prev,
         showModal: false,
       };
     });
-  };
+  }, []);
 
-  const onPressSelectVibe = () => {
+  const onPressSelectVibe = useCallback(() => {
     setShowResetModal(false);
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MEME_PREFERENCE,
     });
-  };
+  }, [navigation]);
 
-  const onPressDismissExternalModal = () => {
+  const onPressDismissExternalModal = useCallback(() => {
     setExternalChatroomData((prev) => {
       return {
         ...prev,
@@ -2880,9 +3100,9 @@ const PostOnboardingFlow = () => {
         },
       };
     });
-  };
+  }, []);
 
-  const onDismissSwiggyCouponModal = () => {
+  const onDismissSwiggyCouponModal = useCallback(() => {
     setShowCouponModal(false);
     Toast.show({
       type: 'customToast',
@@ -2899,7 +3119,11 @@ const PostOnboardingFlow = () => {
         interventionSubtype: interventionData?.interventionSubType ?? '',
       });
     }
-  };
+  }, [
+    interventionData?.interventionSubType,
+    interventionData?.interventionType,
+    swiggyRewardRegisterActionMutate,
+  ]);
 
   const screens = useMemo(
     () =>
@@ -2914,12 +3138,141 @@ const PostOnboardingFlow = () => {
     []
   );
 
+  //Expand match filter Logic
+  const addExpandMatchFilterCard = useCallback(() => {
+    const expandMatchFilterCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'expand_match_filter_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'expand_match_filter_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            expandMatchFilterCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
+
+  //Shortcut Logic Start
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
+
+  const shortcutActivity = async (isForCreate: boolean) => {
+    await refetchProfiles();
+    if (isForCreate) {
+      startTrackingShortcutTooltip();
+      const shortcutIntroCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'shortcut_intro_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'shortcut_intro_card'
+          );
+          return {
+            ...oldData,
+            list: [
+              ...updatedList.slice(0, 1),
+              shortcutIntroCard,
+              ...updatedList.slice(1),
+            ],
+          };
+        }
+      );
+    }
+  };
+
+  const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
+    useState(false);
+  const [shortcutDropOffData, setShortcutDropOffData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [invoiceGroupType, setInvoiceGroupType] = useState<
+    PurchasableGroupTypes | ''
+  >('');
+
+  const shortcutDropOoffOffer = async (interventionData: Intervention) => {
+    const other_meta = interventionData.modal_meta.other_meta;
+    if (availableItems && availableItems?.itemsAllocated.shortcutProfile > 0) {
+      //
+    } else if (other_meta) {
+      const flow_details = other_meta?.flow_details;
+      const is_ios_subscription_offers_enabled =
+        other_meta?.is_ios_subscription_offers_enabled;
+      const profile_landing_config = other_meta?.profile_landing_config;
+
+      const screenDetails = transformFlowProducts({
+        flow_details,
+        is_ios_subscription_offers_enabled,
+        profile_landing_config,
+      });
+      setShortcutDropOffData(screenDetails);
+      setTimeout(() => {
+        setPurchaseDropoffModalVisible(true);
+      }, 100);
+    }
+  };
+  //Shortcut Logic End
+
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.BSTrigger,
       eventName: event,
     });
+  };
+
+  const showNudgeShortcutIntervention = () => {
+    setTimeout(() => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNudgeShortcutIntervention: true,
+          };
+        }
+      );
+    }, 8000);
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
@@ -2929,6 +3282,11 @@ const PostOnboardingFlow = () => {
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
       interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
     ) {
+      const showNudge =
+        interventionData.modal_meta.other_meta?.show_shortcut_nudge;
+      if (showNudge) {
+        showNudgeShortcutIntervention();
+      }
       sendEvent(
         interventionData.subtype === 'RAGE_SWIPE_WARNING'
           ? 'rage swipe warning appeared'
@@ -2954,6 +3312,8 @@ const PostOnboardingFlow = () => {
         await updateScore();
       } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
         await updateScore();
+        const showNudge =
+          interventionData.modal_meta.other_meta?.show_shortcut_nudge;
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -2962,12 +3322,12 @@ const PostOnboardingFlow = () => {
               showRushedSwipesDetected: {
                 showIntervention: true,
                 oldScore: oldScore,
+                showShortcutNudge: showNudge,
               },
             };
           }
         );
       } else if (interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_DETECTED') {
-        const direction = interventionData.modal_meta.other_meta?.direction;
         await updateScore();
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
@@ -2975,7 +3335,11 @@ const PostOnboardingFlow = () => {
             return {
               ...data,
               showUnidirectionalSwipeDetected: {
-                direction: direction,
+                title: interventionData.modal_meta.title,
+                info: interventionData.modal_meta.body_1,
+                highlightedWords:
+                  interventionData.modal_meta?.other_meta?.highlighted_words ??
+                  [],
                 showIntervention: true,
                 oldScore: oldScore,
               },
@@ -3044,21 +3408,68 @@ const PostOnboardingFlow = () => {
      return () => clearTimeout(timer);
    }, []);*/
 
-  const openBehaviourScore = () => {
+  const openBehaviourScore = useCallback(() => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
-  };
-  /*useEffect(() => {
-    // navigation.navigate('Monetization', {
-    //   screen: 'Offer',
-    //   params: {
-    //     groupType: 'SUBSCRIPTION',
-    //     flow: 'PREMIUM_NUDGE',
-    //     source: 'Offer Intervention',
-    //   },
-    // });
-    navigation.navigate('Offersnew');
-  }, [])*/
+  }, [navigation]);
+  const onClosePaymentInvoiceModal = useCallback(
+    () => setPaymentSuccessData({ ...paymentSuccessData, showModal: false }),
+    [paymentSuccessData]
+  );
+  const onClosePaymentErrorModal = useCallback(
+    () => onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow),
+    [onErrorModalClose, paymentErrorData.flow, paymentErrorData.item_type]
+  );
+  const onCloseReferralModal = useCallback(
+    () =>
+      setIsReferralModalVisible((prev) => ({
+        ...prev,
+        showModal: false,
+      })),
+    []
+  );
+  const onShowPaymentErrorModal = useCallback(
+    () => errorModalRef.current?.play(),
+    []
+  );
+  const onHowToRedeemSwiggyCouponModal = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SwiggyCoupon,
+      eventName: 'How to redeem',
+    });
+    couponDetailsRef.current?.present();
+  }, []);
+  const onPressCopyCouponCodeSwiggyCouponModal = useCallback(() => {
+    hasTakenSwiggyCouponAction.current = true;
+    swiggyRewardRegisterActionMutate({
+      action: 'COUPON_CODE_COPIED',
+      interventionType: interventionData?.interventionType ?? '',
+      interventionSubtype: interventionData?.interventionSubType ?? '',
+    });
+  }, [
+    interventionData?.interventionSubType,
+    interventionData?.interventionType,
+    swiggyRewardRegisterActionMutate,
+  ]);
+  const onPressRedeemCouponSwiggyCouponModal = useCallback(() => {
+    hasTakenSwiggyCouponAction.current = true;
+    swiggyRewardRegisterActionMutate({
+      action: 'CLICKED_CTA',
+      interventionType: interventionData?.interventionType ?? '',
+      interventionSubtype: interventionData?.interventionSubType ?? '',
+    });
+  }, [
+    interventionData?.interventionSubType,
+    interventionData?.interventionType,
+    swiggyRewardRegisterActionMutate,
+  ]);
+  const onDismissExternalModal = useCallback(() => {
+    onPressDismissExternalModal();
+  }, [onPressDismissExternalModal]);
+  const onCloseSchmoozedYouIntroduction = useCallback(
+    () => setShowSchmoozedYouIntroduction(false),
+    []
+  );
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -3079,9 +3490,7 @@ const PostOnboardingFlow = () => {
             body2={paymentSuccessData.body2}
             title={paymentSuccessData.title}
             type={paymentSuccessData.item_type}
-            onClose={() =>
-              setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
-            }
+            onClose={onClosePaymentInvoiceModal}
           />
         </Modal>
         <PaymentErrorModal
@@ -3089,21 +3498,14 @@ const PostOnboardingFlow = () => {
           errorMessage={paymentErrorData.body}
           isModalVisible={paymentErrorData.showModal}
           label="Retry"
-          onShow={() => errorModalRef.current?.play()}
-          onClose={() =>
-            onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
-          }
+          onClose={onClosePaymentErrorModal}
+          onShow={onShowPaymentErrorModal}
         />
         <Modal transparent visible={isReferralModalVisible.showModal}>
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
-              setIsReferralModalVisible((prev) => ({
-                ...prev,
-                showModal: false,
-              }))
-            }
+            onClose={onCloseReferralModal}
           />
         </Modal>
         <Modal
@@ -3119,69 +3521,13 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <BottomSheet
-          ref={surpriseGiftRef}
-          onDismiss={() => {
-            if (!hasTakenSurpriseGiftAction.current) {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SwiggyCoupon,
-                eventName: 'Dismissed',
-              });
-              swiggyRewardRegisterActionMutate({
-                action: 'DISMISSED',
-                interventionType: interventionData?.interventionType ?? '',
-                interventionSubtype:
-                  interventionData?.interventionSubType ?? '',
-              });
-            }
-          }}
-        >
-          <SurpriseGiftIntervention
-            onPressButton={() => {
-              hasTakenSurpriseGiftAction.current = true;
-              surpriseGiftRef.current?.close();
-              swiggyRewardRegisterActionMutate({
-                action: 'CLICKED_CTA',
-                interventionType: interventionData?.interventionType ?? '',
-                interventionSubtype:
-                  interventionData?.interventionSubType ?? '',
-              });
-            }}
-          />
-        </BottomSheet>
-
-        <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
-          <CouponDetails />
-        </BottomSheet>
 
         {showCouponModal ? (
           <SwiggyCouponModal
             onDismiss={onDismissSwiggyCouponModal}
-            onHowToRedeemPress={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SwiggyCoupon,
-                eventName: 'How to redeem',
-              });
-              couponDetailsRef.current?.present();
-            }}
-            onPressCopyCouponCode={() => {
-              hasTakenSwiggyCouponAction.current = true;
-              swiggyRewardRegisterActionMutate({
-                action: 'COUPON_CODE_COPIED',
-                interventionType: interventionData?.interventionType ?? '',
-                interventionSubtype:
-                  interventionData?.interventionSubType ?? '',
-              });
-            }}
-            onPressRedeemCoupon={() => {
-              hasTakenSwiggyCouponAction.current = true;
-              swiggyRewardRegisterActionMutate({
-                action: 'CLICKED_CTA',
-                interventionType: interventionData?.interventionType ?? '',
-                interventionSubtype:
-                  interventionData?.interventionSubType ?? '',
-              });
-            }}
+            onHowToRedeemPress={onHowToRedeemSwiggyCouponModal}
+            onPressCopyCouponCode={onPressCopyCouponCodeSwiggyCouponModal}
+            onPressRedeemCoupon={onPressRedeemCouponSwiggyCouponModal}
           />
         ) : null}
 
@@ -3192,9 +3538,7 @@ const PostOnboardingFlow = () => {
         >
           <ExternalModal
             data={externalChatroomData.modalMeta}
-            onDismiss={() => {
-              onPressDismissExternalModal();
-            }}
+            onDismiss={onDismissExternalModal}
           />
         </Modal>
 
@@ -3205,83 +3549,72 @@ const PostOnboardingFlow = () => {
         >
           <InviteCrushModal
             data={inviteCrushData}
-            onClose={() => {
-              onCloseInviteCrushModal();
-            }}
+            onClose={onCloseInviteCrushModal}
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showSchmoozedYouIntroduction}
         >
           <SchmoozedYouIntroduction
-            onClose={() => setShowSchmoozedYouIntroduction(false)}
-            onPressSchmoozeTab={() => {
-              onPressSchmoozeTab();
-            }}
+            onClose={onCloseSchmoozedYouIntroduction}
+            onPressSchmoozeTab={onPressSchmoozeTab}
           />
         </Modal>
         <Modal transparent animationType="fade" visible={showResetModal}>
-          <ResetCompleteIntervention
-            onPressSelectVibe={() => {
-              onPressSelectVibe();
+          <ResetCompleteIntervention onPressSelectVibe={onPressSelectVibe} />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={showProfileBoostEndedModal}
+        >
+          <ProfileBoostEndedModal
+            onDismiss={() => setShowProfileBoostEndedModal(false)}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={purchaseDropoffModalVisible}
+        >
+          <ShortcutDropOff
+            screenDetails={shortcutDropOffData}
+            source="Shortcut drop off"
+            onTapClose={() => setPurchaseDropoffModalVisible(false)}
+            onPaymentSuccess={(type, label, didBuyAnything) => {
+              setPurchaseDropoffModalVisible(false);
+              if (didBuyAnything) {
+                setInvoiceGroupType(type);
+                setInvoiceTitle(label);
+                setIsInvoiceModalVisible(true);
+              }
             }}
           />
         </Modal>
-        <BottomModal ref={twoXMemeModalRef}>
-          <TwoXMemeIntervention
-            body1={twoXData.body1}
-            title={twoXData.title}
-            onClose={() => twoXMemeModalRef.current?.dismiss()}
-          />
-        </BottomModal>
-        <BottomSheet
-          ref={forceUpdateRef}
-          autoClose={false}
-          enableDismissOnClose={false}
-          enableHandlePanningGesture={false}
-          enablePanDownToClose={false}
-          pressBehaviour={
-            remoteConfig().getBoolean('isForceUpdateEnabled')
-              ? 'none'
-              : undefined
-          }
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isInvoiceModalVisible}
         >
-          <ForceUpdateIntervention
-            header={forceUpdate?.header ?? ''}
-            moreText={forceUpdate?.moreText ?? ''}
-          />
-        </BottomSheet>
-        <BottomSheet
-          ref={weMetQuestionSheetRef}
-          onDismiss={onDismissQuestionSheet}
-        >
-          <WeMetQuestionSheet
-            name={weMetChatroomData?.name ?? ''}
-            profilePic={weMetChatroomData?.avatarUrl ?? ''}
-            variant={weMetVariant}
-            onPressFeedback={onPressMetFeedback}
-          />
-        </BottomSheet>
-        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
-          <NotMetSheet
-            profilePic={weMetChatroomData?.avatarUrl}
-            onDismiss={onDismissNotMet}
-          />
-        </BottomSheet>
-        <BottomSheet ref={metFeedbackSheetRef}>
-          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
-        </BottomSheet>
-        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
-          <PauseAccountSheet
-            onPressDismiss={onDismissPause}
-            onPressPreferences={onPressPreferences}
-          />
-        </BottomSheet>
-        <BottomSheet ref={weMetGuideSheetRef}>
-          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
-        </BottomSheet>
+          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
+            <ShortcutPurchaseSuccess
+              label={invoiceTitle}
+              onDismiss={() => setIsInvoiceModalVisible(false)}
+            />
+          ) : (
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={invoiceGroupType}
+              onClose={() => setIsInvoiceModalVisible(false)}
+            />
+          )}
+        </Modal>
+
         {showForceVerifyModal ? (
           <AnimatedView
             style={{
@@ -3303,7 +3636,29 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-
+        <BottomSheetWrapper
+          couponDetailsRef={couponDetailsRef}
+          forceUpdateRef={forceUpdateRef}
+          interventionData={interventionData}
+          metFeedbackSheetRef={metFeedbackSheetRef}
+          notMetSheetRef={notMetSheetRef}
+          pauseAccountSheetRef={pauseAccountSheetRef}
+          surpriseGiftRef={surpriseGiftRef}
+          swiggyRewardRegisterActionMutate={swiggyRewardRegisterActionMutate}
+          weMetChatroomData={weMetChatroomData}
+          weMetGuideSheetRef={weMetGuideSheetRef}
+          weMetQuestionSheetRef={weMetQuestionSheetRef}
+          weMetVariant={weMetVariant}
+          onDismissMetFeedback={onDismissMetFeedback}
+          onDismissNotMet={onDismissNotMet}
+          onDismissPause={onDismissPause}
+          onDismissQuestionSheet={onDismissQuestionSheet}
+          onDismissWeMetGuideSheet={onDismissWeMetGuideSheet}
+          onNotMetDismissed={onNotMetDismissed}
+          onPauseDismissed={onPauseDismissed}
+          onPressMetFeedback={onPressMetFeedback}
+          onPressPreferences={onPressPreferences}
+        />
         {isBlockerModalVisible ? (
           <AnimatedView
             style={{
@@ -3350,3 +3705,156 @@ const PostOnboardingFlow = () => {
 };
 
 export default PostOnboardingFlow;
+type BottomSheetWrapperProps = {
+  onPauseDismissed: () => void;
+  forceUpdateRef: React.RefObject<BottomSheetRef | null>;
+  weMetQuestionSheetRef: React.RefObject<BottomSheetRef | null>;
+  onDismissQuestionSheet: () => void;
+  onDismissNotMet: () => void;
+  onDismissMetFeedback: () => void;
+  onDismissPause: () => void;
+  onDismissWeMetGuideSheet: () => void;
+  weMetChatroomData:
+    | {
+        chatroomId: string;
+        avatarUrl: string;
+        name: string;
+      }
+    | null
+    | undefined;
+  weMetVariant: 'normal' | 'metFeedback';
+  onPressMetFeedback: (answer: 'YES' | 'NO') => void;
+  notMetSheetRef: React.RefObject<BottomSheetRef | null>;
+  metFeedbackSheetRef: React.RefObject<BottomSheetRef | null>;
+  pauseAccountSheetRef: React.RefObject<BottomSheetRef | null>;
+  weMetGuideSheetRef: React.RefObject<BottomSheetRef | null>;
+  onNotMetDismissed: () => void;
+  onPressPreferences: () => void;
+  surpriseGiftRef: React.RefObject<BottomSheetRef | null>;
+  couponDetailsRef: React.RefObject<BottomSheetRef | null>;
+  swiggyRewardRegisterActionMutate: ({
+    action,
+    interventionType,
+    interventionSubtype,
+  }: {
+    action: string;
+    interventionType: string;
+    interventionSubtype: string;
+  }) => void;
+  interventionData: {
+    interventionType: string;
+    interventionSubType: string;
+  } | null;
+};
+const BottomSheetWrapper = React.memo(
+  ({
+    forceUpdateRef,
+    weMetQuestionSheetRef,
+    onDismissQuestionSheet,
+    onDismissNotMet,
+    onDismissMetFeedback,
+    onDismissWeMetGuideSheet,
+    weMetChatroomData,
+    weMetVariant,
+    onPressMetFeedback,
+    notMetSheetRef,
+    metFeedbackSheetRef,
+    pauseAccountSheetRef,
+    weMetGuideSheetRef,
+    onNotMetDismissed,
+    onDismissPause,
+    onPressPreferences,
+    onPauseDismissed,
+    surpriseGiftRef,
+    swiggyRewardRegisterActionMutate,
+    interventionData,
+    couponDetailsRef,
+  }: BottomSheetWrapperProps) => {
+    const { data: forceUpdate } = useForceUpdateQuery();
+    const hasTakenSurpriseGiftAction = useRef(false);
+    return (
+      <>
+        <BottomSheet
+          ref={forceUpdateRef}
+          autoClose={false}
+          enableDismissOnClose={false}
+          enableHandlePanningGesture={false}
+          enablePanDownToClose={false}
+          pressBehaviour={
+            remoteConfig().getBoolean('isForceUpdateEnabled')
+              ? 'none'
+              : undefined
+          }
+        >
+          <ForceUpdateIntervention
+            header={forceUpdate?.header ?? ''}
+            moreText={forceUpdate?.moreText ?? ''}
+          />
+        </BottomSheet>
+        <BottomSheet
+          ref={weMetQuestionSheetRef}
+          onDismiss={onDismissQuestionSheet}
+        >
+          <WeMetQuestionSheet
+            name={weMetChatroomData?.name ?? ''}
+            profilePic={weMetChatroomData?.avatarUrl ?? ''}
+            variant={weMetVariant}
+            onPressFeedback={onPressMetFeedback}
+          />
+        </BottomSheet>
+        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+          <NotMetSheet
+            profilePic={weMetChatroomData?.avatarUrl}
+            onDismiss={onDismissNotMet}
+          />
+        </BottomSheet>
+        <BottomSheet ref={metFeedbackSheetRef}>
+          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+        </BottomSheet>
+        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+          <PauseAccountSheet
+            onPressDismiss={onDismissPause}
+            onPressPreferences={onPressPreferences}
+          />
+        </BottomSheet>
+        <BottomSheet ref={weMetGuideSheetRef}>
+          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
+        </BottomSheet>
+        <BottomSheet
+          ref={surpriseGiftRef}
+          onDismiss={() => {
+            if (!hasTakenSurpriseGiftAction.current) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SwiggyCoupon,
+                eventName: 'Dismissed',
+              });
+              swiggyRewardRegisterActionMutate({
+                action: 'DISMISSED',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
+              });
+            }
+          }}
+        >
+          <SurpriseGiftIntervention
+            onPressButton={() => {
+              hasTakenSurpriseGiftAction.current = true;
+              surpriseGiftRef.current?.close();
+              swiggyRewardRegisterActionMutate({
+                action: 'CLICKED_CTA',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
+              });
+            }}
+          />
+        </BottomSheet>
+
+        <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+          <CouponDetails />
+        </BottomSheet>
+      </>
+    );
+  }
+);

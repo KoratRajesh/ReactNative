@@ -1,31 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import {
-  InterventionQueryData,
-  PendingMatchQueryData,
-  useFetchInitData,
-  useInitDataMutation,
-  useInterventionDataQuery,
-  useMatchEquationQuery,
-  useMatchFeedbackNudge,
-  useShouldShowMatchFeedback,
-  useSwipeContentMutation,
-  useSwipeableContent,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-} from '@hooks';
 import {
   AnalyticsManager,
   EventEnum,
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
+import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   ContentContainer,
   Header,
@@ -37,23 +19,51 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
+import {
+  InsightIntroTooltip,
+  InsightIntroduction,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
+  InterventionQueryData,
+  useFetchInitData,
+  useInitDataMutation,
+  useInterventionDataQuery,
+  useMatchEquationQuery,
+  useMatchFeedbackNudge,
+  useShortcutTabVisible,
+  useShortcutTooltipNudge,
+  useShouldShowMatchFeedback,
+  useSwipeContentMutation,
+  useSwipeableContent,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
-import { dimensions } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { useQueryClient } from '@providers';
-import type { MemeSwipeableItem } from '@types';
 import Constants from 'expo-constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import { MemeShareSheetProvider } from './providers';
-import styles from './styles';
+import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import Toast from 'react-native-toast-message';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOfferinterventionHandler } from './hooks';
+import BookmarkPopupView from './components/BookmarkPopupView';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -194,9 +204,11 @@ const MemeSwipeScreen = () => {
   const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
     useState(false);
   const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  const [swipeDirection, setSwipeDirection] = useState<
-    'left' | 'right' | 'relate'
-  >('right');
+  const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
+    title: string;
+    info: string;
+    highlightedWords: string[];
+  }>({ title: '', info: '', highlightedWords: [] });
   const [oldScore, setOldScore] = useState(0);
   const openHowToUseSchmooze = () => {
     setIsUniDirectionalSwipeDetected(false);
@@ -206,15 +218,94 @@ const MemeSwipeScreen = () => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
+  const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
+  const [shortcutNudgeTimerSecond, setShortcutNudgeTimerSecond] = useState(0);
+  const onCloseRushSwipeModal = () => {
+    setIsRushedSwipesDetected(false);
+    setTimeout(() => {
+      if (interventionData?.showRushedSwipesDetected?.showShortcutNudge) {
+        setShortcutNudgeTimerSecond(0);
+        setShowNudgeShortcut(true);
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showRushedSwipesDetected: {
+                ...data.showRushedSwipesDetected,
+                showShortcutNudge: false,
+              },
+            };
+          }
+        );
+      }
+    }, 500);
+  };
+  const openShortcutScreen = () => {
+    setShowNudgeShortcut(false);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Nudge CTA',
+    });
+    navigation.navigate('Home', {
+      screen: 'Shortcut',
+    });
+  };
+
+  const navigation = useNavigation<NavigationProp>();
+
+  const { openOfferScreen: openWeekendOffersScreen } =
+    useOfferinterventionHandler({
+      flow: 'weekend',
+      flowName: ProductFlow.WeekendOffer,
+      interventionKey: 'showWeekendOffer',
+    });
+
+  const { openOfferScreen: openWelcomeOffersScreen } =
+    useOfferinterventionHandler({
+      flow: 'welcome',
+      flowName: ProductFlow.WelcomeOffer,
+      interventionKey: 'showWelcomeOffer',
+    });
+
+  const { openOfferScreen: openRenewalOffersScreen } =
+    useOfferinterventionHandler({
+      flow: 'renewal',
+      flowName: ProductFlow.RenewalOffer,
+      interventionKey: 'showRenewalOffer',
+    });
+
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
-      navigation.navigate('Offersnew');
+      openWeekendOffersScreen({ isTimerOnTop: false });
+    } else if (interventionData?.showWelcomeOffer?.showIntervention) {
+      openWelcomeOffersScreen({
+        isTimerOnTop: interventionData?.showWelcomeOffer?.isForReminder,
+      });
+    } else if (interventionData?.showRenewalOffer) {
+      openRenewalOffersScreen({
+        isTimerOnTop: false,
+      });
+    } else if (interventionData?.showTwoXMemeModalActive) {
+      setShowTwoXMemeModal(true);
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
           return {
             ...data,
-            showWeekendOffer: false,
+            showTwoXMemeModalActive: false,
+          };
+        }
+      );
+    } else if (interventionData?.showNudgeShortcutIntervention) {
+      setShortcutNudgeTimerSecond(5);
+      setShowNudgeShortcut(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNudgeShortcutIntervention: false,
           };
         }
       );
@@ -227,6 +318,7 @@ const MemeSwipeScreen = () => {
           return {
             ...data,
             showRushedSwipesDetected: {
+              ...data.showRushedSwipesDetected,
               showIntervention: false,
             },
           };
@@ -235,9 +327,12 @@ const MemeSwipeScreen = () => {
     } else if (
       interventionData?.showUnidirectionalSwipeDetected?.showIntervention
     ) {
-      setSwipeDirection(
-        interventionData?.showUnidirectionalSwipeDetected.direction
-      );
+      setUnidirectionalInfo({
+        title: interventionData?.showUnidirectionalSwipeDetected.title,
+        info: interventionData?.showUnidirectionalSwipeDetected.info,
+        highlightedWords:
+          interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
+      });
       setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
       setIsUniDirectionalSwipeDetected(true);
       queryClient.setQueryData(
@@ -258,6 +353,13 @@ const MemeSwipeScreen = () => {
     queryClient,
     navigation,
     interventionData?.showWeekendOffer,
+    interventionData?.showTwoXMemeModalActive,
+    interventionData?.showNudgeShortcutIntervention,
+    openWeekendOffersScreen,
+    interventionData?.showWelcomeOffer,
+    openWelcomeOffersScreen,
+    interventionData?.showRenewalOffer,
+    openRenewalOffersScreen,
   ]);
   //Finish Behavior Score Logic
 
@@ -323,13 +425,12 @@ const MemeSwipeScreen = () => {
         MemeSwipeCountManager.swipeCount + 1,
         matchEquationData?.equation ?? [10, 10]
       );
-      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
-        QueryKeyGenerator.PendingMatches()
-      );
-      if (
-        isEquationSatisfied &&
-        pendingMatches?.pendingMatchList.length === 0
-      ) {
+
+      if (isEquationSatisfied) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
@@ -357,7 +458,7 @@ const MemeSwipeScreen = () => {
     logFeaturedCreatorEvent('Meme Bottom Sheet');
     memeCreatorInfoSheetRef.current?.present();
   };
-  const onTapHandleName = (item: MemeSwipeableItem) => {
+  const onTapHandleName = useCallback((item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
     }
@@ -377,9 +478,9 @@ const MemeSwipeScreen = () => {
     } else {
       memeSourceInfoSheetRef.current?.present();
     }
-  };
+  }, []);
 
-  const onLongPressMeme = (item: MemeSwipeableItem) => {
+  const onLongPressMeme = useCallback((item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
     }
@@ -393,7 +494,7 @@ const MemeSwipeScreen = () => {
       },
     });
     memeOptionsSheetRef.current?.present();
-  };
+  }, []);
 
   const onPressReport = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
@@ -414,7 +515,6 @@ const MemeSwipeScreen = () => {
     }, 600);
   }, [currentMeme?.id, queryClient]);
 
-  const navigation = useNavigation<NavigationProp>();
   const openMemeInsights = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
@@ -435,6 +535,7 @@ const MemeSwipeScreen = () => {
   const { refetch: checkMatch } = useShouldShowMatchFeedback({
     otherUserId: selectedUserId,
   });
+  const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -500,6 +601,17 @@ const MemeSwipeScreen = () => {
       initData({ shownInsightTabIntro: true });
     }
   }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
+
+  const onPressInsightIcon = () => {
+    setShowInsightIntroduction(false);
+    Toast.hide();
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  };
 
   const onPressInsightTab = () => {
     setShowInsightIntroduction(false);
@@ -573,6 +685,56 @@ const MemeSwipeScreen = () => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);
 
+  //Shortcut Tab Introduction
+  const shortcutTabVisible = useShortcutTabVisible();
+  const { memeSwipeCountAfterShortcut } = useShortcutTooltipNudge();
+
+  const [showShortcutIntroduction, setShowShortcutIntroduction] =
+    useState(false);
+  const triggeredShortcutIntro = useRef(false);
+
+  const onPressShortcutTab = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeFeed,
+      eventName: 'SC Tooltip clicked',
+    });
+    setShowShortcutIntroduction(false);
+    navigation.navigate('Home', {
+      screen: 'Shortcut',
+    });
+  };
+
+  useEffect(() => {
+    if (
+      !triggeredShortcutIntro.current &&
+      shortcutTabVisible &&
+      appconfig?.userAppConfig?.shownShortcutTooltip === false &&
+      memeSwipeCountAfterShortcut >= 2
+    ) {
+      triggeredShortcutIntro.current = true;
+      setShowShortcutIntroduction(true);
+      initData({ shownShortcutTooltip: true });
+    }
+  }, [
+    appconfig?.userAppConfig?.shownShortcutTooltip,
+    initData,
+    memeSwipeCountAfterShortcut,
+    shortcutTabVisible,
+  ]);
+
+  const closeOptionsBottomSheet = useCallback(() => {
+    memeOptionsSheetRef.current?.dismiss();
+  }, []);
+
+  const showInsightIntroToolTip = useMemo(() => {
+    return shortcutTabVisible && showInsightIntroduction;
+  }, [shortcutTabVisible, showInsightIntroduction]);
+
+  const showInsightIntroView = useMemo(() => {
+    return !shortcutTabVisible && showInsightIntroduction;
+  }, [shortcutTabVisible, showInsightIntroduction]);
+  const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <ScreenFrame>
@@ -580,21 +742,24 @@ const MemeSwipeScreen = () => {
           <Header />
           <View style={styles.contentWrapper}>
             <ContentContainer
+              closeOptionsBottomSheet={closeOptionsBottomSheet}
               residualTime={residualTime}
               trackingTime={trackingTime}
-              closeOptionsBottomSheet={() =>
-                memeOptionsSheetRef.current?.dismiss()
-              }
               onLongPress={onLongPressMeme}
               onTapHandleName={onTapHandleName}
             />
           </View>
         </View>
+        <BookmarkPopupView
+          isVisible={showBookmarkAdded}
+          onHide={() => setShowBookmarkAdded(false)}
+        />
       </ScreenFrame>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onAddBookmark={() => setShowBookmarkAdded(true)}
             onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
             onPresShare={() => {
@@ -698,11 +863,17 @@ const MemeSwipeScreen = () => {
         />
       </BottomSheet>
       <InsightTooltip />
+      <Show when={showInsightIntroToolTip}>
+        <InsightIntroTooltip
+          onClose={() => setShowInsightIntroduction(false)}
+          onPressInsightTab={onPressInsightIcon}
+        />
+      </Show>
       <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={showInsightIntroduction}
+        visible={showInsightIntroView}
       >
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}
@@ -713,11 +884,24 @@ const MemeSwipeScreen = () => {
         statusBarTranslucent
         transparent
         animationType="fade"
+        visible={showShortcutIntroduction ? isFocused : false}
+      >
+        <ShortcutIntroduction
+          onClose={() => setShowShortcutIntroduction(false)}
+          onPressShortcutTab={onPressShortcutTab}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
         visible={isUniDirectionalSwipeDetected ? isFocused : false}
       >
         <UniDirectionalSwipeDetected
-          direction={swipeDirection}
+          highlightedWords={unidirectionalInfo.highlightedWords}
+          info={unidirectionalInfo.info}
           oldScore={oldScore}
+          title={unidirectionalInfo.title}
           onPressHowToUse={openHowToUseSchmooze}
           onClose={() => {
             setIsUniDirectionalSwipeDetected(false);
@@ -736,17 +920,39 @@ const MemeSwipeScreen = () => {
       >
         <RushedSwipesDetected
           oldScore={oldScore}
-          onClose={() => {
-            setIsRushedSwipesDetected(false);
-          }}
+          onClose={onCloseRushSwipeModal}
           onPressProgress={() => {
             setIsRushedSwipesDetected(false);
             openBehaviorScore();
           }}
         />
       </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showNudgeShortcut ? isFocused : false}
+      >
+        <ShortcutNudgeModal
+          timerSeconds={shortcutNudgeTimerSecond}
+          onClickTakeShortcut={openShortcutScreen}
+          onClose={() => {
+            setShowNudgeShortcut(false);
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showTwoXMemeModal}
+      >
+        <TwoxProfilesActivatedModal
+          onDismiss={() => setShowTwoXMemeModal(false)}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };
 
-export default MemeSwipeScreen;
+export default memo(MemeSwipeScreen);

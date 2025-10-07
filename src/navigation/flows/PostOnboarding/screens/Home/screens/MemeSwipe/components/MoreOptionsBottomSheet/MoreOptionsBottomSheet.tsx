@@ -31,6 +31,7 @@ const MoreOptionsBottomSheet = ({
   onPresShare,
   onPressMemeReason,
   onPressCreatorInfo,
+  onAddBookmark,
 }: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -108,6 +109,7 @@ const MoreOptionsBottomSheet = ({
       );
     } else {
       if (!meme?.id) return;
+      onAddBookmark();
       const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
         postId: meme?.id ?? -1,
       });

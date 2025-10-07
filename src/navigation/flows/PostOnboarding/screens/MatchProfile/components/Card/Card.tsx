@@ -1,3 +1,9 @@
+import { ScrollIndicator, Show } from '@components';
+import {
+  useOtherUserDetailsQuery,
+  usePromptNudge,
+  useScrollPercent,
+} from '@hooks';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -15,23 +21,19 @@ import {
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import type { CardWithDataProps, Props } from './types';
-import { ScrollIndicator, Show } from '@components';
-import {
-  useOtherUserDetailsQuery,
-  usePromptNudge,
-  useScrollPercent,
-} from '@hooks';
 
-import Animated from 'react-native-reanimated';
-import AnimatedLottieView from 'lottie-react-native';
-import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { JSX, useCallback, useMemo, useState } from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
 import styles from './styles';
-import { useMemo, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 
-const Card = ({ userId }: CardWithDataProps) => {
+const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
   // useScreenCapture();
@@ -43,20 +45,21 @@ const Card = ({ userId }: CardWithDataProps) => {
         <View style={styles.lottieView}>
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />
         </View>
       }
     >
-      <CardContent userData={data!} />
+      <CardContent paddingBottom={paddingBottom} userData={data!} />
     </Show>
   );
 };
 
-const CardContent = ({ userData }: Props) => {
+const CardContent = ({ userData, paddingBottom }: Props) => {
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
@@ -68,35 +71,46 @@ const CardContent = ({ userData }: Props) => {
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent, _, offsetY) => {
+      if (povCardDimensions.height === 0) return;
+
       const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
       const minHeight = povCardDimensions.height * 0.65;
-      if (offsetY > notVisible) {
-        setIsPovCardVisible(false);
-      } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-        setIsPovCardVisible(true);
-      } else {
-        setIsPovCardVisible(false);
+      const shouldBeVisible =
+        offsetY <= notVisible &&
+        contentHeight + offsetY > minHeight + povCardDimensions.y;
+
+      if (shouldBeVisible !== isPovCardVisible) {
+        setIsPovCardVisible(shouldBeVisible);
       }
     },
   });
-  const variant = 'blue';
-  const isBFF = matchDetails.isBffMatch;
-  const profession = {
-    Work: otherUserProfile.work,
-    College: otherUserProfile.school,
-    'Languages I know': otherUserProfile.languages?.join(', '),
-    occupationalStatus: otherUserProfile.occupationalStatus,
-  };
-  const moreSections = {
-    datingIntentions: otherUserProfile.datingIntentions,
-    religiousBelief: otherUserProfile.religiousBelief,
-    height: otherUserProfile.height,
-    drinkingHabit: otherUserProfile.drinkingHabit,
-    smokingHabit: otherUserProfile.smokingHabit,
-  };
-  const hasValueNotUndefined = (
-    obj: Record<string, string | undefined>
-  ): boolean => Object.values(obj).some((value) => value != null);
+  const variant: 'blue' | 'green' = useMemo(() => 'blue', []);
+  const isBFF = useMemo(() => matchDetails.isBffMatch, [matchDetails]);
+  const profession = useMemo(
+    () => ({
+      Work: otherUserProfile.work,
+      College: otherUserProfile.school,
+      'Languages I know': otherUserProfile.languages?.join(', '),
+      occupationalStatus: otherUserProfile.occupationalStatus,
+    }),
+    [otherUserProfile]
+  );
+  const moreSections = useMemo(
+    () => ({
+      datingIntentions: otherUserProfile.datingIntentions,
+      religiousBelief: otherUserProfile.religiousBelief,
+      height: otherUserProfile.height,
+      drinkingHabit: otherUserProfile.drinkingHabit,
+      smokingHabit: otherUserProfile.smokingHabit,
+    }),
+    [otherUserProfile]
+  );
+  const hasValueNotUndefined = useMemo(
+    () =>
+      (obj: Record<string, string | undefined>): boolean =>
+        Object.values(obj).some((value) => value != null),
+    []
+  );
 
   const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
     beforeMatch: false,
@@ -110,6 +124,48 @@ const CardContent = ({ userData }: Props) => {
     [getDynamicMessage]
   );
   const hasMoreSections = hasValueNotUndefined(moreSections);
+  const _setPovCardDimensions = useCallback(
+    (e: LayoutChangeEvent) => {
+      (povCardDimensions.height !== e.nativeEvent.layout.height ||
+        povCardDimensions.y !== e.nativeEvent.layout.y) &&
+        setPovCardDimensions(e.nativeEvent.layout);
+    },
+    [povCardDimensions.height, povCardDimensions.y]
+  );
+
+  const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
+    e.nativeEvent.layout.height !== contentHeight &&
+      setContentHeight(e.nativeEvent.layout.height);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const openPreviewScreen = useCallback(() => {
+    const index = 0,
+      field = 'POV_MEMES';
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: userData,
+      index,
+      matchType: 'schmooze',
+      profileNudgePrompted: false,
+      profileID: undefined,
+      userProfile: undefined,
+    });
+  }, [navigation, otherUserProfile.userId, userData]);
+  const onPressPhoto = useCallback(() => {
+    const index = 0,
+      field = 'PHOTO_DUMP';
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: userData,
+      index,
+      matchType: 'schmooze',
+      profileNudgePrompted: false,
+      profileID: undefined,
+      userProfile: undefined,
+    });
+  }, [navigation, otherUserProfile.userId, userData]);
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -139,11 +195,14 @@ const CardContent = ({ userData }: Props) => {
   ) : (
     <View style={styles.wrapper}>
       <Animated.ScrollView
-        contentContainerStyle={{ gap: dimensions[9] }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
-        onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
+        contentContainerStyle={{
+          gap: dimensions[9],
+          paddingBottom: paddingBottom || dimensions[5],
+        }}
+        onLayout={_setContentHeight}
         onScroll={updateScrollPercent}
       >
         <PaddedWrapper>
@@ -173,7 +232,7 @@ const CardContent = ({ userData }: Props) => {
 
         {/* TODO: Add "X factor card" card, give dummy values later */}
         <Show when={matchCompatibility.showCard}>
-          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
+          <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
               isPovCardVisible={isPovCardVisible}
@@ -184,6 +243,7 @@ const CardContent = ({ userData }: Props) => {
               screen="MatchProfile"
               variant={variant}
               version={matchCompatibility.version}
+              onTapPreview={openPreviewScreen}
             />
           </View>
         </Show>
@@ -212,6 +272,7 @@ const CardContent = ({ userData }: Props) => {
                 photoUrl: item.photoUrl,
                 photoId: item.userMediaId,
               }))}
+              onPressPhoto={onPressPhoto}
             />
           </PaddedWrapper>
         </Show>

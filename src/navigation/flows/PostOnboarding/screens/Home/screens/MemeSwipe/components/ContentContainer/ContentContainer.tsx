@@ -12,17 +12,21 @@ import {
   useScreenshotMemeMutation,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
+  useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
+  useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
+import { MemeSwipeAction, NavigationProp } from '../../types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
+import BoostProfileWidget from '../BoostProfileWidget';
 import CardStack from '../CardStack';
 import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
@@ -32,12 +36,14 @@ import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { MemeSwipeAction } from '../../types';
-import { NavigationProp } from '../../types';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
 import { Props } from './types';
+import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -51,7 +57,14 @@ const ContentContainer = ({
   trackingTime,
   closeOptionsBottomSheet,
 }: Props) => {
+  const { sections: syGrid } = useCalculateSyGrid();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+  const [hidePokeHeader, setHidePokeHeader] = useState(false);
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
@@ -70,6 +83,8 @@ const ContentContainer = ({
   }, [data]);
   const queryClient = useQueryClient();
 
+  const { updateMemeSwipeShortcutCount, memeSwipeCountAfterShortcut } =
+    useShortcutTooltipNudge();
   //Free compliment logic start
   const todayDateString = new Date().toISOString().split('T')[0];
   const { data: configData } = useFetchInitData({});
@@ -179,16 +194,17 @@ const ContentContainer = ({
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
-      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
-        QueryKeyGenerator.PendingMatches()
-      );
+
       if (
         getCanFetchMoreMatches(
           MemeSwipeCountManager.swipeCount + 1,
           matchEquationData?.equation ?? [10, 10]
-        ) &&
-        pendingMatches?.pendingMatchList.length === 0
+        )
       ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeFeed,
+          eventName: 'Match Condition Hit',
+        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
@@ -214,7 +230,7 @@ const ContentContainer = ({
     };
   }, [data, screenshotMutate, isFocused]);
 
-  const registerAdEventForMemeSwipe = async () => {
+  const registerAdEventForMemeSwipe = useCallback(async () => {
     const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
 
     if (config && !config.adEvents['First Meme Swipe']) {
@@ -305,7 +321,14 @@ const ContentContainer = ({
       }
     }
     primitiveStorage.set('swipeCount', swipeCount + 1);
-  };
+  }, [
+    config,
+    facebookMutate,
+    mutateAsync,
+    queryClient,
+    snapchatMutate,
+    user?.gender,
+  ]);
 
   const appState = useRef(AppState.currentState);
   const referralBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -357,134 +380,166 @@ const ContentContainer = ({
   const isEmptyAndLoading =
     ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
 
-  const handleLocalMemeCard = (action: MemeSwipeAction, bucket: string) => {
-    if (bucket === 'free_compliment_card') {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.freeComplimentCard,
-        eventName: 'reacted',
-        properties: {
-          action: action,
-        },
-      });
-    } else if (bucket === 'profile_rating_intro_card') {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.IntroProfileRating,
-        eventName: 'reacted',
-        properties: {
-          action: action,
-        },
-      });
-    }
-    queryClient.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: updatedList,
-        };
-      }
-    );
-  };
-
-  const swipeHandler = async (args: {
-    action: MemeSwipeAction;
-    data: MemeSwipeableItem | PromoSwipeableItem;
-    shownAt: Date;
-    videoPlaybackTime?: number;
-  }) => {
-    registerAdEventForMemeSwipe();
-    closeOptionsBottomSheet();
-    const time =
-      residualTime.current +
-      (new Date().getTime() - trackingTime.current.getTime());
-    const timeInSec = time / 1000;
-    residualTime.current = 0;
-    trackingTime.current = new Date();
-
-    const fireCommonMutation = () => {
-      if (
-        args.data.bucket === 'free_compliment_card' ||
-        args.data.bucket === 'profile_rating_intro_card'
-      ) {
-        handleLocalMemeCard(args.action, args.data.bucket);
-      } else {
-        mutate({
-          action:
-            args.action === 'SCHMOOZE'
-              ? 'right'
-              : args.action === 'RELATE'
-              ? 'relate'
-              : 'left',
-          bucket: args.data.bucket,
-          isPromoItem: args.data.isPromo,
-          memeId: args.data.id,
-          meta: args.data.meta,
-          screenTime: args.videoPlaybackTime ?? timeInSec,
-          tags: args.data.tags,
-          playbackDuration: args.data.playbackDuration,
+  const handleLocalMemeCard = useCallback(
+    (action: MemeSwipeAction, bucket: string) => {
+      if (bucket === 'free_compliment_card') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.freeComplimentCard,
+          eventName: 'reacted',
+          properties: {
+            action: action,
+          },
         });
-      }
-      if (args.data.bucket === 'two_x_memes_activated') {
-        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SwipeableMemes(),
+      } else if (bucket === 'profile_rating_intro_card') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.IntroProfileRating,
+          eventName: 'reacted',
+          properties: {
+            action: action,
+          },
         });
+      } else if (bucket === 'shortcut_intro_card') {
+        //
+      } else if (bucket === 'expand_match_filter_card') {
+        //
+      } else if (bucket === 'poke_intro_card') {
+        //
       }
       queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (oldData: VideoPlayQueryData) => {
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== bucket
+          );
           return {
             ...oldData,
-            playVideo: true,
+            list: updatedList,
           };
         }
       );
-    };
+    },
+    [queryClient]
+  );
 
-    switch (args.action) {
-      // TODO: Handle bookmark case.
-      case 'SCHMOOZE':
-        fireCommonMutation();
-        break;
-      case 'SNOOZE':
-        fireCommonMutation();
-        break;
-      case 'RELATE':
-        fireCommonMutation();
-        break;
+  const swipeHandler = useCallback(
+    async (args: {
+      action: MemeSwipeAction;
+      data: MemeSwipeableItem | PromoSwipeableItem;
+      shownAt: Date;
+      videoPlaybackTime?: number;
+    }) => {
+      registerAdEventForMemeSwipe();
+      closeOptionsBottomSheet();
+      const time =
+        residualTime.current +
+        (new Date().getTime() - trackingTime.current.getTime());
+      const timeInSec = time / 1000;
+      residualTime.current = 0;
+      trackingTime.current = new Date();
 
-      case 'SHARE':
-        if (!args.data.isPromo) {
-          showMemeShareSheet({
-            id: args.data.id,
-            shareUrl: args.data.shareUrl,
-            type: args.data.type,
-            screen: 'Feed Screen',
-            flow: 'post',
-            shareThumbnailUrl: args.data.shareThumbnailUrl,
+      const fireCommonMutation = () => {
+        if (
+          args.data.bucket === 'free_compliment_card' ||
+          args.data.bucket === 'profile_rating_intro_card' ||
+          args.data.bucket === 'shortcut_intro_card' ||
+          args.data.bucket === 'expand_match_filter_card' ||
+          args.data.bucket === 'poke_intro_card'
+        ) {
+          handleLocalMemeCard(args.action, args.data.bucket);
+        } else {
+          mutate({
+            action:
+              args.action === 'SCHMOOZE'
+                ? 'right'
+                : args.action === 'RELATE'
+                ? 'relate'
+                : 'left',
+            bucket: args.data.bucket,
+            isPromoItem: args.data.isPromo,
+            memeId: args.data.id,
+            meta: args.data.meta,
+            screenTime: args.videoPlaybackTime ?? timeInSec,
+            tags: args.data.tags,
+            playbackDuration: args.data.playbackDuration,
           });
         }
-        break;
-    }
-    if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
-      const shouldShowMatch =
-        MemeSwipeCountManager.swipeCount >=
-        (matchEquationData?.equation[0] ?? 10);
-      if (shouldShowMatch) {
+        //Logic for shortcut feature tooltip
+        if (memeSwipeCountAfterShortcut < 3) {
+          updateMemeSwipeShortcutCount(memeSwipeCountAfterShortcut + 1);
+        }
+
+        if (args.data.bucket === 'two_x_memes_activated') {
+          queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+          queryClient.invalidateQueries({
+            queryKey: QueryKeyGenerator.SwipeableMemes(),
+          });
+        }
+        queryClient.setQueryData(
+          QueryKeyGenerator.MemeVideoPlay(),
+          (oldData: VideoPlayQueryData) => {
+            return {
+              ...oldData,
+              playVideo: true,
+            };
+          }
+        );
+      };
+
+      switch (args.action) {
+        // TODO: Handle bookmark case.
+        case 'SCHMOOZE':
+          fireCommonMutation();
+          break;
+        case 'SNOOZE':
+          fireCommonMutation();
+          break;
+        case 'RELATE':
+          fireCommonMutation();
+          break;
+
+        case 'SHARE':
+          if (!args.data.isPromo) {
+            showMemeShareSheet({
+              id: args.data.id,
+              shareUrl: args.data.shareUrl,
+              type: args.data.type,
+              screen: 'Feed Screen',
+              flow: 'post',
+              shareThumbnailUrl: args.data.shareThumbnailUrl,
+            });
+          }
+          break;
+      }
+      if (
+        (args.action === 'SNOOZE' ||
+          args.action === 'SCHMOOZE' ||
+          args.action === 'RELATE') &&
+        MemeSwipeCountManager.swipeCount >= 10
+      ) {
         setTimeout(() => {
           checkAndNavigateToMatchRec();
         }, 50);
       }
-    }
-  };
+    },
+    [
+      registerAdEventForMemeSwipe,
+      closeOptionsBottomSheet,
+      residualTime,
+      trackingTime,
+      memeSwipeCountAfterShortcut,
+      queryClient,
+      handleLocalMemeCard,
+      mutate,
+      updateMemeSwipeShortcutCount,
+      showMemeShareSheet,
+      checkAndNavigateToMatchRec,
+    ]
+  );
 
-  const onPressInsightWidget = () => {
+  const onPressInsightWidget = useCallback(() => {
     lockedInsightsBottomSheetRef.current?.present();
-  };
+  }, []);
 
   useEffect(() => {
     if (checkedForStoragePendingMatch.current && !pendingMatchData) return;
@@ -498,23 +553,81 @@ const ContentContainer = ({
     }
   }, [checkAndNavigateToMatchRec, pendingMatchData]);
 
-  const onPressRetry = () => {
+  const onPressRetry = useCallback(() => {
     refetch();
-  };
+  }, [refetch]);
 
+  const onPressBoostProfileWidget = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ProfileBoostWidget,
+      eventName: 'Clicked CTA',
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
+  }, [navigation]);
+  const onPressShortcutWidget = useCallback(() => {
+    const variant = remoteConfig().getString('shortcut_widget_variant');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Shortcut Widget Clicked',
+      properties: {
+        variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
+      },
+    });
+    if (variant === 'A') {
+      navigation.navigate('Home', {
+        screen: 'Shortcut',
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SHORTCUT_PROFILE',
+          isSwipeable: true,
+        },
+      });
+    }
+  }, [navigation]);
+  const onPokeHeaderPress = useCallback(() => {
+    navigation.navigate('SchmoozedYou');
+    setHidePokeHeader(true);
+  }, [navigation]);
+  const u2_pokes_count = useMemo(() => {
+    return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
+  }, [syGrid]);
   return (
     <>
       {/* <PiHeaderView /> */}
-      <LockedInsightsWidget onPress={onPressInsightWidget} />
-      <MatchWidgetVisibilityDetector>
-        <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
-      </MatchWidgetVisibilityDetector>
+      {!hidePokeHeader &&
+        (pokeProfiles?.length ? (
+          <PokeHeader
+            source="meme-swipe"
+            u2_pokes_count={u2_pokes_count}
+            onPress={onPokeHeaderPress}
+          />
+        ) : (
+          <>
+            <MatchWidgetVisibilityDetector>
+              <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+            </MatchWidgetVisibilityDetector>
+            <LockedInsightsWidget onPress={onPressInsightWidget} />
+            <BoostProfileWidget
+              onPressBoostProfileWidget={onPressBoostProfileWidget}
+            />
+            <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
+          </>
+        ))}
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
         when={!isError}
       >
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
+            hideButtons={false}
             list={dataList}
             openReferralSheet={openReferralSheet}
             onLongPress={onLongPress}
@@ -534,4 +647,4 @@ const ContentContainer = ({
   );
 };
 
-export default ContentContainer;
+export default memo(ContentContainer);

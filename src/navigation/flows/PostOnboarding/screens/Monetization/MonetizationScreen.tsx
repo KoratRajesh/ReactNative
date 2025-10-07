@@ -1,7 +1,7 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as MonetizationScreens from './screens';
 
 import { MonetizationFlowStackParamList } from './types';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '@navigation/flows/navigatorOptions';
 
 const MonetizationFlowStack =
@@ -23,10 +23,18 @@ const MonetizationFlow = () => {
         }}
       />
       <MonetizationFlowStack.Screen
-        component={MonetizationScreens.OfferScreen}
-        name="Offer"
+        component={MonetizationScreens.ExhaustionOffers}
+        name="ExhaustionOffers"
         options={{
           animation: 'fade_from_bottom',
+          animationDuration: 300,
+        }}
+      />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.OffersScreen}
+        name="OffersScreen"
+        options={{
+          animation: 'fade',
           animationDuration: 300,
         }}
       />

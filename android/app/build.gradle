@@ -98,12 +98,12 @@ android {
 missingDimensionStrategy "store", "play"
 		vectorDrawables.useSupportLibrary = true
         applicationId 'com.schmoozeapps.schmooze'
-        minSdkVersion rootProject.ext.minSdkVersion
+        minSdkVersion 26
         targetSdkVersion 36
 //        targetSdkVersion rootProject.ext.targetSdkVersion
 
-        versionCode 414
-        versionName "5.0.10"
+        versionCode 419
+        versionName "5.0.14"
 
  buildConfigField("boolean", "REACT_NATIVE_UNSTABLE_USE_RUNTIME_SCHEDULER_ALWAYS", (findProperty("reactNative.unstable_useRuntimeSchedulerAlways") ?: true).toString())
     }

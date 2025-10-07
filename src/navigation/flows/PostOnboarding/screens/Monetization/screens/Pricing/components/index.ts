@@ -1,7 +1,7 @@
-export { default as FreePremiumCard } from './FreePremiumCard';
 export { default as Header } from './Header';
 export { default as LoaderModal } from './LoaderModal';
 export { default as Pagination } from './Pagination';
+export { default as PaymentFailedModal } from './PaymentFailedModal';
 export { default as PaymentErrorModal } from './PaymentErrorModal';
 export { default as PaymentPendingModal } from './PaymentPendingModal';
 export { default as PaymentSuccessModal } from './PaymentSuccessModal';
@@ -10,3 +10,4 @@ export { default as PricingItem } from './PricingItem';
 export { default as ReadReceiptsInfoSheet } from './ReadReceiptsInfoSheet';
 export { default as TermsOfUseModal } from './TermsOfUseModal';
 export { default as PopularChip } from './PopularChip';
+export { default as PaymentSuccessInfoModal } from './PaymentSuccessInfoModal';

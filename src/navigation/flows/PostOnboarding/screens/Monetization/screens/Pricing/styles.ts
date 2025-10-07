@@ -17,13 +17,29 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  lottie: {
+    alignSelf: 'center',
+    height: 80,
+    width: 80,
+  },
+  lottieWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   metaText: {
     color: colors.typography.onyx,
     textAlign: 'center',
   },
   paginationContainer: {
     alignItems: 'center',
-    alignSelf: 'center',
+    height: 30,
+    justifyContent: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
+  paginationInside: {
     flexDirection: 'row',
     gap: 8,
   },

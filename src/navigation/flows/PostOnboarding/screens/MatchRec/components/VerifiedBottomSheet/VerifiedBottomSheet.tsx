@@ -12,8 +12,8 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
     <View style={styles.wrapper}>
       <AnimatedLottieView
         autoPlay
+        cacheComposition
         loop
-        cacheComposition={false}
         source={require('@lottie/profile-verification/get-verified.json')}
         style={{
           height: dimensions[20],

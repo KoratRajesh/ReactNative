@@ -1,9 +1,8 @@
 import { View, Modal, Pressable } from 'react-native';
-
 import { styles } from './styles';
 import type { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
-import { forwardRef } from 'react';
+import React, { forwardRef } from 'react';
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
@@ -16,8 +15,8 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
           <View style={styles.actionView}>
             <AnimatedLottieView
               ref={lottieRef}
+              cacheComposition
               autoPlay={false}
-              cacheComposition={false}
               loop={false}
               source={require('@lottie/common/error.json')}
               style={styles.lottie}
@@ -43,4 +42,4 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
   }
 );
 
-export default PaymentErrorModal;
+export default React.memo(PaymentErrorModal);

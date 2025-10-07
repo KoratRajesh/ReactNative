@@ -53,6 +53,10 @@ const UgcMemesField = ({
   onTapPreview,
   startTime = 0,
   backgroundTime = 0,
+  show2xBlocker,
+  profileID,
+  userProfile,
+  isPokeProfile
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -135,7 +139,7 @@ const UgcMemesField = ({
     }
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending';
+  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const renderItem = ({ item, index }) => {
     const isVideo = item.mediaType === 'video';
@@ -247,9 +251,12 @@ const UgcMemesField = ({
           backgroundTime={backgroundTime}
           flow={flow}
           otherUserId={otherUserId}
+          profileID={profileID}
           profileNudgePrompted={profileNudgePrompted}
+          show2xBlocker={show2xBlocker}
           startTime={startTime}
           title={sheetTitle}
+          userProfile={userProfile}
           variant={variant}
         />
       </BottomSheet>

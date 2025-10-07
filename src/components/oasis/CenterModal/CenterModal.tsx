@@ -1,11 +1,19 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useState,
+} from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import styles from './styles';
 import { CenterModalRef, Props } from './types';
 
 const CenterModal = forwardRef<CenterModalRef, Props>(
-  ({ children, dismissible = true, onDismiss, ...props }, ref) => {
+  (
+    { children, dismissible = true, onDismiss, wrapperStyle = {}, ...props },
+    ref
+  ) => {
     const [isVisible, setIsVisible] = useState(false);
     const present = () => {
       setIsVisible(true);
@@ -39,11 +47,11 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
       >
         <View style={styles.wrapper}>
           <Pressable style={styles.bgWrapper} onPress={onClose} />
-          <View style={styles.innerWrapper}>{children}</View>
+          <View style={[styles.innerWrapper, wrapperStyle]}>{children}</View>
         </View>
       </Modal>
     );
   }
 );
 
-export default CenterModal;
+export default React.memo(CenterModal);

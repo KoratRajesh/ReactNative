@@ -212,8 +212,8 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
           <View style={styles.backgroundWrapper} />
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />

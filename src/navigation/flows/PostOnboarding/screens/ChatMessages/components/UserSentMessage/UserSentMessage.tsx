@@ -1,19 +1,19 @@
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import { LinkIcon, Show, StyledText } from '@components';
-import type { NavigationProp, Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { forwardRef, useState } from 'react';
 import { useCommunityMessageReactionQuery, useFetchInitData } from '@hooks';
+import { forwardRef, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import type { NavigationProp, Props } from './types';
 
+import FastImage from '@d11/react-native-fast-image';
+import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { QueryKeyGenerator } from '@utils';
+import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
-import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
-import FastImage from '@d11/react-native-fast-image';
-import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { useQueryClient } from '@providers';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -62,7 +62,7 @@ const UserSentMessage = forwardRef<View, Props>(
     const navigateToMediaScreen = () => {
       if (
         message.type === 'matchUserAction' &&
-        message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.endsWith(
+        message.meta?.matchUserActions?.compliments[0]?.complimentedOnAsset?.url?.endsWith(
           '.mp4'
         )
       ) {
@@ -176,11 +176,14 @@ const UserSentMessage = forwardRef<View, Props>(
     };
 
     const onPressResend = async () => {
+      if (isResending) {
+        console.warn('Retry already in progress');
+        return;
+      }
+
       try {
         setIsResending(true);
-
         await onRetry();
-        setIsResending(false);
       } catch (e) {
         console.log(e);
       } finally {

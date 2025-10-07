@@ -30,12 +30,21 @@ const ProfileInfoCard = () => {
     };
   });
 
-  const introShown = config?.userAppConfig?.behaviorScore?.introShown ?? false;
+  const introShown = !!config?.userAppConfig?.behaviorScore?.introShown;
+  const bookmarkIntroShown =
+    !!config?.userAppConfig?.bookmarkIntro?.introModalShown;
+  const bookmarkTooltipShown =
+    !!config?.userAppConfig?.bookmarkIntro?.tooltipShown;
+
   useEffect(() => {
-    if (!introShown && animationFinish) {
+    if (!animationFinish) return;
+    const shouldShowIntro =
+      !introShown && !(bookmarkIntroShown && !bookmarkTooltipShown);
+    if (shouldShowIntro) {
       setShowIntroModal(true);
     }
-  }, [animationFinish, introShown]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animationFinish, introShown, bookmarkIntroShown]);
 
   const navigateToProfileEditScreen = () => {
     AnalyticsManager.logEvent({

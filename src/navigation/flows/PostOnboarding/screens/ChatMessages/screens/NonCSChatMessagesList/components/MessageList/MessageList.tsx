@@ -45,10 +45,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       onReportProfile,
       openPickupLineSheet,
       usermatchType,
+      showAiPickupline,
+      rematchInfo,
+      _aiHelperCallback,
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage } =
+    const { data, fetchNextPage, isFetching, hasNextPage, isLoading } =
       useChatMessagesQuery({
         chatRoomId,
       });
@@ -297,10 +300,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return (
             <View style={messageWrapperStyle}>
               <Message
+                enableNewLongPressUi
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 data={{
@@ -313,11 +319,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onRetry={onRetry}
               />
               <Message
+                enableNewLongPressUi
+                _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 data={jsonMessage}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
                 onClickAppAction={onClickAppAction}
@@ -325,7 +334,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
-              {jsonMessage.type === 'matchCompatibility' ? (
+              {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
                 <PickupLineIntervention onPress={openPickupLineSheet} />
               ) : null}
               <Show
@@ -391,11 +400,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         return (
           <View style={messageWrapperStyle}>
             <Message
+              enableNewLongPressUi
+              _aiHelperCallback={_aiHelperCallback}
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
               data={jsonMessage}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
+              rematchInfo={rematchInfo}
               selfUserId={selfId}
               usermatchType={usermatchType}
               onClickAppAction={onClickAppAction}
@@ -403,7 +415,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               onReportProfile={openReportSheets}
               onRetry={onRetry}
             />
-            {jsonMessage.type === 'matchCompatibility' ? (
+            {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
               <PickupLineIntervention onPress={openPickupLineSheet} />
             ) : null}
             <Show
@@ -470,12 +482,15 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         highlightIndex,
         selfId,
         messages,
+        _aiHelperCallback,
         avatarUrl,
         chatRoomId,
         isDeleted,
         otherUserName,
+        rematchInfo,
         usermatchType,
         openReportSheets,
+        showAiPickupline,
         openPickupLineSheet,
         onPressReply,
         lastReadTime,
@@ -529,7 +544,47 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [currMessageId, messages, onReportProfile]
     );
-
+    const _onScroll = useCallback(
+      (event) => {
+        if (
+          isclosetobottom({
+            contentoffset: event.nativeEvent.contentOffset,
+            contentsize: event.nativeEvent.contentSize,
+            layoutmeasurement: event.nativeEvent.layoutMeasurement,
+          })
+        ) {
+          if (!isFetching && hasNextPage) {
+            fetchNextPage();
+          }
+        }
+      },
+      [fetchNextPage, hasNextPage, isFetching]
+    );
+    const _onScrollToIndexFailed = useCallback(
+      (info) => {
+        scrollToIndexOrOffset({
+          offset: info.averageItemLength * info.index,
+        });
+        setTimeout(() => {
+          if (messages.length !== 0 && listRef !== null) {
+            scrollToIndexOrOffset({
+              index: info.index,
+            });
+          }
+        }, 100);
+      },
+      [listRef, messages.length, scrollToIndexOrOffset]
+    );
+    const _onViewableItemsChanged = useCallback(
+      ({ viewableItems }) => {
+        if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
+          setTimeout(() => {
+            setHighlightIndex(-1);
+          }, 500);
+        }
+      },
+      [highlightIndex]
+    );
     useEffect(() => {
       const handleAppStateChange = (nextAppState: AppStateStatus) => {
         setAppState(nextAppState);
@@ -595,7 +650,16 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         contentsize.height - paddingtobottom
       );
     };
-
+    if (isLoading) {
+      return (
+        <View style={{ flex: 1 }}>
+          <ActivityIndicator
+            color={colors.typography.vampireBlack}
+            style={styles.spinnerWrapper}
+          />
+        </View>
+      );
+    }
     return (
       <>
         <Show
@@ -614,41 +678,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               renderItem={renderItem}
               scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
-              onEndReachedThreshold={0.2}
-              onScroll={(event) => {
-                if (
-                  isclosetobottom({
-                    contentoffset: event.nativeEvent.contentOffset,
-                    contentsize: event.nativeEvent.contentSize,
-                    layoutmeasurement: event.nativeEvent.layoutMeasurement,
-                  })
-                ) {
-                  if (!isFetching && hasNextPage) {
-                    fetchNextPage();
-                  }
-                }
-              }}
-              onScrollToIndexFailed={(info) => {
-                scrollToIndexOrOffset({
-                  offset: info.averageItemLength * info.index,
-                });
-                setTimeout(() => {
-                  if (messages.length !== 0 && listRef !== null) {
-                    scrollToIndexOrOffset({
-                      index: info.index,
-                    });
-                  }
-                }, 100);
-              }}
-              onViewableItemsChanged={({ viewableItems }) => {
-                if (
-                  viewableItems.map((i) => i.index).includes(highlightIndex)
-                ) {
-                  setTimeout(() => {
-                    setHighlightIndex(-1);
-                  }, 500);
-                }
-              }}
+              onScroll={_onScroll}
+              onScrollToIndexFailed={_onScrollToIndexFailed}
+              onViewableItemsChanged={_onViewableItemsChanged}
             />
             <Show when={isFetching}>
               <View
@@ -669,6 +701,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     data={lastMessage!}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
+                    rematchInfo={rematchInfo}
                     selfUserId={selfId}
                     usermatchType={usermatchType}
                     onReportProfile={openReportSheets}

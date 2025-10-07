@@ -1,80 +1,29 @@
-import { fetcher, getHeaders } from '../../utils';
 import {
   BaseFetchPayload,
   BaseSuccessResponse,
   CancelSubscriptionPayload,
   FetchAvailableItemsResponse,
   FetchConsumedAIProductsResponse,
+  FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
-  FetchOfferProductsResponse,
-  FetchProductsResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
+  PostPurchaseDropOffPayload,
+  PostPurchaseDropOffResponse,
   SaveOfferInteractionPayload,
+  PostResetRenewalOfferPayload,
 } from './types';
+import { fetcher, getHeaders } from '../../utils';
 import {
   transformAvailableItemsData,
   transformConsumedAIProducts,
+  transformFlowProducts,
   transformOfferLimits,
-  transformOfferProducts,
-  transformProductData,
 } from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
-
-/**
- * Fetches all products asynchronously.
- *
- * @param {BaseFetchPayload} authToken - The authentication token.
- * @return {object} An object containing success status, platform data, free premium data, and subscription card metadata.
- */
-const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
-  const data = await fetcher<FetchProductsResponse>(
-    `${PATH_PREFIX}/all`,
-    {
-      method: 'GET',
-      headers: getHeaders({ authToken }),
-    },
-    API_ORIGIN
-  );
-  const productsData = transformProductData(data.data);
-  return {
-    success: data.success,
-    data: productsData.platformData,
-    freePremiumData: productsData.freePremiumData,
-    cardMeta: productsData.cardMeta,
-  };
-};
-/**
- * Fetches offer products asynchronously.
- *
- * @param {BaseFetchPayload} payload - The payload containing the authentication token.
- * @return {Promise<{
- *   success: boolean,
- *   data: PlatformData,
- *   cardMeta: CardMeta,
- *   hasOffers: boolean
- * }>} - A promise that resolves to an object containing the success status, platform data, compliments card metadata, and supervibes card metadata.
- */
-const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
-  const data = await fetcher<FetchOfferProductsResponse>(
-    `${PATH_PREFIX}/offers`,
-    {
-      method: 'GET',
-      headers: getHeaders({ authToken }),
-    },
-    API_ORIGIN
-  );
-  const productsData = transformOfferProducts(data.data);
-  return {
-    success: data.success,
-    data: productsData.platformData,
-    cardMeta: productsData.cardMeta,
-    hasOffers: productsData.hasOffers,
-  };
-};
 
 /**
  * Fetches available items asynchronously.
@@ -225,13 +174,66 @@ const postOfferTriggerLimits = async ({
   };
 };
 
+const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
+  const queryParams = flowNames.map((f) => `flow_name=${f}`).join('&');
+  const data = await fetcher<FetchFlowProductsRawResponse>(
+    `${PATH_PREFIX}/screens?${queryParams}`,
+    {},
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformFlowProducts(data.data),
+  };
+};
+
+const postpurchaseDropOff = async ({
+  authToken,
+  payload,
+}: PostPurchaseDropOffPayload) => {
+  const data = await fetcher<PostPurchaseDropOffResponse>(
+    `${PATH_PREFIX}/track/purchase-drop-off`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
+const postResetRenewalOffer = async ({
+  authToken,
+  validity_type,
+}: PostResetRenewalOfferPayload) => {
+  const payload = {
+    other_meta: { validity_type },
+  };
+  const data = await fetcher<BaseSuccessResponse>(
+    `${PATH_PREFIX}/offers/reset-renewal-offer`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
 export {
   cancelSubscription,
-  fetchAllProducts,
   fetchAvailableItems,
   fetchConsumedAIProducts,
-  fetchOfferProducts,
   getOfferTriggerLimits,
   postOfferTriggerLimits,
   saveOfferInteraction,
+  fetchFlowProducts,
+  postpurchaseDropOff,
+  postResetRenewalOffer,
 };

@@ -42,6 +42,19 @@ const textVariants = {
     letterSpacing: 0.4,
     lineHeight: 28,
   },
+  'h2-r': {
+    fontSize: 20,
+    fontFamily: GTMaruFont.Regular,
+    letterSpacing: 0,
+    lineHeight: 28,
+  },
+  'h3-m': {
+    fontSize: 18,
+    fontFamily: GTMaruFont.Medium,
+    letterSpacing: 0,
+    lineHeight: 28,
+  },
+
   h3: {
     fontSize: 17,
     fontFamily: GTMaruFont.Bold,
@@ -63,6 +76,12 @@ const textVariants = {
   h4: {
     fontSize: 14,
     fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 20,
+  },
+  'h4-i': {
+    fontSize: 14,
+    fontFamily: GTMaruFont.ItalicBold,
     letterSpacing: 0,
     lineHeight: 20,
   },
@@ -162,11 +181,23 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 40,
   },
+  'h-bold': {
+    fontSize: 36,
+    fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 52,
+  },
   'h-ultra-max': {
     fontSize: 40,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
     lineHeight: 40,
+  },
+  'h-xxl': {
+    fontSize: 48,
+    fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 50,
   },
 } as const satisfies Record<string, Typeface>;
 

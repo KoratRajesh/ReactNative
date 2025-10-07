@@ -1,19 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { CenterModal, CenterModalRef } from '@components';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  CommonActions,
-  EventArg,
-  useNavigation,
-} from '@react-navigation/native';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Modal } from 'react-native';
-import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
@@ -48,17 +34,30 @@ import {
   SchmoozerScreen,
   WatchlistPreferencesScreen,
 } from './screens';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { AppState, Linking, Modal } from 'react-native';
+import { CenterModal, CenterModalRef } from '@components';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
+import { NoInternetModal, StepOnboardModal } from './components';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { FullGalleryAccess, ScanPhotos } from '@navigation/aiphotopicker';
-import NetInfo from '@react-native-community/netinfo';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { preloadImages } from '@utils';
-import navigatorOptions from '../navigatorOptions';
-import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
-import { useProfileProgress } from './hooks';
-import { progressMap } from './hooks/progressMap';
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 import { FinishOnboardingProvider } from './providers';
+import NetInfo from '@react-native-community/netinfo';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import navigatorOptions from '../navigatorOptions';
+import { progressMap } from './hooks/progressMap';
+import { useProfileProgress } from './hooks';
+
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
@@ -117,28 +116,28 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   useEffect(() => {
     if (!assets) return;
-    preloadImages(
-      [
-        assets.gifs['age-blocker'],
-        assets.gifs['meme-vibe-min'],
-        assets.gifs['onboarding-hi-min'],
-        assets.gifs['working'],
-        assets.gifs['studying'],
-        assets.gifs['notification'],
-        assets.gifs['dating-min'],
-        assets.gifs['people'],
-        assets.gifs['underage-denied'],
-        assets.gifs['waiting'],
-        assets.other['underage-blocker'],
-        assets.other['match_preference'],
-        assets.other['meme_preference'],
-        assets.other['user-placeholder'],
-        assets.other['music-loading'],
-        assets.other['movies-loading'],
-        assets.other['user-placeholder'],
-      ],
-      'high'
-    );
+    // preloadImages(
+    //   [
+    //     assets.gifs['age-blocker'],
+    //     assets.gifs['meme-vibe-min'],
+    //     assets.gifs['onboarding-hi-min'],
+    //     assets.gifs['working'],
+    //     assets.gifs['studying'],
+    //     assets.gifs['notification'],
+    //     assets.gifs['dating-min'],
+    //     assets.gifs['people'],
+    //     assets.gifs['underage-denied'],
+    //     assets.gifs['waiting'],
+    //     assets.other['underage-blocker'],
+    //     assets.other['match_preference'],
+    //     assets.other['meme_preference'],
+    //     assets.other['user-placeholder'],
+    //     assets.other['music-loading'],
+    //     assets.other['movies-loading'],
+    //     assets.other['user-placeholder'],
+    //   ],
+    //   'high'
+    // );
   }, [assets]);
 
   useEffect(() => {
@@ -233,7 +232,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       unsubscribe.remove();
     };
   }, [navigation]);
-
 
   // While adding new screens, arrange according to the UX flow
   return (
@@ -403,14 +401,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AiPhotoPickerInstructions}
               name="AiPhotoPickerInstructions"
-            />
-            <OnboardingFlowStack.Screen
-              component={FullGalleryAccess}
-              name="FullGalleryAccess"
-            />
-            <OnboardingFlowStack.Screen
-              component={ScanPhotos}
-              name="ScanPhotos"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

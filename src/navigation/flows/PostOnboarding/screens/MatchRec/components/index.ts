@@ -4,3 +4,8 @@ export { default as VerifiedBottomSheet } from './VerifiedBottomSheet';
 export { default as PopularProfileModal } from './PopularProfileModal';
 export { default as ComplimentNudgeSheet } from './ComplimentNudgeSheet';
 export { default as FreeComplimentModal } from './FreeComplimentModal';
+export { default as Get2xprofilesModal } from './Get2xprofilesModal';
+export { default as TwoxProfilePurchaseSuccessModal } from './TwoxProfilePurchaseSuccessModal';
+export { default as TwoxProfilesActivatedModal } from './TwoxProfilesActivatedModal';
+export { default as ShortcutNudgeModal } from './ShortcutNudgeModal';
+export { default as SchmoozedYouWithBoostModal } from './SchmoozedYouWithBoostModal';

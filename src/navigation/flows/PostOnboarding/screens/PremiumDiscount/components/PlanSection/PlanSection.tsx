@@ -10,10 +10,10 @@ import { Props } from './types';
 
 const PlanSection = ({ baseplans, selectedPlan, onClickPlan }: Props) => {
   const renderedPlans = baseplans.map((item) => {
-    const isItemSelected = selectedPlan?.id === item.id;
-
+    const isItemSelected =
+      selectedPlan?.basePlanIdentifier === item.basePlanIdentifier;
     return (
-      <View key={item.id}>
+      <View key={item.basePlanIdentifier}>
         <PriceCard
           flow="premium-discount"
           groupType={'SUBSCRIPTION'}

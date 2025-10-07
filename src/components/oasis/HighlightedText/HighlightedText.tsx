@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { Props } from './types';
 import StyledText from '../StyledText';
 import { colors } from '@foundation';
@@ -14,27 +15,42 @@ const HighlightedText = ({
   exactMatch = false,
   numberOfLines,
 }: Props) => {
-  const getHighlightedText = () => {
+  const highlightedParts = useMemo(() => {
     if (!coloredWords || coloredWords.length === 0) {
-      return (
-        <StyledText style={[style, { color: normalColor }]} variant={variant}>
-          {text}
-        </StyledText>
-      );
+      return [{ text, isMatch: false, key: 'full-text' }];
     }
+
     const regexString = exactMatch
       ? `\\b(${coloredWords.join('|')})\\b` // whole word match
       : `(${coloredWords.join('|')})`; // partial match existing
     const regex = new RegExp(regexString, 'gi');
     const parts = text.split(regex);
 
-    return parts.map((part, index) => {
-      const isMatch = coloredWords.some(
-        (word) => word.toLowerCase() === part.toLowerCase()
+    // Create a Set for faster lookup
+    const coloredWordsSet = new Set(
+      coloredWords.map((word) => word?.toLowerCase())
+    );
+
+    return parts.map((part, index) => ({
+      text: part,
+      isMatch: coloredWordsSet.has(part?.toLowerCase()),
+      key: `${part}-${index}`,
+    }));
+  }, [text, coloredWords, exactMatch]);
+
+  const getHighlightedText = () => {
+    if (highlightedParts.length === 1 && !highlightedParts[0].isMatch) {
+      return (
+        <StyledText style={[style, { color: normalColor }]} variant={variant}>
+          {text}
+        </StyledText>
       );
-      return isMatch ? (
+    }
+
+    return highlightedParts.map(({ text: part, isMatch, key }) =>
+      isMatch ? (
         <StyledText
-          key={`${part}-${index}`}
+          key={key}
           style={[style, { color, backgroundColor }]}
           variant={colorVariant}
         >
@@ -42,14 +58,14 @@ const HighlightedText = ({
         </StyledText>
       ) : (
         <StyledText
-          key={`${part}-${index}`}
+          key={key}
           style={[style, { color: normalColor }]}
           variant={variant}
         >
           {part}
         </StyledText>
-      );
-    });
+      )
+    );
   };
 
   return (

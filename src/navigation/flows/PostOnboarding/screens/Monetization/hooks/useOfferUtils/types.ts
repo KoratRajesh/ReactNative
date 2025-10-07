@@ -1,9 +1,9 @@
-import { Baseplan, OfferVisibleOn } from '@types';
-
-export type Props = {
-  parentScreen: OfferVisibleOn;
-};
+import { ProductDetails } from '@api/v1/products/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 export type FetchOffersProps = {
-  baseplans: Baseplan[];
+  baseplans: ProductDetails[];
+};
+export type Props = {
+  flowName: ProductFlow;
 };

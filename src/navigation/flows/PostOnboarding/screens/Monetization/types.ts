@@ -1,20 +1,36 @@
 import { IOfferFlow } from '@api/v1/products/types';
-import { PurchasableGroupTypes } from '@types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import {
+  ExhaustionFlowSourceName,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
 
-const MonetizationFlowRoutes = ['Pricing'] as const;
+const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
 
 type MonetizationFlowRoute = typeof MonetizationFlowRoutes[number];
 type MonetizationFlowStackParamList = {
   Pricing: {
     groupType: PurchasableGroupTypes | 'ALL';
     isSwipeable: boolean;
-    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
-    source?: string;
+    onSuccess?: (
+      type: string,
+      label: string,
+      didBuyAnything?: boolean,
+      count?: number
+    ) => void;
+    source?: PurchaseFlowSourceName;
+    forAiCompliment?: boolean;
   };
-  Offer: {
+  ExhaustionOffers: {
     groupType: PurchasableGroupTypes;
     flow: IOfferFlow;
     onSuccess?: (type: string, label: string) => void;
+    source?: ExhaustionFlowSourceName;
+  };
+  OffersScreen: {
+    flowName: ProductFlow;
+    isTimerOnTop: boolean;
     source?: string;
   };
 };

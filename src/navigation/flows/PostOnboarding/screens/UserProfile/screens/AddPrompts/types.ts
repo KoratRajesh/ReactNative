@@ -18,6 +18,7 @@ export interface AnswerFormProps {
   onSelectCategory?: (name: string) => void;
   onTipsClick?: () => void;
   showFeedbackButton?: boolean;
+  isOnboarding?: boolean;
 }
 
 interface SubmitParams {

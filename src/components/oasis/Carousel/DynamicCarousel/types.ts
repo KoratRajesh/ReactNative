@@ -1,4 +1,5 @@
 import { IPov } from '@api/v3/matches/types';
+import { JSX } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 
 export interface Props {

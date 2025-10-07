@@ -2,6 +2,10 @@ import {
   SendMessageAPIPayload,
   SendMessageAPIRawPayload,
   SendMessageAPIResponse,
+  CreateGenieChatRoomParams,
+  CreateGenieChatRoomResponse,
+  GenieMessageModelRaw,
+  RetryMessageParams,
 } from '../chat/send/types';
 import { fetcher, getHeaders } from '@api/utils';
 import {
@@ -276,6 +280,48 @@ export const getUserPromptFeedback = async ({
   return data;
 };
 
+const sendGenieMessage = async (payload: GenieMessageModelRaw) => {
+  const { data } = await fetcher('/ai-bot/v1/genie/message/send', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return data;
+};
+
+const createChatRoom = async ({
+  matchChatRoomId,
+}: CreateGenieChatRoomParams) => {
+  const { data } = await fetcher<CreateGenieChatRoomResponse>(
+    '/ai-bot/v1/genie/chatroom/create',
+    {
+      method: 'POST',
+      body: JSON.stringify({ match_chatroom_id: matchChatRoomId }),
+    }
+  );
+  return data;
+};
+
+const retryMessage = async (payload: RetryMessageParams) => {
+  const { data } = await fetcher('/ai-bot/v1/genie/message/retry', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return data;
+};
+
+const getGeneiResponseLanguage = async () => {
+  const { data } = await fetcher('/ai-bot/v1/genie/preferences', {
+    method: 'GET',
+  });
+  return data;
+};
+const setGeneiResponseLanguage = async (payload: { languages: string[] }) => {
+  const { data } = await fetcher('/ai-bot/v1/genie/preferences', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return data;
+};
 export {
   sendFeedback,
   sendMessageToBot,
@@ -285,4 +331,9 @@ export {
   clearConversation,
   createAIBotChatroom,
   initBotApi,
+  sendGenieMessage,
+  createChatRoom,
+  retryMessage,
+  getGeneiResponseLanguage,
+  setGeneiResponseLanguage,
 };

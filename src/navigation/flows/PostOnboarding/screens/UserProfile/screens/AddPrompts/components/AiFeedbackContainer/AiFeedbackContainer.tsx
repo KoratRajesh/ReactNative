@@ -20,6 +20,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       prompt,
       response,
       onPressUseThis,
+      isOnboarding,
     },
     ref
   ) => {
@@ -41,8 +42,8 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       >
         <AnimatedLottieView
           autoPlay
+          cacheComposition
           loop
-          cacheComposition={false}
           source={require('@lottie/common/loader.json')}
           style={{ height: 20, width: 20 }}
         />
@@ -101,6 +102,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
 
         <Show when={uiState.isAiPromptVisible}>
           <AiPromptContainer
+            isOnboarding={isOnboarding}
             prompt={prompt}
             response={response}
             suggestionText={aiFeedback}

@@ -1,10 +1,14 @@
-import { ReactNode, useMemo } from 'react';
 import {
   useFetchInitData,
   useLocalComplimentData,
   usePendingMatches,
 } from '@hooks';
+import { useMemo } from 'react';
 
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { queryClient } from '@providers';
+import { RegisteredWatchlistItem } from '@types';
+import { QueryKeyGenerator } from '@utils';
 import Bingelist from '../Bingelist';
 import Memes from '../Memes';
 import PersonalityInsight from '../PersonalityInsight';
@@ -14,105 +18,135 @@ import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
 
-const RenderedComponent = ({ initialParams }: Props) => {
-  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
-    select: (data) => data.excludeComplimentOnPovCardTypes,
-  });
+const RenderedComponent = ({
+  initialParams,
+  profileID,
+  userProfile,
+}: Props) => {
+  const { data: initData } = useFetchInitData();
   const { data: localComplimentData } = useLocalComplimentData();
-
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
 
   const localMatch = useMemo(() => {
-    if (!matchList) return null;
-    return matchList[0];
-  }, [matchList]);
+    if (userProfile) return userProfile;
+    if (profileID) {
+      const twoXMemePendingMatches =
+        queryClient.getQueryData<TwoXMemeMatchQueryData>(
+          QueryKeyGenerator.TwoXMemePendingMatches()
+        );
+      const list = twoXMemePendingMatches?.pendingMatchList;
+      if (!list?.length) return null;
 
-  const { index, section, memes } = initialParams;
+      return (
+        list.find((user) => user?.otherUserProfile?.userId === profileID) ??
+        null
+      );
+    }
+    if (matchList && matchList.length > 0) {
+      return matchList[0];
+    }
+    return null;
+  }, [matchList, userProfile, profileID]);
 
-  const selectedSection = useMemo(() => {
-    if (!localComplimentData) return 'PHOTO_DUMP';
-    return localComplimentData.currentCompliment.id;
-  }, [localComplimentData]);
+  const selectedSection = useMemo(
+    () => localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP',
+    [localComplimentData]
+  );
+
+  const excludeComplimentOnPovCardTypes =
+    initData?.excludeComplimentOnPovCardTypes;
+
+  const filteredPovMemes = useMemo(() => {
+    if (!localMatch?.matchCompatibility?.pov) return [];
+
+    return localMatch.matchCompatibility.pov
+      .filter((p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType))
+      .filter(
+        (item) =>
+          item.cardType === 'schmooze_predicts' &&
+          item.prompt !== undefined &&
+          item.prompt.length > 0
+      );
+  }, [localMatch?.matchCompatibility?.pov, excludeComplimentOnPovCardTypes]);
+
+  const ugcMemes = useMemo(
+    () =>
+      initialParams.memes ??
+      localMatch?.otherUserProfile?.ugcUserData?.profileUgcMemes?.items ??
+      [],
+    [
+      initialParams.memes,
+      localMatch?.otherUserProfile?.ugcUserData?.profileUgcMemes?.items,
+    ]
+  );
 
   if (!localMatch) return null;
-  let componentToRender: ReactNode = null;
+
+  const { section, index } = initialParams;
+
   switch (selectedSection) {
     case 'WATCHLIST':
-      componentToRender = (
+      return (
         <Bingelist
-          bingeList={localMatch.otherUserProfile.watchlist}
           index={section === 'WATCHLIST' ? index : 0}
+          bingeList={
+            (localMatch.otherUserProfile.watchlist ??
+              []) as RegisteredWatchlistItem[]
+          }
         />
       );
-      break;
+
     case 'ARTISTS':
-      componentToRender = (
+      return (
         <Playlist
           index={section === 'ARTISTS' ? index : 0}
           playlist={localMatch.otherUserProfile.artists}
         />
       );
-      break;
+
     case 'POV_MEMES':
-      componentToRender = (
+      return (
         <PovMemes
           index={section === 'POV_MEMES' ? index : 0}
-          povMemes={localMatch.matchCompatibility.pov
-            .filter(
-              (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-            )
-            .filter(
-              (item) =>
-                item.cardType === 'schmooze_predicts' &&
-                item.prompt !== undefined &&
-                item.prompt.length > 0
-            )}
+          povMemes={filteredPovMemes}
         />
       );
-      break;
+
     case 'PHOTO_DUMP':
-      componentToRender = (
+      return (
         <PhotoDump
           index={section === 'PHOTO_DUMP' ? index : 0}
           photos={localMatch.otherUserProfile.userMedia}
         />
       );
-      break;
+
     case 'PROMPTS':
-      componentToRender = (
+      return (
         <Prompt
           bioPromptResponses={localMatch.otherUserProfile.bioPromptResponses}
           index={section === 'PROMPTS' ? index : 0}
         />
       );
-      break;
+
     case 'UGC_MEMES':
-      componentToRender = (
-        <Memes
-          index={section === 'UGC_MEMES' ? index : 0}
-          memes={
-            memes ??
-            localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items
-          }
-        />
+      return (
+        <Memes index={section === 'UGC_MEMES' ? index : 0} memes={ugcMemes} />
       );
-      break;
+
     case 'USER_MEME_INSIGHTS':
-      componentToRender = (
+      return (
         <PersonalityInsight
           index={section === 'USER_MEME_INSIGHTS' ? index : 0}
           insights={localMatch.otherUserProfile.userMemeInsights}
         />
       );
-      break;
-    default:
-      break;
-  }
 
-  return componentToRender;
+    default:
+      return null;
+  }
 };
 
 export default RenderedComponent;

@@ -1,17 +1,21 @@
-import { View, Image, Pressable } from 'react-native';
-import styles from './styles';
-import { Props } from './types';
 import { ForwardIcon, StyledText } from '@components';
 import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
-
+import React from 'react';
+import { Image, Pressable, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
+const COLOR = ['#152D3F', '#194548', '#3F8EA1'] as const;
+const end = { x: 1, y: 0 };
+const locations = [0, 0.5, 1] as const;
+const start = { x: 0, y: 0 };
 const CommonMemeStack = ({ images, onTapCommonMeme }: Props) => {
   return (
     <LinearGradient
-      colors={['#152D3F', '#194548', '#3F8EA1']}
-      end={{ x: 1, y: 0 }}
-      locations={[0, 0.5, 1]}
-      start={{ x: 0, y: 0 }}
+      colors={COLOR}
+      end={end}
+      locations={locations}
+      start={start}
       style={styles.wrapper}
     >
       <Pressable
@@ -50,4 +54,4 @@ const CommonMemeStack = ({ images, onTapCommonMeme }: Props) => {
   );
 };
 
-export default CommonMemeStack;
+export default React.memo(CommonMemeStack);

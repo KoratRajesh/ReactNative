@@ -1,4 +1,4 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -18,6 +18,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     zIndex: 2,
+  },
+  header: {
+    alignItems: 'center',
+    backgroundColor: colors.background.arcticBlue,
+  },
+  headerWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+    justifyContent: 'space-between',
+    marginBottom: dimensions[2],
+    paddingHorizontal: dimensions[5],
+    width: '100%',
+  },
+  headingWrapper: {
+    flex: 1,
+    justifyContent: 'center',
   },
   lottie: {
     alignSelf: 'center',

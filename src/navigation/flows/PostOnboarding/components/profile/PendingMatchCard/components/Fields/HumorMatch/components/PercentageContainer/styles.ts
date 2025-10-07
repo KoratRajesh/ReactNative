@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
+  centerContainer: { alignItems: 'center' },
   compatibilityImage: { aspectRatio: 4.9, height: dimensions[11] },
   humorScoreWrapper: {
     alignItems: 'center',

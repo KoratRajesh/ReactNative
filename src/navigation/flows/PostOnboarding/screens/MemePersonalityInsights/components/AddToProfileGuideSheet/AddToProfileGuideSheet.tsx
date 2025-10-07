@@ -20,7 +20,7 @@ const AddToProfileGuideSheet = ({ onTapClose }: Props) => {
           <View style={styles.lottieWrapper}>
             <AnimatedLottieView
               autoPlay
-              cacheComposition={false}
+              cacheComposition
               source={require('@lottie/personality-insights/pi_in_profile_rec.json')}
               style={styles.lottie}
               onAnimationFinish={onAnimationFinish}

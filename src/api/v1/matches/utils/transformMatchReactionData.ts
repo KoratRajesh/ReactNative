@@ -68,6 +68,8 @@ const transformData = (data: ReactToMatchData) => {
             },
           },
           message: compliment.message,
+          ai_message: compliment.aiMessage,
+          ai_message_similarity_score: compliment.aiMessageSimilarityScore,
           version: compliment.version,
           meta: {
             artists: compliment.meta?.artists,
@@ -119,6 +121,9 @@ const transformData = (data: ReactToMatchData) => {
     },
     compliment_buy_drop_off_nudge_meta: data.complimentBuyDropOffNudgeMeta
       ? { nudge_shown: data.complimentBuyDropOffNudgeMeta.nudgeShown }
+      : undefined,
+    boost_nudge_meta: data.boostNudgeMeta
+      ? { boost_nudge_flag: data.boostNudgeMeta.boostNudgeFlag }
       : undefined,
   };
 

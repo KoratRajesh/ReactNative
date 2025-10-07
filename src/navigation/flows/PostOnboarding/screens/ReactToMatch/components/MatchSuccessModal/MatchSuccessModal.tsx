@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
@@ -16,9 +16,14 @@ import {
   Tooltip,
   Show,
   ProgressBar,
+  PrimaryButton,
 } from '@components';
 
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions, gradients } from '@foundation';
@@ -27,21 +32,30 @@ import AnimatedRings from '../AnimatedRings';
 import TileFrame from '../TileFrame';
 import type { Props } from './types';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const MatchSuccessModal = ({
   navigateToPrevScreen,
   navigateToChatScreen,
   routeParams,
+  forShortcut = false,
+  navigateToShortcutNextProfile,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const { data: dob = '' } = useUserDetailsQuery({
     select: (data) => data.dob,
   });
+  const { data: config } = useFetchInitData();
+  const timeLeft = useMemo(() => {
+    return `${config?.newMatchExpiryTimeHours ?? 24} hrs left!`;
+  }, [config?.newMatchExpiryTimeHours]);
+
   const age = getAge(new Date(dob));
   const isUnderage = age ? age < 18 : false;
 
   const progress = useSharedValue(100);
+  const callNextAction = useRef(false);
 
   const background_gradient =
     routeParams.variant === 'blue'
@@ -85,11 +99,22 @@ const MatchSuccessModal = ({
   useEffect(() => {
     // Start the progress animation
     progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
-      if (isFinished && chatRoomExists) {
-        runOnJS(navigateToChatScreen)();
+      if (isFinished) {
+        if (forShortcut && !callNextAction.current) {
+          if (navigateToShortcutNextProfile)
+            runOnJS(navigateToShortcutNextProfile)();
+        } else if (chatRoomExists) {
+          runOnJS(navigateToChatScreen)();
+        }
       }
     });
-  }, [progress, chatRoomExists, navigateToChatScreen]);
+  }, [
+    progress,
+    chatRoomExists,
+    navigateToChatScreen,
+    forShortcut,
+    navigateToShortcutNextProfile,
+  ]);
 
   useEffect(() => {
     // Check chatroom existence
@@ -188,7 +213,6 @@ const MatchSuccessModal = ({
               variant={routeParams.variant}
             />
           </AnimatedRings>
-
           <View style={styles.contentWrapper}>
             <StyledText style={styles.caption} variant="h4">
               {`Don't let your ${
@@ -216,10 +240,43 @@ const MatchSuccessModal = ({
                     : styles.timerTextblue
                 }
               >
-                48 hrs left!
+                {timeLeft}
               </StyledText>
             </View>
           </View>
+          {/* <Show when={forShortcut}> */}
+          <View
+            style={{
+              alignSelf: 'center',
+              marginBottom: 20,
+            }}
+          >
+            <PrimaryButton
+              label="Start Chatting"
+              size="lg"
+              icon={
+                <FastImage
+                  source={require('@images/common/chat-icon-white.webp')}
+                  style={{
+                    height: 20,
+                    aspectRatio: 1,
+                  }}
+                />
+              }
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MatchSuccessScreen,
+                  eventName: 'CTA clicked',
+                  properties: {
+                    type: 'Start chatting',
+                  },
+                });
+                callNextAction.current = true;
+                navigateToChatScreen();
+              }}
+            />
+          </View>
+          {/* </Show> */}
         </View>
       </View>
     </ScreenFrame>

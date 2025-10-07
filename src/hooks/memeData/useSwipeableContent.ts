@@ -35,12 +35,16 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SwipeableMemes(),
     queryFn: async ({ queryKey }) => {
+      const oldQueryData = queryClient.getQueryData<QueryData>(queryKey);
+
+      const memesInCache = oldQueryData?.list.length ?? 0;
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       const { isLastBatch, list } = await getSwipeableContent({
         authToken,
+        memesInCache,
       });
 
       const previousData = queryClient.getQueryData<QueryData>(queryKey);

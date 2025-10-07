@@ -25,6 +25,8 @@ export { default as useAskAssistantMutation } from './useAskAssistantMutation';
 export { default as useUpdateReactionMutation } from './useUpdateReactionMutation';
 export { default as useCsChatRoomDetailsQuery } from './useCsChatRoomDetailsQuery';
 export { default as useRechargeAIMessageMutation } from './useRechargeAIMessageMutation';
+export { default as useRematchMutation } from './useRematchMutation';
+export { default as useHideRematchMutation } from './useHideRematchMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';
@@ -39,3 +41,4 @@ export * from './useSendMessageMutation';
 export * from './useUnreactToMessageMutation';
 export * from './useChatUnreadQuery';
 export * from './useAIChatroomDetailsQuery';
+export * from './useRematchMutation';

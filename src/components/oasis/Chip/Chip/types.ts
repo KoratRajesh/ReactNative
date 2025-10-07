@@ -19,6 +19,7 @@ export interface Props extends AccessibilityProps {
   textVariant?: keyof typeof textVariants;
   size?: 'sm' | 'md';
   iconColor?: string;
+  selectedTextColor?: string;
 }
 
 export interface ColorValues {

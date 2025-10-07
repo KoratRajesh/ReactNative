@@ -1,26 +1,19 @@
-import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
-
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { PurchasableGroupTypes } from '@types';
 
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
   authToken: string;
 };
 
-export type FetchProductsResponse = {
-  success: boolean;
-  data: ProductsRaw;
-};
-export type FetchOfferProductsResponse = {
-  success: boolean;
-  data: OfferProductsRaw;
-};
 export type AvailableItemRaw = {
   items_allocated?: {
     compliment: number;
     superlike: number;
     two_x_memes: number;
     read_receipt: number;
+    shortcut_profile: number;
+    rematch: number;
     candle: number;
     chocolate: number;
     crown: number;
@@ -30,12 +23,16 @@ export type AvailableItemRaw = {
     thuglife_specs: number;
     tissue_box: number;
     ai_message: number;
+    poke?: number;
+    boost_profile: number;
   };
   items_available?: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
     read_receipt: number;
+    shortcut_profile: number;
+    rematch: number;
     candle: number;
     chocolate: number;
     crown: number;
@@ -45,6 +42,8 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
     rose: number;
+    poke?: number;
+    boost_profile: number;
   };
   premium_details?: {
     validity_type: string;
@@ -56,6 +55,7 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+    items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
 };
 
@@ -74,6 +74,10 @@ export type AvailableItems = {
     tissueBox: number;
     rose: number;
     aiMessage: number;
+    shortcutProfile: number;
+    poke: number;
+    rematch: number;
+    boostProfile: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -89,6 +93,10 @@ export type AvailableItems = {
     tissueBox: number;
     rose: number;
     aiMessage: number;
+    shortcutProfile: number;
+    poke: number;
+    rematch: number;
+    boostProfile: number;
   };
   premiumDetails: {
     validityType: string;
@@ -100,6 +108,7 @@ export type AvailableItems = {
     autoRenewEnabled: boolean;
     renewalDate: string;
     skuId: string;
+    items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
 };
@@ -137,6 +146,28 @@ export interface AIConsumptionDataRaw {
   item_url: string;
 }
 
+export type PostPurchaseDropOffResponse = BaseSuccessResponse;
+export type PostPurchaseDropOffPayload = BaseFetchPayload & {
+  payload: PurchaseDropOffPayload;
+};
+export type PurchaseDropOffPayload = {
+  drop_off_type: number;
+  flow_name: string;
+  product_details: {
+    base_plan_identifier: string;
+    is_offer: boolean;
+    offer_identifier: string;
+    price: number;
+    product_group_type: string;
+    product_sku_id: string;
+    product_type: string;
+    validity_type: string;
+  };
+  screen_name: string;
+  source_name: string;
+  time_spent_ms: number;
+};
+
 export type SaveOfferInteractionPayload = BaseFetchPayload & {
   payload: {
     flow: IOfferFlow;
@@ -157,6 +188,10 @@ export type PostOfferLimitsPayload = BaseFetchPayload & {
   offer_group_name: OfferLimitName;
 };
 
+export type PostResetRenewalOfferPayload = BaseFetchPayload & {
+  validity_type: string;
+};
+
 export type OfferLimitName = 'PREMIUM_OFFERS';
 
 export type PostOfferLimitsResponse = BaseSuccessResponse;
@@ -173,3 +208,94 @@ export type FetchOfferLimitsResponseRaw = {
 export type AIConsumptionData = CamelCasedPropertiesDeep<AIConsumptionDataRaw>;
 export type FetchOfferLimitsResponse =
   CamelCasedPropertiesDeep<FetchOfferLimitsResponseRaw>;
+
+export type FetchFlowProductsRawResponse = {
+  success: boolean;
+  data: {
+    is_ios_subscription_offers_enabled: boolean;
+    profile_landing_config?: ProfileLandingConfigRaw;
+    flow_details: {
+      [key: string]: FlowScreenProductsResponseRaw[] | null;
+    };
+  };
+};
+
+export type ProfileLandingConfigRaw = {
+  premium_offer_bubble_meta?: {
+    show: boolean;
+    discount_percentage: number;
+    offer_expires_at: number;
+    offer_type: string;
+  };
+};
+
+export type FlowScreenProductsResponseRaw = {
+  screen_name: string;
+  template_details: TemplateDetailsRaw;
+  product_details: ProductDetailsRaw[];
+  ab_experiment?: AbExperimentRaw;
+  offer_expires_at?: string;
+};
+
+// type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
+
+export type TemplateDetailsRaw = {
+  template_id?: string;
+  header_text?: string;
+  other_meta: {
+    body?: string;
+    bg_url?: string;
+    highlighted_words?: string[];
+    item_selector_text?: string;
+    footer_meta?: {
+      text: string;
+      highlighted_words: string[];
+    };
+    header_url?: string;
+    offer_expiry_position?: string;
+  };
+};
+
+export type ProductDetailsRaw = {
+  product_sku_id: string;
+  base_plan_identifier: string;
+  type: 'CONSUMABLE' | 'SUBSCRIPTION' | 'NON_CONSUMABLE';
+  group_type: PurchasableGroupTypes;
+  validity_type: string;
+  validity_count: number;
+  discount_text: string;
+  label: string;
+  label_count: string;
+  item_desc_url: string;
+  items: { item_limit_type: string; item_limit: number; name: string }[];
+  price: number;
+  price_per_unit: number;
+  price_per_unit_suffix: string;
+  price_before_discount: number;
+  price_per_unit_before_discount: number;
+  discount_percentage: number;
+  is_popular: false;
+  is_disabled: boolean;
+  is_default_selected: boolean;
+  is_offer: false;
+  offer_identifier: string;
+  offer_code: string;
+  offer_type: string;
+  available_on: string;
+  ab_experiment?: AbExperimentRaw;
+};
+
+export type AbExperimentRaw = {
+  ab_platform?: string;
+  ab_exp_name?: string;
+  ab_exp_variant?: string;
+};
+
+export type FlowScreenProductsResponse =
+  CamelCasedPropertiesDeep<FlowScreenProductsResponseRaw>;
+export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;
+export type TemplateDetails = CamelCasedPropertiesDeep<TemplateDetailsRaw>;
+
+export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
+  FetchFlowProductsRawResponse['data']
+>;

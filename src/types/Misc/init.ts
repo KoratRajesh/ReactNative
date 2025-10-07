@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { NormalPurchasableGroupTypes } from '../Product';
 import { MsUploadSources } from '../Profile';
+import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
   ugc_creator_faq_data: {
     guidelines: string;
@@ -197,6 +197,11 @@ interface Init_Raw {
       offer_validity_date?: Date;
       discount?: number;
       image_url?: string;
+      single_offer_screen_meta?: {
+        product_sku_id: string;
+        base_plan_identifier: string;
+        offer_identifier: string;
+      };
     };
   };
   ai_bot_data: {
@@ -235,6 +240,8 @@ interface Init_Raw {
     empty_state_images: string[];
   };
   free_compliment_screen_max_view: number;
+  is_ai_compliment_enabled: boolean;
+  new_match_expiry_time_hours: number;
 }
 
 interface UgcPublishSection {
@@ -328,6 +335,24 @@ interface UserAppConfig {
     cardShownDate: string;
     cardShownCount: number;
   };
+  shownAskAiTooltipInNewMatch: boolean;
+  shownShortcutTooltip: boolean;
+  showShortcutIntro: boolean;
+  hideShortcutTabNewTag: boolean;
+  shortcutNudgeModal: {
+    modalShownCount: number;
+    modalShownDate: string;
+  };
+  poke: {
+    showPokeIntro: boolean;
+    previousPokeDate: number;
+    showPokeNotificationNudge: boolean;
+  };
+  bookmarkIntro: {
+    introModalShown: boolean;
+    tooltipShown: boolean;
+  };
+  boostProfileIntroCardShown: boolean;
 }
 
 interface Chat {
@@ -441,16 +466,7 @@ interface InitDataPublicRaw {
 
 type InitData = CamelCasedPropertiesDeep<
   Omit<Init_Raw, 'purchase_screen_offers_map'>
-> & {
-  purchaseScreenOffersMap: {
-    [key in NormalPurchasableGroupTypes]: {
-      isOfferActive: boolean;
-      offerValidityDate?: Date;
-      discount?: number;
-      imageUrl?: string;
-    };
-  };
-};
+>;
 type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
 type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;

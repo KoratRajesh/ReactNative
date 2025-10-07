@@ -108,6 +108,13 @@ export { default as SunIcon } from './Sun';
 export { default as TimerIcon } from './Timer';
 export { default as TipsIcon } from './Tips';
 export { default as UnlockIcon } from './Unlock';
+export { default as PremiumIcon } from './Premium';
+export { default as VerifyIcon } from './Verify';
+export { default as SupervibeIcon } from './Supervibe';
+export { default as SwipeIcon } from './Swipe';
+export { default as InsightIcon } from './Insight';
 export type { Props as IconProps } from './types';
-
+export { default as LanguageIcon } from './LanguageIcon';
+export { default as ReloadIcon } from './Reload';
 export * from './Send';
+export { default as ProfileBoostIcon } from './ProfileBoostIcon';

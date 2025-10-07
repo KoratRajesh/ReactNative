@@ -41,9 +41,6 @@ const transformInitData = (rawData: Init_Raw) => {
       female: rawData.onboarding_profile_photo_guide.Female,
       nonBinary: rawData.onboarding_profile_photo_guide['Non-Binary'],
     },
-    purchaseScreenOffersMap: transformPurchaseScreenOffersMap(
-      rawData.purchase_screen_offers_map
-    ),
     showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
     isWomensDayCampaignActive: rawData.is_womens_day_campaign_active ?? false,
@@ -287,6 +284,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      boostProfileIntroCardShown:
+        rawData.user_app_config.boostProfileIntroCardShown ?? false,
       behaviorScore: {
         cardShownCount:
           rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
@@ -382,6 +381,29 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownInsightTabTooltip ?? false,
       shownInsightTabIntro:
         rawData.user_app_config.shownInsightTabIntro ?? false,
+      shownAskAiTooltipInNewMatch:
+        rawData.user_app_config.shownAskAiTooltipInNewMatch ?? false,
+      shownShortcutTooltip:
+        rawData.user_app_config.shownShortcutTooltip ?? false,
+      showShortcutIntro: rawData.user_app_config.showShortcutIntro ?? false,
+      hideShortcutTabNewTag:
+        rawData.user_app_config.hideShortcutTabNewTag ?? false,
+      shortcutNudgeModal: {
+        modalShownCount:
+          rawData.user_app_config.shortcutNudgeModal?.modalShownCount ?? 0,
+        modalShownDate:
+          rawData.user_app_config?.shortcutNudgeModal?.modalShownDate ?? '',
+      },
+      poke: {
+        showPokeIntro: rawData.user_app_config.poke?.showPokeIntro ?? false,
+        previousPokeDate: rawData.user_app_config.poke?.previousPokeDate ?? 0,
+      },
+      bookmarkIntro: {
+        introModalShown:
+          rawData.user_app_config.bookmarkIntro?.introModalShown ?? false,
+        tooltipShown:
+          rawData.user_app_config?.bookmarkIntro?.tooltipShown ?? false,
+      },
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -425,24 +447,9 @@ const transformInitData = (rawData: Init_Raw) => {
       emptyStateText: rawData.insights_config?.empty_state_text,
       emptyStateImages: rawData.insights_config?.empty_state_images,
     },
+    isAiComplimentEnabled: rawData.is_ai_compliment_enabled ?? false,
+    newMatchExpiryTimeHours: rawData.new_match_expiry_time_hours,
   };
-  return transformedData;
-};
-
-const transformPurchaseScreenOffersMap = (
-  rawData: Init_Raw['purchase_screen_offers_map']
-): InitData['purchaseScreenOffersMap'] => {
-  const transformedData = {} as InitData['purchaseScreenOffersMap'];
-  for (const key in rawData) {
-    transformedData[key] = {
-      isOfferActive: rawData[key].is_offer_active,
-      offerValidityDate: rawData[key].offer_validity_date
-        ? new Date(rawData[key].offer_validity_date)
-        : null,
-      discount: rawData[key]?.discount || 0,
-      imageUrl: rawData[key]?.image_url || '',
-    };
-  }
   return transformedData;
 };
 
