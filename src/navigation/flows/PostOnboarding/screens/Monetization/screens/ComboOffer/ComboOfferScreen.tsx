@@ -35,7 +35,11 @@ import {
   TemplateProductsDetails,
 } from '@api/v1/products/types';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
+import {
+  getMetricsFromLabel,
+  getSelectedPlanIdsForFlow,
+  getUniqueSkusForFlow,
+} from '../../utils';
 import { debounce } from '@utils';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -45,12 +49,15 @@ import {
   PaymentSuccessModal,
   TermsOfUseModal,
 } from '../Pricing/components';
+import { getProducts } from 'react-native-iap';
 
 const ComboOfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const itemsFetchRef = useRef(false);
 
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ComboOffer,
@@ -269,10 +276,10 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         //   errorCode,
         // });
         if (errorCode !== 'E_USER_CANCELLED') {
-          // setErrorModalVisivle(true);
+          setErrorModalVisivle(true);
         } else {
           purchaseTrackerRef.current = false;
-          // setErrorModalVisivle(false);
+          setErrorModalVisivle(false);
         }
       }
     },
@@ -296,6 +303,14 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     onError,
     route.params.source
   );
+
+  useEffect(() => {
+    if (purchaseProducts && !itemsFetchRef.current) {
+      const uniqueSkus = getUniqueSkusForFlow(purchaseProducts);
+      getProducts({ skus: uniqueSkus.consumable });
+      itemsFetchRef.current = true;
+    }
+  }, [purchaseProducts]);
 
   const abExperiment = useMemo(() => {
     const info =
@@ -341,6 +356,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       product_sku_id: productSkuId,
       base_pkan_identifier: id,
     });
+    // const currentPlan = selectedPlans[index];
     if (productDetails?.type === 'SUBSCRIPTION') {
       const isOffer = productDetails.isOffer;
       if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
@@ -408,13 +424,12 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         const screen =
           purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
         calledOpenEven.current = true;
-        console.log(screen);
-        // logPurchaseScreenEvents('Opened', {
-        //   screen,
-        // });
+        logPurchaseScreenEvents('Opened', {
+          screen,
+        });
       }
     },
-    [purchaseProducts]
+    [logPurchaseScreenEvents, purchaseProducts]
   );
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
@@ -433,7 +448,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       }, 150);
       callOpenEvent(ind);
     }
-  }, [purchaseProducts, route.params.groupType, callOpenEvent]);
+  }, [callOpenEvent, purchaseProducts, route.params.groupType]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -585,8 +600,9 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
       {selectedPlans[index] ? (
-        <Modal transparent visible={termsOfUseVisible}>
+        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
+            isForComboPlan
             buttonLabel={buttonLabel ?? ''}
             currentPlan={selectedPlans[index]}
             onClose={closeTermsOfUseModal}

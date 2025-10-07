@@ -351,7 +351,9 @@ const SubscriptionBalanceNudges = ({
         'CMB__SCP_BSP',
         'SHORTCUT_PROFILE',
       ];
-      const isCombo = comboTypes.includes(groupType);
+      const isCombo =
+        comboTypes.includes(groupType) ||
+        (groupType === 'BOOST_PROFILE' && isShortcutAvailable);
       navigation.navigate('Monetization', {
         screen: isCombo ? 'ComboOfferScreen' : 'Pricing',
         params: {
@@ -362,7 +364,12 @@ const SubscriptionBalanceNudges = ({
         },
       });
     },
-    [initData?.isMonetizationEnabled, navigation, onSuccess]
+    [
+      initData?.isMonetizationEnabled,
+      isShortcutAvailable,
+      navigation,
+      onSuccess,
+    ]
   );
 
   const onPressPremiumCard = useCallback(() => {
