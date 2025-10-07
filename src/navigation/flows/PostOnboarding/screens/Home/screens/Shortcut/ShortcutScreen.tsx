@@ -94,6 +94,10 @@ const ShortcutScreen = ({ route }: Props) => {
     return configData?.userAppConfig.showShortcutIntro;
   }, [configData?.userAppConfig.showShortcutIntro]);
 
+  const isExhaustingShortcutProfiles = useMemo(() => {
+    return true; //TODO: make dynamic
+  }, []);
+
   const canScheduleReminder = useMemo(() => {
     return !!lastPage?.canScheduleReminder;
   }, [lastPage?.canScheduleReminder]);
@@ -231,7 +235,8 @@ const ShortcutScreen = ({ route }: Props) => {
               matchAvailable={isShortcutMatchAvailable}
               shortcutPlanOptions={shortcutPlanOptions}
             />
-            {totalBoostAvailable > 0 || isProfileBoostActive ? (
+            {(totalBoostAvailable > 0 && isExhaustingShortcutProfiles) ||
+            isProfileBoostActive ? (
               <BoostProfileInfoCard
                 title="Activate boost to get started"
                 onClickBoost={onClickBoostProfile}

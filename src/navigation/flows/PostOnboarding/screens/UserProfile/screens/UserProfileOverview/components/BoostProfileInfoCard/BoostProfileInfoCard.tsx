@@ -6,6 +6,7 @@ import { Pressable } from 'react-native';
 import { PrimaryButton, Show, StyledText } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import styles from './styles';
+import { colors } from '@foundation';
 
 const BoostProfileInfoCard = ({
   onClickBoost,
@@ -46,13 +47,40 @@ const BoostProfileInfoCard = ({
       experimentalBlurMethod="dimezisBlurView"
       style={styles.blurViewWrap}
     >
-      <Pressable style={styles.cardWrap} onPress={onClickBoost}>
+      <Pressable
+        style={[
+          styles.cardWrap,
+          {
+            backgroundColor: isProfileBoostActive
+              ? colors.common.white
+              : colors.primary.blueShadesBlue_0,
+          },
+        ]}
+        onPress={onClickBoost}
+      >
         <FastImage source={{ uri: profilePhoto }} style={styles.profilePhoto} />
         <FastImage
           source={require('@images/profile-boost/profile-boost-icon.webp')}
-          style={styles.boostIcon}
+          style={[
+            styles.boostIcon,
+            {
+              borderColor: isProfileBoostActive
+                ? colors.common.white
+                : colors.primary.blueShadesBlue_0,
+            },
+          ]}
         />
-        <StyledText style={styles.infoText} variant="b2-m">
+        <StyledText
+          variant="b2-m"
+          style={[
+            styles.infoText,
+            {
+              color: isProfileBoostActive
+                ? colors.typography.onyx
+                : colors.background.arcticBlue,
+            },
+          ]}
+        >
           {isProfileBoostActive
             ? 'Profile Boost activated'
             : title ?? 'Boost now to get started.'}
@@ -69,9 +97,32 @@ const BoostProfileInfoCard = ({
             />
           }
         >
-          <Pressable style={styles.timeLeft} onPress={onClickBoost}>
-            <StyledText style={styles.timeLeftText} variant="b2-m">
-              {`⌛ ${timeLeftInMinutes}m`}
+          <Pressable
+            style={[
+              styles.timeLeft,
+              {
+                borderColor: isProfileBoostActive
+                  ? colors.greenShades.matchRecCard
+                  : colors.background.tidalGreen,
+                backgroundColor: isProfileBoostActive
+                  ? colors.greenShades.gShadesGreen_10
+                  : colors.background.tidalGreen,
+              },
+            ]}
+            onPress={onClickBoost}
+          >
+            <StyledText
+              variant="b2-m"
+              style={[
+                styles.timeLeftText,
+                {
+                  color: isProfileBoostActive
+                    ? colors.typography.vampireBlack
+                    : colors.primary.yaleBlue,
+                },
+              ]}
+            >
+              {`⌛ ${timeLeftInMinutes}min`}
             </StyledText>
           </Pressable>
         </Show>

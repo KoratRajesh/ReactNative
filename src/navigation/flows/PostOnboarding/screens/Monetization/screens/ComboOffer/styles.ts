@@ -80,11 +80,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
   },
-  productInfoListSepratorInside: {
-    backgroundColor: colors.common.white,
-    borderRadius: borderRadii.full,
-    padding: 10,
-  },
   productInfoWrap: {
     alignSelf: 'center',
     flex: 1,

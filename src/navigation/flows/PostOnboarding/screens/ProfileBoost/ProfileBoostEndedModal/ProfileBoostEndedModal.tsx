@@ -42,8 +42,13 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const purchaseProducts = useMemo(() => {
     return products?.data?.flowDetails?.[ProductFlow.ComboOffer] ?? [];
   }, [products?.data?.flowDetails]);
-  const productDetails = purchaseProducts[0]?.productDetails ?? [];
-  const price = productDetails[0]?.price ?? null;
+  const rocketProduct = useMemo(() => {
+    return purchaseProducts.find(
+      (item) => item.screenName === 'COMBO_OFFER__ROCKET'
+    );
+  }, [purchaseProducts]);
+  const productDetails = rocketProduct?.productDetails ?? [];
+  const price = productDetails?.[0]?.price ?? null;
 
   useEffect(() => {
     AnalyticsManager.logEvent({
