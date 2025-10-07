@@ -1,8 +1,13 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
+import { Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   blurViewWrap: {
+    backgroundColor:
+      Platform.OS === 'ios'
+        ? colors.common.black + convertBase100ToHex(11)
+        : undefined,
     bottom: 0,
     left: 0,
     padding: 16,

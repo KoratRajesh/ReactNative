@@ -3534,6 +3534,7 @@ const PostOnboardingFlow = () => {
           <ResetCompleteIntervention onPressSelectVibe={onPressSelectVibe} />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showProfileBoostEndedModal}

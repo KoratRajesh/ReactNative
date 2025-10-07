@@ -65,6 +65,7 @@ const BoostProfileInfoCard = ({
               label="Boost now"
               size="m2"
               variant="green"
+              onPress={onClickBoost}
             />
           }
         >

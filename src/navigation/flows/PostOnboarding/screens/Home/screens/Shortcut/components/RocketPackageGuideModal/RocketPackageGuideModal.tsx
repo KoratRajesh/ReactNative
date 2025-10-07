@@ -37,11 +37,11 @@ const RocketPackageGuideModal = ({ onClose, onActivateBoost }: Props) => {
         </StyledText>
         <ShortcutProfileTipsCard
           description="React to the profiles from the shortcuts & memes"
-          image={require('@images/profile-boost/boost-swipe-meme.webp')}
+          image={require('@images/profile-boost/shortcut.webp')}
         />
         <ShortcutProfileTipsCard
           description="Then activate the boost for better reach on those profiles"
-          image={require('@images/profile-boost/boost-verification.webp')}
+          image={require('@images/profile-boost/rocket.webp')}
         />
         <Show when={!isProfileBoostActive}>
           <View style={styles.footerInfo}>

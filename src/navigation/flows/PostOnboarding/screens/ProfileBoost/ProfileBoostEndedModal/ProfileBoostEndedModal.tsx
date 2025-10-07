@@ -8,7 +8,9 @@ import { Dimensions, FlatList, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
+  useFetchSingleFlowProducts,
   useProfileBoostQuery,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -18,8 +20,9 @@ import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../Home/screens/MemeSwipe/types';
 import { ShortcutProfileTipsCard } from '../ProfileBoostActivatedInfoModal';
 import { convertBase100ToHex } from '@utils';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const { data: profilePhoto } = useUserDetailsQuery({
@@ -30,6 +33,17 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const { data: availableItems } = useFetchAvailableItems({});
   const boostProfileAvailable =
     availableItems?.itemsAvailable?.boostProfile ?? 0 > 0;
+
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = eligiblePlans?.length > 0;
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ComboOffer,
+  });
+  const purchaseProducts = useMemo(() => {
+    return products?.data?.flowDetails?.[ProductFlow.ComboOffer] ?? [];
+  }, [products?.data?.flowDetails]);
+  const productDetails = purchaseProducts[0]?.productDetails ?? [];
+  const price = productDetails[0]?.price ?? null;
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -67,7 +81,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
         <View
           style={{
             backgroundColor: colors.common.white,
-            padding: 16,
+            paddingVertical: 16,
             borderRadius: 16,
             gap: 0,
             flexDirection: 'column',
@@ -196,7 +210,11 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
             label={
               profileBoostData?.matches.length &&
               profileBoostData?.matches.length > 0
-                ? 'Relaunch Boost'
+                ? price
+                  ? `Get rocket package for ₹${price}`
+                  : 'Relaunch Boost'
+                : price
+                ? `Retry rocket package for ₹${price}`
                 : 'Retry Boost'
             }
             onPress={() => {
@@ -217,10 +235,12 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                 });
               } else {
                 navigation.navigate('Monetization', {
-                  screen: 'Pricing',
+                  screen: isShortcutAvailable ? 'ComboOfferScreen' : 'Pricing',
                   params: {
-                    groupType: 'BOOST_PROFILE',
-                    isSwipeable: true,
+                    groupType: isShortcutAvailable
+                      ? 'CMB__SCP_BSP'
+                      : 'BOOST_PROFILE',
+                    isSwipeable: isShortcutAvailable ? false : true,
                     source: 'Profile Boost Ended Modal',
                   },
                 });

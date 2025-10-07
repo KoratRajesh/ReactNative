@@ -137,12 +137,14 @@ const ShortcutScreen = ({ route }: Props) => {
     useState(false);
   const [isBoostProfileInfoModalVisible, setIsBoostProfileInfoModalVisible] =
     useState(false);
+
   const [
     isRocketPackageGuideModalVisible,
     setIsRocketPackageGuideModalVisible,
   ] = useState(false);
+
   const onPressViewBoostInfo = () => {
-    // setIsActivateBoostModalVisible(true);
+    setIsRocketPackageGuideModalVisible(true);
   };
 
   const { data: availableItems } = useFetchAvailableItems();
@@ -153,18 +155,34 @@ const ShortcutScreen = ({ route }: Props) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { mutate: boostProfile } = useBoostProfileMutation({});
 
-  const onClickBoostProfile = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.ProfileBoostPopUp,
-    //   eventName: 'Activate Boost',
-    //   properties: {
-    //     source,
-    //   },
-    // });
-    boostProfile({});
-    setIsBoostActivationModalVisible(true);
-  };
+  const isProfileBoostActive = profileBoostData
+    ? profileBoostData.profileBoostEndTs > Date.now()
+    : false;
 
+  const onClickBoostProfile = () => {
+    if (isProfileBoostActive) {
+      setIsBoostProfileInfoModalVisible(true);
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MyProfileScreen,
+      //   eventName: 'Boost Profile',
+      //   properties: {
+      //     isActive: true,
+      //   },
+      // });
+    } else {
+      setIsBoostActivationModalVisible(true);
+      setTimeout(() => {
+        boostProfile({});
+      }, 700);
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MyProfileScreen,
+      //   eventName: 'Boost Profile',
+      //   properties: {
+      //     isActive: false,
+      //   },
+      // });
+    }
+  };
   //boost payment success
   const [
     isPaymentSuccessInfoModalVisible,
@@ -179,13 +197,25 @@ const ShortcutScreen = ({ route }: Props) => {
     }
   }, [route.params?.paymentSuccess]);
 
+  const onPressActivate = () => {
+    boostProfile({});
+    setIsBoostActivationModalVisible(true);
+  };
+
+  const onActivateBoost = () => {
+    setIsRocketPackageGuideModalVisible(false);
+    boostProfile({});
+    setIsBoostActivationModalVisible(true);
+  };
+
   const onTapCloseRocketPackageGuide = () => {
     setIsRocketPackageGuideModalVisible(false);
   };
+
   const onTapClosePaymentSuccessInfoModal = () => {
     setIsPaymentSuccessInfoModalVisible(false);
     if (groupType === 'CMB__SCP_BSP') {
-      // setIsActivateBoostModalVisible(true);
+      setIsRocketPackageGuideModalVisible(true);
     }
   };
 
@@ -201,9 +231,7 @@ const ShortcutScreen = ({ route }: Props) => {
               matchAvailable={isShortcutMatchAvailable}
               shortcutPlanOptions={shortcutPlanOptions}
             />
-            {totalBoostAvailable > 0 ||
-            (profileBoostData &&
-              profileBoostData.profileBoostEndTs > Date.now()) ? (
+            {totalBoostAvailable > 0 || isProfileBoostActive ? (
               <BoostProfileInfoCard
                 title="Activate boost to get started"
                 onClickBoost={onClickBoostProfile}
@@ -213,10 +241,12 @@ const ShortcutScreen = ({ route }: Props) => {
         }
       >
         <ShortcutProfilesScreen
+          isProfileBoostActive={isProfileBoostActive}
           shortcutPlanOptions={shortcutPlanOptions}
+          onPressActivate={onPressActivate}
           onPressViewBoostInfo={onPressViewBoostInfo}
         />
-        {profileBoostData && profileBoostData.profileBoostEndTs > Date.now() ? (
+        {isProfileBoostActive ? (
           <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
         ) : null}
       </Show>
@@ -238,7 +268,7 @@ const ShortcutScreen = ({ route }: Props) => {
         visible={isRocketPackageGuideModalVisible}
       >
         <RocketPackageGuideModal
-          onActivateBoost={onTapCloseRocketPackageGuide}
+          onActivateBoost={onActivateBoost}
           onClose={onTapCloseRocketPackageGuide}
         />
       </Modal>
@@ -476,9 +506,13 @@ const ShortcutIntroView = ({
 const ShortcutProfilesScreen = ({
   shortcutPlanOptions,
   onPressViewBoostInfo,
+  onPressActivate,
+  isProfileBoostActive,
 }: {
   shortcutPlanOptions: string;
   onPressViewBoostInfo: () => void;
+  onPressActivate: () => void;
+  isProfileBoostActive: boolean;
 }) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -550,11 +584,10 @@ const ShortcutProfilesScreen = ({
     );
   };
 
-  const onPressActivate = () => {};
   const renderFooter = () =>
     isShortcutAvailable && totalProfiles === filteredData.length ? (
       <>
-        <Show when={totalBoostAvailable > 0}>
+        <Show when={totalBoostAvailable > 0 && !isProfileBoostActive}>
           <View style={{ paddingTop: 24 }}>
             <ActivateBoostBlueView onPressActivate={onPressActivate} />
           </View>
@@ -869,7 +902,7 @@ const ShortcutProfilesScreen = ({
     <View style={styles.boostInfoHeader}>
       <View style={styles.boostInfoHeaderInside}>
         <FastImage
-          source={require('@images/profile-boost/profile-boost-icon.webp')}
+          source={require('@images/common/shortcut.webp')}
           style={styles.shortcutIcon}
         />
         <View style={styles.plusWrapper}>
@@ -989,11 +1022,14 @@ const ShortcutProfilesScreen = ({
             ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
             ListFooterComponent={renderFooter}
             ListHeaderComponent={renderHeader}
-            contentContainerStyle={styles.listWrap}
             data={filteredData}
             keyExtractor={(item, index) => `${item}-${index}`}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.listWrap,
+              isProfileBoostActive && { paddingBottom: dimensions[22] },
+            ]}
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}

@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[2],
+    marginTop: dimensions[2],
     padding: dimensions[2],
   },
   boostInfoHeaderInside: { flexDirection: 'row', gap: 2 },

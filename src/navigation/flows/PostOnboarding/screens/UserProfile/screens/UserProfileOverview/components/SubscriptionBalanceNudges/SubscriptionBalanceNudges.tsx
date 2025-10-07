@@ -349,7 +349,6 @@ const SubscriptionBalanceNudges = ({
       }
       const comboTypes: PurchasableGroupTypes[] = [
         'CMB__SCP_BSP',
-        'BOOST_PROFILE',
         'SHORTCUT_PROFILE',
       ];
       const isCombo = comboTypes.includes(groupType);
