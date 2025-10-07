@@ -38,7 +38,7 @@ const ShortcutIntroduction = ({
       <Animated.View
         entering={FadeIn.duration(500)}
         exiting={FadeOut.duration(200)}
-        style={[styles.toolTipWrapper, { bottom: bottom - 14 }]}
+        style={[styles.toolTipWrapper, { bottom: bottom }]}
       >
         <Pressable
           style={styles.toolTipTextWrapper}
