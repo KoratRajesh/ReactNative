@@ -71,6 +71,7 @@ import {
   dimensions,
 } from '@foundation';
 import {
+  InterventionQueryData,
   useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
   useAppAssets,
@@ -84,6 +85,7 @@ import {
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
+  useInterventionDataQuery,
   useOtherUserDetailsQuery,
   useSendSwiggyValentineRewardsMessage,
   useUpdateLastReadTimeMutation,
@@ -126,10 +128,20 @@ import {
 } from './components/Genie/constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
+  const { data: interventionData } = useInterventionDataQuery();
+  const ratingReviewRef = useRef<BottomSheetRef>(null);
+  const textReviewRef = useRef<BottomSheetRef>(null);
+  const [reason, setReason] = useState('');
   const pagerRef = useRef<PagerView>(null);
   const [actionType, setActionType] = useState<AIHelperCallbackEnum>();
   const [messageId, setMessageId] = useState<string>();
@@ -278,7 +290,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       swiggyCampaignShownDate: today,
     });
   }, [initData, today]);
-
+  const client = useQueryClient();
+  useEffect(() => {
+    if (interventionData?.showRatingReviewIntervention) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppReview,
+        eventName: 'Appeared',
+      });
+      ratingReviewRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReviewIntervention: false,
+          };
+        }
+      );
+    }
+  }, [client, interventionData?.showRatingReviewIntervention]);
   useEffect(() => {
     if (
       isOfferActive &&
@@ -1341,6 +1371,24 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const isSchmoozeStoriesChatRoom = useMemo(() => {
     return otherUserData?.userId === 18868;
   }, [otherUserData?.userId]);
+  const onSelectOtherReasonRatingModal = useCallback((reason: string) => {
+    setReason(reason);
+    textReviewRef.current?.present();
+  }, []);
+  const onDismissRatingReview = useCallback(() => {
+    ratingReviewRef.current?.dismiss();
+  }, []);
+  const onPressBack = useCallback((shouldDismiss: boolean) => {
+    if (shouldDismiss) {
+      ratingReviewRef.current?.dismiss();
+    }
+    setTimeout(
+      () => {
+        textReviewRef.current?.dismiss();
+      },
+      shouldDismiss ? 500 : 0
+    );
+  }, []);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1621,6 +1669,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             onUnmatch={() => {
               onUnmatch({ isDelete: false });
             }}
+          />
+        </BottomSheet>
+        <BottomSheet ref={ratingReviewRef}>
+          <RatingReviewInterventionContent
+            onDismiss={onDismissRatingReview}
+            onSelectedOther={onSelectOtherReasonRatingModal}
+          />
+        </BottomSheet>
+        <BottomSheet ref={textReviewRef}>
+          <RatingReviewAnswerContent
+            reason={reason}
+            onPressBack={onPressBack}
           />
         </BottomSheet>
         <ReportProfileSheets
