@@ -250,7 +250,10 @@ const screenConfig = [
   {
     name: 'Monetization',
     component: Monetization,
-    options: { animation: 'slide_from_bottom' },
+    options: {
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+    },
   },
   {
     name: 'MatchProfile',
@@ -260,7 +263,8 @@ const screenConfig = [
     name: 'RelateMeme',
     component: RelateScreen,
     options: {
-      animation: 'slide_from_bottom',
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
       animationDuration: 300,
     },
   },
@@ -280,7 +284,8 @@ const screenConfig = [
     name: 'MatchSuggestion',
     component: SuggestionScreen,
     options: {
-      animation: 'slide_from_bottom',
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
       animationDuration: 300,
       gestureEnabled: false,
     },
@@ -320,7 +325,8 @@ const screenConfig = [
     name: 'Compliment',
     component: ComplimentScreen,
     options: {
-      animation: 'slide_from_bottom',
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
       animationDuration: 300,
       gestureEnabled: false,
     },
@@ -341,7 +347,8 @@ const screenConfig = [
     name: 'ProfileVerification',
     component: ProfileVerificationScreen,
     options: {
-      animation: 'slide_from_bottom',
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
     },
   },
   {
@@ -390,7 +397,8 @@ const screenConfig = [
     name: 'MemePersonalityInsights',
     component: MemePersonalityInsights,
     options: {
-      animation: 'slide_from_bottom',
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
     },
   },
   {
@@ -401,7 +409,8 @@ const screenConfig = [
     name: 'MediaPreviews',
     component: MediaPreviewsScreen,
     options: {
-      animation: 'slide_from_bottom',
+      animation:
+        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
     },
   },
   {
@@ -2558,6 +2567,7 @@ const PostOnboardingFlow = () => {
                 is_consumed: true,
                 consumed_at: Date.now(),
               });
+
               switch (interventionData.subtype) {
                 case 'FIRST_SUCCESSFUL_MATCH': {
                   const gender =
@@ -2595,6 +2605,10 @@ const PostOnboardingFlow = () => {
                     facebookMutate({
                       eventName: `First Purchase - ${user?.gender}`,
                     });
+                    facebookMutate({
+                      eventName: 'Purchase',
+                      revenue: interventionData.modal_meta.other_meta?.price,
+                    });
                     AnalyticsManager.registerAdsEvent(
                       `first_purchase_${user?.gender.toLowerCase()}`
                     );
@@ -2609,6 +2623,10 @@ const PostOnboardingFlow = () => {
                   );
                   facebookMutate({
                     eventName: `Repeated Purchase - ${user?.gender}`,
+                  });
+                  facebookMutate({
+                    eventName: 'Purchase',
+                    revenue: interventionData.modal_meta.other_meta?.price,
                   });
                   break;
                 }

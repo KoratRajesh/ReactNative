@@ -2,6 +2,7 @@ import {
   FlowScreenProductsResponseRaw,
   ProfileLandingConfigRaw,
 } from '@api/v1/products/types';
+
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface Intervention {
@@ -54,5 +55,6 @@ export interface ModalMeta {
     flow_details: {
       [key: string]: FlowScreenProductsResponseRaw[] | null;
     };
+    price?: number;
   };
 }

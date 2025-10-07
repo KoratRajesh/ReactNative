@@ -100,6 +100,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
     marginBottom: -0.5,
+    borderTopRightRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
   },
 
   headerText: {

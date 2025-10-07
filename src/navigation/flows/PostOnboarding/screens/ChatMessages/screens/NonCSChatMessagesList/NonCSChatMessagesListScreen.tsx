@@ -1809,7 +1809,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </BottomSheet>
-      {!!chatRoomId && <LongPressCopilotView chatRoomId={chatRoomId} />}
+      {!!chatRoomId && !isSchmoozeStoriesChatRoom && (
+        <LongPressCopilotView chatRoomId={chatRoomId} />
+      )}
     </BottomSheetProvider>
   );
 };

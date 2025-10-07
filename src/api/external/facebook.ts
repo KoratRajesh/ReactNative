@@ -10,6 +10,15 @@ const sendFacebookConversionEvent = async ({
   hashedName,
   hashedGender,
   fbAccessToken,
+  revenue,
+}: {
+  eventName: string;
+  hashedEmail: string;
+  hashedPhoneNo: string;
+  hashedName: string;
+  hashedGender: string;
+  fbAccessToken: string;
+  revenue?: number;
 }) => {
   const formData = new FormData();
   const phArray = [] as string[];
@@ -29,11 +38,14 @@ const sendFacebookConversionEvent = async ({
   const carrier = await DeviceInfo.getCarrier();
   const deviceId = DeviceInfo.getDeviceId();
 
+  const eventId = Crypto.randomUUID();
+
   formData.append(
     'data',
     `[\n      
         {\n         
         "event_name": "${eventName}",\n     
+         "event_id": "${eventId}",\n
            \n         
            "event_time": "${timestampInSeconds}",
            \n      
@@ -47,6 +59,14 @@ const sendFacebookConversionEvent = async ({
                     "fn":"${hashedName}"\n,
                     "ge":"${hashedGender}"\n             
                     },\n 
+                    ${
+                      revenue
+                        ? `              "custom_data": {\n
+                      "currency": "INR",\n
+                      "value": ${revenue}\n
+                      },\n`
+                        : ''
+                    }\n
             "app_data":{\n
               "advertiser_tracking_enabled":"1",\n
                     "application_tracking_enabled":"1",\n
