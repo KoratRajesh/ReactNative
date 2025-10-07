@@ -30,9 +30,7 @@ const ProfileBoostActivatedInfoModal = ({
         right: 0,
         bottom: 0,
       }}
-      onPress={() => {
-        onDismiss();
-      }}
+      onPress={onDismiss}
     >
       <View
         style={{
@@ -114,6 +112,7 @@ const ProfileBoostActivatedInfoModal = ({
             </StyledText>
           </View>
           <StyledText
+            variant="h4"
             style={{
               textAlign: 'left',
               width: '100%',
@@ -160,11 +159,11 @@ export const ShortcutProfileTipsCard = ({ image, description }) => {
       }}
     >
       <FastImage
+        resizeMode="contain"
         source={image}
         style={{
-          height: 40,
-          width: 40,
-          borderRadius: 20,
+          height: 20,
+          aspectRatio: 1,
         }}
       />
       <StyledText

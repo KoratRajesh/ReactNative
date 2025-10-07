@@ -924,7 +924,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </Modal>
 
       {selectedPlans[index] ? (
-        <Modal transparent visible={termsOfUseVisible}>
+        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}

@@ -300,7 +300,6 @@ const SubscriptionBalanceNudges = ({
   }, [availableItems]);
 
   const isFreeMemeExhausted = useIsFreeMemeExhausted();
-  // const isFreeMemeExhausted = true;
   const isMoreThan7Days =
     !!userDetails?.onboardingCompletedAt &&
     Date.now() - Date.parse(userDetails.onboardingCompletedAt) >
@@ -308,7 +307,6 @@ const SubscriptionBalanceNudges = ({
 
   const { data: pokeProfilesData } = useToPokeProfiles();
   const isPokeProfilesAvailable = useMemo(() => {
-    // return true;
     const pokeData = pokeProfilesData?.suggestions ?? [];
     return pokeData.length > 0;
   }, [pokeProfilesData]);
@@ -349,11 +347,17 @@ const SubscriptionBalanceNudges = ({
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
       }
+      const comboTypes: PurchasableGroupTypes[] = [
+        'CMB__SCP_BSP',
+        'BOOST_PROFILE',
+        'SHORTCUT_PROFILE',
+      ];
+      const isCombo = comboTypes.includes(groupType);
       navigation.navigate('Monetization', {
-        screen: groupType === 'CMB__SCP_BSP' ? 'ComboOfferScreen' : 'Pricing',
+        screen: isCombo ? 'ComboOfferScreen' : 'Pricing',
         params: {
           groupType,
-          isSwipeable: false,
+          isSwipeable: !isCombo,
           onSuccess: onSuccess,
           source: 'Profile Landing Page',
         },
@@ -431,7 +435,7 @@ const SubscriptionBalanceNudges = ({
     isMoreThan7Days,
     hasBalance,
     isPokeProfilesAvailable,
-    isShortcutAvailable: true,
+    isShortcutAvailable,
     isOfferActive,
     userMedia,
   });

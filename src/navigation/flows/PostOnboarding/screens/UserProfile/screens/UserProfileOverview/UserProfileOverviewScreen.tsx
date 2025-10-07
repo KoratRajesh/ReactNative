@@ -247,12 +247,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       didBuySomething: boolean
     ) => {
       if (didBuySomething) {
-        setType(groupType);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
+        if (groupType === 'CMB__SCP_BSP') {
+          setTimeout(() => {
+            navigation.replace('Home', {
+              screen: 'Shortcut',
+              params: {
+                paymentSuccess: 'CMB__SCP_BSP',
+              },
+            });
+          }, 100);
+        } else {
+          setType(groupType);
+          setInvoiceTitle(label);
+          setIsInvoiceModalVisible(true);
+        }
       }
     },
-    []
+    [navigation]
   );
 
   //boost payment success

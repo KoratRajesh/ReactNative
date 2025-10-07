@@ -2,6 +2,7 @@ import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostOnboardingFlowStackParamList } from '../../types';
+import { PurchasableGroupTypes } from '@types';
 
 const HomeScreenRoutes = [
   'ChatList',
@@ -19,7 +20,7 @@ type HomeScreenTabParamList = {
   SchmoozedYou: undefined;
   AIBot: undefined;
   Insights: undefined;
-  Shortcut: undefined;
+  Shortcut: { paymentSuccess?: PurchasableGroupTypes };
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;

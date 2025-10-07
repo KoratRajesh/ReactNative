@@ -10,10 +10,11 @@ import {
   StyledText,
   LockIcon,
   OutlinedText,
+  PlusWithBgIcon,
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -30,13 +31,16 @@ import {
 } from 'react-native';
 import { getAge, openNotificationSettings } from '@utils';
 import { PurchasableGroupTypes } from '@types';
-import { ShortcutPurchaseSuccess } from './components';
+import { RocketPackageGuideModal, ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import {
   useAuth,
+  useBoostProfileMutation,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
+  useProfileBoostQuery,
   useShortcutBluredInfo,
   useShortcutConfigInfo,
   useShortcutNotifyMe,
@@ -47,6 +51,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   GratificationViewProps,
   IntroProps,
+  Props,
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
@@ -54,6 +59,13 @@ import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { ProductDetails } from '@api/v1/products/types';
 import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
+import {
+  ActivateBoostBlueView,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
+import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 
 const height = 20;
 const gradientColors = [
@@ -64,7 +76,7 @@ const gradientColors = [
   'rgba(0, 0, 0, 0)',
 ] as const;
 
-const ShortcutScreen = () => {
+const ShortcutScreen = ({ route }: Props) => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
   const { isShortcutMatchAvailable, eligiblePlans } = useShortcutConfigInfo();
@@ -121,22 +133,143 @@ const ShortcutScreen = () => {
       totalProfiles,
     ]
   );
+  const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
+    useState(false);
+  const [isBoostProfileInfoModalVisible, setIsBoostProfileInfoModalVisible] =
+    useState(false);
+  const [
+    isRocketPackageGuideModalVisible,
+    setIsRocketPackageGuideModalVisible,
+  ] = useState(false);
+  const onPressViewBoostInfo = () => {
+    // setIsActivateBoostModalVisible(true);
+  };
+
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalBoostAvailable = useMemo(() => {
+    return availableItems?.itemsAvailable.boostProfile ?? 0;
+  }, [availableItems?.itemsAvailable.boostProfile]);
+
+  const { data: profileBoostData } = useProfileBoostQuery({});
+  const { mutate: boostProfile } = useBoostProfileMutation({});
+
+  const onClickBoostProfile = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.ProfileBoostPopUp,
+    //   eventName: 'Activate Boost',
+    //   properties: {
+    //     source,
+    //   },
+    // });
+    boostProfile({});
+    setIsBoostActivationModalVisible(true);
+  };
+
+  //boost payment success
+  const [
+    isPaymentSuccessInfoModalVisible,
+    setIsPaymentSuccessInfoModalVisible,
+  ] = useState(false);
+  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
+
+  useEffect(() => {
+    if (route.params?.paymentSuccess) {
+      setGroupType(route.params?.paymentSuccess);
+      setIsPaymentSuccessInfoModalVisible(true);
+    }
+  }, [route.params?.paymentSuccess]);
+
+  const onTapCloseRocketPackageGuide = () => {
+    setIsRocketPackageGuideModalVisible(false);
+  };
+  const onTapClosePaymentSuccessInfoModal = () => {
+    setIsPaymentSuccessInfoModalVisible(false);
+    if (groupType === 'CMB__SCP_BSP') {
+      // setIsActivateBoostModalVisible(true);
+    }
+  };
 
   return (
     <ScreenFrame>
       <Show
         when={showListState}
         fallback={
-          <ShortcutIntroView
-            canScheduleReminder={canScheduleReminder}
-            isShortcutMinPostsInteracted={isShortcutMinPostsInteracted}
-            matchAvailable={isShortcutMatchAvailable}
-            shortcutPlanOptions={shortcutPlanOptions}
-          />
+          <>
+            <ShortcutIntroView
+              canScheduleReminder={canScheduleReminder}
+              isShortcutMinPostsInteracted={isShortcutMinPostsInteracted}
+              matchAvailable={isShortcutMatchAvailable}
+              shortcutPlanOptions={shortcutPlanOptions}
+            />
+            {totalBoostAvailable > 0 ||
+            (profileBoostData &&
+              profileBoostData.profileBoostEndTs > Date.now()) ? (
+              <BoostProfileInfoCard
+                title="Activate boost to get started"
+                onClickBoost={onClickBoostProfile}
+              />
+            ) : null}
+          </>
         }
       >
-        <ShortcutProfilesScreen shortcutPlanOptions={shortcutPlanOptions} />
+        <ShortcutProfilesScreen
+          shortcutPlanOptions={shortcutPlanOptions}
+          onPressViewBoostInfo={onPressViewBoostInfo}
+        />
+        {profileBoostData && profileBoostData.profileBoostEndTs > Date.now() ? (
+          <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
+        ) : null}
       </Show>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessInfoModalVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={groupType}
+          onClose={onTapClosePaymentSuccessInfoModal}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isRocketPackageGuideModalVisible}
+      >
+        <RocketPackageGuideModal
+          onActivateBoost={onTapCloseRocketPackageGuide}
+          onClose={onTapCloseRocketPackageGuide}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isBoostProfileInfoModalVisible}
+      >
+        <ProfileBoostActivatedInfoModal
+          onDismiss={() => setIsBoostProfileInfoModalVisible(false)}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isBoostActivationModalVisible}
+      >
+        <ProfileBoostActivationScreen
+          onAnimationFinish={() => {
+            setIsBoostActivationModalVisible(false);
+            setTimeout(() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.ProfileBoostActivated,
+                eventName: 'Appeared',
+              });
+              setIsBoostProfileInfoModalVisible(true);
+            }, 700);
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };
@@ -342,8 +475,10 @@ const ShortcutIntroView = ({
 
 const ShortcutProfilesScreen = ({
   shortcutPlanOptions,
+  onPressViewBoostInfo,
 }: {
   shortcutPlanOptions: string;
+  onPressViewBoostInfo: () => void;
 }) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -351,6 +486,11 @@ const ShortcutProfilesScreen = ({
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
+
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalBoostAvailable = useMemo(() => {
+    return availableItems?.itemsAvailable.boostProfile ?? 0;
+  }, [availableItems?.itemsAvailable.boostProfile]);
 
   const {
     refetch: refetchProfiles,
@@ -397,35 +537,46 @@ const ShortcutProfilesScreen = ({
 
   const renderHeader = () => {
     return (
-      <View style={styles.listHeader}>
-        <FastImage
-          source={require('@images/shortcut/shortcut-heading-icon.webp')}
-          style={styles.listHeaderIcon}
-        />
-        <StyledText variant="h4">Your shortcut profiles</StyledText>
-      </View>
+      <>
+        <Show when={totalBoostAvailable > 0}>{renderCustomView()}</Show>
+        <View style={styles.listHeader}>
+          <FastImage
+            source={require('@images/shortcut/shortcut-heading-icon.webp')}
+            style={styles.listHeaderIcon}
+          />
+          <StyledText variant="h4">Your shortcut profiles</StyledText>
+        </View>
+      </>
     );
   };
 
+  const onPressActivate = () => {};
   const renderFooter = () =>
     isShortcutAvailable && totalProfiles === filteredData.length ? (
-      <View style={styles.listFooter}>
-        <View style={styles.listFooterInside}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/shortcut/purchase-shortcut.webp')}
-            style={styles.tooltipIcon}
-          />
-          <StyledText style={styles.footerInfo} variant="b2-m">
-            Liking the Shortcut? Top up for more curated profiles.
-          </StyledText>
+      <>
+        <Show when={totalBoostAvailable > 0}>
+          <View style={{ paddingTop: 24 }}>
+            <ActivateBoostBlueView onPressActivate={onPressActivate} />
+          </View>
+        </Show>
+        <View style={styles.listFooter}>
+          <View style={styles.listFooterInside}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/shortcut/purchase-shortcut.webp')}
+              style={styles.tooltipIcon}
+            />
+            <StyledText style={styles.footerInfo} variant="b2-m">
+              Liking the Shortcut? Top up for more curated profiles.
+            </StyledText>
+          </View>
+          <Pressable onPress={onPressSeeMoreProfiles}>
+            <StyledText style={styles.seeMoreProfiles}>
+              See more profiles
+            </StyledText>
+          </Pressable>
         </View>
-        <Pressable onPress={onPressSeeMoreProfiles}>
-          <StyledText style={styles.seeMoreProfiles}>
-            See more profiles
-          </StyledText>
-        </Pressable>
-      </View>
+      </>
     ) : null;
 
   const onPressSeeMoreProfiles = () => {
@@ -713,6 +864,34 @@ const ShortcutProfilesScreen = ({
       </Pressable>
     );
   };
+
+  const renderCustomView = () => (
+    <View style={styles.boostInfoHeader}>
+      <View style={styles.boostInfoHeaderInside}>
+        <FastImage
+          source={require('@images/profile-boost/profile-boost-icon.webp')}
+          style={styles.shortcutIcon}
+        />
+        <View style={styles.plusWrapper}>
+          <PlusWithBgIcon size={12} />
+        </View>
+        <FastImage
+          source={require('@images/profile-boost/profile-boost-icon.webp')}
+          style={styles.boostIcon}
+        />
+      </View>
+      <StyledText
+        style={styles.boostInfo}
+        variant="b2-m"
+      >{`You have ${totalBoostAvailable} boost available`}</StyledText>
+      <Pressable style={styles.viewBoost} onPress={onPressViewBoostInfo}>
+        <StyledText style={styles.viewBoostText} variant="b2-m">
+          View
+        </StyledText>
+      </Pressable>
+    </View>
+  );
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
