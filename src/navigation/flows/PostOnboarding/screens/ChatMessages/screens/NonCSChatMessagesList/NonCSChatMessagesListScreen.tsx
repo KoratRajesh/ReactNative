@@ -102,7 +102,7 @@ import { BottomMenuSheetContent } from './components';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
 import { StackActions } from '@react-navigation/native';
@@ -1637,11 +1637,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <DateSafetyModal onClose={onCloseDateSafetyModal} />
       </Modal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={showReadReceiptUnavailableModal}
       >
         <UnavailableReadReceiptInfo
+          totalReadReceipts={purchasedItems?.itemsAvailable.readReceipt ?? 0}
           onDismiss={onDismissReadReceiptUnavailableModal}
         />
       </Modal>
@@ -1695,19 +1697,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
-      <Modal transparent animationType="fade" visible={showPaymentModal}>
-        <PaymentInvoiceModal
-          buttonText="Activate read receipt"
-          title={paymentLabel}
-          type={'READ_RECEIPT'}
-          onButtonPress={() => {
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showPaymentModal}
+      >
+        <PaymentSuccessInfoModal
+          balance={purchasedItems?.itemsAvailable.readReceipt ?? 0}
+          footerButtonTitle={`Activate for this chat`}
+          groupType={'READ_RECEIPT'}
+          title={paymentLabel.slice(0, paymentLabel.indexOf(' for ₹'))}
+          onClose={() => {
+            setShowPaymentModal(false);
+          }}
+          onPressFooterButton={() => {
             onPressActivateReadReceipt();
             logChatroomEvents({
               eventName: 'Activate Read Receipt - Pop Up',
             });
-          }}
-          onClose={() => {
-            setShowPaymentModal(false);
           }}
         />
       </Modal>

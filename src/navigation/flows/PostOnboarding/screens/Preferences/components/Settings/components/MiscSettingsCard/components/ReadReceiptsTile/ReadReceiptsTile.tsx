@@ -23,7 +23,7 @@ const ReadReceiptsTile = () => {
 
   return (
     <Tile
-      description="Turning this on will allow any matches from activating read receipts in your chatrooms from this moment forward."
+      description="Turning this off will prevent any matches from activating read receipts in your chatrooms from this moment forward."
       icon={<ReadReceiptIcon />}
       isEnabled={isEnabled}
       title="Send read receipts"

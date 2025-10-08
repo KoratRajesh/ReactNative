@@ -1,6 +1,11 @@
 import { View, Pressable } from 'react-native';
 import type { MetaInfoProps, Props } from './types';
-import { CrossIcon, PlusWithBgIcon, StyledText } from '@components';
+import {
+  CrossIcon,
+  PlusWithBgIcon,
+  PrimaryButton,
+  StyledText,
+} from '@components';
 import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
@@ -23,6 +28,11 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: `You bought Profile Boost`,
     message: `You can activate it anytime from the profile page.`,
   },
+  READ_RECEIPT: {
+    images: [ICON_MAP['READ_RECEIPT']],
+    title: `You bought Read receipts`,
+    message: `Activate Read Receipts to know when your messages are seen`,
+  },
   CMB__SCP_BSP: {
     images: [ICON_MAP['SHORTCUT_PROFILE'], ICON_MAP['BOOST_PROFILE']],
     title: `You bought Rocket package`,
@@ -35,6 +45,9 @@ const PaymentSuccessInfoModal = ({
   title,
   message,
   groupType,
+  balance,
+  footerButtonTitle,
+  onPressFooterButton,
 }: Props) => {
   const info = groupType ? metaData[groupType] : undefined;
   const header = title ?? info?.title;
@@ -44,22 +57,34 @@ const PaymentSuccessInfoModal = ({
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <View style={styles.innerWrapper}>
+      <View
+        style={[
+          styles.innerWrapper,
+          { paddingBottom: footerButtonTitle ? 20 : 28 },
+        ]}
+      >
         <Pressable style={styles.closeButton} onPress={onClose}>
-          <CrossIcon color={colors.primary.yaleBlue} size={24} />
+          <CrossIcon color={colors.typography.onyx} size={24} />
         </Pressable>
         <View style={styles.infoWrap}>
-          <View style={styles.iconGroup}>
-            {iconList.map((src, index) => (
-              <View key={index} style={{ position: 'relative' }}>
-                <FastImage source={src} style={styles.image} />
-                {index < iconList.length - 1 && (
-                  <View style={styles.plusWrapper}>
-                    <PlusWithBgIcon size={32} stroke={1.2} />
-                  </View>
-                )}
+          <View style={styles.topInfoWrap}>
+            <View style={styles.iconGroup}>
+              {iconList.map((src, index) => (
+                <View key={index} style={styles.iconListWrap}>
+                  <FastImage source={src} style={styles.image} />
+                  {index < iconList.length - 1 && (
+                    <View style={styles.plusWrapper}>
+                      <PlusWithBgIcon size={32} stroke={1.2} />
+                    </View>
+                  )}
+                </View>
+              ))}
+            </View>
+            {balance && balance > 0 ? (
+              <View style={styles.balanceInfoView}>
+                <StyledText>{`${balance} Left`}</StyledText>
               </View>
-            ))}
+            ) : null}
           </View>
           <View style={styles.textGroup}>
             {header ? (
@@ -72,6 +97,14 @@ const PaymentSuccessInfoModal = ({
             ) : null}
           </View>
         </View>
+        {footerButtonTitle ? (
+          <View style={styles.footerButton}>
+            <PrimaryButton
+              label={footerButtonTitle}
+              onPress={onPressFooterButton}
+            />
+          </View>
+        ) : null}
       </View>
     </View>
   );
