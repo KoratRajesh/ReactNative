@@ -106,6 +106,24 @@ const getMaleList = ({
     discountAvailable: true,
   };
 
+  const rocketPackage: NudgeProductItem = {
+    title: 'Get top profiles + Boosted in their list = More matches',
+    products: [
+      {
+        key: 'CMB__SCP_BSP',
+        title: 'Rocket package',
+        images: [ICON_MAP['SHORTCUT_PROFILE'], ICON_MAP['BOOST_PROFILE']],
+      },
+    ],
+    comboTag: 'COMBO',
+    discountAvailable: false,
+    isCombo: true,
+  };
+
+  if (!isMoreThan7Days && isShortcutAvailable) {
+    list.push(rocketPackage);
+  }
+
   //first bucket: 2x profile + Shortcut (only if at least one exists)
   const firstBucketProducts: PremiumItem[] = [];
   if (isFreeMemeExhausted) {
@@ -133,24 +151,6 @@ const getMaleList = ({
   if (!isOfferActive) {
     list.push(premiumBucket);
   }
-  const rocketPackage: NudgeProductItem = {
-    title: 'Get top profiles + Boosted in their list = More matches',
-    products: [
-      {
-        key: 'CMB__SCP_BSP',
-        title: 'Rocket package',
-        images: [ICON_MAP['SHORTCUT_PROFILE'], ICON_MAP['BOOST_PROFILE']],
-      },
-    ],
-    comboTag: 'COMBO',
-    discountAvailable: false,
-    isCombo: true,
-  };
-
-  if (!isMoreThan7Days && isShortcutAvailable) {
-    list.push(rocketPackage);
-  }
-
   // second bucket: Boost + optional Poke
   const secondBucketProducts: PremiumItem[] = [
     {
@@ -174,7 +174,7 @@ const getMaleList = ({
   if (isMoreThan7Days) {
     list.unshift(secondBucket);
     if (isShortcutAvailable) {
-      list.push(rocketPackage);
+      list.unshift(rocketPackage);
     }
   } else {
     list.push(secondBucket);

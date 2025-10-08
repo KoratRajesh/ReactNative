@@ -40,7 +40,7 @@ import {
   getSelectedPlanIdsForFlow,
   getUniqueSkusForFlow,
 } from '../../utils';
-import { debounce } from '@utils';
+import { debounce, QueryKeyGenerator } from '@utils';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   LoaderModal,
@@ -51,6 +51,7 @@ import {
 } from '../Pricing/components';
 import { getProducts } from 'react-native-iap';
 import { useSendAdEvents } from '../Pricing/hooks';
+import { useQueryClient } from '@providers';
 
 const ComboOfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -174,8 +175,18 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     ]
   );
 
+  const queryClient = useQueryClient();
+  const refetchProfiles = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
+    });
+  }, [queryClient]);
+
   const onSuccess = useCallback(() => {
     stopLoading();
+    if (selectedPlans[index]?.productDetails?.groupType === 'CMB__SCP_BSP') {
+      refetchProfiles();
+    }
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -194,6 +205,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     index,
     logScreenEvents,
     openSuccessModal,
+    refetchProfiles,
     selectedPlans,
     sendEvents,
     stopLoading,
