@@ -23,6 +23,25 @@ const styles = StyleSheet.create({
     left: -6,
     width: dimensions[6],
   },
+  chipGradient: {
+    borderBottomLeftRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
+    justifyContent: 'center',
+    width: 38,
+    zIndex: -1,
+  },
+  chipInfo: {
+    flexDirection: 'row',
+    flex: 1,
+    gap: dimensions[1],
+    justifyContent: 'center',
+    left: 4,
+    transform: [{ rotate: `-90deg` }],
+  },
+  chipText: {
+    color: colors.greenShades.gShadesGreen_9,
+    textAlign: 'center',
+  },
   chipTextColor: { color: colors.primary.yaleBlue },
   chipWrap: {
     alignItems: 'center',
@@ -60,6 +79,10 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     gap: dimensions[4],
     paddingVertical: dimensions[3],
+  },
+  offerText: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
   premiumChip: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   premiumChipWrap: {

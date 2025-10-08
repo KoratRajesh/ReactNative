@@ -581,6 +581,7 @@ const ContentContainer = ({
     if (variant === 'A') {
       navigation.navigate('Home', {
         screen: 'Shortcut',
+        params: {},
       });
     } else {
       navigation.navigate('Monetization', {

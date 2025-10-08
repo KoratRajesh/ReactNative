@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 import type { MetaInfoProps, Props } from './types';
-import { CrossIcon, StyledText } from '@components';
+import { CrossIcon, PlusWithBgIcon, StyledText } from '@components';
 import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
@@ -15,12 +15,18 @@ const ICON_MAP = {
   SUBSCRIPTION: require('@images/common/premium.webp'),
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
+  READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   BOOST_PROFILE: {
-    source: ICON_MAP['BOOST_PROFILE'],
+    images: [ICON_MAP['BOOST_PROFILE']],
     title: `You bought Profile Boost`,
     message: `You can activate it anytime from the profile page.`,
+  },
+  CMB__SCP_BSP: {
+    images: [ICON_MAP['SHORTCUT_PROFILE'], ICON_MAP['BOOST_PROFILE']],
+    title: `You bought Rocket package`,
+    message: `React to profiles from Shortcut, then boost for best results.`,
   },
 };
 
@@ -30,28 +36,40 @@ const PaymentSuccessInfoModal = ({
   message,
   groupType,
 }: Props) => {
-  const info: MetaInfoProps = metaData[groupType];
-  const header = title ?? info.title;
-  const infoText = message ?? info.message;
+  const info = groupType ? metaData[groupType] : undefined;
+  const header = title ?? info?.title;
+  const infoText = message ?? info?.message;
+  const iconList = info?.images ?? [];
 
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.innerWrapper}>
         <Pressable style={styles.closeButton} onPress={onClose}>
-          <CrossIcon
-            color={colors.primary.yaleBlue}
-            size={28}
-            strokeWidth={1.6}
-          />
+          <CrossIcon color={colors.primary.yaleBlue} size={24} />
         </Pressable>
         <View style={styles.infoWrap}>
-          <FastImage source={info.source} style={styles.image} />
+          <View style={styles.iconGroup}>
+            {iconList.map((src, index) => (
+              <View key={index} style={{ position: 'relative' }}>
+                <FastImage source={src} style={styles.image} />
+                {index < iconList.length - 1 && (
+                  <View style={styles.plusWrapper}>
+                    <PlusWithBgIcon size={32} stroke={1.2} />
+                  </View>
+                )}
+              </View>
+            ))}
+          </View>
           <View style={styles.textGroup}>
-            <StyledText style={styles.title} variant="h3">
-              {header}
-            </StyledText>
-            <StyledText style={styles.message}>{infoText}</StyledText>
+            {header ? (
+              <StyledText style={styles.title} variant="h3">
+                {header}
+              </StyledText>
+            ) : null}
+            {infoText ? (
+              <StyledText style={styles.message}>{infoText}</StyledText>
+            ) : null}
           </View>
         </View>
       </View>

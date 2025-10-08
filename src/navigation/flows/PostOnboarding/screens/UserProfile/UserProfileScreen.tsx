@@ -14,7 +14,6 @@ import {
 import navigatorOptions from '../../../navigatorOptions';
 
 import type { UserProfileScreenStackParamList } from './types';
-import { Platform } from 'react-native';
 
 const UserProfileScreenStack =
   createNativeStackNavigator<UserProfileScreenStackParamList>();
@@ -37,9 +36,7 @@ const UserProfileScreen = () => {
       <UserProfileScreenStack.Screen
         component={UserProfileBookmarksScreen}
         name="UserProfileBookmarks"
-        options={{
-          animation: Platform.OS == 'android' ? 'default' : 'slide_from_right',
-        }}
+        options={{ animation: 'slide_from_right' }}
       />
       <UserProfileScreenStack.Screen
         component={IncognitoScreen}
@@ -49,7 +46,7 @@ const UserProfileScreen = () => {
         component={UserPurchaseDetailsScreen}
         name="UserPurchaseDetails"
         options={{
-          animation: Platform.OS == 'android' ? 'default' : 'slide_from_right',
+          animation: 'slide_from_right',
         }}
       />
       <UserProfileScreenStack.Screen
@@ -66,7 +63,7 @@ const UserProfileScreen = () => {
         component={AddPromptsScreen}
         name="AddPrompts"
         options={{
-          animation: Platform.OS == 'android' ? 'default' : 'slide_from_right',
+          animation: 'slide_from_right',
           presentation: 'containedModal',
         }}
       />

@@ -38,6 +38,15 @@ const MonetizationFlow = () => {
           animationDuration: 300,
         }}
       />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.ComboOfferScreen}
+        name="ComboOfferScreen"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 300,
+          gestureEnabled: false,
+        }}
+      />
     </MonetizationFlowStack.Navigator>
   );
 };

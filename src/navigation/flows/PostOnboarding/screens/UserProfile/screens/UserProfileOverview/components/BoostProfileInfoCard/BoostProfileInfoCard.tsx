@@ -1,24 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
-
 import { BlurView } from 'expo-blur';
 import FastImage from '@d11/react-native-fast-image';
 import { Pressable } from 'react-native';
-import { StyledText } from '@components';
-import { colors } from '@foundation';
+import { PrimaryButton, Show, StyledText } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import styles from './styles';
+import { colors } from '@foundation';
 
 const BoostProfileInfoCard = ({
   onClickBoost,
+  title,
 }: {
   onClickBoost: () => void;
+  title?: string;
 }) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { data: profilePhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia[0].photoUrl,
   });
-  const isProfileBoostActive =
-    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
+  const isProfileBoostActive = profileBoostData
+    ? profileBoostData.profileBoostEndTs > Date.now()
+    : false;
   const [timeLeft, setTimeLeft] = useState(0);
 
   useEffect(() => {
@@ -42,74 +45,87 @@ const BoostProfileInfoCard = ({
   return (
     <BlurView
       experimentalBlurMethod="dimezisBlurView"
-      style={{
-        left: 0,
-        right: 0,
-        bottom: 0,
-        position: 'absolute',
-        paddingHorizontal: 16,
-        paddingVertical: 16,
-      }}
+      style={styles.blurViewWrap}
     >
       <Pressable
-        style={{
-          flexDirection: 'row',
-          backgroundColor: colors.primary.blueShadesBlue_0,
-          padding: 16,
-          alignItems: 'center',
-          flex: 1,
-          borderRadius: 16,
-        }}
+        style={[
+          styles.cardWrap,
+          {
+            backgroundColor: isProfileBoostActive
+              ? colors.common.white
+              : colors.primary.blueShadesBlue_0,
+          },
+        ]}
         onPress={onClickBoost}
       >
-        <FastImage
-          source={{ uri: profilePhoto }}
-          style={{
-            height: 40,
-            width: 40,
-            borderRadius: 20,
-          }}
-        />
+        <FastImage source={{ uri: profilePhoto }} style={styles.profilePhoto} />
         <FastImage
           source={require('@images/profile-boost/profile-boost-icon.webp')}
-          style={{
-            height: 40,
-            width: 40,
-            borderWidth: 1.2,
-            left: -8,
-            borderColor: colors.primary.blueShadesBlue_0,
-          }}
+          style={[
+            styles.boostIcon,
+            {
+              borderColor: isProfileBoostActive
+                ? colors.common.white
+                : colors.primary.blueShadesBlue_0,
+            },
+          ]}
         />
         <StyledText
           variant="b2-m"
-          style={{
-            flex: 1,
-            color: colors.background.arcticBlue,
-          }}
+          style={[
+            styles.infoText,
+            {
+              color: isProfileBoostActive
+                ? colors.typography.onyx
+                : colors.background.arcticBlue,
+            },
+          ]}
         >
           {isProfileBoostActive
             ? 'Profile Boost activated'
-            : 'Boost now to get started.'}
+            : title ?? 'Boost now to get started.'}
         </StyledText>
-
-        <Pressable
-          style={{
-            backgroundColor: colors.background.tidalGreen,
-            borderRadius: 16,
-          }}
-          onPress={onClickBoost}
+        <Show
+          when={isProfileBoostActive}
+          fallback={
+            <PrimaryButton
+              borderWidth={0}
+              label="Boost now"
+              size="m2"
+              variant="green"
+              onPress={onClickBoost}
+            />
+          }
         >
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.primary.yaleBlue,
-              paddingHorizontal: 8,
-              paddingVertical: 4,
-            }}
+          <Pressable
+            style={[
+              styles.timeLeft,
+              {
+                borderColor: isProfileBoostActive
+                  ? colors.greenShades.matchRecCard
+                  : colors.background.tidalGreen,
+                backgroundColor: isProfileBoostActive
+                  ? colors.greenShades.gShadesGreen_10
+                  : colors.background.tidalGreen,
+              },
+            ]}
+            onPress={onClickBoost}
           >
-            {isProfileBoostActive ? `⌛ ${timeLeftInMinutes}m` : 'Boost now'}
-          </StyledText>
-        </Pressable>
+            <StyledText
+              variant="b2-m"
+              style={[
+                styles.timeLeftText,
+                {
+                  color: isProfileBoostActive
+                    ? colors.typography.vampireBlack
+                    : colors.primary.yaleBlue,
+                },
+              ]}
+            >
+              {`⌛ ${timeLeftInMinutes}min`}
+            </StyledText>
+          </Pressable>
+        </Show>
       </Pressable>
     </BlurView>
   );
