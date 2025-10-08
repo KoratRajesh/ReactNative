@@ -953,7 +953,7 @@ const ShortcutProfilesScreen = ({
   };
 
   const renderCustomView = () => (
-    <View style={styles.boostInfoHeader}>
+    <Pressable style={styles.boostInfoHeader} onPress={onPressViewBoostInfo}>
       <View style={styles.boostInfoHeaderInside}>
         <FastImage
           source={require('@images/common/shortcut.webp')}
@@ -976,7 +976,7 @@ const ShortcutProfilesScreen = ({
           View
         </StyledText>
       </Pressable>
-    </View>
+    </Pressable>
   );
 
   return (

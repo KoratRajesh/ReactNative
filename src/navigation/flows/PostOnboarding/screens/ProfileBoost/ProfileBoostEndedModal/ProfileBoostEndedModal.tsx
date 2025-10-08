@@ -51,6 +51,15 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const price = isShortcutAvailable ? productDetails?.[0]?.price ?? null : null;
   const matchCount = profileBoostData?.matches?.length ?? 0;
 
+  const { data: userData } = useUserDetailsQuery();
+  const isProfileComplete = useMemo(() => {
+    return (userData?.profileCompletionPercentage ?? 0) == 100;
+  }, [userData?.profileCompletionPercentage]);
+
+  const isProfileVerified = useMemo(() => {
+    return userData?.isProfileVerified ?? false;
+  }, [userData?.isProfileVerified]);
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ProfileBoostRelaunchPopup,
@@ -101,7 +110,13 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
             width: Dimensions.get('screen').width - 40,
           }}
         >
-          <StyledText variant="h3">Your profile boost ended</StyledText>
+          <StyledText variant="h3">
+            {`${
+              matchCount > 0
+                ? `Profile boost is finished`
+                : `Your profile boost ended`
+            }`}
+          </StyledText>
           <View
             style={{
               flexDirection: 'row',
@@ -170,7 +185,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
               <StyledText>
                 You got {profileBoostData?.matches.length} matches with boost
               </StyledText>
-              <View style={{ width: '100%', marginTop: 12 }}>
+              <View style={{ width: '100%', marginTop: 16, marginBottom: 32 }}>
                 <FlatList
                   horizontal
                   data={profileBoostData?.matches}
@@ -179,7 +194,8 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                     alignContent: 'flex-start',
                     justifyContent: 'flex-start',
                     alignItems: 'flex-start',
-                    width: '100%',
+                    paddingHorizontal: 16,
+                    gap: 12,
                   }}
                   renderItem={({ item }) => (
                     <FastImage
@@ -208,10 +224,24 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                 image={require('@images/profile-boost/boost-swipe-meme.webp')}
               />
               <View style={{ height: 12 }} />
-              <ShortcutProfileTipsCard
-                description="Verified profile helps build trust for future matches."
-                image={require('@images/profile-boost/boost-verification.webp')}
-              />
+              {!isProfileVerified && (
+                <>
+                  <ShortcutProfileTipsCard
+                    description="Verified profile helps build trust for future matches."
+                    image={require('@images/profile-boost/boost-verification.webp')}
+                  />
+                  <View style={{ height: 12 }} />
+                </>
+              )}
+              {!isProfileComplete && isProfileVerified ? (
+                <>
+                  <ShortcutProfileTipsCard
+                    description="Complete your profile to get better matches than usual."
+                    image={require('@assets/images/behaviour-score/edit.webp')}
+                  />
+                  <View style={{ height: 12 }} />
+                </>
+              ) : null}
               <View style={{ height: 20 }} />
             </>
           )}

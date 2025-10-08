@@ -122,7 +122,7 @@ const TabBar = ({ navigation, state }: Props) => {
          */
         navigation.navigate({
           name: route.name,
-          merge: true,
+          merge: isShortcutTab ? false : true,
           params: undefined,
         });
       }
