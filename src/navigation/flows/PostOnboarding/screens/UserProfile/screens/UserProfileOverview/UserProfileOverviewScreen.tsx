@@ -252,7 +252,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             navigation.replace('Home', {
               screen: 'Shortcut',
               params: {
-                paymentSuccess: 'CMB__SCP_BSP',
+                paymentSuccessGroupType: 'CMB__SCP_BSP',
               },
             });
           }, 100);

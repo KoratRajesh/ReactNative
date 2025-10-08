@@ -60,6 +60,7 @@ const MemeExhaustionShortcutCard = ({
     });
     navigation.navigate('Home', {
       screen: 'Shortcut',
+      params: {},
     });
   };
 

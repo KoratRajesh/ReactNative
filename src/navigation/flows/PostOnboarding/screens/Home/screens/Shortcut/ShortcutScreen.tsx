@@ -200,11 +200,11 @@ const ShortcutScreen = ({ route }: Props) => {
   const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
 
   useEffect(() => {
-    if (route.params?.paymentSuccess) {
-      setGroupType(route.params?.paymentSuccess);
+    if (route.params?.paymentSuccessGroupType) {
+      setGroupType(route.params?.paymentSuccessGroupType);
       setIsPaymentSuccessInfoModalVisible(true);
     }
-  }, [route.params?.paymentSuccess]);
+  }, [route.params?.paymentSuccessGroupType]);
 
   const onPressActivate = () => {
     profileBoostActivatedSource.current = 'shortcut';

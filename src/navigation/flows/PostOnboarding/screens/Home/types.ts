@@ -20,7 +20,7 @@ type HomeScreenTabParamList = {
   SchmoozedYou: undefined;
   AIBot: undefined;
   Insights: undefined;
-  Shortcut: { paymentSuccess?: PurchasableGroupTypes };
+  Shortcut: { paymentSuccessGroupType?: PurchasableGroupTypes };
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;
