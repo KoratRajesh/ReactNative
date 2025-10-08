@@ -50,6 +50,7 @@ import {
   TermsOfUseModal,
 } from '../Pricing/components';
 import { getProducts } from 'react-native-iap';
+import { useSendAdEvents } from '../Pricing/hooks';
 
 const ComboOfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -63,7 +64,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     flowName: ProductFlow.ComboOffer,
   });
   const { offerSignatures } = useOfferUtils({
-    flowName: ProductFlow.PurchaseFlow,
+    flowName: ProductFlow.ComboOffer,
   });
 
   const [index, setIndex] = useState(0);
@@ -91,6 +92,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const { sendEvents } = useSendAdEvents();
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
     setTimeout(() => {
@@ -134,32 +136,68 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
 
   // Reference to track if user attempted to buy anything, we could have used the state isPlanChanged, but in case of payment failures, it won't be useful
   const purchaseTrackerRef = useRef(false);
+  const abExperiment = useMemo(() => {
+    const info =
+      purchaseProducts.filter(
+        (item) => item.productDetails[0].groupType === currentGroupType
+      )[0] ?? null;
+    return info?.abExperiment;
+  }, [currentGroupType, purchaseProducts]);
+
+  const logScreenEvents = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, string | number>
+    ) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      const commonProps = {
+        screen,
+        source: route.params.source,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+      };
+      AnalyticsManager.logEvent({
+        eventType,
+        eventName,
+        properties: { ...commonProps, ...(properties ?? {}) },
+      });
+    },
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      index,
+      purchaseProducts,
+      route.params.source,
+    ]
+  );
 
   const onSuccess = useCallback(() => {
     stopLoading();
-    // const { validityCount, validityType } = getMetricsFromLabel(
-    //   selectedPlans[index].label
-    // );
+    const { validityCount, validityType } = getMetricsFromLabel(
+      selectedPlans[index].label
+    );
     purchaseTrackerRef.current = true;
-    // sendEvents();
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PaymentSuccessPopup,
-    //   eventName: 'Appeared',
-    //   properties: {
-    //     validityCount,
-    //     validityType,
-    //     groupType: selectedPlans[index]?.productDetails?.groupType,
-    //     product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
-    //     base_plan_identifier:
-    //       selectedPlans[index]?.productDetails?.basePlanIdentifier,
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     source: route.params.source,
-    //   },
-    // });
+    sendEvents();
+    logScreenEvents(EventEnum.PaymentSuccessPopup, 'Appeared', {
+      groupType: selectedPlans[index]?.productDetails?.groupType,
+      validityCount,
+      validityType,
+      product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
+      base_plan_identifier:
+        selectedPlans[index]?.productDetails?.basePlanIdentifier,
+    });
     openSuccessModal();
-  }, [openSuccessModal, stopLoading]);
+  }, [
+    index,
+    logScreenEvents,
+    openSuccessModal,
+    selectedPlans,
+    sendEvents,
+    stopLoading,
+  ]);
 
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
@@ -218,7 +256,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: ProductFlow.ComboOffer,
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -263,18 +301,18 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
-          // logErrorEvents('Payment pending', {
-          //   groupType: selectedPlans[index]?.productDetails?.groupType,
-          //   reason: error ?? '',
-          //   errorCode,
-          // });
+          logScreenEvents(EventEnum.PaymentFailedPopup, 'Payment pending', {
+            groupType: selectedPlans[index]?.productDetails?.groupType,
+            reason: error ?? '',
+            errorCode,
+          });
           return;
         }
-        // logErrorEvents('Appeared', {
-        //   groupType: selectedPlans[index]?.productDetails?.groupType,
-        //   reason: error ?? '',
-        //   errorCode,
-        // });
+        logScreenEvents(EventEnum.PaymentFailedPopup, 'Appeared', {
+          groupType: selectedPlans[index]?.productDetails?.groupType,
+          reason: error ?? '',
+          errorCode,
+        });
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
         } else {
@@ -283,7 +321,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [debouncedDropOff, stopLoading]
+    [debouncedDropOff, index, logScreenEvents, selectedPlans, stopLoading]
   );
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
@@ -312,36 +350,6 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts]);
 
-  const abExperiment = useMemo(() => {
-    const info =
-      purchaseProducts.filter(
-        (item) => item.productDetails[0].groupType === currentGroupType
-      )[0] ?? null;
-    return info?.abExperiment;
-  }, [currentGroupType, purchaseProducts]);
-
-  const logPurchaseScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, string | number>) => {
-      const commonProps = {
-        source: route.params.source,
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-      };
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PurchaseOptionsScreen,
-        eventName,
-        properties: { ...commonProps, ...(properties ?? {}) },
-      });
-    },
-    [
-      abExperiment?.abExpName,
-      abExperiment?.abExpVariant,
-      abExperiment?.abPlatform,
-      route.params.source,
-    ]
-  );
-
   const onPressPurchase = useCallback(async () => {
     const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
     setHasInitiatedPurchase(true);
@@ -349,7 +357,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     const productSkuId = productDetails?.productSkuId ?? '';
 
     setCurrentGroupType(productDetails?.groupType);
-    logPurchaseScreenEvents('Buy Button', {
+    logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Buy Button', {
       groupType: productDetails?.groupType,
       validityCount,
       validityType,
@@ -399,7 +407,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     initiatePurchase,
     initiateSubscription,
     isIosSubscriptionOffersEnabled,
-    logPurchaseScreenEvents,
+    logScreenEvents,
     offerSignatures,
     selectedPlans,
     startLoading,
@@ -423,12 +431,12 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         const screen =
           purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
         calledOpenEven.current = true;
-        logPurchaseScreenEvents('Opened', {
+        logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Opened', {
           screen,
         });
       }
     },
-    [logPurchaseScreenEvents, purchaseProducts]
+    [logScreenEvents, purchaseProducts]
   );
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
@@ -466,9 +474,13 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     if (index !== i) {
       const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
       console.log(screen);
-      // logPurchaseScreenEvents('Scroll through Options', {
-      //   screen,
-      // });
+      logScreenEvents(
+        EventEnum.PurchaseOptionsScreen,
+        'Scroll through Options',
+        {
+          screen,
+        }
+      );
     }
   };
 

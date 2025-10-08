@@ -79,7 +79,6 @@ const getMetaData = (
     source: meta.source,
   };
 };
-
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
   const isTimerOnTop = route.params.isTimerOnTop;
@@ -237,7 +236,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: flowName,
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -256,8 +255,9 @@ const OffersScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      flowName,
       markPurchaseDropoff,
-      purchaseProducts,
+      purchaseProducts?.screenName,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,

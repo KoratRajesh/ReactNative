@@ -48,14 +48,20 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
     );
   }, [purchaseProducts]);
   const productDetails = rocketProduct?.productDetails ?? [];
-  const price = productDetails?.[0]?.price ?? null;
+  const price = isShortcutAvailable ? productDetails?.[0]?.price ?? null : null;
+  const matchCount = profileBoostData?.matches?.length ?? 0;
 
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ProfileBoostRelaunchPopup,
       eventName: 'Appeared',
+      properties: {
+        matches_via_boost: matchCount,
+        cta: matchCount > 0 ? 'relaunch_boost' : 'get_rocket_package',
+      },
     });
-  }, []);
+  }, [matchCount]);
+
   return (
     <View
       style={{
@@ -213,14 +219,11 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
             icon={<ProfileBoostIcon />}
             size="mdStreach"
             label={
-              profileBoostData?.matches.length &&
-              profileBoostData?.matches.length > 0
-                ? price
-                  ? `Get rocket package for ₹${price}`
-                  : 'Relaunch Boost'
-                : price
-                ? `Retry rocket package for ₹${price}`
-                : 'Retry Boost'
+              price
+                ? `${
+                    matchCount > 0 ? 'Get' : 'Retry'
+                  } rocket package for ₹${price}`
+                : `${matchCount > 0 ? 'Relaunch' : 'Retry'} Boost`
             }
             onPress={() => {
               onDismiss();
@@ -229,6 +232,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                 eventName: 'Relaunch',
                 properties: {
                   matches_via_boost: profileBoostData?.matches.length ?? 0,
+                  cta: matchCount > 0 ? 'relaunch_boost' : 'get_rocket_package',
                 },
               });
               if (boostProfileAvailable) {
@@ -239,16 +243,25 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                   },
                 });
               } else {
-                navigation.navigate('Monetization', {
-                  screen: isShortcutAvailable ? 'ComboOfferScreen' : 'Pricing',
-                  params: {
-                    groupType: isShortcutAvailable
-                      ? 'CMB__SCP_BSP'
-                      : 'BOOST_PROFILE',
-                    isSwipeable: isShortcutAvailable ? false : true,
-                    source: 'Profile Boost Ended Modal',
-                  },
-                });
+                if (isShortcutAvailable) {
+                  navigation.navigate('Monetization', {
+                    screen: 'ComboOfferScreen',
+                    params: {
+                      groupType: 'CMB__SCP_BSP',
+                      isSwipeable: false,
+                      source: 'Profile Boost Relaunch Popup',
+                    },
+                  });
+                } else {
+                  navigation.navigate('Monetization', {
+                    screen: 'Pricing',
+                    params: {
+                      groupType: 'BOOST_PROFILE',
+                      isSwipeable: true,
+                      source: 'Profile Boost Ended Modal',
+                    },
+                  });
+                }
               }
             }}
           />

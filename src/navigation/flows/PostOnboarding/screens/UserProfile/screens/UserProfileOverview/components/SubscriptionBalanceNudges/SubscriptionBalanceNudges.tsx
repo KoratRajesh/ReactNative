@@ -265,6 +265,7 @@ const ICON_MAP = {
   SUBSCRIPTION: require('@images/common/premium.webp'),
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
+  READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //
@@ -347,13 +348,7 @@ const SubscriptionBalanceNudges = ({
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
       }
-      const comboTypes: PurchasableGroupTypes[] = [
-        'CMB__SCP_BSP',
-        'SHORTCUT_PROFILE',
-      ];
-      const isCombo =
-        comboTypes.includes(groupType) ||
-        (groupType === 'BOOST_PROFILE' && isShortcutAvailable);
+      const isCombo = groupType === 'CMB__SCP_BSP';
       navigation.navigate('Monetization', {
         screen: isCombo ? 'ComboOfferScreen' : 'Pricing',
         params: {
@@ -364,12 +359,7 @@ const SubscriptionBalanceNudges = ({
         },
       });
     },
-    [
-      initData?.isMonetizationEnabled,
-      isShortcutAvailable,
-      navigation,
-      onSuccess,
-    ]
+    [initData?.isMonetizationEnabled, navigation, onSuccess]
   );
 
   const onPressPremiumCard = useCallback(() => {

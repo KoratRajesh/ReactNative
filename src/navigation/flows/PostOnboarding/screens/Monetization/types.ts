@@ -1,6 +1,7 @@
 import { IOfferFlow } from '@api/v1/products/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
+  ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
@@ -37,7 +38,7 @@ type MonetizationFlowStackParamList = {
     groupType: PurchasableGroupTypes;
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
-    source?: string;
+    source?: ComboOfferFlowSourceName;
   };
 };
 

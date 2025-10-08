@@ -9,11 +9,21 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/ProfileBoost';
 import styles from './styles';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect } from 'react';
 
 const RocketPackageGuideModal = ({ onClose, onActivateBoost }: Props) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const isProfileBoostActive =
     profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RocketPackageGuideModal,
+      eventName: 'Appeared',
+      properties: { is_boost_active: isProfileBoostActive },
+    });
+  }, [isProfileBoostActive]);
 
   return (
     <View style={styles.wrapper}>

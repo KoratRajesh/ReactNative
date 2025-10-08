@@ -15,6 +15,7 @@ const ICON_MAP = {
   SUBSCRIPTION: require('@images/common/premium.webp'),
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
+  READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   BOOST_PROFILE: {

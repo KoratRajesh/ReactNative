@@ -480,6 +480,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const { mutate: boostProfile } = useBoostProfileMutation({});
 
+  const profileBoostActivatedSource = useRef('');
   const onClickBoostProfile = () => {
     if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
       setIsBoostProfileInfoModalVisible(true);
@@ -491,6 +492,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         },
       });
     } else {
+      profileBoostActivatedSource.current = 'profile_settings';
       setIsBoostActivationModalVisible(true);
       setTimeout(() => {
         boostProfile({});
@@ -690,6 +692,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               AnalyticsManager.logEvent({
                 eventType: EventEnum.ProfileBoostActivated,
                 eventName: 'Appeared',
+                properties: { source: profileBoostActivatedSource.current },
               });
               setIsBoostProfileInfoModalVisible(true);
             }, 700);
@@ -718,6 +721,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           }
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
+            profileBoostActivatedSource.current = 'activate_boost_popup';
             setIsBoostActivationModalVisible(true);
           }}
         />

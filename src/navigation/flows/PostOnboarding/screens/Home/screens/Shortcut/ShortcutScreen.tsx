@@ -94,10 +94,6 @@ const ShortcutScreen = ({ route }: Props) => {
     return configData?.userAppConfig.showShortcutIntro;
   }, [configData?.userAppConfig.showShortcutIntro]);
 
-  const isExhaustingShortcutProfiles = useMemo(() => {
-    return true; //TODO: make dynamic
-  }, []);
-
   const canScheduleReminder = useMemo(() => {
     return !!lastPage?.canScheduleReminder;
   }, [lastPage?.canScheduleReminder]);
@@ -148,6 +144,10 @@ const ShortcutScreen = ({ route }: Props) => {
   ] = useState(false);
 
   const onPressViewBoostInfo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Boost Widget Clicked',
+    });
     setIsRocketPackageGuideModalVisible(true);
   };
 
@@ -155,6 +155,10 @@ const ShortcutScreen = ({ route }: Props) => {
   const totalBoostAvailable = useMemo(() => {
     return availableItems?.itemsAvailable.boostProfile ?? 0;
   }, [availableItems?.itemsAvailable.boostProfile]);
+
+  const isExhaustingShortcutProfiles = useMemo(() => {
+    return (availableItems?.itemsAllocated?.shortcutProfile ?? 0) > 0;
+  }, [availableItems?.itemsAllocated?.shortcutProfile]);
 
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { mutate: boostProfile } = useBoostProfileMutation({});
@@ -164,29 +168,30 @@ const ShortcutScreen = ({ route }: Props) => {
     : false;
 
   const onClickBoostProfile = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Boost Nudge Clicked',
+      properties: {
+        source: 'Shortcut Page',
+        state:
+          totalProfiles > 0
+            ? 'unlocked_profiles'
+            : isShortcutMatchAvailable
+            ? 'blurred_profiles'
+            : 'no_profiles',
+      },
+    });
     if (isProfileBoostActive) {
       setIsBoostProfileInfoModalVisible(true);
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MyProfileScreen,
-      //   eventName: 'Boost Profile',
-      //   properties: {
-      //     isActive: true,
-      //   },
-      // });
     } else {
+      profileBoostActivatedSource.current = 'shortcut';
       setIsBoostActivationModalVisible(true);
       setTimeout(() => {
         boostProfile({});
       }, 700);
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MyProfileScreen,
-      //   eventName: 'Boost Profile',
-      //   properties: {
-      //     isActive: false,
-      //   },
-      // });
     }
   };
+
   //boost payment success
   const [
     isPaymentSuccessInfoModalVisible,
@@ -202,11 +207,27 @@ const ShortcutScreen = ({ route }: Props) => {
   }, [route.params?.paymentSuccess]);
 
   const onPressActivate = () => {
+    profileBoostActivatedSource.current = 'shortcut';
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RocketPackage,
+      eventName: 'Activate Boost Clicked',
+      properties: { source: 'Shortcut Page' },
+    });
     boostProfile({});
     setIsBoostActivationModalVisible(true);
   };
 
+  const profileBoostActivatedSource = useRef('');
   const onActivateBoost = () => {
+    profileBoostActivatedSource.current = 'rocket_package_guide';
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RocketPackage,
+      eventName: 'Activate Boost Clicked',
+      properties: {
+        source: 'Rocket Package Guide Modal',
+        isActive: isProfileBoostActive,
+      },
+    });
     setIsRocketPackageGuideModalVisible(false);
     boostProfile({});
     setIsBoostActivationModalVisible(true);
@@ -222,6 +243,33 @@ const ShortcutScreen = ({ route }: Props) => {
       setIsRocketPackageGuideModalVisible(true);
     }
   };
+
+  useEffect(() => {
+    if (
+      (totalBoostAvailable > 0 && isExhaustingShortcutProfiles) ||
+      isProfileBoostActive
+    ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Shortcut,
+        eventName: 'Boost Nudge Appeared',
+        properties: {
+          isActive: isProfileBoostActive,
+          state:
+            totalProfiles > 0
+              ? 'unlocked_profiles'
+              : isShortcutMatchAvailable
+              ? 'blurred_profiles'
+              : 'no_profiles',
+        },
+      });
+    }
+  }, [
+    isExhaustingShortcutProfiles,
+    isProfileBoostActive,
+    isShortcutMatchAvailable,
+    totalBoostAvailable,
+    totalProfiles,
+  ]);
 
   return (
     <ScreenFrame>
@@ -299,6 +347,7 @@ const ShortcutScreen = ({ route }: Props) => {
               AnalyticsManager.logEvent({
                 eventType: EventEnum.ProfileBoostActivated,
                 eventName: 'Appeared',
+                properties: { source: profileBoostActivatedSource.current },
               });
               setIsBoostProfileInfoModalVisible(true);
             }, 700);

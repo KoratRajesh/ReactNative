@@ -232,7 +232,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
       const commonProps = {
+        screen,
         source: route.params.source,
         offerType,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
@@ -250,6 +252,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       offerType,
+      index,
+      purchaseProducts,
       route.params.source,
     ]
   );
