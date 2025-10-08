@@ -101,10 +101,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           markedSeenRef.current = false;
           hasOtherUserSentMessage.current = false;
 
-          // Reload messages
-          await loadMessages();
-
-          // Update last read time if app is active
+          loadMessages();
           if (appState === 'active') {
             mutate({
               chatRoomId: chatRoomId,
