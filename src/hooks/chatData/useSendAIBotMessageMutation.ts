@@ -336,7 +336,7 @@ const useSendAIBotMessageMutation = ({
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
             const parentMessageId = message.reply.messageId;
-            const parentMessage = getMessageById(db, parentMessageId);
+            const parentMessage = await getMessageById(db, parentMessageId);
 
             if (parentMessage && authToken) {
               const messagePayload = JSON.parse(

@@ -341,8 +341,8 @@ const UserSentMessageWithGesture = ({
   const isSentBySelf = message.senderId === selfUserId;
   const dispatchReply = useReplyDetailsDispatcher();
 
-  const onPressPOVReply = (messageId: string, index: number) => {
-    const povMessage = getMessageById(db, messageId);
+  const onPressPOVReply = async (messageId: string, index: number) => {
+    const povMessage = await getMessageById(db, messageId);
     if (!povMessage) return;
     const povJson = JSON.parse(
       povMessage.chatMessage

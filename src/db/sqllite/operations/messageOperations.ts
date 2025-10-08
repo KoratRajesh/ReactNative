@@ -188,33 +188,30 @@ export const searchMessages = async (
   }
 };
 
-// Add multiple messages (for bulk operations)
 export const addMessagesToSQLite = async (
   db: SQLite.SQLiteDatabase,
   messages: DBMessage[]
 ): Promise<void> => {
   try {
-    await db.withTransactionAsync(async () => {
-      // Prepare the bulk insert statement
-      const placeholders = messages
-        .map(() => '(?, ?, ?, ?, ?, ?, ?)')
-        .join(', ');
-      const values = messages.flatMap((message) => [
-        message.messageId,
-        message.chatroomId,
-        message.chatMessage,
-        message.status,
-        message.createdAt,
-        message.updatedAt,
-        message.type,
-      ]);
+    if (!messages || messages.length === 0) {
+      return;
+    }
 
-      await db.runAsync(
-        `INSERT OR REPLACE INTO messages (messageId, chatroomId, chatMessage, status, createdAt, updatedAt, type)
-         VALUES ${placeholders}`,
-        values
-      );
-    });
+    const placeholders = messages.map(() => '(?, ?, ?, ?, ?, ?, ?)').join(', ');
+    const values = messages.flatMap((message) => [
+      message.messageId,
+      message.chatroomId,
+      message.chatMessage || '',
+      message.status,
+      message.createdAt,
+      message.updatedAt,
+      message.type,
+    ]);
+
+    await db.runAsync(
+      `INSERT OR REPLACE INTO messages (messageId, chatroomId, chatMessage, status, createdAt, updatedAt, type) VALUES ${placeholders}`,
+      values
+    );
   } catch (error) {
     console.error('Error adding multiple messages:', error);
     throw error;
@@ -311,7 +308,7 @@ export const saveChatMessageMedia = async (
 ): Promise<void> => {
   try {
     await db.runAsync(
-      `INSERT INTO chat_message_media (messageId, width, height)
+      `INSERT OR IGNORE INTO chat_message_media (messageId, width, height)
        VALUES (?, ?, ?)`,
       [messageId, width, height]
     );

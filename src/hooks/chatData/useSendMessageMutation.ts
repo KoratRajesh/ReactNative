@@ -246,7 +246,7 @@ const useSendMessageMutation = ({
         }
 
         try {
-          const existingMessage = getMessageById(db, message.messageId);
+          const existingMessage = await getMessageById(db, message.messageId);
           if (existingMessage && existingMessage.status !== 'failed') {
             console.warn(
               `Duplicate message prevented in Realm: ${message.messageId}`
@@ -365,7 +365,7 @@ const useSendMessageMutation = ({
 
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
-        const parentMessage = getMessageById(db, parentMessageId);
+        const parentMessage = await getMessageById(db, parentMessageId);
 
         if (parentMessage && authToken) {
           const messagePayload = JSON.parse(
