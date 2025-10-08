@@ -31,6 +31,7 @@ import {
   useUserDetailsQuery,
   ShortcutProfilesQueryData,
   useFetchSingleFlowProducts,
+  useWidgetEventsMutation,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -53,9 +54,12 @@ import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { EVENT_NAME } from '@api/utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
+  const { mutateAsync: mutateWidgetEvents } = useWidgetEventsMutation({});
+  const complementSentRef = useRef(false);
   const {
     index,
     section: selectedSection,
@@ -110,9 +114,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       if (e.data.action.type === 'GO_BACK') {
         route.params?.onClose?.();
       }
+      if (complementSentRef.current === false) {
+        mutateWidgetEvents({ eventName: EVENT_NAME.COMPLIMENT_TYPED_DROPOFF });
+      }
     });
     return unsubscribe;
-  }, [navigation, route.params]);
+  }, [mutateWidgetEvents, navigation, route.params]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -748,6 +755,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       userId: localMatch?.otherUserProfile.userId ?? -1,
       itsSchmooze: true,
     });
+    complementSentRef.current = true;
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,

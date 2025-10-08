@@ -73,3 +73,4 @@ export { default as useShortcutTooltipNudge } from './useShortcutTooltipNudge';
 export { default as useShortcutBluredInfo } from './useShortcutBluredInfo';
 export { default as useShortcutCurrentStatus } from './useShortcutCurrentStatus';
 export { default as useShortcutConfigInfo } from './useShortcutConfigInfo';
+export { default as useWidgetEventsMutation } from './useWidgetEventsMutation';
