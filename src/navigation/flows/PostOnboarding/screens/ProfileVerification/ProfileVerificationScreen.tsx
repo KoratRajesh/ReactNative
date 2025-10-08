@@ -43,10 +43,7 @@ const ProfileVerificationScreen = () => {
         component={PhotoConfirmationScreen}
         name="PhotoConfirmation"
         options={{
-          animation:
-            Platform.OS === 'android'
-              ? 'fade_from_bottom'
-              : 'slide_from_bottom',
+          animation: 'slide_from_bottom',
           animationDuration: 300,
           presentation: 'containedModal',
         }}

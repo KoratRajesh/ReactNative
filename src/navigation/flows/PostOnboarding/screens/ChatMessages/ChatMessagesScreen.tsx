@@ -13,7 +13,6 @@ import { ReplyProvider } from './providers';
 import { WebViewScreen } from '@navigation/flows';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../../../navigatorOptions';
-import { Platform } from 'react-native';
 
 const ChatMessagesScreenStack =
   createNativeStackNavigator<InternalChatMessagesScreenStackParamList>();
@@ -37,10 +36,7 @@ const ChatMessagesScreen = () => {
           component={MessageMediaScreen}
           name="MessageMedia"
           options={{
-            animation:
-              Platform.OS === 'android'
-                ? 'fade_from_bottom'
-                : 'slide_from_bottom',
+            animation: 'slide_from_bottom',
           }}
         />
         <ChatMessagesScreenStack.Screen

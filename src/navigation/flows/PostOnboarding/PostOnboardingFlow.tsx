@@ -250,10 +250,7 @@ const screenConfig = [
   {
     name: 'Monetization',
     component: Monetization,
-    options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
-    },
+    options: { animation: 'slide_from_bottom' },
   },
   {
     name: 'MatchProfile',
@@ -263,8 +260,7 @@ const screenConfig = [
     name: 'RelateMeme',
     component: RelateScreen,
     options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+      animation: 'slide_from_bottom',
       animationDuration: 300,
     },
   },
@@ -284,8 +280,7 @@ const screenConfig = [
     name: 'MatchSuggestion',
     component: SuggestionScreen,
     options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+      animation: 'slide_from_bottom',
       animationDuration: 300,
       gestureEnabled: false,
     },
@@ -325,8 +320,7 @@ const screenConfig = [
     name: 'Compliment',
     component: ComplimentScreen,
     options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+      animation: 'slide_from_bottom',
       animationDuration: 300,
       gestureEnabled: false,
     },
@@ -347,8 +341,7 @@ const screenConfig = [
     name: 'ProfileVerification',
     component: ProfileVerificationScreen,
     options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+      animation: 'slide_from_bottom',
     },
   },
   {
@@ -397,8 +390,7 @@ const screenConfig = [
     name: 'MemePersonalityInsights',
     component: MemePersonalityInsights,
     options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+      animation: 'slide_from_bottom',
     },
   },
   {
@@ -409,8 +401,7 @@ const screenConfig = [
     name: 'MediaPreviews',
     component: MediaPreviewsScreen,
     options: {
-      animation:
-        Platform.OS === 'android' ? 'fade_from_bottom' : 'slide_from_bottom',
+      animation: 'slide_from_bottom',
     },
   },
   {
