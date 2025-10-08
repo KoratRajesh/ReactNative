@@ -19,7 +19,15 @@ import { withIAPContext } from 'react-native-iap';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
-
+if (!__DEV__) {
+  console.log = () => {};
+  console.error = () => {};
+  console.warn = () => {};
+  console.info = () => {};
+  console.debug = () => {};
+  console.trace = () => {};
+  console.dir = () => {};
+}
 const onMessageReceived = async () => {
   //
 };

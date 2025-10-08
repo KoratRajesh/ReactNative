@@ -13,6 +13,7 @@ const metaData = {
   SUPERLIKE: 'Supervibes',
   SHORTCUT_PROFILE: 'Shortcut',
   REMATCH: 'Rematch',
+  BOOST_PROFILE: 'Boost',
   TWO_X_MEMES: '2x profiles',
   CANDLE: 'Candle',
   CHOCOLATE: 'Chocolate',
@@ -51,8 +52,8 @@ const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {
         <View style={styles.infoWrap}>
           <AnimatedLottieView
             ref={lottieRef}
+            cacheComposition
             autoPlay={false}
-            cacheComposition={false}
             loop={false}
             source={require('@lottie/common/error.json')}
             style={styles.lottie}

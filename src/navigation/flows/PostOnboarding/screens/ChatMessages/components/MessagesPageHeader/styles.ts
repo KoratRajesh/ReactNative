@@ -12,7 +12,6 @@ const styles = StyleSheet.create({
   },
   headingWrapper: {
     alignItems: 'center',
-    flex: 1,
     flexDirection: 'row',
     gap: dimensions[3],
   },

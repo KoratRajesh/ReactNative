@@ -122,8 +122,8 @@ const SingleMeme = ({
         <View style={styles.loaderWrapper}>
           <AnimatedLottieView
             autoPlay
+            cacheComposition
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />

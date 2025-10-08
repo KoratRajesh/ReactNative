@@ -1390,17 +1390,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 onProfilePress={_onProfilePress}
               />
             </View>
-            <Show when={showTimerHeader}>
-              <View style={styles.timeLeftInfo}>
-                <TimerIcon />
-                <StyledText style={styles.timeHrInfo} variant="c1-m">
-                  {`Only ${hoursLeft} Hrs left!`}
-                  <StyledText style={styles.timeInfo} variant="c1-m">
-                    {` Text them first to break the ice!`}
-                  </StyledText>
-                </StyledText>
-              </View>
-            </Show>
             {isDeleted ||
             isSchmoozeStoriesChatRoom ||
             chatRoomDetailsLoading ? null : (
@@ -1411,27 +1400,41 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 />
               </View>
             )}
-            {!!showLinearGradientBg && (
-              <StyledText
-                variant="c1-m"
-                style={{
-                  textAlign: 'center',
-                  marginVertical: dimensions[3],
-                  marginHorizontal: dimensions[4],
-                }}
+            {!!showLinearGradientBg && selectedTab === 1 && (
+              <View
+                style={{ backgroundColor: colors.primary.blueShadesBlue_10 }}
               >
-                Schmooze AI can help you craft messages
-              </StyledText>
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    textAlign: 'center',
+                    marginVertical: dimensions[3],
+                    marginHorizontal: dimensions[4],
+                  }}
+                >
+                  Schmooze AI can help you craft messages
+                </StyledText>
+              </View>
             )}
+            <Show when={showTimerHeader ? selectedTab === 0 : false}>
+              <View style={styles.timeLeftInfo}>
+                <TimerIcon />
+                <StyledText style={styles.timeHrInfo} variant="c1-m">
+                  {`Only ${hoursLeft} Hrs left!`}
+                  <StyledText style={styles.timeInfo} variant="c1-m">
+                    {` Text them first to break the ice!`}
+                  </StyledText>
+                </StyledText>
+              </View>
+            </Show>
           </View>
-          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-            <FastImage
-              source={require('@images/common/doodle-black.webp')}
-              style={styles.doodle}
-            />
-            {isDeleted ||
-            isSchmoozeStoriesChatRoom ||
-            chatRoomDetailsLoading ? (
+
+          {isDeleted || isSchmoozeStoriesChatRoom || chatRoomDetailsLoading ? (
+            <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+              <FastImage
+                source={require('@images/common/doodle-black.webp')}
+                style={styles.doodle}
+              />
               <MessageList
                 ref={listRef}
                 _aiHelperCallback={_aiHelperCallback}
@@ -1451,14 +1454,20 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
-            ) : (
-              <PagerView
-                ref={pagerRef}
-                initialPage={inititalTab.current}
-                scrollEnabled={Platform.OS !== 'ios'}
-                style={{ flex: 1 }}
-                onPageSelected={onPageChange}
-              >
+            </KeyboardAdjustableFrame>
+          ) : (
+            <PagerView
+              ref={pagerRef}
+              initialPage={inititalTab.current}
+              scrollEnabled={Platform.OS !== 'ios'}
+              style={{ flex: 1 }}
+              onPageSelected={onPageChange}
+            >
+              <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+                <FastImage
+                  source={require('@images/common/doodle-black.webp')}
+                  style={styles.doodle}
+                />
                 <MessageList
                   ref={listRef}
                   _aiHelperCallback={_aiHelperCallback}
@@ -1478,105 +1487,103 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     onReportCallback(data, 'message', meta)
                   }
                 />
-
-                <NewGenieView
-                  ref={newGenieViewRef}
-                  actionType={actionType}
-                  chatRoomId={chatRoomId}
-                  clearAiHelperCallback={clearAiHelperCallback}
-                  lastMessage={lastMessage}
-                  messageId={messageId}
-                  otherUserData={otherUserData}
-                  selectedTab={selectedTab}
-                  selfId={selfUserId}
-                  setShowLinearGradientBg={setShowLinearGradientBg}
-                  avatarUrl={
-                    isDeleted
-                      ? icon ?? ''
-                      : avatarUrl.includes('cloudinary')
-                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                          avatarUrl
-                        )}`
-                      : avatarUrl
-                  }
-                  onCopyMessage={onCopyMessage}
-                />
-              </PagerView>
-            )}
-            <Show when={otherUserData?.userId === 18868}>
-              <InstagramFollowContainer />
-            </Show>
-            {!selectedTab && (
-              <Show
-                fallback={
-                  <StyledText
-                    style={{
-                      alignSelf: 'center',
-                      backgroundColor: colors.background.arcticBlue,
-                      width: '100%',
-                      paddingTop: 12,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {!isDeleted
-                      ? ''
-                      : `${otherUserData?.firstName} left the chat`}
-                  </StyledText>
-                }
-                when={
-                  !isDeleted &&
-                  otherUserData?.userId !== 18868 &&
-                  !(data?.isInputDisabled ?? false)
-                }
-              >
+                <Show when={otherUserData?.userId === 18868}>
+                  <InstagramFollowContainer />
+                </Show>
                 <Show
                   fallback={
-                    <SuspiciousActivityPrompt
-                      onClickIgnore={onClickIgnore}
-                      onClickReport={onReportCatfish}
-                    />
+                    <StyledText
+                      style={{
+                        alignSelf: 'center',
+                        backgroundColor: colors.background.arcticBlue,
+                        width: '100%',
+                        paddingTop: 12,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {!isDeleted
+                        ? ''
+                        : `${otherUserData?.firstName} left the chat`}
+                    </StyledText>
                   }
                   when={
-                    !(
-                      (selfUserData &&
-                        (selfUserData[0]?.showSuspiciousActivityPrompt ??
-                          false)) ??
-                      false
-                    )
+                    !isDeleted &&
+                    otherUserData?.userId !== 18868 &&
+                    !(data?.isInputDisabled ?? false)
                   }
                 >
-                  <View style={{ marginBottom: 4 }}>
-                    <Show
-                      when={
-                        showReadReceiptContainer || showSecondReadReceiptNudge
-                      }
-                    >
-                      <ReadReceiptContainer
-                        onPressCrossIcon={onPressReadReceiptCross}
-                        onPressGetReadReceipt={onPressGetReadReceipt}
+                  <Show
+                    fallback={
+                      <SuspiciousActivityPrompt
+                        onClickIgnore={onClickIgnore}
+                        onClickReport={onReportCatfish}
                       />
-                    </Show>
-                    <Show
-                      when={
-                        !showReadReceiptContainer && !showSecondReadReceiptNudge
-                      }
-                    >
-                      <SchmoozeSafetyBox
-                        navigateToCsChatroom={navigateToCsChatroom}
+                    }
+                    when={
+                      !(
+                        (selfUserData &&
+                          (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                            false)) ??
+                        false
+                      )
+                    }
+                  >
+                    <View style={{ marginBottom: 4 }}>
+                      <Show
+                        when={
+                          showReadReceiptContainer || showSecondReadReceiptNudge
+                        }
+                      >
+                        <ReadReceiptContainer
+                          onPressCrossIcon={onPressReadReceiptCross}
+                          onPressGetReadReceipt={onPressGetReadReceipt}
+                        />
+                      </Show>
+                      <Show
+                        when={
+                          !showReadReceiptContainer &&
+                          !showSecondReadReceiptNudge
+                        }
+                      >
+                        <SchmoozeSafetyBox
+                          navigateToCsChatroom={navigateToCsChatroom}
+                        />
+                      </Show>
+                      <InputBox
+                        chatRoomId={chatRoomId}
+                        prefilledInput={prefilledInput}
+                        scrollToBottom={scrollToBottom}
+                        selfUserId={selfUserId}
+                        onPressChatAssistant={onPressChatAssistant}
                       />
-                    </Show>
-                    <InputBox
-                      chatRoomId={chatRoomId}
-                      prefilledInput={prefilledInput}
-                      scrollToBottom={scrollToBottom}
-                      selfUserId={selfUserId}
-                      onPressChatAssistant={onPressChatAssistant}
-                    />
-                  </View>
+                    </View>
+                  </Show>
                 </Show>
-              </Show>
-            )}
-          </KeyboardAdjustableFrame>
+              </KeyboardAdjustableFrame>
+              <NewGenieView
+                ref={newGenieViewRef}
+                actionType={actionType}
+                chatRoomId={chatRoomId}
+                clearAiHelperCallback={clearAiHelperCallback}
+                lastMessage={lastMessage}
+                messageId={messageId}
+                otherUserData={otherUserData}
+                selectedTab={selectedTab}
+                selfId={selfUserId}
+                setShowLinearGradientBg={setShowLinearGradientBg}
+                avatarUrl={
+                  isDeleted
+                    ? icon ?? ''
+                    : avatarUrl.includes('cloudinary')
+                    ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                        avatarUrl
+                      )}`
+                    : avatarUrl
+                }
+                onCopyMessage={onCopyMessage}
+              />
+            </PagerView>
+          )}
         </View>
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
@@ -1802,7 +1809,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </BottomSheet>
-      {!!chatRoomId && <LongPressCopilotView chatRoomId={chatRoomId} />}
+      {!!chatRoomId && !isSchmoozeStoriesChatRoom && (
+        <LongPressCopilotView chatRoomId={chatRoomId} />
+      )}
     </BottomSheetProvider>
   );
 };

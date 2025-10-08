@@ -1,6 +1,7 @@
 import { BaseButton, StyledText } from '@components';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import React from 'react';
 
 const WeMetGuideSheet = ({ onDismiss }) => {
   return (
@@ -33,4 +34,4 @@ const WeMetGuideSheet = ({ onDismiss }) => {
   );
 };
 
-export default WeMetGuideSheet;
+export default React.memo(WeMetGuideSheet);

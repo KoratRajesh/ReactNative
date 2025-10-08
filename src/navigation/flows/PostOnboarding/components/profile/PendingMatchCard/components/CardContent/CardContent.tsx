@@ -32,7 +32,7 @@ import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
-import { SectionType } from '../../types';
+import { SectionType } from '@api/v1';
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
@@ -75,6 +75,7 @@ const CardContent = ({
   profileID,
   forShortcut = false,
   isPokeProfile = false,
+  onPressPopularTag,
 }: Props) => {
   const {
     matchDetails,
@@ -182,7 +183,7 @@ const CardContent = ({
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
   const onTapUseAiCompliment = () => {
     aiComplimentGuideSheetRef.current?.dismiss();
-    handleComplimentPress('AI_HELP', { index: 0 });
+    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
   const { canShowNudge, markNudgeShown, markAiButtonClicked } =
     useAiComplimentNudgeSheet();
@@ -190,8 +191,8 @@ const CardContent = ({
     if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge(data.otherUserProfile.userId);
       if (showModal) {
-        aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
@@ -202,8 +203,22 @@ const CardContent = ({
     matchType,
   ]);
 
+  const showAICompliment = useMemo(
+    () =>
+      otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      matchType === 'pending' &&
+      (config?.isAiComplimentEnabled ?? false),
+    [
+      config?.isAiComplimentEnabled,
+      matchType,
+      otherUserProfile.gender,
+      userDetails?.gender,
+    ]
+  );
+
   const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
+    (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
         onPressCompliment();
         if (show2xBlocker) return;
@@ -223,6 +238,7 @@ const CardContent = ({
         profileID,
         userProfile: forShortcut ? data : undefined,
         onClose: onCloseComplimentScreen,
+        fromAICompliment: fromAi ?? false,
       });
     },
     [
@@ -252,7 +268,7 @@ const CardContent = ({
       },
     });
     markAiButtonClicked(data.otherUserProfile.userId);
-    handleComplimentPress('AI_HELP', { index: 0 });
+    handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
@@ -306,6 +322,11 @@ const CardContent = ({
     },
     [setPovCardDimensions]
   );
+
+  const isPopularProfile =
+    variant !== 'blue' &&
+    (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -316,6 +337,7 @@ const CardContent = ({
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
             isPokeProfile={isPokeProfile}
+            isPopularProfile={isPopularProfile}
             isSuperLiked={isSuperliked}
             matchType={matchType}
             name={otherUserProfile.firstName}
@@ -332,6 +354,7 @@ const CardContent = ({
             }
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
+            onPressPopularTag={onPressPopularTag}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
@@ -340,6 +363,9 @@ const CardContent = ({
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={
+                !!otherUserProfile.activityStatus && isPopularProfile
+              }
               onClickVerifiedBadge={openVerifiedSheet}
             />
           </ProfilePicTile>
@@ -505,11 +531,7 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-        {otherUserProfile.gender === 'Female' &&
-        userDetails?.gender === 'Male' &&
-        matchType === 'pending' &&
-        (config?.isAiComplimentEnabled ?? false) &&
-        !isPokeProfile ? (
+        {showAICompliment && !isPokeProfile ? (
           <AiIComplimentView
             gender={otherUserProfile.gender}
             name={otherUserProfile.firstName}

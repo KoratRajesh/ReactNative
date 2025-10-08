@@ -1,29 +1,44 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-export type GetComplimentForMatchRawResponse = {
+export type SectionType =
+  | 'POV_MEMES'
+  | 'PHOTO_DUMP'
+  | 'PROMPTS'
+  | 'WATCHLIST'
+  | 'ARTISTS'
+  | 'UGC_MEMES'
+  | 'USER_MEME_INSIGHTS';
+
+export type AiComplimentForMatchV3Raw = {
+  data: AiComplimentForMatchDataRaw;
+};
+
+type ComplimentItemData = {
+  compliments: string[];
+  updatedList: string[];
+  retryCount: number;
+};
+
+export type AiComplimentForMatchV2Raw = {
   data: {
-    compliments: string[];
+    compliments: [{ message: string; section: SectionType }];
+  };
+};
+export type AiComplimentForMatchDataRaw = {
+  [S in SectionType]: {
+    [itemId: number]: ComplimentItemData;
   };
 };
 
-export type GetComplimentForMatchV2RawResponse = {
-  data: {
-    compliments: {
-      message: string;
-      section:
-        | 'POV_MEMES'
-        | 'PHOTO_DUMP'
-        | 'PROMPTS'
-        | 'WATCHLIST'
-        | 'ARTISTS'
-        | 'UGC_MEMES'
-        | 'USER_MEME_INSIGHTS';
-    }[];
-  };
+export type AiComplimentMeta = {
+  id: number;
+  url?: string;
+  name?: string;
+  title?: string;
+  prompt?: string;
+  response?: string;
+  insight_text?: string;
 };
 
-export type GetComplimentForMatchResponse =
-  CamelCasedPropertiesDeep<GetComplimentForMatchRawResponse>;
-
-export type GetComplimentForMatchResponseV2 =
-  CamelCasedPropertiesDeep<GetComplimentForMatchV2RawResponse>;
+export type AiComplimentForMatchData =
+  CamelCasedPropertiesDeep<AiComplimentForMatchDataRaw>;

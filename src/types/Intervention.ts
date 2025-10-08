@@ -1,3 +1,8 @@
+import {
+  FlowScreenProductsResponseRaw,
+  ProfileLandingConfigRaw,
+} from '@api/v1/products/types';
+
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface Intervention {
@@ -40,5 +45,16 @@ export interface ModalMeta {
     highlighted_words?: string[];
     expiry_time?: number;
     show_shortcut_nudge?: boolean;
+    successful_matches?: { photo_url: string }[];
+    views_count?: number;
+    boost_reach_text?: string;
+    validity_type?: string;
+    //dropoff screen info
+    is_ios_subscription_offers_enabled: boolean;
+    profile_landing_config?: ProfileLandingConfigRaw;
+    flow_details: {
+      [key: string]: FlowScreenProductsResponseRaw[] | null;
+    };
+    price?: number;
   };
 }

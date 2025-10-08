@@ -1,11 +1,16 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BotIcon, PrimaryButton, RefreshIcon, StyledText } from '@components';
 import Carousel, {
   ICarouselInstance,
   TCarouselProps,
 } from 'react-native-reanimated-carousel';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  Dimensions,
+  Keyboard,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React, {
   ComponentType,
   ForwardRefExoticComponent,
@@ -15,23 +20,20 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { styles, gradientColors, gradientProps } from './styles';
+import { colors, dimensions } from '@foundation';
+import { gradientColors, gradientProps, styles } from './styles';
 import {
-  Dimensions,
-  Keyboard,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
+  useAIPokeComplimentQuery,
   useFetchInitData,
-  useGetAIComplimentQuery,
   useInitDataMutation,
 } from '@hooks';
-import { TextInputProps } from 'react-native';
-import { NativeViewGestureHandlerProps } from 'react-native-gesture-handler';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { NativeViewGestureHandlerProps } from 'react-native-gesture-handler';
+import { TextInputProps } from 'react-native';
+
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const PokeMessage = React.memo(
   ({
@@ -55,7 +57,7 @@ const PokeMessage = React.memo(
       null
     );
     const [carouselIndex, setCarouselIndex] = useState(0);
-    const { data: pokeSuggestions, isLoading } = useGetAIComplimentQuery({
+    const { data: pokeSuggestions, isLoading } = useAIPokeComplimentQuery({
       otherUserId: otherUserId,
       enabled: !!otherUserId,
     });

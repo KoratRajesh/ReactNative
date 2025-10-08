@@ -1,5 +1,5 @@
-import { PurchasableGroupTypes } from '@types';
 import { BioPromtType } from './screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
+import { PurchasableGroupTypes } from '@types';
 
 export const UserProfileScreenRoutes = [
   'UserProfileDetails',
@@ -32,6 +32,8 @@ export type UserProfileScreenStackParamList = {
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;
+    openBoostProfile?: boolean;
+    showBoostPurchaseSuccess?: boolean;
   };
   UserProfileBookmarks: undefined;
   CreateHandle: undefined;

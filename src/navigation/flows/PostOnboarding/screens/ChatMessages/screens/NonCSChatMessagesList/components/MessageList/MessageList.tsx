@@ -526,7 +526,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         isReadReceiptEnabled,
       ]
     );
-    const keyExtractor = useCallback((item) => {
+    const keyExtractor = (item) => {
       if (!item) return '';
       if (item.type === 'dateStamp') {
         return item.messageId;
@@ -537,7 +537,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return item.createdAt.toString();
         }
       }
-    }, []);
+    };
 
     const reportProfile = useCallback(
       (data: ReportFnProps) => {

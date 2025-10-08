@@ -301,6 +301,7 @@ const NewMatchesSection = () => {
       eventName: 'New match - Clicked Ask Schmooze AI',
       properties: {
         matches_in_queue: dataToRender.length,
+        version: 'v2',
       },
     });
     if (dataToRender.length > 0) {

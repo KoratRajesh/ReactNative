@@ -319,6 +319,7 @@ export enum EventEnum {
   Shortcut = 'Shortcut',
   MemeCard = 'Meme card',
   MemeFeed = 'Meme Feed',
+  ShortcutOfferScreen = 'Shortcut Offer Screen',
 
   //Profile rec
   ProfileRec = 'Profile_rec',
@@ -335,4 +336,13 @@ export enum EventEnum {
 
   //Re-match
   RematchPopup = 'Rematch Popup',
+
+  //Profile Boost
+  ProfileBoostPopUp = 'Profile Boost Popup',
+  ProfileBoostActivated = 'Profile Boost Activated',
+  ProfileBoostRelaunchPopup = 'Profile Boost Relaunch Popup',
+  ProfileBoostWidget = 'Profile Boost Widget',
+
+  //Renewal Offer
+  RenewalOffer = 'Renewal Offer',
 }

@@ -19,6 +19,7 @@ import type {
   MatchActionType,
   Message,
   OfferVisibleOn,
+  PremiumDiscountFlowSourceName,
   PurchasableGroupTypes,
 } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
@@ -28,7 +29,7 @@ import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { SectionType } from './screens/Compliment/types';
+import { SectionType } from '@api/v1';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -115,6 +116,7 @@ type PostOnboardingFlowStackParamList = {
     profileID?: number;
     userProfile?: MatchProfile;
     onClose?: () => void;
+    fromAICompliment: boolean;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -159,6 +161,7 @@ type PostOnboardingFlowStackParamList = {
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
+    showPopularModal?: boolean;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -166,6 +169,7 @@ type PostOnboardingFlowStackParamList = {
     exhaustionProfileId?: number;
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
+    showPopularModal?: boolean;
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -174,6 +178,7 @@ type PostOnboardingFlowStackParamList = {
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
+    showPopularModal?: boolean;
   };
   MatchFUE: undefined;
   MediaPicker: {
@@ -225,7 +230,7 @@ type PostOnboardingFlowStackParamList = {
     fromScreen: OfferVisibleOn;
     matchId: number;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
-    source?: string;
+    source?: PremiumDiscountFlowSourceName;
   };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
@@ -253,7 +258,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
-    isPokeProfile?:boolean
+    isPokeProfile?: boolean;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
 };

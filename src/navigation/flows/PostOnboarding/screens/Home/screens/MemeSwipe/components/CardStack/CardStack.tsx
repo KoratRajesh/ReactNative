@@ -1,6 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { Dimensions, View } from 'react-native';
+import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   ReactNode,
   createRef,
@@ -12,39 +19,31 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
 
-import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
-import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { SwipeHandlerProvider } from '../../providers';
-import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
-import type { MemeSwipeAction } from '../../types';
+import BoostIntroCard from '../BoostIntroCard/BoostIntroCard';
 import { CompleteProfileCard } from '../CompleteProfileCard';
+import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
 import FreeComplimentsCard from '../FreeComplimentsCard';
 import LastMemeCard from '../LastMemeCard';
 import MemeCard from '../MemeCard';
+import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
 import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
+import type { MemeSwipeAction } from '../../types';
 import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
+import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
+import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
+import type { Props } from './types';
 import SexualWellnessCard from '../SexualWellnessCard';
+import { ShortcutIntroCard } from '../../../Shortcut/components';
+import { useShortcutConfigInfo } from '@hooks';
+import { SwipeHandlerProvider } from '../../providers';
+import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
-import type { Props } from './types';
-import { ShortcutIntroCard } from '../../../Shortcut/components';
-import { ShortcutProfilesQueryData } from '@hooks';
-import { QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
-import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
-import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
-import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -88,6 +87,7 @@ const CardStack = ({
     Record<string, React.RefObject<SwipeableHandle | null>>
   >({});
 
+  const { eligiblePlans } = useShortcutConfigInfo();
   // Memoize callback generators to prevent recreation on each render
   const createHandlers = useCallback(
     (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
@@ -183,6 +183,7 @@ const CardStack = ({
           hideButtons={hideButtons ?? false}
           index={index}
           isFirstCard={Boolean(isInitialRenderDone && index === 0)}
+          isShortcutPlanAvailable={eligiblePlans.length > 0}
           itemData={itemData}
           maxRenderedCardsCount={maxRenderedCardsCount}
           openReferralSheet={openReferralSheet}
@@ -220,6 +221,7 @@ const MemoizedCard = memo(
     swipeableRefs,
     maxRenderedCardsCount,
     createHandlers,
+    isShortcutPlanAvailable,
   }: {
     itemData: MemeSwipeableItem | PromoSwipeableItem;
     index: number;
@@ -250,6 +252,7 @@ const MemoizedCard = memo(
       longPressHandler: () => void;
       setTotalPlayBackTime: (time: number) => void;
     };
+    isShortcutPlanAvailable: boolean;
   }) => {
     const handlers = useMemo(
       () => createHandlers(itemData),
@@ -263,7 +266,6 @@ const MemoizedCard = memo(
       setTotalPlayBackTime,
     } = handlers;
 
-    const queryClient = useQueryClient();
     const { enableAfterDelay, isSwipeDisabled, renderedCard } = useMemo(() => {
       let enableAfterDelay = false;
       let isSwipeDisabled =
@@ -273,13 +275,7 @@ const MemoizedCard = memo(
       switch (itemData.bucket) {
         case 'two_x_memes_exhausted':
           {
-            const previousData =
-              queryClient.getQueryData<ShortcutProfilesQueryData>(
-                QueryKeyGenerator.ShortcutPendingMatches()
-              );
-            const isAvailable =
-              previousData?.pages?.at(-1)?.shortcutScreen !== undefined;
-            renderedCard = isAvailable ? (
+            renderedCard = isShortcutPlanAvailable ? (
               <MemeExhaustionShortcutCard
                 exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
                 isFirstCard={isFirstCard}
@@ -362,6 +358,11 @@ const MemoizedCard = memo(
           enableAfterDelay = true;
           renderedCard = <PokeIntroCard isFirstCard={isFirstCard} />;
           break;
+        case 'boost_intro_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <BoostIntroCard isFirstCard={isFirstCard} />;
+          break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';
           renderedCard = (
@@ -400,7 +401,7 @@ const MemoizedCard = memo(
       longPressHandler,
       sharePressHandler,
       onHandleNamePress,
-      queryClient,
+      isShortcutPlanAvailable,
     ]);
 
     const swipeHandler = useCallback(

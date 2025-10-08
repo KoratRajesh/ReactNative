@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
     flex: 1,
-    gap: dimensions[5],
+    gap: dimensions[4],
     justifyContent: 'center',
   },
   buttonsWrapper: {

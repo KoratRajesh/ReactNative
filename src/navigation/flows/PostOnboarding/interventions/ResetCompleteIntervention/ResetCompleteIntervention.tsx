@@ -4,6 +4,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import React from 'react';
 
 const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -85,4 +86,4 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
   );
 };
 
-export default ResetCompleteIntervention;
+export default React.memo(ResetCompleteIntervention);

@@ -142,7 +142,7 @@ const CommunityCard = ({ communityData }: Props) => {
               }}
             >
               <TextButton
-                icon={<ForwardIcon />}
+                icon={<ForwardIcon color={colors.primary.yaleBlue} />}
                 label="View group"
                 onPress={onPressJoin}
               />

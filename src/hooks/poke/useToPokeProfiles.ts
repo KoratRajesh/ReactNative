@@ -79,15 +79,15 @@ const useToPokeProfiles = () => {
         limit,
         excluded
       );
-      if (
-        suggestions.length > 0 &&
-        !config.userAppConfig?.poke?.showPokeIntro
-      ) {
+      if (suggestions.length > 0) {
         addPokeIntroCard();
         initData({
           poke: {
-            previousPokeDate: config.userAppConfig?.poke?.previousPokeDate ?? 0,
-            showPokeIntro: true,
+            ...(config?.userAppConfig?.poke || {}),
+            showPokeNotificationNudge: false,
+            showPokeIntro: !config.userAppConfig?.poke?.showPokeIntro
+              ? true
+              : false,
           },
         });
       }

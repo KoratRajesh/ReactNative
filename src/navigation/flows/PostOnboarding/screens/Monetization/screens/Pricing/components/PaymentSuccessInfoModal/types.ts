@@ -1,0 +1,15 @@
+import { FastImageProps } from '@d11/react-native-fast-image';
+import { PurchasableGroupTypes } from '@types';
+
+export type Props = {
+  onClose: () => void;
+  title?: string;
+  message?: string;
+  groupType: PurchasableGroupTypes | '';
+};
+
+export type MetaInfoProps = {
+  title: string;
+  message: string;
+  source: FastImageProps['source'];
+};

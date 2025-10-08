@@ -160,6 +160,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     hasEnabledReadReceipts: data.has_enabled_read_receipts,
     communityHandleName: data.community_handle_name,
     obfuscatedReferrerId: data.obfuscated_refferrer_id,
+    onboardingCompletedAt: data.onboarding_completed_at,
   };
 };
 

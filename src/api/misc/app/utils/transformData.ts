@@ -284,6 +284,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      boostProfileIntroCardShown:
+        rawData.user_app_config.boostProfileIntroCardShown ?? false,
       behaviorScore: {
         cardShownCount:
           rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
@@ -384,6 +386,8 @@ const transformInitData = (rawData: Init_Raw) => {
       shownShortcutTooltip:
         rawData.user_app_config.shownShortcutTooltip ?? false,
       showShortcutIntro: rawData.user_app_config.showShortcutIntro ?? false,
+      hideShortcutTabNewTag:
+        rawData.user_app_config.hideShortcutTabNewTag ?? false,
       shortcutNudgeModal: {
         modalShownCount:
           rawData.user_app_config.shortcutNudgeModal?.modalShownCount ?? 0,

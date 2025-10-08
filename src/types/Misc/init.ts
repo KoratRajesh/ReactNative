@@ -338,6 +338,7 @@ interface UserAppConfig {
   shownAskAiTooltipInNewMatch: boolean;
   shownShortcutTooltip: boolean;
   showShortcutIntro: boolean;
+  hideShortcutTabNewTag: boolean;
   shortcutNudgeModal: {
     modalShownCount: number;
     modalShownDate: string;
@@ -345,11 +346,13 @@ interface UserAppConfig {
   poke: {
     showPokeIntro: boolean;
     previousPokeDate: number;
+    showPokeNotificationNudge: boolean;
   };
   bookmarkIntro: {
     introModalShown: boolean;
     tooltipShown: boolean;
   };
+  boostProfileIntroCardShown: boolean;
 }
 
 interface Chat {

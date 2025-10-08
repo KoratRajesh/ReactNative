@@ -38,6 +38,7 @@ import {
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
   useShortcutBluredInfo,
+  useShortcutConfigInfo,
   useShortcutNotifyMe,
   useUserDetailsQuery,
 } from '@hooks';
@@ -52,6 +53,7 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { ProductDetails } from '@api/v1/products/types';
+import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
 
 const height = 20;
 const gradientColors = [
@@ -65,7 +67,8 @@ const gradientColors = [
 const ShortcutScreen = () => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
-
+  const { isShortcutMatchAvailable, eligiblePlans } = useShortcutConfigInfo();
+  //FIREBASE
   const { lastPage } = useMemo(() => {
     const pages = profilesList?.pages ?? [];
     return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
@@ -74,10 +77,6 @@ const ShortcutScreen = () => {
   const isShortcutMinPostsInteracted = useMemo(() => {
     return lastPage?.isShortcutMinPostsInteracted ?? false;
   }, [lastPage?.isShortcutMinPostsInteracted]);
-
-  const isShortcutMatchAvailable = useMemo(() => {
-    return !!lastPage?.isShortcutMatchAvailable;
-  }, [lastPage?.isShortcutMatchAvailable]);
 
   const showShortcutIntro = useMemo(() => {
     return configData?.userAppConfig.showShortcutIntro;
@@ -106,11 +105,8 @@ const ShortcutScreen = () => {
     }`;
   };
   const shortcutPlanOptions = useMemo(
-    () =>
-      formatProfiles(
-        profilesList?.pages?.at(-1)?.shortcutScreen?.productDetails ?? []
-      ),
-    [profilesList?.pages]
+    () => formatProfiles(eligiblePlans),
+    [eligiblePlans]
   );
 
   const showListState = useMemo(
@@ -155,7 +151,9 @@ const ShortcutIntroView = ({
   const { mutate: initMutate } = useInitDataMutation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const translateY = useSharedValue(-height);
+  const translateY = useSharedValue(
+    configData?.userAppConfig?.showShortcutIntro ?? false ? 0 : -height
+  );
   const [isSecondPlay, setIsSecondPlay] = useState(false);
   const introLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -248,7 +246,7 @@ const ShortcutIntroView = ({
         <AnimatedLottieView
           ref={introLottieRef}
           autoPlay
-          cacheComposition={false}
+          cacheComposition
           loop={false}
           source={require('@lottie/shortcut/shortcut-intro.json')}
           style={styles.shortcutIntroLottie}
@@ -363,10 +361,10 @@ const ShortcutProfilesScreen = ({
     isRefetching,
   } = usePaginatedShortcutMatchQuery();
 
-  const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = useMemo(() => {
+    return eligiblePlans.length > 0;
+  }, [eligiblePlans.length]);
 
   const blurredData: string[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
@@ -477,14 +475,20 @@ const ShortcutProfilesScreen = ({
     }
   };
 
-  const onPressProfile = (item: MatchProfile) => {
+  const onPressProfile = (item: MatchProfile, showPopularModal?: boolean) => {
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
+    const is_popular_profile =
+      item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: 'Clicked profile',
+      eventName: showPopularModal
+        ? 'Clicked popular profile tag'
+        : 'Clicked profile',
       properties: {
+        is_popular_profile,
         type: isSuperLiked
           ? 'Supervibed'
           : isComplimented
@@ -505,6 +509,7 @@ const ShortcutProfilesScreen = ({
         type: 'pending',
         parent: 'meme-swipe',
         userProfile: item,
+        showPopularModal,
       });
     }
   };
@@ -593,6 +598,9 @@ const ShortcutProfilesScreen = ({
     const formatted = parseFloat(
       (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
     ).toFixed(1);
+    const isPopularProfile =
+      item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+    const showPopularBadge = isPopularProfile && !showTag;
 
     return (
       <Pressable
@@ -696,6 +704,12 @@ const ShortcutProfilesScreen = ({
             </Show>
           </View>
         </View>
+        <Show when={showPopularBadge}>
+          <PopularTag
+            variant={'blue'}
+            onPress={() => onPressProfile(item, true)}
+          />
+        </Show>
       </Pressable>
     );
   };

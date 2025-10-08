@@ -14,3 +14,5 @@ export { default as BehaviorScoreCard } from './BehaviorScoreCard';
 export { default as ProfileInfoCard } from './ProfileInfoCard';
 export { default as GradientBorderCircle } from './GradientBorderCircle';
 export { default as BehaviorScoreIntroModal } from './BehaviorScoreIntroModal';
+export { default as BoostProfileInfoCard } from './BoostProfileInfoCard';
+export { default as SubscriptionBalanceNudges } from './SubscriptionBalanceNudges';

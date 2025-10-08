@@ -47,7 +47,7 @@ const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
             <View
               style={{
                 position: 'absolute',
-                backgroundColor: colors.greenShades.gShadesGreen_9,
+                backgroundColor: colors.background.arcticBlue,
                 borderRadius: borderRadii.full,
                 padding: 1.6,
                 height: dimensions[3],

@@ -32,6 +32,7 @@ import type {
   PurchasableGroupTypes,
 } from '@types';
 import {
+  AvailableItemsQueryData,
   InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
@@ -126,6 +127,12 @@ const SchmoozedYouSheet = lazy(() =>
     default: module.SchmoozedYouSheet,
   }))
 );
+
+const SchmoozedYouWithBoostModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.SchmoozedYouWithBoostModal,
+  }))
+);
 const ComplimentNudgeSheet = lazy(() =>
   import('./components').then((module) => ({
     default: module.ComplimentNudgeSheet,
@@ -157,9 +164,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
-  const { data: availableItems } = useFetchAvailableItems();
   const { data: complimentCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.compliment,
+  });
+  const { data: boostCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.boostProfile,
   });
 
   const { data: userDetails } = useUserDetailsQuery({});
@@ -227,6 +236,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const sendPokeBottomSheetRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouWithBoostRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -285,6 +295,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const show2XBlocker = useMemo(() => {
     return twoxProfileDays <= 0 && profileId !== undefined;
   }, [profileId, twoxProfileDays]);
+
+  const shouldBoostNudge = useMemo(() => {
+    if (boostCount > 0) return false;
+    return localMatchData?.boostNudgeMeta?.shouldNudge ?? false;
+  }, [boostCount, localMatchData?.boostNudgeMeta?.shouldNudge]);
 
   const [twoXMemeProfile, setTwoXMemeProfile] = useState<MatchProfile>();
   useEffect(() => {
@@ -487,6 +502,46 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
     navigation.dispatch(StackActions.pop(stepsToGoBack));
   }, [navigation, route.params.parent]);
+
+  const onBoostPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (didBuyAnything) {
+        schmoozedYouWithBoostRef.current?.dismiss();
+        setTimeout(() => {
+          navigation.replace('UserProfile', {
+            screen: 'UserProfileOverview',
+            params: {
+              showBoostPurchaseSuccess: true,
+            },
+          });
+        }, 300);
+      }
+    },
+    [navigation]
+  );
+
+  const onPressBoost = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Boost Nudge Clicked',
+      properties: {
+        type: '2x_memes_activation',
+      },
+    });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'BOOST_PROFILE',
+        isSwipeable: false,
+        onSuccess: onBoostPaymentSuccess,
+        source: 'Boost Upsell Nudge',
+      },
+    });
+  }, [navigation, onBoostPaymentSuccess]);
 
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowSupervibe,
@@ -949,19 +1004,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
+        shortcutProfile === undefined &&
         type === 'schmooze'
       ) {
-        const isPopularProfile =
-          localMatchData?.otherUserProfile?.popularProfileMeta
-            ?.isPopularProfile ?? false;
-        if (isPopularProfile) {
-          setNudgePrompted(true);
-          openPopularModal();
-          return;
-        } else if (
-          isFreeComplimentAvailable &&
-          timeSpent > TIME_SPENT_THRESHOLD
-        ) {
+        if (isFreeComplimentAvailable && timeSpent > TIME_SPENT_THRESHOLD) {
           openFreeCompModal();
           return;
         }
@@ -986,12 +1032,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               matchRecCount =
                 primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
                 0;
-              if (matchRecCount > 2) {
+              if (
+                matchRecCount > 2 &&
+                !(shouldBoostNudge && type === 'schmooze')
+              ) {
                 setTimeout(() => {
                   updateInitData();
                 }, 2500);
               }
-              schmoozedYouRef.current?.present();
+              if (shouldBoostNudge && type === 'schmooze') {
+                schmoozedYouWithBoostRef.current?.present();
+              } else {
+                schmoozedYouRef.current?.present();
+              }
             } else {
               successMatchRef.current?.present();
             }
@@ -1028,6 +1081,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                   : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+            boostNudgeMeta:
+              type === 'schmooze' && shouldBoostNudge
+                ? { boostNudgeFlag: true }
+                : undefined,
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
             nudge_to_verify_meta: shouldNudgeToVerify
@@ -1057,7 +1114,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [
       show2XBlocker,
       config,
-      shortcutProfile,
       checkShortcutNudgeLogic,
       totalBackgroundTime,
       localMatchData,
@@ -1067,12 +1123,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       initMutation,
       setMatchFeedbackNudge,
       isFreeComplimentAvailable,
-      openPopularModal,
       openFreeCompModal,
+      shortcutProfile,
       localComplimentMeta?.nudgeShown,
       mutate,
       shouldNudgeToVerify,
       nudgePrompted,
+      shouldBoostNudge,
       updateInitData,
       findShortcutProfileIndex,
       navigateToShortcutNextProfile,
@@ -1095,6 +1152,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            fromAICompliment: false,
           });
         }, 100);
       }
@@ -1308,16 +1366,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { updateProfileView, canShowNudge, markNudgeShown } =
     useAiComplimentNudgeSheet();
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+
   const onTapUseAiCompliment = () => {
     aiComplimentGuideSheetRef.current?.dismiss();
     navigation.navigate('Compliment', {
       startTime: Math.max(screenStartTimeRef.current - totalBackgroundTime, 0),
       index: 0,
-      section: 'AI_HELP',
+      section: 'PHOTO_DUMP',
       flow: 'normal',
       nudgePrompted,
       profileID: profileId,
       userProfile: shortcutProfile,
+      fromAICompliment: true,
     });
   };
 
@@ -1325,8 +1385,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (localMatchData?.otherUserProfile.gender === 'Female') {
       const showModal = canShowNudge(localMatchData?.otherUserProfile.userId);
       if (showModal) {
-        aiComplimentGuideSheetRef.current?.present();
         markNudgeShown();
+        aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
@@ -1352,6 +1412,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           profileID: profileId,
           userProfile: shortcutProfile,
           onClose: onCloseComplimentScreen,
+          fromAICompliment: false,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -1436,12 +1497,36 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
           eligible_for_ai_compliment:
-            otherUserGender === 'Female' && userDetails?.gender === 'Male',
+            otherUserGender === 'Female' &&
+            userDetails?.gender === 'Male' &&
+            (initData?.isAiComplimentEnabled ?? false),
         },
       });
     },
-    [userDetails?.gender, userType]
+    [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
   );
+
+  const onPressPopularTag = () => {
+    logEvent(EventEnum.MatchRecCard, 'Clicked popular profile tag');
+    setNudgePrompted(true);
+    openPopularModal();
+  };
+  const popularClickLogicRef = useRef(false);
+  useEffect(() => {
+    if (!popularClickLogicRef.current && localMatchData && shortcutProfile) {
+      const showPopularModal = route.params?.showPopularModal ?? false;
+      popularClickLogicRef.current = true;
+      if (showPopularModal) {
+        setNudgePrompted(true);
+        openPopularModal();
+      }
+    }
+  }, [
+    localMatchData,
+    openPopularModal,
+    route.params?.showPopularModal,
+    shortcutProfile,
+  ]);
 
   useEffect(() => {
     if (pokeProfile) {
@@ -1574,7 +1659,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!text) {
         return;
       }
-      if (availableItems?.itemsAvailable?.poke > 0) {
+      text = text.trim();
+      const freshAvailableItems =
+        queryClient.getQueryData<AvailableItemsQueryData>(
+          QueryKeyGenerator.AvailableItems()
+        );
+      const pokeCount = freshAvailableItems?.itemsAvailable?.poke ?? 0;
+
+      if (pokeCount > 0) {
         sendPokeMutation({
           otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
           pokeNote: text,
@@ -1583,6 +1675,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         setAction('poke');
         sendPokeBottomSheetRef.current?.dismiss();
       } else {
+        sendPokeBottomSheetRef.current?.dismiss();
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -1593,14 +1686,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           },
         });
       }
-      sendPokeBottomSheetRef.current?.dismiss();
       Keyboard.dismiss();
     },
     [
-      availableItems?.itemsAvailable?.poke,
       localMatchData?.otherUserProfile.userId,
       navigation,
       onPaymentSuccess,
+      queryClient,
       sendPokeMutation,
     ]
   );
@@ -1648,6 +1740,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
               onAction={(type) => reactToMatch(type)}
+              onPressPopularTag={onPressPopularTag}
               onReportPress={onReportPress}
               onSupervibePress={onSupervibePress}
               onPressCompliment={
@@ -1787,7 +1880,27 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           />
         </Suspense>
       </BottomSheet>
-
+      <BottomSheet
+        ref={schmoozedYouWithBoostRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+      >
+        <Suspense fallback={<View />}>
+          <SchmoozedYouWithBoostModal
+            photoUrl={selfProfilePhoto}
+            userId={
+              localMatchData ? localMatchData.otherUserProfile.userId : -1
+            }
+            onClose={updateInitData}
+            onPressBoost={onPressBoost}
+          />
+        </Suspense>
+      </BottomSheet>
       <BottomSheet
         ref={successMatchRef}
         autoClose={false}
@@ -2022,6 +2135,7 @@ const ModalProvider = React.memo(
             <PopularProfileModal
               freeComplimentAvailable={isFreeComplimentAvailable}
               gender={localMatchData?.otherUserProfile.gender}
+              name={localMatchData?.otherUserProfile?.firstName ?? ''}
               uri={selfProfilePhoto}
               isVerified={
                 localMatchData?.otherUserProfile.isProfileVerified ?? false

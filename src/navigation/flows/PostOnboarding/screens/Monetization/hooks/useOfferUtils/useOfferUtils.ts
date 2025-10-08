@@ -29,7 +29,10 @@ const useOfferUtils = ({ flowName }: Props) => {
   const subscriptionBaseplans = useMemo<ProductDetails[]>(() => {
     return purchaseProducts.flatMap((screen) =>
       screen.productDetails.filter(
-        (bp) => bp.isOffer && bp.type === 'SUBSCRIPTION'
+        (bp) =>
+          bp.isOffer &&
+          bp.offerType === 'PROMOTIONAL' &&
+          bp.type === 'SUBSCRIPTION'
       )
     );
   }, [purchaseProducts]);

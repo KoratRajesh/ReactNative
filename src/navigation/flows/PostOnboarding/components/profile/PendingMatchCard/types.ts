@@ -11,15 +11,6 @@ export type ScrollToComponent =
   | 'memes'
   | 'personalityInsight';
 
-export type SectionType =
-  | 'POV_MEMES'
-  | 'PHOTO_DUMP'
-  | 'PROMPTS'
-  | 'WATCHLIST'
-  | 'ARTISTS'
-  | 'UGC_MEMES'
-  | 'AI_HELP'
-  | 'USER_MEME_INSIGHTS';
 export interface Props {
   isOnTop?: boolean;
   profileNudgePrompted?: boolean;
@@ -40,6 +31,7 @@ export interface Props {
   profileID?: number;
   forShortcut?: boolean;
   isPokeProfile?: boolean;
+  onPressPopularTag?: () => void;
 }
 
 export type PendingMatchRef = {
@@ -47,12 +39,4 @@ export type PendingMatchRef = {
   navigateToPricing: (groupType: PurchasableGroupTypes) => void;
   handleModalToggle: () => void;
   scrollToTop: (animated: boolean) => void;
-};
-
-export const AiComplimentMatchInfo = {
-  userId: 0,
-  count: 0,
-  orignalAiMsg: '',
-  optionIndex: 1,
-  isEdited: false,
 };
