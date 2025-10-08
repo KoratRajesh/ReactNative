@@ -29,6 +29,9 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
     queryFn: async ({ pageParam }) => {
+      if (!chatRoomId) {
+        throw new Error('chatRoomId is required');
+      }
       const beforeMessage = pageParam as UserSentMessage | undefined;
       const firestoreQuery = createSingleReadQuery({
         beforeMessage,

@@ -69,7 +69,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const [currMessageId, setCurrMessageId] = useState('');
-
     // Load messages from SQLite
     const loadMessages = useCallback(async () => {
       try {

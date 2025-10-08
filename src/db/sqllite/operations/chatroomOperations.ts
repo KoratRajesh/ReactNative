@@ -220,8 +220,8 @@ export const getFriendChatroomsFromSQLite = async (
 ): Promise<DBChatroom[]> => {
   try {
     const result = await db.getAllAsync<DBChatroom>(
-      `SELECT * FROM chatrooms 
-       WHERE type = ? AND isArchived = 0 AND isDeleted = 0 
+      `SELECT * FROM chatrooms
+       WHERE type = ? AND isArchived = 0 AND isDeleted = 0
        ORDER BY lastMessageTime DESC`,
       ['FRIEND']
     );
@@ -309,7 +309,7 @@ export const getOutreachChatroomsFromSQLite = async (
 ): Promise<DBChatroom[]> => {
   try {
     const result = await db.getAllAsync<DBChatroom>(
-      'SELECT * FROM chatrooms WHERE type = ? AND isArchived = 1 AND isDeleted = 1',
+      'SELECT * FROM chatrooms WHERE type = ? AND isArchived = 0 AND isDeleted = 0',
       ['OUTREACH']
     );
     return result.map((row) => ({
@@ -317,10 +317,10 @@ export const getOutreachChatroomsFromSQLite = async (
       chatroom: row.chatroom,
       lastMessageTime: row.lastMessageTime,
       type: row.type,
-      isArchived: row.isArchived === true,
+      isArchived: Boolean(row.isArchived),
       lastMessageDetails: row.lastMessageDetails,
-      isDeleted: row.isDeleted === true,
-      isEmpty: row.isEmpty === true,
+      isDeleted: Boolean(row.isDeleted),
+      isEmpty: Boolean(row.isEmpty),
     }));
   } catch (error) {
     console.error('Error getting outreach chatrooms from SQLite:', error);

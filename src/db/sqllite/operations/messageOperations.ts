@@ -55,6 +55,7 @@ export const getMessagesByChatroomId = async (
       'SELECT * FROM messages WHERE chatroomId = ? ORDER BY createdAt DESC',
       [chatroomId]
     );
+
     return result;
   } catch (error) {
     console.error('Error getting messages by chatroom ID:', error);
@@ -222,21 +223,19 @@ export const addMessageToSQLite = async (
   message: DBMessage
 ): Promise<void> => {
   try {
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(
-        `INSERT OR REPLACE INTO messages (messageId, chatroomId, chatMessage, status, createdAt, updatedAt, type)
+    await db.runAsync(
+      `INSERT OR REPLACE INTO messages (messageId, chatroomId, chatMessage, status, createdAt, updatedAt, type)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          message.messageId,
-          message.chatroomId,
-          message.chatMessage,
-          message.status,
-          message.createdAt,
-          message.updatedAt,
-          message.type,
-        ]
-      );
-    });
+      [
+        message.messageId,
+        message.chatroomId,
+        message.chatMessage,
+        message.status,
+        message.createdAt,
+        message.updatedAt,
+        message.type,
+      ]
+    );
   } catch (error) {
     console.error('Error adding message:', error);
     throw error;

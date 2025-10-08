@@ -63,6 +63,7 @@ const useSendMessageMutation = ({
   const inFlightMessages = useRef(new Set<string>());
   const messageTimeouts = useRef(new Map<string, NodeJS.Timeout>());
   const uploadImage = async (localPath: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
     const data = await uploadImageToS3({
       type: 'CHAT_IMAGE',
       // base64: '',

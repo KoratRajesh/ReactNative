@@ -38,7 +38,11 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getOutreachChatroomsFromSQLite } from '@db';
-import { addDatabaseChangeListener, useSQLiteContext } from 'expo-sqlite';
+import {
+  addDatabaseChangeListener,
+  DatabaseChangeEvent,
+  useSQLiteContext,
+} from 'expo-sqlite';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -344,15 +348,19 @@ const SchmoozeBooHeader = () => {
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    const getOutreachedChatrooms = async () => {
-      const outreachChatrooms = await getOutreachChatroomsFromSQLite(db);
-      setChatrooms(
-        outreachChatrooms.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      );
+    const getOutreachedChatrooms = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      if (event === null || event.tableName === 'chatrooms') {
+        const outreachChatrooms = await getOutreachChatroomsFromSQLite(db);
+        setChatrooms(
+          outreachChatrooms.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[]
+        );
+      }
     };
-    getOutreachedChatrooms();
+    getOutreachedChatrooms(null);
     const removeListener = addDatabaseChangeListener(getOutreachedChatrooms);
     return () => {
       removeListener.remove();
