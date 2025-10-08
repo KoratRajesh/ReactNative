@@ -104,153 +104,6 @@ type FlatListItemType =
   | { type: 'loading'; data: null };
 
 // Styles
-const styles = {
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.arcticBlue,
-  },
-  header: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-  },
-  headerLeft: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    marginLeft: dimensions[2],
-  },
-  progressContainer: {
-    width: dimensions[17],
-    height: dimensions[17],
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  progressRing: {
-    width: dimensions[8],
-    height: dimensions[8],
-    position: 'absolute' as const,
-    transform: [{ rotate: '260deg' }],
-  },
-  progressText: {
-    textAlign: 'center' as const,
-    color: colors.primary.yaleBlue,
-  },
-  referencePhotoButton: {
-    width: dimensions[10],
-    height: dimensions[10],
-    borderRadius: borderRadii.lg,
-    backgroundColor: colors.background.white,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    marginRight: dimensions[4],
-  },
-  referencePhotoImage: {
-    width: dimensions[7.5],
-    height: dimensions[7.5],
-    borderRadius: borderRadii.md,
-  },
-  refreshIconContainer: {
-    position: 'absolute' as const,
-    bottom: 0,
-    padding: dimensions[0.5],
-    backgroundColor: colors.background.white,
-    borderRadius: borderRadii.md,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  loadingText: {
-    textAlign: 'center' as const,
-  },
-  loadingSpacer: {
-    height: dimensions[10],
-  },
-  loadingImagesContainer: {
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    flexDirection: 'row' as const,
-  },
-  referenceImage: {
-    width: 157.5,
-    height: 157.5,
-    borderRadius: borderRadii.sm,
-    borderWidth: 1,
-    borderColor: colors.divider.dividerBlueDiv,
-  } as const,
-  relationImage: {
-    height: 140,
-    width: 19,
-  },
-  loadingAnimationContainer: {
-    width: 157.5,
-    height: 157.5,
-    borderRadius: borderRadii.sm,
-    borderWidth: 1,
-    borderColor: colors.divider.dividerBlueDiv,
-    overflow: 'hidden' as const,
-  },
-  progressBarContainer: {
-    marginHorizontal: dimensions[4],
-    height: 6,
-    width: '85%' as const,
-    borderRadius: borderRadii.md,
-    backgroundColor: colors.divider.dividerBlueDiv,
-    marginTop: dimensions[10],
-  },
-  progressBar: {
-    height: '100%' as const,
-    borderRadius: borderRadii.md,
-    backgroundColor: colors.primary.yaleBlue,
-  },
-  privacyContainer: {
-    left: dimensions[4],
-    right: dimensions[4],
-    alignItems: 'center' as const,
-    backgroundColor: colors.background.white,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row' as const,
-    position: 'absolute' as const,
-    padding: dimensions[4],
-    bottom: dimensions[10],
-  },
-  privacyIcon: {
-    width: dimensions[4],
-    height: dimensions[4],
-  },
-  privacySpacer: {
-    width: dimensions[2],
-  },
-  privacyText: {
-    color: colors.typography.onyx,
-    flex: 1,
-    flexShrink: 1,
-  },
-  nudgeOverlay: {
-    position: 'absolute' as const,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.background.lightBlack,
-    top: 0,
-    bottom: 0,
-  },
-  nudgeContainer: {
-    padding: dimensions[4],
-    backgroundColor: colors.greenShades.gShadesGreen_10,
-    position: 'absolute' as const,
-    left: dimensions[4],
-    right: dimensions[4],
-    top: dimensions[30],
-    borderRadius: borderRadii.md,
-  },
-  nudgeTip: {
-    position: 'absolute' as const,
-    top: dimensions[3] * -1,
-    right: dimensions[3],
-  },
-};
 
 // Custom hooks
 const usePhotoProcessing = (referenceImage: string) => {
@@ -417,71 +270,7 @@ const useProgressAnimation = (
 };
 
 // Components
-const LoadingView = React.memo(
-  ({
-    referenceImage,
-    progressValue,
-  }: {
-    referenceImage: string;
-    progressValue: Animated.Value;
-  }) => (
-    <View style={styles.loadingContainer}>
-      <StyledText style={styles.loadingText} variant="b-ultra">
-        Hold on while we search through your recent photos
-      </StyledText>
-      <View style={styles.loadingSpacer} />
-      <View style={styles.loadingImagesContainer}>
-        <Image
-          style={styles.referenceImage}
-          source={{
-            uri: referenceImage.startsWith('file://')
-              ? referenceImage
-              : 'file://' + referenceImage,
-          }}
-        />
-        <Image
-          resizeMode="cover"
-          source={require('@assets/images/aiphotopicker/relation.webp')}
-          style={styles.relationImage}
-        />
-        <View style={styles.loadingAnimationContainer}>
-          <AnimatedLottieView
-            autoPlay
-            loop
-            style={{ width: '100%', height: '100%' }}
-            source={{
-              uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-square.json',
-            }}
-          />
-        </View>
-      </View>
-      <View style={styles.progressBarContainer}>
-        <Animated.View
-          style={[
-            styles.progressBar,
-            {
-              width: progressValue.interpolate({
-                inputRange: [0, 100],
-                outputRange: ['0%', '100%'],
-              }),
-            },
-          ]}
-        />
-      </View>
-      <View style={styles.privacyContainer}>
-        <Image
-          source={require('@assets/images/aiphotopicker/Lock.png')}
-          style={styles.privacyIcon}
-        />
-        <View style={styles.privacySpacer} />
-        <StyledText style={styles.privacyText} variant="b2-m">
-          We only store photos you choose to post. We never collect photos from
-          your device.
-        </StyledText>
-      </View>
-    </View>
-  )
-);
+
 
 const Header = React.memo(
   ({
@@ -557,7 +346,7 @@ const NudgeOverlay = React.memo(({ onDismiss }: { onDismiss: () => void }) => (
 // Main component
 const ScanPhotos = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
-  const changeReferencePhotoModalRef = useRef<BottomModalRef>(null);
+
   const [nudgeUserToChangePhoto, setNudgeUserToChangePhoto] = useState(false);
 
   const { data: userData } = useUserDetailsQuery({
@@ -678,7 +467,9 @@ const ScanPhotos = () => {
     navigation.dispatch(StackActions.pop(POP_PAGES - 2));
     AiPhotoPickerModule.expirePhotoPickerCache();
   }, [navigation]);
-
+  const handleTertiaryCtaPress = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
   const handleNudgeDismiss = useCallback(async () => {
     await AsyncStorage.setItem(
       StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen,
@@ -687,9 +478,7 @@ const ScanPhotos = () => {
     setNudgeUserToChangePhoto(false);
   }, []);
 
-  const handleChangeReferencePress = useCallback(() => {
-    changeReferencePhotoModalRef.current?.present();
-  }, []);
+
 
   const handleSecondaryCtaPress = useCallback(() => {
     exitAiPicker();
@@ -698,9 +487,7 @@ const ScanPhotos = () => {
     }, 500);
   }, [exitAiPicker, openMediaPicker]);
 
-  const handleTertiaryCtaPress = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
+
 
   const hasProcessedPhotos = useMemo(() => {
     return processedPhotos && Object.keys(processedPhotos).length > 0;
@@ -806,63 +593,7 @@ const ScanPhotos = () => {
         />
       </BottomModal>
 
-      <BottomModal ref={changeReferencePhotoModalRef}>
-        <BackToPreviousModal2
-          primaryCtaLabel="Reselect sample photo"
-          tertiaryCtaLabel="No, go back"
-          tertiaryCtaLabelColor={colors.primary.yaleBlue}
-          title="Are you sure you want to reselect sample photo?"
-          primaryCtaIcon={
-            <View
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: borderRadii.sm,
-                backgroundColor: colors.monoVariants.chillGrey_1,
-                marginRight: dimensions[2],
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Image
-                source={{
-                  uri: referenceImage?.startsWith('file://')
-                    ? referenceImage
-                    : 'file://' + referenceImage,
-                }}
-                style={{
-                  width: dimensions[5],
-                  height: dimensions[5],
-                  borderRadius: borderRadii.md,
-                }}
-              />
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: 2,
-                  padding: dimensions[0.5],
-                  backgroundColor: colors.background.white,
-                  borderRadius: borderRadii.md,
-                }}
-              >
-                <RefreshIcon
-                  color={colors.primary.yaleBlue}
-                  size={dimensions[2]}
-                />
-              </View>
-            </View>
-          }
-          tertiaryCtaIcon={
-            <View style={{ marginRight: dimensions[2] }}>
-              <BackWithShaftIcon size={dimensions[3]} />
-            </View>
-          }
-          onClose={() => changeReferencePhotoModalRef.current?.dismiss()}
-          onPrimaryCtaPress={expireCacheAndGoToRoot}
-          onTertiaryCtaPress={handleTertiaryCtaPress}
-        />
-      </BottomModal>
-
+      
       {/* Nudge overlay */}
       {nudgeUserToChangePhoto && !isOnboarding ? (
         <NudgeOverlay onDismiss={handleNudgeDismiss} />

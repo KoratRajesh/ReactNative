@@ -1,3 +1,15 @@
+import * as MediaLibrary from 'expo-media-library';
+
+import {
+  Alert,
+  Dimensions,
+  Image,
+  ImageBackground,
+  Linking,
+  Modal,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -12,34 +24,25 @@ import {
   SunIcon,
   TopNavIconButton,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { navigate } from '@navigation/NavigationService';
-import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { StorageKeys, asyncStorage } from '@storage';
-import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
-import * as MediaLibrary from 'expo-media-library';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Dimensions,
-  Image,
-  ImageBackground,
-  Linking,
-  Modal,
-  TouchableOpacity,
-  View
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Camera,
   useCameraDevice,
   useCameraPermission,
 } from 'react-native-vision-camera';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { StorageKeys, asyncStorage } from '@storage';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useNavigation, useRoute } from '@react-navigation/native';
+
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
-import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import BackToPreviousModal from './BackToPreviousModal';
+import FastImage from '@d11/react-native-fast-image';
+import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
+import { navigate } from '@navigation/NavigationService';
+import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
 export let POP_PAGES = 1;
@@ -102,6 +105,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         const permissionGranted = status === 'granted';
         if (permissionGranted) {
           POP_PAGES = 3;
+          // AiPhotoPickerModule.clearObjectBoxDatabase();
           navigate('ScanPhotos', {
             referenceImage: photoPath,
             maxLimit: maxLimit,

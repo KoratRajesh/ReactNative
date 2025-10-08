@@ -1,3 +1,16 @@
+import * as MediaLibrary from 'expo-media-library';
+
+import {
+  AppState,
+  Dimensions,
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -10,19 +23,22 @@ import {
   TopNavIconButton,
   Triangle,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
+import {
+  StackActions,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { navigate } from '@navigation/NavigationService';
-import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
-import { StorageKeys } from '@storage';
-import * as MediaLibrary from 'expo-media-library';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Dimensions, Image, Linking, Modal, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BackToPreviousModal2 } from '.';
+
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BackToPreviousModal2 } from '.';
+import FastImage from '@d11/react-native-fast-image';
+import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { StorageKeys } from '@storage';
+import { navigate } from '@navigation/NavigationService';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type RouteParams = {
   referenceImage: string;
@@ -37,9 +53,20 @@ const FullGalleryAccess = () => {
   const { top } = useSafeAreaInsets();
   const [nudgeForFullScreen, setNudgeForFullScreen] = useState(false);
   const firstInstanceRef = useRef<View>(null);
-  const [buttonPosition, setButtonPosition] = useState({ x: 0, y: 0, width: 0, height: 0, pageX: 0, pageY: 0 });
+  const [buttonPosition, setButtonPosition] = useState({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    pageX: 0,
+    pageY: 0,
+  });
 
-  const { referenceImage = '', openMediaPicker, isOnboarding } = route.params as RouteParams;
+  const {
+    referenceImage = '',
+    openMediaPicker,
+    isOnboarding,
+  } = route.params as RouteParams;
   const handleBackPress = useCallback(() => {
     navigation.dispatch(StackActions.pop(2));
   }, [navigation]);
@@ -55,22 +82,23 @@ const FullGalleryAccess = () => {
         const response = await MediaLibrary.requestPermissionsAsync(false, [
           'photo',
         ]);
-        permissionGranted = response.granted && response.accessPrivileges === 'all';
+        permissionGranted =
+          response.granted && response.accessPrivileges === 'all';
       }
       if (!permissionGranted) {
-        const { canAskAgain } = await MediaLibrary.getPermissionsAsync(
-          false,
-          ['photo']
-        )
+        const { canAskAgain } = await MediaLibrary.getPermissionsAsync(false, [
+          'photo',
+        ]);
         if (canAskAgain && nudgeForFullScreen == false) {
-          setNudgeForFullScreen(true)
+          setNudgeForFullScreen(true);
         } else {
           Linking.openSettings();
         }
       } else {
+        // AiPhotoPickerModule.clearObjectBoxDatabase();
         navigate('ScanPhotos', {
           referenceImage: referenceImage,
-          isOnboarding: isOnboarding
+          isOnboarding: isOnboarding,
         });
       }
     } catch (error) {
@@ -79,17 +107,15 @@ const FullGalleryAccess = () => {
   }, [referenceImage, isOnboarding, nudgeForFullScreen]);
   const expireCacheAndGoToRoot = useCallback(async () => {
     await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
-    navigation.canGoBack() && navigation.goBack()
-    AiPhotoPickerModule.expirePhotoPickerCache()
-  }, [navigation])
+    navigation.canGoBack() && navigation.goBack();
+    AiPhotoPickerModule.expirePhotoPickerCache();
+  }, [navigation]);
   const requestGalleryPermission = useCallback(async () => {
-    const { status } = await MediaLibrary.getPermissionsAsync(
-      false,
-      ['photo']
-    );
+    const { status } = await MediaLibrary.getPermissionsAsync(false, ['photo']);
 
     const permissionGranted = status === 'granted';
     if (permissionGranted) {
+      // AiPhotoPickerModule.clearObjectBoxDatabase();
       navigate('ScanPhotos', {
         referenceImage: referenceImage,
       });
@@ -107,43 +133,48 @@ const FullGalleryAccess = () => {
       }
     };
 
-    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
 
     return () => {
       subscription?.remove();
     };
   }, [requestGalleryPermission]);
   const fullGalleryAccessButton = useMemo(() => {
-    return <BaseButton
-      label="Allow full access"
-      size="lg"
-      style={{ width: Dimensions.get("window").width * 0.7 }}
-      icon={
-        <Image
-          source={require('@images/aiphotopicker/gallery-blank.png')}
-          style={{ width: dimensions[4], height: dimensions[4] }}
-        />
-      }
-      onPress={requestFullGalleryAccess}
-    />
-  }, [requestFullGalleryAccess])
+    return (
+      <BaseButton
+        label="Allow full access"
+        size="lg"
+        style={{ width: Dimensions.get('window').width * 0.7 }}
+        icon={
+          <Image
+            source={require('@images/aiphotopicker/gallery-blank.png')}
+            style={{ width: dimensions[4], height: dimensions[4] }}
+          />
+        }
+        onPress={requestFullGalleryAccess}
+      />
+    );
+  }, [requestFullGalleryAccess]);
   const measureButton = useCallback(() => {
     if (firstInstanceRef.current) {
       firstInstanceRef.current.measure((x, y, width, height, pageX, pageY) => {
         setButtonPosition({ x, y, width, height, pageX, pageY });
-      })
+      });
     }
-  }, [])
+  }, []);
   useEffect(() => {
     measureButton();
-  }, [measureButton])
+  }, [measureButton]);
   return (
     <View
       style={{
         flex: 1,
         backgroundColor: colors.background.arcticBlue,
-        alignItems: "center",
-        justifyContent: "center"
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       <View
@@ -151,7 +182,10 @@ const FullGalleryAccess = () => {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          position: "absolute", top: top, left: 0, right: 0,
+          position: 'absolute',
+          top: top,
+          left: 0,
+          right: 0,
         }}
       >
         <View
@@ -165,7 +199,7 @@ const FullGalleryAccess = () => {
           <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
             onPress={() => {
-              backToPreviousModalRef.current?.present()
+              backToPreviousModalRef.current?.present();
             }}
           />
           <OutlinedText variant="h1">Gallery access</OutlinedText>
@@ -198,14 +232,16 @@ const FullGalleryAccess = () => {
           </StyledText>
         </View>
       </View>
-      <View style={{ alignItems: "center", justifyContent: "center" }}>
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <View
           style={{
             alignItems: 'center',
             justifyContent: 'center',
             paddingHorizontal: dimensions[4],
             backgroundColor: colors.background.white,
-            marginHorizontal: dimensions[4], padding: dimensions[4], borderRadius: borderRadii.md
+            marginHorizontal: dimensions[4],
+            padding: dimensions[4],
+            borderRadius: borderRadii.md,
           }}
         >
           <Image
@@ -230,18 +266,18 @@ const FullGalleryAccess = () => {
           </StyledText>
 
           <View style={{ height: dimensions[8] }} />
-          <View ref={firstInstanceRef}>
-
-            {fullGalleryAccessButton}
-          </View>
+          <View ref={firstInstanceRef}>{fullGalleryAccessButton}</View>
           <StyledText
-            style={{ textAlign: 'center', color: colors.typography.onyx, marginTop: dimensions[4] }}
+            style={{
+              textAlign: 'center',
+              color: colors.typography.onyx,
+              marginTop: dimensions[4],
+            }}
             variant="c1-m"
           >
             You can turn it off anytime!
           </StyledText>
         </View>
-
       </View>
 
       <View
@@ -252,76 +288,221 @@ const FullGalleryAccess = () => {
           bottom: 0,
           padding: dimensions[5],
           paddingTop: dimensions[4],
-          alignItems: "flex-start"
+          alignItems: 'flex-start',
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
-          <Image source={require("@assets/images/aiphotopicker/Lock.png")} style={{ width: dimensions[4], height: dimensions[4] }} />
-          <StyledText style={{ color: colors.typography.onyx, marginLeft: dimensions[2], flexShrink: 1 }} variant="b1-m">
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Image
+            source={require('@assets/images/aiphotopicker/Lock.png')}
+            style={{ width: dimensions[4], height: dimensions[4] }}
+          />
+          <StyledText
+            style={{
+              color: colors.typography.onyx,
+              marginLeft: dimensions[2],
+              flexShrink: 1,
+            }}
+            variant="b1-m"
+          >
             Your photos stay secure on your device
           </StyledText>
         </View>
-        <View style={{ height: 1, backgroundColor: colors.divider.dividerBlueDiv, width: "100%", marginVertical: dimensions[3] }} />
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+        <View
+          style={{
+            height: 1,
+            backgroundColor: colors.divider.dividerBlueDiv,
+            width: '100%',
+            marginVertical: dimensions[3],
+          }}
+        />
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <DeleteIcon
             color={colors.primary.yaleBlue}
             size={dimensions[5]}
             strokeWidth={2}
           />
-          <StyledText style={{ color: colors.typography.onyx, marginLeft: dimensions[2], flexShrink: 1 }} variant="b1-m">
+          <StyledText
+            style={{
+              color: colors.typography.onyx,
+              marginLeft: dimensions[2],
+              flexShrink: 1,
+            }}
+            variant="b1-m"
+          >
             Your sample photo will not be used on your profile.
           </StyledText>
         </View>
 
-        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", marginTop: dimensions[4], justifyContent: "center", width: "100%" }}>
-          <StyledText style={{ color: colors.primary.yaleBlue, }}>
+        <TouchableOpacity
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginTop: dimensions[4],
+            justifyContent: 'center',
+            width: '100%',
+          }}
+        >
+          <StyledText style={{ color: colors.primary.yaleBlue }}>
             Learn more
           </StyledText>
-          <FastImage source={require("@assets/images/chat-screen/linkIcon.webp")} style={{ width: dimensions[4], height: dimensions[4], marginLeft: dimensions[2] }} />
+          <FastImage
+            source={require('@assets/images/chat-screen/linkIcon.webp')}
+            style={{
+              width: dimensions[4],
+              height: dimensions[4],
+              marginLeft: dimensions[2],
+            }}
+          />
         </TouchableOpacity>
       </View>
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal2
-          primaryCtaLabel='Reselect sample photo'
-          secondaryCtaLabel='Pick photos manually'
-          tertiaryCtaLabel='Exit AI picker'
-          title='Are you sure you want to leave this page?'
+          primaryCtaLabel="Reselect sample photo"
+          secondaryCtaLabel="Pick photos manually"
+          tertiaryCtaLabel="Exit AI picker"
+          title="Are you sure you want to leave this page?"
           primaryCtaIcon={
-            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
-              <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
-              <View style={{ position: "absolute", bottom: -1 * dimensions[0.5], zIndex: 1, backgroundColor: colors.background.white, borderRadius: borderRadii.md, padding: dimensions[0.5] }}>
-                <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: borderRadii.sm,
+                backgroundColor: colors.monoVariants.chillGrey_1,
+                marginRight: dimensions[2],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Image
+                source={{ uri: referenceImage }}
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: borderRadii.md,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: -1 * dimensions[0.5],
+                  zIndex: 1,
+                  backgroundColor: colors.background.white,
+                  borderRadius: borderRadii.md,
+                  padding: dimensions[0.5],
+                }}
+              >
+                <RefreshIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[3]}
+                />
               </View>
             </View>
           }
           secondaryCtaIcon={
-            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
-              <Image source={require("@images/common/gallery.webp")} style={{ width: dimensions[5], height: dimensions[5] }} />
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: borderRadii.sm,
+                backgroundColor: colors.monoVariants.chillGrey_1,
+                marginRight: dimensions[2],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Image
+                source={require('@images/common/gallery.webp')}
+                style={{ width: dimensions[5], height: dimensions[5] }}
+              />
             </View>
           }
-          onClose={() => { backToPreviousModalRef.current?.dismiss() }}
+          onClose={() => {
+            backToPreviousModalRef.current?.dismiss();
+          }}
           onPrimaryCtaPress={expireCacheAndGoToRoot}
-          onSecondaryCtaPress={() => { handleBackPress(); setTimeout(() => { openMediaPicker({ isUpdate: false }) }, 500) }}
+          onSecondaryCtaPress={() => {
+            handleBackPress();
+            setTimeout(() => {
+              openMediaPicker({ isUpdate: false });
+            }, 500);
+          }}
           onTertiaryCtaPress={handleBackPress}
         />
       </BottomModal>
-      <Modal statusBarTranslucent transparent visible={nudgeForFullScreen} onRequestClose={() => setNudgeForFullScreen(false)}>
-        <Pressable style={{ ...StyleSheet.absoluteFillObject, backgroundColor: colors.common.black, opacity: 0.7 }} onPress={() => { setNudgeForFullScreen(false) }} />
-        <View style={{ alignSelf: "center", justifyContent: "center", position: "absolute", left: dimensions[5], right: dimensions[5], top: buttonPosition.pageY }}>
-          <View style={{ borderRadius: borderRadii.xl, alignItems: "center", borderWidth: dimensions[2], borderColor: colors.background.white, width: Dimensions.get("window").width * 0.7 + dimensions[4], alignSelf: "center" }} >
+      <Modal
+        statusBarTranslucent
+        transparent
+        visible={nudgeForFullScreen}
+        onRequestClose={() => setNudgeForFullScreen(false)}
+      >
+        <Pressable
+          style={{
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: colors.common.black,
+            opacity: 0.7,
+          }}
+          onPress={() => {
+            setNudgeForFullScreen(false);
+          }}
+        />
+        <View
+          style={{
+            alignSelf: 'center',
+            justifyContent: 'center',
+            position: 'absolute',
+            left: dimensions[5],
+            right: dimensions[5],
+            top: buttonPosition.pageY,
+          }}
+        >
+          <View
+            style={{
+              borderRadius: borderRadii.xl,
+              alignItems: 'center',
+              borderWidth: dimensions[2],
+              borderColor: colors.background.white,
+              width: Dimensions.get('window').width * 0.7 + dimensions[4],
+              alignSelf: 'center',
+            }}
+          >
             {fullGalleryAccessButton}
           </View>
-          <View style={{ alignSelf: "center", marginTop: dimensions[2.5] }}>
-            <Triangle color={colors.greenShades.gShadesGreen_10} position='up' size={dimensions[2]} />
+          <View style={{ alignSelf: 'center', marginTop: dimensions[2.5] }}>
+            <Triangle
+              color={colors.greenShades.gShadesGreen_10}
+              position="up"
+              size={dimensions[2]}
+            />
           </View>
-          <View style={{ padding: dimensions[4], backgroundColor: colors.greenShades.gShadesGreen_10, margin: dimensions[4], marginTop: 0, borderRadius: borderRadii.md }}>
+          <View
+            style={{
+              padding: dimensions[4],
+              backgroundColor: colors.greenShades.gShadesGreen_10,
+              margin: dimensions[4],
+              marginTop: 0,
+              borderRadius: borderRadii.md,
+            }}
+          >
             <StyledText variant="b1-m">
-              Schmooze need full gallery access to get the best out of this feature
+              Schmooze need full gallery access to get the best out of this
+              feature
             </StyledText>
           </View>
         </View>
-      </Modal >
-    </View >
+      </Modal>
+    </View>
   );
 };
 

@@ -4,6 +4,10 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.Promise
 import java.net.URL
+import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 class AiPhotoPickerModule : Module() {
   private var mobileFaceNetModule: MobileFaceNetModule? = null
@@ -73,7 +77,7 @@ class AiPhotoPickerModule : Module() {
       val module = getMobileFaceNetModule()
       
       // Run on background thread to avoid blocking other method calls
-      Thread {
+    CoroutineScope(Dispatchers.IO).launch {
         try {
           module.setProgressCallback(object : MobileFaceNetModule.ProgressCallback {
             override fun onProgress(eventName: String, data: com.facebook.react.bridge.WritableMap) {
@@ -159,7 +163,7 @@ class AiPhotoPickerModule : Module() {
         } catch (e: Exception) {
           promise.reject("COMPARISON_ERROR", "Error during photo comparison: ${e.message}", e)
         }
-      }.start()
+      }
    }
    
 

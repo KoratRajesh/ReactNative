@@ -82,11 +82,11 @@ public class MobileFaceNetModule {
     private int newlySavedImages = 0;
     private Context context;
     private static MobileFaceNetPool mobileFaceNetPool;
-    // private static FaceDetectorPool detectorPool;
+    private static FaceDetectorPool detectorPool;
     private static int POOL_SIZE = Math.min(3, Runtime.getRuntime().availableProcessors());
-    // static {
-    //     detectorPool = new FaceDetectorPool(POOL_SIZE);
-    // }
+    static {
+        detectorPool = new FaceDetectorPool(POOL_SIZE);
+    }
 
     // Producer-Consumer Architecture Data Structures
     public static class ImageProcessingTask {
@@ -167,8 +167,8 @@ public class MobileFaceNetModule {
         public boolean shouldEmitProgress(int previouslySavedImages, int newlySavedImages) {
             long fifteenSecsInMs = 15000;
             long currentTimeInMs = System.currentTimeMillis();
-            boolean shouldEmit = Math.abs(previouslySavedImages - newlySavedImages) >= 5
-                    && currentTimeInMs - lastEmittedEventTimestamp >= fifteenSecsInMs;
+            boolean shouldEmit = Math.abs(previouslySavedImages - newlySavedImages) >= 4;
+            // && currentTimeInMs - lastEmittedEventTimestamp >= fifteenSecsInMs;
             if (shouldEmit) {
                 lastEmittedEventTimestamp = currentTimeInMs;
             }
@@ -1607,9 +1607,9 @@ public class MobileFaceNetModule {
     private Pair<Map<String, String>, Bitmap> detectAndCropFace(Bitmap bitmap) {
         if (bitmap == null)
             return null;
-        FaceDetector detector = getFaceDetector();
+        FaceDetector detector = null;
         try {
-            // detector = detectorPool.acquire();
+            detector = detectorPool.acquire();
             long startTime = System.currentTimeMillis();
             byte[] nv21Data = bitmapToNv21(bitmap);
             InputImage image = InputImage.fromByteArray(
@@ -1626,8 +1626,8 @@ public class MobileFaceNetModule {
             System.err.println("Parallel face detection error: " + e.getMessage());
             return null;
         } finally {
-            // if (detector != null)
-            //     detectorPool.release(detector);
+            if (detector != null)
+                detectorPool.release(detector);
         }
     }
 

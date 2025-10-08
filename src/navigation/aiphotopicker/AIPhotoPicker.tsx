@@ -1,0 +1,958 @@
+import * as Crypto from 'expo-crypto';
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Animated,
+  AppState,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import {
+  BackWithShaftIcon,
+  BaseButton,
+  BottomModal,
+  BottomModalRef,
+  BottomSheetProvider,
+  CrossIcon,
+  ForwardIcon,
+  RefreshIcon,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  EventResponse,
+  ModuleWithEvents,
+} from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import {
+  GalleryMediaItem,
+  useUserDetailsQuery,
+  useUserMediaMutation,
+} from '@hooks';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import {
+  StackActions,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+} from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import AiPhotoPickerModule from '../../../modules/ai-photo-picker';
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BackToPreviousModal2 } from '.';
+import { CroppedData } from '@navigation/flows/Common/MediaPicker/Components/CropperComponent/types';
+import { CropperComponent } from '@navigation/flows/Common/MediaPicker/Components/CropperComponent';
+import FastImage from '@d11/react-native-fast-image';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
+import { Modal } from 'react-native';
+import { POP_PAGES } from './AiPhotoPickerInstructions';
+import { PhotoData } from './ScanPhotos';
+import React from 'react';
+import { StorageKeys } from '@storage';
+import Toast from 'react-native-toast-message';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { UserMedia } from '@types';
+import ViewShot from 'react-native-view-shot';
+import { uploadImageToS3 } from '@api';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type SelectedGalleryMediaItem = GalleryMediaItem & {
+  croppedURI?: string;
+  translateX?: number;
+  translateY?: number;
+  scale?: number;
+};
+const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
+type RouteParams = {
+  referenceImage: string;
+  maxLimit: number;
+  openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+  isOnboarding?: boolean;
+};
+
+const TOTAL_IMAGES = 6;
+
+const AIPhotoPicker = () => {
+  const [selectedItems, setSelectedItems] = useState<
+    SelectedGalleryMediaItem[]
+  >([]);
+  const [selectedItem, setSelectedItem] = useState<
+    SelectedGalleryMediaItem | undefined
+  >();
+
+  const [placeholderItem, setPlaceholderItem] = useState<
+    | {
+        uri?: string;
+        height?: number;
+        width?: number;
+      }
+    | undefined
+  >();
+  const [loading, setLoading] = useState(false);
+  const loaderRef = useRef<AnimatedLottieView>(null);
+  const previouslySavedImages = useRef<PhotoData[]>([]);
+  const navigation = useNavigation();
+  const onCropped = useCallback(
+    (cropped: CroppedData) => {
+      if (selectedItem) {
+        setSelectedItems((prev) => {
+          return prev.map((item) =>
+            item.id === selectedItem.id
+              ? {
+                  ...item,
+                  croppedURI: cropped.croppedUri || '',
+                  scale: cropped.scale,
+                  translateX: cropped.translateX,
+                  translateY: cropped.translateY,
+                }
+              : item
+          );
+        });
+        console.log('>>cropped image for item:', selectedItem.id, cropped);
+      }
+    },
+    [selectedItem]
+  );
+
+  // Refs
+  const changeReferencePhotoModalRef = useRef<BottomModalRef>(null);
+  const viewShotRef = useRef<ViewShot>(null!);
+  const translationXRef = useRef<number>(0);
+  const translationYRef = useRef<number>(0);
+  const scaleRef = useRef(1);
+  const oldAppState = useRef(AppState.currentState);
+
+  const route = useRoute();
+  const {
+    referenceImage = '',
+    maxLimit = TOTAL_IMAGES,
+    openMediaPicker,
+    isOnboarding = false,
+  } = route.params as RouteParams;
+
+  const useProgressAnimation = (
+    firstEventReceived: boolean,
+    isOnboarding: boolean
+  ) => {
+    const progressValue = useRef(new Animated.Value(0)).current;
+    const [viewType, setViewType] = useState<'first' | 'final'>('first');
+
+    useEffect(() => {
+      Animated.timing(progressValue, {
+        toValue: 90,
+        duration: 5000 * 2,
+        useNativeDriver: false,
+      }).start();
+    }, [progressValue]);
+
+    useEffect(() => {
+      if (!firstEventReceived) return;
+
+      progressValue.stopAnimation();
+      Animated.timing(progressValue, {
+        toValue: 100,
+        duration: 1000,
+        useNativeDriver: false,
+      }).start(async () => {
+        setViewType('final');
+        if (isOnboarding) {
+          return;
+        }
+        const userViewedAiPhotoPickerSelectPhotoScreen =
+          await AsyncStorage.getItem(
+            StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen
+          );
+        if (!userViewedAiPhotoPickerSelectPhotoScreen) {
+          // This will be handled by the parent component
+          return true; // Signal to show nudge
+        }
+        return false;
+      });
+    }, [firstEventReceived, progressValue, isOnboarding]);
+
+    return { progressValue, viewType };
+  };
+  const updateSelectedItemPosition = useCallback(() => {
+    if (selectedItem) {
+      setSelectedItems((prev) =>
+        prev.map((item) =>
+          item.id === selectedItem.id
+            ? {
+                ...item,
+                scale: scaleRef.current,
+                translateX: translationXRef.current,
+                translateY: translationYRef.current,
+              }
+            : item
+        )
+      );
+    }
+  }, [selectedItem]);
+
+  const handleChangeReferencePress = useCallback(() => {
+    changeReferencePhotoModalRef.current?.present();
+  }, []);
+
+  const showLimitToast = useCallback(() => {
+    Toast.show({
+      type: 'limitToast',
+      position: 'bottom',
+      autoHide: true,
+      visibilityTime: 2000,
+      props: {
+        text: `You can select maximum ${maxLimit} photos`,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+  }, [maxLimit]);
+  const handleItemSelection = useCallback(
+    (item: GalleryMediaItem) => {
+      const isItemSelected = selectedItems.some((i) => i.id === item.id);
+      const isNewItemWhenHavingSelection =
+        selectedItem && selectedItem.id !== item.id && isItemSelected;
+
+      if (isNewItemWhenHavingSelection) {
+        updateSelectedItemPosition();
+        const existingItem = selectedItems.find((i) => i.id === item.id);
+        if (existingItem) {
+          setSelectedItem(existingItem);
+        }
+      } else if (isItemSelected) {
+        const filteredList = selectedItems.filter((a) => a.id !== item.id);
+        setSelectedItems(filteredList);
+        setSelectedItem(
+          filteredList.length > 0
+            ? filteredList[filteredList.length - 1]
+            : undefined
+        );
+      } else {
+        if (selectedItems.length >= maxLimit) {
+          showLimitToast();
+          return;
+        }
+        const newItem = item as SelectedGalleryMediaItem;
+        setSelectedItems((prev) => [...prev, newItem]);
+        setSelectedItem(newItem);
+      }
+    },
+    [
+      selectedItems,
+      selectedItem,
+      maxLimit,
+      updateSelectedItemPosition,
+      showLimitToast,
+    ]
+  );
+
+  const { mutateAsync } = useUserMediaMutation({});
+
+  const usePhotoProcessing = (referenceImage: string) => {
+    const [processedPhotos, setProcessedPhotos] = useState<PhotoData[]>([]);
+    const [firstEventReceived, setFirstEventReceived] = useState(false);
+    const [showLoadingFooter, setShowLoadingFooter] = useState(false);
+    const getPhotosLoading = useRef(false);
+    const previouslySavedImages = useRef<PhotoData[]>([]);
+
+    useEffect(() => {
+      const subscriptions: Array<{ remove?: () => void }> = [];
+
+      try {
+        const moduleWithEvents = AiPhotoPickerModule as ModuleWithEvents;
+
+        if (moduleWithEvents.addListener) {
+          const progressSub = moduleWithEvents.addListener(
+            'FaceComparisonProgress',
+            (data: EventResponse) => {
+              if (
+                Array.isArray(data?.data?.results) &&
+                data.data.results.length > 0
+              ) {
+                if (previouslySavedImages.current.length === 0) {
+                  previouslySavedImages.current = data.data!.results;
+                } else {
+                  const existingPaths = new Set(
+                    previouslySavedImages.current.map(
+                      (item) => item.matchedImagePath
+                    )
+                  );
+
+                  // Filter out duplicates from new results
+                  const uniqueNewResults = data.data!.results.filter(
+                    (item) => !existingPaths.has(item.matchedImagePath)
+                  );
+
+                  // Only add unique results
+                  if (uniqueNewResults.length > 0) {
+                    previouslySavedImages.current = [
+                      ...previouslySavedImages.current,
+                      ...uniqueNewResults,
+                    ];
+                  }
+                  data.data!.results = previouslySavedImages.current;
+                  console.log(
+                    '>>data.data!.results:',
+                    data.data!.results.length
+                  );
+                }
+                if (Platform.OS === 'ios') {
+                  data.data!.results = data.data!.results.map((item) => {
+                    if (item.matchedImagePath.startsWith('ph://')) {
+                      const hash = item.matchedImagePath
+                        .replace('ph://', '')
+                        .split('/')[0];
+                      const ext = 'jpg';
+                      const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+                      return { ...item, matchedImagePath: changedUri };
+                    }
+                    return item;
+                  });
+                }
+
+                setProcessedPhotos(data.data!.results || []);
+                if (!firstEventReceived && data.data!.results.length > 0) {
+                  setFirstEventReceived(true);
+                }
+              }
+            }
+          );
+
+          subscriptions.push(progressSub);
+        }
+      } catch (error) {
+        console.log('Event listeners not available:', error);
+      }
+
+      return () => {
+        subscriptions.forEach((sub) => {
+          try {
+            sub?.remove?.();
+          } catch (e) {
+            console.log('Error removing subscription:', e);
+          }
+        });
+      };
+    }, [firstEventReceived]);
+
+    useEffect(() => {
+      const getPhotos = async () => {
+        if (!referenceImage || getPhotosLoading.current) {
+          return;
+        }
+        setShowLoadingFooter(true);
+        getPhotosLoading.current = true;
+        try {
+          const startTime = Date.now();
+          const res = await AiPhotoPickerModule.getPhotos(referenceImage);
+          console.log('res:', res);
+          // const endTime = Date.now();
+          // console.log('getPhotos time:', endTime - startTime);
+          // if (Array.isArray(res?.data)) {
+          //   if (Platform.OS === 'ios') {
+          //     res.data = res.data.map((item) => {
+          //       if (item.matchedImagePath.startsWith('ph://')) {
+          //         const hash = item.matchedImagePath
+          //           .replace('ph://', '')
+          //           .split('/')[0];
+          //         const ext = 'jpg';
+          //         const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+          //         return { ...item, matchedImagePath: changedUri };
+          //       }
+          //       return item;
+          //     });
+          //   }
+
+          //   // setProcessedPhotos(res.data || []);
+          // }
+        } catch (error) {
+          console.error(error);
+        } finally {
+          getPhotosLoading.current = false;
+          if (!firstEventReceived) {
+            setFirstEventReceived(true);
+          }
+          setShowLoadingFooter(false);
+        }
+      };
+      getPhotos();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [referenceImage]);
+
+    return {
+      processedPhotos,
+      firstEventReceived,
+      showLoadingFooter,
+    };
+  };
+  const expireCacheAndGoToRoot = useCallback(async () => {
+    await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
+    navigation.dispatch(StackActions.pop(POP_PAGES - 2));
+    AiPhotoPickerModule.expirePhotoPickerCache();
+  }, [navigation]);
+  const handleTertiaryCtaPress = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+  const { processedPhotos, firstEventReceived, showLoadingFooter } =
+    usePhotoProcessing(referenceImage);
+  const { progressValue, viewType } = useProgressAnimation(
+    firstEventReceived,
+    isOnboarding
+  );
+  const { bottom, top } = useSafeAreaInsets();
+
+  console.log('show loading footer:', showLoadingFooter);
+
+  const styles = StyleSheet.create({
+    closeButton: {
+      backgroundColor: colors.common.black,
+      borderColor: colors.primary.yaleBlue,
+      borderRadius: borderRadii.full,
+      borderWidth: borderWidths.normal,
+      padding: dimensions[1.5],
+      transform: [{ scaleX: -1 }],
+    },
+    header: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: dimensions[4],
+      marginBottom: dimensions[3],
+      paddingHorizontal: dimensions[4],
+    },
+    wrapper: {
+      backgroundColor: colors.common.black,
+      flex: 1,
+    },
+  });
+
+  const wrapperStyle = useMemo(
+    () => ({
+      paddingBottom: Math.max(dimensions[10], bottom),
+      paddingTop: Math.max(top, dimensions[14]),
+    }),
+    [bottom, top]
+  );
+
+  const handleGoBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+  const memoChild = useMemo(
+    () => (
+      <CropperComponent
+        key={selectedItem?.id || 'no-item'} // Force re-render when switching images
+        gridColor={colors.common.white}
+        height={HEIGHT}
+        initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
+        initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
+        initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
+        maxScale={10000}
+        scaleRef={scaleRef}
+        translationXRef={translationXRef}
+        translationYRef={translationYRef}
+        viewShotRef={viewShotRef}
+        width={WIDTH}
+        image={{
+          height: selectedItem
+            ? selectedItem.height
+            : placeholderItem?.height ?? 1,
+          width: selectedItem
+            ? selectedItem.width
+            : placeholderItem?.width ?? 1,
+          uri: selectedItem ? selectedItem.uri : placeholderItem?.uri ?? '',
+        }}
+        onCropped={(data) => {
+          onCropped(data);
+        }}
+      />
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      placeholderItem?.height,
+      placeholderItem?.width,
+      placeholderItem?.uri,
+      selectedItem?.id,
+      selectedItem?.uri,
+      selectedItem?.scale,
+      selectedItem?.translateX,
+      selectedItem?.translateY,
+    ]
+  );
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+    }),
+  });
+  const { addMultiplePhotos, getSelectedPhotosArray } = usePhotoQuery({
+    initialData: userData?.userMedia ?? [],
+  });
+
+  const handleSavePress = useCallback(async () => {
+    loaderRef.current?.play();
+
+    setTimeout(() => {
+      setLoading(true);
+    }, 100);
+    if (selectedItems.length === 0) return;
+
+    const urls = selectedItems
+      .map((item) => item.croppedURI || item.uri)
+      .filter(Boolean);
+
+    const convertedUrls = await Promise.all(
+      urls.map(async (url) => {
+        if (url.toLowerCase().endsWith('.heic')) {
+          const res = await manipulateAsync(url, [], {
+            format: SaveFormat.JPEG,
+          });
+          return res.uri;
+        }
+        return url;
+      })
+    );
+
+    console.log('>>convertedUrls:', convertedUrls);
+
+    AnalyticsManager.logEvent({
+      eventType: isOnboarding
+        ? EventEnum.OnboardingPictures
+        : EventEnum.EditProfilePictures,
+      eventName: 'Save Button',
+      properties: {
+        pics_selected: urls.length,
+      },
+    });
+
+    const requests = convertedUrls.map((item) =>
+      uploadImageToS3({
+        filePath: item,
+        type: 'USER_PIC',
+      })
+    );
+
+    const results = await Promise.all(requests);
+    const data = results.map(
+      (item) =>
+        ({
+          local: item?.url,
+          status: 'success',
+          cloudinary: item?.url,
+          uuid: Crypto.randomUUID(),
+        } as TransformedData)
+    );
+    console.log('>>data:', data);
+    addMultiplePhotos(data);
+    const imagesArray = getSelectedPhotosArray();
+
+    if (imagesArray.length <= 0) {
+      return;
+    }
+    const imageMap = imagesArray.map((image) => {
+      return {
+        mediaType: 'gallery',
+        photoUrl: image.cloudinary,
+        userMediaId: image.id ?? 0,
+        publicId: image.publicId ?? '',
+        externalId: image.externalId,
+        externalSource: image.externalSource,
+      };
+    }) as UserMedia[];
+    console.log('>>imageMap:', imageMap);
+    mutateAsync({
+      userMedia: imageMap,
+      isOnboarding: false,
+    });
+    setLoading(false);
+    // if (flow === 'aiphotopicker') {
+    navigation.dispatch(StackActions.pop(2));
+    // } else {
+    // navigation.goBack();
+    // }
+  }, [
+    selectedItems,
+    isOnboarding,
+    addMultiplePhotos,
+    getSelectedPhotosArray,
+    mutateAsync,
+    navigation,
+  ]);
+
+  return (
+    <BottomSheetProvider>
+      {viewType === 'first' ? (
+        <LoadingView
+          progressValue={progressValue}
+          referenceImage={referenceImage}
+        />
+      ) : (
+        <GestureHandlerRootView
+          style={{
+            flex: 1,
+          }}
+        >
+          <View style={[styles.wrapper, wrapperStyle]}>
+            <>
+              <View style={styles.header}>
+                <Pressable style={styles.closeButton} onPress={handleGoBack}>
+                  <CrossIcon color={colors.common.white} size={dimensions[5]} />
+                </Pressable>
+                <StyledText
+                  variant="h3"
+                  style={{
+                    color: colors.monoVariants.chillGrey_3,
+                  }}
+                >
+                  Select Photos
+                </StyledText>
+
+                <Pressable
+                  style={{
+                    right: 20,
+                    position: 'absolute',
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                    alignItems: 'center',
+                  }}
+                  onPress={handleSavePress}
+                >
+                  <StyledText
+                    style={{
+                      color:
+                        selectedItems.length > 0
+                          ? colors.background.tidalGreen
+                          : colors.typography.onyx,
+                    }}
+                  >
+                    Save
+                  </StyledText>
+                  <ForwardIcon
+                    size={12}
+                    color={
+                      selectedItems.length > 0
+                        ? colors.background.tidalGreen
+                        : colors.typography.onyx
+                    }
+                  />
+                </Pressable>
+              </View>
+              <View
+                style={{
+                  flex: 1,
+                  // justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                {memoChild}
+              </View>
+              <MediaBottomSheet
+                isAIPhotopicker
+                currentSelectedItem={selectedItem}
+                fetchMoreItems={() => {}}
+                isFetchingNextPage={showLoadingFooter}
+                maxLimit={maxLimit}
+                preSelectedPhotos={!!selectedItems?.length}
+                selectedItems={selectedItems}
+                setAlbum={() => {}}
+                data={processedPhotos.map((item) => ({
+                  ...item,
+                  id: item.matchedImagePath,
+                  uri: item.matchedImagePath,
+                  height: 0,
+                  width: 0,
+                  fileName: item.matchedImagePath,
+                }))}
+                onChangeReferencePress={handleChangeReferencePress}
+                onSelectItem={handleItemSelection}
+              />
+            </>
+          </View>
+          <BottomModal ref={changeReferencePhotoModalRef}>
+            <BackToPreviousModal2
+              primaryCtaLabel="Reselect sample photo"
+              tertiaryCtaLabel="No, go back"
+              tertiaryCtaLabelColor={colors.primary.yaleBlue}
+              title="Are you sure you want to reselect sample photo?"
+              primaryCtaIcon={
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: borderRadii.sm,
+                    backgroundColor: colors.monoVariants.chillGrey_1,
+                    marginRight: dimensions[2],
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <FastImage
+                    source={{
+                      uri: referenceImage?.startsWith('file://')
+                        ? referenceImage
+                        : 'file://' + referenceImage,
+                    }}
+                    style={{
+                      width: dimensions[5],
+                      height: dimensions[5],
+                      borderRadius: borderRadii.md,
+                    }}
+                  />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      bottom: 2,
+                      padding: dimensions[0.5],
+                      backgroundColor: colors.background.white,
+                      borderRadius: borderRadii.md,
+                    }}
+                  >
+                    <RefreshIcon
+                      color={colors.primary.yaleBlue}
+                      size={dimensions[2]}
+                    />
+                  </View>
+                </View>
+              }
+              tertiaryCtaIcon={
+                <View style={{ marginRight: dimensions[2] }}>
+                  <BackWithShaftIcon size={dimensions[3]} />
+                </View>
+              }
+              onClose={() => changeReferencePhotoModalRef.current?.dismiss()}
+              onPrimaryCtaPress={expireCacheAndGoToRoot}
+              onTertiaryCtaPress={handleTertiaryCtaPress}
+            />
+          </BottomModal>
+          <Modal transparent visible={loading}>
+            <LoaderModal ref={loaderRef} />
+          </Modal>
+        </GestureHandlerRootView>
+      )}
+    </BottomSheetProvider>
+  );
+};
+
+const LoadingView = React.memo(
+  ({
+    referenceImage,
+    progressValue,
+  }: {
+    referenceImage: string;
+    progressValue: Animated.Value;
+  }) => (
+    <View style={styles.loadingContainer}>
+      <StyledText style={styles.loadingText} variant="b-ultra">
+        Hold on while we search through your recent photos
+      </StyledText>
+      <View style={styles.loadingSpacer} />
+      <View style={styles.loadingImagesContainer}>
+        <FastImage
+          style={styles.referenceImage}
+          source={{
+            uri: referenceImage.startsWith('file://')
+              ? referenceImage
+              : 'file://' + referenceImage,
+          }}
+        />
+        <FastImage
+          resizeMode="cover"
+          source={require('@assets/images/aiphotopicker/relation.webp')}
+          style={styles.relationImage}
+        />
+        <View style={styles.loadingAnimationContainer}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            style={{ width: '100%', height: '100%' }}
+            source={{
+              uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-square.json',
+            }}
+          />
+        </View>
+      </View>
+      <View style={styles.progressBarContainer}>
+        <Animated.View
+          style={[
+            styles.progressBar,
+            {
+              width: progressValue.interpolate({
+                inputRange: [0, 100],
+                outputRange: ['0%', '100%'],
+              }),
+            },
+          ]}
+        />
+      </View>
+      <View style={styles.privacyContainer}>
+        <FastImage
+          source={require('@assets/images/aiphotopicker/Lock.png')}
+          style={styles.privacyIcon}
+        />
+        <View style={styles.privacySpacer} />
+        <StyledText style={styles.privacyText} variant="b2-m">
+          We only store photos you choose to post. We never collect photos from
+          your device.
+        </StyledText>
+      </View>
+    </View>
+  )
+);
+const styles = {
+  container: {
+    flex: 1,
+    backgroundColor: colors.background.arcticBlue,
+  },
+  header: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+  },
+  headerLeft: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    marginLeft: dimensions[2],
+  },
+  progressContainer: {
+    width: dimensions[17],
+    height: dimensions[17],
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  progressRing: {
+    width: dimensions[8],
+    height: dimensions[8],
+    position: 'absolute' as const,
+    transform: [{ rotate: '260deg' }],
+  },
+  progressText: {
+    textAlign: 'center' as const,
+    color: colors.primary.yaleBlue,
+  },
+  referencePhotoButton: {
+    width: dimensions[10],
+    height: dimensions[10],
+    borderRadius: borderRadii.lg,
+    backgroundColor: colors.background.white,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    marginRight: dimensions[4],
+  },
+  referencePhotoImage: {
+    width: dimensions[7.5],
+    height: dimensions[7.5],
+    borderRadius: borderRadii.md,
+  },
+  refreshIconContainer: {
+    position: 'absolute' as const,
+    bottom: 0,
+    padding: dimensions[0.5],
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.md,
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  loadingText: {
+    textAlign: 'center' as const,
+  },
+  loadingSpacer: {
+    height: dimensions[10],
+  },
+  loadingImagesContainer: {
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexDirection: 'row' as const,
+  },
+  referenceImage: {
+    width: 157.5,
+    height: 157.5,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    borderColor: colors.divider.dividerBlueDiv,
+  } as const,
+  relationImage: {
+    height: 140,
+    width: 19,
+  },
+  loadingAnimationContainer: {
+    width: 157.5,
+    height: 157.5,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    borderColor: colors.divider.dividerBlueDiv,
+    overflow: 'hidden' as const,
+  },
+  progressBarContainer: {
+    marginHorizontal: dimensions[4],
+    height: 6,
+    width: '85%' as const,
+    borderRadius: borderRadii.md,
+    backgroundColor: colors.divider.dividerBlueDiv,
+    marginTop: dimensions[10],
+  },
+  progressBar: {
+    height: '100%' as const,
+    borderRadius: borderRadii.md,
+    backgroundColor: colors.primary.yaleBlue,
+  },
+  privacyContainer: {
+    left: dimensions[4],
+    right: dimensions[4],
+    alignItems: 'center' as const,
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row' as const,
+    position: 'absolute' as const,
+    padding: dimensions[4],
+    bottom: dimensions[10],
+  },
+  privacyIcon: {
+    width: dimensions[4],
+    height: dimensions[4],
+  },
+  privacySpacer: {
+    width: dimensions[2],
+  },
+  privacyText: {
+    color: colors.typography.onyx,
+    flex: 1,
+    flexShrink: 1,
+  },
+  nudgeOverlay: {
+    position: 'absolute' as const,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.background.lightBlack,
+    top: 0,
+    bottom: 0,
+  },
+  nudgeContainer: {
+    padding: dimensions[4],
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    position: 'absolute' as const,
+    left: dimensions[4],
+    right: dimensions[4],
+    top: dimensions[30],
+    borderRadius: borderRadii.md,
+  },
+  nudgeTip: {
+    position: 'absolute' as const,
+    top: dimensions[3] * -1,
+    right: dimensions[3],
+  },
+};
+
+export default AIPhotoPicker;

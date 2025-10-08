@@ -9,7 +9,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
+import {
+  ArrowIcon,
+  BottomSheetRef,
+  RefreshIcon,
+  Show,
+  StyledText,
+} from '@components';
 import React, {
   memo,
   useCallback,
@@ -18,6 +24,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { StorageKeys, asyncStorage } from '@storage';
 import {
   borderRadii,
   borderWidths,
@@ -27,15 +34,14 @@ import {
 } from '@foundation';
 
 import FastImage from '@d11/react-native-fast-image';
-import { GalleryMediaItem } from '@hooks';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { useNavigation } from '@react-navigation/native';
-
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { convertBase100ToHex } from '@utils';
-import { Image } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
+import { GalleryMediaItem } from '@hooks';
+import { Image } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { ReduceMotion } from 'react-native-reanimated';
+import { convertBase100ToHex } from '@utils';
+import { useNavigation } from '@react-navigation/native';
 
 const WINDOW_WIDTH = Dimensions.get('screen').width;
 type Props = {
@@ -52,6 +58,9 @@ type Props = {
   };
   // eslint-disable-next-line react/boolean-prop-naming
   preSelectedPhotos?: boolean;
+
+  isAIPhotopicker?: boolean;
+  onChangeReferencePress?: () => void;
 };
 
 interface ComponentProps {
@@ -206,7 +215,9 @@ const MediaBottomSheet = ({
   currentSelectedItem,
   isFetchingNextPage,
   preSelectedPhotos = false,
+  isAIPhotopicker = false,
   onSelectItem,
+  onChangeReferencePress,
 }: Props) => {
   const bottomSheetIndex = useRef(0);
   const navigation = useNavigation<NavigationProp>();
@@ -260,6 +271,15 @@ const MediaBottomSheet = ({
       index,
     };
   }, []);
+
+  const [referenceImage, setReferenceImage] = useState('');
+
+  useEffect(() => {
+    asyncStorage.getItem(StorageKeys.CachedReferenceImagePath).then((res) => {
+      setReferenceImage(res ?? '');
+    });
+  }, []);
+
   return (
     <BottomSheetModal
       ref={bottomSheetModalRef}
@@ -283,7 +303,35 @@ const MediaBottomSheet = ({
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>
-          {preSelectedPhotos ? (
+          {isAIPhotopicker ? (
+            <Pressable onPress={onChangeReferencePress}>
+              <FastImage
+                source={{
+                  uri: referenceImage,
+                }}
+                style={{
+                  height: 24,
+                  width: 24,
+                  borderRadius: borderRadii.full,
+                  borderWidth: 1.2,
+                  borderColor: colors.divider.dividerBlueDiv,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  borderRadius: borderRadii.full,
+                  left: 5,
+                  bottom: -6,
+                  backgroundColor: colors.common.white,
+                  padding: 2,
+                }}
+              >
+                <RefreshIcon color={colors.primary.yaleBlue} size={10} />
+              </View>
+            </Pressable>
+          ) : null}
+          {preSelectedPhotos || isAIPhotopicker ? (
             <View />
           ) : (
             <Pressable

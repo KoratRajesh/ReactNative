@@ -203,6 +203,8 @@ import { transformFlowProducts } from '@api/v1/products/utils';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
+import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
+
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -420,7 +422,7 @@ const screenConfig = [
   },
   {
     name: 'ScanPhotos',
-    component: ScanPhotos,
+    component: AIPhotoPicker,
   },
 
   {

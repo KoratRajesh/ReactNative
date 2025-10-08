@@ -45,7 +45,6 @@ import {
   TimerIcon,
   TopNavIconButton,
 } from '@components';
-import Clipboard from '@react-native-clipboard/clipboard';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
 import {
   KeyboardAdjustableFrame,
@@ -53,12 +52,27 @@ import {
   TapToRevealSheet,
 } from '../../components';
 import {
+  LONG_PRESS_LOTTIE_URI,
+  SHOW_COPILOT_VIEW_KEY,
+  USER_CAME_COUNT,
+} from './components/Genie/constants';
+import {
   MetFeedbackSheet,
   NotMetSheet,
   PauseAccountSheet,
   ReportProfileSheets,
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
+import PagerView, {
+  PagerViewOnPageSelectedEvent,
+} from 'react-native-pager-view';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -89,19 +103,17 @@ import {
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
+import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
+import { NewGenieView } from './components/Genie';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
@@ -113,19 +125,7 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NewGenieView } from './components/Genie';
-import PagerView, {
-  PagerViewOnPageSelectedEvent,
-} from 'react-native-pager-view';
-import AnimatedLottieView from 'lottie-react-native';
 
-import {
-  LONG_PRESS_LOTTIE_URI,
-  SHOW_COPILOT_VIEW_KEY,
-  USER_CAME_COUNT,
-} from './components/Genie/constants';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
