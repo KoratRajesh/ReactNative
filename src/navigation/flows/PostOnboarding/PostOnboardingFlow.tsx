@@ -123,6 +123,7 @@ import {
   useSessionStartMutation,
   useShortcutTooltipNudge,
   useSwiggyRewardRegisterActionMutation,
+  useToPokeProfiles,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
@@ -436,6 +437,8 @@ const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
+
+  const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
@@ -1788,6 +1791,13 @@ const PostOnboardingFlow = () => {
           case 'match':
             navigationCheckedforSchmoozedYou.current = false;
             break;
+          case 'schmoozed-you-match':
+            navigateToSchmoozedYouMatches();
+            break;
+          case 'poke-views':
+            refetchPokeProfiles();
+            navigateToSchmoozedYouMatches();
+            break;
           case 'refetch-available-communities':
             refetchAvailableCommunities();
             break;
@@ -1802,9 +1812,11 @@ const PostOnboardingFlow = () => {
       handleFreeComplimentNotifKilledMode,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
+      navigateToSchmoozedYouMatches,
       navigation,
       notificationMutate,
       refetchAvailableCommunities,
+      refetchPokeProfiles,
     ]
   );
 
@@ -1835,6 +1847,10 @@ const PostOnboardingFlow = () => {
             checkForSchmoozedYouMatches();
             break;
           }
+          case 'poke-views':
+            refetchPokeProfiles();
+            navigateToSchmoozedYouMatches();
+            break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             navigationCheckedforSchmoozedYou.current = true;
@@ -1899,10 +1915,12 @@ const PostOnboardingFlow = () => {
       handlePurchaseItemsRefetch,
       handleSYRefetch,
       handleSupportChatRouting,
+      navigateToSchmoozedYouMatches,
       navigation,
       notificationMutate,
       refetch,
       refetchAvailableCommunities,
+      refetchPokeProfiles,
     ]
   );
 
@@ -2488,6 +2506,11 @@ const PostOnboardingFlow = () => {
             },
           });
         }, 1000);
+      } else if (type === 'poke-views') {
+        refetchPokeProfiles();
+        navigateToSchmoozedYouMatches();
+      } else if (type === 'schmoozed-you-match') {
+        navigateToSchmoozedYouMatches();
       }
     },
   });
