@@ -5,7 +5,11 @@ import { sortChatRoomList, useChatListQuery } from '@hooks';
 import type { Props } from './types';
 import { ChatRoom } from '@types';
 import { useEffect, useState } from 'react';
-import { useSQLiteContext, addDatabaseChangeListener } from 'expo-sqlite';
+import {
+  useSQLiteContext,
+  addDatabaseChangeListener,
+  DatabaseChangeEvent,
+} from 'expo-sqlite';
 import { getFriendChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 
 const FriendsList = ({ onTilePress }: Props) => {
@@ -19,20 +23,24 @@ const FriendsList = ({ onTilePress }: Props) => {
   const db = useSQLiteContext();
 
   useEffect(() => {
-    const processFriendChatrooms = async () => {
-      try {
-        const dbChatrooms = await getFriendChatroomsFromSQLite(db);
-        const friendChatrooms = dbChatrooms.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[];
+    const processFriendChatrooms = async (
+      event: null | DatabaseChangeEvent
+    ) => {
+      if (event === null || event?.tableName === 'chatrooms') {
+        try {
+          const dbChatrooms = await getFriendChatroomsFromSQLite(db);
+          const friendChatrooms = dbChatrooms.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[];
 
-        setChatrooms(sortChatRoomList(friendChatrooms));
-      } catch (error) {
-        console.error('Error processing friend chatrooms:', error);
+          setChatrooms(sortChatRoomList(friendChatrooms));
+        } catch (error) {
+          console.error('Error processing friend chatrooms:', error);
+        }
       }
     };
 
-    processFriendChatrooms();
+    processFriendChatrooms(null);
 
     const removeListener = addDatabaseChangeListener(processFriendChatrooms);
 
