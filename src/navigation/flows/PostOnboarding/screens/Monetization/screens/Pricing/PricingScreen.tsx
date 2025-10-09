@@ -90,7 +90,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
-  const { eligiblePlans } = useShortcutConfigInfo();
+  const { eligiblePlans, isShortcutMinPostsInteracted } =
+    useShortcutConfigInfo();
   const formatProfiles = (profiles: ProductDetails[]): string => {
     const counts = profiles
       .map((p) => Number(p.labelCount))
@@ -126,7 +127,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return flowDetails
       .filter((item) => {
         if (item.screenName === 'PURCHASE_FLOW__SHORTCUT') {
-          return eligiblePlans.length > 0;
+          return eligiblePlans.length > 0 && isShortcutMinPostsInteracted;
         }
         return true;
       })
@@ -139,7 +140,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
               : item.productDetails,
         };
       });
-  }, [eligiblePlans, products?.data?.flowDetails]);
+  }, [
+    eligiblePlans,
+    isShortcutMinPostsInteracted,
+    products?.data?.flowDetails,
+  ]);
 
   const offerType = useMemo(
     () =>

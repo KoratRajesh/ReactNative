@@ -312,10 +312,11 @@ const SubscriptionBalanceNudges = ({
     return pokeData.length > 0;
   }, [pokeProfilesData]);
 
-  const { eligiblePlans } = useShortcutConfigInfo();
+  const { eligiblePlans, isShortcutMinPostsInteracted } =
+    useShortcutConfigInfo();
   const isShortcutAvailable = useMemo(() => {
-    return eligiblePlans.length > 0;
-  }, [eligiblePlans.length]);
+    return isShortcutMinPostsInteracted && eligiblePlans.length > 0;
+  }, [eligiblePlans.length, isShortcutMinPostsInteracted]);
 
   const navigation = useNavigation<NavigationProp>();
   const onPressBucketItem = (

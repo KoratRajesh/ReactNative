@@ -252,7 +252,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             navigation.replace('Home', {
               screen: 'Shortcut',
               params: {
-                paymentSuccess: 'CMB__SCP_BSP',
+                paymentSuccessGroupType: 'CMB__SCP_BSP',
               },
             });
           }, 100);
@@ -267,6 +267,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   );
 
   //boost payment success
+  const isProfileBoostActive =
+    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
+
   const [
     isPaymentSuccessInfoModalVisible,
     setIsPaymentSuccessInfoModalVisible,
@@ -276,7 +279,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const onTapClosePaymentSuccessInfoModal = () => {
     setIsPaymentSuccessInfoModalVisible(false);
     if (groupType === 'BOOST_PROFILE') {
-      setIsActivateBoostModalVisible(true);
+      if (!isProfileBoostActive) {
+        setIsActivateBoostModalVisible(true);
+      }
     }
   };
 
@@ -630,7 +635,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onClose={() => {
               setIsInvoiceModalVisible(false);
               if (type === 'BOOST_PROFILE') {
-                setIsActivateBoostModalVisible(true);
+                if (!isProfileBoostActive) {
+                  setIsActivateBoostModalVisible(true);
+                }
               }
             }}
           />
