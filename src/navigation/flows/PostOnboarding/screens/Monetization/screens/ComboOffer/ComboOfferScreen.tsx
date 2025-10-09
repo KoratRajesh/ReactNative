@@ -299,6 +299,15 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     ]
   );
 
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', () => {
+      if (!purchaseTrackerRef.current) {
+        callPurchaseDropOffAPI({ fromClose: true });
+      }
+    });
+    return navListener;
+  }, [callPurchaseDropOffAPI, navigation]);
+
   const debouncedDropOff = useMemo(
     () =>
       debounce(
