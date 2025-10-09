@@ -25,6 +25,7 @@ const metaData = {
   ROSE: 'Rose',
   AI_MESSAGE: 'Ai message',
   POKE: 'Poke',
+  CMB__SCP_BSP: 'Rocket package',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

@@ -52,6 +52,21 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: ITEM_WIDTH,
   },
+  boostIcon: {
+    aspectRatio: 1,
+    height: dimensions[7],
+  },
+  boostInfo: { color: colors.typography.onyx, flex: 1 },
+  boostInfoHeader: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginTop: dimensions[2],
+    padding: dimensions[2],
+  },
+  boostInfoHeaderInside: { flexDirection: 'row', gap: 2 },
   bottomInfo: { alignItems: 'center', gap: 32 },
   buttonWrapper: {
     alignItems: 'center',
@@ -204,6 +219,12 @@ const styles = StyleSheet.create({
   notifyMeWrap: { alignSelf: 'center', width: 180 },
   photo1: { transform: [{ rotate: '-8deg' }] },
   photo2: { transform: [{ rotate: '8deg' }] },
+  plusWrapper: {
+    bottom: 8,
+    left: 22,
+    position: 'absolute',
+    zIndex: 2,
+  },
   profileImage: {
     height: '100%',
     width: '100%',
@@ -262,6 +283,10 @@ const styles = StyleSheet.create({
     height: dimensions[22],
     position: 'absolute',
   },
+  shortcutIcon: {
+    aspectRatio: 1,
+    height: dimensions[7],
+  },
   shortcutIntroLottie: {
     bottom: dimensions[25],
     height: dimensions[40],
@@ -275,6 +300,14 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[3],
   },
+  viewBoost: {
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  viewBoostText: { color: colors.primary.yaleBlue },
   wrapper: {
     flex: 1,
   },

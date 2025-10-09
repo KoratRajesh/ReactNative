@@ -90,7 +90,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
-  const { eligiblePlans } = useShortcutConfigInfo();
+  const { eligiblePlans, isShortcutMinPostsInteracted } =
+    useShortcutConfigInfo();
   const formatProfiles = (profiles: ProductDetails[]): string => {
     const counts = profiles
       .map((p) => Number(p.labelCount))
@@ -126,7 +127,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return flowDetails
       .filter((item) => {
         if (item.screenName === 'PURCHASE_FLOW__SHORTCUT') {
-          return eligiblePlans.length > 0;
+          return eligiblePlans.length > 0 && isShortcutMinPostsInteracted;
         }
         return true;
       })
@@ -139,7 +140,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
               : item.productDetails,
         };
       });
-  }, [eligiblePlans, products?.data?.flowDetails]);
+  }, [
+    eligiblePlans,
+    isShortcutMinPostsInteracted,
+    products?.data?.flowDetails,
+  ]);
 
   const offerType = useMemo(
     () =>
@@ -232,7 +237,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
       const commonProps = {
+        screen,
         source: route.params.source,
         offerType,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
@@ -250,6 +257,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       offerType,
+      index,
+      purchaseProducts,
       route.params.source,
     ]
   );
@@ -596,16 +605,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, logPurchaseScreenEvents, selectedPlans]
   );
 
-  const label = useMemo(() => {
-    return selectedPlans
-      ? selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.label === 'Days'
-          ? `Days of 2x Memes`
-          : selectedPlans[index]?.productDetails?.label
-        : ''
-      : '';
-  }, [index, selectedPlans]);
-
   useEffect(() => {
     if (userData?.pauseStatus) {
       setShowPauseModal(true);
@@ -934,11 +933,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </Modal>
 
       {selectedPlans[index] ? (
-        <Modal transparent visible={termsOfUseVisible}>
+        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
-            label={label}
             onClose={closeTermsOfUseModal}
           />
         </Modal>

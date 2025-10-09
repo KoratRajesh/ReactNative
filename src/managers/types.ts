@@ -345,4 +345,8 @@ export enum EventEnum {
 
   //Renewal Offer
   RenewalOffer = 'Renewal Offer',
+
+  //Rocket
+  RocketPackage = 'Rocket Package',
+  RocketPackageGuideModal = 'Rocket Package Guide Modal',
 }

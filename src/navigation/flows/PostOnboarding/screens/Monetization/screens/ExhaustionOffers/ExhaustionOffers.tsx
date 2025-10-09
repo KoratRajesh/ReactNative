@@ -263,7 +263,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: flowNameMap[route.params.groupType],
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -284,6 +284,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     [
       markPurchaseDropoff,
       purchaseProducts?.screenName,
+      route.params.groupType,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,

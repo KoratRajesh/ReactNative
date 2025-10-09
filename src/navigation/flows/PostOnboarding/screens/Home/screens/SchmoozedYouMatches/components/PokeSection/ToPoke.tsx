@@ -144,131 +144,137 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                 style={[
                   styles.cardContainer,
                   pokeProfiles.length === 1 && { marginRight: 0 },
+                  { alignItems: 'center' },
                 ]}
                 onPress={() => {
                   onPressButton(item);
                 }}
               >
-                {!!item.pokeSuggestionMeta?.lastViewedStr && (
-                  <View style={styles.headerSection}>
-                    <View style={{ marginBottom: dimensions[0.5] }}>
-                      <EyeIcon
-                        color={colors.primary.yaleBlue}
-                        fillColor={colors.primary.blueShadesBlue_9}
-                        size={dimensions[3]}
-                      />
-                    </View>
-                    <StyledText style={styles.headerText} variant="c1-m">
-                      {item.pokeSuggestionMeta.lastViewedStr}
-                    </StyledText>
-                  </View>
-                )}
-
-                <ImageBackground
-                  source={{
-                    uri: item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '',
-                  }}
-                  style={[
-                    styles.imageBackground,
-                    // !item.matchProfileHighlights?.length &&
-                    // !item.otherUserProfile?.activityStatus &&
-                    {
-                      height: 240 + 32,
-                    },
-                  ]}
-                >
-                  <LinearGradient
-                    end={[0, 0]}
-                    locations={[0.0145, 0.1369, 0.2038, 0.254, 1]}
-                    start={[0, 1]}
-                    style={{ flex: 1 }}
-                    colors={[
-                      '#000000FF',
-                      '#00000099',
-                      '#00000033',
-                      '#00000000',
-                      '#00000000',
-                    ]}
-                  >
-                    <>
-                      <View style={styles.imageSpacer} />
-                      <View style={styles.pokedYouNameContainer}>
-                        <StyledText style={styles.nameText} variant="h3">
-                          {item.otherUserProfile.firstName},{' '}
-                          {getAge(new Date(item.otherUserProfile.dob))}
-                        </StyledText>
-                        <FastImage
-                          source={require('@images/profile-verification-screen/verified-icon.webp')}
+                <View>
+                  {!!item.pokeSuggestionMeta?.lastViewedStr && (
+                    <View style={styles.headerSection}>
+                      <View style={{ marginBottom: dimensions[0.5] }}>
+                        <EyeIcon
+                          color={colors.primary.yaleBlue}
+                          fillColor={colors.primary.blueShadesBlue_9}
+                          size={dimensions[3]}
                         />
                       </View>
+                      <StyledText style={styles.headerText} variant="c1-m">
+                        {item.pokeSuggestionMeta.lastViewedStr}
+                      </StyledText>
+                    </View>
+                  )}
 
-                      <ScrollView
-                        horizontal
-                        nestedScrollEnabled
-                        contentContainerStyle={styles.tagsScrollContent}
-                        scrollEventThrottle={16}
-                        showsHorizontalScrollIndicator={false}
-                        style={{ flexGrow: 0 }}
-                      >
-                        {!!item.otherUserProfile?.activityStatus && (
-                          <ActiveTag
-                            title={item.otherUserProfile.activityStatus || ''}
+                  <ImageBackground
+                    source={{
+                      uri:
+                        item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '',
+                    }}
+                    style={[
+                      styles.imageBackground,
+                      // !item.matchProfileHighlights?.length &&
+                      // !item.otherUserProfile?.activityStatus &&
+                      {
+                        height: 240 + 32,
+                      },
+                    ]}
+                  >
+                    <LinearGradient
+                      end={[0, 0]}
+                      locations={[0.0145, 0.1369, 0.2038, 0.254, 1]}
+                      start={[0, 1]}
+                      style={{ flex: 1 }}
+                      colors={[
+                        '#000000FF',
+                        '#00000099',
+                        '#00000033',
+                        '#00000000',
+                        '#00000000',
+                      ]}
+                    >
+                      <>
+                        <View style={styles.imageSpacer} />
+                        <View style={styles.pokedYouNameContainer}>
+                          <StyledText style={styles.nameText} variant="h3">
+                            {item.otherUserProfile.firstName},{' '}
+                            {getAge(new Date(item.otherUserProfile.dob))}
+                          </StyledText>
+                          <FastImage
+                            source={require('@images/profile-verification-screen/verified-icon.webp')}
                           />
-                        )}
-                        {(item.matchProfileHighlights || []).map(
-                          (_item, index) => {
-                            return (
-                              <Pressable
-                                key={_item.text}
-                                style={[
-                                  styles.tagItem,
-                                  !item.otherUserProfile?.activityStatus &&
-                                  !index
-                                    ? styles.tagItemFirst
-                                    : styles.tagItemNotFirst,
-                                  styles.pokedYouTagItemBlack,
-                                  { height: 28 },
-                                ]}
-                              >
-                                {!!_item.iconUrl && (
-                                  <FastImage
-                                    source={{ uri: _item.iconUrl }}
-                                    style={{
-                                      height: dimensions[3],
-                                      width: dimensions[3],
-                                    }}
-                                  />
-                                )}
-                                <StyledText
-                                  style={styles.tagText}
-                                  variant="c1-m"
+                        </View>
+
+                        <ScrollView
+                          horizontal
+                          nestedScrollEnabled
+                          contentContainerStyle={styles.tagsScrollContent}
+                          scrollEventThrottle={16}
+                          showsHorizontalScrollIndicator={false}
+                          style={{ flexGrow: 0 }}
+                        >
+                          {!!item.otherUserProfile?.activityStatus && (
+                            <ActiveTag
+                              title={item.otherUserProfile.activityStatus || ''}
+                            />
+                          )}
+                          {(item.matchProfileHighlights || []).map(
+                            (_item, index) => {
+                              return (
+                                <Pressable
+                                  key={_item.text}
+                                  style={[
+                                    styles.tagItem,
+                                    !item.otherUserProfile?.activityStatus &&
+                                    !index
+                                      ? styles.tagItemFirst
+                                      : styles.tagItemNotFirst,
+                                    styles.pokedYouTagItemBlack,
+                                    { height: 28 },
+                                  ]}
                                 >
-                                  {_item.text}
-                                </StyledText>
-                              </Pressable>
-                            );
-                          }
-                        )}
-                      </ScrollView>
-                    </>
-                    <View style={{ height: dimensions[3] }} />
-                  </LinearGradient>
-                </ImageBackground>
-                <View style={styles.footerSection}>
-                  <View style={styles.buttonContainer}>
-                    <PrimaryButton
-                      label={'Poke ' + getPronoun(item.otherUserProfile.gender)}
-                      size={'lg'}
-                      icon={
-                        <FastImage
-                          source={require('@images/poke/poke.webp')}
-                          style={styles.pokeIcon}
-                        />
-                      }
-                      onPress={() => {
-                        onPressButton(item);
-                      }}
-                    />
+                                  {!!_item.iconUrl && (
+                                    <FastImage
+                                      source={{ uri: _item.iconUrl }}
+                                      style={{
+                                        height: dimensions[3],
+                                        width: dimensions[3],
+                                      }}
+                                    />
+                                  )}
+                                  <StyledText
+                                    style={styles.tagText}
+                                    variant="c1-m"
+                                  >
+                                    {_item.text}
+                                  </StyledText>
+                                </Pressable>
+                              );
+                            }
+                          )}
+                        </ScrollView>
+                      </>
+                      <View style={{ height: dimensions[3] }} />
+                    </LinearGradient>
+                  </ImageBackground>
+                  <View style={styles.footerSection}>
+                    <View style={styles.buttonContainer}>
+                      <PrimaryButton
+                        size={'lg'}
+                        icon={
+                          <FastImage
+                            source={require('@images/poke/poke.webp')}
+                            style={styles.pokeIcon}
+                          />
+                        }
+                        label={
+                          'Poke ' + getPronoun(item.otherUserProfile.gender)
+                        }
+                        onPress={() => {
+                          onPressButton(item);
+                        }}
+                      />
+                    </View>
                   </View>
                 </View>
               </Pressable>

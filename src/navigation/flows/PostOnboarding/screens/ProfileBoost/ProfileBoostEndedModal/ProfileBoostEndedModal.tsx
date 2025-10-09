@@ -8,7 +8,9 @@ import { Dimensions, FlatList, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
+  useFetchSingleFlowProducts,
   useProfileBoostQuery,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -18,8 +20,9 @@ import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../Home/screens/MemeSwipe/types';
 import { ShortcutProfileTipsCard } from '../ProfileBoostActivatedInfoModal';
 import { convertBase100ToHex } from '@utils';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const { data: profilePhoto } = useUserDetailsQuery({
@@ -31,12 +34,43 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const boostProfileAvailable =
     availableItems?.itemsAvailable?.boostProfile ?? 0 > 0;
 
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const isShortcutAvailable = eligiblePlans?.length > 0;
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.ComboOffer,
+  });
+  const purchaseProducts = useMemo(() => {
+    return products?.data?.flowDetails?.[ProductFlow.ComboOffer] ?? [];
+  }, [products?.data?.flowDetails]);
+  const rocketProduct = useMemo(() => {
+    return purchaseProducts.find(
+      (item) => item.screenName === 'COMBO_OFFER__ROCKET'
+    );
+  }, [purchaseProducts]);
+  const productDetails = rocketProduct?.productDetails ?? [];
+  const price = isShortcutAvailable ? productDetails?.[0]?.price ?? null : null;
+  const matchCount = profileBoostData?.matches?.length ?? 0;
+
+  const { data: userData } = useUserDetailsQuery();
+  const isProfileComplete = useMemo(() => {
+    return (userData?.profileCompletionPercentage ?? 0) == 100;
+  }, [userData?.profileCompletionPercentage]);
+
+  const isProfileVerified = useMemo(() => {
+    return userData?.isProfileVerified ?? false;
+  }, [userData?.isProfileVerified]);
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ProfileBoostRelaunchPopup,
       eventName: 'Appeared',
+      properties: {
+        matches_via_boost: matchCount,
+        cta: matchCount > 0 ? 'relaunch_boost' : 'get_rocket_package',
+      },
     });
-  }, []);
+  }, [matchCount]);
+
   return (
     <View
       style={{
@@ -67,7 +101,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
         <View
           style={{
             backgroundColor: colors.common.white,
-            padding: 16,
+            paddingVertical: 16,
             borderRadius: 16,
             gap: 0,
             flexDirection: 'column',
@@ -76,7 +110,13 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
             width: Dimensions.get('screen').width - 40,
           }}
         >
-          <StyledText variant="h3">Your profile boost ended</StyledText>
+          <StyledText variant="h3">
+            {`${
+              matchCount > 0
+                ? `Profile boost is finished`
+                : `Your profile boost ended`
+            }`}
+          </StyledText>
           <View
             style={{
               flexDirection: 'row',
@@ -145,7 +185,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
               <StyledText>
                 You got {profileBoostData?.matches.length} matches with boost
               </StyledText>
-              <View style={{ width: '100%', marginTop: 12 }}>
+              <View style={{ width: '100%', marginTop: 16, marginBottom: 32 }}>
                 <FlatList
                   horizontal
                   data={profileBoostData?.matches}
@@ -154,7 +194,8 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                     alignContent: 'flex-start',
                     justifyContent: 'flex-start',
                     alignItems: 'flex-start',
-                    width: '100%',
+                    paddingHorizontal: 16,
+                    gap: 12,
                   }}
                   renderItem={({ item }) => (
                     <FastImage
@@ -183,10 +224,24 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                 image={require('@images/profile-boost/boost-swipe-meme.webp')}
               />
               <View style={{ height: 12 }} />
-              <ShortcutProfileTipsCard
-                description="Verified profile helps build trust for future matches."
-                image={require('@images/profile-boost/boost-verification.webp')}
-              />
+              {!isProfileVerified && (
+                <>
+                  <ShortcutProfileTipsCard
+                    description="Verified profile helps build trust for future matches."
+                    image={require('@images/profile-boost/boost-verification.webp')}
+                  />
+                  <View style={{ height: 12 }} />
+                </>
+              )}
+              {!isProfileComplete && isProfileVerified ? (
+                <>
+                  <ShortcutProfileTipsCard
+                    description="Complete your profile to get better matches than usual."
+                    image={require('@assets/images/behaviour-score/edit.webp')}
+                  />
+                  <View style={{ height: 12 }} />
+                </>
+              ) : null}
               <View style={{ height: 20 }} />
             </>
           )}
@@ -194,10 +249,11 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
             icon={<ProfileBoostIcon />}
             size="mdStreach"
             label={
-              profileBoostData?.matches.length &&
-              profileBoostData?.matches.length > 0
-                ? 'Relaunch Boost'
-                : 'Retry Boost'
+              price
+                ? `${
+                    matchCount > 0 ? 'Get' : 'Retry'
+                  } rocket package for ₹${price}`
+                : `${matchCount > 0 ? 'Relaunch' : 'Retry'} Boost`
             }
             onPress={() => {
               onDismiss();
@@ -206,6 +262,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                 eventName: 'Relaunch',
                 properties: {
                   matches_via_boost: profileBoostData?.matches.length ?? 0,
+                  cta: matchCount > 0 ? 'relaunch_boost' : 'get_rocket_package',
                 },
               });
               if (boostProfileAvailable) {
@@ -216,14 +273,25 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                   },
                 });
               } else {
-                navigation.navigate('Monetization', {
-                  screen: 'Pricing',
-                  params: {
-                    groupType: 'BOOST_PROFILE',
-                    isSwipeable: true,
-                    source: 'Profile Boost Ended Modal',
-                  },
-                });
+                if (isShortcutAvailable) {
+                  navigation.navigate('Monetization', {
+                    screen: 'ComboOfferScreen',
+                    params: {
+                      groupType: 'CMB__SCP_BSP',
+                      isSwipeable: false,
+                      source: 'Profile Boost Relaunch Popup',
+                    },
+                  });
+                } else {
+                  navigation.navigate('Monetization', {
+                    screen: 'Pricing',
+                    params: {
+                      groupType: 'BOOST_PROFILE',
+                      isSwipeable: true,
+                      source: 'Profile Boost Ended Modal',
+                    },
+                  });
+                }
               }
             }}
           />

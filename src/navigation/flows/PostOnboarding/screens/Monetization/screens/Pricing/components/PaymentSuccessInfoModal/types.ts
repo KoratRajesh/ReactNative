@@ -11,5 +11,5 @@ export type Props = {
 export type MetaInfoProps = {
   title: string;
   message: string;
-  source: FastImageProps['source'];
+  images: FastImageProps['source'][];
 };

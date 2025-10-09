@@ -13,15 +13,21 @@ const styles = StyleSheet.create({
     right: 16,
     top: 16,
   },
+  iconGroup: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
   image: {
     aspectRatio: 1,
     height: dimensions[20],
+    marginRight: 6,
   },
   infoText: {
     color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
-  infoWrap: { alignItems: 'center', gap: 24 },
+  infoWrap: { alignItems: 'center', gap: dimensions[6] },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
@@ -30,6 +36,12 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[6],
   },
   message: { color: colors.typography.onyx, textAlign: 'center' },
+  plusWrapper: {
+    bottom: 24,
+    position: 'absolute',
+    right: -12,
+    zIndex: 2,
+  },
   textGroup: { gap: dimensions[2] },
   title: { color: colors.typography.vampireBlack, textAlign: 'center' },
   wrapper: {

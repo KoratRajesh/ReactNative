@@ -6,6 +6,8 @@ import Constants from 'expo-constants';
 import { useFetchSingleFlowProducts } from './products';
 import { ProductFlow } from './products/useFetchAllFlowsProducts';
 import { ProductDetails } from '@api/v1/products/types';
+import { usePaginatedShortcutMatchQuery } from './matchData';
+import { useMemo } from 'react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount ?? 0;
@@ -44,6 +46,15 @@ const useShortcutConfigInfo = <
     flowName: ProductFlow.PurchaseFlow,
   });
 
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const { lastPage } = useMemo(() => {
+    const pages = profilesList?.pages ?? [];
+    return { lastPage: pages.length ? pages.at(-1) : undefined };
+  }, [profilesList?.pages]);
+  const isShortcutMinPostsInteracted = useMemo(() => {
+    return lastPage?.isShortcutMinPostsInteracted ?? false;
+  }, [lastPage?.isShortcutMinPostsInteracted]);
+
   const shortcutConfigQuery = useQuery({
     queryKey: QueryKeyGenerator.ShortcutConfigInfo(),
     queryFn: async ({ queryKey }) =>
@@ -73,6 +84,7 @@ const useShortcutConfigInfo = <
       shortcutMatchAvailableCount ?? 0,
       shortcutScreen?.productDetails ?? []
     ),
+    isShortcutMinPostsInteracted,
   };
 };
 
