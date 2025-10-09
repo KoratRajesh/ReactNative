@@ -716,6 +716,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         />
       </Modal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isActivateBoostModalVisible}

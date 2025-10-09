@@ -11,9 +11,14 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 44,
   },
-  footerInfo: { gap: 20, paddingHorizontal: 20, width: '100%' },
+  footerInfo: {
+    gap: 20,
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[1],
+    width: '100%',
+  },
   forBetter: {
-    paddingLeft: 20,
+    paddingLeft: 16,
     textAlign: 'left',
     width: '100%',
   },

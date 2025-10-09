@@ -304,6 +304,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -337,7 +338,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
@@ -373,6 +376,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
@@ -704,6 +708,44 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 500);
   }, [navigation, refetchProducts]);
 
+  const onSuccessRocketUpsell = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        purchaseTrackerRef.current = true;
+        if (navigation.canGoBack()) {
+          if (route.params.onSuccess) {
+            route.params.onSuccess(type, label, didBuyAnything);
+          }
+          navigation.goBack();
+        }
+      }
+    },
+    [navigation, route.params]
+  );
+
+  const onNudgeAppeared = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Appeared', {
+      nudge,
+    });
+  };
+
+  const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Clicked', {
+      nudge,
+    });
+    if (nudge === 'CMB__SCP_BSP') {
+      navigation.navigate('Monetization', {
+        screen: 'ComboOfferScreen',
+        params: {
+          groupType: 'CMB__SCP_BSP',
+          isSwipeable: false,
+          source: 'Purchase Page-Upsell Nudge',
+          onSuccess: onSuccessRocketUpsell,
+        },
+      });
+    }
+  };
+
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -721,12 +763,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           panGestureHandlerProps={{
             activeOffsetX: [-10, 10],
           }}
-          renderItem={({ item }) => (
+          renderItem={({ item, index: ind }) => (
             <PricingItem
+              isScreenSelected={ind === index}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item?.productDetails}
               templateDetails={item.templateDetails}
+              onNudgeAppeared={onNudgeAppeared}
+              onPressNudgeCard={onPressNudgeCard}
               onSelectPlan={onSelectPlan}
             />
           )}

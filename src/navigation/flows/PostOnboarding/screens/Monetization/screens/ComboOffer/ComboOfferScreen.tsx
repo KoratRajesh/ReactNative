@@ -250,6 +250,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -283,7 +284,9 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
@@ -295,6 +298,15 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       totalBackgroundTime,
     ]
   );
+
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', () => {
+      if (!purchaseTrackerRef.current) {
+        callPurchaseDropOffAPI({ fromClose: true });
+      }
+    });
+    return navListener;
+  }, [callPurchaseDropOffAPI, navigation]);
 
   const debouncedDropOff = useMemo(
     () =>
@@ -309,6 +321,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
@@ -511,6 +524,11 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   const headerTitle =
     purchaseProducts[index]?.templateDetails?.headerText ?? '';
 
+  const priceBeforeDiscount = useMemo<number | null>(
+    () => selectedPlans?.[index]?.productDetails?.priceBeforeDiscount ?? null,
+    [index, selectedPlans]
+  );
+
   return (
     <ScreenFrame
       colors={['#C8E9FF', colors.common.white]}
@@ -555,6 +573,15 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         />
       </View>
       <View style={styles.buttonWrapper}>
+        {priceBeforeDiscount ? (
+          <StyledText style={styles.originalPriceText} variant="c1-m">
+            {`Original price is `}
+            <StyledText
+              style={styles.originalPrice}
+              variant="c1-m"
+            >{`₹${priceBeforeDiscount}`}</StyledText>
+          </StyledText>
+        ) : null}
         <PrimaryButton
           isLoading={loading}
           label={buttonLabel ?? ''}

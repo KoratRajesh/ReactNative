@@ -11,3 +11,4 @@ export { default as ReadReceiptsInfoSheet } from './ReadReceiptsInfoSheet';
 export { default as TermsOfUseModal } from './TermsOfUseModal';
 export { default as PopularChip } from './PopularChip';
 export { default as PaymentSuccessInfoModal } from './PaymentSuccessInfoModal';
+export { default as RocketPackageUpsell } from './RocketPackageUpsell';
