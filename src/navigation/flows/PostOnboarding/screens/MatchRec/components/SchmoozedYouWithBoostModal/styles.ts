@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     height: dimensions[27],
     position: 'absolute',
-    top: 0,
+    top: 2,
   },
   bgImage2: {
     aspectRatio: 1,
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   boostSecondImage: {
     borderColor: colors.monoVariants.chillGrey_1,
     borderRadius: 20,
-    borderWidth: 1.2,
+    borderWidth: 2,
     height: 40,
     left: -4,
     width: 40,
