@@ -250,6 +250,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -283,7 +284,9 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
@@ -309,6 +312,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
