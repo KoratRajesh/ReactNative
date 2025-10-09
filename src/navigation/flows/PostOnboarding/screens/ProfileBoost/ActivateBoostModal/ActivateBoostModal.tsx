@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ClockIcon,
   PrimaryButton,
@@ -11,7 +12,6 @@ import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { useBoostProfileMutation } from '@hooks';
 import { useUserDetailsQuery } from '@hooks/userDetails';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const ActivateBoostModal = ({
   onDismiss,
@@ -148,7 +148,7 @@ const ActivateBoostModal = ({
               style={{ color: colors.typography.onyx }}
               variant="b2-mi"
             >
-              Ends in 1hr from the activation
+              Ends in 6hrs from the activation
             </StyledText>
           </View>
         </View>
