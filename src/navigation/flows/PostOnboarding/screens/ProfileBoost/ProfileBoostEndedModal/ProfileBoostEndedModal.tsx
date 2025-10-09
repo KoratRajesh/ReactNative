@@ -33,7 +33,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { data: availableItems } = useFetchAvailableItems({});
   const boostProfileAvailable =
-    availableItems?.itemsAvailable?.boostProfile ?? 0 > 0;
+    (availableItems?.itemsAvailable?.boostProfile ?? 0) > 0;
 
   const { eligiblePlans } = useShortcutConfigInfo();
   const isShortcutAvailable = eligiblePlans?.length > 0;

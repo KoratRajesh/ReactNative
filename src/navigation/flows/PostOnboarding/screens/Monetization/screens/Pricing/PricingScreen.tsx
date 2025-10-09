@@ -719,16 +719,27 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [navigation, route.params]
   );
 
-  const onPressRocketUpsell = () => {
-    navigation.navigate('Monetization', {
-      screen: 'ComboOfferScreen',
-      params: {
-        groupType: 'CMB__SCP_BSP',
-        isSwipeable: false,
-        source: 'Purchase Landing Page',
-        onSuccess: onSuccessRocketUpsell,
-      },
+  const onNudgeAppeared = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Appeared', {
+      nudge,
     });
+  };
+
+  const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Clicked', {
+      nudge,
+    });
+    if (nudge === 'CMB__SCP_BSP') {
+      navigation.navigate('Monetization', {
+        screen: 'ComboOfferScreen',
+        params: {
+          groupType: 'CMB__SCP_BSP',
+          isSwipeable: false,
+          source: 'Purchase Page-Upsell Nudge',
+          onSuccess: onSuccessRocketUpsell,
+        },
+      });
+    }
   };
 
   return (
@@ -748,13 +759,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           panGestureHandlerProps={{
             activeOffsetX: [-10, 10],
           }}
-          renderItem={({ item }) => (
+          renderItem={({ item, index: ind }) => (
             <PricingItem
+              isScreenSelected={ind === index}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item?.productDetails}
               templateDetails={item.templateDetails}
-              onPressRocketUpsell={onPressRocketUpsell}
+              onNudgeAppeared={onNudgeAppeared}
+              onPressNudgeCard={onPressNudgeCard}
               onSelectPlan={onSelectPlan}
             />
           )}

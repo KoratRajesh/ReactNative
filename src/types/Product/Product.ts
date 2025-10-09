@@ -36,7 +36,7 @@ export type PremiumDiscountFlowSourceName =
 export type ComboOfferFlowSourceName =
   | 'Profile Landing Page'
   | 'Profile Boost Relaunch Popup'
-  | 'Purchase Landing Page';
+  | 'Purchase Page-Upsell Nudge';
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
 

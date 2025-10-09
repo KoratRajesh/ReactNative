@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';
@@ -26,7 +26,9 @@ const PricingItem = ({
   onSelectPlan,
   selectedState,
   templateDetails,
-  onPressRocketUpsell,
+  onPressNudgeCard,
+  onNudgeAppeared,
+  isScreenSelected,
 }: Props) => {
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
@@ -74,11 +76,22 @@ const PricingItem = ({
   };
 
   const { eligiblePlans } = useShortcutConfigInfo();
-  const bottomUpsellCard =
-    (groupType === 'SHORTCUT_PROFILE' || groupType === 'BOOST_PROFILE') &&
-    eligiblePlans.length > 0 ? (
-      <RocketPackageUpsell onPress={onPressRocketUpsell} />
-    ) : undefined;
+  const showRocketUpsellCard = useMemo(() => {
+    return (
+      (groupType === 'SHORTCUT_PROFILE' || groupType === 'BOOST_PROFILE') &&
+      eligiblePlans.length > 0
+    );
+  }, [eligiblePlans.length, groupType]);
+
+  const bottomUpsellCard = showRocketUpsellCard ? (
+    <RocketPackageUpsell onPress={() => onPressNudgeCard('CMB__SCP_BSP')} />
+  ) : undefined;
+
+  useEffect(() => {
+    if (isScreenSelected && showRocketUpsellCard) {
+      onNudgeAppeared('CMB__SCP_BSP');
+    }
+  }, [isScreenSelected, onNudgeAppeared, showRocketUpsellCard]);
 
   const renderedPlans = skus.map((item) => {
     const isItemSelected = selectedState.some(
