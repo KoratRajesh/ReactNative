@@ -32,6 +32,12 @@ const FaqWrapper = ({
         <View style={styles.headerWrapper}>
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             onPress={navigateToPrevScreen}
           />
           <OutlinedText>Frequently Asked</OutlinedText>

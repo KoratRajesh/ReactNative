@@ -44,6 +44,12 @@ const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon size={dimensions[6]} />}
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText>

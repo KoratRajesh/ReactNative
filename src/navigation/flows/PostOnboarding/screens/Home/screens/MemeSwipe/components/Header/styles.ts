@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   headerButtons: {
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[5],
   },
   headerIcon: {
     aspectRatio: 1 / 1,

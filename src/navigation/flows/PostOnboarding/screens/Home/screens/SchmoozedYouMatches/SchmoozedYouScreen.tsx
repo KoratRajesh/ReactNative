@@ -843,6 +843,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               </View>
               <TopNavIconButton
                 size="md"
+                hitSlop={{
+                  top: dimensions[2],
+                  bottom: dimensions[2],
+                  left: dimensions[2],
+                  right: dimensions[2],
+                }}
                 icon={
                   <PreferenceIcon
                     color={colors.primary.yaleBlue}
