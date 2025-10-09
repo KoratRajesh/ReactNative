@@ -704,6 +704,33 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 500);
   }, [navigation, refetchProducts]);
 
+  const onSuccessRocketUpsell = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        purchaseTrackerRef.current = true;
+        if (navigation.canGoBack()) {
+          if (route.params.onSuccess) {
+            route.params.onSuccess(type, label, didBuyAnything);
+          }
+          navigation.goBack();
+        }
+      }
+    },
+    [navigation, route.params]
+  );
+
+  const onPressRocketUpsell = () => {
+    navigation.navigate('Monetization', {
+      screen: 'ComboOfferScreen',
+      params: {
+        groupType: 'CMB__SCP_BSP',
+        isSwipeable: false,
+        source: 'Purchase Landing Page',
+        onSuccess: onSuccessRocketUpsell,
+      },
+    });
+  };
+
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -727,6 +754,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               setHeight={setHeight}
               skus={item?.productDetails}
               templateDetails={item.templateDetails}
+              onPressRocketUpsell={onPressRocketUpsell}
               onSelectPlan={onSelectPlan}
             />
           )}

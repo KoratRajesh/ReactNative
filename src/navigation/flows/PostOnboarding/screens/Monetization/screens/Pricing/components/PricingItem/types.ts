@@ -12,4 +12,5 @@ export type Props = {
   ) => void;
   selectedState: SelectedPlan[];
   isOfferActive?: boolean;
+  onPressRocketUpsell?: () => void;
 };

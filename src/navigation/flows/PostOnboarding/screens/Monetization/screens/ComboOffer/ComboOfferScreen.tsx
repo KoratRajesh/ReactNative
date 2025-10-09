@@ -511,6 +511,11 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   const headerTitle =
     purchaseProducts[index]?.templateDetails?.headerText ?? '';
 
+  const priceBeforeDiscount = useMemo<number | null>(
+    () => selectedPlans?.[index]?.productDetails?.priceBeforeDiscount ?? null,
+    [index, selectedPlans]
+  );
+
   return (
     <ScreenFrame
       colors={['#C8E9FF', colors.common.white]}
@@ -555,6 +560,15 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         />
       </View>
       <View style={styles.buttonWrapper}>
+        {priceBeforeDiscount ? (
+          <StyledText style={styles.originalPriceText} variant="c1-m">
+            {`Original price is `}
+            <StyledText
+              style={styles.originalPrice}
+              variant="c1-m"
+            >{`₹${priceBeforeDiscount}`}</StyledText>
+          </StyledText>
+        ) : null}
         <PrimaryButton
           isLoading={loading}
           label={buttonLabel ?? ''}

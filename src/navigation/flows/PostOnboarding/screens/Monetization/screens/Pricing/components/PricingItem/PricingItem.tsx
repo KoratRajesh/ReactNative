@@ -9,8 +9,9 @@ import PriceCard from '../PriceCard';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useShortcutConfigInfo } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RocketPackageUpsell from '../RocketPackageUpsell';
 
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
@@ -25,6 +26,7 @@ const PricingItem = ({
   onSelectPlan,
   selectedState,
   templateDetails,
+  onPressRocketUpsell,
 }: Props) => {
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
@@ -70,6 +72,13 @@ const PricingItem = ({
       </StyledText>
     );
   };
+
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const bottomUpsellCard =
+    (groupType === 'SHORTCUT_PROFILE' || groupType === 'BOOST_PROFILE') &&
+    eligiblePlans.length > 0 ? (
+      <RocketPackageUpsell onPress={onPressRocketUpsell} />
+    ) : undefined;
 
   const renderedPlans = skus.map((item) => {
     const isItemSelected = selectedState.some(
@@ -139,23 +148,26 @@ const PricingItem = ({
           />
         </View>
       </LinearGradient>
-      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
-        <View style={styles.innerWrapper}>
-          <View style={{ paddingHorizontal: 20 }}>
-            <StyledText variant="h4">
-              {templateDetails?.otherMeta?.itemSelectorText ?? ''}
-            </StyledText>
+      <View>
+        <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
+          <View style={styles.innerWrapper}>
+            <View style={{ paddingHorizontal: 20 }}>
+              <StyledText variant="h4">
+                {templateDetails?.otherMeta?.itemSelectorText ?? ''}
+              </StyledText>
+            </View>
+            <ScrollView
+              bounces
+              horizontal
+              contentContainerStyle={styles.pricingWrapper}
+              showsHorizontalScrollIndicator={false}
+            >
+              <View style={styles.plansWrapper}>{renderedPlans}</View>
+            </ScrollView>
           </View>
-          <ScrollView
-            bounces
-            horizontal
-            contentContainerStyle={styles.pricingWrapper}
-            showsHorizontalScrollIndicator={false}
-          >
-            <View style={styles.plansWrapper}>{renderedPlans}</View>
-          </ScrollView>
-        </View>
-      </ScrollView>
+        </ScrollView>
+        {bottomUpsellCard}
+      </View>
     </>
   );
 };
