@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';
@@ -9,8 +9,9 @@ import PriceCard from '../PriceCard';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useShortcutConfigInfo } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RocketPackageUpsell from '../RocketPackageUpsell';
 
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
@@ -25,6 +26,9 @@ const PricingItem = ({
   onSelectPlan,
   selectedState,
   templateDetails,
+  onPressNudgeCard,
+  onNudgeAppeared,
+  isScreenSelected,
 }: Props) => {
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
@@ -70,6 +74,24 @@ const PricingItem = ({
       </StyledText>
     );
   };
+
+  const { eligiblePlans } = useShortcutConfigInfo();
+  const showRocketUpsellCard = useMemo(() => {
+    return (
+      (groupType === 'SHORTCUT_PROFILE' || groupType === 'BOOST_PROFILE') &&
+      eligiblePlans.length > 0
+    );
+  }, [eligiblePlans.length, groupType]);
+
+  const bottomUpsellCard = showRocketUpsellCard ? (
+    <RocketPackageUpsell onPress={() => onPressNudgeCard('CMB__SCP_BSP')} />
+  ) : undefined;
+
+  useEffect(() => {
+    if (isScreenSelected && showRocketUpsellCard) {
+      onNudgeAppeared('CMB__SCP_BSP');
+    }
+  }, [isScreenSelected, onNudgeAppeared, showRocketUpsellCard]);
 
   const renderedPlans = skus.map((item) => {
     const isItemSelected = selectedState.some(
@@ -139,23 +161,26 @@ const PricingItem = ({
           />
         </View>
       </LinearGradient>
-      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
-        <View style={styles.innerWrapper}>
-          <View style={{ paddingHorizontal: 20 }}>
-            <StyledText variant="h4">
-              {templateDetails?.otherMeta?.itemSelectorText ?? ''}
-            </StyledText>
+      <View>
+        <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
+          <View style={styles.innerWrapper}>
+            <View style={{ paddingHorizontal: 20 }}>
+              <StyledText variant="h4">
+                {templateDetails?.otherMeta?.itemSelectorText ?? ''}
+              </StyledText>
+            </View>
+            <ScrollView
+              bounces
+              horizontal
+              contentContainerStyle={styles.pricingWrapper}
+              showsHorizontalScrollIndicator={false}
+            >
+              <View style={styles.plansWrapper}>{renderedPlans}</View>
+            </ScrollView>
           </View>
-          <ScrollView
-            bounces
-            horizontal
-            contentContainerStyle={styles.pricingWrapper}
-            showsHorizontalScrollIndicator={false}
-          >
-            <View style={styles.plansWrapper}>{renderedPlans}</View>
-          </ScrollView>
-        </View>
-      </ScrollView>
+        </ScrollView>
+        {bottomUpsellCard}
+      </View>
     </>
   );
 };

@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   discountWrapper: {
     alignItems: 'center',
     paddingHorizontal: 4,
-    paddingVertical: 12,
+    paddingVertical: 8,
     transform: [{ scale: 1.015 }],
   },
   labelText: { color: colors.typography.onyx, textAlign: 'center' },
@@ -23,13 +23,14 @@ const styles = StyleSheet.create({
   },
 
   priceText: { color: colors.primary.yaleBlue },
+  priceTextMain: { color: colors.primary.yaleBlue, lineHeight: 22 },
   textWrapper: { alignItems: 'center' },
   topWrapper: {
     alignItems: 'center',
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
-    gap: 16,
-    paddingBottom: 16,
+    gap: 12,
+    paddingBottom: 10,
     paddingHorizontal: 8,
     paddingTop: dimensions[5],
   },

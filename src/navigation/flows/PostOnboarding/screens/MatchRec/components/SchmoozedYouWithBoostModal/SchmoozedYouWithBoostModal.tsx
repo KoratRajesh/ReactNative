@@ -43,9 +43,7 @@ const SchmoozedYouWithBoostModal = ({
           <Pressable style={styles.closeButton} onPress={onClose}>
             <CrossIcon color={colors.primary.yaleBlue} size={20} />
           </Pressable>
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            Schmoozed
-          </OutlinedText>
+          <OutlinedText variant="h2-pro">Schmoozed</OutlinedText>
         </View>
         <View style={styles.body}>
           <View style={styles.imageHeaderWrap}>
@@ -68,7 +66,7 @@ const SchmoozedYouWithBoostModal = ({
                 style={styles.boostFirstImage}
               />
               <FastImage
-                source={require('@images/profile-boost/profile-boost-icon.webp')}
+                source={require('@images/common/boost.webp')}
                 style={styles.boostSecondImage}
               />
             </View>

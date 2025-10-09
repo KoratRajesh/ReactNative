@@ -2001,7 +2001,7 @@ const Header = React.memo(
               <CrossIcon color={colors.primary.yaleBlue} size={20} />
             </Pressable>
           </Show>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
+          <OutlinedText variant="h2-pro">
             {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
           </OutlinedText>
         </View>

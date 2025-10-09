@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   comboInfoWrap: {
-    gap: dimensions[11],
+    gap: dimensions[10],
     paddingBottom: 40,
     paddingTop: dimensions[3],
   },
@@ -49,6 +49,12 @@ const styles = StyleSheet.create({
   includeUnit: { color: colors.typography.onyx, textAlign: 'center' },
   includesItemWrap: { justifyContent: 'center' },
   includesQty: { textAlign: 'center' },
+  originalPrice: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+    textDecorationLine: 'line-through',
+  },
+  originalPriceText: { color: colors.typography.onyx, textAlign: 'center' },
   planHeaderInfoImage: {
     aspectRatio: 1,
     width: dimensions[36],

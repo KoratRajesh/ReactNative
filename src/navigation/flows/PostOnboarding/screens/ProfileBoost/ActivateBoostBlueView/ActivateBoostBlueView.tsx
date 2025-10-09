@@ -20,7 +20,7 @@ const ActivateBoostBlueView = ({ onPressActivate, title }: Props) => {
             style={styles.profilePhoto}
           />
           <FastImage
-            source={require('@images/profile-boost/profile-boost-icon.webp')}
+            source={require('@images/common/boost.webp')}
             style={styles.boostIcon}
           />
         </View>

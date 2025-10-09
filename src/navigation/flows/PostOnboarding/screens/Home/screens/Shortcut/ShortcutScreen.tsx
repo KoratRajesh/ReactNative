@@ -963,7 +963,7 @@ const ShortcutProfilesScreen = ({
           <PlusWithBgIcon size={12} />
         </View>
         <FastImage
-          source={require('@images/profile-boost/profile-boost-icon.webp')}
+          source={require('@images/common/boost.webp')}
           style={styles.boostIcon}
         />
       </View>

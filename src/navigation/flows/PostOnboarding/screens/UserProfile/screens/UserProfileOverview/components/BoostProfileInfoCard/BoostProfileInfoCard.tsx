@@ -1,12 +1,13 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ClockIcon, PrimaryButton, Show, StyledText } from '@components';
 import { useEffect, useState } from 'react';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
+
 import { BlurView } from 'expo-blur';
 import FastImage from '@d11/react-native-fast-image';
 import { Pressable } from 'react-native';
-import { PrimaryButton, Show, StyledText } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import styles from './styles';
 import { colors } from '@foundation';
+import styles from './styles';
 
 const BoostProfileInfoCard = ({
   onClickBoost,
@@ -33,7 +34,8 @@ const BoostProfileInfoCard = ({
     return () => clearInterval(interval);
   }, [isProfileBoostActive, profileBoostData]);
   (profileBoostData && profileBoostData.profileBoostEndTs - Date.now()) ?? 0;
-  const timeLeftInMinutes = Math.floor(timeLeft / 1000 / 60);
+  const timeLeftInHours = Math.floor(timeLeft / 1000 / 60 / 60);
+  const timeLeftInMinutes = Math.floor((timeLeft / 1000 / 60) % 60);
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -60,7 +62,7 @@ const BoostProfileInfoCard = ({
       >
         <FastImage source={{ uri: profilePhoto }} style={styles.profilePhoto} />
         <FastImage
-          source={require('@images/profile-boost/profile-boost-icon.webp')}
+          source={require('@images/common/boost.webp')}
           style={[
             styles.boostIcon,
             {
@@ -83,7 +85,7 @@ const BoostProfileInfoCard = ({
         >
           {isProfileBoostActive
             ? 'Profile Boost activated'
-            : title ?? 'Boost now to get started.'}
+            : title ?? 'Boost now to get started'}
         </StyledText>
         <Show
           when={isProfileBoostActive}
@@ -111,18 +113,17 @@ const BoostProfileInfoCard = ({
             ]}
             onPress={onClickBoost}
           >
+            <ClockIcon
+              color={colors.greenShades.gShadesGreen_3}
+              isWithGradient={false}
+              size={16}
+            />
             <StyledText
+              style={{ color: colors.greenShades.gShadesGreen_3 }}
               variant="b2-m"
-              style={[
-                styles.timeLeftText,
-                {
-                  color: isProfileBoostActive
-                    ? colors.typography.vampireBlack
-                    : colors.primary.yaleBlue,
-                },
-              ]}
             >
-              {`⌛ ${timeLeftInMinutes}min`}
+              {timeLeftInHours > 0 ? `${timeLeftInHours} hr ` : ''}{' '}
+              {`${timeLeftInMinutes} min`}
             </StyledText>
           </Pressable>
         </Show>
