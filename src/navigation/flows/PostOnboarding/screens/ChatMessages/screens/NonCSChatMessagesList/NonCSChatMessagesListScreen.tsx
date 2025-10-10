@@ -468,11 +468,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   ]);
 
   const logChatroomEvents = useCallback(
-    ({ eventName }) => {
+    ({
+      eventName,
+      properties,
+    }: {
+      eventName: string;
+      properties?: Record<string, string>;
+    }) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Chatroom,
         eventName,
         properties: {
+          ...(properties ?? {}),
           chatroomId: chatRoomId,
         },
       });
@@ -1230,8 +1237,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const onPressPopupReadReceipt = useCallback(
     async (from: 'msg' | 'popup') => {
-      console.log(from);
       if (isReadReceiptEnabled) return;
+      const isPurchased = readReceiptBalance > 0;
+      const eventName =
+        from === 'msg' ? 'Read Receipt Nudge' : 'Long Press: Option Select';
+      const properties: Record<string, string> =
+        from === 'msg'
+          ? { isPurchased: String(isPurchased) }
+          : {
+              option: isPurchased
+                ? 'get_read_receipt'
+                : 'activate_read_receipt',
+            };
+      logChatroomEvents({ eventName, properties });
       if (readReceiptBalance > 0) {
         setActivateReadReceiptsVisible(true);
       } else {
@@ -1246,13 +1264,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         });
       }
     },
-    [isReadReceiptEnabled, navigation, onPaymentSuccess, readReceiptBalance]
+    [
+      isReadReceiptEnabled,
+      logChatroomEvents,
+      navigation,
+      onPaymentSuccess,
+      readReceiptBalance,
+    ]
   );
 
   const onActiveReadReceipt = useCallback(async () => {
     setActivateReadReceiptsVisible(false);
     if (isReadReceiptEnabled) return;
     if (readReceiptBalance > 0) {
+      logChatroomEvents({
+        eventName: 'Activate Read Receipt - Pop Up',
+        properties: {
+          source: 'Chatroom',
+        },
+      });
       setShowLoadingModal(true);
       await activateReadReceipts({ chatroomId: chatRoomId });
       setShowLoadingModal(false);
@@ -1849,10 +1879,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             setShowPaymentModal(false);
           }}
           onPressFooterButton={() => {
-            onPressActivateReadReceipt();
             logChatroomEvents({
               eventName: 'Activate Read Receipt - Pop Up',
+              properties: {
+                source: 'Purchase Success',
+              },
             });
+            onPressActivateReadReceipt();
           }}
         />
       </Modal>
