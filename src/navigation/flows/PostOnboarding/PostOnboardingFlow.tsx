@@ -137,6 +137,7 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
   checkInstalledApps,
+  saveMediaToGallery,
 } from '@utils';
 import React, {
   useCallback,
@@ -169,7 +170,7 @@ import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { FullGalleryAccess, ScanPhotos } from '@navigation/aiphotopicker';
+import { FullGalleryAccess } from '@navigation/aiphotopicker';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
@@ -533,8 +534,20 @@ const PostOnboardingFlow = () => {
 
     if (user?.verificationState === 'VERIFIED') {
       setShowForceVerifyModal(false);
+      if (user.poseChallengeLog.url && user.poseChallengeLog.url.length > 0) {
+        saveMediaToGallery({
+          url: user.poseChallengeLog.url,
+          type: 'image',
+        }).then((filePath) => {
+          primitiveStorage.set(StorageKeys.UserPoseChallengeLogUrl, filePath);
+        });
+      }
     }
-  }, [user?.shouldForceVerify, user?.verificationState]);
+  }, [
+    user?.poseChallengeLog.url,
+    user?.shouldForceVerify,
+    user?.verificationState,
+  ]);
 
   useEffect(() => {
     if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {

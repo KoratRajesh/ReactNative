@@ -16,6 +16,7 @@ export enum StorageKeys {
   RefreshTokenExpiryTime = 'RefreshTokenExpiryTime',
   CachedReferenceImagePath = 'CachedReferenceImagePath',
   UserViewedAiPhotoPickerSelectPhotoScreen = 'UserViewedAiPhotoPickerSelectPhotoScreen',
+  UserPoseChallengeLogUrl = 'UserPoseChallengeLogUrl',
 }
 
 export enum UserInfoStorageKeys {
