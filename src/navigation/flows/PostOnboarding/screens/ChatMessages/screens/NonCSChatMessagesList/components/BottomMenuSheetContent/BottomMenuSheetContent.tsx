@@ -40,15 +40,16 @@ const BottomMenuSheetContent = ({
         onPress={onPressActivateReadReceipt}
       >
         <LinearGradient
-          colors={['#03253A', '#093B5D']}
+          colors={['#093B5D', '#03253A']}
           style={styles.gradient}
         />
         <FastImage
+          resizeMode="contain"
           source={require('@images/chat-screen/read-receipt-green.webp')}
           style={styles.readReceiptIcon}
         />
         <StyledText style={styles.getReadReceipts} variant="h4">
-          Get read receipts
+          Get Read Receipts
         </StyledText>
       </Pressable>
     ) : (

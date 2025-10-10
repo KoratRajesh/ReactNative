@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Animated,
   AppState,
   AppStateStatus,
   FlatList,
@@ -7,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import {
+  ArrowIcon,
   BottomSheetRef,
   DeliveredIcon,
   ReadIcon,
@@ -39,6 +41,7 @@ import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
+import React from 'react';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -158,21 +161,19 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
 
+    const messageKey = messages?.[0] ? `${messages[0].messageId}` : null;
     const lastMyMessageId = useMemo(() => {
-      if (!showReceiptNudgeOnLastMsg) return null;
-      if (!messages?.length) return null;
-      const lastMyMsg = messages.find((msg) => {
-        const raw = msg?.chatMessage;
-        if (!raw) return false;
-        try {
-          const json = JSON.parse(raw) as ChatMessage;
-          return json?.senderId === selfId;
-        } catch {
-          return false;
-        }
-      });
-      return lastMyMsg?.messageId ?? null;
-    }, [messages, selfId, showReceiptNudgeOnLastMsg]);
+      if (!showReceiptNudgeOnLastMsg || !messageKey) return null;
+      const lastMsg = messages[0];
+      if (!lastMsg?.chatMessage) return null;
+
+      try {
+        const json = JSON.parse(lastMsg.chatMessage) as ChatMessage;
+        return json?.senderId === selfId ? lastMsg.messageId ?? null : null;
+      } catch {
+        return null;
+      }
+    }, [messageKey, messages, selfId, showReceiptNudgeOnLastMsg]);
 
     const readReceiptNudgeView = useMemo(() => {
       if (!showReceiptNudgeOnLastMsg) return undefined;
@@ -195,6 +196,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           >
             {readReceiptOption?.belowMsgTitle ?? ''}
           </StyledText>
+          <ArrowIcon
+            size={10}
+            color={
+              readReceiptOption?.isPurchased
+                ? colors.primary.yaleBlue
+                : colors.typography.blueDisabled_2
+            }
+          />
         </Pressable>
       );
     }, [readReceiptOption, showReceiptNudgeOnLastMsg]);
@@ -222,7 +231,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         const pressReply = () => {
           onPressReply(parentMessageId);
         };
-
+        const isLastMessage = index === 0;
         const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
         const isMyLastMsg = item.messageId === lastMyMessageId;
         const messageWrapperStyle = {
@@ -350,7 +359,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           }
         }
         if (isNewDay) {
-          return (
+          const messageContent = (
             <View style={messageWrapperStyle}>
               <Message
                 enableNewLongPressUi
@@ -433,6 +442,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     flexDirection: 'row',
                     justifyContent: 'flex-end',
                     top: -4,
+                    right: 12,
                   }}
                 >
                   <ReadIcon />
@@ -452,8 +462,12 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
             </View>
           );
+          if (isLastMessage) {
+            return <AnimatedView>{messageContent}</AnimatedView>;
+          }
+          return messageContent;
         }
-        return (
+        const messageContent = (
           <View style={messageWrapperStyle}>
             <Message
               enableNewLongPressUi
@@ -517,7 +531,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   gap: 4,
                   flexDirection: 'row',
                   justifyContent: 'flex-end',
-                  top: 4,
+                  top: -4,
+                  right: 12,
                 }}
               >
                 <DeliveredIcon />
@@ -535,6 +550,10 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
           </View>
         );
+        if (isLastMessage) {
+          return <AnimatedView>{messageContent}</AnimatedView>;
+        }
+        return messageContent;
       },
       [
         lastMyMessageId,
@@ -786,6 +805,39 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           reportProfile={reportProfile}
         />
       </>
+    );
+  }
+);
+
+const AnimatedView = React.memo(
+  ({ children }: { children: React.ReactNode }) => {
+    const translateY = useRef(new Animated.Value(80)).current;
+    const opacity = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+      Animated.parallel([
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }, [translateY, opacity]);
+
+    return (
+      <Animated.View
+        style={{
+          transform: [{ translateY: translateY }],
+          opacity: opacity,
+        }}
+      >
+        {children}
+      </Animated.View>
     );
   }
 );

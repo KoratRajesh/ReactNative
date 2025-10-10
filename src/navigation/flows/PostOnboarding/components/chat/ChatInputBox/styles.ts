@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     marginLeft: dimensions[2],
-    paddingBottom: dimensions[1],
   },
   lessRoundedBox: {
     borderRadius: NON_EMPTY_BOX_RADIUS,

@@ -69,6 +69,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss, totalReadReceipts }) => {
           >
             <StyledText
               style={{ color: colors.greenShades.gShadesGreen_3 }}
+              variant="b2-m"
             >{`${totalReadReceipts} Left`}</StyledText>
           </View>
         </Show>
