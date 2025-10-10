@@ -3,4 +3,7 @@ export type Props = {
   dob: Date;
   humorMatchPercentage: number;
   isVerified: boolean;
+  compliment: string;
+  isSuperLiked: boolean;
+  hasUserAction: boolean;
 };
