@@ -32,6 +32,7 @@ import ViewShot from 'react-native-view-shot';
 // import { getMediaPermissionStatus } from '@utils';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Dimensions } from 'react-native';
 
 export type Props = {
   maxLimit: number;
@@ -42,9 +43,16 @@ type SelectedGalleryMediaItem = GalleryMediaItem & {
   translateX?: number;
   translateY?: number;
   scale?: number;
+  cropArea?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
 };
 const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
 const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
+const BOTTOM_SHEET_HEADER_HEIGHT = 116;
 
 const MediaPicker = () => {
   const route = useRoute();
@@ -55,6 +63,7 @@ const MediaPicker = () => {
   const maxLimit = route.params!['maxLimit'];
   const onSelectImages = route.params!['onSelectPhotos'];
   const isOnboarding = route.params!['isOnboarding'];
+  const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
@@ -191,12 +200,58 @@ const MediaPicker = () => {
     }
   }, [assets]);
 
+  // Calculate dynamic dimensions for freestyle crop
+  const cropperDimensions = useMemo(() => {
+    if (!freestyleCrop) {
+      return { width: WIDTH, height: HEIGHT };
+    }
+
+    const screenHeight = Dimensions.get('screen').height;
+    const topPadding = Math.max(top, dimensions[14]);
+    const bottomPadding = Math.max(dimensions[10], bottom);
+    const availableHeight =
+      screenHeight -
+      topPadding -
+      BOTTOM_SHEET_HEADER_HEIGHT -
+      bottomPadding -
+      dimensions[3]; // Extra margin for safety
+    const availableWidth = WIDTH;
+
+    const currentImage = selectedItem || placeholderItem;
+    if (!currentImage?.width || !currentImage?.height) {
+      return { width: availableWidth, height: availableHeight };
+    }
+
+    const imageAspectRatio = currentImage.width / currentImage.height;
+    const availableAspectRatio = availableWidth / availableHeight;
+
+    let cropperWidth: number;
+    let cropperHeight: number;
+
+    if (imageAspectRatio > availableAspectRatio) {
+      // Image is wider - constrain by width
+      cropperWidth = availableWidth;
+      cropperHeight = availableWidth / imageAspectRatio;
+    } else {
+      // Image is taller - constrain by height
+      cropperHeight = availableHeight;
+      cropperWidth = availableHeight * imageAspectRatio;
+    }
+
+    return {
+      width: Math.min(cropperWidth, availableWidth),
+      height: Math.min(cropperHeight, availableHeight),
+    };
+  }, [freestyleCrop, selectedItem, placeholderItem, top, bottom]);
+
   const memoChild = useMemo(
     () => (
       <CropperComponent
         key={selectedItem?.id || 'no-item'} // Force re-render when switching images
+        freestyleCrop={freestyleCrop}
         gridColor={colors.common.white}
-        height={HEIGHT}
+        height={cropperDimensions.height}
+        initialCropArea={selectedItem?.cropArea}
         initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
         initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
         initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
@@ -205,7 +260,7 @@ const MediaPicker = () => {
         translationXRef={translationXRef}
         translationYRef={translationYRef}
         viewShotRef={viewShotRef}
-        width={WIDTH}
+        width={cropperDimensions.width}
         image={{
           height: selectedItem
             ? selectedItem.height
@@ -230,6 +285,9 @@ const MediaPicker = () => {
       selectedItem?.scale,
       selectedItem?.translateX,
       selectedItem?.translateY,
+      freestyleCrop,
+      cropperDimensions.width,
+      cropperDimensions.height,
     ]
   );
   const onCropped = useCallback(
@@ -244,6 +302,7 @@ const MediaPicker = () => {
                   scale: cropped.scale,
                   translateX: cropped.translateX,
                   translateY: cropped.translateY,
+                  ...(cropped.cropArea && { cropArea: cropped.cropArea }),
                 }
               : item
           );

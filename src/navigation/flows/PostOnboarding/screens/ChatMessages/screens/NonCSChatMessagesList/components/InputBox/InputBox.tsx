@@ -179,12 +179,14 @@ const InputBox = ({
     }
   };
   const onPressImageSend = (imagepath: string) => {
-    navigation.navigate('MediaCaption', {
-      localImage: imagepath,
-      onSubmitCaption: (caption) => {
-        sendImage(imagepath, caption);
-      },
-    });
+    setTimeout(() => {
+      navigation.navigate('MediaCaption', {
+        localImage: imagepath,
+        onSubmitCaption: (caption) => {
+          sendImage(imagepath, caption);
+        },
+      });
+    }, 1000);
   };
   const sendImage = (localImagePath: string, caption?: string) => {
     if (

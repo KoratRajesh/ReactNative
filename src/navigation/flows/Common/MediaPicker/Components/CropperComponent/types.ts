@@ -7,6 +7,12 @@ export interface CroppedData {
   translateX: number;
   translateY: number;
   scale: number;
+  cropArea?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
 }
 export interface Props {
   image: {
@@ -29,4 +35,11 @@ export interface Props {
   translationXRef: React.MutableRefObject<number>;
   translationYRef: React.MutableRefObject<number>;
   viewShotRef: React.MutableRefObject<ViewShot>;
+  freestyleCrop?: boolean;
+  initialCropArea?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
 }

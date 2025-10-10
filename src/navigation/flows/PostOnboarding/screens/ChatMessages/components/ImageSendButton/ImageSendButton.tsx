@@ -1,32 +1,38 @@
-import { Keyboard, Platform, Pressable } from 'react-native';
-import { Logger, getImageFromGallery } from '@utils';
+import { Keyboard, Pressable } from 'react-native';
+import { useCallback } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import type { CompositeNavigationProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
+import type { InternalChatMessagesScreenStackParamList } from '../../types';
+import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+
+type NavigationProp = CompositeNavigationProp<
+  NativeStackNavigationProp<InternalChatMessagesScreenStackParamList>,
+  NativeStackNavigationProp<PostOnboardingFlowStackParamList>
+>;
 
 const ImageSendButton = ({ onSend }: Props) => {
-  const sendImageFromGallery = async () => {
+  const navigation = useNavigation<NavigationProp>();
+
+  const sendImageFromGallery = useCallback(() => {
     Keyboard.dismiss();
 
-    try {
-      const image = await getImageFromGallery({
-        cropperOptions: {
-          ...(Platform.OS === 'ios' && {
-            height: 800,
-            width: 800,
-          }),
-        },
-      });
-      if (!image) return;
-      const localPath = image.path;
-      onSend(localPath);
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to pick image from gallery'),
-      });
-    }
-  };
+    navigation.navigate('MediaPicker', {
+      maxLimit: 1,
+      freestyleCrop: true,
+      isOnboarding: false,
+      onSelectPhotos: (photos: string[]) => {
+        console.log('Selected photos:', photos);
+        if (photos.length > 0) {
+          onSend(photos[0]);
+        }
+      },
+    });
+  }, [navigation, onSend]);
 
   return (
     <Pressable onPress={sendImageFromGallery}>

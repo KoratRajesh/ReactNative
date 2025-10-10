@@ -1,5 +1,6 @@
 const colors = {
   red: '#F0CEC7',
+  blackTransparent: 'rgba(0, 0, 0, 0.5)',
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   common: {
