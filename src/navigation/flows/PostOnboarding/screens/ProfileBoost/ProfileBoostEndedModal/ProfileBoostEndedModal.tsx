@@ -1,5 +1,6 @@
 import {
-  BaseButton,
+  Divider,
+  PrimaryButton,
   ProfileBoostIcon,
   StyledText,
   UptrendIcon,
@@ -32,7 +33,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { data: availableItems } = useFetchAvailableItems({});
   const boostProfileAvailable =
-    availableItems?.itemsAvailable?.boostProfile ?? 0 > 0;
+    (availableItems?.itemsAvailable?.boostProfile ?? 0) > 0;
 
   const { eligiblePlans } = useShortcutConfigInfo();
   const isShortcutAvailable = eligiblePlans?.length > 0;
@@ -110,13 +111,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
             width: Dimensions.get('screen').width - 40,
           }}
         >
-          <StyledText variant="h3">
-            {`${
-              matchCount > 0
-                ? `Profile boost is finished`
-                : `Your profile boost ended`
-            }`}
-          </StyledText>
+          <StyledText variant="h3">Your profile boost ended</StyledText>
           <View
             style={{
               flexDirection: 'row',
@@ -137,7 +132,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                 height: 44,
                 width: 44,
                 borderRadius: 22,
-                borderWidth: 1.2,
+                borderWidth: 2,
                 borderColor: colors.common.white,
                 left: -8,
               }}
@@ -145,7 +140,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
           </View>
           <View
             style={{
-              top: -12,
+              top: -10,
               backgroundColor: colors.greenShades.gShadesGreen_10,
               borderRadius: 20,
               borderWidth: 1.2,
@@ -159,7 +154,8 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
           >
             <UptrendIcon
               color={colors.greenShades.gShadesGreen_3}
-              size={dimensions[6]}
+              size={dimensions[4]}
+              strokeWidth={2}
             />
             <StyledText
               variant="b2-m"
@@ -170,20 +166,21 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
               {profileBoostData?.boostReachText}
             </StyledText>
           </View>
+          <View
+            style={{
+              paddingHorizontal: 16,
+              width: '100%',
+              paddingVertical: 12,
+            }}
+          >
+            <Divider color={colors.divider.dividerWhiteDiv} />
+          </View>
           {profileBoostData?.matches.length &&
           profileBoostData?.matches.length > 0 ? (
-            <>
-              <View
-                style={{
-                  width: '100%',
-                  height: 1,
-                  backgroundColor: colors.divider.dividerWhiteDiv,
-                  marginBottom: 20,
-                  marginTop: 12,
-                }}
-              />
-              <StyledText>
-                You got {profileBoostData?.matches.length} matches with boost
+            <View style={{ paddingTop: 8 }}>
+              <StyledText style={{ paddingHorizontal: 16 }}>
+                You got {profileBoostData?.matches.length} match
+                {profileBoostData?.matches.length > 1 ? 'es' : ''} with boost
               </StyledText>
               <View style={{ width: '100%', marginTop: 16, marginBottom: 32 }}>
                 <FlatList
@@ -205,7 +202,7 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                   )}
                 />
               </View>
-            </>
+            </View>
           ) : (
             <>
               <StyledText
@@ -245,35 +242,34 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
               <View style={{ height: 20 }} />
             </>
           )}
-          <BaseButton
-            icon={<ProfileBoostIcon />}
-            size="mdStreach"
-            label={
-              price
-                ? `${
-                    matchCount > 0 ? 'Get' : 'Retry'
-                  } rocket package for ₹${price}`
-                : `${matchCount > 0 ? 'Relaunch' : 'Retry'} Boost`
-            }
-            onPress={() => {
-              onDismiss();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.ProfileBoostRelaunchPopup,
-                eventName: 'Relaunch',
-                properties: {
-                  matches_via_boost: profileBoostData?.matches.length ?? 0,
-                  cta: matchCount > 0 ? 'relaunch_boost' : 'get_rocket_package',
-                },
-              });
-              if (boostProfileAvailable) {
-                navigation.navigate('UserProfile', {
-                  screen: 'UserProfileOverview',
-                  params: {
-                    openBoostProfile: true,
+          <View
+            style={{
+              width: '100%',
+              paddingHorizontal: 16,
+            }}
+          >
+            <PrimaryButton
+              icon={price ? null : <ProfileBoostIcon />}
+              size="lg"
+              label={
+                price
+                  ? `${
+                      matchCount > 0 ? 'Get' : 'Retry'
+                    } rocket package for ₹${price}`
+                  : `${matchCount > 0 ? 'Relaunch' : 'Retry'} boost`
+              }
+              onPress={() => {
+                onDismiss();
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.ProfileBoostRelaunchPopup,
+                  eventName: 'Relaunch',
+                  properties: {
+                    matches_via_boost: profileBoostData?.matches.length ?? 0,
+                    cta:
+                      matchCount > 0 ? 'relaunch_boost' : 'get_rocket_package',
                   },
                 });
-              } else {
-                if (isShortcutAvailable) {
+                if (price) {
                   navigation.navigate('Monetization', {
                     screen: 'ComboOfferScreen',
                     params: {
@@ -283,18 +279,27 @@ const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
                     },
                   });
                 } else {
-                  navigation.navigate('Monetization', {
-                    screen: 'Pricing',
-                    params: {
-                      groupType: 'BOOST_PROFILE',
-                      isSwipeable: true,
-                      source: 'Profile Boost Ended Modal',
-                    },
-                  });
+                  if (boostProfileAvailable) {
+                    navigation.navigate('UserProfile', {
+                      screen: 'UserProfileOverview',
+                      params: {
+                        openBoostProfile: true,
+                      },
+                    });
+                  } else {
+                    navigation.navigate('Monetization', {
+                      screen: 'Pricing',
+                      params: {
+                        groupType: 'BOOST_PROFILE',
+                        isSwipeable: true,
+                        source: 'Profile Boost Ended Modal',
+                      },
+                    });
+                  }
                 }
-              }
-            }}
-          />
+              }}
+            />
+          </View>
         </View>
       </View>
     </View>

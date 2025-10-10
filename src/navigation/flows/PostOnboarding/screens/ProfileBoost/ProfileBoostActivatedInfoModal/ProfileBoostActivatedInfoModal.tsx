@@ -2,8 +2,8 @@ import { Dimensions, Pressable, View } from 'react-native';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import { StyledText } from '@components';
-import { colors } from '@foundation';
+import { ClockIcon, CrossIcon, Divider, StyledText } from '@components';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
 const ProfileBoostActivatedInfoModal = ({
@@ -54,6 +54,23 @@ const ProfileBoostActivatedInfoModal = ({
             // overflow: 'hidden',
           }}
         >
+          <Pressable
+            style={{
+              position: 'absolute',
+              borderColor: colors.primary.blueShadesBlue_1,
+              borderRadius: borderRadii.full,
+              borderWidth: borderWidths.normal,
+              padding: dimensions[1.5],
+              transform: [{ scaleX: -1 }],
+              zIndex: 2,
+              right: 8,
+              top: 8,
+            }}
+            onPress={onDismiss}
+          >
+            <CrossIcon color={colors.common.white} size={dimensions[5]} />
+          </Pressable>
+
           <FastImage
             source={require('@images/profile-boost/boost-cloud.webp')}
             style={{
@@ -78,14 +95,14 @@ const ProfileBoostActivatedInfoModal = ({
               }}
             />
             <FastImage
-              source={require('@images/profile-boost/profile-boost-icon.webp')}
+              source={require('@images/common/boost.webp')}
               style={{
                 height: 40,
                 width: 40,
-                borderWidth: 1.2,
+                borderWidth: 2,
                 borderRadius: 20,
                 left: -8,
-                borderColor: colors.primary.blueShadesBlue_0,
+                borderColor: colors.common.white,
               }}
             />
           </View>
@@ -99,24 +116,33 @@ const ProfileBoostActivatedInfoModal = ({
               borderWidth: 1.2,
               backgroundColor: colors.greenShades.gShadesGreen_10,
               borderRadius: 20,
-              paddingHorizontal: 8,
-              paddingVertical: 4,
+              padding: 4,
             }}
           >
+            <ClockIcon
+              color={colors.greenShades.gShadesGreen_3}
+              isWithGradient={false}
+              size={16}
+            />
             <StyledText
               style={{
                 color: colors.greenShades.gShadesGreen_3,
               }}
             >
-              ⌛ {timeLeftInMinutes}m
+              {timeLeftInMinutes} min
             </StyledText>
+          </View>
+          <View
+            style={{ paddingHorizontal: 16, width: '100%', paddingVertical: 8 }}
+          >
+            <Divider color={colors.divider.dividerWhiteDiv} />
           </View>
           <StyledText
             variant="h4"
             style={{
               textAlign: 'left',
               width: '100%',
-              paddingLeft: 20,
+              paddingLeft: 16,
             }}
           >
             For better result:
@@ -153,9 +179,9 @@ export const ShortcutProfileTipsCard = ({ image, description }) => {
         backgroundColor: colors.primary.blueShadesBlue_10,
         borderRadius: 12,
         padding: 8,
-        gap: 12,
+        gap: 8,
         alignItems: 'center',
-        marginHorizontal: 20,
+        marginHorizontal: 16,
       }}
     >
       <FastImage

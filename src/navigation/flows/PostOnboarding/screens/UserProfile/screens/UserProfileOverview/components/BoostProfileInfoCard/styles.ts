@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   boostIcon: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    borderWidth: 1.2,
+    borderWidth: 2,
     height: 40,
     left: -8,
   },
@@ -37,12 +37,12 @@ const styles = StyleSheet.create({
     width: 40,
   },
   timeLeft: {
+    alignItems: 'center',
     borderRadius: 16,
     borderWidth: 1,
-  },
-  timeLeftText: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    padding: 4,
   },
 });
 

@@ -35,7 +35,8 @@ export type PremiumDiscountFlowSourceName =
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ComboOfferFlowSourceName =
   | 'Profile Landing Page'
-  | 'Profile Boost Relaunch Popup';
+  | 'Profile Boost Relaunch Popup'
+  | 'Purchase Page-Upsell Nudge';
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
 
