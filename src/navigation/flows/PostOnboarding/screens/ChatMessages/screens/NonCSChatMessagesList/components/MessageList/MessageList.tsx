@@ -3,6 +3,7 @@ import {
   AppState,
   AppStateStatus,
   FlatList,
+  Pressable,
   View,
 } from 'react-native';
 import {
@@ -18,7 +19,14 @@ import {
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
@@ -30,6 +38,7 @@ import { colors } from '@foundation';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import FastImage from '@d11/react-native-fast-image';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -48,6 +57,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       showAiPickupline,
       rematchInfo,
       _aiHelperCallback,
+      readReceiptOption,
+      showReceiptNudgeOnLastMsg = false,
     },
     listRef
   ) => {
@@ -147,6 +158,47 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
 
+    const lastMyMessageId = useMemo(() => {
+      if (!showReceiptNudgeOnLastMsg) return null;
+      if (!messages?.length) return null;
+      const lastMyMsg = messages.find((msg) => {
+        const raw = msg?.chatMessage;
+        if (!raw) return false;
+        try {
+          const json = JSON.parse(raw) as ChatMessage;
+          return json?.senderId === selfId;
+        } catch {
+          return false;
+        }
+      });
+      return lastMyMsg?.messageId ?? null;
+    }, [messages, selfId, showReceiptNudgeOnLastMsg]);
+
+    const readReceiptNudgeView = useMemo(() => {
+      if (!showReceiptNudgeOnLastMsg) return undefined;
+      return (
+        <Pressable
+          style={styles.readReceiptNudgeView}
+          onPress={() => readReceiptOption?.onPress('msg')}
+        >
+          <FastImage
+            source={require('@images/common/read-receipt-icon.webp')}
+            style={styles.readReceiptIcon}
+          />
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: readReceiptOption?.isPurchased
+                ? colors.primary.yaleBlue
+                : colors.typography.blueDisabled_2,
+            }}
+          >
+            {readReceiptOption?.belowMsgTitle ?? ''}
+          </StyledText>
+        </Pressable>
+      );
+    }, [readReceiptOption, showReceiptNudgeOnLastMsg]);
+
     const onRetry = async () => {
       console.log('retry');
     };
@@ -172,6 +224,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         };
 
         const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
+        const isMyLastMsg = item.messageId === lastMyMessageId;
         const messageWrapperStyle = {
           width: '100%',
           backgroundColor:
@@ -306,6 +359,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                readReceiptOption={readReceiptOption}
                 rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
@@ -326,6 +380,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 data={jsonMessage}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
+                readReceiptOption={readReceiptOption}
                 rematchInfo={rematchInfo}
                 selfUserId={selfId}
                 usermatchType={usermatchType}
@@ -394,6 +449,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   </StyledText>
                 </View>
               </Show>
+              <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
             </View>
           );
         }
@@ -407,6 +463,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               data={jsonMessage}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
+              readReceiptOption={readReceiptOption}
               rematchInfo={rematchInfo}
               selfUserId={selfId}
               usermatchType={usermatchType}
@@ -475,10 +532,12 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 </StyledText>
               </View>
             </Show>
+            <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
           </View>
         );
       },
       [
+        lastMyMessageId,
         highlightIndex,
         selfId,
         messages,
@@ -487,11 +546,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
+        readReceiptOption,
         rematchInfo,
         usermatchType,
         openReportSheets,
         showAiPickupline,
         openPickupLineSheet,
+        readReceiptNudgeView,
         onPressReply,
         lastReadTime,
         isReadReceiptEnabled,
@@ -701,6 +762,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     data={lastMessage!}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
+                    readReceiptOption={readReceiptOption}
                     rematchInfo={rematchInfo}
                     selfUserId={selfId}
                     usermatchType={usermatchType}

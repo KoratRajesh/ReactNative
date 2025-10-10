@@ -1,4 +1,4 @@
-import { colors, dimensions, stroke } from '@foundation';
+import { borderRadii, colors, dimensions, stroke } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -12,7 +12,20 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.background.arcticBlue,
     height: stroke['md'],
-    width: '100%',
+    marginHorizontal: dimensions[2],
+  },
+  getReadReceipts: { color: colors.background.tidalGreen },
+  getReadReceiptsView: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
+    padding: dimensions[3],
+  },
+  gradient: { ...StyleSheet.absoluteFillObject, borderRadius: borderRadii.md },
+  readReceiptIcon: {
+    aspectRatio: 1,
+    height: dimensions[6],
   },
 });
 

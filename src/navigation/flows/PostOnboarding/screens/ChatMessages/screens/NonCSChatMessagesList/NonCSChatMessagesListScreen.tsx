@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
+  ActivateReadReceiptsModal,
   AIAssistantResponseBottomSheet,
   CoachBottomSheet,
   DateSafetyModal,
@@ -126,6 +127,7 @@ import {
 } from './components/Genie/constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
+import { ReadReceiptOption } from './components/Message/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
@@ -143,6 +145,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const { data: purchasedItems } = useFetchAvailableItems();
+  const readReceiptBalance = useMemo(() => {
+    return purchasedItems?.itemsAvailable.readReceipt ?? 0;
+  }, [purchasedItems?.itemsAvailable.readReceipt]);
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
@@ -953,7 +958,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // Toast.show({
     //   type: 'successToast',
     //   text1: `Activated read receipts for this chatroom. ${
-    //     purchasedItems?.itemsAvailable.readReceipt - 1
+    //     readReceiptBalance - 1
     //   } left`,
     // });
   }, []);
@@ -1019,12 +1024,38 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
+  const onTapActivateReadReceipt = useCallback(async () => {
+    if (isReadReceiptEnabled) return;
+    if (canBuyReadReceipt) {
+      bottomMenuSheetRef.current?.dismiss();
+      if (readReceiptBalance > 0) {
+        setActivateReadReceiptsVisible(true);
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'READ_RECEIPT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+            source: 'Match Chatroom',
+          },
+        });
+      }
+    }
+  }, [
+    canBuyReadReceipt,
+    isReadReceiptEnabled,
+    navigation,
+    onPaymentSuccess,
+    readReceiptBalance,
+  ]);
+
   const onPressActivateReadReceipt = useCallback(async () => {
     setShowPaymentModal(false);
     if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
       bottomMenuSheetRef.current?.dismiss();
-      if ((purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0) {
+      if (readReceiptBalance > 0) {
         logChatroomEvents({
           eventName: 'Activate Read Receipt',
         });
@@ -1034,7 +1065,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         Toast.show({
           type: 'successToast',
           text1: `Activated read receipts for this chatroom. ${
-            (purchasedItems?.itemsAvailable.readReceipt ?? 0) - 1
+            readReceiptBalance - 1
           } left`,
         });
       } else {
@@ -1067,7 +1098,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     logChatroomEvents,
     navigation,
     onPaymentSuccess,
-    purchasedItems?.itemsAvailable.readReceipt,
+    readReceiptBalance,
   ]);
 
   const onDismissReadReceiptUnavailableModal = useCallback(() => {
@@ -1181,22 +1212,103 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   });
 
   const readReceiptState = useMemo(() => {
-    if (
-      (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
-      canBuyReadReceipt &&
-      !isReadReceiptEnabled
-    )
+    if (readReceiptBalance > 0 && canBuyReadReceipt && !isReadReceiptEnabled)
       return 'purchased';
     if (isReadReceiptEnabled) return 'activated';
     if (!canBuyReadReceipt) return 'disabled';
     if (!isReadReceiptEnabled && canBuyReadReceipt) return 'enabled';
 
     return 'disabled';
+  }, [canBuyReadReceipt, isReadReceiptEnabled, readReceiptBalance]);
+
+  const [activateReadReceiptsVisible, setActivateReadReceiptsVisible] =
+    useState(false);
+  const [readReceiptOption, setReadReceiptOption] = useState<
+    ReadReceiptOption | undefined
+  >(undefined);
+  const otherUserGender = fullOtherUserData?.otherUserProfile?.gender ?? '';
+
+  const onPressPopupReadReceipt = useCallback(
+    async (from: 'msg' | 'popup') => {
+      console.log(from);
+      if (isReadReceiptEnabled) return;
+      if (readReceiptBalance > 0) {
+        setActivateReadReceiptsVisible(true);
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'READ_RECEIPT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+            source: 'Match Chatroom',
+          },
+        });
+      }
+    },
+    [isReadReceiptEnabled, navigation, onPaymentSuccess, readReceiptBalance]
+  );
+
+  const onActiveReadReceipt = useCallback(async () => {
+    setActivateReadReceiptsVisible(false);
+    if (isReadReceiptEnabled) return;
+    if (readReceiptBalance > 0) {
+      setShowLoadingModal(true);
+      await activateReadReceipts({ chatroomId: chatRoomId });
+      setShowLoadingModal(false);
+      Toast.show({
+        type: 'successToast',
+        text1: `Activated read receipts for this chatroom. ${
+          readReceiptBalance - 1
+        } left`,
+      });
+    } else {
+      logChatroomEvents({
+        eventName: 'Get Read Receipts',
+      });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'READ_RECEIPT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+          source: 'Match Chatroom',
+        },
+      });
+    }
   }, [
-    canBuyReadReceipt,
+    activateReadReceipts,
+    chatRoomId,
     isReadReceiptEnabled,
-    purchasedItems?.itemsAvailable.readReceipt,
+    logChatroomEvents,
+    navigation,
+    onPaymentSuccess,
+    readReceiptBalance,
   ]);
+
+  useEffect(() => {
+    if (['activated', 'disabled'].includes(readReceiptState))
+      return setReadReceiptOption(undefined);
+    const pronounMap: Record<string, string> = {
+      'Non-Binary': 'they',
+      Female: 'she',
+      Male: 'he',
+    };
+    const belowMsgTitle =
+      readReceiptState === 'purchased'
+        ? 'Activate read receipt'
+        : 'Seen or not?';
+    const actionTitle =
+      readReceiptState === 'purchased'
+        ? 'Activate read receipt'
+        : `Did ${pronounMap[otherUserGender] ?? 'he'} read it?`;
+    setReadReceiptOption({
+      isPurchased: readReceiptState === 'purchased',
+      actionTitle,
+      belowMsgTitle,
+      onPress: onPressPopupReadReceipt,
+    });
+  }, [onPressPopupReadReceipt, otherUserGender, readReceiptState]);
 
   const onRestartAIConversation = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -1341,6 +1453,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const isSchmoozeStoriesChatRoom = useMemo(() => {
     return otherUserData?.userId === 18868;
   }, [otherUserData?.userId]);
+
+  const showLastMessageReadReceiptNudge =
+    !isDeleted &&
+    !isSchmoozeStoriesChatRoom &&
+    !isReadReceiptEnabled &&
+    canBuyReadReceipt &&
+    !showReadReceiptContainer &&
+    !showSecondReadReceiptNudge;
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1445,10 +1566,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 lastReadTime={otherUserData?.lastReadTime ?? 0}
                 openPickupLineSheet={_openPickupLineSheet}
                 otherUserName={otherUserData?.firstName ?? ''}
+                readReceiptOption={readReceiptOption}
                 rematchInfo={rematchInfo}
                 scrollToIndexOrOffset={scrollToIndexOrOffset}
                 selfId={selfUserId}
                 showAiPickupline={false}
+                showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
                 usermatchType={route.params.usermatchType}
                 onReportProfile={(data, meta) =>
                   onReportCallback(data, 'message', meta)
@@ -1478,10 +1601,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
                   openPickupLineSheet={_openPickupLineSheet}
                   otherUserName={otherUserData?.firstName ?? ''}
+                  readReceiptOption={readReceiptOption}
                   rematchInfo={rematchInfo}
                   scrollToIndexOrOffset={scrollToIndexOrOffset}
                   selfId={selfUserId}
                   showAiPickupline={false}
+                  showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
                   usermatchType={route.params.usermatchType}
                   onReportProfile={(data, meta) =>
                     onReportCallback(data, 'message', meta)
@@ -1600,7 +1725,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   ].includes(selfUserData[0]?.weMetState)
                 : false
             }
-            onPressActivateReadReceipt={onPressActivateReadReceipt}
+            onPressActivateReadReceipt={onTapActivateReadReceipt}
             onPressArchive={onPressArchive}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
@@ -1643,7 +1768,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         visible={showReadReceiptUnavailableModal}
       >
         <UnavailableReadReceiptInfo
-          totalReadReceipts={purchasedItems?.itemsAvailable.readReceipt ?? 0}
+          totalReadReceipts={readReceiptBalance}
           onDismiss={onDismissReadReceiptUnavailableModal}
         />
       </Modal>
@@ -1701,10 +1826,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
+        visible={activateReadReceiptsVisible}
+      >
+        <ActivateReadReceiptsModal
+          balance={readReceiptBalance}
+          onClose={() => setActivateReadReceiptsVisible(false)}
+          onPressActivateForThisChat={onActiveReadReceipt}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
         visible={showPaymentModal}
       >
         <PaymentSuccessInfoModal
-          balance={purchasedItems?.itemsAvailable.readReceipt ?? 0}
+          balance={readReceiptBalance}
           footerButtonTitle={`Activate for this chat`}
           groupType={'READ_RECEIPT'}
           title={paymentLabel.slice(0, paymentLabel.indexOf(' for ₹'))}

@@ -28,7 +28,7 @@ const ReadReceiptContainer = ({
             </StyledText>
           </StyledText>
           <Pressable style={styles.cross} onPress={onPressCrossIcon}>
-            <CrossIcon color={colors.primary.yaleBlue} size={20} />
+            <CrossIcon color={colors.typography.tDisabled} size={18} />
           </Pressable>
         </View>
       </Pressable>

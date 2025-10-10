@@ -1,10 +1,10 @@
-import { StyledText } from '@components';
-import { colors } from '@foundation';
+import { Show, StyledText } from '@components';
+import { borderRadii, colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
-const UnavailableReadReceiptInfo = ({ onDismiss }) => {
+const UnavailableReadReceiptInfo = ({ onDismiss, totalReadReceipts }) => {
   return (
     <Pressable
       style={{
@@ -22,7 +22,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
           backgroundColor: colors.common.white,
           borderRadius: 20,
           padding: 20,
-          gap: 12,
+          gap: 16,
           alignContent: 'center',
           alignItems: 'center',
         }}
@@ -56,14 +56,30 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
             </StyledText>
           </View>
         </View>
+        <Show when={totalReadReceipts > 0}>
+          <View
+            style={{
+              borderWidth: 0.8,
+              borderRadius: borderRadii.full,
+              paddingHorizontal: 8,
+              paddingVertical: 1,
+              borderColor: colors.greenShades.greenDull2,
+              backgroundColor: colors.greenShades.gShadesGreen_8,
+            }}
+          >
+            <StyledText
+              style={{ color: colors.greenShades.gShadesGreen_3 }}
+            >{`${totalReadReceipts} Left`}</StyledText>
+          </View>
+        </Show>
         <StyledText
           style={{
             textAlign: 'center',
             color: colors.typography.onyx,
           }}
         >
-          Read receipts are not available for this conversation. They have
-          turned this setting off in preference
+          Read receipts are not available for this chat, since your match has
+          turned it off in their settings.
         </StyledText>
       </View>
     </Pressable>
