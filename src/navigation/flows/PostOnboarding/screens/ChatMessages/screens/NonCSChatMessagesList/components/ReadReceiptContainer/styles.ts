@@ -14,14 +14,14 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
   },
   text: { color: colors.typography.vampireBlack, flex: 1, textAlign: 'center' },
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: 12,
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderRadius: 8,
     gap: 12,
     justifyContent: 'center',
     marginHorizontal: 20,

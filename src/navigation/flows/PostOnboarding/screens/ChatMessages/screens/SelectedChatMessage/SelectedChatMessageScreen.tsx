@@ -9,7 +9,7 @@ import {
   ReportMenuOption,
 } from './components';
 import { Dimensions, Pressable, View } from 'react-native';
-import { Show, StyledText } from '@components';
+import { ReadIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import { BubbleContent } from '../../components';
@@ -44,6 +44,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     isCommunityChat,
     enableNewLongPressUi,
     _aiHelperCallback,
+    readReceiptOption,
   } = route.params;
   const screenHeight = Dimensions.get('screen').height;
   const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
@@ -390,6 +391,26 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   }}
                 />
               </Show>
+              {isSentBySelf && readReceiptOption ? (
+                <Pressable
+                  style={{
+                    borderTopWidth: 1,
+                    borderTopColor: colors.divider.dividerWhiteDiv,
+                    paddingVertical: 12,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    gap: 8,
+                  }}
+                  onPress={() => {
+                    navigation.goBack();
+                    readReceiptOption.onPress('popup');
+                  }}
+                >
+                  <ReadIcon />
+                  <StyledText>{readReceiptOption.actionTitle}</StyledText>
+                </Pressable>
+              ) : null}
               <Show when={message.senderId !== 18868}>
                 <>
                   {isCommunityChat ? (

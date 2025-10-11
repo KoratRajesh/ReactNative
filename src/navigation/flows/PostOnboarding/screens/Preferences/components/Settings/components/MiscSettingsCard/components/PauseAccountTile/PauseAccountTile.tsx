@@ -25,7 +25,7 @@ const PauseAccountTile = () => {
   };
   return (
     <Tile
-      description="Your profile will not be shown to new people. You can still swipe memes and chat with your existing matches. "
+      description="Hide your profile from new people. You can still chat with current matches and swipe memes. "
       icon={<PauseAccountIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Pause Account"
