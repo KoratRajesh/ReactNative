@@ -10,6 +10,15 @@ const colorSchemes = {
     loaderColor: colors.common.white,
     disabledLoaderColor: colors.typography.blueDisabled,
   },
+  blueDiv: {
+    backgroundColor: colors.divider.dividerBlueDiv,
+    contentColor: colors.primary.yaleBlue,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    pressedBackgroundColor: colors.divider.dividerBlueDiv,
+    disabledContentColor: colors.typography.blueDisabled,
+    loaderColor: colors.primary.yaleBlue,
+    disabledLoaderColor: colors.typography.blueDisabled,
+  },
   white: {
     backgroundColor: colors.common.white,
     contentColor: colors.primary.yaleBlue,

@@ -44,7 +44,10 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
 import { PurchasableGroupTypes } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import TimerPrimaryButton from '@components/oasis/Button/PrimaryButton/TImerPrimaryButton';
 
+const OFFER_TIMER = 60;
 const ShortcutDropOff = ({
   onTapClose,
   screenDetails,
@@ -104,7 +107,10 @@ const ShortcutDropOff = ({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
       properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant:
+          baseplans.length === 1
+            ? 'PACKAGE_2_v1'
+            : abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -124,6 +130,7 @@ const ShortcutDropOff = ({
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
+    baseplans.length,
     flowName,
     openSuccessModal,
     refetchProfiles,
@@ -300,12 +307,14 @@ const ShortcutDropOff = ({
   }, [purchaseProducts]);
 
   const callBuyButtonEvent = useCallback(() => {
-    console.log(selectedBasePlan);
     AnalyticsManager.logEvent({
       eventType: EventEnum.ShortcutOfferScreen,
       eventName: 'Buy Button',
       properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant:
+          baseplans.length === 1
+            ? 'PACKAGE_2_v1'
+            : abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -316,12 +325,14 @@ const ShortcutDropOff = ({
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         source: flowName,
+        timer_status: timerStatus.current,
       },
     });
   }, [
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
+    baseplans.length,
     flowName,
     selectedBasePlan,
   ]);
@@ -399,7 +410,10 @@ const ShortcutDropOff = ({
         eventType: EventEnum.ShortcutOfferScreen,
         eventName: 'Offer Triggered',
         properties: {
-          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_variant:
+            baseplans.length === 1
+              ? 'PACKAGE_2_v1'
+              : abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           source: flowName,
@@ -412,6 +426,7 @@ const ShortcutDropOff = ({
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
+    baseplans.length,
     flowName,
     shortcutPlanOptions,
   ]);
@@ -469,57 +484,192 @@ const ShortcutDropOff = ({
     ]
   );
 
-  return (
-    <>
-      <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={onPressClose} />
-        <View style={styles.bottomContainer}>
-          <View>
-            <FastImage source={{ uri: bgUrl }} style={styles.headerImage} />
-            <Pressable style={styles.crossIcon} onPress={onPressClose}>
-              <CrossIcon
-                color={colors.common.white}
-                size={16}
-                strokeWidth={2}
+  const bHeader = `You unlocked a surprise offer! Get Top ${
+    selectedBasePlan?.labelCount ?? 5
+  } profiles specially curated for you`;
+  const singlePlanHighlightedText = [
+    String(selectedBasePlan?.labelCount ?? ''),
+    '₹',
+    String(selectedBasePlan?.price ?? ''),
+  ];
+
+  const [displayTime, setDisplayTime] = useState(OFFER_TIMER);
+  const [isTimerFinish, setIsTimerFinish] = useState(false);
+  const [removeTimer, setRemoveTimer] = useState(false);
+  const userPressClaimNow = useRef(false);
+
+  const callEventForCloseOrExpire = (forClose: boolean) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutOfferScreen,
+      eventName: forClose ? 'Close button' : 'Expired',
+      properties: {
+        screen_ab_exp_variant:
+          baseplans.length === 1
+            ? 'PACKAGE_2_v1'
+            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        source: flowName,
+      },
+    });
+  };
+
+  const timerStatus = useRef('active');
+  const onPressTimerButton = () => {
+    if (isTimerFinish) {
+      callEventForCloseOrExpire(true);
+      onPressClose();
+    } else {
+      if (userPressClaimNow.current) timerStatus.current = 'disabled';
+      userPressClaimNow.current = true;
+      setRemoveTimer(true);
+      setIsTimerFinish(false);
+      onPressBuyButton();
+    }
+  };
+
+  const onOfferExpired = () => {
+    if (!userPressClaimNow.current && !isTimerFinish) {
+      callEventForCloseOrExpire(false);
+      setIsTimerFinish(true);
+    }
+  };
+
+  const singlePlanUpsellView = (
+    <View style={styles.singlePlanUpsellWrapper}>
+      <Pressable style={styles.backgroundWrapper} onPress={onPressClose} />
+      <Pressable onPress={onPressClose}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/shortcut/half_rays.webp')}
+          style={styles.halfRays}
+        />
+      </Pressable>
+      <View style={styles.singlePlanInside}>
+        <LinearGradient
+          colors={['#000000', '#061928']}
+          style={styles.singlePlanGradientBg}
+        />
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/shortcut/just_for_you.webp')}
+          style={styles.justForYou}
+        />
+        <HighlightedText
+          color={colors.background.tidalGreen}
+          colorVariant="h3"
+          coloredWords={highlightedText}
+          normalColor={colors.background.arcticBlue}
+          style={styles.infoText}
+          text={isTimerFinish ? 'Offer expired' : bHeader}
+          variant="b-ultra"
+        />
+        <View style={styles.singlePlanBottom}>
+          <View style={{ paddingTop: 8, gap: 8 }}>
+            {!isTimerFinish && (
+              <LinearGradient
+                colors={['#03253A', '#093B5D']}
+                style={styles.singlePlanGradientBg}
               />
-            </Pressable>
-            <View style={styles.shortcutIconWrap}>
-              <FastImage
-                source={require('@images/shortcut/shortcut-Icon.webp')}
-                style={styles.shortcutIcon}
+            )}
+            {!isTimerFinish && (
+              <HighlightedText
+                color={colors.background.tidalGreen}
+                colorVariant="b-ultra"
+                coloredWords={singlePlanHighlightedText}
+                normalColor={colors.background.arcticBlue}
+                style={styles.infoText}
+                text={buttonLabel}
+                variant="b1"
               />
-              <Show when={discountText.length > 0}>
-                <StyledText style={styles.discountLabel} variant="h2">
-                  {discountText}
-                </StyledText>
-              </Show>
+            )}
+            <View>
+              <TimerPrimaryButton
+                label={isTimerFinish ? 'Close' : 'Claim now'}
+                progressDuration={removeTimer ? undefined : OFFER_TIMER}
+                variant="blueDiv"
+                icon={
+                  <FastImage
+                    source={require('@images/shortcut/shortcut_blue.webp')}
+                    style={styles.shortcutBlue}
+                  />
+                }
+                onPress={onPressTimerButton}
+                onTick={(timeLeft) => setDisplayTime(timeLeft)}
+                onTimerEnd={onOfferExpired}
+              />
             </View>
           </View>
-          <View style={styles.buttonWrap}>
-            <HighlightedText
-              backgroundColor={colors.greenShades.gShadesGreen_8}
-              color={colors.primary.blueShadesBlue_4}
-              colorVariant="h3"
-              coloredWords={highlightedText}
-              style={styles.infoText}
-              text={headerText}
-              variant="b-ultra"
-            />
-            <Show when={baseplans.length > 1}>
-              <PlanSection
-                baseplans={baseplans}
-                selectedPlan={selectedBasePlan}
-                onClickPlan={onClickPlan}
-              />
-            </Show>
-            <PrimaryButton
-              isLoading={loading}
-              label={buttonLabel}
-              onPress={onPressBuyButton}
-            />
-          </View>
+          <Show when={!removeTimer && !isTimerFinish}>
+            <StyledText style={styles.expiring} variant="c1-m">
+              {`Expiring in ${displayTime} sec`}
+            </StyledText>
+          </Show>
         </View>
       </View>
+    </View>
+  );
+
+  return (
+    <>
+      <Show fallback={singlePlanUpsellView} when={baseplans.length > 1}>
+        <View style={styles.wrapper}>
+          <Pressable style={styles.backgroundWrapper} onPress={onPressClose} />
+          <View style={styles.bottomContainer}>
+            <View>
+              <FastImage source={{ uri: bgUrl }} style={styles.headerImage} />
+              <Pressable style={styles.crossIcon} onPress={onPressClose}>
+                <CrossIcon
+                  color={colors.common.white}
+                  size={16}
+                  strokeWidth={2}
+                />
+              </Pressable>
+              <View style={styles.shortcutIconWrap}>
+                <FastImage
+                  source={require('@images/shortcut/shortcut-Icon.webp')}
+                  style={styles.shortcutIcon}
+                />
+                <Show when={discountText.length > 0}>
+                  <StyledText style={styles.discountLabel} variant="h2">
+                    {discountText}
+                  </StyledText>
+                </Show>
+              </View>
+            </View>
+            <View style={styles.buttonWrap}>
+              <HighlightedText
+                backgroundColor={colors.greenShades.gShadesGreen_8}
+                color={colors.primary.blueShadesBlue_4}
+                colorVariant="h3"
+                coloredWords={highlightedText}
+                style={styles.infoText}
+                text={headerText}
+                variant="b-ultra"
+              />
+              <Show when={baseplans.length > 1}>
+                <PlanSection
+                  baseplans={baseplans}
+                  selectedPlan={selectedBasePlan}
+                  onClickPlan={onClickPlan}
+                />
+              </Show>
+              <PrimaryButton
+                isLoading={loading}
+                label={buttonLabel}
+                onPress={onPressBuyButton}
+              />
+            </View>
+          </View>
+        </View>
+      </Show>
       {/* pending modal */}
       <PaymentPendingModal
         ref={pendingLottieRef}

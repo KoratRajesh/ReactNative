@@ -17,6 +17,9 @@ interface Props extends AccessibilityProps {
   textColor?: ColorValue;
   borderWidth?: number;
   customChild?: JSX.Element;
+  progressDuration?: number;
+  onTick?: (remaining: number) => void;
+  onTimerEnd?: () => void;
 }
 
 export type { Props, ButtonSize };
