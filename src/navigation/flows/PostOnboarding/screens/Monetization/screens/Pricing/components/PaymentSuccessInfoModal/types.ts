@@ -6,6 +6,9 @@ export type Props = {
   title?: string;
   message?: string;
   groupType: PurchasableGroupTypes | '';
+  balance?: number;
+  footerButtonTitle?: string;
+  onPressFooterButton?: () => void;
 };
 
 export type MetaInfoProps = {

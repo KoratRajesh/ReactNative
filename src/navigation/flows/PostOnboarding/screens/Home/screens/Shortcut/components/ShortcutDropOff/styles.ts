@@ -35,6 +35,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     top: -dimensions[2],
   },
+  expiring: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
+  },
+  greenText: {
+    color: colors.background.tidalGreen,
+  },
+  halfRays: {
+    height: 212,
+    width: '100%',
+  },
   headerImage: {
     aspectRatio: 346 / 251,
     width: '100%',
@@ -51,6 +62,13 @@ const styles = StyleSheet.create({
   },
   introducingText: {
     color: colors.greenShades.greenDull1,
+  },
+  justForYou: {
+    alignSelf: 'center',
+    aspectRatio: 88 / 117,
+    height: 117,
+    position: 'absolute',
+    top: -76,
   },
   plansWrapper: {
     flexDirection: 'row',
@@ -73,6 +91,10 @@ const styles = StyleSheet.create({
   shortCutTitle: {
     color: colors.background.tidalGreen,
   },
+  shortcutBlue: {
+    aspectRatio: 1,
+    height: 16,
+  },
   shortcutIcon: {
     aspectRatio: 1,
     height: dimensions[20],
@@ -84,6 +106,29 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     position: 'absolute',
+  },
+  singlePlanBottom: {
+    gap: dimensions[2],
+  },
+  singlePlanGradientBg: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.lg,
+  },
+  singlePlanInside: {
+    borderRadius: borderRadii.lg,
+    gap: dimensions[8],
+    marginHorizontal: dimensions[5],
+    paddingTop: 66,
+    padding: dimensions[5],
+  },
+  singlePlanUpsellWrapper: {
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
+    flex: 1,
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[10],
+  },
+  whiteText: {
+    color: colors.common.white,
   },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(80),
