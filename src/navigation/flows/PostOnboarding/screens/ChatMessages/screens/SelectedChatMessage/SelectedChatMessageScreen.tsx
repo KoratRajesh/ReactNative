@@ -57,7 +57,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           ? screenHeight * 0.3
           : screenHeight * 0.8
         : coordinates.pageY,
-    left: coordinates.pageX,
+    ...(isSentBySelf
+      ? { right: Dimensions.get('screen').width - coordinates.pageX - 150 }
+      : { left: coordinates.pageX }),
   };
 
   console.log('pageY', coordinates.pageY);
