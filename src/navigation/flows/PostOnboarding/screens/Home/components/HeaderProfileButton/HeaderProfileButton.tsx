@@ -7,6 +7,7 @@ import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
 import type { Props } from './types';
+import { dimensions } from '@foundation';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const anim = useRef(new Animated.Value(1));
@@ -41,7 +42,16 @@ const HeaderProfileButton = ({ onPress }: Props) => {
   );
 
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
+    <Pressable
+      style={styles.wrapper}
+      hitSlop={{
+        top: dimensions[2],
+        bottom: dimensions[2],
+        left: dimensions[2],
+        right: dimensions[2],
+      }}
+      onPress={onPress}
+    >
       {renderedIcon}
       {percentComplete == 100 ? null : (
         <Animated.View style={styles.percentWrapper}>

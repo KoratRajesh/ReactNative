@@ -38,6 +38,7 @@ const ChatGestureDetector = ({
     return {
       position: 'relative',
       transform: [{ translateX: translateX.value }],
+      minWidth: 150,
     };
   });
 

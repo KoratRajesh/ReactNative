@@ -26,6 +26,12 @@ const IconButton = ({
   showShadow = true,
   withBackground = false,
   hideBorder = false,
+  hitSlop = {
+    top: dimensions[0.5],
+    bottom: dimensions[0.5],
+    left: dimensions[0.5],
+    right: dimensions[0.5],
+  },
   ...props
 }: Props) => {
   const colors = colorSchemes[colorScheme];
@@ -65,7 +71,7 @@ const IconButton = ({
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
-      hitSlop={dimensions[4]}
+      hitSlop={hitSlop}
       testID={testID}
       style={[
         styles.wrapper,

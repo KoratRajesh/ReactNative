@@ -19,6 +19,12 @@ const AddPromptsHeader = ({ onPressBack, onPressHeader }: Props) => {
       <View style={[styles.gradient, wrapperStyle]}>
         <TopNavIconButton
           icon={<BackWithShaftIcon color={colors.primary.yaleBlue} />}
+          hitSlop={{
+            top: dimensions[2],
+            bottom: dimensions[2],
+            left: dimensions[2],
+            right: dimensions[2],
+          }}
           onPress={onPressBack}
         />
         <Pressable style={styles.header} onPress={onPressHeader}>

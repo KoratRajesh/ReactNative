@@ -285,6 +285,12 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             icon={
               <BackWithShaftIcon
                 color={colors.primary.yaleBlue}

@@ -17,6 +17,12 @@ interface Props extends AccessibilityProps {
   withBackground?: boolean;
   showShadow?: boolean;
   hideBorder?: boolean;
+  hitSlop?: {
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+  };
 }
 
 export type { Props, ButtonSize };
