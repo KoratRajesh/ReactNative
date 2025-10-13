@@ -831,15 +831,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   );
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
-  const openPopularModal = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    logEvent(
-      EventEnum.PopularProfile,
-      isFreeComplimentAvailable ? 'Appeared with Free Compliment' : 'Appeared'
-    );
-    isPopularOrFreeModalShown.current = true;
-    setIsPopularModalVisible(true);
-  }, [isFreeComplimentAvailable, logEvent]);
+  const openPopularModal = useCallback(
+    (opened_by_user: boolean) => {
+      setNudgePrompted(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      logEvent(
+        EventEnum.PopularProfile,
+        isFreeComplimentAvailable
+          ? 'Appeared with Free Compliment'
+          : 'Appeared',
+        { opened_by_user }
+      );
+      isPopularOrFreeModalShown.current = true;
+      setIsPopularModalVisible(true);
+    },
+    [isFreeComplimentAvailable, logEvent]
+  );
 
   const closePopularModal = useCallback(
     () => setIsPopularModalVisible(false),
@@ -1007,7 +1014,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         shortcutProfile === undefined &&
         type === 'schmooze'
       ) {
-        if (isFreeComplimentAvailable && timeSpent > TIME_SPENT_THRESHOLD) {
+        const isPopularProfile =
+          localMatchData?.otherUserProfile?.popularProfileMeta
+            ?.isPopularProfile ?? false;
+        if (isPopularProfile && !nudgePrompted) {
+          openPopularModal(false);
+          return;
+        } else if (
+          isFreeComplimentAvailable &&
+          timeSpent > TIME_SPENT_THRESHOLD
+        ) {
           openFreeCompModal();
           return;
         }
@@ -1123,6 +1139,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       initMutation,
       setMatchFeedbackNudge,
       isFreeComplimentAvailable,
+      openPopularModal,
       openFreeCompModal,
       shortcutProfile,
       localComplimentMeta?.nudgeShown,
@@ -1508,8 +1525,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onPressPopularTag = () => {
     logEvent(EventEnum.MatchRecCard, 'Clicked popular profile tag');
-    setNudgePrompted(true);
-    openPopularModal();
+    openPopularModal(true);
   };
   const popularClickLogicRef = useRef(false);
   useEffect(() => {
@@ -1517,8 +1533,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       const showPopularModal = route.params?.showPopularModal ?? false;
       popularClickLogicRef.current = true;
       if (showPopularModal) {
-        setNudgePrompted(true);
-        openPopularModal();
+        openPopularModal(true);
       }
     }
   }, [
