@@ -130,7 +130,12 @@ import {
   type InterventionQueryData,
 } from '@hooks';
 
-import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 
 import { useQueryClient } from '@providers';
 import {
@@ -539,7 +544,8 @@ const PostOnboardingFlow = () => {
           url: user.poseChallengeLog.url,
           type: 'image',
         }).then((filePath) => {
-          primitiveStorage.set(StorageKeys.UserPoseChallengeLogUrl, filePath);
+          console.log('>>filePath', filePath);
+          asyncStorage.setItem(StorageKeys.CachedReferenceImagePath, filePath);
         });
       }
     }

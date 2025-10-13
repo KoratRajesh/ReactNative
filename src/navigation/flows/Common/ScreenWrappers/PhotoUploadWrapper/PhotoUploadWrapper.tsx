@@ -41,6 +41,7 @@ import {
   PhotoApprovalModal,
   ProfileProgressBar,
 } from '@navigation/flows/Onboarding/components';
+import { StorageKeys, asyncStorage } from '@storage';
 import { borderRadii, colors, dimensions } from '@foundation';
 import firestore, {
   FirebaseFirestoreTypes,
@@ -104,6 +105,8 @@ const PhotoUploadScreen = ({
       humanFaceReviewState: data.humanFaceReviewState,
       gender: data.gender,
       dob: data.dob,
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
     }),
   });
   useEffect(() => {
@@ -434,14 +437,39 @@ const PhotoUploadScreen = ({
     ]
   );
 
+  const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
+
   const aiPhotoPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();
-    navigate('AiPhotoPickerInstructions', {
-      maxLimit: 6 - (selectedPhotos.size ?? 0),
-      openMediaPicker: openMediaPicker,
-      isOnboarding: true,
-    });
-  }, [openMediaPicker, selectedPhotos]);
+    if (
+      userData?.poseChallengeLog.url &&
+      userData?.poseChallengeLog.url.length > 0 &&
+      userData?.verificationState === 'VERIFIED'
+    ) {
+      const cachedReferencePhoto = await getCachedReferencePhoto();
+      navigate('ScanPhotos', {
+        referenceImage: cachedReferencePhoto,
+        maxLimit: 6 - (selectedPhotos.size ?? 0),
+        openMediaPicker: openMediaPicker,
+        isOnboarding: true,
+      });
+    } else {
+      navigate('AiPhotoPickerInstructions', {
+        maxLimit: 6 - (selectedPhotos.size ?? 0),
+        openMediaPicker: openMediaPicker,
+        isOnboarding: true,
+      });
+    }
+  }, [
+    openMediaPicker,
+    selectedPhotos,
+    userData?.poseChallengeLog.url,
+    userData?.verificationState,
+  ]);
 
   const galleryPress = useCallback(async () => {
     if (configData?.isCustomMediaPickerEnabled) {
