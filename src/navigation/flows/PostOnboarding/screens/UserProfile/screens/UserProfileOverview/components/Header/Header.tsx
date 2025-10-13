@@ -101,6 +101,12 @@ const Header = ({ opacity }: Props) => {
         <View style={styles.rightIconsWrapper}>
           <TopNavIconButton
             size="md"
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             icon={
               <BookmarkIcon
                 color={colors.primary.yaleBlue}
@@ -112,6 +118,12 @@ const Header = ({ opacity }: Props) => {
           />
           <TopNavIconButton
             size="md"
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             icon={
               <PreferenceIcon
                 color={colors.primary.yaleBlue}
