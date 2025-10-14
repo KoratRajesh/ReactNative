@@ -107,10 +107,7 @@ const ShortcutDropOff = ({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
       properties: {
-        screen_ab_exp_variant:
-          baseplans.length === 1
-            ? 'PACKAGE_2_v1'
-            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -130,7 +127,6 @@ const ShortcutDropOff = ({
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
-    baseplans.length,
     flowName,
     openSuccessModal,
     refetchProfiles,
@@ -311,10 +307,7 @@ const ShortcutDropOff = ({
       eventType: EventEnum.ShortcutOfferScreen,
       eventName: 'Buy Button',
       properties: {
-        screen_ab_exp_variant:
-          baseplans.length === 1
-            ? 'PACKAGE_2_v1'
-            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -332,7 +325,6 @@ const ShortcutDropOff = ({
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
-    baseplans.length,
     flowName,
     selectedBasePlan,
   ]);
@@ -410,10 +402,7 @@ const ShortcutDropOff = ({
         eventType: EventEnum.ShortcutOfferScreen,
         eventName: 'Offer Triggered',
         properties: {
-          screen_ab_exp_variant:
-            baseplans.length === 1
-              ? 'PACKAGE_2_v1'
-              : abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           source: flowName,
@@ -426,7 +415,6 @@ const ShortcutDropOff = ({
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
-    baseplans.length,
     flowName,
     shortcutPlanOptions,
   ]);
@@ -503,10 +491,7 @@ const ShortcutDropOff = ({
       eventType: EventEnum.ShortcutOfferScreen,
       eventName: forClose ? 'Close button' : 'Expired',
       properties: {
-        screen_ab_exp_variant:
-          baseplans.length === 1
-            ? 'PACKAGE_2_v1'
-            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
