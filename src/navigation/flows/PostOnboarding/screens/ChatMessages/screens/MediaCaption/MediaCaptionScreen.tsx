@@ -36,11 +36,10 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
       cropping: true,
       freeStyleCropEnabled: true,
       mediaType: 'photo',
-      path: localImage,
+      path: route.params.localImage,
     });
-    console.log(croppedImage);
     setLocalImage(croppedImage.path);
-  }, [localImage]);
+  }, [route.params.localImage]);
   return (
     <KeyboardAdjustableFrame>
       <ScreenFrame colors={gradients.primaryBlack}>
