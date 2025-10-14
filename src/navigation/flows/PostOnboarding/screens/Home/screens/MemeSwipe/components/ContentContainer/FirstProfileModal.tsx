@@ -161,6 +161,7 @@ export const MediaPlayer = React.memo(({ media }: { media: Media }) => {
         loop
         source={{ uri: media.url }}
         style={{ flex: 1 }}
+        resizeMode="contain"
       />
     );
   } else {
