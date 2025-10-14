@@ -1542,6 +1542,66 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     route.params?.showPopularModal,
     shortcutProfile,
   ]);
+  const openShortcutQuickActionRef = useRef(false);
+  useEffect(() => {
+    if (
+      !openShortcutQuickActionRef.current &&
+      localMatchData &&
+      shortcutProfile
+    ) {
+      const quickAction = route.params?.quickAction;
+      openShortcutQuickActionRef.current = true;
+      if (quickAction === 'ai-compliment') {
+        setTimeout(() => {
+          navigation.navigate('Compliment', {
+            startTime: Math.max(
+              screenStartTimeRef.current - totalBackgroundTime,
+              0
+            ),
+            index: 0,
+            section: 'PHOTO_DUMP',
+            flow: 'normal',
+            nudgePrompted,
+            profileID: profileId,
+            userProfile: shortcutProfile,
+            fromAICompliment: true,
+          });
+        }, 100);
+      } else if (quickAction === 'schmooze') {
+        setTimeout(() => {
+          reactToMatch('schmooze');
+        }, 100);
+      } else if (quickAction === 'supervibe') {
+        setTimeout(() => {
+          if (superLikeCount > 0) {
+            reactToMatch('superlike');
+          } else {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType: 'SUPERLIKE',
+                isSwipeable: false,
+                onSuccess: onPaymentSuccess,
+                source: 'Shortcut Nudge',
+              },
+            });
+          }
+        }, 100);
+      }
+    }
+  }, [
+    localMatchData,
+    navigation,
+    nudgePrompted,
+    onPaymentSuccess,
+    openPopularModal,
+    profileId,
+    reactToMatch,
+    route.params?.quickAction,
+    shortcutProfile,
+    superLikeCount,
+    totalBackgroundTime,
+  ]);
 
   useEffect(() => {
     if (pokeProfile) {

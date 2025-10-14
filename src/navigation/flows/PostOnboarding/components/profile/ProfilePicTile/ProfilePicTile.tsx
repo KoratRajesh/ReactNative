@@ -307,10 +307,16 @@ export const PopularTag = ({
   variant,
   isPopularShow = true,
   onPress,
+  title = 'Popular',
+  size = 'lg',
+  isHideIcon = false,
 }: {
+  title?: string;
   variant: 'blue' | 'green';
   isPopularShow?: boolean;
   onPress?: () => void;
+  size?: 'sm' | 'lg';
+  isHideIcon?: boolean;
 }) => {
   const badgeColor =
     variant === 'blue'
@@ -323,17 +329,19 @@ export const PopularTag = ({
       <View>
         <View style={[styles.popularBadge, { backgroundColor: badgeColor }]}>
           <View style={styles.popularBadgeInside}>
-            <UptrendIcon
-              color={colors.background.tidalGreen}
-              size={16}
-              strokeWidth={2}
-            />
+            <Show when={!isHideIcon}>
+              <UptrendIcon
+                color={colors.background.tidalGreen}
+                size={16}
+                strokeWidth={2}
+              />
+            </Show>
             <Show when={isPopularShow}>
               <StyledText
                 style={{ color: colors.background.tidalGreen }}
-                variant="b2-m"
+                variant={size === 'lg' ? 'b2-m' : 'c1-m'}
               >
-                Popular
+                {title}
               </StyledText>
             </Show>
           </View>
