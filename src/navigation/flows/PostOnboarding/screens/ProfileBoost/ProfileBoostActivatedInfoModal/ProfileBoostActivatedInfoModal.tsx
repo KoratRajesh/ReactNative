@@ -1,9 +1,9 @@
+import { ClockIcon, CrossIcon, Divider, StyledText } from '@components';
 import { Dimensions, Pressable, View } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import { ClockIcon, CrossIcon, Divider, StyledText } from '@components';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
 const ProfileBoostActivatedInfoModal = ({
@@ -18,7 +18,9 @@ const ProfileBoostActivatedInfoModal = ({
 
   const timeLeft =
     (profileBoostData && profileBoostData.profileBoostEndTs - Date.now()) ?? 0;
-  const timeLeftInMinutes = Math.floor(timeLeft / 1000 / 60);
+  const timeLeftInHours = Math.floor(timeLeft / 1000 / 60 / 60);
+  const timeLeftInMinutes = Math.floor((timeLeft / 1000 / 60) % 60);
+
   return (
     <Pressable
       style={{
@@ -129,7 +131,8 @@ const ProfileBoostActivatedInfoModal = ({
                 color: colors.greenShades.gShadesGreen_3,
               }}
             >
-              {timeLeftInMinutes} min
+              {timeLeftInHours > 0 ? `${timeLeftInHours} hr ` : ''}{' '}
+              {`${timeLeftInMinutes} min`}
             </StyledText>
           </View>
           <View
