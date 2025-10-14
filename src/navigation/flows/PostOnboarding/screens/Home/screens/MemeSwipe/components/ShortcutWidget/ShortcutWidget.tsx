@@ -7,7 +7,7 @@ import {
 } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
-import { StyledText } from '@components';
+import { PlusWithBgIcon, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useMemo } from 'react';
 
@@ -66,23 +66,28 @@ const ShortcutWidget = ({
             color: colors.divider.dividerDark,
           }}
         >
-          {'⏩ SHORTCUT'}
+          {'🚀 ROCKET PACKAGE'}
         </StyledText>
         <StyledText
           style={{ flexShrink: 1, color: colors.primary.blueShadesBlue_1 }}
           variant="b2-m"
         >
-          Skip the meme swiping, directly see profiles with Shortcut
+          Get Boost and Shortcut together at a special combo offer!
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@images/shortcut/shortcut-widget.webp')}
-        style={{
-          height: 60,
-          width: 80,
-        }}
-      />
+      <View style={{ flexDirection: 'row' }}>
+        <FastImage
+          source={require('@images/common/shortcut.webp')}
+          style={{ aspectRatio: 1, height: 36 }}
+        />
+        <View style={{ bottom: 10, left: 28, position: 'absolute', zIndex: 2 }}>
+          <PlusWithBgIcon size={16} />
+        </View>
+        <FastImage
+          source={require('@images/common/boost.webp')}
+          style={{ aspectRatio: 1, height: 36 }}
+        />
+      </View>
     </Pressable>
   );
 };
