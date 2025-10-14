@@ -1,5 +1,5 @@
 import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 import { TouchableOpacity, View } from 'react-native';
@@ -13,16 +13,22 @@ const Header = ({ navigateToPrevScreen, toCropper }: Props) => {
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
         <TopNavIconButton
           icon={
-            <BackWithShaftIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[4]}
-            />
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: colors.primary.yaleBlue,
+                borderRadius: borderRadii.full,
+                padding: dimensions[2],
+              }}
+            >
+              <BackWithShaftIcon
+                color={colors.background.white}
+                size={dimensions[4]}
+              />
+            </View>
           }
           onPress={navigateToPrevScreen}
         />
-        <StyledText style={styles.title} variant="h3">
-          Add caption
-        </StyledText>
       </View>
       <TouchableOpacity
         style={{ flexDirection: 'row', alignItems: 'center' }}
