@@ -1,5 +1,17 @@
-import { ProgressBar, StyledText } from '@components';
-import React, { useCallback, useEffect, useState } from 'react';
+import {
+  BottomSheetRef,
+  ProgressBar,
+  StyledText,
+  BottomSheet,
+} from '@components';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { getSnapShotQuery } from './firestore';
 import { useUserDetailsQuery } from '@hooks';
@@ -9,147 +21,244 @@ import { convertKeysToCamel } from '@utils/utility';
 import { borderRadii, colors, dimensions } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import { Logger } from '@utils';
+import FreeProductModal from './FreeProductModal';
+import FirstProfileModal from './FirstProfileModal';
+import AiProductModal from './AiProductModal';
 
-const Header = React.memo(() => {
-  const { data: userData } = useUserDetailsQuery({});
-  const [headerData, setHeaderData] = useState<HeaderDataProps | null>(null);
-  useEffect(() => {
-    if (userData?.userId) {
-      const query = getSnapShotQuery(userData?.userId);
-      if (!query) {
-        return;
+const Header = React.memo(
+  forwardRef<{}, { handleMemeSwipe: () => void }>((props, ref) => {
+    const freeProductModalRef = useRef<BottomSheetRef>(null);
+    const firstProfileBottomSheetRef = useRef<BottomSheetRef>(null);
+    const aiProductModalRef = useRef<BottomSheetRef>(null);
+    const { data: userData } = useUserDetailsQuery({});
+    const [headerData, setHeaderData] = useState<HeaderDataProps | null>(null);
+    const handleMemeSwipe = () => {
+      if (
+        headerData?.progressMeta?.onChangeAction?.type ===
+          actionTypeEnum.MEME_SWIPE &&
+        headerData.progressMeta.current >= 0
+      ) {
+        const _headerData = { ...headerData };
+        _headerData.progressMeta.current =
+          _headerData.progressMeta.current + _headerData.progressMeta.step || 1;
+        setHeaderData(_headerData);
       }
-      query.get().then((doc) => {
-        if (doc.exists()) {
-          const data = doc.data() as HeaderDataPropsRaw;
-          if (!data) {
-            return;
-          }
-          const result = convertKeysToCamel(data) as HeaderDataProps;
-          setHeaderData(result);
+    };
+    useImperativeHandle(ref, () => ({ handleMemeSwipe: handleMemeSwipe }));
+    useEffect(() => {
+      if (userData?.userId) {
+        const query = getSnapShotQuery(userData?.userId);
+        if (!query) {
+          return;
         }
-      });
-      const unsubscribe = query.onSnapshot(
-        (snapshot) => {
-          if (!snapshot.exists()) {
-            return;
+        query.get().then((doc) => {
+          if (doc.exists()) {
+            const data = doc.data() as HeaderDataPropsRaw;
+            if (!data) {
+              return;
+            }
+            const result = convertKeysToCamel(data) as HeaderDataProps;
+            setHeaderData(result);
           }
-          const data = snapshot.data() as HeaderDataPropsRaw;
-          if (!data) {
-            return;
+        });
+        const unsubscribe = query.onSnapshot(
+          (snapshot) => {
+            if (!snapshot.exists()) {
+              return;
+            }
+            const data = snapshot.data() as HeaderDataPropsRaw;
+            if (!data) {
+              return;
+            }
+            const result = convertKeysToCamel(data) as HeaderDataProps;
+            setHeaderData(result);
+          },
+          (error) => {
+            Logger.error({ error });
           }
-          const result = convertKeysToCamel(data) as HeaderDataProps;
-          setHeaderData(result);
-        },
-        (error) => {
-          Logger.error({ error });
-        }
-      );
-      return () => unsubscribe();
+        );
+        return () => unsubscribe();
+      }
+    }, [userData?.userId]);
+    const handleAction = useCallback(() => {
+      const { action } = headerData ?? {};
+      if (action?.type === actionTypeEnum.DEEPLINK) {
+        EventRegister.emit('deeplink', {
+          url: action.url ?? '',
+          componentId: 'MemeSwipe',
+        });
+      }
+    }, [headerData]);
+    if (!headerData) {
+      return null;
     }
-  }, [userData?.userId]);
-  const handleAction = useCallback(() => {
-    const { action } = headerData ?? {};
-    if (action?.type === actionTypeEnum.DEEPLINK) {
-      EventRegister.emit('deeplink', {
-        url: action.url ?? '',
-        componentId: 'MemeSwipe',
-      });
-    }
-  }, [headerData]);
-  if (!headerData) {
-    return null;
-  }
-  const { title, subtitle, images, imageIcon, progressMeta, action } =
-    headerData; // eslint-disable-line @typescript-eslint/no-unused-vars
-  console.log('>>data', headerData, userData?.userId);
-  return (
-    <TouchableOpacity
-      disabled={!action?.type}
-      style={{
-        backgroundColor: colors.primary.blueShadesBlue_11,
-        borderRadius: borderRadii.md,
-        padding: dimensions[2],
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        borderWidth: 1,
-        borderColor: colors.divider.dividerBlueDiv,
-      }}
-      onPress={handleAction}
-    >
-      {!!progressMeta && (
-        <ProgressBar
-          backgroundColor={colors.divider.dividerWhiteDiv}
-          progress={progressMeta?.current ?? 0}
-          variant="xs"
-        />
-      )}
-      <View
-        style={{
-          justifyContent: 'space-between',
-          flex: 1,
-          alignItems: 'flex-start',
-        }}
-      >
-        <StyledText
-          style={{ color: colors.typography.blueDivText }}
-          variant="b2-m"
-        >
-          {title}
-        </StyledText>
-        <StyledText
-          variant="b2-m"
+    const { title, subtitle, images, imageIcon, progressMeta, action } =
+      headerData; // eslint-disable-line @typescript-eslint/no-unused-vars
+    console.log('>>progressMeta', progressMeta);
+    return (
+      <>
+        <TouchableOpacity
+          disabled={!action?.type}
           style={{
-            color: colors.primary.blueShadesBlue_1,
-            flexShrink: 1,
-            marginTop: dimensions[1],
+            backgroundColor: colors.primary.blueShadesBlue_11,
+            borderRadius: borderRadii.md,
+            padding: dimensions[2],
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderColor: colors.divider.dividerBlueDiv,
+            overflow: 'hidden',
           }}
+          onPress={handleAction}
         >
-          {subtitle}
-        </StyledText>
-      </View>
-      <View>
-        {!!images.length && (
+          {!!progressMeta?.current && (
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+              }}
+            >
+              <ProgressBar
+                backgroundColor={colors.divider.dividerWhiteDiv}
+                progress={progressMeta?.current}
+                variant="xs"
+              />
+            </View>
+          )}
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: dimensions[2],
+              justifyContent: 'space-between',
+              flex: 1,
+              alignItems: 'flex-start',
             }}
           >
-            {images.map((image, index) => (
-              <FastImage
-                key={image + index.toString()}
-                resizeMode="cover"
-                source={{ uri: image }}
+            <StyledText
+              style={{ color: colors.typography.blueDivText }}
+              variant="b2-m"
+            >
+              {title}
+            </StyledText>
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.primary.blueShadesBlue_1,
+                flexShrink: 1,
+                marginTop: dimensions[1],
+              }}
+            >
+              {subtitle}
+            </StyledText>
+          </View>
+          <View>
+            {!!images.length && (
+              <View
                 style={{
-                  width: dimensions[10],
-                  height: dimensions[10],
-                  borderRadius: 20,
-                  marginLeft: index ? -dimensions[5] : 0,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: dimensions[2],
+                }}
+              >
+                {images.map((image, index) => (
+                  <FastImage
+                    key={image + index.toString()}
+                    resizeMode="cover"
+                    source={{ uri: image }}
+                    style={{
+                      width: dimensions[10],
+                      height: dimensions[10],
+                      borderRadius: 20,
+                      marginLeft: index ? -dimensions[5] : 0,
+                    }}
+                  />
+                ))}
+              </View>
+            )}
+            {!!imageIcon && (
+              <FastImage
+                source={{ uri: imageIcon }}
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: 10,
+                  position: 'absolute',
+                  left: dimensions[5],
+                  top: dimensions[5],
+                  bottom: -dimensions[2.5],
                 }}
               />
-            ))}
+            )}
           </View>
-        )}
-        {!!imageIcon && (
-          <FastImage
-            source={{ uri: imageIcon }}
-            style={{
-              width: dimensions[5],
-              height: dimensions[5],
-              borderRadius: 10,
-              position: 'absolute',
-              left: dimensions[5],
-              top: dimensions[5],
-              bottom: -dimensions[2.5],
+        </TouchableOpacity>
+        <BottomSheet
+          ref={freeProductModalRef}
+          disableBottomPadding
+          backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
+        >
+          <FreeProductModal
+            handleAction={handleAction}
+            data={{
+              genericHeaderImage: {
+                url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+              },
+              title:
+                'You have 1 FREE compliment. Guys respond better to compliments!',
+              subtitle: '1 compliment left',
+              info: {
+                title: 'Compliments are 3x more likely to get a match!',
+                icon: 'http://some url',
+              },
+              button: {
+                title: 'Get Compliment',
+                icon: 'http://some url',
+                action: {
+                  type: 'deeplink',
+                  url: 'schmooze://pricing',
+                },
+              },
             }}
           />
-        )}
-      </View>
-    </TouchableOpacity>
-  );
-});
+        </BottomSheet>
+        <BottomSheet ref={aiProductModalRef}>
+          <AiProductModal
+            data={{
+              title:
+                'Use “AI COMPLIMENT” for any profile recommendation who caught your eye 👀',
+              media: {
+                type: 'IMAGE',
+                url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+              },
+            }}
+          />
+        </BottomSheet>
+        <BottomSheet
+          ref={firstProfileBottomSheetRef}
+          disableBottomPadding
+          backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
+        >
+          <FirstProfileModal
+            handleAction={handleAction}
+            data={{
+              cta: {
+                text: 'know more',
+              },
+              title: 'First profile is a few swipes away',
+              subtitle:
+                'Every meme you swipe helps us find people who match your vibe. Keep swiping to see your first profile!',
+              imageLeft:
+                'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+              imageRight:
+                'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-male-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072940Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=81b09de938f2d9cb09bbb5b1d0b14ae01c184860de465331d1010044fd975b0f',
+            }}
+          />
+        </BottomSheet>
+      </>
+    );
+  })
+);
+
+Header.displayName = 'Header';
 
 export default Header;
