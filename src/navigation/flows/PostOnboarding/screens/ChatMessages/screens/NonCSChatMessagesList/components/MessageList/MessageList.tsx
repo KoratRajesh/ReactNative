@@ -15,7 +15,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Message as ChatMessage, DBMessage } from '@types';
+import { Message as ChatMessage, DBMessage, MatchActionType } from '@types';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -42,7 +42,378 @@ import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import React from 'react';
+import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
+import { ReadReceiptOption } from '../Message/types';
+type MessageItemProps = {
+  item: DBMessage;
+  index: number;
+  lastMyMessageId: string;
+  highlightIndex: number;
+  selfId: number;
+  messages: DBMessage[];
+  _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
+  avatarUrl: string;
+  chatRoomId: string;
+  isDeleted: boolean;
+  otherUserName: string;
+  readReceiptOption?: ReadReceiptOption;
+  rematchInfo?: string;
+  usermatchType?: MatchActionType;
+  openReportSheets: (messageId: string) => void;
+  showAiPickupline?: boolean;
+  openPickupLineSheet: () => void;
+  readReceiptNudgeView: React.FC;
+  onPressReply: (parentMessageId: string) => void;
+  lastReadTime: number;
+  isReadReceiptEnabled: boolean;
+};
+const MessageItem = React.memo(
+  ({
+    item,
+    index,
+    lastMyMessageId,
+    highlightIndex,
+    selfId,
+    messages,
+    _aiHelperCallback,
+    avatarUrl,
+    chatRoomId,
+    isDeleted,
+    otherUserName,
+    readReceiptOption,
+    rematchInfo,
+    usermatchType,
+    openReportSheets,
+    showAiPickupline,
+    openPickupLineSheet,
+    readReceiptNudgeView,
+    onPressReply,
+    lastReadTime,
+    isReadReceiptEnabled,
+  }: MessageItemProps) => {
+    const pressReply = () => {
+      onPressReply(parentMessageId);
+    };
+    const isLastMessage = index === 0;
+    const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
+    const isMyLastMsg = item.messageId === lastMyMessageId;
+    const messageWrapperStyle = {
+      width: '100%',
+      backgroundColor:
+        index === highlightIndex
+          ? colors.common.black + convertBase100ToHex(16)
+          : colors.common.transparent,
+      paddingLeft: ![
+        'askAQuestion',
+        'matchCompatibility',
+        'dateStamp',
+        'bffMatch',
+      ].includes(jsonMessage.type)
+        ? jsonMessage.senderId != selfId
+          ? 12
+          : 0
+        : 0,
+      paddingRight: ![
+        'askAQuestion',
+        'matchCompatibility',
+        'dateStamp',
+        'bffMatch',
+      ].includes(jsonMessage.type)
+        ? jsonMessage.senderId === selfId
+          ? 12
+          : 0
+        : 0,
+      gap: 12,
+      marginTop: 12,
+    };
+    const parentMessageId =
+      jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
+        ? jsonMessage.reply.messageId
+        : '';
+    const isDateStamp = item.type === 'dateStamp';
 
+    if (index === 0) {
+      markedSeenRef.current = false;
+      hasOtherUserSentMessage.current = false;
+      hasMarkedDelivered.current = false;
+    }
+
+    if ('senderId' in jsonMessage && 'createdAt' in jsonMessage) {
+      if (
+        jsonMessage.createdAt > lastReadTime &&
+        jsonMessage.senderId === selfId &&
+        !hasMarkedDelivered.current &&
+        isReadReceiptEnabled
+      ) {
+        jsonMessage.showDelivered = true;
+        hasMarkedDelivered.current = true;
+      }
+
+      if (jsonMessage.senderId !== selfId) {
+        hasOtherUserSentMessage.current = true;
+      }
+    }
+    const categorizeTimeDifference = (timestamp) => {
+      const now = Date.now(); // Current time in milliseconds
+      const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
+      const diffMinutes = Math.floor(differenceInSeconds / 60);
+      const diffHours = Math.floor(diffMinutes / 60);
+      const diffDays = Math.floor(diffHours / 24);
+      const diffMonths = Math.floor(diffDays / 30.44);
+      const diffYears = Math.floor(diffDays / 365.25);
+      if (differenceInSeconds < 60) {
+        return 'Seen now';
+      } else if (differenceInSeconds < 3600) {
+        // 60 minutes
+        return `Seen ${diffMinutes}m ago`;
+      } else if (differenceInSeconds < 86400) {
+        // 24 hours
+        return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
+      } else if (differenceInSeconds < 2592000) {
+        // 30 days
+        return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
+      } else if (differenceInSeconds < 31536000) {
+        // 12 months
+        return `Seen ${diffMonths} ${diffMonths > 1 ? 'months' : 'month'} ago`;
+      } else {
+        return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
+      }
+    };
+
+    // Check if the current message is on a different day than the previous one
+    const isNewDay =
+      (index < messages.length &&
+        !isDateStamp &&
+        !getIsOnSameDay(item.createdAt, messages[index + 1]?.createdAt ?? 0)) ||
+      item.type === 'matchCompatibility';
+    if ('senderId' in jsonMessage) {
+      if (index === 0) {
+        if (
+          lastReadTime > jsonMessage.createdAt &&
+          jsonMessage.senderId === selfId &&
+          !markedSeenRef.current &&
+          !hasOtherUserSentMessage.current &&
+          isReadReceiptEnabled
+        ) {
+          jsonMessage.showSeen = true;
+          jsonMessage.seenAt = lastReadTime;
+          markedSeenRef.current = true;
+        }
+      } else if (index != 0) {
+        if (
+          jsonMessage.senderId === selfId &&
+          !markedSeenRef.current &&
+          !hasOtherUserSentMessage.current
+        ) {
+          const time = jsonMessage.createdAt;
+
+          const hasNotReadNextMessage = lastReadTime > time;
+          if (hasNotReadNextMessage && isReadReceiptEnabled) {
+            jsonMessage.showSeen = true;
+            jsonMessage.seenAt = lastReadTime;
+            markedSeenRef.current = true;
+          }
+        }
+      }
+    }
+    if (isNewDay) {
+      const messageContent = (
+        <View style={messageWrapperStyle}>
+          <Message
+            enableNewLongPressUi
+            _aiHelperCallback={_aiHelperCallback}
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            isDeletedChatroom={isDeleted}
+            otherUserName={otherUserName ?? ''}
+            readReceiptOption={readReceiptOption}
+            rematchInfo={rematchInfo}
+            selfUserId={selfId}
+            usermatchType={usermatchType}
+            data={{
+              type: 'dateStamp',
+              time: item?.createdAt ?? 0,
+            }}
+            onClickAppAction={onClickAppAction}
+            onPressReply={pressReply}
+            onReportProfile={openReportSheets}
+            onRetry={onRetry}
+          />
+          <Message
+            enableNewLongPressUi
+            _aiHelperCallback={_aiHelperCallback}
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            data={jsonMessage}
+            isDeletedChatroom={isDeleted}
+            otherUserName={otherUserName ?? ''}
+            readReceiptOption={readReceiptOption}
+            rematchInfo={rematchInfo}
+            selfUserId={selfId}
+            usermatchType={usermatchType}
+            onClickAppAction={onClickAppAction}
+            onPressReply={pressReply}
+            onReportProfile={openReportSheets}
+            onRetry={onRetry}
+          />
+          {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
+            <PickupLineIntervention onPress={openPickupLineSheet} />
+          ) : null}
+          <Show
+            when={
+              'showDelivered' in jsonMessage &&
+              (jsonMessage.showDelivered ?? false)
+                ? jsonMessage.sendStatus === 'sent'
+                : false
+            }
+          >
+            <View
+              style={{
+                gap: 4,
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+                top: -4,
+              }}
+            >
+              <DeliveredIcon />
+              <StyledText
+                variant="c1-m"
+                style={{
+                  alignSelf: 'flex-end',
+                  color: colors.typography.onyx,
+                }}
+              >
+                Delivered
+              </StyledText>
+            </View>
+          </Show>
+          <Show
+            when={
+              'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
+                ? jsonMessage.sendStatus === 'sent'
+                : false
+            }
+          >
+            <View
+              style={{
+                gap: 4,
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+                top: -4,
+                right: 12,
+              }}
+            >
+              <ReadIcon />
+              <StyledText
+                variant="c1-m"
+                style={{
+                  alignSelf: 'flex-end',
+                  color: colors.typography.onyx,
+                }}
+              >
+                {'seenAt' in jsonMessage
+                  ? categorizeTimeDifference(jsonMessage.seenAt)
+                  : 0}
+              </StyledText>
+            </View>
+          </Show>
+          <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
+        </View>
+      );
+      if (isLastMessage) {
+        return <AnimatedView>{messageContent}</AnimatedView>;
+      }
+      return messageContent;
+    }
+    const messageContent = (
+      <View style={messageWrapperStyle}>
+        <Message
+          enableNewLongPressUi
+          _aiHelperCallback={_aiHelperCallback}
+          avatarUrl={avatarUrl}
+          chatRoomId={chatRoomId}
+          data={jsonMessage}
+          isDeletedChatroom={isDeleted}
+          otherUserName={otherUserName ?? ''}
+          readReceiptOption={readReceiptOption}
+          rematchInfo={rematchInfo}
+          selfUserId={selfId}
+          usermatchType={usermatchType}
+          onClickAppAction={onClickAppAction}
+          onPressReply={pressReply}
+          onReportProfile={openReportSheets}
+          onRetry={onRetry}
+        />
+        {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
+          <PickupLineIntervention onPress={openPickupLineSheet} />
+        ) : null}
+        <Show
+          when={
+            'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
+              ? jsonMessage.sendStatus === 'sent'
+              : false
+          }
+        >
+          <View
+            style={{
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+              top: 4,
+            }}
+          >
+            <ReadIcon />
+            <StyledText
+              variant="c1-m"
+              style={{
+                alignSelf: 'flex-end',
+                color: colors.typography.onyx,
+              }}
+            >
+              {'seenAt' in jsonMessage
+                ? categorizeTimeDifference(jsonMessage.seenAt)
+                : 0}
+            </StyledText>
+          </View>
+        </Show>
+        <Show
+          when={
+            'showDelivered' in jsonMessage &&
+            (jsonMessage.showDelivered ?? false)
+              ? jsonMessage.sendStatus === 'sent'
+              : false
+          }
+        >
+          <View
+            style={{
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+              top: -4,
+              right: 12,
+            }}
+          >
+            <DeliveredIcon />
+            <StyledText
+              variant="c1-m"
+              style={{
+                alignSelf: 'flex-end',
+                color: colors.typography.onyx,
+              }}
+            >
+              Delivered
+            </StyledText>
+          </View>
+        </Show>
+        <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
+      </View>
+    );
+    if (isLastMessage) {
+      return <AnimatedView>{messageContent}</AnimatedView>;
+    }
+    return messageContent;
+  }
+);
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
     {
@@ -226,355 +597,80 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [messages, scrollToIndexOrOffset]
     );
+    type MessageItemProps = {
+      item: DBMessage;
+      index: number;
+      lastMyMessageId: string;
+      highlightIndex: number;
+      selfId: number;
+      messages: DBMessage[];
+      _aiHelperCallback?: (
+        type: AIHelperCallbackEnum,
+        messageId: string
+      ) => void;
+      avatarUrl: string;
+      chatRoomId: string;
+      isDeleted: boolean;
+      otherUserName: string;
+      readReceiptOption?: ReadReceiptOption;
+      rematchInfo?: string;
+      usermatchType?: MatchActionType;
+      openReportSheets: (messageId: string) => void;
+      showAiPickupline?: boolean;
+      openPickupLineSheet: () => void;
+      readReceiptNudgeView: React.FC;
+      onPressReply: (parentMessageId: string) => void;
+      lastReadTime: number;
+      isReadReceiptEnabled: boolean;
+    };
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessage; index: number }) => {
-        const pressReply = () => {
-          onPressReply(parentMessageId);
-        };
-        const isLastMessage = index === 0;
-        const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
-        const isMyLastMsg = item.messageId === lastMyMessageId;
-        const messageWrapperStyle = {
-          width: '100%',
-          backgroundColor:
-            index === highlightIndex
-              ? colors.common.black + convertBase100ToHex(16)
-              : colors.common.transparent,
-          paddingLeft: ![
-            'askAQuestion',
-            'matchCompatibility',
-            'dateStamp',
-            'bffMatch',
-          ].includes(jsonMessage.type)
-            ? jsonMessage.senderId != selfId
-              ? 12
-              : 0
-            : 0,
-          paddingRight: ![
-            'askAQuestion',
-            'matchCompatibility',
-            'dateStamp',
-            'bffMatch',
-          ].includes(jsonMessage.type)
-            ? jsonMessage.senderId === selfId
-              ? 12
-              : 0
-            : 0,
-          gap: 12,
-          marginTop: 12,
-        };
-        const parentMessageId =
-          jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
-            ? jsonMessage.reply.messageId
-            : '';
-        const isDateStamp = item.type === 'dateStamp';
-
-        if (index === 0) {
-          markedSeenRef.current = false;
-          hasOtherUserSentMessage.current = false;
-          hasMarkedDelivered.current = false;
-        }
-
-        if ('senderId' in jsonMessage && 'createdAt' in jsonMessage) {
-          if (
-            jsonMessage.createdAt > lastReadTime &&
-            jsonMessage.senderId === selfId &&
-            !hasMarkedDelivered.current &&
-            isReadReceiptEnabled
-          ) {
-            jsonMessage.showDelivered = true;
-            hasMarkedDelivered.current = true;
-          }
-
-          if (jsonMessage.senderId !== selfId) {
-            hasOtherUserSentMessage.current = true;
-          }
-        }
-        const categorizeTimeDifference = (timestamp) => {
-          const now = Date.now(); // Current time in milliseconds
-          const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
-          const diffMinutes = Math.floor(differenceInSeconds / 60);
-          const diffHours = Math.floor(diffMinutes / 60);
-          const diffDays = Math.floor(diffHours / 24);
-          const diffMonths = Math.floor(diffDays / 30.44);
-          const diffYears = Math.floor(diffDays / 365.25);
-          if (differenceInSeconds < 60) {
-            return 'Seen now';
-          } else if (differenceInSeconds < 3600) {
-            // 60 minutes
-            return `Seen ${diffMinutes}m ago`;
-          } else if (differenceInSeconds < 86400) {
-            // 24 hours
-            return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
-          } else if (differenceInSeconds < 2592000) {
-            // 30 days
-            return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
-          } else if (differenceInSeconds < 31536000) {
-            // 12 months
-            return `Seen ${diffMonths} ${
-              diffMonths > 1 ? 'months' : 'month'
-            } ago`;
-          } else {
-            return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
-          }
-        };
-
-        // Check if the current message is on a different day than the previous one
-        const isNewDay =
-          (index < messages.length &&
-            !isDateStamp &&
-            !getIsOnSameDay(
-              item.createdAt,
-              messages[index + 1]?.createdAt ?? 0
-            )) ||
-          item.type === 'matchCompatibility';
-        if ('senderId' in jsonMessage) {
-          if (index === 0) {
-            if (
-              lastReadTime > jsonMessage.createdAt &&
-              jsonMessage.senderId === selfId &&
-              !markedSeenRef.current &&
-              !hasOtherUserSentMessage.current &&
-              isReadReceiptEnabled
-            ) {
-              jsonMessage.showSeen = true;
-              jsonMessage.seenAt = lastReadTime;
-              markedSeenRef.current = true;
-            }
-          } else if (index != 0) {
-            if (
-              jsonMessage.senderId === selfId &&
-              !markedSeenRef.current &&
-              !hasOtherUserSentMessage.current
-            ) {
-              const time = jsonMessage.createdAt;
-
-              const hasNotReadNextMessage = lastReadTime > time;
-              if (hasNotReadNextMessage && isReadReceiptEnabled) {
-                jsonMessage.showSeen = true;
-                jsonMessage.seenAt = lastReadTime;
-                markedSeenRef.current = true;
-              }
-            }
-          }
-        }
-        if (isNewDay) {
-          const messageContent = (
-            <View style={messageWrapperStyle}>
-              <Message
-                enableNewLongPressUi
-                _aiHelperCallback={_aiHelperCallback}
-                avatarUrl={avatarUrl}
-                chatRoomId={chatRoomId}
-                isDeletedChatroom={isDeleted}
-                otherUserName={otherUserName ?? ''}
-                readReceiptOption={readReceiptOption}
-                rematchInfo={rematchInfo}
-                selfUserId={selfId}
-                usermatchType={usermatchType}
-                data={{
-                  type: 'dateStamp',
-                  time: item?.createdAt ?? 0,
-                }}
-                onClickAppAction={onClickAppAction}
-                onPressReply={pressReply}
-                onReportProfile={openReportSheets}
-                onRetry={onRetry}
-              />
-              <Message
-                enableNewLongPressUi
-                _aiHelperCallback={_aiHelperCallback}
-                avatarUrl={avatarUrl}
-                chatRoomId={chatRoomId}
-                data={jsonMessage}
-                isDeletedChatroom={isDeleted}
-                otherUserName={otherUserName ?? ''}
-                readReceiptOption={readReceiptOption}
-                rematchInfo={rematchInfo}
-                selfUserId={selfId}
-                usermatchType={usermatchType}
-                onClickAppAction={onClickAppAction}
-                onPressReply={pressReply}
-                onReportProfile={openReportSheets}
-                onRetry={onRetry}
-              />
-              {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
-                <PickupLineIntervention onPress={openPickupLineSheet} />
-              ) : null}
-              <Show
-                when={
-                  'showDelivered' in jsonMessage &&
-                  (jsonMessage.showDelivered ?? false)
-                    ? jsonMessage.sendStatus === 'sent'
-                    : false
-                }
-              >
-                <View
-                  style={{
-                    gap: 4,
-                    flexDirection: 'row',
-                    justifyContent: 'flex-end',
-                    top: -4,
-                  }}
-                >
-                  <DeliveredIcon />
-                  <StyledText
-                    variant="c1-m"
-                    style={{
-                      alignSelf: 'flex-end',
-                      color: colors.typography.onyx,
-                    }}
-                  >
-                    Delivered
-                  </StyledText>
-                </View>
-              </Show>
-              <Show
-                when={
-                  'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
-                    ? jsonMessage.sendStatus === 'sent'
-                    : false
-                }
-              >
-                <View
-                  style={{
-                    gap: 4,
-                    flexDirection: 'row',
-                    justifyContent: 'flex-end',
-                    top: -4,
-                    right: 12,
-                  }}
-                >
-                  <ReadIcon />
-                  <StyledText
-                    variant="c1-m"
-                    style={{
-                      alignSelf: 'flex-end',
-                      color: colors.typography.onyx,
-                    }}
-                  >
-                    {'seenAt' in jsonMessage
-                      ? categorizeTimeDifference(jsonMessage.seenAt)
-                      : 0}
-                  </StyledText>
-                </View>
-              </Show>
-              <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
-            </View>
-          );
-          if (isLastMessage) {
-            return <AnimatedView>{messageContent}</AnimatedView>;
-          }
-          return messageContent;
-        }
-        const messageContent = (
-          <View style={messageWrapperStyle}>
-            <Message
-              enableNewLongPressUi
-              _aiHelperCallback={_aiHelperCallback}
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              data={jsonMessage}
-              isDeletedChatroom={isDeleted}
-              otherUserName={otherUserName ?? ''}
-              readReceiptOption={readReceiptOption}
-              rematchInfo={rematchInfo}
-              selfUserId={selfId}
-              usermatchType={usermatchType}
-              onClickAppAction={onClickAppAction}
-              onPressReply={pressReply}
-              onReportProfile={openReportSheets}
-              onRetry={onRetry}
-            />
-            {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
-              <PickupLineIntervention onPress={openPickupLineSheet} />
-            ) : null}
-            <Show
-              when={
-                'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
-                  ? jsonMessage.sendStatus === 'sent'
-                  : false
-              }
-            >
-              <View
-                style={{
-                  gap: 4,
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end',
-                  top: 4,
-                }}
-              >
-                <ReadIcon />
-                <StyledText
-                  variant="c1-m"
-                  style={{
-                    alignSelf: 'flex-end',
-                    color: colors.typography.onyx,
-                  }}
-                >
-                  {'seenAt' in jsonMessage
-                    ? categorizeTimeDifference(jsonMessage.seenAt)
-                    : 0}
-                </StyledText>
-              </View>
-            </Show>
-            <Show
-              when={
-                'showDelivered' in jsonMessage &&
-                (jsonMessage.showDelivered ?? false)
-                  ? jsonMessage.sendStatus === 'sent'
-                  : false
-              }
-            >
-              <View
-                style={{
-                  gap: 4,
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end',
-                  top: -4,
-                  right: 12,
-                }}
-              >
-                <DeliveredIcon />
-                <StyledText
-                  variant="c1-m"
-                  style={{
-                    alignSelf: 'flex-end',
-                    color: colors.typography.onyx,
-                  }}
-                >
-                  Delivered
-                </StyledText>
-              </View>
-            </Show>
-            <Show when={isMyLastMsg}>{readReceiptNudgeView}</Show>
-          </View>
+        return (
+          <MessageItem
+            item={item}
+            index={index}
+            lastMyMessageId={lastMyMessageId}
+            highlightIndex={highlightIndex}
+            selfId={selfId}
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            messages={messages}
+            _aiHelperCallback={_aiHelperCallback}
+            isDeleted={isDeleted}
+            otherUserName={otherUserName}
+            readReceiptOption={readReceiptOption}
+            rematchInfo={rematchInfo}
+            usermatchType={usermatchType}
+            openReportSheets={openReportSheets}
+            showAiPickupline={showAiPickupline}
+            openPickupLineSheet={openPickupLineSheet}
+            readReceiptNudgeView={readReceiptNudgeView}
+            onPressReply={onPressReply}
+            lastReadTime={lastReadTime}
+            isReadReceiptEnabled={isReadReceiptEnabled}
+          />
         );
-        if (isLastMessage) {
-          return <AnimatedView>{messageContent}</AnimatedView>;
-        }
-        return messageContent;
       },
       [
-        lastMyMessageId,
-        highlightIndex,
-        selfId,
-        messages,
         _aiHelperCallback,
         avatarUrl,
         chatRoomId,
+        highlightIndex,
         isDeleted,
+        isReadReceiptEnabled,
+        lastMyMessageId,
+        lastReadTime,
+        messages,
+        onPressReply,
+        openPickupLineSheet,
+        openReportSheets,
         otherUserName,
+        readReceiptNudgeView,
         readReceiptOption,
         rematchInfo,
-        usermatchType,
-        openReportSheets,
+        selfId,
         showAiPickupline,
-        openPickupLineSheet,
-        readReceiptNudgeView,
-        onPressReply,
-        lastReadTime,
-        isReadReceiptEnabled,
+        usermatchType,
       ]
     );
     const keyExtractor = (item) => {
