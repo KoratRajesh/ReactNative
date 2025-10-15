@@ -206,7 +206,7 @@ const DeepLinking = ({ children }: Props) => {
     const { name, data } = result; //eslint-disable-line @typescript-eslint/no-unused-vars
     if (name?.toLowerCase() == 'howtouseschmooze') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate(componentId, {
+      (navigation as any).navigate('BehaviorScore', {
         screen: 'HowToUseSchmooze',
         params: {
           ...data,

@@ -15,7 +15,14 @@ import React, {
 import { TouchableOpacity, View } from 'react-native';
 import { getSnapShotQuery } from './firestore';
 import { useUserDetailsQuery } from '@hooks';
-import { HeaderDataProps, HeaderDataPropsRaw, actionTypeEnum } from './types';
+import {
+  AiProductCopilotModalData,
+  FirstProfileModalData,
+  FreeProductModalData,
+  HeaderDataProps,
+  HeaderDataPropsRaw,
+  actionTypeEnum,
+} from './types';
 import { EventRegister } from 'react-native-event-listeners';
 import { convertKeysToCamel } from '@utils/utility';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -26,24 +33,34 @@ import FirstProfileModal from './FirstProfileModal';
 import AiProductModal from './AiProductModal';
 
 const Header = React.memo(
-  forwardRef<{}, { handleMemeSwipe: () => void }>((props, ref) => {
+  forwardRef<{ handleMemeSwipe: () => void }>((props, ref) => {
     const freeProductModalRef = useRef<BottomSheetRef>(null);
     const firstProfileBottomSheetRef = useRef<BottomSheetRef>(null);
     const aiProductModalRef = useRef<BottomSheetRef>(null);
     const { data: userData } = useUserDetailsQuery({});
     const [headerData, setHeaderData] = useState<HeaderDataProps | null>(null);
-    const handleMemeSwipe = () => {
+    const handleMemeSwipe = useCallback(() => {
       if (
         headerData?.progressMeta?.onChangeAction?.type ===
           actionTypeEnum.MEME_SWIPE &&
         headerData.progressMeta.current >= 0
       ) {
         const _headerData = { ...headerData };
-        _headerData.progressMeta.current =
-          _headerData.progressMeta.current + _headerData.progressMeta.step || 1;
+        const onePercent =
+          ((_headerData.progressMeta.final - _headerData.progressMeta.initial) /
+            100) *
+          (_headerData.progressMeta?.step || 1);
+        _headerData.progressMeta.current = Math.min(
+          _headerData.progressMeta.current + onePercent,
+          _headerData.progressMeta.final
+        );
         setHeaderData(_headerData);
       }
-    };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    useEffect(() => {
+      handleMemeSwipe();
+    }, [handleMemeSwipe]);
     useImperativeHandle(ref, () => ({ handleMemeSwipe: handleMemeSwipe }));
     useEffect(() => {
       if (userData?.userId) {
@@ -87,14 +104,22 @@ const Header = React.memo(
           url: action.url ?? '',
           componentId: 'MemeSwipe',
         });
+      } else if (action?.type === actionTypeEnum.OPEN_FIRST_PROFILE_MODAL) {
+        firstProfileBottomSheetRef.current?.present();
+      } else if (
+        action?.type === actionTypeEnum.OPEN_AI_PRODUCT_COPILOT_MODAL
+      ) {
+        aiProductModalRef.current?.present();
+      } else if (action?.type === actionTypeEnum.OPEN_FREE_PRODUCT_MODAL) {
+        freeProductModalRef.current?.present();
       }
     }, [headerData]);
+    console.log('>>headerData', headerData, userData?.userId); //TOOD  amir remove this
     if (!headerData) {
       return null;
     }
     const { title, subtitle, images, imageIcon, progressMeta, action } =
       headerData; // eslint-disable-line @typescript-eslint/no-unused-vars
-    console.log('>>progressMeta', progressMeta);
 
     return (
       <>
@@ -200,38 +225,42 @@ const Header = React.memo(
         >
           <FreeProductModal
             handleAction={handleAction}
-            data={{
-              genericHeaderImage: {
-                url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
-              },
-              title:
-                'You have 1 FREE compliment. Guys respond better to compliments!',
-              subtitle: '1 compliment left',
-              info: {
-                title: 'Compliments are 3x more likely to get a match!',
-                icon: 'http://some url',
-              },
-              button: {
-                title: 'Get Compliment',
-                icon: 'http://some url',
-                action: {
-                  type: 'deeplink',
-                  url: 'schmooze://pricing',
+            data={
+              (headerData.action?.data as FreeProductModalData) || {
+                genericHeaderImage: {
+                  url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
                 },
-              },
-            }}
+                title:
+                  'You have 1 FREE compliment. Guys respond better to compliments!',
+                subtitle: '1 compliment left',
+                info: {
+                  title: 'Compliments are 3x more likely to get a match!',
+                  icon: 'http://some url',
+                },
+                button: {
+                  title: 'Get Compliment',
+                  icon: 'http://some url',
+                  action: {
+                    type: 'deeplink',
+                    url: 'schmooze://pricing',
+                  },
+                },
+              }
+            }
           />
         </BottomSheet>
         <BottomSheet ref={aiProductModalRef}>
           <AiProductModal
-            data={{
-              title:
-                'Use “AI COMPLIMENT” for any profile recommendation who caught your eye 👀',
-              media: {
-                type: 'IMAGE',
-                url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
-              },
-            }}
+            data={
+              (headerData.action?.data as AiProductCopilotModalData) || {
+                title:
+                  'Use “AI COMPLIMENT” for any profile recommendation who caught your eye 👀',
+                media: {
+                  type: 'IMAGE',
+                  url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
+                },
+              }
+            }
           />
         </BottomSheet>
         <BottomSheet
@@ -243,7 +272,10 @@ const Header = React.memo(
             handleAction={handleAction}
             data={
               headerData.action?.data
-                ? { ...headerData.action.data, progressMeta: progressMeta }
+                ? ({
+                    ...headerData.action.data,
+                    progressMeta: progressMeta,
+                  } as FirstProfileModalData)
                 : {
                     cta: {
                       text: 'know more',
