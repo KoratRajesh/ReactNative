@@ -1,5 +1,6 @@
 import * as DeviceInfo from 'react-native-device-info';
 import * as RNUxcam from 'react-native-ux-cam';
+import JailMonkey from 'jail-monkey';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -1185,6 +1186,12 @@ const PostOnboardingFlow = () => {
         });
       }
     });
+    if (JailMonkey.isJailBroken()) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppInfo,
+        eventName: 'Jailbroken Device Detected',
+      });
+    }
     ContactsManager.syncContactsIfChanged(authToken ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
