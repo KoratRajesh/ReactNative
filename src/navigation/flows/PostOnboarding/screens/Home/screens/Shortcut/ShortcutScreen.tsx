@@ -726,7 +726,7 @@ const ShortcutProfilesScreen = ({
   }: {
     item: MatchProfile;
     showPopularModal?: boolean;
-    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe';
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   }) => {
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
@@ -1100,6 +1100,7 @@ const ShortcutProfilesScreen = ({
               onPressProfile({
                 item,
                 showPopularModal: showPopularBadge,
+                quickAction: showIsTheOne ? 'is-the-one' : undefined,
               })
             }
           />

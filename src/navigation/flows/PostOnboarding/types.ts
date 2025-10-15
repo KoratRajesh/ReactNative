@@ -162,7 +162,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
-    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe';
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -171,7 +171,7 @@ type PostOnboardingFlowStackParamList = {
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
     showPopularModal?: boolean;
-    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe';
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';

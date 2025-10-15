@@ -148,6 +148,11 @@ const MatchSuccessModal = lazy(() =>
     default: module.MatchSuccessModal,
   }))
 );
+const IsTheOneModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.IsTheOneModal,
+  }))
+);
 
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
@@ -1542,7 +1547,37 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     route.params?.showPopularModal,
     shortcutProfile,
   ]);
+
+  const onPressSuperlikeFromShortcut = useCallback(() => {
+    if (superLikeCount > 0) {
+      reactToMatch('superlike');
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SUPERLIKE',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+          source: 'Shortcut Nudge',
+        },
+      });
+    }
+  }, [navigation, onPaymentSuccess, reactToMatch, superLikeCount]);
+
+  const onDismissIsTheOneModal = useCallback(() => {
+    setIsTheOne(false);
+  }, []);
+  const onPressIsTheOneSupervibe = useCallback(() => {
+    setIsTheOne(false);
+    // logEvent(EventEnum.PopularProfile, 'superlike', {
+    //   has_balance: superLikeCount > 0,
+    // });
+    onPressSuperlikeFromShortcut();
+  }, [onPressSuperlikeFromShortcut]);
+
+  const [isTheOne, setIsTheOne] = useState(false);
   const openShortcutQuickActionRef = useRef(false);
+
   useEffect(() => {
     if (
       !openShortcutQuickActionRef.current &&
@@ -1551,7 +1586,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     ) {
       const quickAction = route.params?.quickAction;
       openShortcutQuickActionRef.current = true;
-      if (quickAction === 'ai-compliment') {
+      if (quickAction === 'is-the-one') {
+        setIsTheOne(true);
+      } else if (quickAction === 'ai-compliment') {
         setTimeout(() => {
           navigation.navigate('Compliment', {
             startTime: Math.max(
@@ -1573,19 +1610,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }, 100);
       } else if (quickAction === 'supervibe') {
         setTimeout(() => {
-          if (superLikeCount > 0) {
-            reactToMatch('superlike');
-          } else {
-            navigation.navigate('Monetization', {
-              screen: 'Pricing',
-              params: {
-                groupType: 'SUPERLIKE',
-                isSwipeable: false,
-                onSuccess: onPaymentSuccess,
-                source: 'Shortcut Nudge',
-              },
-            });
-          }
+          onPressSuperlikeFromShortcut();
         }, 100);
       }
     }
@@ -1594,6 +1619,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigation,
     nudgePrompted,
     onPaymentSuccess,
+    onPressSuperlikeFromShortcut,
     openPopularModal,
     profileId,
     reactToMatch,
@@ -1831,6 +1857,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isGet2xModalVisible={isGet2xModalVisible}
           isInvoiceModalVisible={isInvoiceModalVisible}
           isPopularModalVisible={isPopularModalVisible}
+          isTheOne={isTheOne}
           localMatchData={localMatchData}
           selfProfilePhoto={selfProfilePhoto}
           twoXMemeProfile={twoXMemeProfile}
@@ -1838,12 +1865,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
           onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
+          onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
           onOpen2xModal={onOpen2xModal}
           onPressCompliment={onPressCompliment}
           onPressFreeCompliment={onPressFreeCompliment}
           onPressGetTwoXProfiles={onPressGetTwoXProfiles}
           onPressSchmoozeAnyway={onPressSchmoozeAnyway}
+          onPressSendSupervibe={onPressIsTheOneSupervibe}
           onPressSupervibe={onPressSupervibe}
           onPressUseFreeCompliment={onPressUseFreeCompliment}
         />
@@ -2175,6 +2204,9 @@ const ModalProvider = React.memo(
     onPressUseFreeCompliment,
     onDismissInvoiceModal,
     twoXMemeProfile,
+    isTheOne,
+    onPressSendSupervibe,
+    onDismissIsTheOneModal,
   }: {
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
@@ -2197,6 +2229,9 @@ const ModalProvider = React.memo(
     onPressUseFreeCompliment: () => void;
     onDismissInvoiceModal: () => void;
     twoXMemeProfile: MatchProfile | undefined;
+    isTheOne: boolean;
+    onPressSendSupervibe: () => void;
+    onDismissIsTheOneModal: () => void;
   }) => {
     return (
       <>
@@ -2273,6 +2308,22 @@ const ModalProvider = React.memo(
                 onClose={onDismissInvoiceModal}
               />
             )}
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isTheOne}
+        >
+          <Suspense fallback={<View />}>
+            <IsTheOneModal
+              uri={
+                localMatchData?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
+              }
+              onDismiss={onDismissIsTheOneModal}
+              onPressSendSupervibe={onPressSendSupervibe}
+            />
           </Suspense>
         </Modal>
       </>
