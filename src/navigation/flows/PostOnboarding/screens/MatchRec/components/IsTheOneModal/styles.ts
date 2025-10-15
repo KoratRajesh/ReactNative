@@ -8,6 +8,8 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   bottomButton: {
+    alignItems: 'center',
+    alignSelf: 'center',
     backgroundColor: colors.primary.blueShadesBlue_11,
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.md,
@@ -15,7 +17,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
-    marginHorizontal: dimensions[8],
     paddingHorizontal: 16,
     paddingVertical: 12,
     width: 'auto',
@@ -36,14 +37,18 @@ const styles = StyleSheet.create({
   isTheOne: {
     aspectRatio: 222 / 96,
     height: 96,
-    marginTop: 30,
+    marginTop: 22,
   },
   profileImage: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
     position: 'absolute',
-    top: 68,
+    top: 60,
     width: dimensions[40],
+  },
+  supervibeIcon: {
+    aspectRatio: 1,
+    height: dimensions[4],
   },
   wrapper: {
     flex: 1,

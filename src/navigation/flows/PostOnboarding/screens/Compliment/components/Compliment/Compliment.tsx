@@ -15,7 +15,7 @@ import {
   StyledText,
 } from '@components';
 import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
@@ -210,7 +210,7 @@ const Compliment = ({
       );
       const initialHeights: Record<number, number> = {};
       apiData.forEach((_, index) => {
-        initialHeights[index] = 40;
+        initialHeights[index] = 56;
       });
       setInputHeights(initialHeights);
 
@@ -558,13 +558,24 @@ const Compliment = ({
           <Show
             when={showAiData}
             fallback={
-              <PrimaryButton
-                borderWidth={0}
-                icon={<BotIcon size={18} />}
-                label={useAiButtonTitle}
-                size="m2"
-                onPress={onTapMakeItBetter}
-              />
+              <Show
+                when={forPoke}
+                fallback={
+                  <PrimaryButton
+                    borderWidth={0}
+                    icon={<BotIcon size={18} />}
+                    label={useAiButtonTitle}
+                    size="m2"
+                    onPress={onTapMakeItBetter}
+                  />
+                }
+              >
+                <OutlineButton
+                  icon={<BotIcon color={colors.primary.yaleBlue} size={16} />}
+                  title={useAiButtonTitle}
+                  onPress={onTapMakeItBetter}
+                />
+              </Show>
             }
           >
             <View style={styles.pageInfoWrap}>
@@ -605,13 +616,26 @@ const Compliment = ({
                 </View>
               </Show>
               <Show when={retryCount < 2 && !isFetching}>
-                <PrimaryButton
-                  borderWidth={0}
-                  icon={<ReloadIcon size={12} />}
-                  label="Retry"
-                  size="m2"
-                  onPress={onRetry}
-                />
+                <Show
+                  when={forPoke}
+                  fallback={
+                    <PrimaryButton
+                      borderWidth={0}
+                      icon={<ReloadIcon size={12} />}
+                      label="Retry"
+                      size="m2"
+                      onPress={onRetry}
+                    />
+                  }
+                >
+                  <OutlineButton
+                    title={'Retry'}
+                    icon={
+                      <ReloadIcon color={colors.primary.yaleBlue} size={12} />
+                    }
+                    onPress={onRetry}
+                  />
+                </Show>
               </Show>
             </View>
           </Show>
@@ -625,29 +649,24 @@ const Compliment = ({
           onPress={callSendMessage}
         >
           {forPoke ? (
-            <View
-              style={[
-                styles.pokeButton,
-                !isEnabled && {
-                  borderColor: colors.divider.dividerBlueDiv,
-                },
-              ]}
-            >
-              <StyledText
-                variant="b2-m"
-                style={{
-                  color: !isEnabled
-                    ? colors.divider.dividerBlueDiv
-                    : colors.primary.yaleBlue,
-                }}
-              >
-                Poke
-              </StyledText>
-              <FastImage
-                source={require('@images/poke/poke.webp')}
-                style={{ height: 20, aspectRatio: 1 }}
-              />
-            </View>
+            <PrimaryButton
+              borderWidth={0}
+              iconPosition="right"
+              isDisabled={!isEnabled}
+              label="Poke"
+              size="m2"
+              icon={
+                <FastImage
+                  style={{ height: 16, aspectRatio: 1 }}
+                  source={
+                    isEnabled
+                      ? require('@images/poke/poke.webp')
+                      : require('@images/poke/disbled-poke.webp')
+                  }
+                />
+              }
+              onPress={onRetry}
+            />
           ) : (
             <Show
               when={messageLength > 0}
@@ -667,6 +686,25 @@ const Compliment = ({
         </Pressable>
       </View>
     </View>
+  );
+};
+
+const OutlineButton = ({
+  title,
+  icon,
+  onPress,
+}: {
+  title: string;
+  icon: JSX.Element;
+  onPress: () => void;
+}) => {
+  return (
+    <Pressable style={styles.pokeButton} onPress={onPress}>
+      {icon}
+      <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+        {title}
+      </StyledText>
+    </Pressable>
   );
 };
 

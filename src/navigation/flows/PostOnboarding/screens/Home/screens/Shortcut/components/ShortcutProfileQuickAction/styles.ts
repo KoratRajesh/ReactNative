@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   buttonWrap: {
     flexDirection: 'row',
     gap: dimensions[2],
-    padding: dimensions[2],
+    paddingVertical: dimensions[2],
   },
   crossButton: { position: 'absolute' },
   floatingButton: {

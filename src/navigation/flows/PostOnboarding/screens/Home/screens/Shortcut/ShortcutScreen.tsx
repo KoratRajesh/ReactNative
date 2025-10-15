@@ -728,6 +728,7 @@ const ShortcutProfilesScreen = ({
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   }) => {
+    setActiveModalId(null);
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
@@ -830,8 +831,8 @@ const ShortcutProfilesScreen = ({
   const userVarient =
     remoteConfig().getString('shortcut_quick_action_variant') || 'A';
   const showQuickAction = userVarient === 'A';
+  const [activeModalId, setActiveModalId] = useState<number | null>(null);
 
-  console.log('===>', userVarient);
   const renderItem = ({ item }: { item: MatchProfile }) => {
     const nameAge = `${item.otherUserProfile?.firstName ?? ''}, ${
       getAge(new Date(item.otherUserProfile?.dob)) ?? 0
@@ -884,8 +885,15 @@ const ShortcutProfilesScreen = ({
             <View style={styles.actionModal}>
               <Show when={showQuickAction}>
                 <ShortcutProfileQuickAction
+                  isModalVisible={
+                    activeModalId === item.otherUserProfile.userId
+                  }
+                  onCloseModal={() => setActiveModalId(null)}
                   onAIComplimentPress={() =>
                     onPressProfile({ item, quickAction: 'ai-compliment' })
+                  }
+                  onOpenModal={() =>
+                    setActiveModalId(item.otherUserProfile.userId)
                   }
                   onSchmoozePress={() =>
                     onPressProfile({ item, quickAction: 'schmooze' })

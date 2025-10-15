@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
 import Reanimated, {
@@ -30,6 +30,9 @@ const ActionModal = ({
   onSchmoozePress,
   onSupervibePress,
   onAIComplimentPress,
+  isModalVisible,
+  onOpenModal,
+  onCloseModal,
 }: Props) => {
   const opacity = useSharedValue(0);
   const scale = useSharedValue(1);
@@ -39,17 +42,17 @@ const ActionModal = ({
     () => [
       {
         key: 'Schmooze',
-        icon: require('@assets/images/common/memes.webp'),
+        icon: require('@assets/images/match-recommendation-screen/schmooze-blue.webp'),
         fn: onSchmoozePress,
       },
       {
         key: 'AI Compliment',
-        icon: require('@images/common/aibot.webp'),
+        icon: require('@assets/images/match-recommendation-screen/ai-compliment-blue.webp'),
         fn: onAIComplimentPress,
       },
       {
         key: 'Supervibe',
-        icon: require('@assets/images/chat-list-screen/matches.webp'),
+        icon: require('@assets/images/match-recommendation-screen/supervibe-blue.webp'),
         fn: onSupervibePress,
       },
     ],
@@ -114,10 +117,18 @@ const ActionModal = ({
   const onPressFloatingAction = useCallback(() => {
     if (isVisible.value) {
       hideActionModal();
+      onCloseModal?.();
     } else {
       showActionModal();
+      onOpenModal?.();
     }
-  }, [hideActionModal, isVisible.value, showActionModal]);
+  }, [
+    hideActionModal,
+    isVisible.value,
+    onCloseModal,
+    onOpenModal,
+    showActionModal,
+  ]);
 
   const onPressButton = useCallback(
     (fn: () => void) => {
@@ -126,6 +137,12 @@ const ActionModal = ({
     },
     [hideActionModal]
   );
+
+  useEffect(() => {
+    if (!isModalVisible) {
+      hideActionModal();
+    }
+  }, [hideActionModal, isModalVisible]);
 
   return (
     <View style={styles.wrapper}>
@@ -153,7 +170,7 @@ const ActionModal = ({
               <StyledText variant="b2-m">{key}</StyledText>
             </Pressable>
             {index < actionData.length - 1 && (
-              <Divider color={colors.monoVariants.chillGrey_1} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
             )}
           </View>
         ))}

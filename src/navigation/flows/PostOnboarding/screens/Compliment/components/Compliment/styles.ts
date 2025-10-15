@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thick,
-    gap: dimensions[4],
+    gap: dimensions[3],
     marginHorizontal: dimensions[2],
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],

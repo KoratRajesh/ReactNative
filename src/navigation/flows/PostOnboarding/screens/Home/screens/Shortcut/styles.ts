@@ -1,9 +1,10 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
+const dot_color = '#5DD8A0';
 const { width } = Dimensions.get('window');
 const NUM_COLUMNS = 2;
 const ITEM_WIDTH = (width - 58) / NUM_COLUMNS;
@@ -12,7 +13,7 @@ const styles = StyleSheet.create({
   actionModal: { flex: 1 },
   activeIndicatorDot: {
     aspectRatio: 1,
-    backgroundColor: colors.semantics.aquaGreen,
+    backgroundColor: dot_color,
     borderRadius: borderRadii.full,
     height: 5,
   },
@@ -54,10 +55,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   blurViewWrap: {
-    backgroundColor:
-      Platform.OS === 'ios'
-        ? colors.common.black + convertBase100ToHex(11)
-        : undefined,
+    backgroundColor: colors.common.black + convertBase100ToHex(15),
     gap: dimensions[2],
     padding: dimensions[3],
     paddingTop: dimensions[1.5],

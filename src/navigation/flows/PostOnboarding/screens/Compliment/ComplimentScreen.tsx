@@ -365,13 +365,20 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
+      from_shortcut: userProfile !== undefined,
+      has_compliment_balance:
+        (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+      has_supervibe_balance:
+        (availableItems?.itemsAvailable?.superlike ?? 0) > 0,
     };
   }, [
     availableItems?.itemsAvailable?.compliment,
+    availableItems?.itemsAvailable?.superlike,
     localMatch?.otherUserProfile,
     route.params.nudgePrompted,
     userDetails?.gender,
     userDetails?.userId,
+    userProfile,
   ]);
 
   const logComplementEvents = useCallback(

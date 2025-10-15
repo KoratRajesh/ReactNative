@@ -1,7 +1,7 @@
 import { View, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyledText, SupervibeIcon } from '@components';
+import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
@@ -39,7 +39,11 @@ const IsTheOneModal = ({ uri, onDismiss, onPressSendSupervibe }: Props) => {
             {title}
           </StyledText>
           <Pressable style={styles.bottomButton} onPress={onPressSendSupervibe}>
-            <SupervibeIcon color={colors.primary.yaleBlue} size={20} />
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/match-recommendation-screen/supervibe-outer.webp')}
+              style={styles.supervibeIcon}
+            />
             <StyledText style={{ color: colors.primary.yaleBlue }} variant="h4">
               {'Send Supervibe'}
             </StyledText>

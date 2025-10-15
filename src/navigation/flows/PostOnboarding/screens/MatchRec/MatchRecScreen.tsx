@@ -11,13 +11,13 @@ import {
   View,
 } from 'react-native';
 import {
+  BackWithShaftIcon,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   CenterModalRef,
-  CrossIcon,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
@@ -2055,7 +2055,7 @@ const Header = React.memo(
         <View style={[styles.headerWrapper, wrapperStyles]}>
           <Show when={showCloseButton}>
             <Pressable style={styles.closeButton} onPress={onTapClose}>
-              <CrossIcon color={colors.primary.yaleBlue} size={20} />
+              <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
             </Pressable>
           </Show>
           <OutlinedText variant="h2-pro">
