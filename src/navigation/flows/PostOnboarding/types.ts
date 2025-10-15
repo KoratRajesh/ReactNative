@@ -263,6 +263,14 @@ type PostOnboardingFlowStackParamList = {
     isPokeProfile?: boolean;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
+  PokeCompliment: {
+    section: SectionType;
+    index: number;
+    memes?: MatchUgcMemes[];
+    startTime: number;
+    userProfile: MatchProfile;
+    onClose?: () => void;
+  };
 };
 
 type ChatroomInterventionData = {

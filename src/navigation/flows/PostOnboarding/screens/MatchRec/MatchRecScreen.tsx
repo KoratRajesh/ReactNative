@@ -32,7 +32,6 @@ import type {
   PurchasableGroupTypes,
 } from '@types';
 import {
-  AvailableItemsQueryData,
   InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
@@ -75,7 +74,6 @@ import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCent
 import { MatchProfile } from '@api/v3/matches/types';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import { PokeMessage } from '../Home/screens/SchmoozedYouMatches/components/PokeSection';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
 import { ShortcutNudgeModal } from './components';
@@ -239,7 +237,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [matchList, profileId, route.params.type, shortcutProfile]);
 
   const ugcRef = useRef<BottomSheetRef>(null);
-  const sendPokeBottomSheetRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
   const schmoozedYouWithBoostRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
@@ -1726,7 +1723,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   );
 
   const onPokePress = useCallback(() => {
-    sendPokeBottomSheetRef.current?.present();
+    setTimeout(() => {
+      navigation.navigate('PokeCompliment', {
+        startTime: Math.max(
+          screenStartTimeRef.current - totalBackgroundTime,
+          0
+        ),
+        index: 0,
+        section: 'PHOTO_DUMP',
+        userProfile: localMatchData,
+      });
+    }, 100);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
       eventName: 'Poke',
@@ -1734,7 +1741,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         gender: initData?.gender,
       },
     });
-  }, [initData?.gender]);
+  }, [initData?.gender, localMatchData, navigation, totalBackgroundTime]);
+
   const dismissNoPokeConfirmationModal = useCallback(
     (confirm: 'confirm' | 'cancel') => {
       noPokeConfirmationRef.current?.dismiss();
@@ -1755,48 +1763,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       eventName: 'Do not Poke',
     });
   }, []);
-  const onPokeSend = useCallback(
-    (text: string) => {
-      if (!text) {
-        return;
-      }
-      text = text.trim();
-      const freshAvailableItems =
-        queryClient.getQueryData<AvailableItemsQueryData>(
-          QueryKeyGenerator.AvailableItems()
-        );
-      const pokeCount = freshAvailableItems?.itemsAvailable?.poke ?? 0;
 
-      if (pokeCount > 0) {
-        sendPokeMutation({
-          otherUserId: localMatchData?.otherUserProfile.userId ?? -1,
-          pokeNote: text,
-          isHidden: false,
-        });
-        setAction('poke');
-        sendPokeBottomSheetRef.current?.dismiss();
-      } else {
-        sendPokeBottomSheetRef.current?.dismiss();
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'POKE',
-            isSwipeable: false,
-            onSuccess: onPaymentSuccess,
-            source: 'Profilerec Poke',
-          },
-        });
-      }
-      Keyboard.dismiss();
-    },
-    [
-      localMatchData?.otherUserProfile.userId,
-      navigation,
-      onPaymentSuccess,
-      queryClient,
-      sendPokeMutation,
-    ]
-  );
   const removeFromPokeList = useCallback(() => {
     dismissNoPokeConfirmationModal('confirm');
     navigateToShortcutNextProfile();
@@ -2050,20 +2017,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           />
         </Suspense>
       </BottomModal>
-      {!!pokeProfile && (
-        <BottomSheet
-          ref={sendPokeBottomSheetRef}
-          android_keyboardInputMode="adjustPan"
-          keyboardBehavior="interactive"
-          keyboardBlurBehavior="restore"
-          style={{ paddingHorizontal: dimensions[4] }}
-        >
-          <PokeMessage
-            otherUserId={pokeProfile.otherUserProfile?.userId}
-            onSend={onPokeSend}
-          />
-        </BottomSheet>
-      )}
       <BottomSheet ref={aiComplimentGuideSheetRef}>
         <AiComplimentNudgeSheet
           name={localMatchData?.otherUserProfile?.firstName ?? ''}

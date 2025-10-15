@@ -66,6 +66,17 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
   },
+  pokeButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: 30,
+    borderWidth: 1.2,
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
   remainingCount: {
     color: colors.typography.blueDisabled_2,
     position: 'absolute',

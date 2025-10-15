@@ -14,7 +14,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { FlatList, Pressable, TextInput, View } from 'react-native';
+import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Props } from './types';
@@ -32,6 +32,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useAiComplimentNudgeSheet } from '../../hooks';
+import FastImage from '@d11/react-native-fast-image';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 // const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
@@ -41,6 +42,7 @@ const Compliment = ({
   showAICompliment,
   matchUserId,
   fromAICompliment,
+  forPoke = false,
 }: Props) => {
   const clubbedKey = QueryKeyGenerator.AIComplimentData(matchUserId);
   const { data: localComplimentData } = useLocalComplimentData();
@@ -496,6 +498,7 @@ const Compliment = ({
   }, [complimentList.length, currentIndex]);
 
   const callSendMessage = () => {
+    Keyboard.dismiss();
     onPressSend(complimentList[currentIndex]);
   };
 
@@ -530,6 +533,7 @@ const Compliment = ({
     }, 100);
   };
 
+  const isEnabled = !isFetching && messageLength > 0;
   return (
     <View style={styles.wrapper}>
       <FlatList
@@ -616,24 +620,50 @@ const Compliment = ({
           </Show>
         </Show>
         <Pressable
-          disabled={!isFetching && messageLength === 0}
+          disabled={!isEnabled}
           style={styles.iconView}
           onPress={callSendMessage}
         >
-          <Show
-            when={messageLength > 0}
-            fallback={
-              <InActiveComplimentIcon
-                color={colors.primary.blueShadesBlue_8}
+          {forPoke ? (
+            <View
+              style={[
+                styles.pokeButton,
+                !isEnabled && {
+                  borderColor: colors.divider.dividerBlueDiv,
+                },
+              ]}
+            >
+              <StyledText
+                variant="b2-m"
+                style={{
+                  color: !isEnabled
+                    ? colors.divider.dividerBlueDiv
+                    : colors.primary.yaleBlue,
+                }}
+              >
+                Poke
+              </StyledText>
+              <FastImage
+                source={require('@images/poke/poke.webp')}
+                style={{ height: 20, aspectRatio: 1 }}
+              />
+            </View>
+          ) : (
+            <Show
+              when={messageLength > 0}
+              fallback={
+                <InActiveComplimentIcon
+                  color={colors.primary.blueShadesBlue_8}
+                  size={dimensions[6]}
+                />
+              }
+            >
+              <ActiveComplimentIcon
+                color={colors.primary.yaleBlue}
                 size={dimensions[6]}
               />
-            }
-          >
-            <ActiveComplimentIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[6]}
-            />
-          </Show>
+            </Show>
+          )}
         </Pressable>
       </View>
     </View>

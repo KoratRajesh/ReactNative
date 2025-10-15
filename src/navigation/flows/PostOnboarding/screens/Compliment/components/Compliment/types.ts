@@ -3,6 +3,7 @@ export type Props = {
   showAICompliment: boolean;
   fromAICompliment: boolean;
   matchUserId: number;
+  forPoke?: boolean;
 };
 
 export type FocusRef = {
