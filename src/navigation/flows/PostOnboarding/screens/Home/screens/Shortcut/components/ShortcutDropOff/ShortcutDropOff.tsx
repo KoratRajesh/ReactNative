@@ -207,7 +207,7 @@ const ShortcutDropOff = ({
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
             offer_identifier: planDetails.offerIdentifier,
-            price: planDetails.price,
+            price: planDetails.price ?? 0,
             product_group_type: planDetails.groupType,
             product_sku_id: planDetails.productSkuId,
             product_type: planDetails.type,

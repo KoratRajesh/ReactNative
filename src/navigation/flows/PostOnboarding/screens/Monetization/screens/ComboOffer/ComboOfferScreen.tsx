@@ -199,7 +199,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
       base_plan_identifier:
         selectedPlans[index]?.productDetails?.basePlanIdentifier,
-      price: selectedPlans[index]?.price ?? 0,
+      price: selectedPlans[index]?.productDetails?.price ?? 0,
     });
     openSuccessModal();
   }, [
@@ -331,7 +331,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
             groupType: selectedPlans[index]?.productDetails?.groupType,
             reason: error ?? '',
             errorCode,
-            price: selectedPlans[index]?.price ?? 0,
+            price: selectedPlans[index]?.productDetails?.price ?? 0,
           });
           return;
         }
