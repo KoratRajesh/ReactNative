@@ -1,34 +1,37 @@
 import {
-  ComplimentItemData,
-  LocalComplimentData,
-  useGetAIComplimentQuery,
-  useLocalComplimentData,
-} from '@hooks';
-import {
   ActiveComplimentIcon,
   BotIcon,
+  ForwardIcon,
   InActiveComplimentIcon,
   PrimaryButton,
   ReloadIcon,
   Show,
   StyledText,
 } from '@components';
+import { AiComplimentMeta, SectionType } from '@api/v1';
+import {
+  AiComplimentModel,
+  EMPTY_AI_DATA,
+} from '@hooks/matchData/useGetAIComplimentQuery';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useGetAIComplimentQuery,
+  useLocalComplimentData,
+} from '@hooks';
 import { FlatList, Pressable, TextInput, View } from 'react-native';
+import { QueryKeyGenerator, debounce } from '@utils';
+import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import AnimatedLottieView from 'lottie-react-native';
 import { Props } from './types';
-import { colors, dimensions } from '@foundation';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useAiComplimentNudgeSheet } from '../../hooks';
 import { useQueryClient } from '@providers';
 import { useSharedValue } from 'react-native-reanimated';
-import Bullets from '@components/oasis/Carousel/Bullets';
-import { AiComplimentMeta, SectionType } from '@api/v1';
-import AnimatedLottieView from 'lottie-react-native';
-import { debounce, QueryKeyGenerator } from '@utils';
-import { AiComplimentModel } from '@hooks/matchData/useGetAIComplimentQuery';
-import { AnalyticsManager, EventEnum } from '@managers';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { useAiComplimentNudgeSheet } from '../../hooks';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 // const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
@@ -43,7 +46,6 @@ const Compliment = ({
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
 
-  const dummyInputRef = useRef<TextInput>(null);
   const inputRefs = useRef<Array<TextInput | null>>([]);
   const flatListRef = useRef<FlatList>(null);
   const prevKeyRef = useRef<string | null>(null);
@@ -80,6 +82,7 @@ const Compliment = ({
   const callApiForNewData = useCallback(
     (section: SectionType, apiMeta: AiComplimentMeta) => {
       console.log('call refetch api ==> ');
+      typingKeyRef.current = '';
       refetchWithParams(section, apiMeta);
     },
     [refetchWithParams]
@@ -149,6 +152,7 @@ const Compliment = ({
   );
 
   useEffect(() => {
+    if (isFetching) return;
     if (!localComplimentData) return;
     const { complimentData, id: section } =
       localComplimentData.currentCompliment;
@@ -161,6 +165,7 @@ const Compliment = ({
 
     const itemData = aiGeneratedData?.[section]?.[itemId];
     const apiData = itemData?.compliments ?? [];
+    const updatedList = itemData?.updatedList ?? [];
 
     if (prevKeyRef.current !== currentKey) {
       setUseAiButtonTitle('Use AI');
@@ -177,15 +182,27 @@ const Compliment = ({
     const indexRetryKey = `${section}-${itemId}-${retryCount}-${currentIndex}`;
     setShowAiData(apiData.length > 0);
 
-    if (apiData.length > 0 && typingKeyRef.current !== indexRetryKey) {
+    if (
+      (apiData.length > 0 || updatedList.length > 0) &&
+      typingKeyRef.current !== indexRetryKey
+    ) {
       const totalRetry = itemData?.retryCount ?? 0;
       typingKeyRef.current = indexRetryKey;
       setRetryCount(totalRetry);
+      const slicedApi = apiData.slice(0, totalRetry + 1);
+      const finalList = Array.from({
+        length: Math.max(slicedApi.length, updatedList.length),
+      }).map((_, i) =>
+        updatedList[i] && updatedList[i].trim() !== ''
+          ? updatedList[i]
+          : slicedApi[i] ?? ''
+      );
+
       const sliced = apiData.slice(0, totalRetry + 1);
       setComplimentList((prev) =>
-        JSON.stringify(prev) !== JSON.stringify(sliced)
-          ? sliced.length > 0
-            ? sliced
+        JSON.stringify(prev) !== JSON.stringify(finalList)
+          ? finalList.length > 0
+            ? finalList
             : ['']
           : prev
       );
@@ -220,6 +237,7 @@ const Compliment = ({
     currentIndex,
     fromAICompliment,
     getComplimentData,
+    isFetching,
     localComplimentData,
     retryCount,
     setAiTextInCurrentCompliment,
@@ -232,53 +250,61 @@ const Compliment = ({
         localComplimentData.complimentableSections
       );
       const currentCompliment = localComplimentData.currentCompliment;
-      const selectedSection = localComplimentData.currentCompliment.id;
+      if (!currentCompliment) return;
+      const selectedSection = currentCompliment.id;
       const updatedCompliment = {
         ...currentCompliment,
         complimentDraft: text,
       };
-      if (!currentCompliment) return;
+
       updatedMap.set(selectedSection, updatedCompliment);
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
-        (prev: LocalComplimentData) => {
-          return {
-            ...prev,
-            complimentableSections: updatedMap,
-            currentCompliment: updatedCompliment,
-          };
-        }
+        (prev: LocalComplimentData) => ({
+          ...prev,
+          complimentableSections: updatedMap,
+          currentCompliment: updatedCompliment,
+        })
       );
 
-      // const selectedAsset =
-      //   currentCompliment.complimentData?.complimentedOnAsset;
-      // if (!selectedAsset) return;
-      // const itemId = selectedAsset.id;
-      // queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
-      //   if (!prev) return prev;
-      //   const sectionData = prev[selectedSection];
-      //   if (!sectionData) return prev;
-      //   const item = sectionData[itemId];
-      //   if (!item) return prev;
-      //   const updatedEdited = Array.from(
-      //     { length: Math.max(item.edited?.length ?? 0, currentIndex + 1) },
-      //     (_, i) => item.edited?.[i] ?? ''
-      //   );
-      //   updatedEdited[currentIndex] = text;
+      const selectedAsset =
+        currentCompliment.complimentData?.complimentedOnAsset;
+      if (!selectedAsset) return;
+      const itemId = selectedAsset.id;
 
-      //   return {
-      //     ...prev,
-      //     [selectedSection]: {
-      //       ...sectionData,
-      //       [itemId]: {
-      //         ...item,
-      //         edited: updatedEdited,
-      //       },
-      //     },
-      //   };
-      // });
+      queryClient.setQueryData<AiComplimentModel>(clubbedKey, (prev) => {
+        const safePrev: AiComplimentModel = prev
+          ? { ...prev }
+          : JSON.parse(JSON.stringify(EMPTY_AI_DATA));
+
+        const sectionData = safePrev[selectedSection]
+          ? { ...safePrev[selectedSection] }
+          : {};
+        const item = sectionData[itemId] ?? {
+          compliments: [],
+          retryCount: 0,
+          updatedList: [],
+        };
+
+        const updatedList = Array.from(
+          { length: Math.max(item.updatedList?.length ?? 0, currentIndex + 1) },
+          (_, i) => item.updatedList?.[i] ?? ''
+        );
+        updatedList[currentIndex] = text;
+
+        return {
+          ...safePrev,
+          [selectedSection]: {
+            ...sectionData,
+            [itemId]: {
+              ...item,
+              updatedList,
+            },
+          },
+        };
+      });
     },
-    [localComplimentData, queryClient]
+    [clubbedKey, currentIndex, localComplimentData, queryClient]
   );
 
   const debouncedSetCompliment = debounce(
@@ -344,6 +370,9 @@ const Compliment = ({
       localComplimentData.currentCompliment;
     const selectedAsset = complimentData?.complimentedOnAsset;
     if (!selectedAsset) return;
+    const apiData =
+      aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
+    if (apiData.length === count) return;
 
     logEvent(EventEnum.RizzCenter, 'Retry Button', {
       compliment:
@@ -416,7 +445,7 @@ const Compliment = ({
             inputRefs.current[index] = ref;
           }}
           multiline
-          maxLength={COMPLIMENT_MAX_LENGTH}
+          maxLength={isFetching ? 0 : COMPLIMENT_MAX_LENGTH}
           numberOfLines={8}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.typography.tDisabled}
@@ -426,7 +455,8 @@ const Compliment = ({
             styles.input,
             {
               paddingRight: showLimitText ? 34 : 0,
-              minHeight: dynamicHeight,
+              minHeight: isFetching ? 46 : dynamicHeight,
+              opacity: isFetching ? 0 : 1,
             },
           ]}
           onChangeText={(text) => handleEditMessage(index, text)}
@@ -434,6 +464,15 @@ const Compliment = ({
             handleContentSizeChange(index, e.nativeEvent.contentSize.height)
           }
         />
+        <Show when={isFetching}>
+          <AnimatedLottieView
+            autoPlay
+            cacheComposition
+            loop
+            source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
+            style={styles.shimmerLottie}
+          />
+        </Show>
       </View>
     );
   };
@@ -464,7 +503,6 @@ const Compliment = ({
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
     if (viewableItems.length > 0) {
       const index = viewableItems[0].index ?? 0;
-      console.log(index);
       sharedActiveIndex.value = index;
       if (index !== currentIndex) {
         setCurrentIndex(index);
@@ -472,56 +510,45 @@ const Compliment = ({
     }
   }).current;
 
+  const onPressLeftArrow = () => {
+    const index = sharedActiveIndex.value - 1;
+    if (index >= 0) changeIndex(index);
+  };
+
+  const onPressRightArrow = () => {
+    const index = sharedActiveIndex.value + 1;
+    if (complimentList.length > index) changeIndex(index);
+  };
+
+  const changeIndex = (index: number) => {
+    setCurrentIndex(index);
+    setTimeout(() => {
+      flatListRef.current?.scrollToIndex({
+        index,
+        animated: true,
+      });
+    }, 100);
+  };
+
   return (
     <View style={styles.wrapper}>
-      <Show
-        when={!isFetching}
-        fallback={
-          <>
-            <TextInput
-              ref={dummyInputRef}
-              autoFocus
-              maxLength={0}
-              style={styles.dummyInput}
-            />
-            <AnimatedLottieView
-              autoPlay
-              cacheComposition
-              loop
-              source={require('@lottie/match-recommendation/ai-text-shimmer.json')}
-              style={styles.shimmerLottie}
-            />
-          </>
-        }
-      >
-        <FlatList
-          ref={flatListRef}
-          horizontal
-          pagingEnabled
-          data={complimentList}
-          extraData={currentIndex}
-          keyExtractor={(_, index) => index.toString()}
-          renderItem={renderItem}
-          showsHorizontalScrollIndicator={false}
-          viewabilityConfig={viewabilityConfig}
-          onViewableItemsChanged={onViewableItemsChanged}
-        />
-      </Show>
+      <FlatList
+        ref={flatListRef}
+        horizontal
+        pagingEnabled
+        data={complimentList}
+        extraData={currentIndex}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={renderItem}
+        showsHorizontalScrollIndicator={false}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
       {showLimitText ? (
         <StyledText style={styles.remainingCount} variant="b2-m">
           {COMPLIMENT_MAX_LENGTH - messageLength}
         </StyledText>
       ) : null}
-      <Show when={complimentList.length > 1 && showAICompliment}>
-        <View style={{ paddingTop: 4 }}>
-          <Bullets
-            activeIndex={sharedActiveIndex}
-            color={colors.typography.blueDisabled_2}
-            count={complimentList.length}
-            disabledColor={colors.divider.dividerBlueDiv}
-          />
-        </View>
-      </Show>
       <View style={styles.buttonsWrap}>
         <Show when={!isFetching && showAICompliment}>
           <Show
@@ -536,15 +563,53 @@ const Compliment = ({
               />
             }
           >
-            <Show when={retryCount < 2 && !isFetching}>
-              <PrimaryButton
-                borderWidth={0}
-                icon={<ReloadIcon size={12} />}
-                label="Retry"
-                size="m2"
-                onPress={onRetry}
-              />
-            </Show>
+            <View style={styles.pageInfoWrap}>
+              <Show
+                fallback={<View />}
+                when={complimentList.length > 1 && showAICompliment}
+              >
+                <View style={styles.pageInfoInside}>
+                  <Pressable
+                    style={styles.leftArrow}
+                    onPress={onPressLeftArrow}
+                  >
+                    <ForwardIcon
+                      size={14}
+                      color={
+                        currentIndex > 0
+                          ? colors.primary.yaleBlue
+                          : colors.divider.dividerBlueDiv
+                      }
+                    />
+                  </Pressable>
+                  <StyledText variant="b2-m">{`${currentIndex + 1}/${
+                    complimentList.length
+                  }`}</StyledText>
+                  <Pressable
+                    style={styles.rightArrow}
+                    onPress={onPressRightArrow}
+                  >
+                    <ForwardIcon
+                      size={14}
+                      color={
+                        currentIndex < complimentList.length - 1
+                          ? colors.primary.yaleBlue
+                          : colors.divider.dividerBlueDiv
+                      }
+                    />
+                  </Pressable>
+                </View>
+              </Show>
+              <Show when={retryCount < 2 && !isFetching}>
+                <PrimaryButton
+                  borderWidth={0}
+                  icon={<ReloadIcon size={12} />}
+                  label="Retry"
+                  size="m2"
+                  onPress={onRetry}
+                />
+              </Show>
+            </View>
           </Show>
           <Show when={retryCount < 2 && !isFetching}>
             <View style={styles.divider} />

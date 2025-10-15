@@ -5,6 +5,7 @@ import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useSignInStatus } from './auth';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -45,6 +46,11 @@ export type QueryData = {
   };
   showTwoXMemeModalActive: boolean;
   showNudgeShortcutIntervention: boolean;
+  showShortcutPurchaseDropOff: {
+    showIntervention: boolean;
+    screenDetails: FetchFlowProductsResponse;
+    highlightedWords: string[];
+  };
 };
 interface Options<TData>
   extends Omit<

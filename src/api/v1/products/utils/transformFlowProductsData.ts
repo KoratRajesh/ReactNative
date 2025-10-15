@@ -36,7 +36,18 @@ export const transformFlowDetailItems = (
         body: item.template_details?.other_meta?.body,
         bgUrl: item.template_details?.other_meta?.bg_url,
         headerUrl: item.template_details?.other_meta?.header_url,
+        highlightedWords: item.template_details?.other_meta?.highlighted_words,
       },
+      products: item.template_details?.products
+        ? item.template_details?.products.map((i) => ({
+            heroAssetUrl: i.hero_asset_url,
+            productName: i.product_name,
+            productDesc: i.product_desc,
+            iconAssetUrl: i.icon_asset_url,
+            includesQty: i.includes__qty,
+            includesUnit: i.includes__unit,
+          }))
+        : [],
     },
     productDetails: item.product_details.map((product: ProductDetailsRaw) => {
       return {

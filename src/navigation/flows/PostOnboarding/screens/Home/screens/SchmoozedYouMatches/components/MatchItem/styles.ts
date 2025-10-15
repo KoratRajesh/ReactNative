@@ -44,6 +44,11 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: dimensions[3],
     overflow: 'hidden',
   },
+  insideWrap: {
+    borderRadius: borderRadii.sm,
+    flex: 1,
+    overflow: 'hidden',
+  },
   matchActionWrapper: {
     width: imageWidth,
   },
@@ -52,8 +57,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   metaDataWrapper: {
-    borderRadius: dimensions[3],
-    bottom: 0,
+    aspectRatio,
     position: 'absolute',
     width: imageWidth,
   },
@@ -78,8 +82,8 @@ const styles = StyleSheet.create({
     aspectRatio,
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
-    margin: dimensions[2],
-    marginLeft: 12,
+    marginLeft: dimensions[4],
+    marginVertical: dimensions[2],
     width: imageWidth,
   },
 });

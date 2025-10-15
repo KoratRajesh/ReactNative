@@ -2,6 +2,13 @@ import * as Haptics from 'expo-haptics';
 
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ReanimatedAnimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -13,6 +20,91 @@ import styles from './styles';
 const { width } = Dimensions.get('window');
 const itemWidth = width - 40;
 const gap = 12;
+
+const ZoomableImage = ({ uri, style }) => {
+  const scale = useSharedValue(1);
+  const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
+  const savedScale = useSharedValue(1);
+  const savedTranslateX = useSharedValue(0);
+  const savedTranslateY = useSharedValue(0);
+
+  const panGesture = Gesture.Pan()
+    .maxPointers(1)
+    .shouldCancelWhenOutside(false)
+    .enabled(false)
+    .onStart(() => {
+      savedTranslateX.value = translateX.value;
+      savedTranslateY.value = translateY.value;
+    })
+    .onUpdate((event) => {
+      if (scale.value > 1.1) {
+        translateX.value = savedTranslateX.value + event.translationX;
+        translateY.value = savedTranslateY.value + event.translationY;
+      }
+    })
+    .onEnd(() => {
+      if (scale.value <= 1.1) {
+        translateX.value = withSpring(0);
+        translateY.value = withSpring(0);
+      } else {
+        const maxTranslate = (itemWidth * (scale.value - 1)) / 2;
+        if (Math.abs(translateX.value) > maxTranslate) {
+          translateX.value = withSpring(
+            translateX.value > 0 ? maxTranslate : -maxTranslate
+          );
+        }
+        if (Math.abs(translateY.value) > maxTranslate) {
+          translateY.value = withSpring(
+            translateY.value > 0 ? maxTranslate : -maxTranslate
+          );
+        }
+      }
+    });
+
+  const pinchGesture = Gesture.Pinch()
+    .onStart(() => {
+      savedScale.value = scale.value;
+    })
+    .onUpdate((event) => {
+      if (event.numberOfPointers >= 2) {
+        const newScale = savedScale.value * event.scale;
+        scale.value = Math.max(1, Math.min(3, newScale));
+
+        if (scale.value <= 1.1) {
+          translateX.value = withSpring(0);
+          translateY.value = withSpring(0);
+        }
+      }
+    })
+    .onEnd(() => {
+      scale.value = withTiming(1, { duration: 200 });
+      translateX.value = withTiming(0, { duration: 200 });
+      translateY.value = withTiming(0, { duration: 200 });
+    });
+
+  const composedGestures = Gesture.Simultaneous(pinchGesture, panGesture);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        { translateX: translateX.value },
+        { translateY: translateY.value },
+        { scale: scale.value },
+      ],
+    };
+  });
+
+  return (
+    <ReanimatedAnimated.View style={[style, { overflow: 'hidden' }]}>
+      <GestureDetector gesture={composedGestures}>
+        <ReanimatedAnimated.View style={animatedStyle}>
+          <FastImage source={{ uri }} style={style} />
+        </ReanimatedAnimated.View>
+      </GestureDetector>
+    </ReanimatedAnimated.View>
+  );
+};
 
 const PhotoDump = ({
   photos = [],
@@ -37,7 +129,7 @@ const PhotoDump = ({
   }, []);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
@@ -47,7 +139,9 @@ const PhotoDump = ({
       }, 1000);
     }
     return () => {
-      clearTimeout(timeout);
+      if (timeout) {
+        clearTimeout(timeout);
+      }
     };
   }, [index]);
 
@@ -58,8 +152,8 @@ const PhotoDump = ({
   }, [photos, index]);
 
   const renderTile = ({ item }) => (
-    <FastImage
-      source={{ uri: item.photoUrl }}
+    <ZoomableImage
+      uri={item.photoUrl}
       style={[
         styles.item,
         {
@@ -86,7 +180,6 @@ const PhotoDump = ({
   const onClickcompliment = () => {
     onTapCompliment(selectedIndex);
   };
-
   return (
     <View style={styles.wrap}>
       <Header

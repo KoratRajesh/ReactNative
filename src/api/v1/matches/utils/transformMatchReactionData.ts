@@ -122,6 +122,9 @@ const transformData = (data: ReactToMatchData) => {
     compliment_buy_drop_off_nudge_meta: data.complimentBuyDropOffNudgeMeta
       ? { nudge_shown: data.complimentBuyDropOffNudgeMeta.nudgeShown }
       : undefined,
+    boost_nudge_meta: data.boostNudgeMeta
+      ? { boost_nudge_flag: data.boostNudgeMeta.boostNudgeFlag }
+      : undefined,
   };
 
   return transformedData;

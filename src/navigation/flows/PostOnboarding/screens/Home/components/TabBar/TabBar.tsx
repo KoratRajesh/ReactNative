@@ -3,6 +3,9 @@ import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 import {
   useAIBotFeatureQuery,
+  useFetchInitData,
+  useInitDataMutation,
+  useProfileBoostQuery,
   useShortcutCurrentStatus,
   useShortcutTabVisible,
 } from '@hooks';
@@ -35,6 +38,12 @@ const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
   const shortcutCurrentStatus = useShortcutCurrentStatus();
+  const { mutate: initMutate } = useInitDataMutation();
+  const { data: configData } = useFetchInitData({});
+  const { data: profileBoostData } = useProfileBoostQuery({});
+  const hideNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
+  }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
 
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
@@ -57,9 +66,16 @@ const TabBar = ({ navigation, state }: Props) => {
         eventName: 'Pressed on tab',
         properties: {
           tab: route.name,
-          ...(isShortcutTab && { cta: shortcutCurrentStatus }),
+          ...(isShortcutTab && {
+            cta: shortcutCurrentStatus,
+            is_boost_active:
+              (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
+          }),
         },
       });
+      if (isShortcutTab && !hideNewTag) {
+        initMutate({ hideShortcutTabNewTag: true });
+      }
       if (route.name === 'AIBot') {
         const type = data?.chatroomDetails.chatroomType ?? '';
         AnalyticsManager.logEvent({
@@ -106,7 +122,7 @@ const TabBar = ({ navigation, state }: Props) => {
          */
         navigation.navigate({
           name: route.name,
-          merge: true,
+          merge: isShortcutTab ? false : true,
           params: undefined,
         });
       }

@@ -1,5 +1,14 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import {
   Chip,
   Divider,
   HighlightedText,
@@ -12,15 +21,6 @@ import {
   ProductDetails,
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
@@ -38,6 +38,7 @@ import {
   useOfferLimitMutation,
   usePurchaseDropOffMutation,
 } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -45,11 +46,10 @@ import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { Props } from './types';
+import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import styles from './styles';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import { useFocusEffect } from '@react-navigation/native';
-import { debounce } from '@utils';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
@@ -248,6 +248,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -266,7 +267,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: ProductFlow.PurchaseDropOffFlow,
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -281,7 +282,9 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
@@ -317,6 +320,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     (error: string, pending: boolean, errorCode: string) => {
       stopLoading();
       if (!error) return;
+      isPaymentInPending.current = pending;
       debouncedDropOff(errorCode);
       if (pending) {
         setPendingModalVisivle(true);

@@ -330,10 +330,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   };
 
   // useScreenCapture();
-
+  const openTimesVisitModal = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ThreeTimesVisitModal,
+      eventName: 'Appear',
+    });
+    shouldShowModal.current = false;
+    confirmationModalRef.current?.present();
+  }, []);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      if (shouldShowModal.current) {
+      const isPokeProfile = !!currentMatch?.matchUserActions?.pokeNote;
+
+      if (shouldShowModal.current && !isPokeProfile) {
         e.preventDefault();
         openTimesVisitModal();
       } else {
@@ -370,16 +379,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     return () => {
       listener();
     };
-  }, [currentMatch?.otherUserProfile.userId, navigation, queryClient]);
-
-  const openTimesVisitModal = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ThreeTimesVisitModal,
-      eventName: 'Appear',
-    });
-    shouldShowModal.current = false;
-    confirmationModalRef.current?.present();
-  };
+  }, [
+    currentMatch?.matchUserActions?.pokeNote,
+    currentMatch?.otherUserProfile.userId,
+    navigation,
+    openTimesVisitModal,
+    queryClient,
+  ]);
 
   const onPressCancel = () => {
     confirmationModalRef.current?.dismiss();

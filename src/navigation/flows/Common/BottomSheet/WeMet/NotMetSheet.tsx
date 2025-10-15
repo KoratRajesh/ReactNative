@@ -2,6 +2,7 @@ import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import React from 'react';
 
 const NotMetSheet = ({ profilePic, onDismiss }) => {
   return (
@@ -47,4 +48,4 @@ const NotMetSheet = ({ profilePic, onDismiss }) => {
   );
 };
 
-export default NotMetSheet;
+export default React.memo(NotMetSheet);

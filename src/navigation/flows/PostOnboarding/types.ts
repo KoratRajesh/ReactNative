@@ -161,6 +161,7 @@ type PostOnboardingFlowStackParamList = {
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
+    showPopularModal?: boolean;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -168,6 +169,7 @@ type PostOnboardingFlowStackParamList = {
     exhaustionProfileId?: number;
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
+    showPopularModal?: boolean;
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -176,7 +178,9 @@ type PostOnboardingFlowStackParamList = {
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
+    showPopularModal?: boolean;
   };
+
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;

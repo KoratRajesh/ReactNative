@@ -1,6 +1,6 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
@@ -52,6 +52,21 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: ITEM_WIDTH,
   },
+  boostIcon: {
+    aspectRatio: 1,
+    height: dimensions[7],
+  },
+  boostInfo: { color: colors.typography.onyx, flex: 1 },
+  boostInfoHeader: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginTop: dimensions[2],
+    padding: dimensions[2],
+  },
+  boostInfoHeaderInside: { flexDirection: 'row', gap: 2 },
   bottomInfo: { alignItems: 'center', gap: 32 },
   buttonWrapper: {
     alignItems: 'center',
@@ -63,7 +78,7 @@ const styles = StyleSheet.create({
   },
   cardTopWrap: {
     gap: 12,
-    height: '46%',
+    height: '42%',
     justifyContent: 'flex-end',
     width: '100%',
   },
@@ -147,17 +162,16 @@ const styles = StyleSheet.create({
   },
   infoHeaderWrap: {
     gap: dimensions[4],
-    paddingBottom: dimensions[2],
   },
   infoText: {
     color: colors.typography.onyx,
     textAlign: 'center',
   },
   infoWrap: {
-    gap: Platform.OS === 'android' ? dimensions[5] : dimensions[8],
-    height: '56%',
+    flex: 1,
+    gap: dimensions[5],
     paddingHorizontal: dimensions[5],
-    top: 64,
+    top: 60,
   },
   introducing: {
     color: colors.typography.blueDisabled_2,
@@ -205,6 +219,12 @@ const styles = StyleSheet.create({
   notifyMeWrap: { alignSelf: 'center', width: 180 },
   photo1: { transform: [{ rotate: '-8deg' }] },
   photo2: { transform: [{ rotate: '8deg' }] },
+  plusWrapper: {
+    bottom: 8,
+    left: 22,
+    position: 'absolute',
+    zIndex: 2,
+  },
   profileImage: {
     height: '100%',
     width: '100%',
@@ -263,19 +283,31 @@ const styles = StyleSheet.create({
     height: dimensions[22],
     position: 'absolute',
   },
+  shortcutIcon: {
+    aspectRatio: 1,
+    height: dimensions[7],
+  },
   shortcutIntroLottie: {
-    bottom: dimensions[29],
+    bottom: dimensions[25],
     height: dimensions[40],
     width: '100%',
   },
   swipeMore: { color: colors.typography.onyx, textAlign: 'center' },
-  titleInfo: { gap: 12, width: '100%' },
+  titleInfo: { gap: 8, width: '100%' },
   tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,
   verifiedIcon: {
     aspectRatio: 1,
     height: dimensions[3],
   },
+  viewBoost: {
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  viewBoostText: { color: colors.primary.yaleBlue },
   wrapper: {
     flex: 1,
   },

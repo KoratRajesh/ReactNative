@@ -6,10 +6,12 @@ import {
   Show,
   StyledText,
   Tooltip,
+  UptrendIcon,
 } from '@components';
 import type { MatchRecToolTipProps, Props } from './types';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ReactElement, useMemo, useReducer, useRef, useState } from 'react';
+import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 import { useAppAssets, useFetchInitData } from '@hooks';
 
@@ -56,8 +58,10 @@ const ProfilePicTile = ({
   onPressMatchRec,
   likeSectionButton,
   activityStatus,
-  isPokeProfile=false,
-  pokeNote
+  isPokeProfile = false,
+  pokeNote,
+  isPopularProfile,
+  onPressPopularTag,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -87,7 +91,8 @@ const ProfilePicTile = ({
     select: (data) => data.other['ugc-fc-badge'],
   });
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const showMatchRecNudge = useMemo(() => {
     if (compliment || pokeNote) return false;
@@ -176,7 +181,7 @@ const ProfilePicTile = ({
           </Show>
           {children}
         </LinearGradient>
-        <Show when={!!activityStatus}>
+        <Show when={!!activityStatus && !isPopularProfile}>
           <ActiveTag title={activityStatus ?? ''} />
         </Show>
         <Show when={!!likeSectionButton}>
@@ -197,6 +202,9 @@ const ProfilePicTile = ({
             }
           />
         </Pressable>
+      </Show>
+      <Show when={isPopularProfile}>
+        <PopularTag variant={variant} onPress={onPressPopularTag} />
       </Show>
       <Show when={showComplimentSection}>
         <ComplimentSection
@@ -294,3 +302,61 @@ const MatchRecToolTip = ({ isSuperLiked, text }: MatchRecToolTipProps) => {
     />
   );
 };
+
+export const PopularTag = ({
+  variant,
+  isPopularShow = true,
+  onPress,
+}: {
+  variant: 'blue' | 'green';
+  isPopularShow?: boolean;
+  onPress?: () => void;
+}) => {
+  const badgeColor =
+    variant === 'blue'
+      ? colors.background.arcticBlue
+      : colors.background.tidalGreen;
+
+  return (
+    <Pressable style={styles.popularBadgeWrap} onPress={onPress}>
+      <Arc badgeColor={badgeColor} />
+      <View>
+        <View style={[styles.popularBadge, { backgroundColor: badgeColor }]}>
+          <View style={styles.popularBadgeInside}>
+            <UptrendIcon
+              color={colors.background.tidalGreen}
+              size={16}
+              strokeWidth={2}
+            />
+            <Show when={isPopularShow}>
+              <StyledText
+                style={{ color: colors.background.tidalGreen }}
+                variant="b2-m"
+              >
+                Popular
+              </StyledText>
+            </Show>
+          </View>
+        </View>
+        <View style={{ alignSelf: 'flex-end' }}>
+          <Arc badgeColor={badgeColor} />
+        </View>
+      </View>
+    </Pressable>
+  );
+};
+
+const Arc = ({ badgeColor }: { badgeColor: string }) => (
+  <Svg height={14} width={14}>
+    <Path
+      fill={badgeColor}
+      d={`
+          M 14 0
+          H 0
+          V 0
+          A 14 14 0 0 1 14 14
+          Z
+        `}
+    />
+  </Svg>
+);

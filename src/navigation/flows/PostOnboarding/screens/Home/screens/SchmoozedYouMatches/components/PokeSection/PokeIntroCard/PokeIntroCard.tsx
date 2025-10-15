@@ -1,15 +1,17 @@
 import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, View } from 'react-native';
 import { OutlinedText, PrimaryButton, StyledText } from '@components';
 import { useEffect, useRef } from 'react';
-import { useNavigation } from '@react-navigation/native';
+
 import CardFrame from '../../../../MemeSwipe/components/CardFrame';
-import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
-import { Props } from './types';
+import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationProp } from '../../../../MemeSwipe/types';
+import { Props } from './types';
 import styles from './styles';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
 import { useUserDetailsQuery } from '@hooks';
 
 const duration = 3000;
@@ -81,7 +83,8 @@ const PokeIntroCard = ({ isFirstCard }: Props) => {
             </OutlinedText>
           </View>
           <StyledText style={styles.infoText}>
-            She viewed your profile but didn’t Schmooze yet. POKE to stand out!
+            {userData?.gender === 'Female' ? 'He' : 'She'} viewed your profile
+            but didn’t Schmooze yet. POKE to stand out!
           </StyledText>
           <PrimaryButton
             label="Try POKE now"

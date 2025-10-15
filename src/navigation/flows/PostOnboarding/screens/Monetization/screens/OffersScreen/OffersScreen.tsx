@@ -83,7 +83,6 @@ const getMetaData = (
     source: meta.source,
   };
 };
-
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
   const isTimerOnTop = route.params.isTimerOnTop;
@@ -229,6 +228,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -247,7 +247,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: flowName,
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -262,12 +262,15 @@ const OffersScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
+      flowName,
       markPurchaseDropoff,
-      purchaseProducts,
+      purchaseProducts?.screenName,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,
@@ -297,6 +300,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {

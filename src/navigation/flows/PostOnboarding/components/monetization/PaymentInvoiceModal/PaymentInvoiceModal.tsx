@@ -6,7 +6,7 @@ import {
   StyledText,
 } from '@components';
 import { Pressable, View } from 'react-native';
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { InfoSheet } from '../SubscriptionInfo/components';
@@ -127,4 +127,4 @@ const PaymentInvoiceModal = ({
   );
 };
 
-export default PaymentInvoiceModal;
+export default React.memo(PaymentInvoiceModal);

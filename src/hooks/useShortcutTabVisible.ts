@@ -3,7 +3,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useState } from 'react';
 
 import { EventEmitter } from 'events';
-import { useInitDataMutation } from './misc';
+import { useFetchInitData, useInitDataMutation } from './misc';
 import { usePaginatedShortcutMatchQuery } from './matchData';
 
 const storageEvents = new EventEmitter();
@@ -15,6 +15,11 @@ const setStorageValue = (key: string, value: boolean) => {
 const useShortcutTabVisible = (): boolean => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: shortcutData } = usePaginatedShortcutMatchQuery();
+  const { data: configData } = useFetchInitData({});
+  const hideNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
+  }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
+
   const [visible, setVisible] = useState<boolean>(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.isEligibleForShortcut) ??
       false
@@ -48,12 +53,15 @@ const useShortcutTabVisible = (): boolean => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Shortcut,
         eventName: 'Tab appear',
+        properties: {
+          ...(hideNewTag ? {} : { tag: 'new' }),
+        },
       });
     } else if (visible && !isEligibleForShortcut) {
       setStorageValue(MetaInfoStorageKeys.isEligibleForShortcut, false);
       setVisible(false);
     }
-  }, [initMutate, isEligibleForShortcut, visible]);
+  }, [hideNewTag, initMutate, isEligibleForShortcut, visible]);
 
   return visible;
 };

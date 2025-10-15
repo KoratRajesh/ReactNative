@@ -9,6 +9,7 @@ import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingFlowStackParamList } from '../../types';
 import styles from './styles';
+import React from 'react';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -125,4 +126,4 @@ const ExternalModal = ({
   );
 };
 
-export default ExternalModal;
+export default React.memo(ExternalModal);

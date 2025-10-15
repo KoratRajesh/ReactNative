@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheetProvider,
   ChatIcon,
@@ -8,14 +9,10 @@ import {
   StyledText,
 } from '@components';
 import { Card, Header, RematchPurchaseSuccess } from './components';
-import { ChatRoomIdProvider } from './providers';
+import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import type { Props, RematchViewProps } from './types';
-import { StackActions } from '@react-navigation/native';
-import { Modal, Pressable, View, TouchableOpacity } from 'react-native';
-import { colors, dimensions, borderRadii } from '@foundation';
-import styles from './styles';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -23,12 +20,16 @@ import {
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
-import { PurchasableGroupTypes } from '@types';
-import { BlurView } from 'expo-blur';
+
 import AnimatedLottieView from 'lottie-react-native';
-import MagicWand from '@components/oasis/Icon/MagicWand';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { BlurView } from 'expo-blur';
+import { ChatRoomIdProvider } from './providers';
 import { LOTTIE_URI } from '../ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import MagicWand from '@components/oasis/Icon/MagicWand';
+import { PurchasableGroupTypes } from '@types';
+import { StackActions } from '@react-navigation/native';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -282,8 +283,8 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               >
                 <AnimatedLottieView
                   autoPlay
+                  cacheComposition
                   loop
-                  cacheComposition={false}
                   source={{ uri: LOTTIE_URI }}
                   style={{
                     width: 40,
@@ -296,10 +297,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
                   style={{
                     color: colors.primary.yaleBlue,
                     maxWidth: '75%',
-                    marginLeft: dimensions[1],
+                    marginLeft: dimensions[3],
                   }}
                 >
-                  Want chat idea’s based on {otherUserPronoun || ''} profile?
+                  Want chat ideas based on {otherUserPronoun || ''} profile?
                 </StyledText>
 
                 <View

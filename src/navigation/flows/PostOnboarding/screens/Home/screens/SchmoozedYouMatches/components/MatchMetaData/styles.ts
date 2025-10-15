@@ -1,9 +1,27 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  detailWrapper: { flexDirection: 'column', gap: 2 },
-  flashText: { color: colors.monoVariants.chillGrey_5 },
+  detailWrapper: {
+    flexDirection: 'column',
+    gap: 2,
+    paddingLeft: dimensions[1],
+  },
+  flashText: { color: colors.common.white },
+  gradientBg: {
+    transform: [{ rotate: '180deg' }],
+    ...StyleSheet.absoluteFillObject,
+  },
+  hasUserAction: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.xs,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    marginRight: dimensions[1],
+    overflow: 'hidden',
+    padding: dimensions[1],
+  },
   matchAction: {
     alignItems: 'center',
     backgroundColor: colors.common.transparent,
@@ -16,9 +34,11 @@ const styles = StyleSheet.create({
   },
   matchActionImage: { aspectRatio: 1, height: dimensions[5] },
   metaData: {
-    paddingBottom: dimensions[2],
-    paddingLeft: dimensions[2],
-    paddingTop: dimensions[5],
+    bottom: 0,
+    gap: 6,
+    paddingLeft: dimensions[1],
+    position: 'absolute',
+    width: '100%',
   },
   nameWrapper: {
     alignItems: 'center',
@@ -26,9 +46,25 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: dimensions[2],
   },
+  supervibeIcon: { aspectRatio: 1, height: dimensions[5] },
   text: { color: colors.common.white },
-
+  thunder: {
+    aspectRatio: 0.76,
+    height: dimensions[7],
+    opacity: 0.8,
+    position: 'absolute',
+    right: 9,
+    top: -2,
+  },
   verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
+  wrapper: {
+    borderRadius: dimensions[3],
+    bottom: 0,
+    overflow: 'hidden',
+    position: 'absolute',
+    top: 0,
+    width: '100%',
+  },
 });
 
 export default styles;

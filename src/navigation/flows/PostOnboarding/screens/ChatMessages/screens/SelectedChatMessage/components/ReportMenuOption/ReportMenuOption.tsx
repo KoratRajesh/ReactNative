@@ -91,6 +91,7 @@ const ReportMenuOption = ({
           justifyContent: 'space-between',
           borderRadius: borderRadii.md,
           padding: dimensions[2],
+          width: '100%',
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -121,7 +122,7 @@ const ReportMenuOption = ({
               padding: 1.2,
               minHeight: 92,
               borderRadius: borderRadii.sm,
-              width: Dimensions.get('window').width * 0.3,
+              width: Dimensions.get('window').width * 0.32,
             }}
           >
             <LinearGradient
@@ -131,7 +132,7 @@ const ReportMenuOption = ({
               style={{
                 flex: 1,
                 padding: dimensions[3],
-                borderRadius: borderRadii.sm,
+                borderRadius: 11,
               }}
             >
               <StyledText
@@ -194,8 +195,8 @@ const ReportMenuOption = ({
               style={{
                 flex: 1,
                 padding: dimensions[3],
-                borderRadius: borderRadii.sm,
-                width: Dimensions.get('window').width * 0.3,
+                borderRadius: 11,
+                width: Dimensions.get('window').width * 0.32,
               }}
             >
               <StyledText

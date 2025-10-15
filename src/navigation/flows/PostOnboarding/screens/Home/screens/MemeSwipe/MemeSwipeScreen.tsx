@@ -230,6 +230,7 @@ const MemeSwipeScreen = () => {
     });
     navigation.navigate('Home', {
       screen: 'Shortcut',
+      params: {},
     });
   };
 
@@ -682,6 +683,7 @@ const MemeSwipeScreen = () => {
     setShowShortcutIntroduction(false);
     navigation.navigate('Home', {
       screen: 'Shortcut',
+      params: {},
     });
   };
 

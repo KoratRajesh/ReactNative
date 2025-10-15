@@ -321,6 +321,14 @@ const useReactToMatchMutation = ({
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
           const itemsAllocated = {
+            poke:
+              data.itemsAllocated?.poke >= 0
+                ? data.itemsAllocated?.poke
+                : oldData.itemsAllocated?.poke,
+            boostProfile:
+              data.itemsAllocated?.boostProfile >= 0
+                ? data.itemsAllocated?.boostProfile
+                : oldData.itemsAllocated?.boostProfile,
             shortcutProfile:
               data.itemsAllocated?.shortcutProfile >= 0
                 ? data.itemsAllocated?.shortcutProfile
@@ -383,6 +391,14 @@ const useReactToMatchMutation = ({
                 : oldData.itemsAllocated?.rose,
           };
           const itemsAvailable = {
+            poke:
+              data.itemsAvailable?.poke >= 0
+                ? data.itemsAvailable?.poke
+                : oldData.itemsAvailable?.poke,
+            boostProfile:
+              data.itemsAvailable?.boostProfile >= 0
+                ? data.itemsAvailable?.boostProfile
+                : oldData.itemsAvailable?.boostProfile,
             shortcutProfile:
               data.itemsAvailable?.shortcutProfile >= 0
                 ? data.itemsAvailable?.shortcutProfile

@@ -8,7 +8,6 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import { ErrorData, OnClickPlan, Props } from './types';
 import {
@@ -36,16 +35,17 @@ import {
   usePurchaseDropOffMutation,
   useSaveOfferInteractionMutation,
 } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { OfferCard } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { debounce } from '@utils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
@@ -245,6 +245,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -263,7 +264,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: flowNameMap[route.params.groupType],
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -278,12 +279,15 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
       markPurchaseDropoff,
       purchaseProducts?.screenName,
+      route.params.groupType,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,
@@ -303,6 +307,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     (error: string, pending: boolean, errorCode: string) => {
       stopLoading();
       if (!error) return;
+      isPaymentInPending.current = pending;
       debouncedDropOff(errorCode);
       if (pending) {
         setPendingModalVisivle(true);

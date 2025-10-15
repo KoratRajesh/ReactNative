@@ -11,6 +11,7 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
   JSX,
   createContext,
@@ -28,20 +29,19 @@ import {
 } from '@hooks';
 
 import ActionSection from '../ActionSection';
+import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+import AiIComplimentView from '../AiICompliment';
 import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
 import { SectionType } from '@api/v1';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
-import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import AiIComplimentView from '../AiICompliment';
 import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
 import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
-import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+import { useNavigation } from '@react-navigation/native';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -75,6 +75,7 @@ const CardContent = ({
   profileID,
   forShortcut = false,
   isPokeProfile = false,
+  onPressPopularTag,
 }: Props) => {
   const {
     matchDetails,
@@ -321,6 +322,11 @@ const CardContent = ({
     },
     [setPovCardDimensions]
   );
+
+  const isPopularProfile =
+    variant !== 'blue' &&
+    (otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false);
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -331,6 +337,7 @@ const CardContent = ({
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
             isPokeProfile={isPokeProfile}
+            isPopularProfile={isPopularProfile}
             isSuperLiked={isSuperliked}
             matchType={matchType}
             name={otherUserProfile.firstName}
@@ -347,6 +354,7 @@ const CardContent = ({
             }
             onPressMatchRec={onPressMatchRec}
             onPressPhoto={() => onTapPhotos(0)}
+            onPressPopularTag={onPressPopularTag}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
@@ -355,6 +363,9 @@ const CardContent = ({
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={
+                !!otherUserProfile.activityStatus && isPopularProfile
+              }
               onClickVerifiedBadge={openVerifiedSheet}
             />
           </ProfilePicTile>

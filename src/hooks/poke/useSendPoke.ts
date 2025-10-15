@@ -7,6 +7,7 @@ import {
 } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, sendPoke } from '@api';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 import useToPokeProfiles, {
   ToPokeProfilesQueryData,
 } from './useToPokeProfiles';
@@ -32,6 +33,8 @@ const useSendPoke = ({
   onMutate,
   ...options
 }: Options = {}) => {
+  const { mutate: mutateInitData } = useInitDataMutation();
+  const { data: initData } = useFetchInitData();
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
   const sendPokeMutation = useMutation({
@@ -80,6 +83,15 @@ const useSendPoke = ({
       if (filterList.length <= 3) {
         refetchPokeProfiles();
       }
+      if (filterList.length === 0) {
+        mutateInitData({
+          poke: {
+            ...(initData?.userAppConfig?.poke || {}),
+            showPokeNotificationNudge: true,
+          },
+        });
+      }
+
       // queryClient.setQueryData(queryKey, filterList);
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),

@@ -3,6 +3,7 @@ import { colors } from '@foundation';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { WeMetQuestionSheetProps } from './types';
+import React from 'react';
 
 const WeMetQuestionSheet = ({
   profilePic,
@@ -130,4 +131,4 @@ const WeMetQuestionSheet = ({
   );
 };
 
-export default WeMetQuestionSheet;
+export default React.memo(WeMetQuestionSheet);

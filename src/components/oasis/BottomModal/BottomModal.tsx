@@ -1,11 +1,20 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useState,
+} from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import styles from './styles';
 import { BottomModalRef, Props } from './types';
+import { colors } from '@foundation';
 
 const BottomModal = forwardRef<BottomModalRef, Props>(
-  ({ children, onDismiss,disableOverlayPress,transparent, ...props }, ref) => {
+  (
+    { children, onDismiss, disableOverlayPress, transparent, ...props },
+    ref
+  ) => {
     const [isVisible, setIsVisible] = useState(false);
     const present = () => {
       setIsVisible(true);
@@ -36,7 +45,14 @@ const BottomModal = forwardRef<BottomModalRef, Props>(
         {...props}
       >
         <View style={styles.wrapper}>
-          <Pressable disabled={disableOverlayPress} style={[styles.bgWrapper,transparent && {backgroundColor:"transparent"}]} onPress={onClose} />
+          <Pressable
+            disabled={disableOverlayPress}
+            style={[
+              styles.bgWrapper,
+              transparent && { backgroundColor: colors.common.transparent },
+            ]}
+            onPress={onClose}
+          />
           <View style={styles.innerWrapper}>{children}</View>
         </View>
       </Modal>
@@ -44,4 +60,4 @@ const BottomModal = forwardRef<BottomModalRef, Props>(
   }
 );
 
-export default BottomModal;
+export default React.memo(BottomModal);

@@ -1,15 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BottomSheet,
-  BottomSheetRef,
-  PrimaryButton,
-  ScreenFrame,
-  ShareIcon,
-  Show,
-  StyledText,
-} from '@components';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import {
   AppState,
   AppStateStatus,
   Dimensions,
@@ -20,10 +10,15 @@ import {
   View,
 } from 'react-native';
 import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  PurchaseDropOffPayload,
-} from '@api/v1/products/types';
+  BottomSheet,
+  BottomSheetRef,
+  PrimaryButton,
+  ScreenFrame,
+  ShareIcon,
+  Show,
+  StyledText,
+} from '@components';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   Header,
   LoaderModal,
@@ -34,6 +29,7 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import type { Props, SelectedPlan } from './types';
 import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
 import { colors, dimensions } from '@foundation';
@@ -42,8 +38,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
-  usePaginatedShortcutMatchQuery,
   usePurchaseDropOffMutation,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -58,10 +54,10 @@ import { getProducts } from 'react-native-iap';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { useFocusEffect } from '@react-navigation/native';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -94,11 +90,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
-  const shortcutScreen = useMemo(
-    () => profilesList?.pages?.[0]?.shortcutScreen ?? null,
-    [profilesList?.pages]
-  );
+  const { eligiblePlans, isShortcutMinPostsInteracted } =
+    useShortcutConfigInfo();
   const formatProfiles = (profiles: ProductDetails[]): string => {
     const counts = profiles
       .map((p) => Number(p.labelCount))
@@ -112,8 +105,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }`;
   };
   const shortcutScreenOptions = useMemo(
-    () => formatProfiles(shortcutScreen?.productDetails ?? []),
-    [shortcutScreen?.productDetails]
+    () => formatProfiles(eligiblePlans),
+    [eligiblePlans]
   );
 
   const { data: products, refetch: refetchProducts } =
@@ -128,11 +121,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return products?.data.isIosSubscriptionOffersEnabled ?? false;
   }, [products?.data.isIosSubscriptionOffersEnabled]);
 
-  const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
+  const purchaseProducts = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.PurchaseFlow] ?? [];
-    return shortcutScreen ? [...flowDetails, shortcutScreen] : flowDetails;
-  }, [products, shortcutScreen]);
+    return flowDetails
+      .filter((item) => {
+        if (item.screenName === 'PURCHASE_FLOW__SHORTCUT') {
+          return eligiblePlans.length > 0 && isShortcutMinPostsInteracted;
+        }
+        return true;
+      })
+      .map((item) => {
+        return {
+          ...item,
+          productDetails:
+            item.screenName === 'PURCHASE_FLOW__SHORTCUT'
+              ? eligiblePlans
+              : item.productDetails,
+        };
+      });
+  }, [
+    eligiblePlans,
+    isShortcutMinPostsInteracted,
+    products?.data?.flowDetails,
+  ]);
 
   const offerType = useMemo(
     () =>
@@ -225,7 +237,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
       const commonProps = {
+        screen,
         source: route.params.source,
         offerType,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
@@ -243,6 +257,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       offerType,
+      index,
+      purchaseProducts,
       route.params.source,
     ]
   );
@@ -288,6 +304,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -321,7 +338,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
@@ -357,6 +376,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
@@ -589,16 +609,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, logPurchaseScreenEvents, selectedPlans]
   );
 
-  const label = useMemo(() => {
-    return selectedPlans
-      ? selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.label === 'Days'
-          ? `Days of 2x Memes`
-          : selectedPlans[index]?.productDetails?.label
-        : ''
-      : '';
-  }, [index, selectedPlans]);
-
   useEffect(() => {
     if (userData?.pauseStatus) {
       setShowPauseModal(true);
@@ -698,6 +708,44 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 500);
   }, [navigation, refetchProducts]);
 
+  const onSuccessRocketUpsell = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        purchaseTrackerRef.current = true;
+        if (navigation.canGoBack()) {
+          if (route.params.onSuccess) {
+            route.params.onSuccess(type, label, didBuyAnything);
+          }
+          navigation.goBack();
+        }
+      }
+    },
+    [navigation, route.params]
+  );
+
+  const onNudgeAppeared = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Appeared', {
+      nudge,
+    });
+  };
+
+  const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Clicked', {
+      nudge,
+    });
+    if (nudge === 'CMB__SCP_BSP') {
+      navigation.navigate('Monetization', {
+        screen: 'ComboOfferScreen',
+        params: {
+          groupType: 'CMB__SCP_BSP',
+          isSwipeable: false,
+          source: 'Purchase Page-Upsell Nudge',
+          onSuccess: onSuccessRocketUpsell,
+        },
+      });
+    }
+  };
+
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -715,12 +763,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           panGestureHandlerProps={{
             activeOffsetX: [-10, 10],
           }}
-          renderItem={({ item }) => (
+          renderItem={({ item, index: ind }) => (
             <PricingItem
+              isScreenSelected={ind === index}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item?.productDetails}
               templateDetails={item.templateDetails}
+              onNudgeAppeared={onNudgeAppeared}
+              onPressNudgeCard={onPressNudgeCard}
               onSelectPlan={onSelectPlan}
             />
           )}
@@ -765,80 +816,83 @@ const PricingScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </View>
-      <View style={styles.buttonWrapper}>
-        {purchaseProducts[index]?.offerExpiresAt &&
-        offerEndTime > Date.now() ? (
-          <Timer
-            timeInMs={offerEndTime - Date.now()}
-            onTimeEnd={invalidateProducts}
-          />
-        ) : null}
-        <PrimaryButton
-          isLoading={loading}
-          label={buttonLabel ?? ''}
-          icon={
-            selectedPlans[index] ? (
-              selectedPlans[index]?.productDetails?.availableOn ===
-              'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.common.white} strokeWidth={3} />
+      {
+        <View style={styles.buttonWrapper}>
+          {purchaseProducts[index]?.offerExpiresAt &&
+          offerEndTime > Date.now() ? (
+            <Timer
+              timeInMs={offerEndTime - Date.now()}
+              onTimeEnd={invalidateProducts}
+            />
+          ) : null}
+          <PrimaryButton
+            isLoading={loading}
+            label={buttonLabel ?? ''}
+            icon={
+              selectedPlans[index] ? (
+                selectedPlans[index]?.productDetails?.availableOn ===
+                'FREE_PREMIUM' ? (
+                  <ShareIcon color={colors.common.white} strokeWidth={3} />
+                ) : null
               ) : null
-            ) : null
-          }
-          isDisabled={
-            loading || selectedPlans[index]
-              ? selectedPlans[index].isDisabled
-              : false
-          }
-          onPress={onPressPurchase}
-        />
-        <View style={{ gap: 2 }}>
-          <Show
-            when={
-              selectedPlans[index]
-                ? selectedPlans[index]?.productDetails?.type === 'SUBSCRIPTION'
+            }
+            isDisabled={
+              loading || selectedPlans[index]
+                ? selectedPlans[index].isDisabled
                 : false
             }
-          >
-            <StyledText style={styles.metaText} variant="c1-m">
-              This is a recurring subscription that you can cancel anytime
-            </StyledText>
-          </Show>
-          <Show
-            fallback={
+            onPress={onPressPurchase}
+          />
+          <View style={{ gap: 2 }}>
+            <Show
+              when={
+                selectedPlans[index]
+                  ? selectedPlans[index]?.productDetails?.type ===
+                    'SUBSCRIPTION'
+                  : false
+              }
+            >
+              <StyledText style={styles.metaText} variant="c1-m">
+                This is a recurring subscription that you can cancel anytime
+              </StyledText>
+            </Show>
+            <Show
+              fallback={
+                <View>
+                  {selectedPlans[index] && Platform.OS === 'android' ? (
+                    <Pressable onPress={openTermsOfUseModal}>
+                      <StyledText style={styles.termsText} variant="c1-m">
+                        Terms of use
+                      </StyledText>
+                    </Pressable>
+                  ) : null}
+                </View>
+              }
+              when={
+                selectedPlans[index]
+                  ? selectedPlans[index]?.productDetails?.groupType ===
+                    'READ_RECEIPT'
+                  : false
+              }
+            >
               <View>
-                {selectedPlans[index] && Platform.OS === 'android' ? (
-                  <Pressable onPress={openTermsOfUseModal}>
-                    <StyledText style={styles.termsText} variant="c1-m">
-                      Terms of use
+                {selectedPlans[index] ? (
+                  <Pressable
+                    onPress={() => {
+                      logPurchaseScreenEvents('Read Receipts Info');
+                      readReceiptsBottomSheetRef.current?.present();
+                    }}
+                  >
+                    <StyledText style={styles.readRecieptsText} variant="b2-m">
+                      How do Read Receipts work?
                     </StyledText>
                   </Pressable>
                 ) : null}
               </View>
-            }
-            when={
-              selectedPlans[index]
-                ? selectedPlans[index]?.productDetails?.groupType ===
-                  'READ_RECEIPT'
-                : false
-            }
-          >
-            <View>
-              {selectedPlans[index] ? (
-                <Pressable
-                  onPress={() => {
-                    logPurchaseScreenEvents('Read Receipts Info');
-                    readReceiptsBottomSheetRef.current?.present();
-                  }}
-                >
-                  <StyledText style={styles.readRecieptsText} variant="b2-m">
-                    How do Read Receipts work?
-                  </StyledText>
-                </Pressable>
-              ) : null}
-            </View>
-          </Show>
+            </Show>
+          </View>
         </View>
-      </View>
+      }
 
       {/* pending modal */}
       <PaymentPendingModal
@@ -924,11 +978,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </Modal>
 
       {selectedPlans[index] ? (
-        <Modal transparent visible={termsOfUseVisible}>
+        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
-            label={label}
             onClose={closeTermsOfUseModal}
           />
         </Modal>

@@ -1,6 +1,7 @@
+import type { JSX, ReactNode } from 'react';
+
 import { Compliment } from '@types';
 import { InviteYourCrushDetails } from '@api/v3/matches/types';
-import type { ReactNode } from 'react';
 import { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
@@ -25,7 +26,9 @@ export interface Props {
   activityStatus?: string | null;
   likeSectionButton?: JSX.Element;
   isPokeProfile?: boolean;
-  pokeNote?:string|null
+  pokeNote?: string | null;
+  isPopularProfile: boolean;
+  onPressPopularTag?: () => void;
 }
 
 export interface MatchRecToolTipProps {

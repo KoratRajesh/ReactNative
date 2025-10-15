@@ -19,7 +19,8 @@ export type PurchaseFlowSourceName =
   | 'Profile Landing Page'
   | 'Profile Landing Page Offer'
   | 'Boost Profile Meme Intro Card'
-  | 'Profile Boost Ended Modal';
+  | 'Profile Boost Ended Modal'
+  | 'Boost Upsell Nudge';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ExhaustionFlowSourceName =
@@ -30,6 +31,14 @@ export type ExhaustionFlowSourceName =
 export type PremiumDiscountFlowSourceName =
   | 'Subscription Offer Bottom Sheet (Supervibe drop off)'
   | 'Subscription Offer Bottom Sheet (Compliment drop off)';
+
+//NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
+export type ComboOfferFlowSourceName =
+  | 'Profile Landing Page'
+  | 'Profile Boost Relaunch Popup'
+  | 'Purchase Page-Upsell Nudge';
+
+export type ShortcutFlowSourceName = 'Shortcut drop off';
 
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
@@ -50,7 +59,8 @@ export type NormalPurchasableGroupTypes =
   | 'TWO_X_MEMES'
   | 'POKE'
   | 'BOOST_PROFILE'
-  | 'REMATCH';
+  | 'REMATCH'
+  | 'CMB__SCP_BSP';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

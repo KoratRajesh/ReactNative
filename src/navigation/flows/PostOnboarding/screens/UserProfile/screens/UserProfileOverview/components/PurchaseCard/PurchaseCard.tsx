@@ -3,7 +3,7 @@ import { Divider, Show, StyledText } from '@components';
 import { Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
-import { useFetchAvailableItems, usePaginatedShortcutMatchQuery } from '@hooks';
+import { useFetchAvailableItems, useShortcutConfigInfo } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
@@ -88,10 +88,10 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
     return chips;
   }, [data, hasPremium]);
 
-  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const { eligiblePlans } = useShortcutConfigInfo();
   const isShortcutAvailable = useMemo(
-    () => profilesList?.pages?.at(-1)?.shortcutScreen !== undefined,
-    [profilesList?.pages]
+    () => eligiblePlans.length > 0,
+    [eligiblePlans.length]
   );
 
   const navigateToPricing = useCallback(

@@ -164,7 +164,7 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
         <View style={{ height: dimensions[8] }} />
         <BaseButton
           icon={<ProfileBoostIcon />}
-          label="Boost now for 1 hour"
+          label="Boost now for 6 hours"
           size="mdStreach"
           onPress={() => {
             AnalyticsManager.logEvent({
@@ -234,6 +234,7 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
         visible={isActivateBoostModalVisible}
       >
         <ActivateBoostModal
+          source="Boost Profile Meme Intro Card"
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
             setIsBoostActivationModalVisible(true);

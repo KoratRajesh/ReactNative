@@ -10,6 +10,7 @@ import type {
 
 import { AIHelperCallbackEnum } from './screens/SelectedChatMessage/components/ReportMenuOption/types';
 import { IPov } from '@api/v3/matches/types';
+import { ReadReceiptOption } from './screens/NonCSChatMessagesList/components/Message/types';
 
 const ChatMessagesScreenRoutes = [
   'MessageMedia',
@@ -59,6 +60,7 @@ type InternalChatMessagesScreenStackParamList = {
     isCommunityChat?: boolean;
     enableNewLongPressUi?: boolean;
     _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
+    readReceiptOption?: ReadReceiptOption;
   };
   WebView: {
     url: string;

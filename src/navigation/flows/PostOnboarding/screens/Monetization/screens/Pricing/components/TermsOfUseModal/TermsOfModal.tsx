@@ -5,15 +5,24 @@ import { StyledText } from '@components';
 import { Props } from './types';
 import { useMemo } from 'react';
 import {
+  getComboText,
   getConsumableText,
   getLifetimeText,
   getSubscriptionText,
 } from './utils';
 
-const TermsOfModal = ({ onClose, currentPlan, buttonLabel }: Props) => {
+const TermsOfModal = ({
+  onClose,
+  currentPlan,
+  buttonLabel,
+  isForComboPlan = false,
+}: Props) => {
   const textToRender = useMemo(() => {
     const words = buttonLabel.split(' ');
     const validity = `${words[1]} ${words[2]}`;
+    if (isForComboPlan) {
+      return getComboText(currentPlan.price, currentPlan.productDetails.label);
+    }
     if (currentPlan.label.includes('Lifetime')) {
       return getLifetimeText(
         currentPlan.price,
@@ -38,7 +47,9 @@ const TermsOfModal = ({ onClose, currentPlan, buttonLabel }: Props) => {
     currentPlan.price,
     currentPlan.productDetails.groupType,
     currentPlan.productDetails.items,
+    currentPlan.productDetails.label,
     currentPlan.productDetails.type,
+    isForComboPlan,
   ]);
 
   return (

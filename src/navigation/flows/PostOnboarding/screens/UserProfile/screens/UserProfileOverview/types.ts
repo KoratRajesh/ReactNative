@@ -15,9 +15,27 @@ export type Props = CompositeScreenProps<
 
 export type NavigationProp = Props['navigation'];
 
-export type PremiumMap = {
+export type PremiumItem = {
   title: string;
   key: PurchasableGroupTypes;
-  icon: FastImageProps['source'];
+  icon?: FastImageProps['source'];
   discountAvailable?: boolean;
-}[];
+  images?: FastImageProps['source'][];
+};
+
+export type NudgeProductItem = {
+  title: string;
+  products: PremiumItem[];
+  discountAvailable?: boolean;
+  isCombo?: boolean;
+  comboTag?: string;
+};
+
+export type PurchasedInfoItem = {
+  id: number;
+  groupType: PurchasableGroupTypes;
+  count: number;
+  suffix: string;
+  source: FastImageProps['source'];
+  isVisible: boolean;
+};

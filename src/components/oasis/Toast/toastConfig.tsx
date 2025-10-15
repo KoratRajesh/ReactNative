@@ -264,6 +264,21 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+
+  pokeToast: ({ text1, props }) => (
+    <View style={styles.wrapper}>
+      <View style={styles.imageWrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
+      </View>
+      <StyledText style={[styles.label, { flex: 1 }]} variant="b2-m">
+        {text1}
+      </StyledText>
+    </View>
+  ),
 };
 
 export default toastConfig;

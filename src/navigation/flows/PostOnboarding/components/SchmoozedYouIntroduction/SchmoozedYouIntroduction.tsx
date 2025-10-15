@@ -5,7 +5,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Dimensions, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeartIcon } from '../../screens/Home/components';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import styles from './styles';
 
 const { width } = Dimensions.get('window');
@@ -87,4 +87,4 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
     </View>
   );
 };
-export default SchmoozedYouIntroduction;
+export default React.memo(SchmoozedYouIntroduction);

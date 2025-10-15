@@ -1,5 +1,5 @@
-import { MatchProfile } from '@api/v3/matches/types';
 import { LayoutRectangle } from 'react-native';
+import { MatchProfile } from '@api/v3/matches/types';
 import { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
@@ -25,4 +25,5 @@ export interface Props {
   profileID?: number;
   forShortcut?: boolean;
   isPokeProfile?: boolean;
+  onPressPopularTag?: () => void;
 }

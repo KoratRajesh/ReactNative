@@ -1,6 +1,16 @@
 import * as Haptics from 'expo-haptics';
 
 import {
+  AiComplimentNudgeSheet,
+  CardContent,
+  Fab,
+  FreeComplimentSheet,
+} from './components';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import AnimatedPicTileHeader, {
+  AnimatedPicTileStickyHeader,
+} from '../AnimatedPicTileHeader';
+import {
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
@@ -9,18 +19,23 @@ import {
   StyledText,
 } from '@components';
 import {
-  useFetchAvailableItems,
-  useFetchSingleFlowProducts,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useInitDataMutation,
-  useSchmoozedYouCache,
-  useScrollPercent,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+  LayoutChangeEvent,
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import type { PendingMatchRef, Props } from './types';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { colors, dimensions } from '@foundation';
 import {
   forwardRef,
   useCallback,
@@ -32,43 +47,28 @@ import {
   useState,
 } from 'react';
 import {
-  LayoutChangeEvent,
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import {
-  AiComplimentNudgeSheet,
-  CardContent,
-  Fab,
-  FreeComplimentSheet,
-} from './components';
-import type { PendingMatchRef, Props } from './types';
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useFetchSingleFlowProducts,
+  useInitDataMutation,
+  useSchmoozedYouCache,
+  useScrollPercent,
+  useUserDetailsQuery,
+} from '@hooks';
 
+import { ActionModal } from './components';
+import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { PaymentInvoiceModal } from '../../monetization';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { useNavigation } from '@react-navigation/native';
-import { EventEmitter } from 'events';
 import { ScrollView } from 'react-native-gesture-handler';
-import { PaymentInvoiceModal } from '../../monetization';
-import AnimatedPicTileHeader, {
-  AnimatedPicTileStickyHeader,
-} from '../AnimatedPicTileHeader';
-import { ActionModal } from './components';
 import styles from './styles';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import { useNavigation } from '@react-navigation/native';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -92,6 +92,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileID,
       forShortcut = false,
       isPokeProfile,
+      onPressPopularTag,
     },
     ref
   ) => {
@@ -698,6 +699,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             variant={variant}
             onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
+            onPressPopularTag={onPressPopularTag}
             onReportPress={onReportPress}
           />
         </ScrollView>

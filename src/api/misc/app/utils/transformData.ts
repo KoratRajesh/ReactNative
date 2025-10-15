@@ -386,6 +386,8 @@ const transformInitData = (rawData: Init_Raw) => {
       shownShortcutTooltip:
         rawData.user_app_config.shownShortcutTooltip ?? false,
       showShortcutIntro: rawData.user_app_config.showShortcutIntro ?? false,
+      hideShortcutTabNewTag:
+        rawData.user_app_config.hideShortcutTabNewTag ?? false,
       shortcutNudgeModal: {
         modalShownCount:
           rawData.user_app_config.shortcutNudgeModal?.modalShownCount ?? 0,
