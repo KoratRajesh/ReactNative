@@ -1725,10 +1725,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPokePress = useCallback(() => {
     setTimeout(() => {
       navigation.navigate('PokeCompliment', {
-        startTime: Math.max(
-          screenStartTimeRef.current - totalBackgroundTime,
-          0
-        ),
         index: 0,
         section: 'PHOTO_DUMP',
         userProfile: localMatchData,
@@ -1741,7 +1737,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         gender: initData?.gender,
       },
     });
-  }, [initData?.gender, localMatchData, navigation, totalBackgroundTime]);
+  }, [initData?.gender, localMatchData, navigation]);
 
   const dismissNoPokeConfirmationModal = useCallback(
     (confirm: 'confirm' | 'cancel') => {

@@ -267,7 +267,6 @@ type PostOnboardingFlowStackParamList = {
     section: SectionType;
     index: number;
     memes?: MatchUgcMemes[];
-    startTime: number;
     userProfile: MatchProfile;
     onClose?: () => void;
   };

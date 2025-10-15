@@ -18,6 +18,8 @@ import {
   useFetchAvailableItems,
   useUserDetailsQuery,
   useSendPoke,
+  useInitDataMutation,
+  useFetchInitData,
 } from '@hooks';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
@@ -33,16 +35,11 @@ import {
 } from '../Compliment/components';
 import { PaymentSuccessInfoModal } from '../Monetization/screens/Pricing/components';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PokeComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const {
-    index,
-    section: selectedSection,
-    memes,
-    // startTime,
-    userProfile,
-  } = route.params;
+  const { index, section: selectedSection, memes, userProfile } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const totalPoke = availableItems?.itemsAvailable?.poke ?? 0;
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -200,66 +197,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
   }, [setInitialData]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  // const commonMixPanelProperties = useMemo(() => {
-  //   const profileData = localMatch?.otherUserProfile;
-  //   if (!profileData) return {};
-  //   return {
-  //     popular_profile_nudge_shown: false,
-  //     // availableItems: totalCompliments,
-  //     myUserId: userDetails?.userId ?? -1,
-  //     myGender: userDetails?.gender ?? '',
-  //     otherUserId: profileData.userId ?? -1,
-  //     otherUserGender: profileData?.gender ?? '',
-  //     profile_completion: profileData.profileCompletionPercentage,
-  //     profile_verified: profileData.isProfileVerified,
-  //     photo_count: profileData.userMedia?.length ?? 0,
-  //     prompt_count: profileData.bioPromptResponses?.length ?? 0,
-  //     profile_likeness: profileData.likeabilityPercentage ?? 0,
-  //     reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
-  //     is_popular_profile:
-  //       profileData?.popularProfileMeta?.isPopularProfile ?? false,
-  //   };
-  // }, [
-  //   localMatch?.otherUserProfile,
-  //   // totalCompliments,
-  //   userDetails?.gender,
-  //   userDetails?.userId,
-  // ]);
-
-  // const logComplementEvents = useCallback(
-  //   (eventName: string, properties?: Record<string, unknown>) => {
-  //     const time_spent =
-  //       startTime > 0
-  //         ? Math.floor(
-  //             Math.max(Date.now() - startTime - totalBackgroundTime, 0) / 1000
-  //           )
-  //         : 0;
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.RizzCenter,
-  //       eventName,
-  //       properties: {
-  //         ...commonMixPanelProperties,
-  //         ...(properties ?? {}),
-  //         time_spent,
-  //         // compliment_balance: totalCompliments,
-  //         // has_compliment_balance: totalCompliments > 0,
-  //         // screen_ab_exp_variant: userType,
-  //         screen_ab_exp_name: 'ai_compliment_variant',
-  //         screen_ab_platform: 'Firebase',
-  //         // eligible_for_ai_compliment,
-  //       },
-  //     });
-  //   },
-  //   [
-  //     commonMixPanelProperties,
-  //     // eligible_for_ai_compliment,
-  //     startTime,
-  //     totalBackgroundTime,
-  //     // totalCompliments,
-  //     // userType,
-  //   ]
-  // );
-
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -284,17 +221,13 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
   const onTap0Count = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MatchRecCard,
-      //   eventName: 'compliments tab',
-      //   properties: {
-      //     section: 'Balance',
-      //     screen_ab_exp_variant: userType,
-      //     screen_ab_exp_name: 'ai_compliment_variant',
-      //     screen_ab_platform: 'Firebase',
-      //     eligible_for_ai_compliment: eligible_for_ai_compliment,
-      //   },
-      // });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'poke tab',
+        properties: {
+          section: 'Balance',
+        },
+      });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -370,8 +303,21 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
     },
   });
 
+  const { mutate: initDataMutation } = useInitDataMutation();
+  const { data: configData } = useFetchInitData();
+  const pokeInfo = configData?.userAppConfig?.poke;
+  const previousPokeDate = pokeInfo?.previousPokeDate ?? 0;
+
   const onPressPoke = useCallback(
     (message: string) => {
+      if (previousPokeDate < 1) {
+        initDataMutation({
+          poke: {
+            ...pokeInfo,
+            previousPokeDate: Date.now(),
+          },
+        });
+      }
       Keyboard.dismiss();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       if (!message) {
@@ -397,9 +343,12 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      initDataMutation,
       localMatch?.otherUserProfile.userId,
       navigation,
       onPaymentSuccess,
+      pokeInfo,
+      previousPokeDate,
       sendPokeMutation,
       totalPoke,
     ]

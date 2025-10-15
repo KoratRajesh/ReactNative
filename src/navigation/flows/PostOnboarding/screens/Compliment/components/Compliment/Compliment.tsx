@@ -1,6 +1,7 @@
 import {
   ComplimentItemData,
   LocalComplimentData,
+  useFetchAvailableItems,
   useGetAIComplimentQuery,
   useLocalComplimentData,
 } from '@hooks';
@@ -64,6 +65,8 @@ const Compliment = ({
   const [useAiButtonTitle, setUseAiButtonTitle] = useState<
     'Use AI' | 'Make it better'
   >('Use AI');
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalPoke = availableItems?.itemsAvailable?.poke ?? 0;
 
   const {
     data: aiGeneratedData,
@@ -328,11 +331,26 @@ const Compliment = ({
   const { markAiButtonClicked } = useAiComplimentNudgeSheet();
   const onTapMakeItBetter = () => {
     markAiButtonClicked(matchUserId);
-    logEvent(EventEnum.RizzCenter, 'Use AI', {
-      complimented_field: localComplimentData?.currentCompliment.id,
-      compliment: complimentList[currentIndex],
-      cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
-    });
+    if (forPoke) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Poke Use AI',
+        properties: {
+          otherUserId: matchUserId,
+          complimented_field: localComplimentData?.currentCompliment.id,
+          compliment: complimentList[currentIndex],
+          cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
+          item_index: currentIndex + 1,
+          poke_balance: totalPoke,
+        },
+      });
+    } else {
+      logEvent(EventEnum.RizzCenter, 'Use AI', {
+        complimented_field: localComplimentData?.currentCompliment.id,
+        compliment: complimentList[currentIndex],
+        cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
+      });
+    }
     if (
       localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
     ) {
@@ -376,16 +394,35 @@ const Compliment = ({
       aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
     if (apiData.length === count) return;
 
-    logEvent(EventEnum.RizzCenter, 'Retry Button', {
-      compliment:
-        complimentList.length > currentIndex
-          ? complimentList[currentIndex]
-          : '',
-      complimented_field: section,
-      section,
-      retryCount: count,
-      item_index: currentIndex + 1,
-    });
+    if (forPoke) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Ask AI- Retry Button',
+        properties: {
+          otherUserId: matchUserId,
+          poke_message:
+            complimentList.length > currentIndex
+              ? complimentList[currentIndex]
+              : '',
+          poked_field: section,
+          section,
+          retries: count,
+          item_index: currentIndex + 1,
+          poke_balance: totalPoke,
+        },
+      });
+    } else {
+      logEvent(EventEnum.RizzCenter, 'Retry Button', {
+        compliment:
+          complimentList.length > currentIndex
+            ? complimentList[currentIndex]
+            : '',
+        complimented_field: section,
+        section,
+        retryCount: count,
+        item_index: currentIndex + 1,
+      });
+    }
 
     setRetryCount((prev) => prev + 1);
     const itemId = selectedAsset.id;
@@ -499,6 +536,22 @@ const Compliment = ({
 
   const callSendMessage = () => {
     Keyboard.dismiss();
+    if (forPoke) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Ask AI- Send Poke',
+        properties: {
+          otherUserId: matchUserId,
+          compliment:
+            complimentList.length > currentIndex
+              ? complimentList[currentIndex]
+              : '',
+          retries: retryCount,
+          item_index: currentIndex + 1,
+          poke_balance: totalPoke,
+        },
+      });
+    }
     onPressSend(complimentList[currentIndex]);
   };
 
@@ -665,7 +718,7 @@ const Compliment = ({
                   }
                 />
               }
-              onPress={onRetry}
+              onPress={callSendMessage}
             />
           ) : (
             <Show
