@@ -25,11 +25,15 @@ import FastImage from '@d11/react-native-fast-image';
 import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
 import type { Props } from './types';
-import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
 import styles from './styles';
-import { useRealm } from '@realm/react';
 import { Image } from 'react-native';
+import {
+  ChatMessageMediaSQLite,
+  getChatMessageMedia,
+  saveChatMessageMedia,
+} from '@db';
+import { useSQLiteContext } from 'expo-sqlite';
 
 const getComplimentUrl = (
   version: number,
@@ -71,9 +75,9 @@ const BubbleContent = ({
   onPressPOVReply,
   isCommunityChat,
 }: Props) => {
+  const db = useSQLiteContext();
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
-  const realm = useRealm();
 
   const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
     { height: 0, width: 0 }
@@ -142,9 +146,16 @@ const BubbleContent = ({
     [isCommunityChat]
   );
 
-  const messageObject = realm
-    .objects('ChatMessageMedia')
-    .filtered('messageId == $0', message.messageId);
+  useEffect(() => {
+    getChatMessageMedia(db, message.messageId).then((messageObject) => {
+      if (messageObject) {
+        setMessageObject([messageObject]);
+      }
+    });
+  }, [message.messageId, db]);
+  const [messageObject, setMessageObject] = useState<ChatMessageMediaSQLite[]>(
+    []
+  );
 
   const getUrlWithoutCloudinary = useCallback((url: string) => {
     return url;
@@ -252,19 +263,9 @@ const BubbleContent = ({
 
   const saveImageSizeToDb = useCallback(
     ({ height, width }) => {
-      realm.write(() => {
-        realm.create(
-          'ChatMessageMedia',
-          {
-            messageId: message.messageId,
-            height,
-            width,
-          },
-          UpdateMode.Never
-        );
-      });
+      saveChatMessageMedia(db, message.messageId, width, height);
     },
-    [message.messageId, realm]
+    [message.messageId, db]
   );
 
   const onLinkClick = useCallback(

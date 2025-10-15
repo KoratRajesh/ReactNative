@@ -16,7 +16,12 @@ import { constants, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRealm } from '@realm/react';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { getArchivedChatroomsFromSQLite } from '@db';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChatRoom } from '@types';
 
@@ -25,7 +30,7 @@ const MAX_CHATROOMS_VISIBLE = 10;
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const [showGradient, setShowGradient] = useState(false);
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
@@ -84,37 +89,44 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   };
   const [hasArchivedChats, setHasArchivedChats] = useState(false);
   useEffect(() => {
-    const messageObjects = realm.objects('Chatroom');
-    const filtered = messageObjects.filtered(
-      'type IN $0 AND isArchived == true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
-    );
-    const updateHasArchivedChats = (collection) => {
-      const chatrooms = collection.map((m) =>
-        JSON.parse(m.chatroom as string)
-      ) as ChatRoom[];
-      const validChats = chatrooms.filter((chatroom) => {
-        if (chatroom.type === 'MATCH') {
-          const msLeft =
-            (chatroom?.expireAfter ??
-              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-            Date.now();
-          const isDismissed = chatroom.dismissedUserIds?.includes(
-            userData?.userId ?? -1
-          );
-          const hasLastMessage = !!chatroom?.lastMessageDetails;
-          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+    const updateHasArchivedChats = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      try {
+        if (event == null || event?.tableName === 'chatrooms') {
+          const archivedChatrooms = await getArchivedChatroomsFromSQLite(db);
+          const chatrooms = archivedChatrooms.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[];
+          const validChats = chatrooms.filter((chatroom) => {
+            if (chatroom.type === 'MATCH') {
+              const msLeft =
+                (chatroom?.expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now();
+              const isDismissed = chatroom.dismissedUserIds?.includes(
+                userData?.userId ?? -1
+              );
+              const hasLastMessage = !!chatroom?.lastMessageDetails;
+              if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+            }
+            return true;
+          });
+          setHasArchivedChats(validChats.length > 0);
         }
-        return true;
-      });
-      setHasArchivedChats(validChats.length > 0);
+      } catch (error) {
+        console.error('Error checking archived chats:', error);
+        setHasArchivedChats(false);
+      }
     };
-    updateHasArchivedChats(filtered);
-    filtered.addListener((collection) => updateHasArchivedChats(collection));
+
+    updateHasArchivedChats(null);
+
+    const removeListener = addDatabaseChangeListener(updateHasArchivedChats);
     return () => {
-      filtered.removeAllListeners();
+      removeListener.remove();
     };
-  }, [realm, userData?.userId]);
+  }, [db, userData?.userId]);
 
   useEffect(() => {
     const query = firestore()

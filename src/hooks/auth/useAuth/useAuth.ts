@@ -23,6 +23,7 @@ import { create } from 'zustand';
 import { queryClient } from '@providers';
 import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { deleteDatabase } from '@db';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -554,7 +555,7 @@ const useAuth = create<Auth>((set, get) => ({
       queryClient.clear();
     }
   },
-  deleteAccount: async (reason, realm, moreText) => {
+  deleteAccount: async (reason, moreText) => {
     const { token } = get();
     if (!token) {
       throw new Error('User not authenticated!');
@@ -575,11 +576,7 @@ const useAuth = create<Auth>((set, get) => ({
         });
         return;
       }
-      if (realm) {
-        realm.write(() => {
-          realm.deleteAll();
-        });
-      }
+      deleteDatabase();
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();

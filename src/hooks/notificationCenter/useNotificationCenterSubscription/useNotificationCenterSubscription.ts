@@ -4,10 +4,6 @@ import {
   NotificationCenterItem,
   NotificationCenterItemRaw,
 } from '../useNotificationCenterQuery/types';
-import {
-  addOrUpdateNotificationToRealm,
-  deleteNotificationFromRealm,
-} from '@db';
 import firestore, {
   collection,
   onSnapshot,
@@ -20,8 +16,12 @@ import { transformRawNotification } from '../useNotificationCenterQuery/utils';
 import useAvailableNotificationCentreTopics from '../useAvailableNotificationCentreTopics';
 import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
+import { useSQLiteContext } from 'expo-sqlite';
+import {
+  addOrUpdateNotificationToSQLite,
+  deleteNotificationFromSQLite,
+} from '@db';
 
 /**
  * @description
@@ -34,7 +34,7 @@ const useNotificationCenterSubscription = (userId: number) => {
   const queryClient = useQueryClient();
   const { data: availableNotificationCentreTopics } =
     useAvailableNotificationCentreTopics();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   useEffect(() => {
     if (isSignedIn) {
       if (!availableNotificationCentreTopics) return;
@@ -84,10 +84,7 @@ const useNotificationCenterSubscription = (userId: number) => {
                 messageUpdate.isDeleted ||
                 changedSnapshot.type === 'removed'
               ) {
-                deleteNotificationFromRealm({
-                  realm: realm,
-                  notificationId: messageUpdate.notificationId,
-                });
+                deleteNotificationFromSQLite(db, messageUpdate.notificationId);
                 // Remove the notification from all pages
                 updatedPages = updatedPages.map((page) => ({
                   topicNotifications: {
@@ -115,16 +112,13 @@ const useNotificationCenterSubscription = (userId: number) => {
 
                 if (existingPage !== -1 && existingIndex !== -1) {
                   if (!messageUpdate.hiddenForUserIds?.includes(userId)) {
-                    addOrUpdateNotificationToRealm({
-                      realm: realm,
-                      notification: {
-                        createdAt: messageUpdate.createdAt,
-                        notificationId: messageUpdate.notificationId,
-                        notification: JSON.stringify(messageUpdate),
-                        updatedAt: messageUpdate.updatedAt,
-                        expireAt: messageUpdate.expireAt ?? -1,
-                        isDeleted: messageUpdate.isDeleted,
-                      },
+                    addOrUpdateNotificationToSQLite(db, {
+                      createdAt: messageUpdate.createdAt,
+                      notificationId: messageUpdate.notificationId,
+                      notification: JSON.stringify(messageUpdate),
+                      updatedAt: messageUpdate.updatedAt,
+                      expireAt: messageUpdate.expireAt ?? -1,
+                      isDeleted: messageUpdate.isDeleted,
                     });
                   }
                   // Update existing notification
@@ -156,16 +150,13 @@ const useNotificationCenterSubscription = (userId: number) => {
                   });
                 } else if (changedSnapshot.type === 'added') {
                   if (!messageUpdate.hiddenForUserIds?.includes(userId)) {
-                    addOrUpdateNotificationToRealm({
-                      realm: realm,
-                      notification: {
-                        createdAt: messageUpdate.createdAt,
-                        notificationId: messageUpdate.notificationId,
-                        notification: JSON.stringify(messageUpdate),
-                        updatedAt: messageUpdate.updatedAt,
-                        expireAt: messageUpdate.expireAt ?? -1,
-                        isDeleted: messageUpdate.isDeleted,
-                      },
+                    addOrUpdateNotificationToSQLite(db, {
+                      createdAt: messageUpdate.createdAt,
+                      notificationId: messageUpdate.notificationId,
+                      notification: JSON.stringify(messageUpdate),
+                      updatedAt: messageUpdate.updatedAt,
+                      expireAt: messageUpdate.expireAt ?? -1,
+                      isDeleted: messageUpdate.isDeleted,
                     });
                     // If the notification doesn't exist and it's a new one, add it to the appropriate page
                     let inserted = false;
@@ -232,12 +223,6 @@ const useNotificationCenterSubscription = (userId: number) => {
         unsubscribes.forEach((unsubscribe) => unsubscribe && unsubscribe());
       };
     }
-  }, [
-    isSignedIn,
-    queryClient,
-    userId,
-    availableNotificationCentreTopics,
-    realm,
-  ]);
+  }, [isSignedIn, queryClient, userId, availableNotificationCentreTopics, db]);
 };
 export default useNotificationCenterSubscription;

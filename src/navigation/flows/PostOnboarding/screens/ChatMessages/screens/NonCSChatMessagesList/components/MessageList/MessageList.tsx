@@ -38,7 +38,9 @@ import type { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
+import { addDatabaseChangeListener } from 'expo-sqlite';
+import { getMessagesByChatroomId } from '@db/sqllite';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import React from 'react';
@@ -73,7 +75,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
     const [highlightIndex, setHighlightIndex] = useState(-1);
-    const realm = useRealm();
+    const db = useSQLiteContext();
 
     const markedSeenRef = useRef(false);
     const hasOtherUserSentMessage = useRef(false);
@@ -81,32 +83,55 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const [currMessageId, setCurrMessageId] = useState('');
+    // Load messages from SQLite
+    const loadMessages = useCallback(async () => {
+      try {
+        const roomMessages = await getMessagesByChatroomId(db, chatRoomId);
+        setMessages(roomMessages);
+      } catch (error) {
+        console.error('Error loading messages:', error);
+      }
+    }, [db, chatRoomId]);
 
+    // Load messages when chatroomId changes
     useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
-      markedSeenRef.current = false;
-      hasOtherUserSentMessage.current = false;
-      if (appState === 'active')
-        mutate({
-          chatRoomId: chatRoomId,
-          isCustomerSupport: false,
-        });
-      setMessages(filteredObjects as unknown as DBMessage[]);
-      filteredObjects.addListener((collection) => {
-        markedSeenRef.current = false;
-        hasOtherUserSentMessage.current = false;
-        setMessages(collection as unknown as DBMessage[]);
-        if (appState === 'active')
-          mutate({
-            chatRoomId: chatRoomId,
-            isCustomerSupport: false,
-          });
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [appState, chatRoomId, mutate, realm]);
+      if (chatRoomId) {
+        loadMessages();
+      }
+    }, [chatRoomId, loadMessages]);
+
+    // Set up SQLite database change listener for real-time updates
+    useEffect(() => {
+      if (!chatRoomId) return;
+
+      const handleDatabaseChange = async (event: {
+        tableName: string;
+        rowId: number;
+        databaseName: string;
+      }) => {
+        // Only reload if the change is related to messages table
+        if (event.tableName === 'messages') {
+          console.log('Database change detected, reloading messages...');
+          markedSeenRef.current = false;
+          hasOtherUserSentMessage.current = false;
+
+          loadMessages();
+          if (appState === 'active') {
+            mutate({
+              chatRoomId: chatRoomId,
+              isCustomerSupport: false,
+            });
+          }
+        }
+      };
+
+      // Add database change listener
+      const removeListener = addDatabaseChangeListener(handleDatabaseChange);
+
+      return () => {
+        removeListener.remove();
+      };
+    }, [chatRoomId, loadMessages, appState, mutate]);
     const messagesList = data?.pages.flat(1) ?? [];
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 

@@ -12,9 +12,9 @@ import type {
 import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 import {
-  addChatroomToRealm,
-  addChatroomsToRealm,
-  deleteChatroomFromRealm,
+  addChatroomToSQLite,
+  addChatroomsToSQLite,
+  deleteChatroomFromSQLite,
 } from '@db';
 import {
   createFirestoreQuery,
@@ -28,9 +28,9 @@ import Constants from 'expo-constants';
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
 import { useUserDetailsQuery } from '../../userDetails';
+import { useSQLiteContext } from 'expo-sqlite';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -55,7 +55,7 @@ function useChatListQuery({
     notifyOnChangeProps: ['data'],
   });
 
-  const realm = useRealm();
+  const db = useSQLiteContext();
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
 
@@ -91,9 +91,9 @@ function useChatListQuery({
           room.invisible_to_user_ids?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
-      addChatroomsToRealm({
-        realm,
-        chatrooms: sortedChatRoomList.map((ch) => {
+      addChatroomsToSQLite(
+        db,
+        sortedChatRoomList.map((ch) => {
           const isUserInvisible =
             (ch.isClosed ?? false) ||
             ((ch.invisibleToUserIds ?? []) &&
@@ -116,8 +116,8 @@ function useChatListQuery({
             isDeleted: isUserInvisible,
             isEmpty: ch.isEmpty,
           };
-        }),
-      });
+        })
+      );
       return sortedChatRoomList;
     },
     // initialData: getInitialDataFromDB(
@@ -175,10 +175,7 @@ function useChatListQuery({
             const isArchiveRoom =
               updatedRoomRaw.archived?.includes(userId) ?? false;
             if (updatedRoomRaw.is_closed) {
-              deleteChatroomFromRealm({
-                realm: realm,
-                chatroomId: updatedRoomRaw.chatroom_id,
-              });
+              deleteChatroomFromSQLite(db, updatedRoomRaw.chatroom_id);
             } else {
               let transformedChatroom: ChatRoom | null = null;
               switch (updatedRoomRaw.doc_type) {
@@ -208,35 +205,30 @@ function useChatListQuery({
                   break;
               }
               if (transformedChatroom)
-                addChatroomToRealm({
-                  realm,
-                  chatroom: {
-                    chatroom: JSON.stringify(transformedChatroom),
-                    chatroomId: updatedRoomRaw.chatroom_id,
-                    isArchived:
-                      transformedChatroom &&
-                      transformedChatroom.archived &&
-                      (transformedChatroom.archived.length ?? 0) > 0
-                        ? transformedChatroom.archived.includes(userId)
-                        : false,
-                    isDeleted:
-                      (transformedChatroom.isClosed ?? false) ||
-                      ((transformedChatroom.invisibleToUserIds ?? []) &&
-                        Array.isArray(transformedChatroom.invisibleToUserIds) &&
-                        (transformedChatroom.invisibleToUserIds.length ?? 0) >
-                          0 &&
-                        transformedChatroom.invisibleToUserIds.includes(
-                          userId
-                        )),
-                    lastMessageDetails: transformedChatroom.lastMessageDetails
-                      ? JSON.stringify(transformedChatroom.lastMessageDetails)
-                      : undefined,
-                    type: transformedChatroom.type,
-                    lastMessageTime: transformedChatroom.lastMessageDetails
-                      ? transformedChatroom.lastMessageDetails.createdAt
-                      : undefined,
-                    isEmpty: transformedChatroom.isEmpty,
-                  },
+                addChatroomToSQLite(db, {
+                  chatroom: JSON.stringify(transformedChatroom),
+                  chatroomId: updatedRoomRaw.chatroom_id,
+                  isArchived:
+                    transformedChatroom &&
+                    transformedChatroom.archived &&
+                    (transformedChatroom.archived.length ?? 0) > 0
+                      ? transformedChatroom.archived.includes(userId)
+                      : false,
+                  isDeleted:
+                    (transformedChatroom.isClosed ?? false) ||
+                    ((transformedChatroom.invisibleToUserIds ?? []) &&
+                      Array.isArray(transformedChatroom.invisibleToUserIds) &&
+                      (transformedChatroom.invisibleToUserIds.length ?? 0) >
+                        0 &&
+                      transformedChatroom.invisibleToUserIds.includes(userId)),
+                  lastMessageDetails: transformedChatroom.lastMessageDetails
+                    ? JSON.stringify(transformedChatroom.lastMessageDetails)
+                    : undefined,
+                  type: transformedChatroom.type,
+                  lastMessageTime: transformedChatroom.lastMessageDetails
+                    ? transformedChatroom.lastMessageDetails.createdAt
+                    : undefined,
+                  isEmpty: transformedChatroom.isEmpty,
                 });
             }
 
@@ -347,7 +339,7 @@ function useChatListQuery({
         unsubscribe();
       };
     }
-  }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, realm, userId]);
+  }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, db, userId]);
 
   return chatListQuery;
 }

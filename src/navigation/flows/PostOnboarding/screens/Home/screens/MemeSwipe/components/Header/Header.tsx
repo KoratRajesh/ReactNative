@@ -15,7 +15,7 @@ import {
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
@@ -24,9 +24,14 @@ import { Pressable, View } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { getAllNotificationsFromSQLite } from '@db';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
@@ -74,8 +79,6 @@ const Header = () => {
     select: (data) => data.userId,
   });
 
-  const realm = useRealm();
-
   const [hasNotifications, setHasNotifications] = useState(false);
 
   const [latestNotification, setLatestNotification] =
@@ -86,38 +89,35 @@ const Header = () => {
       .filter(([, topic]) => topic.is_enabled)
       .map(([topic]) => topic);
   }, [topics]);
-  useEffect(() => {
-    const notificationObject = realm.objects('NotificationItem');
-    const filteredObjects = notificationObject
-      .filtered(
-        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
-        Date.now()
-      )
-      .sorted('updatedAt', true);
+  const db = useSQLiteContext();
+  const loadNotifications = useCallback(
+    async (event: DatabaseChangeEvent | null) => {
+      if (event == null || event.tableName == 'notifications') {
+        try {
+          const filteredObjects = await getAllNotificationsFromSQLite(db);
 
-    const filteredEnabledTopics = filteredObjects.filter((notification) =>
-      enabledTopics.includes(JSON.parse(notification.notification).topic)
-    );
+          const filteredEnabledTopics = filteredObjects.filter((notification) =>
+            enabledTopics.includes(JSON.parse(notification.notification).topic)
+          );
 
-    setHasNotifications(filteredEnabledTopics.length > 0);
-    if (filteredEnabledTopics.length > 0) {
-      setLatestNotification(
-        filteredEnabledTopics[0] as unknown as DBNotificationItem
-      );
-    }
-    filteredObjects.addListener((collection) => {
-      const filteredEnabledTopics = collection.filter((notification) =>
-        enabledTopics.includes(JSON.parse(notification.notification).topic)
-      );
-      setHasNotifications(filteredEnabledTopics.length > 0);
-      if (filteredEnabledTopics.length > 0) {
-        setLatestNotification(
-          filteredEnabledTopics[0] as unknown as DBNotificationItem
-        );
+          setHasNotifications(filteredEnabledTopics.length > 0);
+          if (filteredEnabledTopics.length > 0) {
+            setLatestNotification(
+              filteredEnabledTopics[0] as unknown as DBNotificationItem
+            );
+          }
+        } catch (error) {
+          console.error('Error loading notifications from SQLite:', error);
+        }
       }
-    });
-    return () => filteredObjects.removeAllListeners();
-  }, [enabledTopics, realm]);
+    },
+    [db, enabledTopics]
+  );
+  useEffect(() => {
+    loadNotifications(null);
+    const subscription = addDatabaseChangeListener(loadNotifications);
+    return () => subscription.remove();
+  }, [db, loadNotifications]);
   useEffect(() => {
     const unsubscribe = firestore()
       .collection('notification_centre_v2')

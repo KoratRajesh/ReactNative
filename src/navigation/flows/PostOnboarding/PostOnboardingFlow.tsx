@@ -178,7 +178,8 @@ import messaging, {
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext, addDatabaseChangeListener } from 'expo-sqlite';
+import { getAllChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 import AnimatedLottieView from 'lottie-react-native';
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
@@ -196,6 +197,7 @@ import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMes
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import { constants } from '@foundation';
+import { deleteDatabase } from '@db';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { transformFlowProducts } from '@api/v1/products/utils';
@@ -1023,7 +1025,7 @@ const PostOnboardingFlow = () => {
   const onDismissMetFeedback = () => {
     metFeedbackSheetRef.current?.dismiss();
   };
-  const realm = useRealm();
+  const db = useSQLiteContext();
 
   const onDismissPause = () => {
     AnalyticsManager.logEvent({
@@ -1689,7 +1691,7 @@ const PostOnboardingFlow = () => {
             break;
           }
           case 'database-reset-messages':
-            realm.deleteAll();
+            deleteDatabase();
             break;
           case 'we-met-nudge':
             setWeMetChatroomData({
@@ -1739,7 +1741,6 @@ const PostOnboardingFlow = () => {
       handleSYRefetch,
       navigation,
       notificationMutate,
-      realm,
       refetch,
       refetchAvailableCommunities,
     ]
@@ -1924,7 +1925,7 @@ const PostOnboardingFlow = () => {
     ]
   );
 
-  const realmCallback = useCallback(
+  /*const realmCallback = useCallback(
     (collection) => {
       const chatrooms = collection.map(
         (m) => JSON.parse(m.chatroom as string) as ChatRoom
@@ -1971,59 +1972,69 @@ const PostOnboardingFlow = () => {
       });
     },
     [client, user?.userId]
-  );
+  );*/
 
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const chatrooms = messageObject.map(
-      (m) => JSON.parse(m.chatroom as string) as ChatRoom
-    );
+    const processChatrooms = async () => {
+      try {
+        const dbChatrooms = await getAllChatroomsFromSQLite(db);
+        const chatrooms = dbChatrooms.map(
+          (m) => JSON.parse(m.chatroom as string) as ChatRoom
+        );
 
-    let isMatchUnread = false;
-    let isFriendUnread = false;
-    let isArchiveUnread = false;
+        let isMatchUnread = false;
+        let isFriendUnread = false;
+        let isArchiveUnread = false;
 
-    for (const chatroom of chatrooms) {
-      const lastMessageDetails = chatroom.lastMessageDetails;
-      const users = chatroom.userList;
-      const archivedList = chatroom.archived;
-      const chatroomUser = users.find(
-        (chatroomUser) => chatroomUser.userId === user?.userId
-      );
-      const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+        for (const chatroom of chatrooms) {
+          const lastMessageDetails = chatroom.lastMessageDetails;
+          const users = chatroom.userList;
+          const archivedList = chatroom.archived;
+          const chatroomUser = users.find(
+            (chatroomUser) => chatroomUser.userId === user?.userId
+          );
+          const lastReadTime = chatroomUser?.lastReadTime ?? 0;
 
-      if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-        continue;
+          if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+            continue;
 
-      if (
-        ((!!lastMessageDetails &&
-          lastMessageDetails.createdAt > lastReadTime &&
-          lastMessageDetails.senderId !== user?.userId) ||
-          lastReadTime === 0) &&
-        !chatroom.isClosed &&
-        chatroom.invisibleToUserIds?.length === 0
-      ) {
-        if (archivedList?.includes(user?.userId ?? 0)) {
-          isArchiveUnread = true;
-        } else if (chatroom.type === 'FRIEND') {
-          isFriendUnread = true;
-        } else {
-          isMatchUnread = true;
+          if (
+            ((!!lastMessageDetails &&
+              lastMessageDetails.createdAt > lastReadTime &&
+              lastMessageDetails.senderId !== user?.userId) ||
+              lastReadTime === 0) &&
+            !chatroom.isClosed &&
+            chatroom.invisibleToUserIds?.length === 0
+          ) {
+            if (archivedList?.includes(user?.userId ?? 0)) {
+              isArchiveUnread = true;
+            } else if (chatroom.type === 'FRIEND') {
+              isFriendUnread = true;
+            } else {
+              isMatchUnread = true;
+            }
+          }
         }
+
+        client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+          return {
+            isArchiveUnread,
+            isFriendUnread,
+            isMatchUnread,
+          };
+        });
+      } catch (error) {
+        console.error('Error processing chatrooms for unread status:', error);
       }
-    }
-    client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
-      return {
-        isArchiveUnread,
-        isFriendUnread,
-        isMatchUnread,
-      };
-    });
-    messageObject.addListener(realmCallback);
-    return () => {
-      messageObject.removeListener(realmCallback);
     };
-  }, [client, realm, realmCallback, user?.userId]);
+    processChatrooms();
+
+    const removeListener = addDatabaseChangeListener(processChatrooms);
+
+    return () => {
+      removeListener.remove();
+    };
+  }, [client, db, user?.userId]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((event) => {

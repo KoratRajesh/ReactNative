@@ -36,8 +36,13 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { ChatRoom, PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ChatListScreenNavigationProp } from '../../../../types';
-import { useRealm } from '@realm/react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getOutreachChatroomsFromSQLite } from '@db';
+import {
+  addDatabaseChangeListener,
+  DatabaseChangeEvent,
+  useSQLiteContext,
+} from 'expo-sqlite';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -337,30 +342,30 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
 const SchmoozeBooHeader = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const [lastMsg, setLastMsg] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH']
-    );
-
-    setChatrooms(
-      filteredObjects.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-      );
-    });
-    return () => {
-      filteredObjects.removeAllListeners();
+    const getOutreachedChatrooms = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      if (event === null || event.tableName === 'chatrooms') {
+        const outreachChatrooms = await getOutreachChatroomsFromSQLite(db);
+        setChatrooms(
+          outreachChatrooms.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[]
+        );
+      }
     };
-  }, [realm]);
+    getOutreachedChatrooms(null);
+    const removeListener = addDatabaseChangeListener(getOutreachedChatrooms);
+    return () => {
+      removeListener.remove();
+    };
+  }, [db]);
 
   useEffect(() => {
     const chatRoom = chatrooms.length > 0 ? chatrooms[0] : undefined;
