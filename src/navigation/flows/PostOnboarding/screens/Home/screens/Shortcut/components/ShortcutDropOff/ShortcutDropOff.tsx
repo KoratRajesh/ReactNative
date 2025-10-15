@@ -121,6 +121,7 @@ const ShortcutDropOff = ({
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
         groupType: selectedBasePlan?.groupType,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   }, [
@@ -136,6 +137,7 @@ const ShortcutDropOff = ({
     selectedBasePlan?.groupType,
     selectedBasePlan?.label,
     selectedBasePlan?.labelCount,
+    selectedBasePlan?.price,
     selectedBasePlan?.validityCount,
     selectedBasePlan?.validityType,
     stopLoading,
@@ -319,6 +321,7 @@ const ShortcutDropOff = ({
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         source: flowName,
         timer_status: timerStatus.current,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   }, [
@@ -457,6 +460,7 @@ const ShortcutDropOff = ({
           product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
           product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
           source: flowName,
+          price: plan?.price ?? 0,
         },
       });
       setSelectedBasePlan(plan);
@@ -502,6 +506,7 @@ const ShortcutDropOff = ({
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         source: flowName,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   };

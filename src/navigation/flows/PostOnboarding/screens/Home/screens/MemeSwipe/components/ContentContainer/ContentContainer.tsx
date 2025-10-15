@@ -1,6 +1,11 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
-import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import type {
+  InitData,
+  MemeSwipeableItem,
+  PromoSwipeableItem,
+  PurchasableGroupTypes,
+} from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -572,6 +577,29 @@ const ContentContainer = ({
       },
     });
   }, [navigation]);
+
+  const onPaymentSuccess = useCallback(
+    (
+      groupType: PurchasableGroupTypes | '',
+      label: string,
+      didBuySomething: boolean
+    ) => {
+      if (didBuySomething) {
+        if (groupType === 'CMB__SCP_BSP') {
+          setTimeout(() => {
+            navigation.replace('Home', {
+              screen: 'Shortcut',
+              params: {
+                paymentSuccessGroupType: 'CMB__SCP_BSP',
+              },
+            });
+          }, 100);
+        }
+      }
+    },
+    [navigation]
+  );
+
   const onPressShortcutWidget = useCallback(() => {
     // const variant = remoteConfig().getString('shortcut_widget_variant');
     // AnalyticsManager.logEvent({
@@ -604,9 +632,12 @@ const ContentContainer = ({
       params: {
         groupType: 'CMB__SCP_BSP',
         isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Feed Screen Widget',
       },
     });
-  }, [navigation]);
+  }, [navigation, onPaymentSuccess]);
+
   const onPokeHeaderPress = useCallback(() => {
     navigation.navigate('SchmoozedYou');
     setHidePokeHeader(true);
