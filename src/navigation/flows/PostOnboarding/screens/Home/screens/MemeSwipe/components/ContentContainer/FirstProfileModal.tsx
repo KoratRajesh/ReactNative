@@ -60,6 +60,7 @@ const FirstProfileModal = React.memo(
                 overflow: 'hidden',
                 flex: 1,
                 backgroundColor: colors.divider.dividerWhiteDiv,
+                marginHorizontal: dimensions[2],
               }}
             >
               <View
@@ -72,7 +73,7 @@ const FirstProfileModal = React.memo(
               />
             </View>
             <FastImage
-              source={{ uri: imageLeft }}
+              source={{ uri: imageRight }}
               style={{ width: 32, height: 32 }}
             />
           </View>
@@ -159,9 +160,9 @@ export const MediaPlayer = React.memo(({ media }: { media: Media }) => {
         autoPlay
         cacheComposition
         loop
+        resizeMode="contain"
         source={{ uri: media.url }}
         style={{ flex: 1 }}
-        resizeMode="contain"
       />
     );
   } else {

@@ -16,6 +16,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { getSnapShotQuery } from './firestore';
 import { useUserDetailsQuery } from '@hooks';
 import {
+  Action,
   AiProductCopilotModalData,
   FirstProfileModalData,
   FreeProductModalData,
@@ -39,28 +40,46 @@ const Header = React.memo(
     const aiProductModalRef = useRef<BottomSheetRef>(null);
     const { data: userData } = useUserDetailsQuery({});
     const [headerData, setHeaderData] = useState<HeaderDataProps | null>(null);
-    const handleMemeSwipe = useCallback(() => {
-      if (
-        headerData?.progressMeta?.onChangeAction?.type ===
-          actionTypeEnum.MEME_SWIPE &&
-        headerData.progressMeta.current >= 0
-      ) {
-        const _headerData = { ...headerData };
-        const onePercent =
-          ((_headerData.progressMeta.final - _headerData.progressMeta.initial) /
-            100) *
-          (_headerData.progressMeta?.step || 1);
-        _headerData.progressMeta.current = Math.min(
-          _headerData.progressMeta.current + onePercent,
-          _headerData.progressMeta.final
-        );
-        setHeaderData(_headerData);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const [progress, setProgress] = useState<number>(0);
     useEffect(() => {
-      handleMemeSwipe();
-    }, [handleMemeSwipe]);
+      setProgress((prev) => {
+        if (!headerData?.progressMeta?.current) {
+          return prev;
+        }
+        const initial = headerData.progressMeta.initial;
+        const final = headerData.progressMeta.final;
+        const current = headerData.progressMeta.current;
+        const progressValue = Math.min(
+          ((current - initial) / (final - initial)) * 100,
+          100
+        );
+        if (progressValue !== prev) {
+          return progressValue;
+        }
+        return prev;
+      });
+    }, [headerData?.progressMeta]);
+    const handleMemeSwipe = useCallback(() => {
+      setHeaderData((prevHeaderData) => {
+        if (
+          prevHeaderData?.progressMeta?.onChangeAction?.type ===
+            actionTypeEnum.MEME_SWIPE &&
+          prevHeaderData.progressMeta.current >= 0
+        ) {
+          return {
+            ...prevHeaderData,
+            progressMeta: {
+              ...prevHeaderData.progressMeta,
+              current:
+                prevHeaderData.progressMeta.current +
+                (prevHeaderData.progressMeta.step || 1),
+            },
+          };
+        }
+        return prevHeaderData;
+      });
+    }, []);
+
     useImperativeHandle(ref, () => ({ handleMemeSwipe: handleMemeSwipe }));
     useEffect(() => {
       if (userData?.userId) {
@@ -96,9 +115,8 @@ const Header = React.memo(
         );
         return () => unsubscribe();
       }
-    }, [userData?.userId]);
-    const handleAction = useCallback(() => {
-      const { action } = headerData ?? {};
+    }, [handleMemeSwipe, userData?.userId]);
+    const handleAction = useCallback((action: Action | null) => {
       if (action?.type === actionTypeEnum.DEEPLINK) {
         EventRegister.emit('deeplink', {
           url: action.url ?? '',
@@ -113,8 +131,9 @@ const Header = React.memo(
       } else if (action?.type === actionTypeEnum.OPEN_FREE_PRODUCT_MODAL) {
         freeProductModalRef.current?.present();
       }
-    }, [headerData]);
+    }, []);
     console.log('>>headerData', headerData, userData?.userId); //TOOD  amir remove this
+
     if (!headerData) {
       return null;
     }
@@ -136,7 +155,7 @@ const Header = React.memo(
             borderColor: colors.divider.dividerBlueDiv,
             overflow: 'hidden',
           }}
-          onPress={handleAction}
+          onPress={() => handleAction(action)}
         >
           {!!progressMeta?.current && (
             <View
@@ -149,7 +168,7 @@ const Header = React.memo(
             >
               <ProgressBar
                 backgroundColor={colors.divider.dividerWhiteDiv}
-                progress={progressMeta?.current}
+                progress={progress}
                 variant="xs"
               />
             </View>
@@ -274,7 +293,10 @@ const Header = React.memo(
               headerData.action?.data
                 ? ({
                     ...headerData.action.data,
-                    progressMeta: progressMeta,
+                    progressMeta: {
+                      ...progressMeta,
+                      current: progress,
+                    },
                   } as FirstProfileModalData)
                 : {
                     cta: {

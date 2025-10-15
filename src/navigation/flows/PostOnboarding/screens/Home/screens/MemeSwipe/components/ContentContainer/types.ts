@@ -35,9 +35,14 @@ export type Action =
       url?: null;
     }
   | {
-      type: actionTypeEnum.MEME_SWIPE | actionTypeEnum.DEEPLINK;
+      type: actionTypeEnum.MEME_SWIPE;
       data?: null;
       url?: null;
+    }
+  | {
+      type: actionTypeEnum.DEEPLINK;
+      data?: null;
+      url: string;
     };
 type ProgressMeta = {
   initial: number;
