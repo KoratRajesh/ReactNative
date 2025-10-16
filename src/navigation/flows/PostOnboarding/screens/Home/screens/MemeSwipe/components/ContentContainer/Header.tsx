@@ -296,10 +296,12 @@ const Header = React.memo(
               headerData.action?.data
                 ? ({
                     ...headerData.action.data,
-                    progressMeta: {
-                      ...progressMeta,
-                      current: progress,
-                    },
+                    progressMeta: progressMeta
+                      ? {
+                          ...progressMeta,
+                          current: progress,
+                        }
+                      : null,
                   } as FirstProfileModalData)
                 : {
                     cta: {

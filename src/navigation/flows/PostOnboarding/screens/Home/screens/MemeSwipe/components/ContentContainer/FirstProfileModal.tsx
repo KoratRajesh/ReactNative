@@ -83,15 +83,15 @@ const FirstProfileModal = React.memo(
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <FastImage
               source={{ uri: imageLeft }}
-              style={{ width: 40, height: 40, borderRadius: 20 }}
+              style={{ width: 48, height: 48, borderRadius: 20 }}
             />
             <FastImage
-              source={{ uri: imageLeft }}
+              source={{ uri: imageRight }}
               style={{
-                width: 40,
-                height: 40,
+                width: 48,
+                height: 48,
                 borderRadius: 20,
-                marginLeft: -dimensions[4],
+                marginLeft: -dimensions[2],
               }}
             />
           </View>
