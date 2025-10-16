@@ -62,6 +62,7 @@ import {
   InitData,
   Intervention,
   MemeSwipeableItem,
+  PurchasableGroupTypes,
   // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
@@ -126,6 +127,7 @@ import {
   useCurrentIntervention,
   useInterventionFirebaseListener,
   useInterventionQueue,
+  useToPokeProfiles,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -189,6 +191,11 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import { constants } from '@foundation';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
+import { transformFlowProducts } from '@api/v1/products/utils';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
+import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -420,6 +427,8 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
+  const { refetch: refetchPokeProfiles } = useToPokeProfiles();
+
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
@@ -430,7 +439,16 @@ const PostOnboardingFlow = () => {
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
   });
-
+  const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
+    useState(false);
+  const [shortcutDropOffData, setShortcutDropOffData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [invoiceGroupType, setInvoiceGroupType] = useState<
+    PurchasableGroupTypes | ''
+  >('');
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -449,6 +467,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
+      ProductFlow.ComboOffer,
     ],
   });
 
@@ -672,6 +691,7 @@ const PostOnboardingFlow = () => {
 
   const {
     refetch: refetchAvailableItems,
+    data: availableItems,
     // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
   const client = useQueryClient();
@@ -1063,6 +1083,7 @@ const PostOnboardingFlow = () => {
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);
+          consumeCurrentIntervention();
           while (peekIntervention()?.type === 'CHATROOM_CREATED') {
             const interventionId = peekIntervention()?.intervention_id;
             consumeIntervention(interventionId as string);
@@ -1162,6 +1183,10 @@ const PostOnboardingFlow = () => {
                 facebookMutate({
                   eventName: `First Purchase - ${user?.gender}`,
                 });
+                facebookMutate({
+                  eventName: 'Purchase',
+                  revenue: interventionData.modal_meta.other_meta?.price,
+                });
                 AnalyticsManager.registerAdsEvent(
                   `first_purchase_${user?.gender.toLowerCase()}`
                 );
@@ -1174,6 +1199,10 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAdsEvent(
                 `repeated_purchase_${user?.gender.toLowerCase()}`
               );
+              facebookMutate({
+                eventName: 'Purchase',
+                revenue: interventionData.modal_meta.other_meta?.price,
+              });
               facebookMutate({
                 eventName: `Repeated Purchase - ${user?.gender}`,
               });
@@ -1453,6 +1482,9 @@ const PostOnboardingFlow = () => {
             );
           }
           consumeCurrentIntervention();
+        } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+          shortcutDropOoffOffer(interventionData);
+          consumeCurrentIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -1477,6 +1509,7 @@ const PostOnboardingFlow = () => {
       refetchInsights,
       renewalOfferIntevation,
       shortcutActivity,
+      shortcutDropOoffOffer,
       showBehaviourScoreToast,
       snapchatMutate,
       user?.gender,
@@ -1713,6 +1746,22 @@ const PostOnboardingFlow = () => {
               profileBoostEndTs: dataValue * 1000,
             };
           });
+        } else if (keyVal === 'shortcut_match_availability_state') {
+          client.setQueryData(
+            QueryKeyGenerator.ShortcutConfigInfo(),
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailabilityState: dataValue,
+            })
+          );
+        } else if (keyVal === 'shortcut_match_available_count') {
+          client.setQueryData(
+            QueryKeyGenerator.ShortcutConfigInfo(),
+            (oldData: ShortcutConfigInfo | undefined) => ({
+              ...(oldData ?? {}),
+              shortcutMatchAvailableCount: dataValue,
+            })
+          );
         }
 
         if (
@@ -2087,6 +2136,13 @@ const PostOnboardingFlow = () => {
         });
       }
     });
+    DeviceInfo.getInstallerPackageName().then((installerPackageName) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppInfo,
+        eventName: 'Installer Package Name',
+        properties: { installerPackageName: installerPackageName },
+      });
+    });
     ContactsManager.syncContactsIfChanged(authToken ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
@@ -2095,7 +2151,34 @@ const PostOnboardingFlow = () => {
     Toast.hide();
     navigateToSchmoozedYouMatches();
   }, [navigateToSchmoozedYouMatches]);
+  const shortcutDropOoffOffer = useCallback(
+    async (interventionData: Intervention) => {
+      const other_meta = interventionData.modal_meta.other_meta;
+      if (
+        availableItems &&
+        availableItems?.itemsAllocated.shortcutProfile > 0
+      ) {
+        processNextIntervention();
+        //
+      } else if (other_meta) {
+        const flow_details = other_meta?.flow_details;
+        const is_ios_subscription_offers_enabled =
+          other_meta?.is_ios_subscription_offers_enabled;
+        const profile_landing_config = other_meta?.profile_landing_config;
 
+        const screenDetails = transformFlowProducts({
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        });
+        setShortcutDropOffData(screenDetails);
+        setTimeout(() => {
+          setPurchaseDropoffModalVisible(true);
+        }, 100);
+      }
+    },
+    [availableItems, processNextIntervention]
+  );
   const calculateShowToast = useCallback(() => {
     const lastRouteName = primitiveStorage.getString(
       MetaInfoStorageKeys.LastRouteName
@@ -2643,6 +2726,13 @@ const PostOnboardingFlow = () => {
           case 'refetch-available-communities':
             refetchAvailableCommunities();
             break;
+          case 'schmoozed-you-match':
+            navigateToSchmoozedYouMatches();
+            break;
+          case 'poke-views':
+            refetchPokeProfiles();
+            navigateToSchmoozedYouMatches();
+            break;
           default:
             navigationCheckedforSchmoozedYou.current = true;
         }
@@ -2654,9 +2744,11 @@ const PostOnboardingFlow = () => {
       handleFreeComplimentNotifKilledMode,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
+      navigateToSchmoozedYouMatches,
       navigation,
       notificationMutate,
       refetchAvailableCommunities,
+      refetchPokeProfiles,
     ]
   );
 
@@ -2687,6 +2779,10 @@ const PostOnboardingFlow = () => {
             checkForSchmoozedYouMatches();
             break;
           }
+          case 'poke-views':
+            refetchPokeProfiles();
+            navigateToSchmoozedYouMatches();
+            break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             navigationCheckedforSchmoozedYou.current = true;
@@ -2751,10 +2847,12 @@ const PostOnboardingFlow = () => {
       handlePurchaseItemsRefetch,
       handleSYRefetch,
       handleSupportChatRouting,
+      navigateToSchmoozedYouMatches,
       navigation,
       notificationMutate,
       refetch,
       refetchAvailableCommunities,
+      refetchPokeProfiles,
     ]
   );
 
@@ -3177,8 +3275,32 @@ const PostOnboardingFlow = () => {
   }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
-    onClick() {
-      return;
+    onClick(data) {
+      const type = data['type'];
+      if (type === 'PURCHASE_NUDGE') {
+        const groupType = data['group_type'];
+        setTimeout(() => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PurchaseOptionsScreen,
+            eventName: 'Opened through Notification',
+            properties: {
+              group_type: groupType,
+            },
+          });
+          navigation.navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType,
+              isSwipeable: true,
+            },
+          });
+        }, 1000);
+      } else if (type === 'poke-views') {
+        refetchPokeProfiles();
+        navigateToSchmoozedYouMatches();
+      } else if (type === 'schmoozed-you-match') {
+        navigateToSchmoozedYouMatches();
+      }
     },
   });
 
@@ -3359,7 +3481,49 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={purchaseDropoffModalVisible}
+        >
+          <ShortcutDropOff
+            screenDetails={shortcutDropOffData}
+            source="Shortcut drop off"
+            onPaymentSuccess={(type, label, didBuyAnything) => {
+              setPurchaseDropoffModalVisible(false);
+              processNextIntervention();
+              if (didBuyAnything) {
+                setInvoiceGroupType(type);
+                setInvoiceTitle(label);
+                setIsInvoiceModalVisible(true);
+              }
+            }}
+            onTapClose={() => {
+              setPurchaseDropoffModalVisible(false);
+              processNextIntervention();
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isInvoiceModalVisible}
+        >
+          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
+            <ShortcutPurchaseSuccess
+              label={invoiceTitle}
+              onDismiss={() => setIsInvoiceModalVisible(false)}
+            />
+          ) : (
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={invoiceGroupType}
+              onClose={() => setIsInvoiceModalVisible(false)}
+            />
+          )}
+        </Modal>
         <Modal
           transparent
           animationType="fade"
@@ -3439,6 +3603,7 @@ const PostOnboardingFlow = () => {
           <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
         </BottomSheet>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showProfileBoostEndedModal}
