@@ -48,6 +48,7 @@ import {
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useShortcutTabVisible,
+  useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
@@ -78,6 +79,12 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const HomeScreen = ({ navigation }: Props) => {
+  useSwipeableMemesListener({
+    onDataChange: (data) => {
+      console.log('>>SwipeableMemes data changed:', data?.list.length);
+    },
+    debounceMs: 50, // Prevent duplicate calls within 50ms
+  });
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
