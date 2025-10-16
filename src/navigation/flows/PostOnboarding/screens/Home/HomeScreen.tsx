@@ -66,6 +66,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
 import { colors } from '@foundation';
+import { primitiveStorage } from '@storage';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -81,7 +82,9 @@ const MIN_MEME_VIBE_SELECTIONS: number =
 const HomeScreen = ({ navigation }: Props) => {
   useSwipeableMemesListener({
     onDataChange: (data) => {
-      console.log('>>SwipeableMemes data changed:', data?.list.length);
+      if (data) {
+        primitiveStorage.set('SWIPEABLE_MEMES_DATA', JSON.stringify(data));
+      }
     },
     debounceMs: 50, // Prevent duplicate calls within 50ms
   });

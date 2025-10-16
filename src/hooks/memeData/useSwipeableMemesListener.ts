@@ -43,15 +43,12 @@ const useSwipeableMemesListener = ({
     if (!enabled) return;
 
     const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
-      // Filter for only SwipeableMemes query
       const isSwipeableMemesQuery =
         event?.query.queryKey[0] === 'memes' &&
         event?.query.queryKey[1] === 'swipeable';
 
       if (!isSwipeableMemesQuery) return;
 
-      // Only listen to 'updated' event to avoid duplicate notifications
-      // 'updated' fires when cache data changes via setQueryData or query success
       if (event.type !== 'updated') return;
 
       const currentData = queryClient.getQueryData<SwipeableContentQueryData>(
@@ -59,11 +56,9 @@ const useSwipeableMemesListener = ({
       );
 
       const handleUpdate = () => {
-        // Check if data actually changed (deep comparison of list length as proxy)
         const currentLength = currentData?.list.length ?? 0;
         const lastLength = lastDataRef.current?.list.length ?? 0;
 
-        // Only call callbacks if data actually changed
         if (currentLength !== lastLength || !lastDataRef.current) {
           lastDataRef.current = currentData;
 
@@ -82,7 +77,6 @@ const useSwipeableMemesListener = ({
           clearTimeout(timeoutRef.current);
         }
 
-        // Set new timeout
         timeoutRef.current = setTimeout(handleUpdate, debounceMs);
       } else {
         handleUpdate();
