@@ -729,26 +729,37 @@ const ShortcutProfilesScreen = ({
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   }) => {
     setActiveModalId(null);
+    if (quickAction && quickAction !== 'is-the-one') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Shortcut,
+        eventName: 'Quick Action Button',
+        properties: { cta: quickAction },
+      });
+    }
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
     const is_popular_profile =
       item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
-
+    const tag = showPopularModal
+      ? 'popular'
+      : quickAction === 'is-the-one'
+      ? 'she_is_the_one'
+      : null;
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: showPopularModal
-        ? 'Clicked popular profile tag'
-        : 'Clicked profile',
+      eventName: tag ? 'Clicked popular profile tag' : 'Clicked profile',
       properties: {
+        screen_ab_exp_variant: userVarient,
+        screen_ab_exp_name: 'shortcut_quick_action_variant',
+        screen_ab_platform: 'Firebase',
         is_popular_profile,
-        type: isSuperLiked
-          ? 'Supervibed'
-          : isComplimented
-          ? 'Complimented'
-          : isSchmooze
-          ? 'Schmoozed'
-          : 'normal',
+        type:
+          (isSuperLiked && 'Supervibed') ||
+          (isComplimented && 'Complimented') ||
+          (isSchmooze && 'Schmoozed') ||
+          'normal',
+        ...(tag && { tag }),
       },
     });
     if (isSchmooze) {
