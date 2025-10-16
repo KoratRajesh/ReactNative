@@ -5,9 +5,21 @@ import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const IsTheOneModal = ({ uri, onDismiss, onPressSendSupervibe }: Props) => {
   const title = `We think your vibe match deserves a special mention!`;
+  const onPress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutTagModal,
+      eventName: 'CTA Clicked',
+      properties: {
+        tag: 'she_is_the_one',
+        cta: 'superlike',
+      },
+    });
+    onPressSendSupervibe();
+  };
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
@@ -38,7 +50,7 @@ const IsTheOneModal = ({ uri, onDismiss, onPressSendSupervibe }: Props) => {
           >
             {title}
           </StyledText>
-          <Pressable style={styles.bottomButton} onPress={onPressSendSupervibe}>
+          <Pressable style={styles.bottomButton} onPress={onPress}>
             <FastImage
               resizeMode="contain"
               source={require('@images/match-recommendation-screen/supervibe-outer.webp')}

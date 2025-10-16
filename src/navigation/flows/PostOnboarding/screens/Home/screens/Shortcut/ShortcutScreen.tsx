@@ -70,17 +70,16 @@ import {
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { BlurView } from 'expo-blur';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 const height = 20;
-// const gradientColors = [
-//   'rgba(0, 0, 0, 0.72)',
-//   'rgba(0, 0, 0, 0.6)',
-//   'rgba(0, 0, 0, 0.3)',
-//   'rgba(0, 0, 0, 0)',
-//   'rgba(0, 0, 0, 0)',
-// ] as const;
+const gradientColors = [
+  'rgba(5, 5, 5, 0)',
+  'rgba(5, 5, 5, 0.20)',
+  'rgba(5, 5, 5, 0.60)',
+  'rgba(5, 5, 5, 0.90)',
+  'rgba(5, 5, 5, 1)',
+] as const;
 
 const ShortcutScreen = ({ route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -728,12 +727,21 @@ const ShortcutProfilesScreen = ({
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   }) => {
-    setActiveModalId(null);
+    if (activeModalId) setActiveModalId(null);
     if (quickAction && quickAction !== 'is-the-one') {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Shortcut,
         eventName: 'Quick Action Button',
-        properties: { cta: quickAction },
+        properties: {
+          cta: quickAction,
+          screen_ab_exp_variant: userVarient,
+          screen_ab_exp_name: 'shortcut_quick_action_variant',
+          screen_ab_platform: 'Firebase',
+          has_compliment_balance:
+            (availableItems?.itemsAvailable.compliment ?? 0) > 0,
+          has_supervibe_balance:
+            (availableItems?.itemsAvailable.superlike ?? 0) > 0,
+        },
       });
     }
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
@@ -748,7 +756,7 @@ const ShortcutProfilesScreen = ({
       : null;
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: tag ? 'Clicked popular profile tag' : 'Clicked profile',
+      eventName: tag ? 'Clicked tag' : 'Clicked profile',
       properties: {
         screen_ab_exp_variant: userVarient,
         screen_ab_exp_name: 'shortcut_quick_action_variant',
@@ -848,11 +856,6 @@ const ShortcutProfilesScreen = ({
     const nameAge = `${item.otherUserProfile?.firstName ?? ''}, ${
       getAge(new Date(item.otherUserProfile?.dob)) ?? 0
     }`;
-    // const distance = item.matchDetails?.distance;
-    // const pronouns = item.otherUserProfile?.pronouns;
-    // const renderedPronouns = pronouns?.map((item) => (
-    //   <PronounChip key={item} pronoun={item} />
-    // ));
     const photoUrl = item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
 
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
@@ -865,9 +868,6 @@ const ShortcutProfilesScreen = ({
       : isComplimented
       ? 'Complimented you!'
       : 'Schmoozed you!';
-    // const formatted = parseFloat(
-    //   (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
-    // ).toFixed(1);
     const isPopularProfile =
       item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
     const isTheOneText = item?.otherUserProfile?.bestMatchText ?? '';
@@ -915,10 +915,11 @@ const ShortcutProfilesScreen = ({
                 />
               </Show>
             </View>
-            <BlurView
-              experimentalBlurMethod="dimezisBlurView"
-              style={styles.blurViewWrap}
-            >
+            <View style={styles.blurViewWrap}>
+              <LinearGradient
+                colors={gradientColors}
+                style={[styles.gradientBg, { opacity: 0.7 }]}
+              />
               <View style={styles.nameAge}>
                 <StyledText style={styles.nameText} variant="h3">
                   {nameAge}
@@ -966,7 +967,7 @@ const ShortcutProfilesScreen = ({
                   })}
                 </View>
               </Show>
-            </BlurView>
+            </View>
           </View>
           <Show when={showTag}>
             <View style={styles.schmoozedYouTag}>
@@ -1020,94 +1021,6 @@ const ShortcutProfilesScreen = ({
               </StyledText>
             </View>
           </Show>
-          {/* <View style={styles.imageOverlay}>
-            <LinearGradient
-              colors={gradientColors}
-              locations={[0, 0.11, 0.21, 0.28, 1]}
-              style={styles.gradient}
-            />
-            <View style={styles.profileInfoWrap}>
-              <View style={styles.nameMatchInfo}>
-                <View
-                  style={{ gap: 8, flexDirection: 'row', alignItems: 'center' }}
-                >
-                  <StyledText style={styles.nameText} variant="h3">
-                    {nameAge}
-                  </StyledText>
-                  <Show when={isVerified}>
-                    <FastImage
-                      source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
-                      style={{
-                        height: 16,
-                        aspectRatio: 1,
-                      }}
-                    />
-                  </Show>
-                </View>
-                <StyledText style={styles.matchText}>
-                  {`${formatted}% match`}
-                </StyledText>
-              </View>
-              <View style={styles.pronounWrapper}>
-                {renderedPronouns}
-                <Show when={distance ? distance <= 10 && distance >= 0 : false}>
-                  <PronounChip pronoun={`< ${distance} km away`} />
-                </Show>
-              </View>
-            </View>
-            <Show when={showTag}>
-              <View style={styles.schmoozedYouTag}>
-                <LinearGradient
-                  style={styles.gradientBg}
-                  colors={
-                    isComplimented || isSuperLiked
-                      ? ['#0C6267', '#05252C']
-                      : ['#5FD8A0', '#5FD8A0']
-                  }
-                />
-                <Show
-                  when={isSuperLiked}
-                  fallback={
-                    <Show
-                      when={isComplimented}
-                      fallback={
-                        <AnimatedLottieView
-                          autoPlay
-                          loop
-                          source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
-                          speed={0.65}
-                          style={styles.matchRecToolTip}
-                        />
-                      }
-                    >
-                      <FastImage
-                        resizeMode="contain"
-                        source={require('@images/common/Thunder3D.webp')}
-                        style={{ height: 16, aspectRatio: 1 }}
-                      />
-                    </Show>
-                  }
-                >
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/common/YellowStar.webp')}
-                    style={{ height: 16, aspectRatio: 1 }}
-                  />
-                </Show>
-                <StyledText
-                  variant={isSchmooze ? 'b2-b' : 'b2-m'}
-                  style={{
-                    color:
-                      isComplimented || isSuperLiked
-                        ? colors.background.tidalGreen
-                        : colors.typography.vampireBlack,
-                  }}
-                >
-                  {tagTitle}
-                </StyledText>
-              </View>
-            </Show>
-          </View> */}
         </View>
         <Show when={showPopularBadge || showIsTheOne}>
           <PopularTag

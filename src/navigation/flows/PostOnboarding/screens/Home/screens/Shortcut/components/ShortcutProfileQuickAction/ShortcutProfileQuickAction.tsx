@@ -14,6 +14,8 @@ import { styles } from './styles';
 import { CrossIcon, Divider, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';
+import { Image } from 'react-native';
+import React from 'react';
 
 const pendingGradient = [
   'rgba(0, 0, 0, 0)',
@@ -24,9 +26,9 @@ const pendingGradient = [
 ];
 
 const AnimatedGradient = Reanimated.createAnimatedComponent(LinearGradient);
-const AnimatedFastImage = Reanimated.createAnimatedComponent(FastImage);
+const AnimatedFastImage = Reanimated.createAnimatedComponent(Image);
 
-const ActionModal = ({
+const ShortcutProfileQuickAction = ({
   onSchmoozePress,
   onSupervibePress,
   onAIComplimentPress,
@@ -194,4 +196,4 @@ const ActionModal = ({
   );
 };
 
-export default ActionModal;
+export default React.memo(ShortcutProfileQuickAction);

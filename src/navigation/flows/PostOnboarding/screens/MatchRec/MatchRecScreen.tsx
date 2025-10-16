@@ -743,6 +743,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
 
+  const shortcutUserVarient =
+    remoteConfig().getString('shortcut_quick_action_variant') || 'A';
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatchData?.otherUserProfile;
     if (!profileData) return {};
@@ -764,12 +766,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       from_shortcut: shortcutProfile !== undefined,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      ...(shortcutProfile !== undefined && {
+        screen_ab_exp_variant: shortcutUserVarient,
+        screen_ab_exp_name: 'shortcut_quick_action_variant',
+        screen_ab_platform: 'Firebase',
+      }),
     };
   }, [
     complimentCount,
     localMatchData?.otherUserProfile,
     nudgePrompted,
     shortcutProfile,
+    shortcutUserVarient,
     superLikeCount,
     userDetails?.gender,
     userDetails?.userId,
@@ -966,6 +974,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     logEvent(EventEnum.MatchRecCard, 'Schmooze Sent');
   }, [logEvent]);
 
+  const callSupervibeEvent = useCallback(() => {
+    logEvent(EventEnum.MatchRecCard, 'Supervibe Sent');
+  }, [logEvent]);
+
   //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -1085,6 +1097,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
         if (type === 'schmooze') {
           callSchmoozeEvent();
+        } else if (type === 'superlike') {
+          callSupervibeEvent();
         }
         mutate({
           matchId: localMatchData?.otherUserProfile?.userId ?? -1,
@@ -1153,6 +1167,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       findShortcutProfileIndex,
       navigateToShortcutNextProfile,
       callSchmoozeEvent,
+      callSupervibeEvent,
     ]
   );
   const navigateToCompliment = useCallback(

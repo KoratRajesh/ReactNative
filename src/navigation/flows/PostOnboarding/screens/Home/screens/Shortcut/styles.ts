@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   blurViewWrap: {
-    backgroundColor: colors.common.black + convertBase100ToHex(15),
+    backgroundColor: colors.common.black + convertBase100ToHex(24),
     gap: dimensions[2],
     padding: dimensions[3],
     paddingTop: dimensions[1.5],
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   swipeMore: { color: colors.typography.onyx, textAlign: 'center' },
   tagItem: {
     alignItems: 'center',
-    backgroundColor: colors.common.black + convertBase100ToHex(28),
+    backgroundColor: colors.common.black + convertBase100ToHex(36),
     borderRadius: borderRadii.md,
     flexDirection: 'row',
     gap: dimensions[1],
