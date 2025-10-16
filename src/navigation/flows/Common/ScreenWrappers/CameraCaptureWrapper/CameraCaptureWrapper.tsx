@@ -1,13 +1,15 @@
-import { CrossIcon, FlipIcon, ScreenFrame, Show } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useIsFocused } from '@react-navigation/native';
-import { convertBase100ToHex } from '@utils';
-import { useCallback, useRef, useState } from 'react';
-import { View, StyleSheet, Pressable, ViewStyle } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { CrossIcon, FlipIcon, ScreenFrame, Show } from '@components';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useRef, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
+import { convertBase100ToHex } from '@utils';
 import styles from './styles';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const bgBlack = colors.common.black + convertBase100ToHex(80);
@@ -31,7 +33,12 @@ const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
         flash: 'off',
       });
 
-      onTakePhoto(photo.path);
+      const rotatedPhoto = await manipulateAsync(photo.path, [], {
+        compress: 1,
+        format: SaveFormat.JPEG,
+        base64: true,
+      });
+      onTakePhoto(rotatedPhoto.uri);
     } catch (error) {
       console.error('Failed to take photo:', error);
     }
