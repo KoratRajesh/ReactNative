@@ -38,7 +38,6 @@ import {
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type { Props } from './types';
 import {
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
@@ -63,13 +62,14 @@ import {
 import { CreateHandleBottomSheet } from './components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
