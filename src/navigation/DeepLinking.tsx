@@ -202,9 +202,13 @@ const DeepLinking = ({ children }: Props) => {
     if (!result || !result['type'] || !result.name) {
       return;
     }
+    console.log('DeepLinking.tsx', result, componentId);
     const navigation = navigationRef.current;
     const { name, data } = result; //eslint-disable-line @typescript-eslint/no-unused-vars
-    if (name?.toLowerCase() == 'howtouseschmooze') {
+    if (
+      name?.toLowerCase() == 'howtouseschmooze' ||
+      name?.toLowerCase() == 'howtoschmooze'
+    ) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (navigation as any).navigate('BehaviorScore', {
         screen: 'HowToUseSchmooze',
@@ -214,7 +218,7 @@ const DeepLinking = ({ children }: Props) => {
       });
     } else if (name?.toLowerCase() === 'userprofileedit') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate(componentId, {
+      (navigation as any).navigate('UserProfile', {
         screen: 'UserProfileEdit',
         params: {
           openCompletetionModal: data.openCompletetionModal ?? false,
@@ -240,7 +244,7 @@ const DeepLinking = ({ children }: Props) => {
       });
     } else if (name?.toLowerCase() === 'chats') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate(componentId || 'ChatMessages', {
+      (navigation as any).navigate('ChatMessages', {
         screen: 'NonCSChatMessagesList',
         params: {
           chatRoomId: data.chatRoomId,
@@ -251,7 +255,7 @@ const DeepLinking = ({ children }: Props) => {
       });
     } else if (name?.toLowerCase() === 'schmoozedyou') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate(componentId || 'Home', {
+      (navigation as any).navigate('Home', {
         screen: 'SchmoozedYou',
         params: {
           ...data,
@@ -265,12 +269,12 @@ const DeepLinking = ({ children }: Props) => {
       });
     } else if (name?.toLowerCase() === 'shortcut') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate(componentId || 'Home', {
+      (navigation as any).navigate('Home', {
         screen: 'Shortcut',
       });
     } else if (name?.toLowerCase() === 'matchprofile') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate(componentId || 'MatchProfile', {
+      (navigation as any).navigate('MatchProfile', {
         screen: 'MatchProfile',
         params: { ...data },
       });

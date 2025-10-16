@@ -122,6 +122,9 @@ const Header = React.memo(
           url: action.url ?? '',
           componentId: 'MemeSwipe',
         });
+        firstProfileBottomSheetRef.current?.dismiss();
+        aiProductModalRef.current?.dismiss();
+        freeProductModalRef.current?.dismiss();
       } else if (action?.type === actionTypeEnum.OPEN_FIRST_PROFILE_MODAL) {
         firstProfileBottomSheetRef.current?.present();
       } else if (
