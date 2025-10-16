@@ -226,13 +226,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           ? {
               ...properties,
               source: route.params.source,
+              price: selectedPlans[index]?.productDetails?.price ?? 0,
             }
           : {
               source: route.params.source,
+              price: selectedPlans[index]?.productDetails?.price ?? 0,
             },
       });
     },
-    [route.params.source]
+    [index, route.params.source, selectedPlans]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -441,6 +443,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         source: route.params.source,
+        price: selectedPlans[index]?.productDetails?.price ?? 0,
       },
     });
     openSuccessModal();
@@ -591,6 +594,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           groupType: selectedPlans[index]?.productDetails?.groupType,
           product_sku_id: productDetails?.productSkuId,
           base_pkan_identifier: plan.basePlanIdentifier,
+          price: productDetails?.price ?? 0,
         });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
@@ -630,6 +634,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: id,
+      price: productDetails?.price ?? 0,
     });
     // const currentPlan = selectedPlans[index];
     if (productDetails?.type === 'SUBSCRIPTION') {

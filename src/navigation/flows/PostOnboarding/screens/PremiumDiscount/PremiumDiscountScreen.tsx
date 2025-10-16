@@ -165,13 +165,15 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           ? {
               ...properties,
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
             }
           : {
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
             },
       });
     },
-    [route.params.source]
+    [route.params.source, selectedBasePlan?.price]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -181,15 +183,17 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-              ...properties,
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
+              ...properties,
             }
           : {
+              price: selectedBasePlan?.price ?? 0,
               source: route.params.source,
             },
       });
     },
-    [route.params.source]
+    [route.params.source, selectedBasePlan?.price]
   );
 
   const onClickPlan = useCallback(
@@ -203,6 +207,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         groupType: 'SUBSCRIPTION',
         product_sku_id: plan.productSkuId,
         base_pkan_identifier: plan.basePlanIdentifier,
+        price: plan?.price ?? 0,
       });
     },
     [logPurchaseScreenEvents]

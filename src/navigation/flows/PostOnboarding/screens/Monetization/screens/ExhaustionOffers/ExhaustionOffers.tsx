@@ -73,6 +73,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   }, [products, route.params.groupType]);
 
   const purchasedRef = useRef(false);
+  const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -83,13 +84,15 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           ? {
               ...properties,
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
             }
           : {
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
             },
       });
     },
-    [route.params.source]
+    [route.params.source, selectedBasePlan?.price]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -99,15 +102,17 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-              ...properties,
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
+              ...properties,
             }
           : {
               source: route.params.source,
+              price: selectedBasePlan?.price ?? 0,
             },
       });
     },
-    [route.params.source]
+    [route.params.source, selectedBasePlan?.price]
   );
 
   const wrapperStyles: ViewStyle = {
@@ -136,7 +141,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const [selectedDiscount, setSelectedDiscount] = useState(15);
-  const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const [buttonLabel, setButtonLabel] = useState('');
@@ -471,6 +475,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
         groupType: route.params.groupType,
         product_sku_id: plan?.productSkuId,
         base_pkan_identifier: plan?.basePlanIdentifier,
+        price: plan?.price ?? 0,
       });
     },
     [logPurchaseScreenEvents, route.params.groupType]

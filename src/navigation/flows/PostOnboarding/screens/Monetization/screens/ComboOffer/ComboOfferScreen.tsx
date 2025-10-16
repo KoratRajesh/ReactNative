@@ -339,7 +339,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           groupType: selectedPlans[index]?.productDetails?.groupType,
           reason: error ?? '',
           errorCode,
-          price: selectedPlans[index]?.price ?? 0,
+          price: selectedPlans[index]?.productDetails?.price ?? 0,
         });
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
@@ -391,7 +391,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: id,
-      price: productDetails.price ?? 0,
+      price: productDetails?.price ?? 0,
     });
     if (productDetails?.type === 'SUBSCRIPTION') {
       const isOffer = productDetails.isOffer;
