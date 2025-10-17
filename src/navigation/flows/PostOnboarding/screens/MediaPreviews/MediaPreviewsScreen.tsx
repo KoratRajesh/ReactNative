@@ -15,6 +15,7 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { SectionType } from '@api/v1';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -69,9 +70,16 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   }, [totalBackgroundTime]);
 
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
+  const { data: userDetails } = useUserDetailsQuery({});
+  const { data: initData } = useFetchInitData();
   const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
   const onCloseComplimentScreen = useCallback(() => {
-    if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
+    if (
+      matchType === 'pending' &&
+      data?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (initData?.isAiComplimentEnabled ?? false)
+    ) {
       const showModal = isNudgeEligible(
         'AI_COMPLIMENT',
         data?.otherUserProfile.userId
@@ -85,6 +93,8 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     isNudgeEligible,
     data?.otherUserProfile.gender,
     data?.otherUserProfile.userId,
+    userDetails?.gender,
+    initData?.isAiComplimentEnabled,
     markNudgeShown,
     matchType,
   ]);

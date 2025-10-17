@@ -137,6 +137,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       select: (data) => data.showPositiveReactionNudge,
     });
 
+    const { data: config } = useFetchInitData();
     const recentMatches = useMemo(() => {
       if (!syCacheData?.recentMatches) return [];
       return syCacheData.recentMatches;
@@ -147,9 +148,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       return (
         data.otherUserProfile.gender === 'Female' &&
         userDetails?.gender === 'Male' &&
-        matchType === 'pending'
+        matchType === 'pending' &&
+        (config?.isAiComplimentEnabled ?? false)
       );
-    }, [data.otherUserProfile.gender, matchType, userDetails?.gender]);
+    }, [
+      config?.isAiComplimentEnabled,
+      data.otherUserProfile.gender,
+      matchType,
+      userDetails?.gender,
+    ]);
     const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
     const onTapUseAiCompliment = () => {
       aiComplimentGuideSheetRef.current?.dismiss();
@@ -398,7 +405,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     const onCloseComplimentScreen = useCallback(() => {
-      if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
+      if (showAICompliment) {
         const showModal = isNudgeEligible(
           'AI_COMPLIMENT',
           data.otherUserProfile.userId
@@ -410,10 +417,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       }
     }, [
       isNudgeEligible,
-      data.otherUserProfile.gender,
+      showAICompliment,
       data.otherUserProfile.userId,
       markNudgeShown,
-      variant,
     ]);
 
     const complimentMatch = (fromAi: boolean) => {
@@ -572,7 +578,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, [matchRecBottomSheetRef]);
 
     const freeComplimentAddedSheetRef = useRef<BottomSheetRef>(null);
-    const { data: config } = useFetchInitData();
     const { mutate: initData } = useInitDataMutation();
 
     const showHeader = useMemo(() => {

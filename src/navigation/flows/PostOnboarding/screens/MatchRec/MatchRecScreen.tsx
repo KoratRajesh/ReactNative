@@ -1441,7 +1441,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   const onCloseComplimentScreen = useCallback(() => {
-    if (localMatchData?.otherUserProfile.gender === 'Female') {
+    if (
+      route.params.type === 'pending' &&
+      localMatchData?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (initData?.isAiComplimentEnabled ?? false)
+    ) {
       const showModal = isNudgeEligible(
         'AI_COMPLIMENT',
         localMatchData?.otherUserProfile.userId
@@ -1456,8 +1461,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [
     isNudgeEligible,
+    route.params.type,
     localMatchData?.otherUserProfile.gender,
     localMatchData?.otherUserProfile.userId,
+    userDetails?.gender,
+    initData?.isAiComplimentEnabled,
     markNudgeShown,
   ]);
 

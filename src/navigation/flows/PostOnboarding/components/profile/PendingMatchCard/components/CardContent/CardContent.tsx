@@ -188,25 +188,6 @@ const CardContent = ({
   const { isNudgeEligible, markNudgeShown, skipProfileForType } =
     useMatchRecEligibleNudgeTrigger();
 
-  const onCloseComplimentScreen = useCallback(() => {
-    if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
-      const showModal = isNudgeEligible(
-        'AI_COMPLIMENT',
-        data.otherUserProfile.userId
-      );
-      if (showModal) {
-        markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
-        aiComplimentGuideSheetRef.current?.present();
-      }
-    }
-  }, [
-    isNudgeEligible,
-    data.otherUserProfile.gender,
-    data.otherUserProfile.userId,
-    markNudgeShown,
-    matchType,
-  ]);
-
   const showAICompliment = useMemo(
     () =>
       otherUserProfile.gender === 'Female' &&
@@ -220,6 +201,24 @@ const CardContent = ({
       userDetails?.gender,
     ]
   );
+
+  const onCloseComplimentScreen = useCallback(() => {
+    if (showAICompliment) {
+      const showModal = isNudgeEligible(
+        'AI_COMPLIMENT',
+        data.otherUserProfile.userId
+      );
+      if (showModal) {
+        markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
+        aiComplimentGuideSheetRef.current?.present();
+      }
+    }
+  }, [
+    isNudgeEligible,
+    showAICompliment,
+    data.otherUserProfile.userId,
+    markNudgeShown,
+  ]);
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
