@@ -67,7 +67,7 @@ import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/provider
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
-import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
@@ -223,6 +223,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
+    const { isNudgeEligible, markNudgeShown, skipProfileForType } =
+      useMatchRecEligibleNudgeTrigger();
     const onPaymentSuccess = useCallback(
       (
         type: PurchasableGroupTypes | '',
@@ -234,7 +236,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setInvoiceTitle(label);
         } else {
           const isEligible = checkForSubscriptionOfferEligibility();
+          const canShowSupervibeDropOffer = isNudgeEligible(
+            'DROP_OFF_OFFER_SUPERVIBE',
+            data.otherUserProfile.userId
+          );
           if (
+            canShowSupervibeDropOffer &&
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
             !purchasedItemsDetails?.hasPremium &&
@@ -257,6 +264,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
         isIosSubscriptionOffersEnabled,
+        isNudgeEligible,
         navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,
@@ -388,18 +396,20 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
-    const { canShowNudge, markNudgeShown, markAiButtonClicked } =
-      useAiComplimentNudgeSheet();
+
     const onCloseComplimentScreen = useCallback(() => {
       if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
-        const showModal = canShowNudge(data.otherUserProfile.userId);
+        const showModal = isNudgeEligible(
+          'AI_COMPLIMENT',
+          data.otherUserProfile.userId
+        );
         if (showModal) {
-          markNudgeShown();
+          markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
           aiComplimentGuideSheetRef.current?.present();
         }
       }
     }, [
-      canShowNudge,
+      isNudgeEligible,
       data.otherUserProfile.gender,
       data.otherUserProfile.userId,
       markNudgeShown,
@@ -411,7 +421,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         if (onPressCompliment) onPressCompliment();
       } else {
         if (showAICompliment) {
-          markAiButtonClicked(data.otherUserProfile.userId);
+          skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
         }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),

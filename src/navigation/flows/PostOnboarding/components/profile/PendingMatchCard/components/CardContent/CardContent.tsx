@@ -40,7 +40,7 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
 
 const getHasData = (field?: string | Array<unknown>) => {
@@ -185,18 +185,22 @@ const CardContent = ({
     aiComplimentGuideSheetRef.current?.dismiss();
     handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
-  const { canShowNudge, markNudgeShown, markAiButtonClicked } =
-    useAiComplimentNudgeSheet();
+  const { isNudgeEligible, markNudgeShown, skipProfileForType } =
+    useMatchRecEligibleNudgeTrigger();
+
   const onCloseComplimentScreen = useCallback(() => {
     if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge(data.otherUserProfile.userId);
+      const showModal = isNudgeEligible(
+        'AI_COMPLIMENT',
+        data.otherUserProfile.userId
+      );
       if (showModal) {
-        markNudgeShown();
+        markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
         aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
-    canShowNudge,
+    isNudgeEligible,
     data.otherUserProfile.gender,
     data.otherUserProfile.userId,
     markNudgeShown,
@@ -267,7 +271,7 @@ const CardContent = ({
         eligible_for_ai_compliment: true,
       },
     });
-    markAiButtonClicked(data.otherUserProfile.userId);
+    skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
     handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
 
