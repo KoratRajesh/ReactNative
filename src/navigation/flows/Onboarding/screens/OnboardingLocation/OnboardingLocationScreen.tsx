@@ -1,9 +1,9 @@
 import * as Application from 'expo-application';
 
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
-import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { Linking, Platform, View } from 'react-native';
 import { Logger, truncateDecimal } from '@utils';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 /* eslint-disable react/jsx-no-leaked-render */
 import { useEffect, useState } from 'react';
@@ -15,13 +15,13 @@ import FastImage from '@d11/react-native-fast-image';
 import { LocationData } from '@api/v3/users/types';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
+import { dimensions } from '@foundation';
 import styles from './styles';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const {bottom} = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { isDeviceGpsOn } = useLocation();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {
@@ -121,7 +121,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
 
     try {
       await LocationManager.requestPermission();
-      const { latitude, longitude } = await LocationManager.getCoordinates();
+      const { latitude, longitude, mocked } =
+        await LocationManager.getCoordinates();
       if (latitude == 0) {
         return;
       }
@@ -131,6 +132,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         location_lon: truncateDecimal(longitude, 6),
         is_onboarding: true,
         onboarding_status: 'LOCATION',
+        is_location_mocked: mocked ?? false,
       };
       await mutateAsync({
         payload: locationDataPayload,
@@ -184,7 +186,12 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           </View>
         </View>
       </View>
-      <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
         <PrimaryButton
           isDisabled={loading && !isPaused}
           isLoading={loading && !isPaused}
