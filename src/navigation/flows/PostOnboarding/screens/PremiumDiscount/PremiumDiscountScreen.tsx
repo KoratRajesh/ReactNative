@@ -1,5 +1,14 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import {
   Chip,
   Divider,
   HighlightedText,
@@ -12,15 +21,6 @@ import {
   ProductDetails,
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
@@ -38,6 +38,7 @@ import {
   useOfferLimitMutation,
   usePurchaseDropOffMutation,
 } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -45,11 +46,10 @@ import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { Props } from './types';
+import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import styles from './styles';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import { useFocusEffect } from '@react-navigation/native';
-import { debounce } from '@utils';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({

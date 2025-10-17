@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
   Dimensions,
@@ -6,7 +7,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   EditIcon,
   PremiumIcon,
@@ -15,30 +16,30 @@ import {
   StyledText,
   VerifyIcon,
 } from '@components';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  SYCommonEmptyProps,
+  SYEditProfileNudgeProps,
+  SYFallbackStateProps,
+  SYUpgradeNudgeProps,
+  SYVerifyProfileNudgeProps,
+  SyEmptySectionEnum,
+} from './types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
   useUserDetailsQuery,
 } from '@hooks';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { colors } from '@foundation';
-import {
-  SYCommonEmptyProps,
-  SYEditProfileNudgeProps,
-  SyEmptySectionEnum,
-  SYFallbackStateProps,
-  SYUpgradeNudgeProps,
-  SYVerifyProfileNudgeProps,
-} from './types';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
-import { PurchasableGroupTypes } from '@types';
+
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { PurchasableGroupTypes } from '@types';
+import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
+import { colors } from '@foundation';
+import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([

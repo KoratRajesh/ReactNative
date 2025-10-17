@@ -37,13 +37,13 @@ import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
 import SexualWellnessCard from '../SexualWellnessCard';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
-import { useShortcutConfigInfo } from '@hooks';
 import { SwipeHandlerProvider } from '../../providers';
 import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
+import { useShortcutConfigInfo } from '@hooks';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',

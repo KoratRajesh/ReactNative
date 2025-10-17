@@ -1,4 +1,10 @@
 import {
+  AiComplimentForMatchDataRaw,
+  AiComplimentMeta,
+  SectionType,
+  getComplimentForMatchV3,
+} from '@api/v1';
+import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
@@ -7,12 +13,6 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import {
-  AiComplimentForMatchDataRaw,
-  AiComplimentMeta,
-  getComplimentForMatchV3,
-  SectionType,
-} from '@api/v1';
 import { useQueryClient } from '@providers';
 
 type APIResponse = Awaited<ReturnType<typeof getComplimentForMatchV3>>;
