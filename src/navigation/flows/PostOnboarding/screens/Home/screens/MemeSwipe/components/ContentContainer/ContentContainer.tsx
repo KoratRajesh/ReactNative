@@ -1,11 +1,6 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
-import type {
-  InitData,
-  MemeSwipeableItem,
-  PromoSwipeableItem,
-  PurchasableGroupTypes,
-} from '@types';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -48,7 +43,7 @@ import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
-// import remoteConfig from '@react-native-firebase/remote-config';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
@@ -581,65 +576,31 @@ const ContentContainer = ({
     });
   }, [navigation]);
 
-  const onPaymentSuccess = useCallback(
-    (
-      groupType: PurchasableGroupTypes | '',
-      label: string,
-      didBuySomething: boolean
-    ) => {
-      if (didBuySomething) {
-        if (groupType === 'CMB__SCP_BSP') {
-          setTimeout(() => {
-            navigation.replace('Home', {
-              screen: 'Shortcut',
-              params: {
-                paymentSuccessGroupType: 'CMB__SCP_BSP',
-              },
-            });
-          }, 100);
-        }
-      }
-    },
-    [navigation]
-  );
-
   const onPressShortcutWidget = useCallback(() => {
-    // const variant = remoteConfig().getString('shortcut_widget_variant');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Shortcut Widget Clicked',
-    //   properties: {
-    //     variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
-    //   },
-    // });
-    // if (variant === 'A') {
-    //   navigation.navigate('Home', {
-    //     screen: 'Shortcut',
-    //     params: {},
-    //   });
-    // } else {
-    //   navigation.navigate('Monetization', {
-    //     screen: 'Pricing',
-    //     params: {
-    //       groupType: 'SHORTCUT_PROFILE',
-    //       isSwipeable: true,
-    //     },
-    //   });
-    // }
+    const variant = remoteConfig().getString('shortcut_widget_variant');
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
-      eventName: 'Rocket Package Widget Clicked',
-    });
-    navigation.navigate('Monetization', {
-      screen: 'ComboOfferScreen',
-      params: {
-        groupType: 'CMB__SCP_BSP',
-        isSwipeable: false,
-        onSuccess: onPaymentSuccess,
-        source: 'Feed Screen Widget',
+      eventName: 'Shortcut Widget Clicked',
+      properties: {
+        variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
       },
     });
-  }, [navigation, onPaymentSuccess]);
+    if (variant === 'A') {
+      navigation.navigate('Home', {
+        screen: 'Shortcut',
+        params: {},
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SHORTCUT_PROFILE',
+          isSwipeable: true,
+          source: 'Feed Screen Widget',
+        },
+      });
+    }
+  }, [navigation]);
 
   const onPokeHeaderPress = useCallback(() => {
     navigation.navigate('SchmoozedYou');
