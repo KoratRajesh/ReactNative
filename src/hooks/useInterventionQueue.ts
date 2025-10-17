@@ -158,14 +158,13 @@ export const useInterventionQueue = () => {
   // Update queue state
   const updateQueueState = useCallback(
     (updates: Partial<QueueState>) => {
-      console.log('>>prev', updates),
-        queryClient.setQueryData(
-          InterventionQueueKeys.QUEUE,
-          (prev: QueueState) => ({
-            ...prev,
-            ...updates,
-          })
-        );
+      queryClient.setQueryData(
+        InterventionQueueKeys.QUEUE,
+        (prev: QueueState) => ({
+          ...prev,
+          ...updates,
+        })
+      );
       queryClient.refetchQueries({ queryKey: InterventionQueueKeys.CURRENT });
     },
     [queryClient]
@@ -357,7 +356,6 @@ export const useInterventionFirebaseListener = () => {
         for (const docChange of querySnapshot.docChanges()) {
           if (docChange.type === 'added' || docChange.type === 'modified') {
             const interventionData = docChange.doc.data() as Intervention;
-            // console.log('>>interventionData', interventionData);
             addIntervention(interventionData);
           }
         }

@@ -1183,7 +1183,10 @@ const PostOnboardingFlow = () => {
         });
       }
     });
-    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    const timeout = setTimeout(() => {
+      ContactsManager.syncContactsIfChanged(authToken ?? '');
+    }, 1000 * 60);
+    return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 

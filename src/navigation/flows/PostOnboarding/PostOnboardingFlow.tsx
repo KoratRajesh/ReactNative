@@ -99,7 +99,6 @@ import {
   type InterventionQueryData,
 
   // MemeInsightData,
-  useAIPromptsQuery,
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
@@ -432,8 +431,6 @@ const PostOnboardingFlow = () => {
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
-  useAvailableCommunitiesQuery({});
-  useAIPromptsQuery({});
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
   const { data: navigationState } = useNavigationStateQuery({
