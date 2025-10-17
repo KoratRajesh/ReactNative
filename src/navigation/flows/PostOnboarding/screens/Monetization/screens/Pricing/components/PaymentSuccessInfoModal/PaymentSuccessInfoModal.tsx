@@ -28,6 +28,11 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: `You bought Profile Boost`,
     message: `You can activate it anytime from the profile page.`,
   },
+  POKE: {
+    images: [ICON_MAP['POKE']],
+    title: ``,
+    message: ``,
+  },
   READ_RECEIPT: {
     images: [ICON_MAP['READ_RECEIPT']],
     title: `You bought Read receipts`,

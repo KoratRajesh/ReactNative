@@ -4,11 +4,19 @@ import { Dimensions, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
+const dot_color = '#5DD8A0';
 const { width } = Dimensions.get('window');
 const NUM_COLUMNS = 2;
 const ITEM_WIDTH = (width - 58) / NUM_COLUMNS;
 
 const styles = StyleSheet.create({
+  actionModal: { flex: 1 },
+  activeIndicatorDot: {
+    aspectRatio: 1,
+    backgroundColor: dot_color,
+    borderRadius: borderRadii.full,
+    height: 5,
+  },
   arcWrap: {
     height: dimensions[14],
     position: 'absolute',
@@ -45,6 +53,12 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     left: dimensions[3],
     position: 'absolute',
+  },
+  blurViewWrap: {
+    backgroundColor: colors.common.black + convertBase100ToHex(24),
+    gap: dimensions[2],
+    padding: dimensions[3],
+    paddingTop: dimensions[1.5],
   },
   blurredImage: {
     aspectRatio: 159 / 250,
@@ -90,6 +104,9 @@ const styles = StyleSheet.create({
   },
   chipText: { color: colors.monoVariants.chillGrey_5 },
   footerInfo: { color: colors.typography.onyx, flex: 1 },
+  fullScreenOverlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
   getProfilesWrap: { alignItems: 'center', gap: 12, height: 80 },
   getShortcut: { alignItems: 'center', gap: 12 },
   gradient: {
@@ -211,6 +228,7 @@ const styles = StyleSheet.create({
     height: 16,
   },
   matchText: { color: colors.background.tidalGreen },
+  nameAge: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   nameMatchInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -293,6 +311,21 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   swipeMore: { color: colors.typography.onyx, textAlign: 'center' },
+  tagItem: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black + convertBase100ToHex(36),
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[1],
+  },
+  tagItemNotFirst: {
+    marginLeft: dimensions[2],
+  },
+  tagText: {
+    color: colors.common.white,
+  },
   titleInfo: { gap: 8, width: '100%' },
   tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,
