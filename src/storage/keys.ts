@@ -90,4 +90,5 @@ export enum MetaInfoStorageKeys {
   AiComplimentNudgeSheet = 'meta.AiComplimentNudgeSheet',
   AiComplimentProfileInfo = 'meta.AiComplimentProfileInfo',
   AiComplimentClickedProfiles = 'meta.AiComplimentClickedProfiles',
+  MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
 }
