@@ -6,7 +6,9 @@ import { EventEnum, PermissionManager } from './types';
 import AnalyticsManager from './AnalyticsManager';
 
 interface LocationPermissionManager extends PermissionManager {
-  getCoordinates: () => Promise<Location.LocationObjectCoords>;
+  getCoordinates: () => Promise<
+    Location.LocationObjectCoords & { mocked?: boolean }
+  >;
 }
 
 const LocationManager: LocationPermissionManager = {
@@ -89,7 +91,7 @@ const LocationManager: LocationPermissionManager = {
           eventName: 'Location Mocked',
         });
       }
-      return coords;
+      return { ...coords, mocked };
     } catch (e) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppInfo,
@@ -106,6 +108,7 @@ const LocationManager: LocationPermissionManager = {
         altitudeAccuracy: 0,
         heading: 0,
         speed: 0,
+        mocked: false,
       };
     }
   },
