@@ -720,7 +720,7 @@ const ShortcutProfilesScreen = ({
 
   const onPressProfile = ({
     item,
-    showPopularModal,
+    showPopularModal = false,
     quickAction,
   }: {
     item: MatchProfile;
@@ -749,14 +749,17 @@ const ShortcutProfilesScreen = ({
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
     const is_popular_profile =
       item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
-    const tag = showPopularModal
-      ? 'popular'
-      : quickAction === 'is-the-one'
-      ? 'she_is_the_one'
-      : null;
+    const isTheOneText = item?.otherUserProfile?.bestMatchText;
+    const tag = (() => {
+      if (isSuperLiked || isComplimented || isSchmooze) return null;
+      if (is_popular_profile) return 'popular';
+      if (isTheOneText) return 'she_is_the_one';
+      return null;
+    })();
+    const clickedTag = showPopularModal || quickAction === 'is-the-one';
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: tag ? 'Clicked tag' : 'Clicked profile',
+      eventName: clickedTag ? 'Clicked tag' : 'Clicked profile',
       properties: {
         screen_ab_exp_variant: userVarient,
         screen_ab_exp_name: 'shortcut_quick_action_variant',
@@ -767,7 +770,7 @@ const ShortcutProfilesScreen = ({
           (isComplimented && 'Complimented') ||
           (isSchmooze && 'Schmoozed') ||
           'normal',
-        ...(tag && { tag }),
+        ...(tag && { tag: tag }),
       },
     });
     if (isSchmooze) {
