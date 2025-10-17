@@ -285,31 +285,23 @@ const HomeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-
+  const timeout = useRef<number | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
       return;
     }
-
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FcmRegisterRequest,
-      eventName: 'notification register token refresh call',
-      properties: {
-        file: 'HomeScreen.tsx:306',
-        payload: {
-          authToken,
-          isNotificationEnabled: status === 'GRANTED' ? true : false,
-        },
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    timeout.current = setTimeout(async () => {
+      await NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED' ? true : false,
+        authToken,
+      });
+    }, 1000 * 30);
+    return () => {
+      clearTimeout(timeout.current);
+    };
+  }, [authToken]);
 
   const { data: userInfo } = useUserDetailsQuery();
   const isProfileNotCompleted =

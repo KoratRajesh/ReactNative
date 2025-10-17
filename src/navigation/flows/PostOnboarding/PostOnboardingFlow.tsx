@@ -2461,28 +2461,26 @@ const PostOnboardingFlow = () => {
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
   ]);
-
+  // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
     mutate({});
+
+    //TOOD confirm ayush if we need this we already request and sync notification permission on homeScreen
+    /*
     NotificationManager.requestPermission().then((status) => {
       if (!authToken) return;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh call',
-        properties: {
-          file: 'PostOnboardingFlow.tsx:1964',
-          payload: {
-            isNotificationEnabled: status === 'GRANTED',
-            authToken: authToken,
-          },
-        },
-      });
-      NotificationManager.updatePreferencesOnServer({
-        isNotificationEnabled: status === 'GRANTED',
-        authToken: authToken ?? '',
-      });
+      timeout.current = setTimeout(() => {
+        NotificationManager.updatePreferencesOnServer({
+          isNotificationEnabled: status === 'GRANTED',
+          authToken: authToken ?? '',
+        });
+      }, 30 * 1000);
     });
+    return () => {
+      if (timeout.current) clearTimeout(timeout.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    */
   }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({

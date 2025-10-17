@@ -63,22 +63,6 @@ const NotificationManager: NotificationPermissionManager = {
       }
     }
   },
-  debounceSaveNotificationPreferences: (payload) => {
-    if (NotificationManager.timeout) {
-      clearTimeout(NotificationManager.timeout);
-    }
-
-    return new Promise((resolve, reject) => {
-      NotificationManager.timeout = setTimeout(async () => {
-        try {
-          const response = await saveNotificationPreferences(payload);
-          resolve(response);
-        } catch (error) {
-          reject(error);
-        }
-      }, 1000 * 30);
-    });
-  },
 
   updatePreferencesOnServer: async ({
     isNotificationEnabled,
@@ -86,20 +70,19 @@ const NotificationManager: NotificationPermissionManager = {
     iosPreferences,
   }) => {
     try {
-      const token = await messaging().getToken();
-      const { isSaved } =
-        await NotificationManager.debounceSaveNotificationPreferences({
-          authToken,
-          data: {
-            isNotificationEnabled,
-            fcmToken: token,
-            platform: Platform.OS,
-            version:
-              (Application.nativeApplicationVersion ?? '') +
-              Constants.expoConfig?.extra?.otaVersion,
-            ios_channel_permissions: iosPreferences,
-          },
-        });
+      const token = Math.random().toString(); //await messaging().getToken();
+      const { isSaved } = await saveNotificationPreferences({
+        authToken,
+        data: {
+          isNotificationEnabled,
+          fcmToken: token,
+          platform: Platform.OS,
+          version:
+            (Application.nativeApplicationVersion ?? '') +
+            Constants.expoConfig?.extra?.otaVersion,
+          ios_channel_permissions: iosPreferences,
+        },
+      });
       if (Platform.OS === 'android') {
         AnalyticsManager.setWebengageDeviceOptIn(isNotificationEnabled);
       }
