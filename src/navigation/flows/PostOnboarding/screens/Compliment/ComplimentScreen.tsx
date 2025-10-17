@@ -467,7 +467,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           );
           setTimeout(() => {
             Keyboard.dismiss();
-          }, 700);
+          }, 500);
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
               groupType: 'COMPLIMENT',
