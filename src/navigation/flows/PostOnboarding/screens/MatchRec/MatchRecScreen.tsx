@@ -11,6 +11,27 @@ import {
   View,
 } from 'react-native';
 import {
+  InterventionQueryData,
+  LocalComplimentData,
+  LocalIntervention,
+  PendingMatchQueryData,
+  ShortcutProfilesQueryData,
+  useBlockUserMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useInitDataMutation,
+  useInterventionQueue,
+  useLocalComplimentData,
+  useMatchFeedbackNudge,
+  useMemeSwipeEditProfileHandler,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useSendPoke,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import {
   BackWithShaftIcon,
   BottomModal,
   BottomModalRef,
@@ -31,25 +52,6 @@ import type {
   MatchReaction,
   PurchasableGroupTypes,
 } from '@types';
-import {
-  InterventionQueryData,
-  LocalComplimentData,
-  PendingMatchQueryData,
-  ShortcutProfilesQueryData,
-  useBlockUserMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  useInitDataMutation,
-  useLocalComplimentData,
-  useMatchFeedbackNudge,
-  useMemeSwipeEditProfileHandler,
-  usePendingMatches,
-  useReactToMatchMutation,
-  useSendPoke,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-} from '@hooks';
 import type { MatchWidget, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
@@ -167,6 +169,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
+
   const { data: complimentCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.compliment,
   });
@@ -175,7 +178,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const { data: userDetails } = useUserDetailsQuery({});
-
+  const { addIntervention } = useInterventionQueue();
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
 
   const { data } = usePendingMatches({
@@ -478,21 +481,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
       // check for verification nudges
       if (shouldNudgeToVerify) {
-        queryClient.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              verificationNudgePostMatchRec: {
-                name: localMatchData?.otherUserProfile.firstName ?? '',
-                photoUrl:
-                  localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
-                showIntervention: true,
-              },
-            };
-          }
-        );
-        // verifiedRef.current?.present();
+        addIntervention({
+          is_local: true,
+          type: 'SHOW_VERIFICATION_NUDGE_POST_MATCH_REC',
+          intervention_meta: {
+            name: localMatchData?.otherUserProfile.firstName ?? '',
+            photoUrl:
+              localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+            showIntervention: true,
+          },
+        } as LocalIntervention);
       }
     },
   });

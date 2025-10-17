@@ -1,15 +1,11 @@
-import { setGeneiResponseLanguage } from '@api';
-import { useAuth } from '@hooks';
-import { queryClient } from '@providers/QueryProvider';
-import {
-  UseMutationOptions,
-  useMutation,
-} from '@tanstack/react-query';
-import QueryKeyGenerator from '@utils/QueryKeyGenerator';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import {
   retryCondition,
   retryDelayCondition,
 } from '@utils/networkErrorMapping';
+
+import { setGeneiResponseLanguage } from '@api';
+import { useAuth } from '@hooks';
 
 type MutationArgs = {
   languages: string[];

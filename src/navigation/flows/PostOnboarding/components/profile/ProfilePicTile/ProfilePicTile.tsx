@@ -11,6 +11,7 @@ import {
 import type { MatchRecToolTipProps, Props } from './types';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ReactElement, useMemo, useReducer, useRef, useState } from 'react';
+import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 import { useAppAssets, useFetchInitData } from '@hooks';
 
@@ -21,7 +22,6 @@ import FastImage from '@d11/react-native-fast-image';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
-import Svg, { Path } from 'react-native-svg';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',

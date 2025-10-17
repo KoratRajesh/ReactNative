@@ -1,5 +1,3 @@
-import React, { useCallback, useMemo, useEffect } from 'react';
-import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   SharedValue,
@@ -7,17 +5,17 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import FastImage from '@d11/react-native-fast-image';
-
 import { Divider, Show, StyledText } from '@components';
-
-import { ComplimentCard } from '../PendingMatchCard/components';
-import AnimatedLottieView from 'lottie-react-native';
-import styles from './styles';
-import { Props } from './types';
+import { Pressable, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { colors, dimensions } from '@foundation';
 import { useHeaderAnimation, useIconAnimation } from './hooks';
 
-import { colors, dimensions } from '@foundation';
+import AnimatedLottieView from 'lottie-react-native';
+import { ComplimentCard } from '../PendingMatchCard/components';
+import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
+import styles from './styles';
 
 const duration = 500;
 const horizontalMargin = 16;

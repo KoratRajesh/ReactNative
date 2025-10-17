@@ -12,6 +12,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMatchEquationQuery,
   usePendingMatches,
   useScreenshotMemeMutation,
@@ -82,6 +83,7 @@ const ContentContainer = ({
   const { data: pendingMatchData } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
+  const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
     if (!data) return [];
     return data.list;
@@ -135,6 +137,7 @@ const ContentContainer = ({
         eventType: EventEnum.freeComplimentCard,
         eventName: 'Appeared',
       });
+      processNextIntervention();
       initData({
         freeComplimentCardShownCount: shownCount + 1,
         freeComplimentCardShownDate: todayDateString,

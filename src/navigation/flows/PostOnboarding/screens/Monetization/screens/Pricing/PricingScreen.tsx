@@ -1,5 +1,15 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import {
   BottomSheet,
   BottomSheetRef,
   PrimaryButton,
@@ -10,17 +20,6 @@ import {
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
-import {
   Header,
   LoaderModal,
   Pagination,
@@ -30,6 +29,7 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import type { Props, SelectedPlan } from './types';
 import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
 import { colors, dimensions } from '@foundation';
@@ -38,8 +38,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
-  useShortcutConfigInfo,
   usePurchaseDropOffMutation,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -54,10 +54,10 @@ import { getProducts } from 'react-native-iap';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { useFocusEffect } from '@react-navigation/native';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();

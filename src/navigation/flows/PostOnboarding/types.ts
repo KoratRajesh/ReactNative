@@ -182,6 +182,7 @@ type PostOnboardingFlowStackParamList = {
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
   };
+
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;
@@ -299,16 +300,5 @@ export type {
 };
 
 export interface ChatroomInterventionProps {
-  interventionData: Intervention;
-  userId: number;
-  config;
-  initMutate;
-  chatroomsIntervention: React.MutableRefObject<string[]>;
-  isMultipleChatrooms: React.MutableRefObject<boolean>;
-  setChatroomCreatedData: (
-    data:
-      | ChatroomInterventionData
-      | ((prev: ChatroomInterventionData) => ChatroomInterventionData)
-  ) => void;
-  setExternalChatroomData: (data) => void;
+  interventionList: Intervention[];
 }

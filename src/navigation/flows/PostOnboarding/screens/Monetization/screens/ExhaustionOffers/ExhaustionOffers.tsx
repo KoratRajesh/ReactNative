@@ -8,7 +8,6 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import { ErrorData, OnClickPlan, Props } from './types';
 import {
@@ -36,16 +35,17 @@ import {
   usePurchaseDropOffMutation,
   useSaveOfferInteractionMutation,
 } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { OfferCard } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { debounce } from '@utils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,

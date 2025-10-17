@@ -1,5 +1,7 @@
-import { colors, dimensions } from '@foundation';
 import {} from '@utils';
+
+import { colors, dimensions } from '@foundation';
+
 import DesignSystem from '@utils/DesignSystem';
 import { StyleSheet } from 'react-native';
 const designSystem = new DesignSystem();

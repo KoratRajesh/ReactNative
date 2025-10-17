@@ -1,3 +1,4 @@
+import { Dimensions, FlatList, Pressable, View } from 'react-native';
 import {
   Divider,
   PrimaryButton,
@@ -5,7 +6,7 @@ import {
   StyledText,
   UptrendIcon,
 } from '@components';
-import { Dimensions, FlatList, Pressable, View } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
@@ -19,11 +20,10 @@ import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../Home/screens/MemeSwipe/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ShortcutProfileTipsCard } from '../ProfileBoostActivatedInfoModal';
 import { convertBase100ToHex } from '@utils';
-import React, { useEffect, useMemo } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const ProfileBoostEndedModal = ({ onDismiss }: { onDismiss: () => void }) => {
   const { data: profilePhoto } = useUserDetailsQuery({

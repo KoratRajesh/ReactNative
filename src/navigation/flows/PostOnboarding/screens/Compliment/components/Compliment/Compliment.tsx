@@ -24,13 +24,14 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSharedValue } from 'react-native-reanimated';
 import { AiComplimentMeta, SectionType } from '@api/v1';
-import AnimatedLottieView from 'lottie-react-native';
-import { debounce, QueryKeyGenerator } from '@utils';
 import {
   AiComplimentModel,
   EMPTY_AI_DATA,
 } from '@hooks/matchData/useGetAIComplimentQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator, debounce } from '@utils';
+
+import AnimatedLottieView from 'lottie-react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useAiComplimentNudgeSheet } from '../../hooks';
 import FastImage from '@d11/react-native-fast-image';

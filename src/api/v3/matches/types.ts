@@ -1,6 +1,7 @@
-import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { ComplimentRaw, Gender, Prompt } from '@types';
+
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
