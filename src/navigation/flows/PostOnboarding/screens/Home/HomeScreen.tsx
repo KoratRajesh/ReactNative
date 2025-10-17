@@ -45,6 +45,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useShortcutTabVisible,
@@ -117,6 +118,8 @@ const HomeScreen = ({ navigation }: Props) => {
     }),
   });
 
+  const { processNextIntervention } = useInterventionQueue();
+
   const { mutateAsync } = useInitDataMutation({});
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
@@ -159,6 +162,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const { data: interventionData } = useInterventionDataQuery();
   const onDismissRatingReview = () => {
+    processNextIntervention();
     ratingReviewRef.current?.dismiss();
   };
 
@@ -171,6 +175,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const onPressBack = (shouldDismiss: boolean) => {
     if (shouldDismiss) {
+      processNextIntervention();
       ratingReviewRef.current?.dismiss();
     }
     setTimeout(
@@ -582,6 +587,7 @@ const HomeScreen = ({ navigation }: Props) => {
           <ChatInterventionContent
             closeModal={() => {
               setShowChatIntervention(false);
+              processNextIntervention();
             }}
             routeToChatroom={(chatroom) => {
               setShowChatIntervention(false);
@@ -602,6 +608,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <EditProfileIntervention
             onClickEdit={() => {
+              processNextIntervention();
               setEditProfileModal(false);
               logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
@@ -610,6 +617,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              processNextIntervention();
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
@@ -624,6 +632,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <UpdateProfileIntervention
             onClickEdit={() => {
+              processNextIntervention();
               setIsMemeSwipesEditModalOpen(false);
               logProfileInterventionEvent('100_meme_swipe', 'click');
               navigation.navigate('UserProfile', {
@@ -632,6 +641,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              processNextIntervention();
               setIsMemeSwipesEditModalOpen(false);
               logProfileInterventionEvent('100_meme_swipe', 'cross');
             }}
@@ -641,12 +651,13 @@ const HomeScreen = ({ navigation }: Props) => {
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
+            onClose={() => {
+              processNextIntervention();
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
-              }))
-            }
+              }));
+            }}
           />
         </Modal>
         <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
@@ -668,6 +679,7 @@ const HomeScreen = ({ navigation }: Props) => {
           ref={secureEmailSheetRef}
           onDismiss={() => {
             updateNotificationTimeStamp();
+            processNextIntervention();
           }}
         >
           <SecureEmailSheet
@@ -689,6 +701,7 @@ const HomeScreen = ({ navigation }: Props) => {
           ref={mailPromptSheetRef}
           onDismiss={() => {
             updateNotificationTimeStamp();
+            processNextIntervention();
           }}
         >
           <MailNotificationPromptSheet
@@ -708,7 +721,12 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </BottomSheet>
-        <BottomSheet ref={successSheetRef}>
+        <BottomSheet
+          ref={successSheetRef}
+          onDismiss={() => {
+            processNextIntervention();
+          }}
+        >
           <EmailSuccessSheet
             successEmailText={successEmailText}
             onSuccess={() => successSheetRef.current?.dismiss()}
@@ -720,6 +738,7 @@ const HomeScreen = ({ navigation }: Props) => {
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
           onDismiss={() => {
+            processNextIntervention();
             setShowPauseModal(false);
           }}
         />
@@ -728,7 +747,10 @@ const HomeScreen = ({ navigation }: Props) => {
         <VerifiedFilterModal
           name={verifiedModalData.name}
           photoUrl={verifiedModalData.photoUrl}
-          onClose={() => verifiedRef.current?.dismiss()}
+          onClose={() => {
+            processNextIntervention();
+            verifiedRef.current?.dismiss();
+          }}
         />
       </BottomModal>
     </>

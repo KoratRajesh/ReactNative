@@ -1,3 +1,4 @@
+import { Dimensions, StyleSheet } from 'react-native';
 import {
   borderRadii,
   borderWidths,
@@ -5,7 +6,6 @@ import {
   dimensions,
   textVariants,
 } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
 
 const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
 

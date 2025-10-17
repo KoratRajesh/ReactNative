@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-import BehaviorScoreToast from './';
 import {
-  behaviorScoreToast,
   BehaviorScoreToastState,
+  behaviorScoreToast,
 } from './BehaviorScoreToastManager';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import BehaviorScoreToast from './';
+import { useInterventionQueue } from '@hooks';
 
 interface BehaviorScoreToastProviderProps {
   children: React.ReactNode;
@@ -17,6 +19,8 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
     isVisible: false,
   });
 
+  const { processNextIntervention } = useInterventionQueue();
+
   useEffect(() => {
     const unsubscribe = behaviorScoreToast.subscribe((state) => {
       setToastState(state);
@@ -27,6 +31,7 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
 
   const handleDismiss = () => {
     behaviorScoreToast.hide();
+    processNextIntervention();
   };
 
   return (

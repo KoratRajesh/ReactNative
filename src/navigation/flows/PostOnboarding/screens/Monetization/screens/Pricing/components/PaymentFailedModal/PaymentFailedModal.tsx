@@ -1,10 +1,11 @@
-import { View, Pressable, Platform } from 'react-native';
-import { styles } from './styles';
-import type { Props } from './types';
-import AnimatedLottieView from 'lottie-react-native';
 import { CrossIcon, HighlightedText, InfoIcon, StyledText } from '@components';
-import { colors } from '@foundation';
+import { Platform, Pressable, View } from 'react-native';
 import { useEffect, useRef } from 'react';
+
+import AnimatedLottieView from 'lottie-react-native';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import { styles } from './styles';
 
 const metaData = {
   COMPLIMENT: 'Compliments',

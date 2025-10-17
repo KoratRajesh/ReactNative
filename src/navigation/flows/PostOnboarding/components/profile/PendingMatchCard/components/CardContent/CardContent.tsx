@@ -11,6 +11,7 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
   JSX,
   createContext,
@@ -28,20 +29,19 @@ import {
 } from '@hooks';
 
 import ActionSection from '../ActionSection';
+import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+import AiIComplimentView from '../AiICompliment';
 import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
 import { SectionType } from '@api/v1';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
-import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import AiIComplimentView from '../AiICompliment';
 import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
 import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
-import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+import { useNavigation } from '@react-navigation/native';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;

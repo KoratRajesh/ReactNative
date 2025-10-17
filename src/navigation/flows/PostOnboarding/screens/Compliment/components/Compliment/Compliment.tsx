@@ -1,10 +1,4 @@
 import {
-  ComplimentItemData,
-  LocalComplimentData,
-  useGetAIComplimentQuery,
-  useLocalComplimentData,
-} from '@hooks';
-import {
   ActiveComplimentIcon,
   BotIcon,
   ForwardIcon,
@@ -14,24 +8,30 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { FlatList, Pressable, TextInput, View } from 'react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { Props } from './types';
-import { colors, dimensions } from '@foundation';
-import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSharedValue } from 'react-native-reanimated';
 import { AiComplimentMeta, SectionType } from '@api/v1';
-import AnimatedLottieView from 'lottie-react-native';
-import { debounce, QueryKeyGenerator } from '@utils';
 import {
   AiComplimentModel,
   EMPTY_AI_DATA,
 } from '@hooks/matchData/useGetAIComplimentQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useGetAIComplimentQuery,
+  useLocalComplimentData,
+} from '@hooks';
+import { FlatList, Pressable, TextInput, View } from 'react-native';
+import { QueryKeyGenerator, debounce } from '@utils';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import AnimatedLottieView from 'lottie-react-native';
+import { Props } from './types';
 import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
 import { useAiComplimentNudgeSheet } from '../../hooks';
+import { useQueryClient } from '@providers';
+import { useSharedValue } from 'react-native-reanimated';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 // const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);

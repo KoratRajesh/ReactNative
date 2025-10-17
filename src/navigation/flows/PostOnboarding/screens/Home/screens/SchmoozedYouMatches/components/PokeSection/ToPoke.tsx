@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+
 import {
   ArrowIcon,
   CenterModal,
@@ -6,10 +8,7 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import * as Haptics from 'expo-haptics';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { CompositeScreenProps, useNavigation } from '@react-navigation/native';
 import {
   ImageBackground,
   Pressable,
@@ -18,22 +17,25 @@ import {
   View,
 } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
-import { LinearGradient } from 'expo-linear-gradient';
-import { styles, gradientColors, gradientProps } from './styles';
-import { useToPokeProfiles } from '@hooks/poke';
-import { MatchProfile } from '@api/v3/matches/types';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { colors, dimensions } from '@foundation';
+import { gradientColors, gradientProps, styles } from './styles';
+
+import AboutPoke from './AboutPoke';
 import { AnalyticsManager } from '@managers';
-import { EventEnum } from '@managers';
-import { CompositeScreenProps, useNavigation } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { EventEnum } from '@managers';
+import FastImage from '@d11/react-native-fast-image';
+import { Gender } from '@types';
 import { HomeScreenTabParamList } from '@navigation/flows/PostOnboarding/screens';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MatchProfile } from '@api/v3/matches/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { getAge } from '@utils';
-import { useViewProfileMutation } from '@hooks/userDetails';
-import AboutPoke from './AboutPoke';
 import { useSchmoozedYouMatchesV2 } from '@hooks/matchData';
-import { Gender } from '@types';
+import { useToPokeProfiles } from '@hooks/poke';
+import { useViewProfileMutation } from '@hooks/userDetails';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<HomeScreenTabParamList, 'MemeSwipe'>,
