@@ -1,4 +1,3 @@
-import { SeedData } from '@api/v3/tags/types';
 import type {
   Gender,
   HumanFaceReviewState,
@@ -10,6 +9,8 @@ import type {
   UserMedia,
   UserProfile,
 } from '@types';
+
+import { SeedData } from '@api/v3/tags/types';
 
 export type VerificationState =
   | 'NA'

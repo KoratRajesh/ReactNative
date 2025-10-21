@@ -199,6 +199,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
       base_plan_identifier:
         selectedPlans[index]?.productDetails?.basePlanIdentifier,
+      price: selectedPlans[index]?.productDetails?.price ?? 0,
     });
     openSuccessModal();
   }, [
@@ -330,6 +331,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
             groupType: selectedPlans[index]?.productDetails?.groupType,
             reason: error ?? '',
             errorCode,
+            price: selectedPlans[index]?.productDetails?.price ?? 0,
           });
           return;
         }
@@ -337,6 +339,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           groupType: selectedPlans[index]?.productDetails?.groupType,
           reason: error ?? '',
           errorCode,
+          price: selectedPlans[index]?.productDetails?.price ?? 0,
         });
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
@@ -388,6 +391,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: id,
+      price: productDetails?.price ?? 0,
     });
     if (productDetails?.type === 'SUBSCRIPTION') {
       const isOffer = productDetails.isOffer;

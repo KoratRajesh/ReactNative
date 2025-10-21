@@ -1,6 +1,9 @@
-import { fetcher, getHeaders } from '../../utils';
 import * as ApiTypes from './types';
+
+import { fetcher, getHeaders } from '../../utils';
+
 import { transformLocationData } from './utils';
+
 const PATH_PREFIX = '/v3/users';
 
 /**
@@ -26,6 +29,7 @@ export const postLocationData = async ({
     ...(payload.onboarding_status !== undefined && {
       onboarding_status: payload.onboarding_status,
     }),
+    is_location_mocked: payload.is_location_mocked,
   };
   const body = JSON.stringify(sanitizedPayload);
   const currentPayload = body + authToken;

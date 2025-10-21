@@ -1,13 +1,14 @@
-/* eslint-disable react-native/sort-styles */
-import { StyleSheet } from 'react-native';
 import {
+  GTMaruFont,
   borderRadii,
   colors,
   dimensions,
-  GTMaruFont,
   textVariants,
 } from '@foundation';
+
 import { Dimensions } from 'react-native';
+/* eslint-disable react-native/sort-styles */
+import { StyleSheet } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 

@@ -17,9 +17,12 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
+import PagerView, {
+  PagerViewOnPageSelectedEvent,
+} from 'react-native-pager-view';
 import { ResizeMode, VideoRef } from 'react-native-video';
 import { colors, dimensions } from '@foundation';
-import { useMemo, useRef, useState, useCallback, memo } from 'react';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
@@ -28,9 +31,6 @@ import AnimatedLottieView from 'lottie-react-native';
 import { Blurhash } from 'react-native-blurhash';
 import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
 import FastImage from '@d11/react-native-fast-image';
-import PagerView, {
-  PagerViewOnPageSelectedEvent,
-} from 'react-native-pager-view';
 import { Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Props } from './types';

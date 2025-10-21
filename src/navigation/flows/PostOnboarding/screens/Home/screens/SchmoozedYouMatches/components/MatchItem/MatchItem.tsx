@@ -9,6 +9,7 @@ import { Image, View } from 'react-native';
 import { LockIcon, Show, StyledText } from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useEffect, useMemo } from 'react';
+
 import MatchMetaData from '../MatchMetaData';
 import type { Props } from './types';
 import { convertBase100ToHex } from '@utils';

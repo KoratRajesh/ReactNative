@@ -31,7 +31,11 @@ import {
 } from 'react-native';
 import { getAge, openNotificationSettings } from '@utils';
 import { PurchasableGroupTypes } from '@types';
-import { RocketPackageGuideModal, ShortcutPurchaseSuccess } from './components';
+import {
+  RocketPackageGuideModal,
+  ShortcutProfileQuickAction,
+  ShortcutPurchaseSuccess,
+} from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import {
   useAuth,
@@ -66,14 +70,15 @@ import {
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 const height = 20;
 const gradientColors = [
-  'rgba(0, 0, 0, 0.72)',
-  'rgba(0, 0, 0, 0.6)',
-  'rgba(0, 0, 0, 0.3)',
-  'rgba(0, 0, 0, 0)',
-  'rgba(0, 0, 0, 0)',
+  'rgba(5, 5, 5, 0)',
+  'rgba(5, 5, 5, 0.20)',
+  'rgba(5, 5, 5, 0.60)',
+  'rgba(5, 5, 5, 0.90)',
+  'rgba(5, 5, 5, 1)',
 ] as const;
 
 const ShortcutScreen = ({ route }: Props) => {
@@ -713,27 +718,59 @@ const ShortcutProfilesScreen = ({
     }
   };
 
-  const onPressProfile = (item: MatchProfile, showPopularModal?: boolean) => {
+  const onPressProfile = ({
+    item,
+    showPopularModal = false,
+    quickAction,
+  }: {
+    item: MatchProfile;
+    showPopularModal?: boolean;
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+  }) => {
+    if (activeModalId) setActiveModalId(null);
+    if (quickAction && quickAction !== 'is-the-one') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Shortcut,
+        eventName: 'Quick Action Button',
+        properties: {
+          cta: quickAction,
+          screen_ab_exp_variant: userVarient,
+          screen_ab_exp_name: 'shortcut_quick_action_variant',
+          screen_ab_platform: 'Firebase',
+          has_compliment_balance:
+            (availableItems?.itemsAvailable.compliment ?? 0) > 0,
+          has_supervibe_balance:
+            (availableItems?.itemsAvailable.superlike ?? 0) > 0,
+        },
+      });
+    }
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
     const isSuperLiked = item?.matchUserActions?.isSuperliked;
     const isSchmooze = item.matchDetails.otherUserStatus ?? false;
     const is_popular_profile =
       item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
-
+    const isTheOneText = item?.otherUserProfile?.bestMatchText;
+    const tag = (() => {
+      if (isSuperLiked || isComplimented || isSchmooze) return null;
+      if (is_popular_profile) return 'popular';
+      if (isTheOneText) return 'she_is_the_one';
+      return null;
+    })();
+    const clickedTag = showPopularModal || quickAction === 'is-the-one';
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
-      eventName: showPopularModal
-        ? 'Clicked popular profile tag'
-        : 'Clicked profile',
+      eventName: clickedTag ? 'Clicked tag' : 'Clicked profile',
       properties: {
+        screen_ab_exp_variant: userVarient,
+        screen_ab_exp_name: 'shortcut_quick_action_variant',
+        screen_ab_platform: 'Firebase',
         is_popular_profile,
-        type: isSuperLiked
-          ? 'Supervibed'
-          : isComplimented
-          ? 'Complimented'
-          : isSchmooze
-          ? 'Schmoozed'
-          : 'normal',
+        type:
+          (isSuperLiked && 'Supervibed') ||
+          (isComplimented && 'Complimented') ||
+          (isSchmooze && 'Schmoozed') ||
+          'normal',
+        ...(tag && { tag: tag }),
       },
     });
     if (isSchmooze) {
@@ -748,6 +785,7 @@ const ShortcutProfilesScreen = ({
         parent: 'meme-swipe',
         userProfile: item,
         showPopularModal,
+        quickAction,
       });
     }
   };
@@ -812,15 +850,15 @@ const ShortcutProfilesScreen = ({
     );
   };
 
+  const userVarient =
+    remoteConfig().getString('shortcut_quick_action_variant') || 'A';
+  const showQuickAction = userVarient === 'A';
+  const [activeModalId, setActiveModalId] = useState<number | null>(null);
+
   const renderItem = ({ item }: { item: MatchProfile }) => {
-    const distance = item.matchDetails?.distance;
-    const pronouns = item.otherUserProfile?.pronouns;
     const nameAge = `${item.otherUserProfile?.firstName ?? ''}, ${
       getAge(new Date(item.otherUserProfile?.dob)) ?? 0
     }`;
-    const renderedPronouns = pronouns?.map((item) => (
-      <PronounChip key={item} pronoun={item} />
-    ));
     const photoUrl = item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
 
     const isComplimented = item?.matchUserActions?.compliments.length > 0;
@@ -833,17 +871,21 @@ const ShortcutProfilesScreen = ({
       : isComplimented
       ? 'Complimented you!'
       : 'Schmoozed you!';
-    const formatted = parseFloat(
-      (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
-    ).toFixed(1);
     const isPopularProfile =
       item.otherUserProfile.popularProfileMeta.isPopularProfile ?? false;
+    const isTheOneText = item?.otherUserProfile?.bestMatchText ?? '';
+    const showIsTheOne =
+      !isPopularProfile && !showTag && isTheOneText.length > 0;
     const showPopularBadge = isPopularProfile && !showTag;
+    const showUserInfo = Boolean(
+      item.otherUserProfile?.activityStatus ||
+        item.matchProfileHighlights?.length
+    );
 
     return (
       <Pressable
         style={styles.cardWrapper}
-        onPress={() => onPressProfile(item)}
+        onPress={() => onPressProfile({ item })}
       >
         <View>
           <FastImage
@@ -853,99 +895,149 @@ const ShortcutProfilesScreen = ({
               uri: photoUrl,
             }}
           />
-          <View style={styles.imageOverlay}>
-            <LinearGradient
-              colors={gradientColors}
-              locations={[0, 0.11, 0.21, 0.28, 1]}
-              style={styles.gradient}
-            />
-            <View style={styles.profileInfoWrap}>
-              <View style={styles.nameMatchInfo}>
-                <View
-                  style={{ gap: 8, flexDirection: 'row', alignItems: 'center' }}
-                >
-                  <StyledText style={styles.nameText} variant="h3">
-                    {nameAge}
-                  </StyledText>
-                  <Show when={isVerified}>
-                    <FastImage
-                      source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
-                      style={{
-                        height: 16,
-                        aspectRatio: 1,
-                      }}
-                    />
-                  </Show>
-                </View>
-                <StyledText style={styles.matchText}>
-                  {`${formatted}% match`}
-                </StyledText>
-              </View>
-              <View style={styles.pronounWrapper}>
-                {renderedPronouns}
-                <Show when={distance ? distance <= 10 && distance >= 0 : false}>
-                  <PronounChip pronoun={`< ${distance} km away`} />
-                </Show>
-              </View>
-            </View>
-            <Show when={showTag}>
-              <View style={styles.schmoozedYouTag}>
-                <LinearGradient
-                  style={styles.gradientBg}
-                  colors={
-                    isComplimented || isSuperLiked
-                      ? ['#0C6267', '#05252C']
-                      : ['#5FD8A0', '#5FD8A0']
+          <View style={styles.fullScreenOverlay}>
+            <View style={styles.actionModal}>
+              <Show when={showQuickAction}>
+                <ShortcutProfileQuickAction
+                  isModalVisible={
+                    activeModalId === item.otherUserProfile.userId
+                  }
+                  onCloseModal={() => setActiveModalId(null)}
+                  onAIComplimentPress={() =>
+                    onPressProfile({ item, quickAction: 'ai-compliment' })
+                  }
+                  onOpenModal={() =>
+                    setActiveModalId(item.otherUserProfile.userId)
+                  }
+                  onSchmoozePress={() =>
+                    onPressProfile({ item, quickAction: 'schmooze' })
+                  }
+                  onSupervibePress={() =>
+                    onPressProfile({ item, quickAction: 'supervibe' })
                   }
                 />
-                <Show
-                  when={isSuperLiked}
-                  fallback={
-                    <Show
-                      when={isComplimented}
-                      fallback={
-                        <AnimatedLottieView
-                          autoPlay
-                          loop
-                          source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
-                          speed={0.65}
-                          style={styles.matchRecToolTip}
-                        />
-                      }
-                    >
-                      <FastImage
-                        resizeMode="contain"
-                        source={require('@images/common/Thunder3D.webp')}
-                        style={{ height: 16, aspectRatio: 1 }}
-                      />
-                    </Show>
-                  }
-                >
+              </Show>
+            </View>
+            <View style={styles.blurViewWrap}>
+              <LinearGradient
+                colors={gradientColors}
+                style={[styles.gradientBg, { opacity: 0.7 }]}
+              />
+              <View style={styles.nameAge}>
+                <StyledText style={styles.nameText} variant="h3">
+                  {nameAge}
+                </StyledText>
+                <Show when={isVerified}>
                   <FastImage
-                    resizeMode="contain"
-                    source={require('@images/common/YellowStar.webp')}
-                    style={{ height: 16, aspectRatio: 1 }}
+                    source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+                    style={{
+                      height: 16,
+                      aspectRatio: 1,
+                    }}
                   />
                 </Show>
-                <StyledText
-                  variant={isSchmooze ? 'b2-b' : 'b2-m'}
+              </View>
+              <Show when={showUserInfo}>
+                <View
                   style={{
-                    color:
-                      isComplimented || isSuperLiked
-                        ? colors.background.tidalGreen
-                        : colors.typography.vampireBlack,
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: 4,
                   }}
                 >
-                  {tagTitle}
-                </StyledText>
-              </View>
-            </Show>
+                  {!!item.otherUserProfile?.activityStatus && (
+                    <ActiveTag
+                      title={item.otherUserProfile.activityStatus || ''}
+                    />
+                  )}
+                  {(item.matchProfileHighlights || []).map((_item) => {
+                    return (
+                      <Pressable key={_item.text} style={styles.tagItem}>
+                        {!!_item.iconUrl && (
+                          <FastImage
+                            source={{ uri: _item.iconUrl }}
+                            style={{
+                              aspectRatio: 1,
+                              height: dimensions[3],
+                            }}
+                          />
+                        )}
+                        <StyledText style={styles.tagText} variant="b2">
+                          {_item.text}
+                        </StyledText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </Show>
+            </View>
           </View>
+          <Show when={showTag}>
+            <View style={styles.schmoozedYouTag}>
+              <LinearGradient
+                style={styles.gradientBg}
+                colors={
+                  isComplimented || isSuperLiked
+                    ? ['#0C6267', '#05252C']
+                    : ['#5FD8A0', '#5FD8A0']
+                }
+              />
+              <Show
+                when={isSuperLiked}
+                fallback={
+                  <Show
+                    when={isComplimented}
+                    fallback={
+                      <AnimatedLottieView
+                        autoPlay
+                        loop
+                        source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
+                        speed={0.65}
+                        style={styles.matchRecToolTip}
+                      />
+                    }
+                  >
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/common/Thunder3D.webp')}
+                      style={{ height: 16, aspectRatio: 1 }}
+                    />
+                  </Show>
+                }
+              >
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/common/YellowStar.webp')}
+                  style={{ height: 16, aspectRatio: 1 }}
+                />
+              </Show>
+              <StyledText
+                variant={isSchmooze ? 'b2-b' : 'b2-m'}
+                style={{
+                  color:
+                    isComplimented || isSuperLiked
+                      ? colors.background.tidalGreen
+                      : colors.typography.vampireBlack,
+                }}
+              >
+                {tagTitle}
+              </StyledText>
+            </View>
+          </Show>
         </View>
-        <Show when={showPopularBadge}>
+        <Show when={showPopularBadge || showIsTheOne}>
           <PopularTag
+            isHideIcon={showIsTheOne}
+            size={showIsTheOne ? 'sm' : 'lg'}
+            title={showIsTheOne ? isTheOneText : 'Popular'}
             variant={'blue'}
-            onPress={() => onPressProfile(item, true)}
+            onPress={() =>
+              onPressProfile({
+                item,
+                showPopularModal: showPopularBadge,
+                quickAction: showIsTheOne ? 'is-the-one' : undefined,
+              })
+            }
           />
         </Show>
       </Pressable>
@@ -1118,15 +1210,15 @@ const ShortcutProfilesScreen = ({
   );
 };
 
-const PronounChip = ({ pronoun }: { pronoun: string }) => {
-  return (
-    <View style={styles.buttonWrapper}>
-      <StyledText style={styles.chipText} variant="c1-m">
-        {pronoun}
-      </StyledText>
-    </View>
-  );
-};
+// const PronounChip = ({ pronoun }: { pronoun: string }) => {
+//   return (
+//     <View style={styles.buttonWrapper}>
+//       <StyledText style={styles.chipText} variant="c1-m">
+//         {pronoun}
+//       </StyledText>
+//     </View>
+//   );
+// };
 
 const GratificationView = ({
   gratificationMeta,
@@ -1195,3 +1287,14 @@ const GratificationView = ({
 };
 
 export default ShortcutScreen;
+
+const ActiveTag = ({ title }: { title: string }) => {
+  return (
+    <Pressable style={styles.tagItem}>
+      <View style={styles.activeIndicatorDot} />
+      <StyledText style={styles.tagText} variant="b2">
+        {title}
+      </StyledText>
+    </Pressable>
+  );
+};

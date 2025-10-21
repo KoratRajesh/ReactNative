@@ -31,8 +31,6 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  // Animated,
-  // Dimensions,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -41,6 +39,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { PokedYou, ToPoke } from './components/PokeSection';
+import React, {
+  JSX,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -59,30 +67,21 @@ import {
 } from '@hooks';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import React, {
-  JSX,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 
+import FastImage from '@d11/react-native-fast-image';
+import { HeaderProfileButton } from '../../components';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import Toast from 'react-native-toast-message';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { HeaderProfileButton } from '../../components';
-import { PokedYou, ToPoke } from './components/PokeSection';
-import FastImage from '@d11/react-native-fast-image';
+
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data: pokeProfilesData } = useToPokeProfiles();

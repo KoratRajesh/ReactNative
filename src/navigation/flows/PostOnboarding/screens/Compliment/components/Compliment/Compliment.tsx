@@ -1,6 +1,7 @@
 import {
   ComplimentItemData,
   LocalComplimentData,
+  useFetchAvailableItems,
   useGetAIComplimentQuery,
   useLocalComplimentData,
 } from '@hooks';
@@ -14,8 +15,8 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { FlatList, Pressable, TextInput, View } from 'react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Keyboard, Pressable, TextInput, View } from 'react-native';
+import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
@@ -23,15 +24,17 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSharedValue } from 'react-native-reanimated';
 import { AiComplimentMeta, SectionType } from '@api/v1';
-import AnimatedLottieView from 'lottie-react-native';
-import { debounce, QueryKeyGenerator } from '@utils';
 import {
   AiComplimentModel,
   EMPTY_AI_DATA,
 } from '@hooks/matchData/useGetAIComplimentQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator, debounce } from '@utils';
+
+import AnimatedLottieView from 'lottie-react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useAiComplimentNudgeSheet } from '../../hooks';
+import FastImage from '@d11/react-native-fast-image';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 // const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
@@ -41,6 +44,7 @@ const Compliment = ({
   showAICompliment,
   matchUserId,
   fromAICompliment,
+  forPoke = false,
 }: Props) => {
   const clubbedKey = QueryKeyGenerator.AIComplimentData(matchUserId);
   const { data: localComplimentData } = useLocalComplimentData();
@@ -62,6 +66,8 @@ const Compliment = ({
   const [useAiButtonTitle, setUseAiButtonTitle] = useState<
     'Use AI' | 'Make it better'
   >('Use AI');
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalPoke = availableItems?.itemsAvailable?.poke ?? 0;
 
   const {
     data: aiGeneratedData,
@@ -208,7 +214,7 @@ const Compliment = ({
       );
       const initialHeights: Record<number, number> = {};
       apiData.forEach((_, index) => {
-        initialHeights[index] = 40;
+        initialHeights[index] = 56;
       });
       setInputHeights(initialHeights);
 
@@ -326,11 +332,26 @@ const Compliment = ({
   const { markAiButtonClicked } = useAiComplimentNudgeSheet();
   const onTapMakeItBetter = () => {
     markAiButtonClicked(matchUserId);
-    logEvent(EventEnum.RizzCenter, 'Use AI', {
-      complimented_field: localComplimentData?.currentCompliment.id,
-      compliment: complimentList[currentIndex],
-      cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
-    });
+    if (forPoke) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Poke Use AI',
+        properties: {
+          otherUserId: matchUserId,
+          complimented_field: localComplimentData?.currentCompliment.id,
+          compliment: complimentList[currentIndex],
+          cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
+          item_index: currentIndex + 1,
+          poke_balance: totalPoke,
+        },
+      });
+    } else {
+      logEvent(EventEnum.RizzCenter, 'Use AI', {
+        complimented_field: localComplimentData?.currentCompliment.id,
+        compliment: complimentList[currentIndex],
+        cta: useAiButtonTitle === 'Use AI' ? 'use_ai' : 'make_it_better',
+      });
+    }
     if (
       localComplimentData?.currentCompliment.complimentData?.complimentedOnAsset
     ) {
@@ -374,16 +395,35 @@ const Compliment = ({
       aiGeneratedData?.[section]?.[selectedAsset.id]?.compliments ?? [];
     if (apiData.length === count) return;
 
-    logEvent(EventEnum.RizzCenter, 'Retry Button', {
-      compliment:
-        complimentList.length > currentIndex
-          ? complimentList[currentIndex]
-          : '',
-      complimented_field: section,
-      section,
-      retryCount: count,
-      item_index: currentIndex + 1,
-    });
+    if (forPoke) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Ask AI- Retry Button',
+        properties: {
+          otherUserId: matchUserId,
+          poke_message:
+            complimentList.length > currentIndex
+              ? complimentList[currentIndex]
+              : '',
+          poked_field: section,
+          section,
+          retries: count,
+          item_index: currentIndex + 1,
+          poke_balance: totalPoke,
+        },
+      });
+    } else {
+      logEvent(EventEnum.RizzCenter, 'Retry Button', {
+        compliment:
+          complimentList.length > currentIndex
+            ? complimentList[currentIndex]
+            : '',
+        complimented_field: section,
+        section,
+        retryCount: count,
+        item_index: currentIndex + 1,
+      });
+    }
 
     setRetryCount((prev) => prev + 1);
     const itemId = selectedAsset.id;
@@ -496,6 +536,23 @@ const Compliment = ({
   }, [complimentList.length, currentIndex]);
 
   const callSendMessage = () => {
+    Keyboard.dismiss();
+    if (forPoke) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Ask AI- Send Poke',
+        properties: {
+          otherUserId: matchUserId,
+          compliment:
+            complimentList.length > currentIndex
+              ? complimentList[currentIndex]
+              : '',
+          retries: retryCount,
+          item_index: currentIndex + 1,
+          poke_balance: totalPoke,
+        },
+      });
+    }
     onPressSend(complimentList[currentIndex]);
   };
 
@@ -530,6 +587,7 @@ const Compliment = ({
     }, 100);
   };
 
+  const isEnabled = !isFetching && messageLength > 0;
   return (
     <View style={styles.wrapper}>
       <FlatList
@@ -554,13 +612,24 @@ const Compliment = ({
           <Show
             when={showAiData}
             fallback={
-              <PrimaryButton
-                borderWidth={0}
-                icon={<BotIcon size={18} />}
-                label={useAiButtonTitle}
-                size="m2"
-                onPress={onTapMakeItBetter}
-              />
+              <Show
+                when={forPoke}
+                fallback={
+                  <PrimaryButton
+                    borderWidth={0}
+                    icon={<BotIcon size={18} />}
+                    label={useAiButtonTitle}
+                    size="m2"
+                    onPress={onTapMakeItBetter}
+                  />
+                }
+              >
+                <OutlineButton
+                  icon={<BotIcon color={colors.primary.yaleBlue} size={16} />}
+                  title={useAiButtonTitle}
+                  onPress={onTapMakeItBetter}
+                />
+              </Show>
             }
           >
             <View style={styles.pageInfoWrap}>
@@ -601,13 +670,26 @@ const Compliment = ({
                 </View>
               </Show>
               <Show when={retryCount < 2 && !isFetching}>
-                <PrimaryButton
-                  borderWidth={0}
-                  icon={<ReloadIcon size={12} />}
-                  label="Retry"
-                  size="m2"
-                  onPress={onRetry}
-                />
+                <Show
+                  when={forPoke}
+                  fallback={
+                    <PrimaryButton
+                      borderWidth={0}
+                      icon={<ReloadIcon size={12} />}
+                      label="Retry"
+                      size="m2"
+                      onPress={onRetry}
+                    />
+                  }
+                >
+                  <OutlineButton
+                    title={'Retry'}
+                    icon={
+                      <ReloadIcon color={colors.primary.yaleBlue} size={12} />
+                    }
+                    onPress={onRetry}
+                  />
+                </Show>
               </Show>
             </View>
           </Show>
@@ -616,27 +698,67 @@ const Compliment = ({
           </Show>
         </Show>
         <Pressable
-          disabled={!isFetching && messageLength === 0}
+          disabled={!isEnabled}
           style={styles.iconView}
           onPress={callSendMessage}
         >
-          <Show
-            when={messageLength > 0}
-            fallback={
-              <InActiveComplimentIcon
-                color={colors.primary.blueShadesBlue_8}
+          {forPoke ? (
+            <PrimaryButton
+              borderWidth={0}
+              iconPosition="right"
+              isDisabled={!isEnabled}
+              label="Poke"
+              size="m2"
+              icon={
+                <FastImage
+                  style={{ height: 16, aspectRatio: 1 }}
+                  source={
+                    isEnabled
+                      ? require('@images/poke/poke.webp')
+                      : require('@images/poke/disbled-poke.webp')
+                  }
+                />
+              }
+              onPress={callSendMessage}
+            />
+          ) : (
+            <Show
+              when={messageLength > 0}
+              fallback={
+                <InActiveComplimentIcon
+                  color={colors.primary.blueShadesBlue_8}
+                  size={dimensions[6]}
+                />
+              }
+            >
+              <ActiveComplimentIcon
+                color={colors.primary.yaleBlue}
                 size={dimensions[6]}
               />
-            }
-          >
-            <ActiveComplimentIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[6]}
-            />
-          </Show>
+            </Show>
+          )}
         </Pressable>
       </View>
     </View>
+  );
+};
+
+const OutlineButton = ({
+  title,
+  icon,
+  onPress,
+}: {
+  title: string;
+  icon: JSX.Element;
+  onPress: () => void;
+}) => {
+  return (
+    <Pressable style={styles.pokeButton} onPress={onPress}>
+      {icon}
+      <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+        {title}
+      </StyledText>
+    </Pressable>
   );
 };
 
