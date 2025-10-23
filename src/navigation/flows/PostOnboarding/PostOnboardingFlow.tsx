@@ -43,6 +43,7 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
+  PokeComplimentScreen,
 } from './screens';
 
 import {
@@ -405,6 +406,15 @@ const screenConfig = [
   {
     name: 'GenieSettings',
     component: GenieSettingsScreen,
+  },
+  {
+    name: 'PokeCompliment',
+    component: PokeComplimentScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
   },
 ] as const;
 

@@ -76,6 +76,7 @@ const AIPurchaseSheet = ({
           ai_gift_option: plan.basePlanIdentifier,
           type_of_chat: currentPersona,
           source: 'AI chatbot',
+          price: plan.price,
         },
       });
       onPurchaseStart();

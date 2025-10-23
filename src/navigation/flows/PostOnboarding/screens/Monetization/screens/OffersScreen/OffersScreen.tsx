@@ -169,6 +169,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
         groupType: selectedBasePlan?.groupType,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
     openSuccessModal();
@@ -185,6 +186,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.groupType,
     selectedBasePlan?.validityCount,
     selectedBasePlan?.validityType,
+    selectedBasePlan?.price,
     stopLoading,
   ]);
 
@@ -355,6 +357,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
         source: flowName,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   }, [
@@ -367,6 +370,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.abExperiment?.abExpVariant,
     selectedBasePlan?.abExperiment?.abPlatform,
     selectedBasePlan?.validityType,
+    selectedBasePlan?.price,
   ]);
 
   const onPressBuyButton = async () => {
@@ -517,6 +521,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
               product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
               type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
               source: flowName,
+              price: plan?.price ?? 0,
             },
           });
           setSelectedBasePlan(plan);
