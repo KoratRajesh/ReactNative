@@ -346,10 +346,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const [currMessageId, setCurrMessageId] = useState('');
-    // Load messages from SQLite
-    const createStableSnapshot = (realmMessages: DBMessage[]) => {
+    const createStableSnapshot = (messages: DBMessage[]) => {
       const newCache = new Map();
-      const snapshot = realmMessages.map((msg) => {
+      const snapshot = messages.map((msg) => {
         const cacheKey = `${msg.messageId}-${msg.updatedAt}`;
         const cached = messageSnapshotCache.current.get(cacheKey);
 
@@ -370,6 +369,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       messageSnapshotCache.current = newCache;
       return snapshot;
     };
+    // Load messages from SQLite
     const loadMessages = useCallback(async () => {
       try {
         const roomMessages = await getMessagesByChatroomId(db, chatRoomId);

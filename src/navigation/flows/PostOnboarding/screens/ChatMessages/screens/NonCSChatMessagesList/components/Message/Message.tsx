@@ -16,7 +16,7 @@ import type {
   UserSentMessageWithGestureProps,
 } from './types';
 import { addOrUpdateMessageToSQLite, getMessageById } from '@db';
-import { useCallback, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import {
   useSendAIBotMessageMutation,
   useSendMessageMutation,
@@ -457,4 +457,4 @@ const UserSentMessageWithGesture = ({
   );
 };
 
-export default Message;
+export default React.memo(Message);
