@@ -365,17 +365,28 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
+      from_shortcut: userProfile !== undefined,
+      has_compliment_balance:
+        (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+      has_supervibe_balance:
+        (availableItems?.itemsAvailable?.superlike ?? 0) > 0,
     };
   }, [
     availableItems?.itemsAvailable?.compliment,
+    availableItems?.itemsAvailable?.superlike,
     localMatch?.otherUserProfile,
     route.params.nudgePrompted,
     userDetails?.gender,
     userDetails?.userId,
+    userProfile,
   ]);
 
   const logComplementEvents = useCallback(
-    (eventName: string, properties?: Record<string, unknown>) => {
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
       const time_spent =
         startTime > 0
           ? Math.floor(
@@ -383,7 +394,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             )
           : 0;
       AnalyticsManager.logEvent({
-        eventType: EventEnum.RizzCenter,
+        eventType,
         eventName,
         properties: {
           ...commonMixPanelProperties,
@@ -407,17 +418,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       totalBackgroundTime,
       userType,
     ]
-  );
-
-  const logEvents = useCallback(
-    (eventName: string, properties?: Record<string, unknown>) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.RizzCenter,
-        eventName,
-        properties: properties ?? undefined,
-      });
-    },
-    []
   );
 
   const onOfferPaymentSuccess = useCallback(
@@ -507,7 +507,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       const item_index = localData?.currentCompliment.item_index;
       const is_edited =
         aiMessage.length > 0 && aiMessage !== compliment.message;
-      logComplementEvents('Send button clicked', {
+      logComplementEvents(EventEnum.RizzCenter, 'Send button clicked', {
         complimented_field: compliment.section,
         is_edited: is_edited,
         ai_compliment: aiMessage,
@@ -515,12 +515,16 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         item_index,
       });
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-        logEvents('Rizz Purchase Screen Appeared V2', {
-          screen_ab_exp_variant: userType,
-          screen_ab_exp_name: 'ai_compliment_variant',
-          screen_ab_platform: 'Firebase',
-          eligible_for_ai_compliment: eligible_for_ai_compliment,
-        });
+        logComplementEvents(
+          EventEnum.RizzCenter,
+          'Rizz Purchase Screen Appeared V2',
+          {
+            screen_ab_exp_variant: userType,
+            screen_ab_exp_name: 'ai_compliment_variant',
+            screen_ab_platform: 'Firebase',
+            eligible_for_ai_compliment: eligible_for_ai_compliment,
+          }
+        );
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -573,7 +577,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       eligible_for_ai_compliment,
       localMatch?.otherUserProfile?.gender,
       logComplementEvents,
-      logEvents,
       navigation,
       onPaymentSuccess,
       queryClient,
@@ -593,16 +596,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const onTap0Count = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'compliments tab',
-        properties: {
-          section: 'Balance',
-          screen_ab_exp_variant: userType,
-          screen_ab_exp_name: 'ai_compliment_variant',
-          screen_ab_platform: 'Firebase',
-          eligible_for_ai_compliment: eligible_for_ai_compliment,
-        },
+      logComplementEvents(EventEnum.MatchRecCard, 'compliments tab', {
+        section: 'Balance',
+        screen_ab_exp_variant: userType,
+        screen_ab_exp_name: 'ai_compliment_variant',
+        screen_ab_platform: 'Firebase',
+        eligible_for_ai_compliment: eligible_for_ai_compliment,
       });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -711,7 +710,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     const compData = queryClient.getQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData()
     );
-    logComplementEvents('Complement sent', {
+    logComplementEvents(EventEnum.RizzCenter, 'Complement sent', {
       complimented_field:
         compData?.currentCompliment?.complimentData?.section ??
         compData?.currentCompliment?.id ??

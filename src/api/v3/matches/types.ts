@@ -238,6 +238,7 @@ export interface OtherUserProfileRaw {
   user_meme_insights: MemeInsightRaw[];
   likeability_percentage?: number;
   match_action_on_user_count?: number;
+  best_match_text?: string;
 }
 
 export interface ArtistRaw {

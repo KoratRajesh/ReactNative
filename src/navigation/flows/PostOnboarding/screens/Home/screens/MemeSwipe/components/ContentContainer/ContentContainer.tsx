@@ -43,7 +43,7 @@ import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
-// import remoteConfig from '@react-native-firebase/remote-config';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
@@ -407,6 +407,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'poke_intro_card') {
         //
+      } else if (bucket === 'boost_intro_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -447,7 +449,8 @@ const ContentContainer = ({
           args.data.bucket === 'profile_rating_intro_card' ||
           args.data.bucket === 'shortcut_intro_card' ||
           args.data.bucket === 'expand_match_filter_card' ||
-          args.data.bucket === 'poke_intro_card'
+          args.data.bucket === 'poke_intro_card' ||
+          args.data.bucket === 'boost_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
@@ -572,41 +575,33 @@ const ContentContainer = ({
       },
     });
   }, [navigation]);
+
   const onPressShortcutWidget = useCallback(() => {
-    // const variant = remoteConfig().getString('shortcut_widget_variant');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Shortcut Widget Clicked',
-    //   properties: {
-    //     variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
-    //   },
-    // });
-    // if (variant === 'A') {
-    //   navigation.navigate('Home', {
-    //     screen: 'Shortcut',
-    //     params: {},
-    //   });
-    // } else {
-    //   navigation.navigate('Monetization', {
-    //     screen: 'Pricing',
-    //     params: {
-    //       groupType: 'SHORTCUT_PROFILE',
-    //       isSwipeable: true,
-    //     },
-    //   });
-    // }
+    const variant = remoteConfig().getString('shortcut_widget_variant');
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
-      eventName: 'Rocket Package Widget Clicked',
-    });
-    navigation.navigate('Monetization', {
-      screen: 'ComboOfferScreen',
-      params: {
-        groupType: 'CMB__SCP_BSP',
-        isSwipeable: false,
+      eventName: 'Shortcut Widget Clicked',
+      properties: {
+        variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
       },
     });
+    if (variant === 'A') {
+      navigation.navigate('Home', {
+        screen: 'Shortcut',
+        params: {},
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SHORTCUT_PROFILE',
+          isSwipeable: true,
+          source: 'Feed Screen Widget',
+        },
+      });
+    }
   }, [navigation]);
+
   const onPokeHeaderPress = useCallback(() => {
     navigation.navigate('SchmoozedYou');
     setHidePokeHeader(true);

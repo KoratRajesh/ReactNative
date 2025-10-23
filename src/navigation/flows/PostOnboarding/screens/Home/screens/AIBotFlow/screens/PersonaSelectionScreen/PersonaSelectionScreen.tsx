@@ -117,8 +117,7 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           </View>
         </FastImage>
         <StyledText style={styles.personaSetter} variant="h3">
-          Choose the AI that fits your need and get the answers you’re looking
-          for!
+          Feeling lonely? Talk to our human-like bots and have fun
         </StyledText>
 
         <PersonaTile
