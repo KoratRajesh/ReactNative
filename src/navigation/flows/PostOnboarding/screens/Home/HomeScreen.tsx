@@ -293,8 +293,10 @@ const HomeScreen = ({ navigation }: Props) => {
   const timeout = useRef<number | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
+    const currentPermissionStatus =
+      await NotificationManager.getPermissionStatus();
     const status = await NotificationManager.requestPermission();
-    if (!authToken) {
+    if (!authToken || currentPermissionStatus === status) {
       return;
     }
     timeout.current = setTimeout(async () => {

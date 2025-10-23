@@ -70,7 +70,7 @@ const NotificationManager: NotificationPermissionManager = {
     iosPreferences,
   }) => {
     try {
-      const token = Math.random().toString(); //await messaging().getToken();
+      const token = await messaging().getToken();
       const { isSaved } = await saveNotificationPreferences({
         authToken,
         data: {
