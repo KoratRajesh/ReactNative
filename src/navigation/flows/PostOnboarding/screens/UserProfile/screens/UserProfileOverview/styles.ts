@@ -1,15 +1,20 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: borderRadii.full,
     flexDirection: 'column',
     gap: 12,
     padding: 16,
     width: 291,
+  },
+  dayOfferWrapper: {
+    bottom: 28,
+    left: 20,
+    position: 'absolute',
   },
   metaText: {
     textAlign: 'center',

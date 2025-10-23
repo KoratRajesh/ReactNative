@@ -15,6 +15,7 @@ import {
 import {
   AppRatingCard,
   BoostProfileInfoCard,
+  DayOfferCard,
   DiscountOfferCard,
   FooterCard,
   Header,
@@ -580,6 +581,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
 
+  const showDatOfferCard = true; //TODO: when showDiscountOfferCard visible that time dont show
+  const dayOfferEndTime = 6 * 60 * 60 * 1000;
+  const onDayOfferFinish = useCallback(() => {
+    console.log('===> onDayOfferFinish');
+    //Remove Offer Card
+  }, []);
+
+  const onDismissDayOffer = useCallback(() => {
+    console.log('===> DismissDayOffer');
+  }, []);
+
+  const onPressDayOffer = useCallback(() => {
+    console.log('===> PressDayOffer');
+  }, []);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -684,6 +700,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 />
               ) : null
             }
+          />
+        </Pressable>
+      </Show>
+      <Show when={showDatOfferCard}>
+        <Pressable style={styles.dayOfferWrapper} onPress={onPressDayOffer}>
+          <DayOfferCard
+            dismissModal={onDismissDayOffer}
+            expiresIn={dayOfferEndTime}
+            price={79}
+            title={'Boost 1 day for'}
+            titleHighlightedWords={['1 day']}
+            onTimeEnd={onDayOfferFinish}
           />
         </Pressable>
       </Show>
