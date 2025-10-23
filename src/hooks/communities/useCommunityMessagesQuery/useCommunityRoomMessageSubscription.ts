@@ -10,7 +10,6 @@ import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
 import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
 import { useSignInStatus } from '@hooks/auth';
 
 /**
@@ -22,7 +21,6 @@ const time = Date.now();
 const useCommunityMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-  const realm = useRealm();
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
@@ -95,7 +93,7 @@ const useCommunityMessageSubscription = (chatRoomId: string) => {
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, realm]);
+  }, [chatRoomId, isSignedIn, queryClient]);
 };
 
 export default useCommunityMessageSubscription;

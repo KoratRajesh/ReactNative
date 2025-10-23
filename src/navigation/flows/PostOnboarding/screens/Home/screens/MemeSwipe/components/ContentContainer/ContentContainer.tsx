@@ -42,7 +42,7 @@ import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
-import remoteConfig from '@react-native-firebase/remote-config';
+// import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
@@ -570,28 +570,39 @@ const ContentContainer = ({
     });
   }, [navigation]);
   const onPressShortcutWidget = useCallback(() => {
-    const variant = remoteConfig().getString('shortcut_widget_variant');
+    // const variant = remoteConfig().getString('shortcut_widget_variant');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.FeedScreen,
+    //   eventName: 'Shortcut Widget Clicked',
+    //   properties: {
+    //     variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
+    //   },
+    // });
+    // if (variant === 'A') {
+    //   navigation.navigate('Home', {
+    //     screen: 'Shortcut',
+    //     params: {},
+    //   });
+    // } else {
+    //   navigation.navigate('Monetization', {
+    //     screen: 'Pricing',
+    //     params: {
+    //       groupType: 'SHORTCUT_PROFILE',
+    //       isSwipeable: true,
+    //     },
+    //   });
+    // }
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
-      eventName: 'Shortcut Widget Clicked',
-      properties: {
-        variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
+      eventName: 'Rocket Package Widget Clicked',
+    });
+    navigation.navigate('Monetization', {
+      screen: 'ComboOfferScreen',
+      params: {
+        groupType: 'CMB__SCP_BSP',
+        isSwipeable: false,
       },
     });
-    if (variant === 'A') {
-      navigation.navigate('Home', {
-        screen: 'Shortcut',
-        params: {},
-      });
-    } else {
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: 'SHORTCUT_PROFILE',
-          isSwipeable: true,
-        },
-      });
-    }
   }, [navigation]);
   const onPokeHeaderPress = useCallback(() => {
     navigation.navigate('SchmoozedYou');

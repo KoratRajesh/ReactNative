@@ -38,7 +38,9 @@ import type { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
+import { addDatabaseChangeListener } from 'expo-sqlite';
+import { getMessagesByChatroomId } from '@db/sqllite';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import React from 'react';
@@ -331,6 +333,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     },
     listRef
   ) => {
+    const messageSnapshotCache = useRef(new Map<string, DBMessage>());
     const { data, fetchNextPage, isFetching, hasNextPage, isLoading } =
       useChatMessagesQuery({
         chatRoomId,
@@ -339,74 +342,87 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
     const [highlightIndex, setHighlightIndex] = useState(-1);
-    const realm = useRealm();
+    const db = useSQLiteContext();
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const [currMessageId, setCurrMessageId] = useState('');
-    const messageSnapshotCache = useRef<Map<string, any>>(new Map()); // eslint-disable-line
+    // Load messages from SQLite
+    const createStableSnapshot = (realmMessages: DBMessage[]) => {
+      const newCache = new Map();
+      const snapshot = realmMessages.map((msg) => {
+        const cacheKey = `${msg.messageId}-${msg.updatedAt}`;
+        const cached = messageSnapshotCache.current.get(cacheKey);
+
+        if (cached) {
+          newCache.set(cacheKey, cached);
+          return cached;
+        }
+
+        const newSnapshot = {
+          ...msg,
+          chatMessage: msg.chatMessage,
+          updatedAt: msg.updatedAt,
+        };
+        newCache.set(cacheKey, newSnapshot);
+        return newSnapshot;
+      });
+
+      messageSnapshotCache.current = newCache;
+      return snapshot;
+    };
+    const loadMessages = useCallback(async () => {
+      try {
+        const roomMessages = await getMessagesByChatroomId(db, chatRoomId);
+        setMessages(createStableSnapshot(roomMessages));
+      } catch (error) {
+        console.error('Error loading messages:', error);
+      }
+    }, [db, chatRoomId]);
+
+    // Load messages when chatroomId changes
+    useEffect(() => {
+      if (chatRoomId) {
+        loadMessages();
+      }
+    }, [chatRoomId, loadMessages]);
 
     useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
-      if (appState === 'active')
-        mutate({
-          chatRoomId: chatRoomId,
-          isCustomerSupport: false,
-        });
+      if (!chatRoomId) return;
 
-      // Create stable snapshots - reuse cached objects if data hasn't changed
-      const createStableSnapshot = (realmMessages: DBMessage[]) => {
-        const newCache = new Map();
-        const snapshot = realmMessages.map((msg) => {
-          const cacheKey = `${msg.messageId}-${msg.updatedAt}`;
-          const cached = messageSnapshotCache.current.get(cacheKey);
-
-          if (cached) {
-            // Reuse cached object if data hasn't changed
-            newCache.set(cacheKey, cached);
-            return cached;
+      const handleDatabaseChange = async (event: {
+        tableName: string;
+        rowId: number;
+        databaseName: string;
+      }) => {
+        // Only reload if the change is related to messages table
+        if (event.tableName === 'messages') {
+          loadMessages();
+          if (appState === 'active') {
+            mutate({
+              chatRoomId: chatRoomId,
+              isCustomerSupport: false,
+            });
           }
-
-          // Create new snapshot for new/changed messages
-          const newSnapshot = {
-            ...msg,
-            chatMessage: msg.chatMessage,
-            updatedAt: msg.updatedAt,
-          };
-          newCache.set(cacheKey, newSnapshot);
-          return newSnapshot;
-        });
-
-        messageSnapshotCache.current = newCache;
-        return snapshot;
+        }
       };
 
-      const snapshot = createStableSnapshot(Array.from(filteredObjects));
-      setMessages(snapshot as unknown as DBMessage[]);
+      // Add database change listener
+      const removeListener = addDatabaseChangeListener(handleDatabaseChange);
 
-      filteredObjects.addListener((collection) => {
-        const snapshot = createStableSnapshot(Array.from(collection));
-        setMessages(snapshot as unknown as DBMessage[]);
-        if (appState === 'active')
-          mutate({
-            chatRoomId: chatRoomId,
-            isCustomerSupport: false,
-          });
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [appState, chatRoomId, mutate, realm]);
+      return () => {
+        removeListener.remove();
+      };
+    }, [chatRoomId, loadMessages, appState, mutate]);
     const messagesList = data?.pages.flat(1) ?? [];
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-    const onClickAppAction = (action: string) => {
+    const onClickAppAction = useCallback((action: string) => {
       switch (action) {
         case 'openReferral':
           bottomSheetRef.current?.present();
           break;
       }
-    };
+    }, []);
 
     const { data: chatroom } = useChatRoomDetailsQuery({
       roomId: chatRoomId,
@@ -498,9 +514,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       );
     }, [readReceiptOption, showReceiptNudgeOnLastMsg]);
 
-    const onRetry = async () => {
+    const onRetry = useCallback(async () => {
       console.log('retry');
-    };
+    }, []);
     const onPressReply = useCallback(
       (parentMessageId: string) => {
         if (parentMessageId != '') {
@@ -530,29 +546,29 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
 
         return (
           <MessageItem
-            item={item}
-            index={index}
-            isHighlighted={isHighlighted}
-            isMyLastMsg={isMyLastMsg}
-            nextMessageCreatedAt={nextMessageCreatedAt}
-            selfId={selfId}
-            lastReadTime={lastReadTime}
-            isReadReceiptEnabled={isReadReceiptEnabled}
+            _aiHelperCallback={_aiHelperCallback}
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
+            index={index}
             isDeleted={isDeleted}
+            isHighlighted={isHighlighted}
+            isMyLastMsg={isMyLastMsg}
+            isReadReceiptEnabled={isReadReceiptEnabled}
+            item={item}
+            lastReadTime={lastReadTime}
+            nextMessageCreatedAt={nextMessageCreatedAt}
+            openPickupLineSheet={openPickupLineSheet}
+            openReportSheets={openReportSheets}
             otherUserName={otherUserName}
+            readReceiptNudgeView={readReceiptNudgeView}
             readReceiptOption={readReceiptOption}
             rematchInfo={rematchInfo}
-            usermatchType={usermatchType}
+            selfId={selfId}
             showAiPickupline={showAiPickupline}
-            openPickupLineSheet={openPickupLineSheet}
-            readReceiptNudgeView={readReceiptNudgeView}
-            _aiHelperCallback={_aiHelperCallback}
-            openReportSheets={openReportSheets}
+            usermatchType={usermatchType}
             onClickAppAction={onClickAppAction}
-            onRetry={onRetry}
             onPressReply={onPressReply}
+            onRetry={onRetry}
           />
         );
       },
@@ -787,8 +803,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     rematchInfo={rematchInfo}
                     selfUserId={selfId}
                     usermatchType={usermatchType}
-                    onReportProfile={openReportSheets}
                     onPressReply={() => {}}
+                    onReportProfile={openReportSheets}
                     onClickAppAction={() => {
                       console.log('on retry');
                     }}

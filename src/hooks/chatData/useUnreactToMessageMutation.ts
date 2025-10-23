@@ -12,11 +12,11 @@ import {
 import type { Message, Reaction } from '@types';
 import { findMessageInPages, updateMessageInPages } from './utils';
 
-import { addOrUpdateMessageToRealm } from '@db';
+import { addOrUpdateMessageToSQLite } from '@db';
 import { deleteReaction } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
 
 type DeleteReactionApi = typeof deleteReaction;
 type ApiParams = Parameters<DeleteReactionApi>[0];
@@ -41,7 +41,7 @@ const useUnreactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const unreactToMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, reactionId }) => {
       if (!authToken) {
@@ -102,17 +102,14 @@ const useUnreactToMessageMutation = ({
             );
 
             // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
-            addOrUpdateMessageToRealm({
-              realm,
-              message: {
-                chatMessage: JSON.stringify(messageToUpdate),
-                chatroomId: chatRoomId,
-                createdAt: messageToUpdate.createdAt,
-                messageId: messageToUpdate.messageId,
-                status: 'sent',
-                type: messageToUpdate.type,
-                updatedAt: messageToUpdate.updatedAt,
-              },
+            addOrUpdateMessageToSQLite(db, {
+              chatMessage: JSON.stringify(messageToUpdate),
+              chatroomId: chatRoomId,
+              createdAt: messageToUpdate.createdAt,
+              messageId: messageToUpdate.messageId,
+              status: 'sent',
+              type: messageToUpdate.type,
+              updatedAt: messageToUpdate.updatedAt,
             });
             return { ...data, pages: [...updatedPages] };
           }

@@ -1,17 +1,11 @@
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import {
-  ChatMessageMedia,
-  Chatroom,
-  Message,
-  NotificationItem,
-} from '@db/realm';
+import { SQLiteProvider } from 'expo-sqlite';
+import { DATABASE_NAME, initializeDatabase } from '@db/sqllite';
 import { DevCycleProvider, QueryProvider } from '@providers';
-
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { PortalProvider } from '@gorhom/portal';
-import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
@@ -82,12 +76,10 @@ const AppWithProviders = () => {
   return (
     <DevCycleProvider>
       <QueryProvider>
-        <RealmProvider
-          closeOnUnmount={false}
-          deleteRealmIfMigrationNeeded={__DEV__}
-          // path={realmPath}
-          schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
-          schemaVersion={3}
+        <SQLiteProvider
+          databaseName={DATABASE_NAME}
+          options={{ enableChangeListener: true }}
+          onInit={initializeDatabase}
         >
           <SafeAreaProvider>
             <KeyboardProvider statusBarTranslucent>
@@ -101,7 +93,7 @@ const AppWithProviders = () => {
               </PortalProvider>
             </KeyboardProvider>
           </SafeAreaProvider>
-        </RealmProvider>
+        </SQLiteProvider>
       </QueryProvider>
     </DevCycleProvider>
   );

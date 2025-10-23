@@ -201,8 +201,8 @@ const PovCards = memo(
                   <View style={styles.loaderWrapper}>
                     <AnimatedLottieView
                       autoPlay
-                      loop
                       cacheComposition
+                      loop
                       source={require('@lottie/common/loader.json')}
                       style={styles.lottie}
                     />

@@ -1,15 +1,19 @@
 import { GiphyMediaView } from '@giphy/react-native-sdk';
-import { useRealm } from '@realm/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { UpdateMode } from 'realm';
 
 import { colors, gridSystem } from '@foundation';
 
 import styles from './styles';
 import { GifProps } from './types';
 import { StyledText } from '@components';
+import {
+  ChatMessageMediaSQLite,
+  getChatMessageMedia,
+  saveChatMessageMedia,
+} from '@db';
+import { useSQLiteContext } from 'expo-sqlite';
 
 const GifComponent = ({ id, messageId }: GifProps) => {
   const giphyViewRef = useRef<GiphyMediaView>(null);
@@ -32,28 +36,27 @@ const GifComponent = ({ id, messageId }: GifProps) => {
     { height: 0, width: 0 }
   );
 
-  const realm = useRealm();
   const imageSizeRead = useRef(false);
 
   const [aspectRatio, setAspectRatio] = useState(0);
-
-  const messageObject = realm
-    .objects('ChatMessageMedia')
-    .filtered('messageId == $0', messageId);
-
-  const saveImageSizeToDb = ({ height, width }) => {
-    realm.write(() => {
-      realm.create(
-        'ChatMessageMedia',
-        {
-          messageId: messageId,
-          height,
-          width,
-        },
-        UpdateMode.Never
-      );
+  const [messageObject, setMessageObject] = useState<ChatMessageMediaSQLite[]>(
+    []
+  );
+  const db = useSQLiteContext();
+  useEffect(() => {
+    getChatMessageMedia(db, messageId).then((messageObject) => {
+      if (messageObject) {
+        setMessageObject([messageObject]);
+      }
     });
-  };
+  }, [messageId, db]);
+
+  const saveImageSizeToDb = useCallback(
+    ({ height, width }) => {
+      saveChatMessageMedia(db, messageId, width, height);
+    },
+    [messageId, db]
+  );
 
   useEffect(() => {
     if (messageObject.length > 0 && !imageSizeRead.current) {
