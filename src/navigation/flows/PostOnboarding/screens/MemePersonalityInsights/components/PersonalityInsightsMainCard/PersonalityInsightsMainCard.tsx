@@ -453,7 +453,7 @@ const PersonalityInsightsMainCard = ({
           </Show>
         </Animated.View>
       </Show>
-      <Show when={showAddToToolTip}>
+      <Show when={!isAddedInProfile && showAddToToolTip}>
         <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
       </Show>
       <BottomSheet ref={addToProfileGuideSheetRef}>

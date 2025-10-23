@@ -2195,7 +2195,7 @@ const PostOnboardingFlow = () => {
     [availableItems, processNextIntervention]
   );
 
-  const jsonString = `{
+  /*const jsonString = `{
     "api_fetch_meta": {
       "fetch_api": false,
       "api_type": ""
@@ -2295,7 +2295,7 @@ const PostOnboardingFlow = () => {
     const interventionData: Intervention = JSON.parse(jsonString);
     shortcutDropOoffOffer(interventionData);
     setOneDayOfferModalVisible(true);
-  }, [jsonString, shortcutDropOoffOffer]);
+  }, [jsonString, shortcutDropOoffOffer]);*/
 
   const calculateShowToast = useCallback(() => {
     const lastRouteName = primitiveStorage.getString(
