@@ -10,6 +10,15 @@ const colorSchemes = {
     loaderColor: colors.common.white,
     disabledLoaderColor: colors.typography.blueDisabled,
   },
+  blueDiv: {
+    backgroundColor: colors.divider.dividerBlueDiv,
+    contentColor: colors.primary.yaleBlue,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    pressedBackgroundColor: colors.divider.dividerBlueDiv,
+    disabledContentColor: colors.typography.blueDisabled,
+    loaderColor: colors.primary.yaleBlue,
+    disabledLoaderColor: colors.typography.blueDisabled,
+  },
   white: {
     backgroundColor: colors.common.white,
     contentColor: colors.primary.yaleBlue,
@@ -18,6 +27,15 @@ const colorSchemes = {
     disabledContentColor: colors.typography.blueDisabled, //
     loaderColor: colors.primary.yaleBlue,
     disabledLoaderColor: colors.typography.blueDisabled, //
+  },
+  green: {
+    backgroundColor: colors.background.tidalGreen,
+    contentColor: colors.primary.yaleBlue,
+    disabledBackgroundColor: colors.greenShades.gShadesGreen_10,
+    pressedBackgroundColor: colors.background.tidalGreen,
+    disabledContentColor: colors.typography.blueDisabled,
+    loaderColor: colors.primary.yaleBlue,
+    disabledLoaderColor: colors.typography.blueDisabled,
   },
 } as const;
 

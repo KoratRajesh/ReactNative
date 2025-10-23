@@ -6,10 +6,13 @@ export type Props = {
   title?: string;
   message?: string;
   groupType: PurchasableGroupTypes | '';
+  balance?: number;
+  footerButtonTitle?: string;
+  onPressFooterButton?: () => void;
 };
 
 export type MetaInfoProps = {
   title: string;
   message: string;
-  source: FastImageProps['source'];
+  images: FastImageProps['source'][];
 };

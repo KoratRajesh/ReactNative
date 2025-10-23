@@ -1,11 +1,12 @@
-import AnimatedLottieView from 'lottie-react-native';
 import { Show, StyledText } from '@components';
-import { Pressable } from 'react-native';
+
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
+import { Pressable } from 'react-native';
 import { Props } from './types';
-import { useRef } from 'react';
 import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
+import { useRef } from 'react';
 
 const AiIComplimentView = ({ onPressTryNow, name, gender }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);

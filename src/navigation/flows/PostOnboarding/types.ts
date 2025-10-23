@@ -163,6 +163,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -171,6 +172,7 @@ type PostOnboardingFlowStackParamList = {
     onPressSnooze?: () => void;
     userProfile?: MatchProfile;
     showPopularModal?: boolean;
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -181,6 +183,7 @@ type PostOnboardingFlowStackParamList = {
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
   };
+
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;
@@ -263,6 +266,13 @@ type PostOnboardingFlowStackParamList = {
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;
+  PokeCompliment: {
+    section: SectionType;
+    index: number;
+    memes?: MatchUgcMemes[];
+    userProfile: MatchProfile;
+    onClose?: () => void;
+  };
 };
 
 type ChatroomInterventionData = {
@@ -292,16 +302,5 @@ export type {
 };
 
 export interface ChatroomInterventionProps {
-  interventionData: Intervention;
-  userId: number;
-  config;
-  initMutate;
-  chatroomsIntervention: React.MutableRefObject<string[]>;
-  isMultipleChatrooms: React.MutableRefObject<boolean>;
-  setChatroomCreatedData: (
-    data:
-      | ChatroomInterventionData
-      | ((prev: ChatroomInterventionData) => ChatroomInterventionData)
-  ) => void;
-  setExternalChatroomData: (data) => void;
+  interventionList: Intervention[];
 }

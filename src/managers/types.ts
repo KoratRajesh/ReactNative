@@ -320,6 +320,7 @@ export enum EventEnum {
   MemeCard = 'Meme card',
   MemeFeed = 'Meme Feed',
   ShortcutOfferScreen = 'Shortcut Offer Screen',
+  ShortcutTagModal = 'Shortcut Tag Modal',
 
   //Profile rec
   ProfileRec = 'Profile_rec',
@@ -345,4 +346,8 @@ export enum EventEnum {
 
   //Renewal Offer
   RenewalOffer = 'Renewal Offer',
+
+  //Rocket
+  RocketPackage = 'Rocket Package',
+  RocketPackageGuideModal = 'Rocket Package Guide Modal',
 }

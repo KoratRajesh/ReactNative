@@ -57,6 +57,7 @@ const Message = ({
   rematchInfo,
   enableNewLongPressUi,
   _aiHelperCallback,
+  readReceiptOption,
   ...props
 }: Props) => {
   // const navigation = useNavigation<NavigationProp>();
@@ -86,6 +87,7 @@ const Message = ({
           chatroomIdentifier={chatroomIdentifier}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          readReceiptOption={readReceiptOption}
           onPressFeedback={onPressFeedback}
           onPressReply={onPressReply}
           onReportProfile={onReportProfile}
@@ -147,6 +149,7 @@ const Message = ({
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
+            readReceiptOption={readReceiptOption}
             selfUserId={selfUserId}
             onReportProfile={onReportProfile}
             {...props}
@@ -252,6 +255,7 @@ const UserSentMessageWithGesture = ({
   selfUserId,
   isCommunityChat,
   _aiHelperCallback,
+  readReceiptOption,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -294,6 +298,7 @@ const UserSentMessageWithGesture = ({
               onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
               onReportProfile: onReportProfile,
               isCommunityChat,
+              readReceiptOption,
             });
           }
         );
@@ -311,6 +316,7 @@ const UserSentMessageWithGesture = ({
     onPressFeedback,
     onReportProfile,
     otherUserName,
+    readReceiptOption,
   ]);
 
   const onGenerateLinkPreview = useCallback(

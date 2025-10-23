@@ -395,6 +395,8 @@ const transformInitData = (rawData: Init_Raw) => {
           rawData.user_app_config?.shortcutNudgeModal?.modalShownDate ?? '',
       },
       poke: {
+        showPokeNotificationNudge:
+          rawData.user_app_config.poke?.showPokeNotificationNudge ?? false,
         showPokeIntro: rawData.user_app_config.poke?.showPokeIntro ?? false,
         previousPokeDate: rawData.user_app_config.poke?.previousPokeDate ?? 0,
       },

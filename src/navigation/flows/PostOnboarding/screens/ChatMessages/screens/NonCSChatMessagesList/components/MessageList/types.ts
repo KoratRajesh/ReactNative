@@ -8,6 +8,7 @@ import type {
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
+import { ReadReceiptOption } from '../Message/types';
 
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -30,4 +31,6 @@ export interface Props {
   rematchInfo?: string;
   showAiPickupline?: boolean;
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
+  readReceiptOption?: ReadReceiptOption;
+  showReceiptNudgeOnLastMsg?: boolean;
 }

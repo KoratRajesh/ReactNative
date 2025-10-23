@@ -1,18 +1,14 @@
 import { ActivityIndicator, Pressable } from 'react-native';
-import Animated from 'react-native-reanimated';
-
-import { AnimatedShadowView } from '../shared/components';
-
-import { AnimatedIconColorProvider } from '@providers';
-
-import { useBouncyButtonAnimation } from '../shared/hooks';
-import useButtonStyleProps from './useButtonStyleProps';
-
-import styles from './styles';
-import colorSchemes from './colorSchemes';
 import { borderRadii, dimensions } from '@foundation';
 
+import Animated from 'react-native-reanimated';
+import { AnimatedIconColorProvider } from '@providers';
+import { AnimatedShadowView } from '../shared/components';
 import type { Props } from './types';
+import colorSchemes from './colorSchemes';
+import styles from './styles';
+import { useBouncyButtonAnimation } from '../shared/hooks';
+import useButtonStyleProps from './useButtonStyleProps';
 
 // TODO: Add story for this component.
 const IconButton = ({
@@ -26,6 +22,12 @@ const IconButton = ({
   showShadow = true,
   withBackground = false,
   hideBorder = false,
+  hitSlop = {
+    top: dimensions[0.5],
+    bottom: dimensions[0.5],
+    left: dimensions[0.5],
+    right: dimensions[0.5],
+  },
   ...props
 }: Props) => {
   const colors = colorSchemes[colorScheme];
@@ -65,7 +67,7 @@ const IconButton = ({
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
-      hitSlop={dimensions[4]}
+      hitSlop={hitSlop}
       testID={testID}
       style={[
         styles.wrapper,

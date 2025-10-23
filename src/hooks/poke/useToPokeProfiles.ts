@@ -4,15 +4,15 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-
-import { getPokeProfiles } from '@api';
-import { useSignInStatus } from '../auth';
-import { useQuery } from '@tanstack/react-query';
-import { useCallback } from 'react';
-import { MemeSwipeableItem } from '@types';
-import { useQueryClient } from '@providers';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
+
+import { MemeSwipeableItem } from '@types';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { getPokeProfiles } from '@api';
+import { useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@providers';
+import { useSignInStatus } from '../auth';
 
 type APIResponse = Awaited<ReturnType<typeof getPokeProfiles>>;
 export type ToPokeProfilesQueryData = APIResponse;
@@ -79,15 +79,16 @@ const useToPokeProfiles = () => {
         limit,
         excluded
       );
-      if (suggestions.length > 0) {
+      if (
+        suggestions.length > 0 &&
+        !config.userAppConfig?.poke?.showPokeIntro
+      ) {
         addPokeIntroCard();
         initData({
           poke: {
             ...(config?.userAppConfig?.poke || {}),
             showPokeNotificationNudge: false,
-            showPokeIntro: !config.userAppConfig?.poke?.showPokeIntro
-              ? true
-              : false,
+            showPokeIntro: true,
           },
         });
       }

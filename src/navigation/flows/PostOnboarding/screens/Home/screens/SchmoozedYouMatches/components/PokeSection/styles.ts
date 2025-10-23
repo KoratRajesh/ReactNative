@@ -1,13 +1,14 @@
-/* eslint-disable react-native/sort-styles */
-import { StyleSheet } from 'react-native';
 import {
+  GTMaruFont,
   borderRadii,
   colors,
   dimensions,
-  GTMaruFont,
   textVariants,
 } from '@foundation';
+
 import { Dimensions } from 'react-native';
+/* eslint-disable react-native/sort-styles */
+import { StyleSheet } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
@@ -100,6 +101,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
     marginBottom: -0.5,
+    borderTopRightRadius: borderRadii.md,
+    borderTopLeftRadius: borderRadii.md,
   },
 
   headerText: {

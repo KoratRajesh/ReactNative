@@ -130,7 +130,16 @@ const SchmoozedYouSheet = ({
               />
             </View>
             <Show when={showClose}>
-              <Pressable style={styles.closeButton} onPress={onClose}>
+              <Pressable
+                style={styles.closeButton}
+                hitSlop={{
+                  top: dimensions[2],
+                  bottom: dimensions[2],
+                  left: dimensions[2],
+                  right: dimensions[2],
+                }}
+                onPress={onClose}
+              >
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
               </Pressable>
             </Show>

@@ -101,3 +101,18 @@ export const getConsumableText = (
 
   return { text, points };
 };
+
+export const getComboText = (price: number, combo: string) => {
+  const points = [
+    `When you purchase or receive ${combo}, you receive the component virtual items and you do not own the ${combo} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments / Supervibes / 2x memes / Shortcut / Pokes / Read Receipts / Rematch / Boost.`,
+    `Purchase of ${combo} virtual items is non-refundable.`,
+    `We may change the purchase price for ${combo} virtual items at any time as well as the ways that you can use them. We also reserve the right to stop issuing ${combo} virtual items. ${combo} virtual items included are not redeemable for any sum of money or monetary value from us unless we agree otherwise in writing.`,
+    `If you delete your account or if your account is terminated by Schmooze due to breach of the general Schmooze terms and conditions, you will lose any accumulated Supervibes virtual items.`,
+    `If you receive free or promotional ${combo} virtual items, we may expire them at any time.`,
+    `Purchase of ${combo} virtual items is specific to a Schmooze profile and can be used only on this Schmooze application. Your next payment on Schmooze will be offered with the same pre-authorised Google Wallet account you originally used to get this service. You can make changes to your pre-authorised payment method at any time in your payment settings.`,
+    `By continuing with this purchase you accept and agree to Schmooze’s terms & conditions. US Payments are processed by Ranga Media Inc. Non-US Payments are processed by Schmooze Private Limited.`,
+  ].filter((item) => !!item);
+  const text = `By completing this payment, you authorise Schmooze Private Limited to charge your authorised payment method through ${storeText}  ₹${price} for ${combo}, virtual items provided as part of the package (Services such as Compliments / Supervibes / 2x memes / Shortcut / Pokes / Read Receipts / Rematch / Boost are collectively known as ‘Virtual items’), for use on Schmooze applications and accept the terms for items outlined below.\nBy completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights for ${combo} will be lost once you have received your virtual items from Schmooze.\n\nTerms for ${combo} virtual items -`;
+
+  return { text, points };
+};

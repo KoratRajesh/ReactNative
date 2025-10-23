@@ -31,8 +31,6 @@ import {
 } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  // Animated,
-  // Dimensions,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -41,6 +39,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { PokedYou, ToPoke } from './components/PokeSection';
+import React, {
+  JSX,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -59,30 +67,21 @@ import {
 } from '@hooks';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import React, {
-  JSX,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 
+import FastImage from '@d11/react-native-fast-image';
+import { HeaderProfileButton } from '../../components';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import Toast from 'react-native-toast-message';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { HeaderProfileButton } from '../../components';
-import { PokedYou, ToPoke } from './components/PokeSection';
-import FastImage from '@d11/react-native-fast-image';
+
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data: pokeProfilesData } = useToPokeProfiles();
@@ -843,6 +842,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               </View>
               <TopNavIconButton
                 size="md"
+                hitSlop={{
+                  top: dimensions[2],
+                  bottom: dimensions[2],
+                  left: dimensions[2],
+                  right: dimensions[2],
+                }}
                 icon={
                   <PreferenceIcon
                     color={colors.primary.yaleBlue}
@@ -1075,7 +1080,7 @@ export const PokeHeader = React.memo(
     u2_pokes_count: number;
   }) => {
     const { data: pokeProfilesData } = useToPokeProfiles();
-
+    const { sections: syGrid } = useCalculateSyGrid();
     const pokeProfiles = useMemo(
       () => pokeProfilesData?.suggestions,
       [pokeProfilesData]
@@ -1130,11 +1135,25 @@ export const PokeHeader = React.memo(
         properties: {
           screen: source,
           type: u2_pokes_count > 0 ? 'u2_poke' : 'poke',
-          total_u2_profiles: u2_pokes_count,
+          u2_pokes: u2_pokes_count,
           pokeProfiles: pokeProfiles?.length,
         },
       });
     }, [source, pokeProfiles?.length, u2_pokes_count]);
+    useEffect(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Opened',
+        properties: {
+          u2_pokes: u2_pokes_count,
+          pokeProfiles: pokeProfiles?.length,
+          syProfiles: syGrid.reduce(
+            (acc, curr) => acc + (curr?.data?.length || 0),
+            0
+          ),
+        },
+      });
+    }, [pokeProfiles?.length, syGrid, u2_pokes_count]);
     const firstUserName = useMemo(() => {
       if (!profiles?.length) return '';
       return profiles[0].otherUserProfile?.firstName ?? '';

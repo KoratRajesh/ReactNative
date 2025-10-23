@@ -18,14 +18,17 @@ export type NavigationProp = Props['navigation'];
 export type PremiumItem = {
   title: string;
   key: PurchasableGroupTypes;
-  icon: FastImageProps['source'];
+  icon?: FastImageProps['source'];
   discountAvailable?: boolean;
+  images?: FastImageProps['source'][];
 };
 
 export type NudgeProductItem = {
   title: string;
   products: PremiumItem[];
-  discountAvailable: boolean;
+  discountAvailable?: boolean;
+  isCombo?: boolean;
+  comboTag?: string;
 };
 
 export type PurchasedInfoItem = {

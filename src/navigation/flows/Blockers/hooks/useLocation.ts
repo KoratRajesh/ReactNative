@@ -25,7 +25,8 @@ const useLocation = () => {
 
   const { mutateAsync } = useLocationDataMutation({});
   const updateLocationData = useCallback(async () => {
-    const { latitude, longitude } = await LocationManager.getCoordinates();
+    const { latitude, longitude, mocked } =
+      await LocationManager.getCoordinates();
     const fireLocationMutation = async () => {
       if (latitude == 0) {
         return;
@@ -35,6 +36,7 @@ const useLocation = () => {
           location_lat: truncateDecimal(latitude, 6),
           location_lon: truncateDecimal(longitude, 6),
           is_onboarding: false,
+          is_location_mocked: mocked ?? false,
         },
       })) as LocationData;
       setUserRegion(userMovesRegion);
@@ -116,7 +118,8 @@ const useLocation = () => {
 
       setIsEnabled(isLocationEnabled);
       if (isLocationEnabled) {
-        const { latitude, longitude } = await LocationManager.getCoordinates();
+        const { latitude, longitude, mocked } =
+          await LocationManager.getCoordinates();
         if (latitude == 0) {
           return;
         }
@@ -125,6 +128,7 @@ const useLocation = () => {
             location_lat: truncateDecimal(latitude, 6),
             location_lon: truncateDecimal(longitude, 6),
             is_onboarding: false,
+            is_location_mocked: mocked ?? false,
           },
         })) as LocationData;
         primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);

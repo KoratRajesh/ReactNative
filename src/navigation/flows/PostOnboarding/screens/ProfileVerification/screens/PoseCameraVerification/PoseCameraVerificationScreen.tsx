@@ -7,6 +7,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { colors, dimensions } from '@foundation';
 import { useRef, useState } from 'react';
 
@@ -32,8 +33,14 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
         flash: 'on',
       });
 
+      const rotatedPhoto = await manipulateAsync(photo.path, [], {
+        compress: 1,
+        format: SaveFormat.JPEG,
+        base64: true,
+      });
+
       navigation.replace('PhotoConfirmation', {
-        photoPath: photo.path,
+        photoPath: rotatedPhoto.uri,
         isRejectedPose: false,
       });
     } catch (error) {
