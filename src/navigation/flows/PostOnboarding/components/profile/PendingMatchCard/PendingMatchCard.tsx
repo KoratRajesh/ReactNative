@@ -312,10 +312,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               groupType === 'SUPERLIKE'
                 ? 'Profilerec Supervibes'
                 : 'Profilerec Compliments',
+            otherUserId: data.otherUserProfile.userId,
           },
         });
       },
-      [navigate, onPaymentSuccess]
+      [data.otherUserProfile.userId, navigate, onPaymentSuccess]
     );
 
     const logMatchEvent = useCallback(

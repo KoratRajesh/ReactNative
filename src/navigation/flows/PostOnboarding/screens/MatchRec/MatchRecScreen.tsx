@@ -398,9 +398,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Memes Exhaustion',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [log2xProfileEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    log2xProfileEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
   //
 
   const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
@@ -539,9 +545,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onBoostPaymentSuccess,
         source: 'Boost Upsell Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [navigation, onBoostPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    navigation,
+    onBoostPaymentSuccess,
+  ]);
 
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowSupervibe,
@@ -948,9 +959,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Shortcut Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [logEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    logEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
 
   const onPressSendSupervibe = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
@@ -963,10 +980,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Shortcut Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
     closeShortcutModal();
-  }, [logEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    logEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
 
   const callSchmoozeEvent = useCallback(() => {
     logEvent(EventEnum.MatchRecCard, 'Schmooze Sent');
@@ -1355,6 +1378,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             groupType: 'SUPERLIKE',
             flow: 'EXHAUSTION',
             source: 'Supervibe Exhaustion',
+            otherUserId: localMatchData?.otherUserProfile.userId,
           },
         });
       }
@@ -1362,6 +1386,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [
     action,
     hasOffers,
+    localMatchData?.otherUserProfile.userId,
     isOffersFlowEnabled,
     navigation,
     show2XBlocker,
@@ -1569,10 +1594,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Shortcut Nudge',
+          otherUserId: localMatchData?.otherUserProfile.userId,
         },
       });
     }
-  }, [navigation, onPaymentSuccess, reactToMatch, superLikeCount]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    navigation,
+    onPaymentSuccess,
+    reactToMatch,
+    superLikeCount,
+  ]);
 
   const onDismissIsTheOneModal = useCallback(() => {
     setIsTheOne(false);

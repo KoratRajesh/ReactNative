@@ -165,6 +165,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               groupType: 'COMPLIMENT',
               flow: 'EXHAUSTION',
               source: 'Compliment Exhaustion',
+              otherUserId: localMatch?.otherUserProfile.userId,
             },
           });
         }
@@ -537,6 +538,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             forAiCompliment:
               localMatch?.otherUserProfile?.gender === 'Female' &&
               userDetails?.gender === 'Male',
+            otherUserId: localMatch?.otherUserProfile.userId,
           },
         });
       } else {
@@ -576,6 +578,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       availableItems,
       eligible_for_ai_compliment,
       localMatch?.otherUserProfile?.gender,
+      localMatch?.otherUserProfile.userId,
       logComplementEvents,
       navigation,
       onPaymentSuccess,
@@ -613,6 +616,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male',
+          otherUserId: localMatch?.otherUserProfile.userId,
         },
       });
     }
