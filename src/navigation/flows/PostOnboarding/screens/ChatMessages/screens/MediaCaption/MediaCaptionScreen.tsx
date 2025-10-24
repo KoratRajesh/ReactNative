@@ -1,7 +1,7 @@
 import { IconButton, ScreenFrame } from '@components';
 import { View, ViewStyle } from 'react-native';
 import { dimensions, gradients } from '@foundation';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
@@ -11,11 +11,14 @@ import { KeyboardAdjustableFrame } from '../../components';
 import type { Props } from './types';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image } from 'react-native';
+import ImageCropPicker from 'react-native-image-crop-picker';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const textInputRef = useRef<ChatInputboxRef>(null);
-
+  const [localImage, setLocalImage] = useState(route.params.localImage);
   const [text, setText] = useState('');
 
   const { onSubmitCaption } = route.params;
@@ -28,15 +31,26 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
-
+  const toCropper = useCallback(async () => {
+    const croppedImage = await ImageCropPicker.openCropper({
+      cropping: true,
+      freeStyleCropEnabled: true,
+      mediaType: 'photo',
+      path: route.params.localImage,
+    });
+    setLocalImage(croppedImage.path);
+  }, [route.params.localImage]);
   return (
     <KeyboardAdjustableFrame>
       <ScreenFrame colors={gradients.primaryBlack}>
         <View style={[styles.wrapper, wrapperStyles]}>
-          <Header navigateToPrevScreen={navigateToPrevScreen} />
-          <FastImage
+          <Header
+            navigateToPrevScreen={navigateToPrevScreen}
+            toCropper={toCropper}
+          />
+          <Image
             resizeMode="contain"
-            source={{ uri: route.params.localImage }}
+            source={{ uri: localImage }}
             style={{ flex: 1 }}
           />
           <View style={styles.chatInputWrapper}>
@@ -60,8 +74,11 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                     style={{ aspectRatio: 1, height: dimensions[6] }}
                   />
                 }
-                onPress={() => {
-                  onSubmitCaption(text);
+                onPress={async () => {
+                  const res = await manipulateAsync(localImage, [], {
+                    format: SaveFormat.JPEG,
+                  });
+                  onSubmitCaption(res.uri, text);
                   navigateToPrevScreen();
                 }}
               />
