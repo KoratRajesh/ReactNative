@@ -16,8 +16,8 @@ import type { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
 
-const MAX_TRANSLATION = dimensions[20];
-const CUTOFF_DISTANCE = dimensions[15];
+const MAX_TRANSLATION = dimensions[20] * 0.5;
+const CUTOFF_DISTANCE = dimensions[15] * 0.5;
 
 const ChatGestureDetector = ({
   children,
@@ -38,7 +38,6 @@ const ChatGestureDetector = ({
     return {
       position: 'relative',
       transform: [{ translateX: translateX.value }],
-      minWidth: 150,
     };
   });
 
@@ -51,7 +50,7 @@ const ChatGestureDetector = ({
   });
 
   const swipeGesture = Gesture.Pan()
-    .activeOffsetX([-20, 20])
+    .activeOffsetX([-20, 20 * 0.5])
     .failOffsetY([-20, 20])
     .onUpdate((e) => {
       if (!onSwipe) return;
