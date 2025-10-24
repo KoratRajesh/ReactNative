@@ -101,7 +101,7 @@ const useMatchRecEligibleNudgeTrigger = () => {
   const resetIfNeeded = useCallback((cache: NudgeCache) => {
     const today = new Date().toDateString();
     if (cache.lastResetDate !== today) {
-      console.log('===>  [Nudge] Resetting daily counts');
+      console.log('===> [Nudge] Resetting daily counts');
       allTypes.forEach((t) => {
         cache.dailyShownCount[t] = 0;
         cache.lastShownProfileIds[t] = [];
@@ -123,7 +123,7 @@ const useMatchRecEligibleNudgeTrigger = () => {
 
       writeCache(cache);
       console.log(
-        `===>  [Nudge] Profile viewed: ${profileId} Recent: [${cache.recentProfiles.join(
+        `===> [Nudge] Profile viewed: ${profileId} Recent: [${cache.recentProfiles.join(
           ', '
         )}]`
       );
@@ -162,7 +162,7 @@ const useMatchRecEligibleNudgeTrigger = () => {
       cache.profileToNudgeMap[profileId] = type;
 
       writeCache(cache);
-      console.log(`===>  [Nudge] Marked ${type} shown on profile ${profileId}`);
+      console.log(`===> [Nudge] Marked ${type} shown on profile ${profileId}`);
     },
     [readCache, resetIfNeeded, writeCache]
   );
@@ -173,7 +173,7 @@ const useMatchRecEligibleNudgeTrigger = () => {
       const cache = readCache();
       cache.profileToNudgeMap[profileId] = type;
       writeCache(cache);
-      console.log(`===>  [Nudge] Skipping ${type} for profile ${profileId}`);
+      console.log(`===> [Nudge] Skipping ${type} for profile ${profileId}`);
     },
     [readCache, writeCache]
   );
@@ -201,7 +201,7 @@ const useMatchRecEligibleNudgeTrigger = () => {
       // Gap check
       if (profileGapTooSmall(cache, type, profileId)) return false;
 
-      console.log(`===>  [Nudge] Eligible for ${type} on profile ${profileId}`);
+      console.log(`===> [Nudge] Eligible for ${type} on profile ${profileId}`);
       return true;
     },
     [readCache, resetIfNeeded, profileGapTooSmall]

@@ -255,6 +255,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isIosSubscriptionOffersEnabled &&
             isEligible
           ) {
+            markNudgeShown(
+              'DROP_OFF_OFFER_SUPERVIBE',
+              data.otherUserProfile.userId
+            );
             setTimeout(() => {
               navigate('PremiumDiscount', {
                 groupType: 'SUPERLIKE',
@@ -272,6 +276,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         data.otherUserProfile.userId,
         isIosSubscriptionOffersEnabled,
         isNudgeEligible,
+        markNudgeShown,
         navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,

@@ -1041,6 +1041,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           localMatchData?.otherUserProfile?.popularProfileMeta
             ?.isPopularProfile ?? false;
         if (isPopularEligible && isPopularProfile && !nudgePrompted) {
+          markNudgeShown(
+            'POPULAR_PROFILE',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
           openPopularModal(false);
           return;
         } else if (
@@ -1048,6 +1052,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           timeSpent > TIME_SPENT_THRESHOLD &&
           isFreeCompEligible
         ) {
+          markNudgeShown(
+            'FREE_COMPLIMENT',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
           openFreeCompModal();
           return;
         }
@@ -1171,6 +1179,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       localComplimentMeta?.nudgeShown,
       mutate,
       isNudgeEligible,
+      markNudgeShown,
       shouldNudgeToVerify,
       nudgePrompted,
       shouldBoostNudge,
@@ -1404,6 +1413,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       !hasId &&
       !isPopularProfile
     ) {
+      markNudgeShown(
+        'COMPLIMENT_OPPORTUNITY',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
       complimentNudgeRef.current?.present();
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
@@ -1422,6 +1435,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta?.shouldNudge,
     localMatchData?.otherUserProfile?.popularProfileMeta?.isPopularProfile,
     localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
     queryClient,
   ]);
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
