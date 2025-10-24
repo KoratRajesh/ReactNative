@@ -7,7 +7,11 @@ import {
 import { PermissionsAndroid } from 'react-native';
 import getImageFromGallery from './getImageFromGallery';
 
-const getProfilePicFromGallery = async () => {
+const getProfilePicFromGallery = async ({
+  fromChat = false,
+}: {
+  fromChat?: boolean;
+}) => {
   let status = false;
   if (Platform.OS === 'android') {
     if (Platform.Version >= 33) {
@@ -60,14 +64,21 @@ const getProfilePicFromGallery = async () => {
 
   const image = await getImageFromGallery({
     pickerOptions: { mediaType: 'photo' },
-    cropperOptions: {
-      compressImageQuality: 1,
-      freeStyleCropEnabled: false,
-      ...(Platform.OS === 'ios' && {
-        height: 800,
-        width: 600,
-      }),
-    },
+    cropperOptions: fromChat
+      ? {
+          ...(Platform.OS === 'ios' && {
+            height: 800,
+            width: 800,
+          }),
+        }
+      : {
+          compressImageQuality: 1,
+          freeStyleCropEnabled: false,
+          ...(Platform.OS === 'ios' && {
+            height: 800,
+            width: 600,
+          }),
+        },
   });
   return image;
 };
