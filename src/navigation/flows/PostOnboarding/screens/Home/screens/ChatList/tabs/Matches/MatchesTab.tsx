@@ -109,18 +109,29 @@ const MatchesTab = ({
     },
     [userId]
   );
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const getMatchChatrooms = async (event: DatabaseChangeEvent | null) => {
       if (event == null || event?.tableName === 'chatrooms') {
-        const matchesChatrooms = await getMatchesChatroomsFromSQLite(db);
-        calculateHasMatches(matchesChatrooms);
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+        timeoutRef.current = setTimeout(async () => {
+          const matchesChatrooms = await getMatchesChatroomsFromSQLite(db);
+          calculateHasMatches(matchesChatrooms);
+        }, 100);
       }
     };
+
     getMatchChatrooms(null);
     const removeListener = addDatabaseChangeListener(getMatchChatrooms);
+
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [calculateHasMatches, db]);
 
