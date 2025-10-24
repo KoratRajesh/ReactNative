@@ -13,6 +13,7 @@ export type QueryData = {
   isMatchUnread: boolean;
   isFriendUnread: boolean;
   isArchiveUnread: boolean;
+  isBooUnread: boolean;
 };
 interface Options<TData>
   extends Omit<
@@ -37,6 +38,7 @@ const useChatUnreadQuery = <T = QueryData>(options?: Options<T>) => {
           isArchiveUnread: false,
           isFriendUnread: false,
           isMatchUnread: false,
+          isBooUnread: false,
         };
       }
     },
