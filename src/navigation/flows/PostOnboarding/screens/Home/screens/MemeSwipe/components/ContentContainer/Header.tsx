@@ -9,12 +9,13 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { getSnapShotQuery } from './firestore';
-import { useUserDetailsQuery } from '@hooks';
+import { useToPokeProfiles, useUserDetailsQuery } from '@hooks';
 import {
   Action,
   AiProductCopilotModalData,
@@ -32,9 +33,24 @@ import { Logger } from '@utils';
 import FreeProductModal from './FreeProductModal';
 import FirstProfileModal from './FirstProfileModal';
 import AiProductModal from './AiProductModal';
-
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import BoostProfileWidget from '../BoostProfileWidget';
+import ShortcutWidget from '../ShortcutWidget';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 const Header = React.memo(
   forwardRef<{ handleMemeSwipe: () => void }>((props, ref) => {
+    const navigation = useNavigation<NavigationProp>();
+    const [hidePokeHeader, setHidePokeHeader] = useState(false);
+    const { sections: syGrid } = useCalculateSyGrid();
+    const { data: pokeProfilesData } = useToPokeProfiles();
+    const pokeProfiles = useMemo(
+      () => pokeProfilesData?.suggestions,
+      [pokeProfilesData]
+    );
     const freeProductModalRef = useRef<BottomSheetRef>(null);
     const firstProfileBottomSheetRef = useRef<BottomSheetRef>(null);
     const aiProductModalRef = useRef<BottomSheetRef>(null);
@@ -116,7 +132,7 @@ const Header = React.memo(
         return () => unsubscribe();
       }
     }, [handleMemeSwipe, userData?.userId]);
-    const handleAction = useCallback((action: Action | null) => {
+    const handleAction = useCallback((action?: Action) => {
       if (action?.type === actionTypeEnum.DEEPLINK) {
         EventRegister.emit('deeplink', {
           url: action.url ?? '',
@@ -136,12 +152,59 @@ const Header = React.memo(
       }
     }, []);
     console.log('>>headerData', headerData, userData?.userId); //TOOD  amir remove this
-
+    const onPressBoostProfileWidget = useCallback(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ProfileBoostWidget,
+        eventName: 'Clicked CTA',
+      });
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileOverview',
+        params: {
+          openBoostProfile: true,
+        },
+      });
+    }, [navigation]);
+    const onPressShortcutWidget = useCallback(() => {
+      const variant = remoteConfig().getString('shortcut_widget_variant');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Shortcut Widget Clicked',
+        properties: {
+          variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
+        },
+      });
+    }, []);
+    const u2_pokes_count = useMemo(() => {
+      return (
+        syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0
+      );
+    }, [syGrid]);
+    const onPokeHeaderPress = useCallback(() => {
+      navigation.navigate('SchmoozedYou');
+      setHidePokeHeader(true);
+    }, [navigation]);
     if (!headerData) {
-      return null;
+      if (!hidePokeHeader && pokeProfiles?.length) {
+        return (
+          <PokeHeader
+            source="meme-swipe"
+            u2_pokes_count={u2_pokes_count}
+            onPress={onPokeHeaderPress}
+          />
+        );
+      } else {
+        return (
+          <>
+            <BoostProfileWidget
+              onPressBoostProfileWidget={onPressBoostProfileWidget}
+            />
+            <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
+          </>
+        );
+      }
     }
     const { title, subtitle, images, imageIcon, progressMeta, action } =
-      headerData; // eslint-disable-line @typescript-eslint/no-unused-vars
+      headerData;
 
     return (
       <>
