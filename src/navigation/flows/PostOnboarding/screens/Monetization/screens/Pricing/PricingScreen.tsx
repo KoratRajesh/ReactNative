@@ -321,7 +321,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               0
             )
           : 0;
-      const { productDetails: planDetails } = selectedPlans[index];
+      const { productDetails: planDetails } = selectedPlans[index] || {};
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
