@@ -1190,6 +1190,12 @@ const PostOnboardingFlow = () => {
                 AnalyticsManager.sendAppEventToAdjust(
                   AdjustEventTokenEnum.FirstPurchase
                 );
+                AnalyticsManager.sendAppEventToAdjust(
+                  AdjustEventTokenEnum.Purchase,
+                  {
+                    revenue: interventionData.modal_meta.other_meta?.price ?? 0,
+                  }
+                );
                 facebookMutate({
                   eventName: `First Purchase - ${user?.gender}`,
                 });
@@ -1205,6 +1211,12 @@ const PostOnboardingFlow = () => {
             case 'REPEATED_SUCCESSFUL_PURCHASE': {
               AnalyticsManager.sendAppEventToAdjust(
                 AdjustEventTokenEnum.RepeatPurchase
+              );
+              AnalyticsManager.sendAppEventToAdjust(
+                AdjustEventTokenEnum.Purchase,
+                {
+                  revenue: interventionData.modal_meta.other_meta?.price ?? 0,
+                }
               );
               AnalyticsManager.registerAdsEvent(
                 `repeated_purchase_${user?.gender.toLowerCase()}`
