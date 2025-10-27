@@ -66,6 +66,8 @@ const getProfilePicFromGallery = async ({
     pickerOptions: { mediaType: 'photo' },
     cropperOptions: fromChat
       ? {
+          compressImageQuality: 1,
+          freeStyleCropEnabled: false,
           ...(Platform.OS === 'ios' && {
             height: 800,
             width: 800,

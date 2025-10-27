@@ -153,12 +153,14 @@ const BubbleContent = ({
   const handleImageLoad = useCallback(
     (event, setImageSize, setAspectRatio, saveImageSizeToDb) => {
       const { width, height } = event.nativeEvent;
-      setImageSize({ width, height });
-      setAspectRatio(width / height);
+      if (!imageSizeRead.current) {
+        setImageSize({ width, height });
+        setAspectRatio(width / height);
 
-      if (messageObject.length <= 0) {
-        imageSizeRead.current = true;
-        saveImageSizeToDb({ width, height });
+        if (messageObject.length <= 0) {
+          imageSizeRead.current = true;
+          saveImageSizeToDb({ width, height });
+        }
       }
     },
     [messageObject.length]
@@ -191,6 +193,8 @@ const BubbleContent = ({
 
   const renderFastImage = useCallback(
     (messageContent, imageSize, aspectRatio, onLoad) => {
+      const square = imageSize.height === imageSize.width;
+      const landscap = imageSize.width > imageSize.height;
       return (
         <FastImage
           resizeMode="cover"
@@ -203,8 +207,12 @@ const BubbleContent = ({
           style={
             imageSize.height > 0 && aspectRatio !== 0
               ? {
-                  aspectRatio,
-                  width: '100%',
+                  // aspectRatio,
+                  height: Math.min(
+                    imageSize.height,
+                    square ? 260 : landscap ? 200 : 400
+                  ),
+                  width: landscap ? 280 : 260,
                   overflow: 'hidden',
                   borderRadius: 8,
                 }

@@ -7,7 +7,6 @@ import styles from './styles';
 import { BottomSheet, BottomSheetRef } from '@components';
 import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { useCallback, useRef } from 'react';
-import { useFetchInitData } from '@hooks';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -38,7 +37,7 @@ const ImageSendButton = ({ onSend }: Props) => {
       });
     }*/
   };
-  const { data: configData } = useFetchInitData({});
+  // const { data: configData } = useFetchInitData({});
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const navigation = useNavigation<NavigationProp>();
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -94,38 +93,38 @@ const ImageSendButton = ({ onSend }: Props) => {
     }
   }, [hasPermission, openCameraPicker, requestPermission]);
 
-  const openMediaPicker = useCallback(async () => {
-    navigation.navigate('MediaPicker', {
-      isOnboarding: false,
-      maxLimit: 1,
-      onSelectPhotos: async (photos: string[]) => {
-        if (photos.length > 0) {
-          setTimeout(() => {
-            onSend(photos[0]);
-          }, 350);
-        }
-      },
-    });
-  }, [navigation, onSend]);
+  // const openMediaPicker = useCallback(async () => {
+  //   navigation.navigate('MediaPicker', {
+  //     isOnboarding: false,
+  //     maxLimit: 1,
+  //     onSelectPhotos: async (photos: string[]) => {
+  //       if (photos.length > 0) {
+  //         setTimeout(() => {
+  //           onSend(photos[0]);
+  //         }, 350);
+  //       }
+  //     },
+  //   });
+  // }, [navigation, onSend]);
 
   const galleryPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();
-    if (configData?.isCustomMediaPickerEnabled) {
-      openMediaPicker();
-    } else {
-      try {
-        const profilePic = await getProfilePicFromGallery({ fromChat: true });
-        if (!profilePic) return;
-        setTimeout(() => {
-          onSend(profilePic.path);
-        }, 350);
-      } catch (e) {
-        Logger.error({
-          error: new Error('Failed to pick image from gallery'),
-        });
-      }
+    // if (configData?.isCustomMediaPickerEnabled) {
+    //   openMediaPicker();
+    // } else {
+    try {
+      const profilePic = await getProfilePicFromGallery({ fromChat: true });
+      if (!profilePic) return;
+      setTimeout(() => {
+        onSend(profilePic.path);
+      }, 350);
+    } catch (e) {
+      Logger.error({
+        error: new Error('Failed to pick image from gallery'),
+      });
     }
-  }, [configData?.isCustomMediaPickerEnabled, onSend, openMediaPicker]);
+    // }
+  }, [onSend]);
 
   return (
     <>
