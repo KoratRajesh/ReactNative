@@ -53,6 +53,7 @@ import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -436,6 +437,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -448,13 +450,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setIsInvoiceModalVisible(true);
       } else {
         const isEligible = checkForSubscriptionOfferEligibility();
+        const canShowComplimentDropOffer = isNudgeEligible(
+          'DROP_OFF_OFFER_COMPLIMENT',
+          localMatch?.otherUserProfile.userId ?? -1
+        );
         if (
+          canShowComplimentDropOffer &&
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
           isIosSubscriptionOffersEnabled &&
           isEligible
         ) {
+          markNudgeShown(
+            'DROP_OFF_OFFER_COMPLIMENT',
+            localMatch?.otherUserProfile.userId ?? -1
+          );
           setTimeout(() => {
             Keyboard.dismiss();
           }, 500);
@@ -485,11 +496,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
     [
       checkForSubscriptionOfferEligibility,
+      isNudgeEligible,
       offerLimits?.availableTriggerLimits?.premiumOffers,
       offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
       isIosSubscriptionOffersEnabled,
+      markNudgeShown,
       queryClient,
       navigation,
       onOfferPaymentSuccess,

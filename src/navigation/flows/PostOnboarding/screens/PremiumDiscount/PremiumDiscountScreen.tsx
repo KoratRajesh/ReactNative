@@ -2,6 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppState,
   AppStateStatus,
+  Keyboard,
   Linking,
   Modal,
   Platform,
@@ -305,6 +306,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       totalBackgroundTime,
     ]
   );
+
+  useEffect(() => {
+    setTimeout(() => Keyboard.dismiss(), 500);
+  }, []);
 
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
