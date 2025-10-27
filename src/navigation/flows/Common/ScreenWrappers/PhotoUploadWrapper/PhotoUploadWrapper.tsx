@@ -19,6 +19,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
+  useFetchAvailableItems,
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
@@ -96,6 +97,8 @@ const PhotoUploadScreen = ({
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const { data: configData } = useFetchInitData({});
+
+  const { data: availableItems } = useFetchAvailableItems({});
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -446,27 +449,35 @@ const PhotoUploadScreen = ({
   const aiPhotoPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();
     if (
-      userData?.poseChallengeLog.url &&
-      userData?.poseChallengeLog.url.length > 0 &&
-      userData?.verificationState === 'VERIFIED'
+      availableItems?.itemsAvailable.aiProfileAssistant &&
+      availableItems?.itemsAvailable.aiProfileAssistant > 0
     ) {
-      const cachedReferencePhoto = await getCachedReferencePhoto();
-      navigate('ScanPhotos', {
-        referenceImage: cachedReferencePhoto,
-        maxLimit: 6 - (selectedPhotos.size ?? 0),
-        openMediaPicker: openMediaPicker,
-        isOnboarding: true,
-      });
+      if (
+        userData?.poseChallengeLog.url &&
+        userData?.poseChallengeLog.url.length > 0 &&
+        userData?.verificationState === 'VERIFIED'
+      ) {
+        const cachedReferencePhoto = await getCachedReferencePhoto();
+        navigate('ScanPhotos', {
+          referenceImage: cachedReferencePhoto,
+          maxLimit: 6 - (selectedPhotos.size ?? 0),
+          openMediaPicker: openMediaPicker,
+          isOnboarding: true,
+        });
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - (selectedPhotos.size ?? 0),
+          openMediaPicker: openMediaPicker,
+          isOnboarding: true,
+        });
+      }
     } else {
-      navigate('AiPhotoPickerInstructions', {
-        maxLimit: 6 - (selectedPhotos.size ?? 0),
-        openMediaPicker: openMediaPicker,
-        isOnboarding: true,
-      });
+      navigate('Pricing');
     }
   }, [
+    availableItems?.itemsAvailable.aiProfileAssistant,
     openMediaPicker,
-    selectedPhotos,
+    selectedPhotos.size,
     userData?.poseChallengeLog.url,
     userData?.verificationState,
   ]);

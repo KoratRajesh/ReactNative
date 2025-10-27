@@ -25,6 +25,7 @@ export type AvailableItemRaw = {
     ai_message: number;
     poke?: number;
     boost_profile: number;
+    ai_profile_assistant?: number;
   };
   items_available?: {
     superlike: number;
@@ -44,6 +45,7 @@ export type AvailableItemRaw = {
     rose: number;
     poke?: number;
     boost_profile: number;
+    ai_profile_assistant?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -78,6 +80,7 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
+    aiProfileAssistant?: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -97,6 +100,7 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
+    aiProfileAssistant?: number;
   };
   premiumDetails: {
     validityType: string;

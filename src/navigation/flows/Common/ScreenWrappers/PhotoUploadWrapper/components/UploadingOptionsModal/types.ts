@@ -4,6 +4,7 @@ export type Props = {
   onAiPhotoPress?: () => void;
   onGalleryPress: () => void;
   onCameraPress: () => void;
+  showAiPhotoOption?: boolean;
 };
 
 export type OptionsProps = {

@@ -268,12 +268,12 @@ const FullGalleryAccess = () => {
           <View style={{ height: dimensions[8] }} />
           <View ref={firstInstanceRef}>{fullGalleryAccessButton}</View>
           <StyledText
+            variant="c1-m"
             style={{
               textAlign: 'center',
               color: colors.typography.onyx,
               marginTop: dimensions[4],
             }}
-            variant="c1-m"
           >
             You can turn it off anytime!
           </StyledText>
@@ -303,12 +303,12 @@ const FullGalleryAccess = () => {
             style={{ width: dimensions[4], height: dimensions[4] }}
           />
           <StyledText
+            variant="b1-m"
             style={{
               color: colors.typography.onyx,
               marginLeft: dimensions[2],
               flexShrink: 1,
             }}
-            variant="b1-m"
           >
             Your photos stay secure on your device
           </StyledText>
@@ -334,12 +334,12 @@ const FullGalleryAccess = () => {
             strokeWidth={2}
           />
           <StyledText
+            variant="b1-m"
             style={{
               color: colors.typography.onyx,
               marginLeft: dimensions[2],
               flexShrink: 1,
             }}
-            variant="b1-m"
           >
             Your sample photo will not be used on your profile.
           </StyledText>
@@ -428,17 +428,17 @@ const FullGalleryAccess = () => {
               />
             </View>
           }
+          onPrimaryCtaPress={expireCacheAndGoToRoot}
+          onTertiaryCtaPress={handleBackPress}
           onClose={() => {
             backToPreviousModalRef.current?.dismiss();
           }}
-          onPrimaryCtaPress={expireCacheAndGoToRoot}
           onSecondaryCtaPress={() => {
             handleBackPress();
             setTimeout(() => {
               openMediaPicker({ isUpdate: false });
             }, 500);
           }}
-          onTertiaryCtaPress={handleBackPress}
         />
       </BottomModal>
       <Modal

@@ -1,25 +1,29 @@
-import { View, Pressable } from 'react-native';
 import { ArrowIcon, Show, StyledText } from '@components';
 import { OptionsProps, Props } from './types';
-import { styles } from './styles';
+import { Pressable, View } from 'react-native';
+
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
+import { styles } from './styles';
 
 const UploadingOptionsModal = ({
   onAiPhotoPress,
   onGalleryPress,
   onCameraPress,
+  showAiPhotoOption = true,
 }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <UploadingOptionsTile
-        showNewTag
-        iconSource={require('@assets/images/photo-picker/ai-picker.webp')}
-        subTitle="Use AI to pick your photos"
-        title="AI photo selector"
-        onPress={onAiPhotoPress}
-      />
+      {showAiPhotoOption ? (
+        <UploadingOptionsTile
+          showNewTag
+          iconSource={require('@assets/images/photo-picker/ai-picker.webp')}
+          subTitle="Use AI to pick your photos"
+          title="AI photo selector"
+          onPress={onAiPhotoPress}
+        />
+      ) : null}
       <UploadingOptionsTile
         iconSource={require('@assets/images/photo-picker/gallery-round.webp')}
         subTitle="Pick your photos manually"

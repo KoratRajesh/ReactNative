@@ -11,8 +11,8 @@ import {
   PostOfferLimitsResponse,
   PostPurchaseDropOffPayload,
   PostPurchaseDropOffResponse,
-  SaveOfferInteractionPayload,
   PostResetRenewalOfferPayload,
+  SaveOfferInteractionPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import {
@@ -22,7 +22,7 @@ import {
   transformOfferLimits,
 } from './utils';
 
-const API_ORIGIN = 'https://iron-bank.schmooze.tech';
+const API_ORIGIN = 'https://vhagar.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
 
 /**
