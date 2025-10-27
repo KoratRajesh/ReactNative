@@ -320,6 +320,7 @@ export enum EventEnum {
   MemeCard = 'Meme card',
   MemeFeed = 'Meme Feed',
   ShortcutOfferScreen = 'Shortcut Offer Screen',
+  ShortcutTagModal = 'Shortcut Tag Modal',
 
   //Profile rec
   ProfileRec = 'Profile_rec',

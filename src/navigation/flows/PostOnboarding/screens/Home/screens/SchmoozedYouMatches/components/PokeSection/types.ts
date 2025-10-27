@@ -1,5 +1,0 @@
-type ToPokeProps  = {
-
-}
-
-export {ToPokeProps}

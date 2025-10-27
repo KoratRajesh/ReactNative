@@ -1,6 +1,7 @@
-import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { ComplimentRaw, Gender, Prompt } from '@types';
+
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -237,6 +238,7 @@ export interface OtherUserProfileRaw {
   user_meme_insights: MemeInsightRaw[];
   likeability_percentage?: number;
   match_action_on_user_count?: number;
+  best_match_text?: string;
 }
 
 export interface ArtistRaw {

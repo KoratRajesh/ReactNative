@@ -107,10 +107,7 @@ const ShortcutDropOff = ({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
       properties: {
-        screen_ab_exp_variant:
-          baseplans.length === 1
-            ? 'PACKAGE_2_v1'
-            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -124,13 +121,13 @@ const ShortcutDropOff = ({
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
         groupType: selectedBasePlan?.groupType,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   }, [
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
-    baseplans.length,
     flowName,
     openSuccessModal,
     refetchProfiles,
@@ -140,6 +137,7 @@ const ShortcutDropOff = ({
     selectedBasePlan?.groupType,
     selectedBasePlan?.label,
     selectedBasePlan?.labelCount,
+    selectedBasePlan?.price,
     selectedBasePlan?.validityCount,
     selectedBasePlan?.validityType,
     stopLoading,
@@ -209,7 +207,7 @@ const ShortcutDropOff = ({
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
             offer_identifier: planDetails.offerIdentifier,
-            price: planDetails.price,
+            price: planDetails.price ?? 0,
             product_group_type: planDetails.groupType,
             product_sku_id: planDetails.productSkuId,
             product_type: planDetails.type,
@@ -311,10 +309,7 @@ const ShortcutDropOff = ({
       eventType: EventEnum.ShortcutOfferScreen,
       eventName: 'Buy Button',
       properties: {
-        screen_ab_exp_variant:
-          baseplans.length === 1
-            ? 'PACKAGE_2_v1'
-            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -326,13 +321,13 @@ const ShortcutDropOff = ({
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         source: flowName,
         timer_status: timerStatus.current,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   }, [
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
-    baseplans.length,
     flowName,
     selectedBasePlan,
   ]);
@@ -410,10 +405,7 @@ const ShortcutDropOff = ({
         eventType: EventEnum.ShortcutOfferScreen,
         eventName: 'Offer Triggered',
         properties: {
-          screen_ab_exp_variant:
-            baseplans.length === 1
-              ? 'PACKAGE_2_v1'
-              : abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
           source: flowName,
@@ -426,7 +418,6 @@ const ShortcutDropOff = ({
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
-    baseplans.length,
     flowName,
     shortcutPlanOptions,
   ]);
@@ -469,6 +460,7 @@ const ShortcutDropOff = ({
           product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
           product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
           source: flowName,
+          price: plan?.price ?? 0,
         },
       });
       setSelectedBasePlan(plan);
@@ -503,10 +495,7 @@ const ShortcutDropOff = ({
       eventType: EventEnum.ShortcutOfferScreen,
       eventName: forClose ? 'Close button' : 'Expired',
       properties: {
-        screen_ab_exp_variant:
-          baseplans.length === 1
-            ? 'PACKAGE_2_v1'
-            : abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         product_ab_exp_variant:
@@ -517,6 +506,7 @@ const ShortcutDropOff = ({
         product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         source: flowName,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   };

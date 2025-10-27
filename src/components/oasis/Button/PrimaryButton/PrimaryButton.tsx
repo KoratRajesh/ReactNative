@@ -104,7 +104,7 @@ const PrimaryButton = ({
       <AnimatedShadowView
         backgroundColor={animatedBackgroundColor}
         borderColor={animatedBorderColor}
-        borderRadius={borderMap[size]}
+        borderRadius={isDisabled && size === 'm2' ? 0 : borderMap[size]}
         shadowOffset={animatedShadowOffset}
         style={styles[`${size}ShadowView`]}
       >

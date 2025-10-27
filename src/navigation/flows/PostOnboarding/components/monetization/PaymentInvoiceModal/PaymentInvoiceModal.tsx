@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { Props } from './types';
 import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
 import { colors } from '@foundation';
-import  { styles } from './styles';
+import { styles } from './styles';
 
 const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
