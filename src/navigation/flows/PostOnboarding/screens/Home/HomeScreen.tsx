@@ -68,7 +68,6 @@ import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
 import { colors } from '@foundation';
 import { primitiveStorage } from '@storage';
-
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -293,10 +292,11 @@ const HomeScreen = ({ navigation }: Props) => {
   const timeout = useRef<number | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
-    const currentPermissionStatus =
-      await NotificationManager.getPermissionStatus();
+    if (timeout.current) {
+      clearTimeout(timeout.current);
+    }
     const status = await NotificationManager.requestPermission();
-    if (!authToken || currentPermissionStatus === status) {
+    if (!authToken) {
       return;
     }
     timeout.current = setTimeout(async () => {
@@ -304,10 +304,7 @@ const HomeScreen = ({ navigation }: Props) => {
         isNotificationEnabled: status === 'GRANTED' ? true : false,
         authToken,
       });
-    }, 1000 * 30);
-    return () => {
-      clearTimeout(timeout.current);
-    };
+    }, 1000 * 15);
   }, [authToken]);
 
   const { data: userInfo } = useUserDetailsQuery();
@@ -316,6 +313,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     updateFCMToken();
+    () => clearTimeout(timeout.current);
   }, [updateFCMToken]);
 
   useEffect(() => {
