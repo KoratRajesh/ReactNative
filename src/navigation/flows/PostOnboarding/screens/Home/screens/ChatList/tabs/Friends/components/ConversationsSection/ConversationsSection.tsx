@@ -10,7 +10,7 @@ import {
 } from '../../../../../../../../components';
 import { Dimensions, Pressable, View } from 'react-native';
 import { ForwardIcon, Show, StyledText, TextButton } from '@components';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 
 import type { ChatListScreenNavigationProp } from '../../../../types';
@@ -44,23 +44,30 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const db = useSQLiteContext();
+  const timeoutRef = useRef<number | null>(null);
+
   useEffect(() => {
     const setupFriendChatrooms = async (event: DatabaseChangeEvent | null) => {
       if (event == null || event?.tableName === 'chatrooms') {
-        try {
-          const { chatrooms: initialChatrooms } =
-            await getChatroomsWithListener(db, ['FRIEND'], false);
-
-          const mapChatrooms = (dbChatrooms: DBChatroom[]) => {
-            return dbChatrooms.map((m) =>
-              JSON.parse(m.chatroom as string)
-            ) as ChatRoom[];
-          };
-
-          setChatrooms(sortChatRoomList(mapChatrooms(initialChatrooms)));
-        } catch (error) {
-          console.error('Error setting up friend chatrooms:', error);
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
         }
+        timeoutRef.current = setTimeout(async () => {
+          try {
+            const { chatrooms: initialChatrooms } =
+              await getChatroomsWithListener(db, ['FRIEND'], false);
+
+            const mapChatrooms = (dbChatrooms: DBChatroom[]) => {
+              return dbChatrooms.map((m) =>
+                JSON.parse(m.chatroom as string)
+              ) as ChatRoom[];
+            };
+
+            setChatrooms(sortChatRoomList(mapChatrooms(initialChatrooms)));
+          } catch (error) {
+            console.error('Error setting up friend chatrooms:', error);
+          }
+        }, 100);
       }
     };
 
@@ -68,6 +75,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     const removeListener = addDatabaseChangeListener(setupFriendChatrooms);
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [db]);
 

@@ -4,7 +4,7 @@ import { sortChatRoomList, useChatListQuery } from '@hooks';
 
 import type { Props } from './types';
 import { ChatRoom } from '@types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   useSQLiteContext,
   addDatabaseChangeListener,
@@ -21,22 +21,28 @@ const FriendsList = ({ onTilePress }: Props) => {
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   const db = useSQLiteContext();
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const processFriendChatrooms = async (
       event: null | DatabaseChangeEvent
     ) => {
       if (event === null || event?.tableName === 'chatrooms') {
-        try {
-          const dbChatrooms = await getFriendChatroomsFromSQLite(db);
-          const friendChatrooms = dbChatrooms.map((m) =>
-            JSON.parse(m.chatroom as string)
-          ) as ChatRoom[];
-
-          setChatrooms(sortChatRoomList(friendChatrooms));
-        } catch (error) {
-          console.error('Error processing friend chatrooms:', error);
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
         }
+        timeoutRef.current = setTimeout(async () => {
+          try {
+            const dbChatrooms = await getFriendChatroomsFromSQLite(db);
+            const friendChatrooms = dbChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[];
+
+            setChatrooms(sortChatRoomList(friendChatrooms));
+          } catch (error) {
+            console.error('Error processing friend chatrooms:', error);
+          }
+        }, 100);
       }
     };
 
@@ -46,6 +52,9 @@ const FriendsList = ({ onTilePress }: Props) => {
 
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [db]);
 

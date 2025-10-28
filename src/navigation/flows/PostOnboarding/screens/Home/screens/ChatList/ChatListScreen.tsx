@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScreenFrame, Show, StyledText } from '@components';
 import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAvailableCommunitiesQuery,
   useUpdateLastReadTimeMutation,
@@ -88,31 +88,38 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
   const [hasArchivedChats, setHasArchivedChats] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+
   useEffect(() => {
     const updateHasArchivedChats = async (
       event: DatabaseChangeEvent | null
     ) => {
       try {
         if (event == null || event?.tableName === 'chatrooms') {
-          const archivedChatrooms = await getArchivedChatroomsFromSQLite(db);
-          const chatrooms = archivedChatrooms.map((m) =>
-            JSON.parse(m.chatroom as string)
-          ) as ChatRoom[];
-          const validChats = chatrooms.filter((chatroom) => {
-            if (chatroom.type === 'MATCH') {
-              const msLeft =
-                (chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                Date.now();
-              const isDismissed = chatroom.dismissedUserIds?.includes(
-                userData?.userId ?? -1
-              );
-              const hasLastMessage = !!chatroom?.lastMessageDetails;
-              if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-            }
-            return true;
-          });
-          setHasArchivedChats(validChats.length > 0);
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+          }
+          timeoutRef.current = setTimeout(async () => {
+            const archivedChatrooms = await getArchivedChatroomsFromSQLite(db);
+            const chatrooms = archivedChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[];
+            const validChats = chatrooms.filter((chatroom) => {
+              if (chatroom.type === 'MATCH') {
+                const msLeft =
+                  (chatroom?.expireAfter ??
+                    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                  Date.now();
+                const isDismissed = chatroom.dismissedUserIds?.includes(
+                  userData?.userId ?? -1
+                );
+                const hasLastMessage = !!chatroom?.lastMessageDetails;
+                if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+              }
+              return true;
+            });
+            setHasArchivedChats(validChats.length > 0);
+          }, 100);
         }
       } catch (error) {
         console.error('Error checking archived chats:', error);
@@ -125,6 +132,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     const removeListener = addDatabaseChangeListener(updateHasArchivedChats);
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [db, userData?.userId]);
 

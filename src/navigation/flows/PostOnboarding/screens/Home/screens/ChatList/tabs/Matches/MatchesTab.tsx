@@ -213,33 +213,40 @@ const ChatRoomSheet = React.memo(
     });
     const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
     const db = useSQLiteContext();
+    const timeoutRef = useRef<number | null>(null);
+
     useEffect(() => {
       const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
         try {
           if (event == null || event?.tableName === 'chatrooms') {
-            const matchChatrooms = await getMatchChatroomsFromSQLite(db);
-            const filteredChatrooms = sortChatRoomList(
-              matchChatrooms
-                .map((m) => JSON.parse(m.chatroom as string))
-                .filter((chatroom) => {
-                  const msLeft =
-                    (chatroom?.expireAfter ??
-                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                    Date.now();
-                  const isDismissed =
-                    chatroom.dismissedUserIds?.includes(userId);
-                  const hasMessage = !!chatroom?.lastMessageDetails;
-                  if (msLeft < 0 && !hasMessage && isDismissed) return false;
-                  return (
-                    !chatroom.userIds?.includes(filterId) &&
-                    !chatroom?.invisibleToUserIds?.length &&
-                    !chatroom?.isDeleted &&
-                    !chatroom?.isClosed &&
-                    (hasMessage || msLeft > 0)
-                  );
-                }) as ChatRoom[]
-            );
-            setChatrooms(filteredChatrooms);
+            if (timeoutRef.current) {
+              clearTimeout(timeoutRef.current);
+            }
+            timeoutRef.current = setTimeout(async () => {
+              const matchChatrooms = await getMatchChatroomsFromSQLite(db);
+              const filteredChatrooms = sortChatRoomList(
+                matchChatrooms
+                  .map((m) => JSON.parse(m.chatroom as string))
+                  .filter((chatroom) => {
+                    const msLeft =
+                      (chatroom?.expireAfter ??
+                        (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                      Date.now();
+                    const isDismissed =
+                      chatroom.dismissedUserIds?.includes(userId);
+                    const hasMessage = !!chatroom?.lastMessageDetails;
+                    if (msLeft < 0 && !hasMessage && isDismissed) return false;
+                    return (
+                      !chatroom.userIds?.includes(filterId) &&
+                      !chatroom?.invisibleToUserIds?.length &&
+                      !chatroom?.isDeleted &&
+                      !chatroom?.isClosed &&
+                      (hasMessage || msLeft > 0)
+                    );
+                  }) as ChatRoom[]
+              );
+              setChatrooms(filteredChatrooms);
+            }, 100);
           }
         } catch (error) {
           console.error('Error updating match chatrooms:', error);
@@ -251,6 +258,9 @@ const ChatRoomSheet = React.memo(
       const removeListener = addDatabaseChangeListener(updateChatrooms);
       return () => {
         removeListener.remove();
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
       };
     }, [db, userId]);
     useEffect(() => {

@@ -25,7 +25,7 @@ import type {
 import { Modal, Pressable, View } from 'react-native';
 import { dimensions, gridSystem, constants } from '@foundation';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { FlashList } from '@shopify/flash-list';
@@ -55,45 +55,52 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const setupArchivedChatrooms = async (
       event: DatabaseChangeEvent | null
     ) => {
       if (event == null || event?.tableName === 'chatrooms') {
-        try {
-          const { chatrooms: initialChatrooms } =
-            await getChatroomsWithListener(
-              db,
-              ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS'],
-              true
-            );
-
-          const filterChatrooms = (dbChatrooms: DBChatroom[]) => {
-            return dbChatrooms
-              .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-              .filter((chatroom) => {
-                const msLeft =
-                  chatroom.type === 'MATCH'
-                    ? ((chatroom as MatchChatRoom).expireAfter ??
-                        (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                      Date.now()
-                    : (chatroom?.createdOn ?? 0) +
-                      constants.MS_IN_TWO_DAYS -
-                      Date.now();
-
-                const isDismissed =
-                  chatroom.dismissedUserIds?.includes(selfUserId);
-                const hasLastMessage = !!chatroom?.lastMessageDetails;
-                if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-                return true;
-              });
-          };
-
-          setChatrooms(sortChatRoomList(filterChatrooms(initialChatrooms)));
-        } catch (error) {
-          console.error('Error setting up archived chatrooms:', error);
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
         }
+        timeoutRef.current = setTimeout(async () => {
+          try {
+            const { chatrooms: initialChatrooms } =
+              await getChatroomsWithListener(
+                db,
+                ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS'],
+                true
+              );
+
+            const filterChatrooms = (dbChatrooms: DBChatroom[]) => {
+              return dbChatrooms
+                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+                .filter((chatroom) => {
+                  const msLeft =
+                    chatroom.type === 'MATCH'
+                      ? ((chatroom as MatchChatRoom).expireAfter ??
+                          (chatroom?.createdOn ?? 0) +
+                            constants.MS_IN_TWO_DAYS) - Date.now()
+                      : (chatroom?.createdOn ?? 0) +
+                        constants.MS_IN_TWO_DAYS -
+                        Date.now();
+
+                  const isDismissed =
+                    chatroom.dismissedUserIds?.includes(selfUserId);
+                  const hasLastMessage = !!chatroom?.lastMessageDetails;
+                  if (msLeft < 0 && !hasLastMessage && isDismissed)
+                    return false;
+                  return true;
+                });
+            };
+
+            setChatrooms(sortChatRoomList(filterChatrooms(initialChatrooms)));
+          } catch (error) {
+            console.error('Error setting up archived chatrooms:', error);
+          }
+        }, 100);
       }
     };
 
@@ -101,6 +108,9 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     const removeListener = addDatabaseChangeListener(setupArchivedChatrooms);
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [db, selfUserId]);
   const navigateToPrevScreen = () => {

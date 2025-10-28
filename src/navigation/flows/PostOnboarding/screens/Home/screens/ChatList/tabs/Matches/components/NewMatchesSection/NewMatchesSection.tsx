@@ -57,6 +57,8 @@ const NewMatchesSection = () => {
 
   const db = useSQLiteContext();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const timeoutRef = useRef<number | null>(null);
+
   const { active_matches, expired_matches } = useMemo(() => {
     const now = Date.now();
     let active = 0;
@@ -98,24 +100,29 @@ const NewMatchesSection = () => {
     const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
       try {
         if (event == null || event?.tableName === 'chatrooms') {
-          const emptyChatrooms = await getEmptyNewMatchesChatroomsFromSQLite(
-            db
-          );
-          const filteredChatrooms = sortChatRoomList(
-            emptyChatrooms
-              .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-              .filter((chatroom) => {
-                const msLeft =
-                  (chatroom?.expireAfter ??
-                    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                  Date.now();
-                const isDismissed =
-                  chatroom.dismissedUserIds?.includes(selfUserId);
-                if (msLeft < 0 && isDismissed) return false;
-                return true;
-              })
-          );
-          setChatrooms(filteredChatrooms);
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+          }
+          timeoutRef.current = setTimeout(async () => {
+            const emptyChatrooms = await getEmptyNewMatchesChatroomsFromSQLite(
+              db
+            );
+            const filteredChatrooms = sortChatRoomList(
+              emptyChatrooms
+                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+                .filter((chatroom) => {
+                  const msLeft =
+                    (chatroom?.expireAfter ??
+                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                    Date.now();
+                  const isDismissed =
+                    chatroom.dismissedUserIds?.includes(selfUserId);
+                  if (msLeft < 0 && isDismissed) return false;
+                  return true;
+                })
+            );
+            setChatrooms(filteredChatrooms);
+          }, 100);
         }
       } catch (error) {
         console.error('Error updating empty new matches chatrooms:', error);
@@ -127,6 +134,9 @@ const NewMatchesSection = () => {
     const removeListener = addDatabaseChangeListener(updateChatrooms);
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [db, selfUserId]);
 

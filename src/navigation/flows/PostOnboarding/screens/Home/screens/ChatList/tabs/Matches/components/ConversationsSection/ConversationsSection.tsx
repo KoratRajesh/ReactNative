@@ -49,19 +49,25 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
       try {
         if (event == null || event?.tableName === 'chatrooms') {
-          const nonEmptyChatrooms =
-            await getNonEmptyConversationsChatroomsFromSQLite(db);
-          const sortedChatrooms = sortChatRoomList(
-            nonEmptyChatrooms.map((m) =>
-              JSON.parse(m.chatroom as string)
-            ) as ChatRoom[]
-          );
-          setChatrooms(sortedChatrooms);
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+          }
+          timeoutRef.current = setTimeout(async () => {
+            const nonEmptyChatrooms =
+              await getNonEmptyConversationsChatroomsFromSQLite(db);
+            const sortedChatrooms = sortChatRoomList(
+              nonEmptyChatrooms.map((m) =>
+                JSON.parse(m.chatroom as string)
+              ) as ChatRoom[]
+            );
+            setChatrooms(sortedChatrooms);
+          }, 100);
         }
       } catch (error) {
         console.error(
@@ -76,6 +82,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     const removeListener = addDatabaseChangeListener(updateChatrooms);
     return () => {
       removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
   }, [db]);
 
