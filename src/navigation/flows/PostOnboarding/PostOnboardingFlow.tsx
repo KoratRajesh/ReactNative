@@ -2112,7 +2112,7 @@ const PostOnboardingFlow = () => {
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
-    useAvailableCommunitiesQuery({});
+    useAvailableCommunitiesQuery({ enabled: false });
 
   const devcycleClient = useDevCycleClient();
 
@@ -2654,7 +2654,7 @@ const PostOnboardingFlow = () => {
               lastRoute.params['screen'] === 'CommunityChat'
             ) {
               if (
-                availableCommunities?.data.length === 0 &&
+                availableCommunities?.data?.length === 0 &&
                 navigation.canGoBack()
               )
                 navigation.goBack();
@@ -2667,7 +2667,7 @@ const PostOnboardingFlow = () => {
     },
     [
       addIntervention,
-      availableCommunities?.data.length,
+      availableCommunities?.data?.length,
       client,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
@@ -2821,7 +2821,7 @@ const PostOnboardingFlow = () => {
                 lastRoute.params['screen'] === 'CommunityChat'
               ) {
                 if (
-                  availableCommunities?.data.length === 0 &&
+                  availableCommunities?.data?.length === 0 &&
                   navigation.canGoBack()
                 )
                   navigation.goBack();
