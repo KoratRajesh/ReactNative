@@ -60,7 +60,11 @@ import {
 import { ActionModal } from './components';
 import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import {
+  isMatchRecNudgeShown,
+  MatchSuggestionScreenNavigationProp,
+  setMatchRecNudgeShown,
+} from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { PaymentInvoiceModal } from '../../monetization';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
@@ -243,10 +247,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setInvoiceTitle(label);
         } else {
           const isEligible = checkForSubscriptionOfferEligibility();
-          const canShowSupervibeDropOffer = isNudgeEligible(
-            'DROP_OFF_OFFER_SUPERVIBE',
-            data.otherUserProfile.userId
-          );
+          const canShowSupervibeDropOffer =
+            !isMatchRecNudgeShown &&
+            isNudgeEligible(
+              'DROP_OFF_OFFER_SUPERVIBE',
+              data.otherUserProfile.userId
+            );
           if (
             canShowSupervibeDropOffer &&
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
@@ -255,6 +261,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isIosSubscriptionOffersEnabled &&
             isEligible
           ) {
+            setMatchRecNudgeShown(true);
             markNudgeShown(
               'DROP_OFF_OFFER_SUPERVIBE',
               data.otherUserProfile.userId
@@ -412,11 +419,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onCloseComplimentScreen = useCallback(() => {
       if (showAICompliment) {
-        const showModal = isNudgeEligible(
-          'AI_COMPLIMENT',
-          data.otherUserProfile.userId
-        );
+        const showModal =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
         if (showModal) {
+          setMatchRecNudgeShown(true);
           markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
           aiComplimentGuideSheetRef.current?.present();
         }

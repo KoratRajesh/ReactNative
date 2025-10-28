@@ -53,6 +53,7 @@ import type {
   PurchasableGroupTypes,
 } from '@types';
 import type { MatchWidget, Props } from './types';
+import type { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
@@ -919,6 +920,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [initAppConfigMutation, logEvent, shortcutNudgeCount, todayDateString]);
 
+  const { storeProfileView, isNudgeEligible, markNudgeShown } =
+    useMatchRecEligibleNudgeTrigger();
   const hasRunRef = useRef(false);
   useEffect(() => {
     if (hasRunRef.current) return;
@@ -930,11 +933,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutNudgeDate !== todayDateString;
 
     if (shouldShowNudge) {
+      setMatchRecNudgeShown(true);
+      markNudgeShown(
+        'SHORTCUT_IMPRESS_NUDGE',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
       onOpenShortcutModal();
       hasRunRef.current = true;
     }
   }, [
     isNotHaveCompSupervibe,
+    localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
     onOpenShortcutModal,
     shortcutNudgeCount,
     shortcutNudgeDate,
@@ -1007,9 +1017,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsFreeComModalVisible(true);
   }, [logEvent]);
 
-  const { storeProfileView, isNudgeEligible, markNudgeShown } =
-    useMatchRecEligibleNudgeTrigger();
-
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (show2XBlocker) {
@@ -1052,18 +1059,23 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         shortcutProfile === undefined &&
         type === 'schmooze'
       ) {
-        const isPopularEligible = isNudgeEligible(
-          'POPULAR_PROFILE',
-          localMatchData?.otherUserProfile.userId ?? -1
-        );
-        const isFreeCompEligible = isNudgeEligible(
-          'FREE_COMPLIMENT',
-          localMatchData?.otherUserProfile.userId ?? -1
-        );
+        const isPopularEligible =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'POPULAR_PROFILE',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
+        const isFreeCompEligible =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'FREE_COMPLIMENT',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
         const isPopularProfile =
           localMatchData?.otherUserProfile?.popularProfileMeta
             ?.isPopularProfile ?? false;
         if (isPopularEligible && isPopularProfile && !nudgePrompted) {
+          setMatchRecNudgeShown(true);
           markNudgeShown(
             'POPULAR_PROFILE',
             localMatchData?.otherUserProfile.userId ?? -1
@@ -1075,6 +1087,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           timeSpent > TIME_SPENT_THRESHOLD &&
           isFreeCompEligible
         ) {
+          setMatchRecNudgeShown(true);
           markNudgeShown(
             'FREE_COMPLIMENT',
             localMatchData?.otherUserProfile.userId ?? -1
@@ -1427,10 +1440,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const hasId = localComplimentMeta?.nudgeMatchIds.has(
       localMatchData?.otherUserProfile.userId ?? -1
     );
-    const isEligible = isNudgeEligible(
-      'COMPLIMENT_OPPORTUNITY',
-      localMatchData?.otherUserProfile.userId ?? -1
-    );
+    const isEligible =
+      !isMatchRecNudgeShown &&
+      isNudgeEligible(
+        'COMPLIMENT_OPPORTUNITY',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
     if (
       isEligible &&
       showComplimentNudge &&
@@ -1438,6 +1453,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       !hasId &&
       !isPopularProfile
     ) {
+      setMatchRecNudgeShown(true);
       markNudgeShown(
         'COMPLIMENT_OPPORTUNITY',
         localMatchData?.otherUserProfile.userId ?? -1
@@ -1486,11 +1502,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       userDetails?.gender === 'Male' &&
       (initData?.isAiComplimentEnabled ?? false)
     ) {
-      const showModal = isNudgeEligible(
-        'AI_COMPLIMENT',
-        localMatchData?.otherUserProfile.userId
-      );
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible(
+          'AI_COMPLIMENT',
+          localMatchData?.otherUserProfile.userId
+        );
       if (showModal) {
+        setMatchRecNudgeShown(true);
         markNudgeShown(
           'AI_COMPLIMENT',
           localMatchData?.otherUserProfile.userId
@@ -1628,11 +1647,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       const showPopularModal = route.params?.showPopularModal ?? false;
       popularClickLogicRef.current = true;
       if (showPopularModal) {
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'POPULAR_PROFILE',
+          localMatchData?.otherUserProfile.userId ?? -1
+        );
         openPopularModal(true);
       }
     }
   }, [
     localMatchData,
+    markNudgeShown,
     openPopularModal,
     route.params?.showPopularModal,
     shortcutProfile,
@@ -1685,6 +1710,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       openShortcutQuickActionRef.current = true;
       if (quickAction === 'is-the-one') {
         setIsTheOne(true);
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'IS_THE_ONE',
+          localMatchData?.otherUserProfile.userId ?? -1
+        );
       } else if (quickAction === 'ai-compliment') {
         setTimeout(() => {
           navigation.navigate('Compliment', {
@@ -1713,6 +1743,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [
     localMatchData,
+    markNudgeShown,
     navigation,
     nudgePrompted,
     onPaymentSuccess,
@@ -1754,6 +1785,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (!callViewProfile.current && userId) {
       callViewProfile.current = true;
       storeProfileView(userId);
+      setMatchRecNudgeShown(false);
       viewProfileMutate({
         payload: {
           flow_name:
@@ -1780,7 +1812,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   ]);
 
   useFocusEffect(() => {
-    handleComplimentNudge();
+    setTimeout(() => {
+      handleComplimentNudge();
+    }, 1000);
   });
 
   useEffect(() => {

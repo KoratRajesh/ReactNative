@@ -7,7 +7,9 @@ type NudgeType =
   | 'DROP_OFF_OFFER_SUPERVIBE'
   | 'POPULAR_PROFILE'
   | 'FREE_COMPLIMENT'
-  | 'COMPLIMENT_OPPORTUNITY';
+  | 'COMPLIMENT_OPPORTUNITY'
+  | 'IS_THE_ONE'
+  | 'SHORTCUT_IMPRESS_NUDGE';
 
 interface NudgeCache {
   dailyShownCount: Partial<Record<NudgeType, number>>;
@@ -27,6 +29,8 @@ const allTypes: NudgeType[] = [
   'POPULAR_PROFILE',
   'FREE_COMPLIMENT',
   'COMPLIMENT_OPPORTUNITY',
+  'IS_THE_ONE',
+  'SHORTCUT_IMPRESS_NUDGE',
 ];
 
 const makeEmptyCache = (): NudgeCache => {
@@ -90,9 +94,9 @@ const useMatchRecEligibleNudgeTrigger = () => {
   }, []);
 
   const writeCache = useCallback((cache: NudgeCache) => {
+    cacheRef.current = cache;
     try {
       primitiveStorage.set(STORAGE_KEY, JSON.stringify(cache));
-      cacheRef.current = cache;
     } catch {
       console.warn('Failed to write nudge cache');
     }
@@ -123,7 +127,7 @@ const useMatchRecEligibleNudgeTrigger = () => {
 
       writeCache(cache);
       console.log(
-        `===> [Nudge] Profile viewed: ${profileId} Recent: [${cache.recentProfiles.join(
+        `===> Profile viewed: ${profileId} Recent: [${cache.recentProfiles.join(
           ', '
         )}]`
       );
@@ -151,20 +155,21 @@ const useMatchRecEligibleNudgeTrigger = () => {
   const markNudgeShown = useCallback(
     (type: NudgeType, profileId?: number) => {
       if (profileId == null) return;
-      const cache = readCache();
+      const cache = cacheRef.current ?? readCache();
       resetIfNeeded(cache);
+      cache.profileToNudgeMap[profileId] = type;
 
       cache.dailyShownCount[type] = (cache.dailyShownCount[type] ?? 0) + 1;
       cache.lastShownProfileIds[type] = [
         ...(cache.lastShownProfileIds[type] ?? []),
         profileId,
       ].slice(-50);
-      cache.profileToNudgeMap[profileId] = type;
 
-      writeCache(cache);
+      cacheRef.current = cache;
+      primitiveStorage.set(STORAGE_KEY, JSON.stringify(cache));
       console.log(`===> [Nudge] Marked ${type} shown on profile ${profileId}`);
     },
-    [readCache, resetIfNeeded, writeCache]
+    [readCache, resetIfNeeded]
   );
 
   const skipProfileForType = useCallback(
@@ -181,24 +186,20 @@ const useMatchRecEligibleNudgeTrigger = () => {
   const isNudgeEligible = useCallback(
     (type: NudgeType, profileId?: number): boolean => {
       if (profileId == null) return false;
-      const cache = readCache();
+      const cache = cacheRef.current ?? readCache();
       resetIfNeeded(cache);
 
-      // Already has any nudge
-      if (cache.profileToNudgeMap[profileId]) {
-        return false;
-      }
+      const existing = cache.profileToNudgeMap[profileId];
+      if (existing) return false;
 
-      // Daily max 2 per type
-      if ((cache.dailyShownCount[type] ?? 0) >= 2) {
-        return false;
-      }
+      const shownInOtherType = Object.entries(cache.lastShownProfileIds).some(
+        ([key, ids]) => key !== type && (ids ?? []).includes(profileId)
+      );
+      if (shownInOtherType) return false;
 
-      // Last shown check for same type
+      if ((cache.dailyShownCount[type] ?? 0) >= 2) return false;
       if ((cache.lastShownProfileIds[type] ?? []).includes(profileId))
         return false;
-
-      // Gap check
       if (profileGapTooSmall(cache, type, profileId)) return false;
 
       console.log(`===> [Nudge] Eligible for ${type} on profile ${profileId}`);

@@ -54,6 +54,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -450,10 +451,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setIsInvoiceModalVisible(true);
       } else {
         const isEligible = checkForSubscriptionOfferEligibility();
-        const canShowComplimentDropOffer = isNudgeEligible(
-          'DROP_OFF_OFFER_COMPLIMENT',
-          localMatch?.otherUserProfile.userId ?? -1
-        );
+        const canShowComplimentDropOffer =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'DROP_OFF_OFFER_COMPLIMENT',
+            localMatch?.otherUserProfile.userId ?? -1
+          );
         if (
           canShowComplimentDropOffer &&
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
@@ -462,6 +465,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           isIosSubscriptionOffersEnabled &&
           isEligible
         ) {
+          setMatchRecNudgeShown(true);
           markNudgeShown(
             'DROP_OFF_OFFER_COMPLIMENT',
             localMatch?.otherUserProfile.userId ?? -1

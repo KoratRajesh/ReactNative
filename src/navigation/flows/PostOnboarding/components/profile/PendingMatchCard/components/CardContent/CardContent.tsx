@@ -32,7 +32,11 @@ import ActionSection from '../ActionSection';
 import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
 import AiIComplimentView from '../AiICompliment';
 import BasicUserDetails from '../../../BasicUserDetails';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import {
+  isMatchRecNudgeShown,
+  MatchSuggestionScreenNavigationProp,
+  setMatchRecNudgeShown,
+} from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
 import { SectionType } from '@api/v1';
@@ -204,11 +208,11 @@ const CardContent = ({
 
   const onCloseComplimentScreen = useCallback(() => {
     if (showAICompliment) {
-      const showModal = isNudgeEligible(
-        'AI_COMPLIMENT',
-        data.otherUserProfile.userId
-      );
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
       if (showModal) {
+        setMatchRecNudgeShown(true);
         markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
         aiComplimentGuideSheetRef.current?.present();
       }

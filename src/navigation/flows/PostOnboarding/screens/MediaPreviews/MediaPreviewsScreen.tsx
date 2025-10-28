@@ -16,6 +16,7 @@ import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCar
 import { SectionType } from '@api/v1';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -80,11 +81,11 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       userDetails?.gender === 'Male' &&
       (initData?.isAiComplimentEnabled ?? false)
     ) {
-      const showModal = isNudgeEligible(
-        'AI_COMPLIMENT',
-        data?.otherUserProfile.userId
-      );
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible('AI_COMPLIMENT', data?.otherUserProfile.userId);
       if (showModal) {
+        setMatchRecNudgeShown(true);
         markNudgeShown('AI_COMPLIMENT', data?.otherUserProfile.userId);
         aiComplimentGuideSheetRef.current?.present();
       }
