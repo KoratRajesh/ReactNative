@@ -428,7 +428,7 @@ const PostOnboardingFlow = () => {
     dequeueIntervention,
     consumeIntervention,
   } = useInterventionQueue();
-  const { data: scoreData, refetch: updateScore } = useBehaviourScore();
+  const { refetch: updateScore } = useBehaviourScore({ enabled: false });
   const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
@@ -821,7 +821,8 @@ const PostOnboardingFlow = () => {
   }, [client]);
   const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
-      const oldScore = scoreData?.userBehaviourScore ?? 0;
+      const oldScore =
+        interventionData.modal_meta.other_meta?.old_bs_score || 0;
       if (
         interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
         interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
@@ -855,7 +856,7 @@ const PostOnboardingFlow = () => {
           //Don't show toast only data update
           await updateScore();
         } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
-          await updateScore();
+          // await updateScore();
           const showNudge =
             interventionData.modal_meta.other_meta?.show_shortcut_nudge;
           client.setQueryData(
@@ -945,13 +946,7 @@ const PostOnboardingFlow = () => {
         }
       }
     },
-    [
-      client,
-      openBehaviourScore,
-      scoreData?.userBehaviourScore,
-      showNudgeShortcutIntervention,
-      updateScore,
-    ]
+    [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
   );
 
   const handleNextIntervention = useCallback(
