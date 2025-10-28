@@ -856,7 +856,7 @@ const PostOnboardingFlow = () => {
           //Don't show toast only data update
           await updateScore();
         } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
-          // await updateScore();
+          await updateScore();
           const showNudge =
             interventionData.modal_meta.other_meta?.show_shortcut_nudge;
           client.setQueryData(
@@ -2145,7 +2145,10 @@ const PostOnboardingFlow = () => {
         properties: { installerPackageName: installerPackageName },
       });
     });
-    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    const timeout = setTimeout(() => {
+      ContactsManager.syncContactsIfChanged(authToken ?? '');
+    }, 1000 * 60);
+    return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 

@@ -9,7 +9,6 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { initBotApi } from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
-import { useUserDetailsQuery } from '@hooks/userDetails';
 
 type ApiReturnType = ReturnType<typeof initBotApi>;
 export type AIFeatureData = Awaited<ApiReturnType>['data'];
@@ -22,13 +21,12 @@ type BaseOptions = Omit<
 const useAIBotFeatureQuery = ({ ...options }: BaseOptions) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-  const { data: userData } = useUserDetailsQuery();
   const contactsQuery = useQuery({
     queryKey: QueryKeyGenerator.AIBotData(),
     queryFn: async () => {
       if (!authToken) throw Error('not authorized');
       const previousResponse = primitiveStorage.getString(
-        StorageKeys.AI_BOT_CHAT_ROOMS_KEY + userData?.userId
+        StorageKeys.AI_BOT_CHAT_ROOMS_KEY
       );
       if (previousResponse) {
         return JSON.parse(previousResponse);
@@ -37,7 +35,7 @@ const useAIBotFeatureQuery = ({ ...options }: BaseOptions) => {
         authToken,
       });
       primitiveStorage.set(
-        StorageKeys.AI_BOT_CHAT_ROOMS_KEY + userData?.userId,
+        StorageKeys.AI_BOT_CHAT_ROOMS_KEY,
         JSON.stringify(response.data)
       );
       return response.data;
