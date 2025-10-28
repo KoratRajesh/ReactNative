@@ -346,18 +346,23 @@ const SchmoozeBooHeader = () => {
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const [lastMsg, setLastMsg] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-
+  const timeout = useRef<number | null>(null);
   useEffect(() => {
     const getOutreachedChatrooms = async (
       event: DatabaseChangeEvent | null
     ) => {
-      if (event === null || event.tableName === 'chatrooms') {
-        const outreachChatrooms = await getOutreachChatroomsFromSQLite(db);
-        setChatrooms(
-          outreachChatrooms.map((m) =>
-            JSON.parse(m.chatroom as string)
-          ) as ChatRoom[]
-        );
+      if (event === null || event?.tableName === 'chatrooms') {
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+        timeout.current = setTimeout(async () => {
+          const outreachChatrooms = await getOutreachChatroomsFromSQLite(db);
+          setChatrooms(
+            outreachChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[]
+          );
+        }, 50);
       }
     };
     getOutreachedChatrooms(null);

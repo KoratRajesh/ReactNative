@@ -15,7 +15,7 @@ import {
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
@@ -90,25 +90,34 @@ const Header = () => {
       .map(([topic]) => topic);
   }, [topics]);
   const db = useSQLiteContext();
+  const timeout = useRef<number | null>(null);
   const loadNotifications = useCallback(
     async (event: DatabaseChangeEvent | null) => {
       if (event == null || event.tableName == 'notifications') {
-        try {
-          const filteredObjects = await getAllNotificationsFromSQLite(db);
-
-          const filteredEnabledTopics = filteredObjects.filter((notification) =>
-            enabledTopics.includes(JSON.parse(notification.notification).topic)
-          );
-
-          setHasNotifications(filteredEnabledTopics.length > 0);
-          if (filteredEnabledTopics.length > 0) {
-            setLatestNotification(
-              filteredEnabledTopics[0] as unknown as DBNotificationItem
-            );
-          }
-        } catch (error) {
-          console.error('Error loading notifications from SQLite:', error);
+        if (timeout.current) {
+          clearTimeout(timeout.current);
         }
+        timeout.current = setTimeout(async () => {
+          try {
+            const filteredObjects = await getAllNotificationsFromSQLite(db);
+
+            const filteredEnabledTopics = filteredObjects.filter(
+              (notification) =>
+                enabledTopics.includes(
+                  JSON.parse(notification.notification).topic
+                )
+            );
+
+            setHasNotifications(filteredEnabledTopics.length > 0);
+            if (filteredEnabledTopics.length > 0) {
+              setLatestNotification(
+                filteredEnabledTopics[0] as unknown as DBNotificationItem
+              );
+            }
+          } catch (error) {
+            console.error('Error loading notifications from SQLite:', error);
+          }
+        }, 50);
       }
     },
     [db, enabledTopics]
@@ -116,7 +125,12 @@ const Header = () => {
   useEffect(() => {
     loadNotifications(null);
     const subscription = addDatabaseChangeListener(loadNotifications);
-    return () => subscription.remove();
+    return () => {
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
+      subscription.remove();
+    };
   }, [db, loadNotifications]);
   useEffect(() => {
     const unsubscribe = firestore()

@@ -124,20 +124,32 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       false;
     const [highlightIndex, setHighlightIndex] = useState(-1);
     const db = useSQLiteContext();
+    const timeout = useRef<number | null>(null);
     useEffect(() => {
       const getMessages = async (event: DatabaseChangeEvent | null) => {
         if (event == null || event?.tableName === 'messages') {
-          const messages = await getMessagesByChatroomId(db, chatRoomId);
-          setMessages(
-            messages.filter(
-              (a) => JSON.parse(a.chatMessage).conversationId === conversationId
-            ) as unknown as DBMessage[]
-          );
+          if (timeout.current) {
+            clearTimeout(timeout.current);
+          }
+          timeout.current = setTimeout(async () => {
+            const messages = await getMessagesByChatroomId(db, chatRoomId);
+            setMessages(
+              messages.filter(
+                (a) =>
+                  JSON.parse(a.chatMessage).conversationId === conversationId
+              ) as unknown as DBMessage[]
+            );
+          });
         }
       };
       getMessages(null);
       const removeListener = addDatabaseChangeListener(getMessages);
-      return () => removeListener.remove();
+      return () => {
+        removeListener.remove();
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+      };
     }, [chatRoomId, conversationId, db]);
 
     const categorizeTimeDifference = useCallback((timestamp) => {

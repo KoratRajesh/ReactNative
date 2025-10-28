@@ -23,7 +23,7 @@ import {
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DBNotificationItem } from '@types';
 import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
@@ -76,34 +76,39 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
     [] as DBNotificationItem[]
   );
   const db = useSQLiteContext();
-
+  const timeout = useRef<number | null>(null);
   const loadNotifications = useCallback(
     async (event: DatabaseChangeEvent | null) => {
       if (event == null || event.tableName == 'notifications') {
-        try {
-          const allNotifications = await getAllNotificationsFromSQLite(db);
-
-          const now = Date.now();
-          const filteredNotifications = allNotifications
-            .filter((notification) => {
-              if (
-                notification.expireAt !== -1 &&
-                notification.expireAt <= now
-              ) {
-                return false;
-              }
-
-              const parsedNotification = JSON.parse(
-                notification.notification
-              ) as NotificationCenterItem;
-              return enabledTopics.includes(parsedNotification.topic ?? '');
-            })
-            .sort((a, b) => b.updatedAt - a.updatedAt);
-
-          setNotifications(filteredNotifications);
-        } catch (error) {
-          console.error('Error loading notifications from SQLite:', error);
+        if (timeout.current) {
+          clearTimeout(timeout.current);
         }
+        timeout.current = setTimeout(async () => {
+          try {
+            const allNotifications = await getAllNotificationsFromSQLite(db);
+
+            const now = Date.now();
+            const filteredNotifications = allNotifications
+              .filter((notification) => {
+                if (
+                  notification.expireAt !== -1 &&
+                  notification.expireAt <= now
+                ) {
+                  return false;
+                }
+
+                const parsedNotification = JSON.parse(
+                  notification.notification
+                ) as NotificationCenterItem;
+                return enabledTopics.includes(parsedNotification.topic ?? '');
+              })
+              .sort((a, b) => b.updatedAt - a.updatedAt);
+
+            setNotifications(filteredNotifications);
+          } catch (error) {
+            console.error('Error loading notifications from SQLite:', error);
+          }
+        }, 50);
       }
     },
     [db, enabledTopics]
@@ -113,7 +118,12 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
     loadNotifications(null);
 
     const subscription = addDatabaseChangeListener(loadNotifications);
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
+    };
   }, [loadNotifications]);
 
   const { data } = useUserDetailsQuery();

@@ -99,7 +99,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         loadMessages();
       }
     }, [chatRoomId, loadMessages]);
-
+    const timeout = useRef<number | null>(null);
     // Set up SQLite database change listener for real-time updates
     useEffect(() => {
       if (!chatRoomId) return;
@@ -111,17 +111,21 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       }) => {
         // Only reload if the change is related to messages table
         if (event.tableName === 'messages') {
-          console.log('Database change detected, reloading messages...');
-          markedSeenRef.current = false;
-          hasOtherUserSentMessage.current = false;
-
-          loadMessages();
-          if (appState === 'active') {
-            mutate({
-              chatRoomId: chatRoomId,
-              isCustomerSupport: false,
-            });
+          if (timeout.current) {
+            clearTimeout(timeout.current);
           }
+          timeout.current = setTimeout(() => {
+            markedSeenRef.current = false;
+            hasOtherUserSentMessage.current = false;
+
+            loadMessages();
+            if (appState === 'active') {
+              mutate({
+                chatRoomId: chatRoomId,
+                isCustomerSupport: false,
+              });
+            }
+          }, 50);
         }
       };
 
@@ -129,6 +133,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       const removeListener = addDatabaseChangeListener(handleDatabaseChange);
 
       return () => {
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
         removeListener.remove();
       };
     }, [chatRoomId, loadMessages, appState, mutate]);

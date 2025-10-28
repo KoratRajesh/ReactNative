@@ -174,7 +174,11 @@ import messaging, {
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useSQLiteContext, addDatabaseChangeListener } from 'expo-sqlite';
+import {
+  useSQLiteContext,
+  addDatabaseChangeListener,
+  DatabaseChangeEvent,
+} from 'expo-sqlite';
 import { getAllChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 import AnimatedLottieView from 'lottie-react-native';
 import RNAnimated from 'react-native-reanimated';
@@ -2924,66 +2928,76 @@ const PostOnboardingFlow = () => {
     },
     [client, user?.userId]
   );*/
-
+  const timeout = useRef<number | null>(null);
   useEffect(() => {
-    const processChatrooms = async () => {
+    const processChatrooms = async (event: DatabaseChangeEvent | null) => {
       try {
-        const dbChatrooms = await getAllChatroomsFromSQLite(db);
-        const chatrooms = dbChatrooms.map(
-          (m) => JSON.parse(m.chatroom as string) as ChatRoom
-        );
-
-        let isMatchUnread = false;
-        let isFriendUnread = false;
-        let isArchiveUnread = false;
-
-        for (const chatroom of chatrooms) {
-          const lastMessageDetails = chatroom.lastMessageDetails;
-          const users = chatroom.userList;
-          const archivedList = chatroom.archived;
-          const chatroomUser = users.find(
-            (chatroomUser) => chatroomUser.userId === user?.userId
-          );
-          const lastReadTime = chatroomUser?.lastReadTime ?? 0;
-
-          if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-            continue;
-
-          if (
-            ((!!lastMessageDetails &&
-              lastMessageDetails.createdAt > lastReadTime &&
-              lastMessageDetails.senderId !== user?.userId) ||
-              lastReadTime === 0) &&
-            !chatroom.isClosed &&
-            chatroom.invisibleToUserIds?.length === 0
-          ) {
-            if (archivedList?.includes(user?.userId ?? 0)) {
-              isArchiveUnread = true;
-            } else if (chatroom.type === 'FRIEND') {
-              isFriendUnread = true;
-            } else {
-              isMatchUnread = true;
-            }
+        if (event == null || event?.tableName === 'chatrooms') {
+          if (timeout.current) {
+            clearTimeout(timeout.current);
           }
-        }
+          timeout.current = setTimeout(async () => {
+            const dbChatrooms = await getAllChatroomsFromSQLite(db);
+            const chatrooms = dbChatrooms.map(
+              (m) => JSON.parse(m.chatroom as string) as ChatRoom
+            );
 
-        client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
-          return {
-            isArchiveUnread,
-            isFriendUnread,
-            isMatchUnread,
-          };
-        });
+            let isMatchUnread = false;
+            let isFriendUnread = false;
+            let isArchiveUnread = false;
+
+            for (const chatroom of chatrooms) {
+              const lastMessageDetails = chatroom.lastMessageDetails;
+              const users = chatroom.userList;
+              const archivedList = chatroom.archived;
+              const chatroomUser = users.find(
+                (chatroomUser) => chatroomUser.userId === user?.userId
+              );
+              const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+              if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+                continue;
+
+              if (
+                ((!!lastMessageDetails &&
+                  lastMessageDetails.createdAt > lastReadTime &&
+                  lastMessageDetails.senderId !== user?.userId) ||
+                  lastReadTime === 0) &&
+                !chatroom.isClosed &&
+                chatroom.invisibleToUserIds?.length === 0
+              ) {
+                if (archivedList?.includes(user?.userId ?? 0)) {
+                  isArchiveUnread = true;
+                } else if (chatroom.type === 'FRIEND') {
+                  isFriendUnread = true;
+                } else {
+                  isMatchUnread = true;
+                }
+              }
+            }
+
+            client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+              return {
+                isArchiveUnread,
+                isFriendUnread,
+                isMatchUnread,
+              };
+            });
+          });
+        }
       } catch (error) {
         console.error('Error processing chatrooms for unread status:', error);
       }
     };
-    processChatrooms();
+    processChatrooms(null);
 
     const removeListener = addDatabaseChangeListener(processChatrooms);
 
     return () => {
       removeListener.remove();
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
     };
   }, [client, db, user?.userId]);
 
