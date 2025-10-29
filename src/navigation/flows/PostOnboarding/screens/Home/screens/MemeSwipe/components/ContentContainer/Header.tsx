@@ -276,7 +276,7 @@ const Header = React.memo(
                   <FastImage
                     key={image + index.toString()}
                     resizeMode="cover"
-                    source={{ uri: image }}
+                    source={{ uri: image || '' }}
                     style={{
                       width: dimensions[10],
                       height: dimensions[10],
@@ -389,3 +389,5 @@ const Header = React.memo(
 Header.displayName = 'Header';
 
 export default Header;
+
+// const testHeaderData = {"action": {"data": {}, "type": "DEEPLINK", "url": "schmooze://userProfileEdit"}, "id": "complete_profile_male_low", "imageIcon": "", "images": [null], "priority": 1, "progressMeta": null, "subtitle": "Fill your profile with good things about you & impress them!", "title": "💯 COMPLETE YOUR PROFILE", "type": "COMPLETE_PROFILE"}
