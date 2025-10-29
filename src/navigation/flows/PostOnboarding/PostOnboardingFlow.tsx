@@ -55,7 +55,6 @@ import {
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
-
 import {
   ChatRoom,
   ChatRoomRaw,
@@ -429,6 +428,7 @@ const PostOnboardingFlow = () => {
     dequeueIntervention,
     consumeIntervention,
   } = useInterventionQueue();
+
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
   const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();

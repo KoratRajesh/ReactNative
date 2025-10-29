@@ -7,6 +7,7 @@ import {
 } from '@db/realm';
 import { DevCycleProvider, QueryProvider } from '@providers';
 
+import { AIChatProvider } from './src/navigation/flows/PostOnboarding/screens/Home/screens/AIBotFlow/screens/LiveCompanionChat/config/AIChatProvider';
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -89,18 +90,20 @@ const AppWithProviders = () => {
           schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
           schemaVersion={3}
         >
-          <SafeAreaProvider>
-            <KeyboardProvider statusBarTranslucent>
-              <PortalProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <StrictMode>
-                    <App />
-                    <Toast config={toastConfig} />
-                  </StrictMode>
-                </GestureHandlerRootView>
-              </PortalProvider>
-            </KeyboardProvider>
-          </SafeAreaProvider>
+          <AIChatProvider>
+            <SafeAreaProvider>
+              <KeyboardProvider statusBarTranslucent>
+                <PortalProvider>
+                  <GestureHandlerRootView style={{ flex: 1 }}>
+                    <StrictMode>
+                      <App />
+                      <Toast config={toastConfig} />
+                    </StrictMode>
+                  </GestureHandlerRootView>
+                </PortalProvider>
+              </KeyboardProvider>
+            </SafeAreaProvider>
+          </AIChatProvider>
         </RealmProvider>
       </QueryProvider>
     </DevCycleProvider>

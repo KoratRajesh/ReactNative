@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ForceUpdateIntervention } from './flows/PostOnboarding/interventions';
 import GlobalBlocker from './flows/Common/GlobalBlocker';
+import LiveAIChat from './flows/PostOnboarding/screens/Home/screens/AIBotFlow/screens/LiveAIChat';
 import Toast from 'react-native-toast-message';
 
 const Navigator = () => {
@@ -124,7 +125,7 @@ const Navigator = () => {
               when={!isOnboardingComplete}
               fallback={
                 <BlockersFlow>
-                  <PostOnboardingFlow />
+                  <LiveAIChat />
                 </BlockersFlow>
               }
             >
