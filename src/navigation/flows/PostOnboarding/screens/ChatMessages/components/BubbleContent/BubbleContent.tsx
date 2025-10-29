@@ -191,6 +191,8 @@ const BubbleContent = ({
 
   const renderFastImage = useCallback(
     (messageContent, imageSize, aspectRatio, onLoad) => {
+      const square = imageSize.height === imageSize.width;
+      const landscap = imageSize.width > imageSize.height;
       return (
         <FastImage
           resizeMode="cover"
@@ -202,12 +204,22 @@ const BubbleContent = ({
           }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
-              ? {
-                  aspectRatio,
-                  width: '100%',
-                  overflow: 'hidden',
-                  borderRadius: 8,
-                }
+              ? Platform.OS === 'ios'
+                ? {
+                    height: Math.min(
+                      imageSize.height,
+                      square ? 260 : landscap ? 200 : 400
+                    ),
+                    width: landscap ? 280 : 260,
+                    overflow: 'hidden',
+                    borderRadius: 8,
+                  }
+                : {
+                    aspectRatio,
+                    width: '100%',
+                    overflow: 'hidden',
+                    borderRadius: 8,
+                  }
               : styles.media
           }
           onLoad={onLoad}
