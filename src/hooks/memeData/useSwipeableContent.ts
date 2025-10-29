@@ -10,6 +10,8 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { getSwipeableContent } from '@api';
 import { useQueryClient } from '@providers';
+import { primitiveStorage } from '@storage';
+import Constants from 'expo-constants';
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
 
@@ -25,13 +27,11 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
 }
-
 const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
   const clearAuthData = useAuth((auth) => auth.clearAuthData);
-
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SwipeableMemes(),
     queryFn: async ({ queryKey }) => {
@@ -41,11 +41,35 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
-      const { isLastBatch, list } = await getSwipeableContent({
-        authToken,
-        memesInCache,
-      });
+      let isLastBatch: boolean,
+        list: (MemeSwipeableItem | PromoSwipeableItem)[];
+      let shouldMakeApiCall = false;
+      const cachedDataString = primitiveStorage.getString(
+        'SWIPEABLE_MEMES_DATA'
+      );
+      if (cachedDataString) {
+        const cachedData = JSON.parse(cachedDataString);
+        if (
+          cachedData?.list?.length >
+          Constants.expoConfig?.extra?.renderedSwipeableMemesCount
+        ) {
+          list = cachedData.list;
+          isLastBatch = cachedData.isLastBatch;
+        } else {
+          primitiveStorage.delete('SWIPEABLE_MEMES_DATA');
+          shouldMakeApiCall = true;
+        }
+      } else {
+        shouldMakeApiCall = true;
+      }
+      if (shouldMakeApiCall) {
+        const data = await getSwipeableContent({
+          authToken,
+          memesInCache,
+        });
+        list = data.list;
+        isLastBatch = data.isLastBatch;
+      }
 
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
 

@@ -11,7 +11,6 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { SyBucket } from '@api/v5/matches/types';
 import { getSchmoozedYouBucketedMatches } from '@api';
-import useFetchSYFilters from './useFetchSYFilters';
 import { useQueryClient } from '@providers';
 import { useMemo, useRef } from 'react';
 import { useToPokeProfiles } from '@hooks/poke';
@@ -50,7 +49,6 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   );
   const authToken = useAuth((auth) => auth.token);
   const hasSentRefreshEvent = useRef(false);
-  const { data: syFilters } = useFetchSYFilters({});
   const queryClient = useQueryClient();
   const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
     const totalRemainingCount = buckets.reduce(
@@ -144,7 +142,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       return data;
     },
 
-    enabled: isSignedIn && !!syFilters, // Only fetch matches if syFilters are loaded
+    enabled: isSignedIn,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {

@@ -21,7 +21,7 @@ import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { AppState, Dimensions, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -47,7 +47,10 @@ const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
   { showRewardCard: boolean; onClose?: () => void }
 >(({ showRewardCard, onClose }, ref) => {
-  const { data, isFetching, isLoading } = useContactsDiscoveryQuery({});
+  const [enableContactDiscovery, setEnableContactDiscovery] = useState(false);
+  const { data, isFetching, isLoading } = useContactsDiscoveryQuery({
+    enabled: enableContactDiscovery,
+  });
 
   const {
     animatedHandleHeight,
@@ -148,7 +151,11 @@ const InviteConnectionsBottomSheet = forwardRef<
       // Only perform the work (requesting permissions) if the switch is enabled.
     }
   };
-
+  const handleChange = useCallback((index: number) => {
+    if (index == 0) {
+      setEnableContactDiscovery(true);
+    }
+  }, []);
   return (
     <BottomSheetModal
       ref={ref}
@@ -159,6 +166,7 @@ const InviteConnectionsBottomSheet = forwardRef<
       backgroundStyle={{
         backgroundColor: colors.common.white,
       }}
+      onChange={handleChange}
       {...animatedProps}
       //   onChange={onChangeIndex}
       backdropComponent={(props) => (

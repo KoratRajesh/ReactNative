@@ -100,7 +100,6 @@ import {
   type InterventionQueryData,
 
   // MemeInsightData,
-  useAIPromptsQuery,
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
@@ -429,7 +428,7 @@ const PostOnboardingFlow = () => {
     dequeueIntervention,
     consumeIntervention,
   } = useInterventionQueue();
-  const { data: scoreData, refetch: updateScore } = useBehaviourScore();
+  const { refetch: updateScore } = useBehaviourScore({ enabled: false });
   const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
@@ -442,8 +441,6 @@ const PostOnboardingFlow = () => {
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
-  useAvailableCommunitiesQuery({});
-  useAIPromptsQuery({});
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
   const { data: navigationState } = useNavigationStateQuery({
@@ -824,7 +821,8 @@ const PostOnboardingFlow = () => {
   }, [client]);
   const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
-      const oldScore = scoreData?.userBehaviourScore ?? 0;
+      const oldScore =
+        interventionData.modal_meta.other_meta?.old_bs_score || 0;
       if (
         interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
         interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
@@ -948,13 +946,7 @@ const PostOnboardingFlow = () => {
         }
       }
     },
-    [
-      client,
-      openBehaviourScore,
-      scoreData?.userBehaviourScore,
-      showNudgeShortcutIntervention,
-      updateScore,
-    ]
+    [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
   );
 
   const handleNextIntervention = useCallback(
@@ -2132,7 +2124,7 @@ const PostOnboardingFlow = () => {
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
-    useAvailableCommunitiesQuery({});
+    useAvailableCommunitiesQuery({ enabled: false });
 
   const devcycleClient = useDevCycleClient();
 
@@ -2165,7 +2157,10 @@ const PostOnboardingFlow = () => {
         properties: { installerPackageName: installerPackageName },
       });
     });
-    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    const timeout = setTimeout(() => {
+      ContactsManager.syncContactsIfChanged(authToken ?? '');
+    }, 1000 * 60);
+    return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 
@@ -2674,7 +2669,7 @@ const PostOnboardingFlow = () => {
               lastRoute.params['screen'] === 'CommunityChat'
             ) {
               if (
-                availableCommunities?.data.length === 0 &&
+                availableCommunities?.data?.length === 0 &&
                 navigation.canGoBack()
               )
                 navigation.goBack();
@@ -2687,7 +2682,7 @@ const PostOnboardingFlow = () => {
     },
     [
       addIntervention,
-      availableCommunities?.data.length,
+      availableCommunities?.data?.length,
       client,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
@@ -2841,7 +2836,7 @@ const PostOnboardingFlow = () => {
                 lastRoute.params['screen'] === 'CommunityChat'
               ) {
                 if (
-                  availableCommunities?.data.length === 0 &&
+                  availableCommunities?.data?.length === 0 &&
                   navigation.canGoBack()
                 )
                   navigation.goBack();
@@ -3282,28 +3277,26 @@ const PostOnboardingFlow = () => {
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
   ]);
-
+  // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
     mutate({});
+
+    //TOOD confirm ayush if we need this we already request and sync notification permission on homeScreen
+    /*
     NotificationManager.requestPermission().then((status) => {
       if (!authToken) return;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh call',
-        properties: {
-          file: 'PostOnboardingFlow.tsx:1964',
-          payload: {
-            isNotificationEnabled: status === 'GRANTED',
-            authToken: authToken,
-          },
-        },
-      });
-      NotificationManager.updatePreferencesOnServer({
-        isNotificationEnabled: status === 'GRANTED',
-        authToken: authToken ?? '',
-      });
+      timeout.current = setTimeout(() => {
+        NotificationManager.updatePreferencesOnServer({
+          isNotificationEnabled: status === 'GRANTED',
+          authToken: authToken ?? '',
+        });
+      }, 30 * 1000);
     });
+    return () => {
+      if (timeout.current) clearTimeout(timeout.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    */
   }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({

@@ -41,8 +41,8 @@ const useFetchInitData = <T = InitData>({
     },
     cacheTime: Infinity,
     enabled: isSignedIn,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
     },

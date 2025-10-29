@@ -7,8 +7,13 @@ import AnalyticsManager from './AnalyticsManager';
 import Constants from 'expo-constants';
 import messaging from '@react-native-firebase/messaging';
 import { saveNotificationPreferences } from '@api';
+import type { NotificationPreferencePayload } from '@api/v1/users/devices/types';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 interface NotificationPermissionManager extends PermissionManager {
+  debounceSaveNotificationPreferences: (
+    payload: NotificationPreferencePayload
+  ) => Promise<void>;
   updatePreferencesOnServer: (params: {
     isNotificationEnabled: boolean;
     authToken: string;
@@ -18,9 +23,11 @@ interface NotificationPermissionManager extends PermissionManager {
     authToken: string;
     newToken: string;
   }) => Promise<{ isUpdated: boolean }>;
+  timeout: number | null;
 }
 
 const NotificationManager: NotificationPermissionManager = {
+  timeout: null,
   getPermissionStatus: async () => {
     const status = await messaging().hasPermission();
 
@@ -65,19 +72,32 @@ const NotificationManager: NotificationPermissionManager = {
   }) => {
     try {
       const token = await messaging().getToken();
-
-      const { isSaved } = await saveNotificationPreferences({
+      const previousPayload = primitiveStorage.getString(
+        StorageKeys.UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY
+      );
+      const payload = {
+        isNotificationEnabled,
+        fcmToken: token,
+        platform: Platform.OS,
+        version:
+          (Application.nativeApplicationVersion ?? '') +
+          Constants.expoConfig?.extra?.otaVersion,
+        ios_channel_permissions: iosPreferences,
+      };
+      const newPayload = {
         authToken,
-        data: {
-          isNotificationEnabled,
-          fcmToken: token,
-          platform: Platform.OS,
-          version:
-            (Application.nativeApplicationVersion ?? '') +
-            Constants.expoConfig?.extra?.otaVersion,
-          ios_channel_permissions: iosPreferences,
-        },
-      });
+        data: payload,
+      };
+      const payloadString = JSON.stringify(payload);
+      if (previousPayload === payloadString) {
+        return { isUpdated: false };
+      }
+
+      const { isSaved } = await saveNotificationPreferences(newPayload);
+      primitiveStorage.set(
+        StorageKeys.UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY,
+        payloadString
+      );
       if (Platform.OS === 'android') {
         AnalyticsManager.setWebengageDeviceOptIn(isNotificationEnabled);
       }
@@ -96,18 +116,23 @@ const NotificationManager: NotificationPermissionManager = {
   updateNewTokenToServer: async ({ authToken, newToken }) => {
     const status = await NotificationManager.getPermissionStatus();
     try {
-      const { isSaved } = await saveNotificationPreferences({
-        authToken,
-        data: {
-          isNotificationEnabled: status === 'GRANTED',
-          fcmToken: newToken,
-          platform: Platform.OS,
-          version:
-            (Application.nativeApplicationVersion ?? '') +
-            Constants.expoConfig?.extra?.otaVersion,
-        },
-      });
-      return { isUpdated: isSaved };
+      const previousToken = primitiveStorage.getString(StorageKeys.FCMToken);
+      if (previousToken !== newToken) {
+        primitiveStorage.set(StorageKeys.FCMToken, newToken);
+        const { isSaved } = await saveNotificationPreferences({
+          authToken,
+          data: {
+            isNotificationEnabled: status === 'GRANTED',
+            fcmToken: newToken,
+            platform: Platform.OS,
+            version:
+              (Application.nativeApplicationVersion ?? '') +
+              Constants.expoConfig?.extra?.otaVersion,
+          },
+        });
+        return { isUpdated: isSaved };
+      }
+      return { isUpdated: false };
     } catch (e) {
       AnalyticsManager.logEvent({
         eventName: 'FCM Failed',
