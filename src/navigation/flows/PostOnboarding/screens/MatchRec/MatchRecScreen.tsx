@@ -53,7 +53,7 @@ import type {
   PurchasableGroupTypes,
 } from '@types';
 import type { MatchWidget, Props } from './types';
-import type { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
