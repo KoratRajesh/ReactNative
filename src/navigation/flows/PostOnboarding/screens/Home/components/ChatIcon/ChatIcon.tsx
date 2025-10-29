@@ -37,16 +37,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-  const [enabled, setEnabled] = useState(false);
-  const { data: csChatroomId } = useCSChatRoomIdQuery({
-    enabled: enabled,
-  });
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setEnabled(true);
-    }, 1000 * 60);
-    return () => clearTimeout(timeout);
-  }, []);
+  const { data: csChatroomId } = useCSChatRoomIdQuery({});
   useEffect(() => {
     if (!csChatroomId) {
       return;
