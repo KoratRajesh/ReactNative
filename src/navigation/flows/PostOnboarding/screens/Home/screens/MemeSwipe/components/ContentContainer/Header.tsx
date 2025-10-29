@@ -244,6 +244,7 @@ const Header = React.memo(
               justifyContent: 'space-between',
               flex: 1,
               alignItems: 'flex-start',
+              marginRight: dimensions[2],
             }}
           >
             <StyledText
