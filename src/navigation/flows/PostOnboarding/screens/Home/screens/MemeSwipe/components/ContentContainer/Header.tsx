@@ -173,7 +173,20 @@ const Header = React.memo(
           variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
         },
       });
-    }, []);
+      if (variant === 'A') {
+        navigation.navigate('Home', {
+          screen: 'Shortcut',
+        });
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'SHORTCUT_PROFILE',
+            isSwipeable: true,
+          },
+        });
+      }
+    }, [navigation]);
     const u2_pokes_count = useMemo(() => {
       return (
         syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0
