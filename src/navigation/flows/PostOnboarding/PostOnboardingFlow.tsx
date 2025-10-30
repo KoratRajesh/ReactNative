@@ -129,6 +129,7 @@ import {
   useInterventionFirebaseListener,
   useInterventionQueue,
   useToPokeProfiles,
+  useFetchOneDayOffer,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -485,6 +486,24 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
     ],
   });
+
+  const [dayOfferData, setDayOfferData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const { data: oneDayOffer } = useFetchOneDayOffer();
+  useEffect(() => {
+    if (oneDayOffer?.flowDetails) {
+      setDayOfferData(oneDayOffer);
+      setOneDayOfferModalVisible(true);
+    }
+  }, [oneDayOffer, oneDayOffer?.flowDetails]);
+  const onDayOfferFinish = useCallback(() => {
+    console.log('===> onDayOfferFinish');
+    //Remove Offer Card
+    setOneDayOfferModalVisible(false);
+
+    // setShowDayOfferCard(false);
+  }, []);
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -2195,108 +2214,6 @@ const PostOnboardingFlow = () => {
     [availableItems, processNextIntervention]
   );
 
-  /*const jsonString = `{
-    "api_fetch_meta": {
-      "fetch_api": false,
-      "api_type": ""
-    },
-    "updated_at": 1760108040754,
-    "subtype": "PRICING_AB",
-    "consumed_at": -1,
-    "is_deleted": false,
-    "deleted_at": null,
-    "priority": 1,
-    "identifier": "SHORTCUT_DROP_OFF_OFFER__PRICING_AB",
-    "created_at": 1760108040754,
-    "expire_at": -1,
-    "is_consumed": false,
-    "type": "SHORTCUT_DROP_OFF_OFFER",
-    "modal_meta": {
-      "title": "",
-      "show_modal": true,
-      "other_meta": {
-        "is_ios_subscription_offers_enabled": true,
-        "profile_landing_config": {
-          "premium_offer_bubble_meta": {
-            "discount_percentage": 20,
-            "show": true,
-            "offer_type": "Weekend Offer",
-            "offer_expires_at": 1760120999000
-          }
-        },
-        "flow_details": {
-          "shortcut_purchase_drop_off_offer": [
-            {
-              "template_details": {
-                "header_text": "Unlock Top 5 profiles specially curated for you",
-                "template_id": "SHORTCUT_PURCHASE_DROP_OFF_TEMPLATE",
-                "other_meta": {
-                  "highlighted_words": [
-                    "Top",
-                    "5",
-                    "profiles"
-                  ],
-                  "bg_url": "https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/shortcut-dropoff-offer-header-bg-29092025.png"
-                }
-              },
-              "screen_name": "SHORTCUT_PURCHASE_DROP_OFF_OFFER",
-              "ab_experiment": {
-                "ab_exp_variant": "PACKAGE_2",
-                "ab_platform": "GROWTHBOOK",
-                "ab_exp_name": "SHORTCUT_DROP_OFF_PRICING"
-              },
-              "product_details": [
-                {
-                  "discount_text": null,
-                  "price_per_unit": 9.8,
-                  "price_per_unit_suffix": "each",
-                  "label_count": "5",
-                  "is_offer": false,
-                  "label": "Profiles",
-                  "offer_code": null,
-                  "is_popular": false,
-                  "is_disabled": false,
-                  "is_default_selected": false,
-                  "price_before_discount": 49,
-                  "items": [
-                    {
-                      "item_limit_type": "NA",
-                      "name": "SHORTCUT_PROFILE",
-                      "item_limit": 5
-                    }
-                  ],
-                  "item_desc_url": "https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/shortcut-profile-26092025.webp",
-                  "ab_experiment": null,
-                  "discount_percentage": 0,
-                  "offer_type": null,
-                  "product_sku_id": "ps_shortcut_profile_5_v1757916531",
-                  "validity_type": "NA",
-                  "price_per_unit_before_discount": 9.8,
-                  "base_plan_identifier": "bp_con_ps_shortcut_profile_5_v1757916531",
-                  "price": 49,
-                  "group_type": "SHORTCUT_PROFILE",
-                  "validity_count": null,
-                  "offer_identifier": null,
-                  "type": "CONSUMABLE"
-                }
-              ],
-              "offer_expires_at": null
-            }
-          ]
-        }
-      },
-      "body_2": "",
-      "body_1": "",
-      "body_3": ""
-    },
-    "intervention_id": "9ac5aa91-77b0-42b9-a3bc-9af74fcd5f84"
-  }`;
-  useEffect(() => {
-    const interventionData: Intervention = JSON.parse(jsonString);
-    shortcutDropOoffOffer(interventionData);
-    setOneDayOfferModalVisible(true);
-  }, [jsonString, shortcutDropOoffOffer]);*/
-
   const calculateShowToast = useCallback(() => {
     const lastRouteName = primitiveStorage.getString(
       MetaInfoStorageKeys.LastRouteName
@@ -3167,7 +3084,7 @@ const PostOnboardingFlow = () => {
   }, [handlePendingPurchases]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     const yayPressed = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.YayPressedRecently
     );
@@ -3513,10 +3430,6 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  //Shortcut Logic Start
-
-  //Shortcut Logic End
-
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
@@ -3606,14 +3519,15 @@ const PostOnboardingFlow = () => {
           visible={oneDayOfferModalVisible}
         >
           <OneDayOffer
-            screenDetails={shortcutDropOffData}
-            source="Shortcut drop off"
+            screenDetails={dayOfferData}
+            source="Profile Landing Page"
+            onTimeEnd={onDayOfferFinish}
             onPaymentSuccess={(type, label, didBuyAnything) => {
               setOneDayOfferModalVisible(false);
               processNextIntervention();
               if (didBuyAnything) {
-                if (type === 'BOOST_PROFILE') {
-                  navigation.replace('UserProfile', {
+                if (type === 'BOOST_PROFILE_1_DAY') {
+                  navigation.navigate('UserProfile', {
                     screen: 'UserProfileOverview',
                     params: {
                       showBoostPurchaseSuccess: true,

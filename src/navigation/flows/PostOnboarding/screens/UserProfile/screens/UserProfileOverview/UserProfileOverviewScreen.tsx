@@ -55,6 +55,7 @@ import {
   useBoostProfileMutation,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchOneDayOffer,
   useFetchSingleFlowProducts,
   useFetchUgcProfile,
   useProfileBoostQuery,
@@ -105,12 +106,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const [isActivateBoostModalVisible, setIsActivateBoostModalVisible] =
     useState(false);
 
+  const totalBoost = availableItems?.itemsAvailable?.boostProfile ?? 0;
+  const total1DayBoost = availableItems?.itemsAvailable?.boostProfile1Day ?? 0;
   useEffect(() => {
     if (openBoostProfile) {
       if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
         setIsBoostProfileInfoModalVisible(true);
       } else {
-        if (availableItems?.itemsAvailable.boostProfile ?? 0 > 0) {
+        if (total1DayBoost > 0) {
+          setIsActivateBoostModalVisible(true);
+        } else if (totalBoost > 0) {
           setIsActivateBoostModalVisible(true);
         } else {
           navigation.navigate('Monetization', {
@@ -124,10 +129,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [
-    availableItems?.itemsAvailable.boostProfile,
+    totalBoost,
     navigation,
     openBoostProfile,
     profileBoostData,
+    total1DayBoost,
   ]);
 
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -571,7 +577,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MyProfileScreen,
         eventName: 'Opened',
         properties: {
-          nudge_type: offerType,
+          nudge_type: offerType, //TODO: ADD 1 Day Boost Offe if it's active
           is_discount_visible: isOfferActive,
         },
       });
@@ -581,19 +587,28 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
 
-  const showDatOfferCard = true; //TODO: when showDiscountOfferCard visible that time dont show
+  const { data: oneDayOffer } = useFetchOneDayOffer();
+  const [showDayOfferCard, setShowDayOfferCard] = useState(false);
+  useEffect(() => {
+    if (
+      oneDayOffer?.flowDetails &&
+      !showDiscountOfferCard
+      // && total1DayBoost === 0
+    ) {
+      setShowDayOfferCard(true);
+    }
+  }, [oneDayOffer?.flowDetails, showDiscountOfferCard, total1DayBoost]);
+
   const dayOfferEndTime = 6 * 60 * 60 * 1000;
   const onDayOfferFinish = useCallback(() => {
     console.log('===> onDayOfferFinish');
     //Remove Offer Card
+    setShowDayOfferCard(false);
   }, []);
 
   const onDismissDayOffer = useCallback(() => {
     console.log('===> DismissDayOffer');
-  }, []);
-
-  const onPressDayOffer = useCallback(() => {
-    console.log('===> PressDayOffer');
+    setShowDayOfferCard(false);
   }, []);
 
   return (
@@ -659,6 +674,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={isPaymentSuccessInfoModalVisible}
@@ -681,7 +697,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-      {(availableItems?.itemsAvailable?.boostProfile ?? 0) > 0 ||
+      {totalBoost > 0 ||
+      total1DayBoost > 0 ||
       (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
@@ -703,17 +720,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Pressable>
       </Show>
-      <Show when={showDatOfferCard}>
-        <Pressable style={styles.dayOfferWrapper} onPress={onPressDayOffer}>
+      <Show when={showDayOfferCard}>
+        <View style={styles.dayOfferWrapper}>
           <DayOfferCard
             dismissModal={onDismissDayOffer}
             expiresIn={dayOfferEndTime}
-            price={79}
-            title={'Boost 1 day for'}
-            titleHighlightedWords={['1 day']}
+            screenDetails={oneDayOffer}
             onTimeEnd={onDayOfferFinish}
+            onPaymentSuccess={() => {
+              setIsActivateBoostModalVisible(true);
+            }}
           />
-        </Pressable>
+        </View>
       </Show>
       <Modal
         transparent

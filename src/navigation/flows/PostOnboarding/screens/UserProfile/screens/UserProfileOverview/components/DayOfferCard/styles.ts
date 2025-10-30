@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
     flex: 1,
     ...StyleSheet.absoluteFillObject,
   },
-  blink: { aspectRatio: 1, height: 20 },
   crossIconWrapper: {
     padding: 4,
     position: 'absolute',

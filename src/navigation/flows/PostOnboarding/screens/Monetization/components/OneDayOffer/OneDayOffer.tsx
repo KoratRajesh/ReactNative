@@ -6,7 +6,6 @@ import {
   ProductDetails,
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CircularTimer,
   HighlightedText,
@@ -50,19 +49,29 @@ const OneDayOffer = ({
     if (isCloseEnable) onTapClose();
   };
   const onTimeout = () => {
-    console.log('====>');
     setIsCloseEnable(true);
   };
 
-  const lottieRef = useRef<AnimatedLottieView>(null);
-  const [remainingTime, setRemainingTime] = useState(expiresIn);
+  const flowName = ProductFlow.JustForYouOffer;
+  const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
+    const flowDetails = screenDetails?.flowDetails?.[flowName] ?? [];
+    return flowDetails[0] ?? null;
+  }, [flowName, screenDetails?.flowDetails]);
+
+  const offerEndTime = useMemo(() => {
+    return expiresIn; //TODO:
+    // return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
+  }, []);
+
+  const [remainingTime, setRemainingTime] = useState(offerEndTime);
   const intervalRef = useRef<number | null>(null);
   const hasEnded = useRef(false);
 
   useEffect(() => {
-    setRemainingTime(expiresIn);
+    setRemainingTime(offerEndTime);
     hasEnded.current = false;
-  }, []);
+  }, [offerEndTime]);
+
   useEffect(() => {
     if (remainingTime <= 0) return;
 
@@ -95,8 +104,6 @@ const OneDayOffer = ({
   const formatTime = (val: number) => String(val).padStart(2, '0');
   const unitLabel = time.hours > 0 ? 'Hrs' : time.minutes > 0 ? 'Mins' : 'Secs';
 
-  const flowName = ProductFlow.ShortcutDropOffFlow;
-
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
@@ -121,14 +128,9 @@ const OneDayOffer = ({
   const [currentGroupType, setCurrentGroupType] =
     useState<PurchasableGroupTypes>();
 
-  const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
-    const flowDetails = screenDetails?.flowDetails?.[flowName] ?? [];
-    return flowDetails[0] ?? null;
-  }, [flowName, screenDetails?.flowDetails]);
-
-  const abExperiment = useMemo(() => {
-    return purchaseProducts?.abExperiment;
-  }, [purchaseProducts?.abExperiment]);
+  // const abExperiment = useMemo(() => {
+  //   return purchaseProducts?.abExperiment;
+  // }, [purchaseProducts?.abExperiment]);
 
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
@@ -144,43 +146,43 @@ const OneDayOffer = ({
       }, 100);
     }
     openSuccessModal();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PaymentSuccessPopup,
-      eventName: 'Appeared',
-      properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant:
-          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-        source: flowName,
-        option: `${selectedBasePlan?.labelCount ?? ''} ${
-          selectedBasePlan?.label ?? ''
-        }`,
-        validityCount: selectedBasePlan?.validityCount ?? '',
-        validityType: selectedBasePlan?.validityType,
-        groupType: selectedBasePlan?.groupType,
-        price: selectedBasePlan?.price ?? 0,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.PaymentSuccessPopup,
+    //   eventName: 'Appeared',
+    //   properties: {
+    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
+    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
+    //     product_ab_exp_variant:
+    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+    //     source: flowName,
+    //     option: `${selectedBasePlan?.labelCount ?? ''} ${
+    //       selectedBasePlan?.label ?? ''
+    //     }`,
+    //     validityCount: selectedBasePlan?.validityCount ?? '',
+    //     validityType: selectedBasePlan?.validityType,
+    //     groupType: selectedBasePlan?.groupType,
+    //     price: selectedBasePlan?.price ?? 0,
+    //   },
+    // });
   }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
+    // abExperiment?.abExpName,
+    // abExperiment?.abExpVariant,
+    // abExperiment?.abPlatform,
+    // flowName,
     openSuccessModal,
     refetchProfiles,
-    selectedBasePlan?.abExperiment?.abExpName,
-    selectedBasePlan?.abExperiment?.abExpVariant,
-    selectedBasePlan?.abExperiment?.abPlatform,
+    // selectedBasePlan?.abExperiment?.abExpName,
+    // selectedBasePlan?.abExperiment?.abExpVariant,
+    // selectedBasePlan?.abExperiment?.abPlatform,
     selectedBasePlan?.groupType,
-    selectedBasePlan?.label,
-    selectedBasePlan?.labelCount,
-    selectedBasePlan?.price,
-    selectedBasePlan?.validityCount,
-    selectedBasePlan?.validityType,
+    // selectedBasePlan?.label,
+    // selectedBasePlan?.labelCount,
+    // selectedBasePlan?.price,
+    // selectedBasePlan?.validityCount,
+    // selectedBasePlan?.validityType,
     stopLoading,
   ]);
 
@@ -285,18 +287,20 @@ const OneDayOffer = ({
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
-    setTimeout(() => {
-      onPaymentSuccess(
-        selectedBasePlan?.groupType ?? 'SHORTCUT_PROFILE',
-        `You bought ${
-          selectedBasePlan?.labelCount === 'inf'
-            ? ''
-            : selectedBasePlan?.labelCount
-        } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`,
-        purchaseTrackerRef.current,
-        selectedBasePlan?.validityCount
-      );
-    }, 500);
+    if (selectedBasePlan) {
+      setTimeout(() => {
+        onPaymentSuccess(
+          selectedBasePlan.groupType,
+          `You bought ${
+            selectedBasePlan?.labelCount === 'inf'
+              ? ''
+              : selectedBasePlan?.labelCount
+          } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`,
+          purchaseTrackerRef.current,
+          selectedBasePlan?.validityCount
+        );
+      }, 500);
+    }
   };
 
   const onError = useCallback(
@@ -338,33 +342,35 @@ const OneDayOffer = ({
     }
   }, [purchaseProducts]);
 
-  const callBuyButtonEvent = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ShortcutOfferScreen,
-      eventName: 'Buy Button',
-      properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant:
-          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        option: `${selectedBasePlan?.labelCount ?? ''} ${
-          selectedBasePlan?.label ?? ''
-        }`,
-        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-        source: flowName,
-        timer_status: timerStatus.current,
-        price: selectedBasePlan?.price ?? 0,
-      },
-    });
-  }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
-    selectedBasePlan,
-  ]);
+  const callBuyButtonEvent = useCallback(
+    () => {
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.ShortcutOfferScreen,
+      //   eventName: 'Buy Button',
+      //   properties: {
+      //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+      //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
+      //     screen_ab_platform: abExperiment?.abPlatform ?? '',
+      //     product_ab_exp_variant:
+      //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+      //     option: `${selectedBasePlan?.labelCount ?? ''} ${
+      //       selectedBasePlan?.label ?? ''
+      //     }`,
+      //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+      //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+      //     source: flowName,
+      //     price: selectedBasePlan?.price ?? 0,
+      //   },
+      // });
+    },
+    [
+      // abExperiment?.abExpName,
+      // abExperiment?.abExpVariant,
+      // abExperiment?.abPlatform,
+      // flowName,
+      // selectedBasePlan,
+    ]
+  );
 
   const onPressBuyButton = async () => {
     callBuyButtonEvent();
@@ -411,45 +417,27 @@ const OneDayOffer = ({
     }
   };
 
-  const formatProfiles = (profiles: ProductDetails[]): string => {
-    const counts = profiles
-      .map((p) => Number(p.labelCount))
-      .filter((c) => !isNaN(c) && c > 0);
-    if (counts.length === 0) return '';
-    const countStrings = counts.map((c) => `${c} profile${c > 1 ? 's' : ''}`);
-    if (countStrings.length === 1) return countStrings[0];
-    return `${countStrings.slice(0, -1).join(', ')} and ${
-      countStrings[countStrings.length - 1]
-    }`;
-  };
-  const shortcutPlanOptions = useMemo(
-    () => formatProfiles(baseplans),
-    [baseplans]
-  );
-
-  const firstTimeRef = useRef(true);
-  useEffect(() => {
-    if (firstTimeRef.current) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ShortcutOfferScreen,
-        eventName: 'Offer Triggered',
-        properties: {
-          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-          screen_ab_exp_name: abExperiment?.abExpName ?? '',
-          screen_ab_platform: abExperiment?.abPlatform ?? '',
-          source: flowName,
-          options: shortcutPlanOptions,
-        },
-      });
-      firstTimeRef.current = false;
-    }
-  }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
-    shortcutPlanOptions,
-  ]);
+  // const firstTimeRef = useRef(true);
+  // useEffect(() => {
+  //   if (firstTimeRef.current) {
+  //     AnalyticsManager.logEvent({
+  //       eventType: EventEnum.PremiumOfferScreen,
+  //       eventName: 'Offer Triggered',
+  //       properties: {
+  //         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+  //         screen_ab_exp_name: abExperiment?.abExpName ?? '',
+  //         screen_ab_platform: abExperiment?.abPlatform ?? '',
+  //         source: flowName,
+  //       },
+  //     });
+  //     firstTimeRef.current = false;
+  //   }
+  // }, [
+  //   abExperiment?.abExpName,
+  //   abExperiment?.abExpVariant,
+  //   abExperiment?.abPlatform,
+  //   flowName,
+  // ]);
 
   useEffect(() => {
     if (selectedBasePlan === undefined && baseplans.length > 0) {
@@ -458,20 +446,18 @@ const OneDayOffer = ({
   }, [baseplans, selectedBasePlan]);
 
   const buttonLabel = useMemo(() => {
-    return 'Boost 1 full day for ₹79';
+    return purchaseProducts?.templateDetails?.otherMeta?.offerDetailsText ?? '';
+    // return 'Boost 1 full day for ₹79';
     // return `${
     //   selectedBasePlan?.labelCount === 'inf' ? '' : selectedBasePlan?.labelCount
     // } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`;
-  }, []);
-  const singlePlanHighlightedText = [
-    '1',
-    '79', //TODO
+  }, [purchaseProducts?.templateDetails?.otherMeta?.offerDetailsText]);
+
+  const highlightedText = [
     String(selectedBasePlan?.labelCount ?? ''),
     '₹',
     String(selectedBasePlan?.price ?? ''),
   ];
-
-  const timerStatus = useRef('active');
 
   return (
     <>
@@ -507,7 +493,7 @@ const OneDayOffer = ({
             />
           </View>
           <StyledText style={styles.infoText} variant="b-ultra">
-            You unlocked a surprise offer! Get more Visibility → Likes → Matches
+            {purchaseProducts?.templateDetails.headerText ?? ''}
           </StyledText>
           <View style={styles.bottom}>
             <View style={{ paddingTop: 8, gap: 8 }}>
@@ -518,7 +504,7 @@ const OneDayOffer = ({
               <HighlightedText
                 color={colors.background.tidalGreen}
                 colorVariant="b-ultra"
-                coloredWords={singlePlanHighlightedText}
+                coloredWords={highlightedText}
                 normalColor={colors.background.arcticBlue}
                 style={styles.infoText}
                 text={buttonLabel}
@@ -532,21 +518,13 @@ const OneDayOffer = ({
               />
             </View>
             <View style={styles.timerInfo}>
-              <AnimatedLottieView
-                ref={lottieRef}
-                autoPlay
-                loop
-                cacheComposition={false}
-                source={require('@lottie/user-profile/alert-blinker.json')}
-                style={styles.blink}
-              />
-              <StyledText style={styles.whiteColor} variant="b2">
+              <StyledText style={styles.tdisable} variant="b2">
                 Expires in{' '}
                 <StyledText style={styles.tidalGreenColor} variant="b2">
                   {formatTime(time.hours)}:{formatTime(time.minutes)}:
                   {formatTime(time.seconds)}{' '}
                 </StyledText>
-                <StyledText style={styles.whiteColor} variant="b2">
+                <StyledText style={styles.tdisable} variant="b2">
                   {unitLabel}
                 </StyledText>
               </StyledText>

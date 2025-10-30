@@ -23,8 +23,9 @@ export type AvailableItemRaw = {
     thuglife_specs: number;
     tissue_box: number;
     ai_message: number;
-    poke?: number;
+    poke: number;
     boost_profile: number;
+    boost_profile_1_day: number;
   };
   items_available?: {
     superlike: number;
@@ -42,8 +43,9 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
     rose: number;
-    poke?: number;
+    poke: number;
     boost_profile: number;
+    boost_profile_1_day: number;
   };
   premium_details?: {
     validity_type: string;
@@ -78,6 +80,7 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
+    boostProfile1Day: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -97,6 +100,7 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
+    boostProfile1Day: number;
   };
   premiumDetails: {
     validityType: string;
@@ -120,6 +124,17 @@ export type CancelSubscriptionPayload = BaseFetchPayload & {
 
 export type BaseSuccessResponse = {
   success: boolean;
+};
+
+export type FetchOneDayOfferResponse = {
+  success: boolean;
+  data: {
+    is_ios_subscription_offers_enabled: boolean;
+    profile_landing_config?: ProfileLandingConfigRaw;
+    flow_details: {
+      [key: string]: FlowScreenProductsResponseRaw[] | null;
+    };
+  };
 };
 
 export type FetchAvailableItemsResponse = {
@@ -253,6 +268,9 @@ export type TemplateDetailsRaw = {
     };
     header_url?: string;
     offer_expiry_position?: string;
+    product_asset_url?: string;
+    offer_details_text?: string;
+    offer_expires_at?: number;
   };
   products?: TemplateProductsDetailsRaw[];
 };

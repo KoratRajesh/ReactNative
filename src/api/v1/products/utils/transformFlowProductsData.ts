@@ -37,6 +37,9 @@ export const transformFlowDetailItems = (
         bgUrl: item.template_details?.other_meta?.bg_url,
         headerUrl: item.template_details?.other_meta?.header_url,
         highlightedWords: item.template_details?.other_meta?.highlighted_words,
+        productAssetUrl: item.template_details?.other_meta?.product_asset_url,
+        offerDetailsText: item.template_details?.other_meta?.offer_details_text,
+        offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
       },
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({

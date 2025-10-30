@@ -30,6 +30,7 @@ const ActivateBoostModal = ({
   });
 
   const { mutate: boostProfile } = useBoostProfileMutation({});
+  const endsInHrsInfo = 'Ends in 6hrs from the activation';
   return (
     <View
       style={{
@@ -148,7 +149,7 @@ const ActivateBoostModal = ({
               style={{ color: colors.typography.onyx }}
               variant="b2-mi"
             >
-              Ends in 6hrs from the activation
+              {endsInHrsInfo}
             </StyledText>
           </View>
         </View>

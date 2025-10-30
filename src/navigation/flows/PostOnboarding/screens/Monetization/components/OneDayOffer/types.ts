@@ -1,9 +1,10 @@
 import { FetchFlowProductsResponse } from '@api/v1/products/types';
-import { PurchasableGroupTypes, ShortcutFlowSourceName } from '@types';
+import { OneDayOfferSourceName, PurchasableGroupTypes } from '@types';
 
 export interface Props {
-  source: ShortcutFlowSourceName;
+  source: OneDayOfferSourceName;
   onTapClose: () => void;
+  onTimeEnd: () => void;
   screenDetails?: FetchFlowProductsResponse;
   onPaymentSuccess: (
     type: PurchasableGroupTypes,

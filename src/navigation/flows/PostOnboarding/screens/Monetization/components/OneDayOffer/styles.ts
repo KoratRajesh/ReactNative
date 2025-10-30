@@ -4,9 +4,8 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgWrapper: { ...StyleSheet.absoluteFillObject },
-  blink: { aspectRatio: 1, height: 20 },
   bottom: {
-    gap: dimensions[2],
+    gap: dimensions[3],
   },
   gradientBg: {
     ...StyleSheet.absoluteFillObject,
@@ -42,6 +41,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -90,
   },
+  tdisable: {
+    color: colors.typography.tDisabled,
+  },
   tidalGreenColor: {
     color: colors.background.tidalGreen,
   },
@@ -55,9 +57,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 12,
     top: 12,
-  },
-  whiteColor: {
-    color: colors.common.white,
   },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(80),

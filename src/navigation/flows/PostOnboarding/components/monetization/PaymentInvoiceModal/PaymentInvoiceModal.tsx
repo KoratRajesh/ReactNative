@@ -56,6 +56,10 @@ const metaData = {
     source: require('@images/profile-boost/profile-boost-icon.webp'),
     metaText: `You can use boost now to get more views on your profile`,
   },
+  BOOST_PROFILE_1_DAY: {
+    source: require('@images/profile-boost/profile-boost-icon.webp'),
+    metaText: `You can use boost now to get more views on your profile`,
+  },
 };
 const PaymentInvoiceModal = ({
   onClose,
