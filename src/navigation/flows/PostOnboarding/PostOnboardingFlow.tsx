@@ -501,6 +501,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
       ProductFlow.ComboOffer,
+      ProductFlow.AiForProfile,
     ],
   });
 

@@ -62,7 +62,8 @@ export type NormalPurchasableGroupTypes =
   | 'POKE'
   | 'BOOST_PROFILE'
   | 'REMATCH'
-  | 'CMB__SCP_BSP';
+  | 'CMB__SCP_BSP'
+  | 'AI_PROFILE_ASSISTANT';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

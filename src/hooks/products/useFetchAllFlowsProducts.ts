@@ -42,6 +42,7 @@ export enum ProductFlow {
   RenewalOffer = 'renewal_offer',
   ShortcutDropOffFlow = 'shortcut_purchase_drop_off_offer',
   ComboOffer = 'combo_offer',
+  AiForProfile = 'ai_for_profile',
 }
 
 export enum ProductScreenName {
@@ -61,6 +62,7 @@ export enum ProductScreenName {
   WEEKEND_OFFER = 'WEEKEND_OFFER',
   RENEWAL_OFFER = 'RENEWAL_OFFER',
   COMBO_OFFER__ROCKET = 'COMBO_OFFER__ROCKET',
+  PURCHASE_FLOW__AI_FOR_PROFILE = 'PURCHASE_FLOW__AI_FOR_PROFILE',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(
