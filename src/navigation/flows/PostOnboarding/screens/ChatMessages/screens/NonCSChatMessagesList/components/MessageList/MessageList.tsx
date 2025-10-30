@@ -292,12 +292,8 @@ const MessageItem = React.memo<{
     return messageContent;
   },
   (prevProps, nextProps) => {
-    // Custom comparison function for React.memo
-    // Return true if props are equal (skip re-render), false if different (re-render)
-    // Note: We don't compare index because when new messages are added, all indices shift
-    // The item reference and content is what matters
     const isEqual =
-      prevProps.item === nextProps.item && // Check object reference first
+      prevProps.item === nextProps.item &&
       prevProps.isHighlighted === nextProps.isHighlighted &&
       prevProps.isMyLastMsg === nextProps.isMyLastMsg &&
       prevProps.nextMessageCreatedAt === nextProps.nextMessageCreatedAt;
@@ -397,13 +393,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const messagesList = data?.pages.flat(1) ?? [];
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-    const onClickAppAction = (action: string) => {
+    const onClickAppAction = useCallback((action: string) => {
       switch (action) {
         case 'openReferral':
           bottomSheetRef.current?.present();
           break;
       }
-    };
+    }, []);
 
     const { data: chatroom } = useChatRoomDetailsQuery({
       roomId: chatRoomId,
@@ -484,7 +480,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       [messages, scrollToIndexOrOffset]
     );
 
-    // Store messages in ref so renderItem doesn't need it as dependency
     const messagesRef = useRef(messages);
     messagesRef.current = messages;
 
@@ -525,21 +520,22 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       [
         lastMyMessageId,
         highlightIndex,
-        selfId,
-        lastReadTime,
-        isReadReceiptEnabled,
+        _aiHelperCallback,
         avatarUrl,
         chatRoomId,
         isDeleted,
+        isReadReceiptEnabled,
+        lastReadTime,
+        openPickupLineSheet,
+        openReportSheets,
         otherUserName,
+        readReceiptNudgeView,
         readReceiptOption,
         rematchInfo,
-        usermatchType,
+        selfId,
         showAiPickupline,
-        openPickupLineSheet,
-        readReceiptNudgeView,
-        _aiHelperCallback,
-        openReportSheets,
+        usermatchType,
+        onClickAppAction,
         onPressReply,
       ]
     );

@@ -1,7 +1,7 @@
 import { LinkIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useCommunityMessageReactionQuery, useFetchInitData } from '@hooks';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
 
@@ -59,7 +59,7 @@ const UserSentMessage = forwardRef<View, Props>(
 
     const navigation = useNavigation<NavigationProp>();
 
-    const navigateToMediaScreen = () => {
+    const navigateToMediaScreen = useCallback(() => {
       if (
         message.type === 'matchUserAction' &&
         message.meta?.matchUserActions?.compliments[0]?.complimentedOnAsset?.url?.endsWith(
@@ -89,11 +89,18 @@ const UserSentMessage = forwardRef<View, Props>(
           navigation.navigate('MessageMedia', { media: messageContent });
         }
       }
-    };
+    }, [
+      message.content,
+      message.isDeleted,
+      message.messageId,
+      message.meta.matchUserActions.compliments,
+      message.type,
+      navigation,
+    ]);
 
     const TIME_COLOR = '#a1b565';
 
-    const commonComponent = () => {
+    const commonComponent = useCallback(() => {
       return (
         <>
           <BubbleContent
@@ -173,9 +180,21 @@ const UserSentMessage = forwardRef<View, Props>(
           ) : null}
         </>
       );
-    };
+    }, [
+      data?.swiggyValentinesCampaignDetails.linkUrl,
+      isCommunityChat,
+      matchProfilePhoto,
+      message,
+      onClickAppAction,
+      onGenerateLinkPreview,
+      onPressPOVReply,
+      onPressReply,
+      otherUserName,
+      selfUserId,
+      time,
+    ]);
 
-    const onPressResend = async () => {
+    const onPressResend = useCallback(async () => {
       if (isResending) {
         console.warn('Retry already in progress');
         return;
@@ -189,7 +208,7 @@ const UserSentMessage = forwardRef<View, Props>(
       } finally {
         setIsResending(false);
       }
-    };
+    }, [isResending, onRetry]);
 
     return (
       <Pressable
