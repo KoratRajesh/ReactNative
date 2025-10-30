@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 
 import { AddPhotoRef, Props, SubmitProps } from './types';
-import { Alert, Linking, Modal, Platform, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -57,6 +57,7 @@ import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
 import { StorageKeys, asyncStorage } from '@storage';
+import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -116,6 +117,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const [isVerificationFlow, setIsVerificationFlow] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
   const [isVisible, setIsVisible] = useState(false);
+
+  const [previewVisible, setPreviewVisible] = useState(false);
 
   const {
     data: photoData,
@@ -693,6 +696,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     setOperation('UPDATE');
     optionsBottomSheetRef.current?.present();
   };
+
+  const previewCTA = () => {
+    menuSheetRef.current?.dismiss();
+    setPreviewVisible(true);
+  };
+
   const removePhotoCTA = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -787,7 +796,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
-        <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
+        <PhotoMenuSheet
+          previewCTA={previewCTA}
+          removeCTA={removePhotoCTA}
+          updateCTA={updatePhotoCTA}
+        />
       </BottomModal>
       <Modal
         statusBarTranslucent
@@ -806,6 +819,23 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           photoUri={selectedPhoto?.local as string}
           onClose={() => setInvalidPhotoModalVisible(false)}
         />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={previewVisible}
+      >
+        <View style={styles.previewWrap}>
+          <Pressable
+            style={styles.blackBg}
+            onPress={() => setPreviewVisible(false)}
+          />
+          <ZoomableImage
+            style={styles.previewImage}
+            uri={selectedPhoto?.local ?? selectedPhoto?.cloudinary ?? ''}
+          />
+        </View>
       </Modal>
       <Modal visible={isVisible}>
         <InstagramPhotosScreen

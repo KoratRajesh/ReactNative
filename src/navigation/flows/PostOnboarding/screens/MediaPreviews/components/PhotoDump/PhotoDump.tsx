@@ -21,7 +21,7 @@ const { width } = Dimensions.get('window');
 const itemWidth = width - 40;
 const gap = 12;
 
-const ZoomableImage = ({ uri, style }) => {
+export const ZoomableImage = ({ uri, style }) => {
   const scale = useSharedValue(1);
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
