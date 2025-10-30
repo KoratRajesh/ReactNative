@@ -38,7 +38,7 @@ export const getSandboxToken = async (): Promise<string> => {
     `https://cloud-api.livekit.io/api/sandbox/connection-details`,
     {
       headers: {
-        'X-Sandbox-ID': 'schmooze-h7z8f5',
+        'X-Sandbox-ID': 'sctest-2hf03a',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
