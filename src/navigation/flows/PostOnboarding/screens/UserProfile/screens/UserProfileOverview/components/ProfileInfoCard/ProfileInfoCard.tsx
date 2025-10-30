@@ -12,6 +12,7 @@ import BehaviorScoreCard from '../BehaviorScoreCard';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
 import { useEffect, useState } from 'react';
+import ImproveYourProfileCard from '../ImproveYourProfileCard';
 
 const ProfileInfoCard = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
@@ -64,6 +65,13 @@ const ProfileInfoCard = () => {
     setShowIntroModal(false);
   };
 
+  const onPressAIPhotopicker = () => {
+    //TODO:
+  };
+  const onPressImproveMyBio = () => {
+    //TODO:
+  };
+
   const navigateToBehaviorScore = () => {
     setShowIntroModal(false);
     AnalyticsManager.logEvent({
@@ -88,6 +96,10 @@ const ProfileInfoCard = () => {
             onPress={navigateToBehaviorScore}
           />
         </View>
+        <ImproveYourProfileCard
+          onPressAIPhotopicker={onPressAIPhotopicker}
+          onPressImproveMyBio={onPressImproveMyBio}
+        />
       </View>
       <Modal
         statusBarTranslucent
