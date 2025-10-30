@@ -17,7 +17,7 @@ import type {
   UserSentMessageWithGestureProps,
 } from './types';
 import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
-import React, { useCallback, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import {
   useSendAIBotMessageMutation,
   useSendMessageMutation,
@@ -392,4 +392,4 @@ const UserSentMessageWithGesture = ({
   );
 };
 
-export default React.memo(Message);
+export default Message;
