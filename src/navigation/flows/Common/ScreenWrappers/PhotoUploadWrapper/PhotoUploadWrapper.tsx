@@ -3,7 +3,6 @@ import * as Crypto from 'expo-crypto';
 import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  ArrowIcon,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -19,7 +18,6 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
-  useFetchAvailableItems,
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
@@ -42,8 +40,7 @@ import {
   PhotoApprovalModal,
   ProfileProgressBar,
 } from '@navigation/flows/Onboarding/components';
-import { StorageKeys, asyncStorage } from '@storage';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
@@ -59,11 +56,9 @@ import { Positions } from '@components/shared/SortableList/config';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
-import { TouchableOpacity } from 'react-native';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import UploadingOptionsModal from './components/UploadingOptionsModal';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { navigate } from '@navigation';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { useIsFocused } from '@react-navigation/native';
@@ -98,7 +93,7 @@ const PhotoUploadScreen = ({
     useOnboardingStepsCompletion();
   const { data: configData } = useFetchInitData({});
 
-  const { data: availableItems } = useFetchAvailableItems({});
+  // const { data: availableItems } = useFetchAvailableItems({});
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -440,18 +435,22 @@ const PhotoUploadScreen = ({
     ]
   );
 
-  const getCachedReferencePhoto = async () => {
+  /*const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =
       (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
     return cachedReferencePhoto;
   };
 
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+
   const aiPhotoPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();
-    if (
-      availableItems?.itemsAvailable.aiProfileAssistant &&
-      availableItems?.itemsAvailable.aiProfileAssistant > 0
-    ) {
+    if (isAiProfileLifetime) {
       if (
         userData?.poseChallengeLog.url &&
         userData?.poseChallengeLog.url.length > 0 &&
@@ -472,15 +471,23 @@ const PhotoUploadScreen = ({
         });
       }
     } else {
-      navigate('Pricing');
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Profile Landing Page',
+          onSuccess: onSuccess,
+        },
+      });
     }
   }, [
-    availableItems?.itemsAvailable.aiProfileAssistant,
+    isAiProfileLifetime,
     openMediaPicker,
     selectedPhotos.size,
     userData?.poseChallengeLog.url,
     userData?.verificationState,
-  ]);
+  ]);*/
 
   const galleryPress = useCallback(async () => {
     if (configData?.isCustomMediaPickerEnabled) {
@@ -891,9 +898,9 @@ const PhotoUploadScreen = ({
               </StyledText>
             </View>
             {photoRenderer()}
-            <Show when={selectedPhotos.size === 0}>
+            {/* <Show when={selectedPhotos.size === 0}>
               <UseAIInfoView aiPhotoPress={aiPhotoPress} />
-            </Show>
+            </Show> */}
           </ScrollView>
           <Show when={selectedPhotos.size > 0}>
             <CheckOutTips onPress={onPressTips} />
@@ -914,7 +921,8 @@ const PhotoUploadScreen = ({
         </View>
         <BottomSheet ref={optionsBottomSheetRef}>
           <UploadingOptionsModal
-            onAiPhotoPress={aiPhotoPress}
+            showAiPhotoOption={false}
+            // onAiPhotoPress={aiPhotoPress}
             onCameraPress={cameraPress}
             onGalleryPress={galleryPress}
           />
@@ -995,7 +1003,7 @@ const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
   );
 };
 
-const UseAIInfoView = ({ aiPhotoPress }: { aiPhotoPress: () => void }) => {
+/*const UseAIInfoView = ({ aiPhotoPress }: { aiPhotoPress: () => void }) => {
   return (
     <TouchableOpacity
       style={{
@@ -1021,7 +1029,7 @@ const UseAIInfoView = ({ aiPhotoPress }: { aiPhotoPress: () => void }) => {
       <ArrowIcon color={colors.primary.yaleBlue} size={18} strokeWidth={2.4} />
     </TouchableOpacity>
   );
-};
+};*/
 
 const PhotoRenderLarge = ({
   name,

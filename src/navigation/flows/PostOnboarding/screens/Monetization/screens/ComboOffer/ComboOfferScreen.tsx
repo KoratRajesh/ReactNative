@@ -543,7 +543,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           <Pressable style={styles.headerWrap} onPress={navigateToPrevScreen}>
             <CrossIcon
               color={colors.primary.yaleBlue}
-              size={dimensions[7]}
+              size={dimensions[6]}
               strokeWidth={1.2}
             />
           </Pressable>

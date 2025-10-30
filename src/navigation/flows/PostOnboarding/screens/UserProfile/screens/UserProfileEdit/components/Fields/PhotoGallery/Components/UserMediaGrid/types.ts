@@ -35,4 +35,5 @@ export type RenderCardProps = {
   id?: string;
   index: number;
   isMainTagVisible: boolean;
+  isEmptyCard: boolean;
 };

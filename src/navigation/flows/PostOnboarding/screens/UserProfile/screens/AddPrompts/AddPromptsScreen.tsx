@@ -288,6 +288,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         </View>
         <BottomSheet ref={addPromptSheetRef}>
           <AddPromptSheetContent
+            showAiMode
             showAddBio={isBioAdded}
             onSelect={selectPromptAndCloseSheet}
           />

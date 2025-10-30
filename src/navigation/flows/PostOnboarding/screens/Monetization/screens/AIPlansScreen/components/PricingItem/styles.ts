@@ -1,16 +1,21 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 import { DesignSystem } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
   aiHeaderInfoWrap: {
+    gap: dimensions[6],
     paddingHorizontal: dimensions[5],
   },
   aiPlanInfoWrap: {
-    gap: dimensions[10],
+    gap: dimensions[6],
     paddingBottom: 40,
     paddingTop: dimensions[3],
+  },
+  borderGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.lg,
   },
   freeCardWrapper: {
     gap: dimensions[6],
@@ -28,7 +33,6 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     gap: dimensions[1],
-    paddingTop: dimensions[4],
   },
   inviteWrapper: {
     alignContent: 'center',
@@ -42,11 +46,33 @@ const styles = StyleSheet.create({
   offerText: {
     textAlign: 'center',
   },
+  planHeaderInfoImage: {
+    aspectRatio: 1,
+    width: dimensions[36],
+  },
+  planHeaderInfoView: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.lg,
+    flexDirection: 'row',
+    margin: 1,
+    overflow: 'hidden',
+  },
+  planText: {
+    color: colors.typography.blueDisabled_2,
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 12,
+    letterSpacing: 2,
+    lineHeight: 18,
+  },
+  planTitleWrap: {
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+  },
   plansWrapper: {
     flexDirection: 'row',
     gap: 16,
-    marginLeft: 20,
-    marginRight: 20,
+    justifyContent: 'center',
   },
   popularWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   premiumImage: {
@@ -58,6 +84,23 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingTop: dimensions[3],
   },
+  productInfoWrap: {
+    alignSelf: 'center',
+    flex: 1,
+    gap: 8,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  productName: {
+    alignSelf: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    color: colors.primary.blueShadesBlue_4,
+    fontFamily: GTMaruFont.Bold,
+    fontSize: 14,
+    letterSpacing: 2,
+    lineHeight: dimensions[6],
+  },
+  sepratorWrap: { gap: dimensions[3], paddingHorizontal: dimensions[5] },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',

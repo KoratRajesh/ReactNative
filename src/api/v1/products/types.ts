@@ -59,6 +59,11 @@ export type AvailableItemRaw = {
     renewal_date: string;
     items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
+  combos?: {
+    validity_type: string;
+    validity_count: number;
+    group_type: PurchasableGroupTypes;
+  }[];
 };
 
 export type AvailableItems = {
@@ -80,7 +85,6 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
-    aiProfileAssistant?: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -100,7 +104,6 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
-    aiProfileAssistant?: number;
   };
   premiumDetails: {
     validityType: string;
@@ -115,6 +118,11 @@ export type AvailableItems = {
     items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
+  combos?: {
+    validityType: string;
+    validityCount: number;
+    groupType: PurchasableGroupTypes;
+  }[];
 };
 
 export type CancelSubscriptionPayload = BaseFetchPayload & {

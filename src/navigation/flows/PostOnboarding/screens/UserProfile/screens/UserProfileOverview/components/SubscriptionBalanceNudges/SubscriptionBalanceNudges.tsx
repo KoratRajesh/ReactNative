@@ -284,9 +284,17 @@ const SubscriptionBalanceNudges = ({
     return availableItems?.hasPremium ?? false;
   }, [availableItems?.hasPremium]);
 
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+
   const purchasedAnyItems = useMemo(() => {
     if (!availableItems) return false;
     if (availableItems.hasPremium) return true;
+    if (isAiProfileLifetime) return true;
     const keys: (keyof typeof availableItems.itemsAvailable)[] = [
       'compliment',
       'superlike',
@@ -298,7 +306,7 @@ const SubscriptionBalanceNudges = ({
       'boostProfile',
     ];
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
-  }, [availableItems]);
+  }, [availableItems, isAiProfileLifetime]);
 
   const isFreeMemeExhausted = useIsFreeMemeExhausted();
   const isMoreThan7Days =
@@ -514,11 +522,20 @@ const SubscriptionBalanceNudges = ({
         source: ICON_MAP['REMATCH'],
         isVisible: itemsAvailable.rematch > 0,
       },
+      {
+        id: 8,
+        groupType: 'AI_PROFILE_ASSISTANT',
+        suffix: `Ai For Profile`,
+        count: 99999,
+        source: ICON_MAP['AI_MESSAGE'],
+        isVisible: isAiProfileLifetime,
+      },
     ];
     return chips;
-  }, [availableItems, hasPremium]);
+  }, [availableItems, hasPremium, isAiProfileLifetime]);
 
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
+    if (groupType === 'AI_PROFILE_ASSISTANT') return;
     if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,

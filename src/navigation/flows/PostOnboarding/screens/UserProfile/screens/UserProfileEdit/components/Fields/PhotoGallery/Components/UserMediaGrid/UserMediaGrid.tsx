@@ -7,8 +7,14 @@ import { useSharedValue } from 'react-native-reanimated';
 import { borderWidths, colors } from '@foundation';
 import { UserMedia } from '@types';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-
-import { PlusIcon, Show, SortableList, TopNavIconButton } from '@components';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  PlusIcon,
+  Show,
+  SortableList,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { areObjectsEqual } from '@utils';
@@ -143,6 +149,7 @@ const UserMediaGrid = ({
         key={photoData.uuid}
         id={photoData.uuid}
         index={index}
+        isEmptyCard={photoData.uuid.includes('placeholder-')}
         isLoading={isLoading}
         isMainTagVisible={index === 0}
         photoData={photoData}
@@ -187,6 +194,7 @@ const RenderCard = ({
   isLoading,
   index,
   isMainTagVisible,
+  isEmptyCard,
 }: // placeholderText,
 RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
@@ -200,46 +208,66 @@ RenderCardProps) => {
   };
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
   return (
-    <Pressable
-      style={[
-        styles.card,
-        styles.nonEmptyCard,
-        {
-          borderWidth:
-            status === 'initial' ? borderWidths.normal : borderWidths.zero,
-        },
-      ]}
-      onPress={onClick}
-    >
-      <FastImage
-        resizeMode="cover"
-        style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
-        source={{
-          uri: photoData.local ?? photoData.cloudinary,
-          cache: 'web',
-        }}
-      />
-      <Show when={photoData.status === 'loading'}>
-        <View style={[styles.image, styles.scrim]} />
+    <Pressable style={styles.cardWrap} onPress={onClick}>
+      <Show when={isEmptyCard}>
+        <View style={styles.aiPickerWrap}>
+          <LinearGradient
+            colors={['#03253A', '#093B5D']}
+            style={styles.gradientBg}
+          />
+          <StyledText style={styles.aiPickerTetx}>ADD QUICKLY</StyledText>
+        </View>
       </Show>
-      <Show when={photoData?.status === 'success'}>
-        <EditButton onPress={editImage} />
-      </Show>
-      <Show when={photoData?.status !== 'success'}>
-        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
-      </Show>
-      {/* <Show
+      <View
+        style={[
+          styles.cardBgWrap,
+          {
+            marginBottom: isEmptyCard ? 22 : 0,
+            paddingBottom: isEmptyCard ? 2 : 0,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.card,
+            styles.nonEmptyCard,
+            {
+              borderWidth:
+                status === 'initial' ? borderWidths.zero : borderWidths.normal,
+            },
+          ]}
+        >
+          <FastImage
+            resizeMode="cover"
+            style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
+            source={{
+              uri: photoData.local ?? photoData.cloudinary,
+              cache: 'web',
+            }}
+          />
+          <Show when={photoData.status === 'loading'}>
+            <View style={[styles.image, styles.scrim]} />
+          </Show>
+          <Show when={photoData?.status === 'success'}>
+            <EditButton onPress={editImage} />
+          </Show>
+          <Show when={photoData?.status !== 'success'}>
+            <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
+          </Show>
+          {/* <Show
         when={
           photoData?.status !== 'loading' && photoData?.status !== 'success'
         }
       >
         <PhotoPlaceHolder placeholderText={placeholderText} />
       </Show> */}
-      <Show when={index === 0 && !isLoading && isMainTagVisible}>
-        <View style={styles.mainTag}>
-          <MainPhotoTag />
+          <Show when={index === 0 && !isLoading && isMainTagVisible}>
+            <View style={styles.mainTag}>
+              <MainPhotoTag />
+            </View>
+          </Show>
         </View>
-      </Show>
+      </View>
     </Pressable>
   );
 };

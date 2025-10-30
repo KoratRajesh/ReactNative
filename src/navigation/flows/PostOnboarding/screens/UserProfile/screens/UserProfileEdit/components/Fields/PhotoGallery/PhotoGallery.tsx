@@ -10,10 +10,16 @@ import {
   BottomSheetRef,
   LoadingModal,
 } from '@components';
-import { ClearPhotoSheet, InvalidPhotoModal, PhotoMenuSheet, UserMediaGrid } from './components';
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInstagramTokenQuery,
@@ -30,6 +36,7 @@ import {
   forwardRef,
   useCallback,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -49,6 +56,7 @@ import { useCameraPermission } from 'react-native-vision-camera';
 import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
+import { StorageKeys, asyncStorage } from '@storage';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -78,6 +86,24 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   });
 
   const { data: configData } = useFetchInitData();
+  const { data: availableItems } = useFetchAvailableItems({});
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      // name: data.fullFirstName,
+      // userMedia: data.userMedia,
+      // userId: data.userId,
+      // humanFaceReviewState: data.humanFaceReviewState,
+      // gender: data.gender,
+      // dob: data.dob,
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
@@ -444,12 +470,64 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        // navigation.goBack();
+      }
+    },
+    []
+  );
+
+  const navigateToAiFlow = useCallback(async () => {
+    if (
+      userData?.poseChallengeLog.url &&
+      userData?.poseChallengeLog.url.length > 0 &&
+      userData?.verificationState === 'VERIFIED'
+    ) {
+      const cachedReferencePhoto = await getCachedReferencePhoto();
+      navigate('ScanPhotos', {
+        referenceImage: cachedReferencePhoto,
+        maxLimit: 6 - (selectedPhotos.size ?? 0),
+        openMediaPicker: openMediaPicker,
+        isOnboarding: true,
+      });
+    } else {
+      navigate('AiPhotoPickerInstructions', {
+        maxLimit: 6 - userMedia.length,
+        openMediaPicker: openMediaPicker,
+      });
+    }
+  }, [
+    openMediaPicker,
+    selectedPhotos.size,
+    userData?.poseChallengeLog.url,
+    userData?.verificationState,
+    userMedia.length,
+  ]);
+
   const onAiPhotoPress = useCallback(async () => {
-    navigate('AiPhotoPickerInstructions', {
-      maxLimit: 6 - userMedia.length,
-      openMediaPicker: openMediaPicker,
-    });
-  }, [openMediaPicker, userMedia.length]);
+    if (isAiProfileLifetime) {
+      navigateToAiFlow();
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Edit profile',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigation, navigateToAiFlow, onSuccessAIPlans]);
 
   const galleryPress = useCallback(async () => {
     if (isLoading) return;

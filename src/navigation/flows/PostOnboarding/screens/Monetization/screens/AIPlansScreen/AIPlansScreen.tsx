@@ -445,7 +445,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       return 'Your plan is currently active';
     }
     const subLabel = currentPlan.productDetails.label;
-    return `Get ${subLabel} for ₹${currentPlan.productDetails.price}`;
+    return `Get ${subLabel} plan for ₹${currentPlan.productDetails.price}`;
   }, [index, selectedPlans]);
 
   const calledOpenEven = useRef(false);
@@ -568,7 +568,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           <Pressable style={styles.headerWrap} onPress={navigateToPrevScreen}>
             <CrossIcon
               color={colors.primary.yaleBlue}
-              size={dimensions[7]}
+              size={dimensions[6]}
               strokeWidth={1.2}
             />
           </Pressable>
@@ -696,7 +696,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
-      {selectedPlans[index] ? (
+      {selectedPlans[index] ? ( //TODO: terms of use check
         <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel ?? ''}
@@ -708,5 +708,4 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     </ScreenFrame>
   );
 };
-//TODO: terms of use check
 export default AIPlansScreen;

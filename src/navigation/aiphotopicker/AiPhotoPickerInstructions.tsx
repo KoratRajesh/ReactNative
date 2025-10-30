@@ -1,5 +1,5 @@
 import * as MediaLibrary from 'expo-media-library';
-
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Alert,
   Dimensions,
@@ -7,18 +7,23 @@ import {
   ImageBackground,
   Linking,
   Modal,
+  Pressable,
+  StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
 import {
   BackWithShaftIcon,
   BaseButton,
+  BotIcon,
   BottomModal,
   BottomModalRef,
   CrossIcon,
   DeleteIcon,
   DisableIcon,
+  Divider,
   OutlinedText,
+  PrimaryButton,
   RefreshIcon,
   StyledText,
   SunIcon,
@@ -42,6 +47,7 @@ import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
 import { navigate } from '@navigation/NavigationService';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
@@ -57,6 +63,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
   const { hasPermission, requestPermission } = useCameraPermission();
   const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
   const [askConfirmation, setAskConfirmation] = useState<boolean>(false);
@@ -212,39 +219,33 @@ const AiPhotoPickerInstructions: React.FC = () => {
   );
   return (
     <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.background.arcticBlue,
-        paddingTop: top,
-      }}
+      style={[
+        {
+          flex: 1,
+          backgroundColor: colors.background.arcticBlue,
+        },
+        wrapperStyles,
+      ]}
     >
       <View
         style={{
+          paddingHorizontal: dimensions[5],
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          gap: dimensions[3],
         }}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginLeft: dimensions[2],
-          }}
-        >
-          <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
-            onPress={() => navigation.canGoBack() && navigation.goBack()}
-          />
-          <OutlinedText variant="h1">
+        <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
+          onPress={() => navigation.canGoBack() && navigation.goBack()}
+        />
+        <View style={{ flex: 1 }}>
+          <OutlinedText variant="h2">
             {askConfirmation ? 'Verify sample photo' : 'Pick one photo'}
           </OutlinedText>
         </View>
         <View
           style={{
-            width: dimensions[17],
-            height: dimensions[17],
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -252,7 +253,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
           <ProgressRing
             backgroundColor={colors.divider.dividerBlueDiv}
             completePercent={33}
-            ringWidth={5}
+            ringWidth={4}
             style={{
               width: dimensions[8],
               height: dimensions[8],
@@ -384,141 +385,185 @@ const AiPhotoPickerInstructions: React.FC = () => {
         ) : (
           <View
             style={{
-              padding: dimensions[4],
-              margin: dimensions[4],
+              paddingTop: dimensions[20],
+              paddingBottom: dimensions[5],
+              paddingHorizontal: dimensions[4],
+              margin: dimensions[5],
               backgroundColor: colors.background.white,
               borderRadius: borderRadii.md,
-              alignItems: 'center',
               justifyContent: 'center',
+              gap: dimensions[7],
+              overflow: 'hidden',
             }}
           >
-            <ImageBackground
-              resizeMode="contain"
-              source={require('@assets/images/aiphotopicker/select-photo-bg.png')}
+            <View
               style={{
-                flex: 1,
                 position: 'absolute',
-                top: -dimensions[4],
+                top: 0,
                 left: 0,
                 right: 0,
-                height: 104,
+                height: dimensions[15],
               }}
-            />
-            <Image
+            >
+              <LinearGradient
+                colors={['#FAFFEB', '#F1F6DF']}
+                style={[StyleSheet.absoluteFillObject, { height: 44 }]}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  width: '100%',
+                  top: 44,
+                }}
+              >
+                <Svg
+                  height={dimensions[7]}
+                  preserveAspectRatio="none"
+                  viewBox="0 0 1 1"
+                  width="100%"
+                >
+                  <Path
+                    d="M 0,0 Q 0.5,1 1,0"
+                    fill={'#F1F6DF'}
+                    strokeWidth={0.01}
+                  />
+                </Svg>
+              </View>
+              <View
+                style={{
+                  marginTop: dimensions[4],
+                  backgroundColor: colors.common.white,
+                  gap: dimensions[2],
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  alignSelf: 'center',
+                  borderWidth: 1.2,
+                  borderRadius: borderRadii.full,
+                  borderColor: colors.divider.dividerGreenDiv,
+                  height: dimensions[6],
+                  paddingHorizontal: dimensions[1.5],
+                }}
+              >
+                <BotIcon color={colors.greenShades.gShadesGreen_3} size={12} />
+                <StyledText
+                  style={{
+                    letterSpacing: 1.5,
+                    fontSize: 10,
+                    lineHeight: 14,
+                    color: colors.greenShades.gShadesGreen_3,
+                  }}
+                >
+                  AI PHOTO PICKER
+                </StyledText>
+              </View>
+            </View>
+            <FastImage
               source={require('@assets/images/aiphotopicker/ai-face.webp')}
               style={{
+                alignSelf: 'center',
                 width: 100,
                 height: 100,
-                marginTop: dimensions[4],
                 borderRadius: 50,
               }}
             />
-            <View style={{ height: dimensions[8] }} />
-
-            <StyledText style={{ textAlign: 'center' }} variant="h2">
-              Upload your sample photo
-            </StyledText>
-            <View style={{ height: dimensions[4] }} />
-            <StyledText
-              variant="b1-m"
-              style={{
-                textAlign: 'center',
-                color: colors.typography.onyx,
-              }}
-            >
-              Our AI will match your face and pick your photos quickly
-            </StyledText>
-            <View style={{ height: dimensions[8] }} />
-            <BaseButton
-              isDisabled={checkFaceAvailablity}
-              label="Take a selfie"
-              size="lg"
-              style={{ width: WINDOW_WIDTH * 0.75 }}
-              variant="blue"
-              icon={
-                <Image
-                  source={require('@assets/images/aiphotopicker/camera-blank.png')}
-                  style={{
-                    width: dimensions[4],
-                    height: dimensions[4],
-                    tintColor: colors.background.white,
-                  }}
-                />
-              }
-              onPress={openCamera}
-            />
-            <View style={{ height: dimensions[4] }} />
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onPress={openImagePicker}
-            >
-              <Image
-                source={require('@images/common/gallery.webp')}
-                style={{ width: dimensions[4], height: dimensions[4] }}
-              />
+            <View style={{ gap: dimensions[3] }}>
+              <StyledText style={{ textAlign: 'center' }} variant="h2">
+                Upload your sample photo
+              </StyledText>
               <StyledText
                 style={{
-                  color: colors.primary.yaleBlue,
-                  marginLeft: dimensions[2],
+                  textAlign: 'center',
+                  color: colors.typography.onyx,
                 }}
               >
-                Pick one from gallery
+                Our AI will match your face and pick your photos quickly
               </StyledText>
-            </TouchableOpacity>
-            <View style={{ height: dimensions[4] }} />
+            </View>
+            <View style={{ gap: dimensions[5] }}>
+              <PrimaryButton
+                isDisabled={checkFaceAvailablity}
+                label="Take a selfie"
+                size="lg"
+                icon={
+                  <Image
+                    source={require('@assets/images/aiphotopicker/camera-blank.png')}
+                    style={{
+                      width: dimensions[4],
+                      aspectRatio: 1,
+                      tintColor: colors.background.white,
+                    }}
+                  />
+                }
+                onPress={openCamera}
+              />
+              <Pressable
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: dimensions[2],
+                }}
+                onPress={openImagePicker}
+              >
+                <Image
+                  source={require('@images/common/gallery.webp')}
+                  style={{ width: dimensions[4], height: dimensions[4] }}
+                />
+                <StyledText
+                  style={{
+                    color: colors.primary.yaleBlue,
+                  }}
+                >
+                  Pick one from gallery
+                </StyledText>
+              </Pressable>
+            </View>
           </View>
         )}
       </View>
-      <View style={{ width: '100%', alignItems: 'center' }}>
+      <View
+        style={{
+          paddingHorizontal: dimensions[5],
+          paddingBottom: dimensions[6],
+          gap: dimensions[4],
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            padding: dimensions[4],
-            alignSelf: 'flex-start',
+            gap: dimensions[2],
           }}
         >
-          <DisableIcon color={colors.primary.yaleBlue} size={16} />
+          <DisableIcon color={colors.typography.blueDisabled_2} size={16} />
           <StyledText
+            variant="b2-m"
             style={{
               color: colors.typography.onyx,
-              marginLeft: dimensions[2],
-              flexShrink: 1,
+              flex: 1,
             }}
           >
             Your photos are not stored on schmooze
           </StyledText>
         </View>
-        <View
-          style={{
-            height: 1,
-            backgroundColor: colors.divider.dividerBlueDiv,
-            width: '95%',
-            alignSelf: 'center',
-          }}
-        />
+        <Divider color={colors.divider.dividerBlueDiv} />
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            padding: dimensions[4],
-            alignSelf: 'flex-start',
+            gap: dimensions[2],
           }}
         >
           <DeleteIcon
-            color={colors.primary.yaleBlue}
+            color={colors.typography.blueDisabled_2}
             fillColor={colors.common.transparent}
             size={dimensions[4]}
           />
           <StyledText
+            variant="b2-m"
             style={{
               color: colors.typography.onyx,
-              marginLeft: dimensions[2],
-              flexShrink: 1,
+              flex: 1,
             }}
           >
             Your sample photo will not be used on your profile.
@@ -526,12 +571,13 @@ const AiPhotoPickerInstructions: React.FC = () => {
         </View>
         <View
           style={{
+            paddingTop: 4,
+            justifyContent: 'center',
             flexDirection: 'row',
             alignItems: 'center',
-            marginBottom: dimensions[4],
           }}
         >
-          <StyledText style={{ color: colors.primary.yaleBlue }}>
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
             Learn more
           </StyledText>
           <FastImage

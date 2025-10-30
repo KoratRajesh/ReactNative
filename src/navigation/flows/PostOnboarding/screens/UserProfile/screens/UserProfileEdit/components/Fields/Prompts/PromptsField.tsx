@@ -262,6 +262,7 @@ const PromptsField = (props, ref) => {
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
+          showAiMode
           showAddBio={isBioAdded}
           onSelect={selectPromtTypeCloseSheet}
         />
