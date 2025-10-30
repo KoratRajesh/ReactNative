@@ -2,6 +2,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
+import React from 'react';
 
 const ArrowDownIcon = ({
   color = colors.semantics.cinnamonRedRed_1,
@@ -25,4 +26,4 @@ const ArrowDownIcon = ({
     </Svg>
   </View>
 );
-export default ArrowDownIcon;
+export default React.memo(ArrowDownIcon);

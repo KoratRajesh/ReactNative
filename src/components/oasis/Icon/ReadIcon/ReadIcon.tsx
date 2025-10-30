@@ -1,4 +1,5 @@
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 const ReadIcon = () => {
@@ -15,4 +16,4 @@ const ReadIcon = () => {
   );
 };
 
-export default ReadIcon;
+export default React.memo(ReadIcon);

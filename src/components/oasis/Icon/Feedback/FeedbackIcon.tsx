@@ -2,6 +2,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
 import { View } from 'react-native';
 import { colors } from '@foundation';
+import React from 'react';
 
 const FeedbackIcon = ({ color = colors.common.white, size = 17 }: Props) => {
   return (
@@ -28,4 +29,4 @@ const FeedbackIcon = ({ color = colors.common.white, size = 17 }: Props) => {
     </View>
   );
 };
-export default FeedbackIcon;
+export default React.memo(FeedbackIcon);

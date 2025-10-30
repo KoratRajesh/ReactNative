@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@foundation';
+import React from 'react';
 
 const PauseIcon = ({ color = colors.common.white, size = 16 }) => {
   return (
@@ -13,4 +14,4 @@ const PauseIcon = ({ color = colors.common.white, size = 16 }) => {
   );
 };
 
-export default PauseIcon;
+export default React.memo(PauseIcon);

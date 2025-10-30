@@ -7,6 +7,7 @@ import type { Props } from '../types';
 import Show from '../../Show';
 import { animatedIconPropAdapter } from '@utils';
 import { useAnimatedIconColor } from '@providers';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -148,4 +149,4 @@ const AnimatedIconPaths = () => {
   );
 };
 
-export default ReplyIcon;
+export default React.memo(ReplyIcon);

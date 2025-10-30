@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -135,4 +136,4 @@ const AnimatedIconPath = () => {
     />
   );
 };
-export default EditIcon;
+export default React.memo(EditIcon);

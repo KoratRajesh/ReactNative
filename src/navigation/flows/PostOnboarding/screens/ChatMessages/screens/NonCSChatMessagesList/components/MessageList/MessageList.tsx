@@ -66,7 +66,7 @@ const MessageItem = React.memo<{
   _aiHelperCallback: Props['_aiHelperCallback'];
   openReportSheets: (messageId: string) => void;
   onClickAppAction: (action: string) => void;
-  onRetry: () => Promise<void>;
+  onRetry?: () => Promise<void>;
   onPressReply: (parentMessageId: string) => void;
 }>(
   ({
@@ -91,7 +91,6 @@ const MessageItem = React.memo<{
     _aiHelperCallback,
     openReportSheets,
     onClickAppAction,
-    onRetry,
     onPressReply,
   }) => {
     const jsonMessage = useMemo(
@@ -215,7 +214,6 @@ const MessageItem = React.memo<{
             onClickAppAction={onClickAppAction}
             onPressReply={pressReply}
             onReportProfile={openReportSheets}
-            onRetry={onRetry}
           />
         )}
         <Message
@@ -233,7 +231,6 @@ const MessageItem = React.memo<{
           onClickAppAction={onClickAppAction}
           onPressReply={pressReply}
           onReportProfile={openReportSheets}
-          onRetry={onRetry}
         />
         {'type' in jsonMessage &&
         jsonMessage.type === 'matchCompatibility' &&
@@ -419,33 +416,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       );
     }, []);
 
-    // const listFooterComponent = () => {
-    //   const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
-
-    //   return (
-    //     <Show when={isFetching}>
-    //       <View>
-    //         <ActivityIndicator
-    //           color={colors.typography.vampireBlack}
-    //           style={styles.spinnerWrapper}
-    //         />
-    //         <Show when={isLastMessageVisible}>
-    //           <Message
-    //             avatarUrl={avatarUrl}
-    //             chatRoomId={chatRoomId}
-    //             data={lastMessage!}
-    //             isDeletedChatroom={chatroom?.isDeleted ?? false}
-    //             otherUserName={otherUserName ?? ''}
-    //             selfUserId={selfId}
-    //             onClickAppAction={onClickAppAction}
-    //             // eslint-disable-next-line @typescript-eslint/no-empty-function
-    //             onRetry={async () => {}}
-    //           />
-    //         </Show>
-    //       </View>
-    //     </Show>
-    //   );
-    // };
     const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
     const isDeleted =
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
@@ -498,9 +468,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       );
     }, [readReceiptOption, showReceiptNudgeOnLastMsg]);
 
-    const onRetry = async () => {
-      console.log('retry');
-    };
     const onPressReply = useCallback(
       (parentMessageId: string) => {
         if (parentMessageId != '') {
@@ -552,7 +519,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             usermatchType={usermatchType}
             onClickAppAction={onClickAppAction}
             onPressReply={onPressReply}
-            onRetry={onRetry}
           />
         );
       },
@@ -684,18 +650,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         });
     }, [appState, chatRoomId, mutate]);
 
-    //     setChatMessages(parsedMessages);
-    //     setIsLoadingFromDB(false);
-    //   },
-    //   [
-    //     lastReadTime,
-    //     selfId,
-    //     configData?.isReadReceiptFeatureEnabled,
-    //     database,
-    //     chatroom?.createdOn,
-    //   ]
-    // );
-
     if (!messages) {
       return (
         <View
@@ -787,12 +741,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     usermatchType={usermatchType}
                     onPressReply={() => {}}
                     onReportProfile={openReportSheets}
-                    onClickAppAction={() => {
-                      console.log('on retry');
-                    }}
-                    onRetry={async () => {
-                      console.log('on retry');
-                    }}
                   />
                 </Show>
               </View>

@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { AnimatedIconPathProps, IconPathProps, Props } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -151,4 +152,4 @@ const AnimatedIconPath = ({
   );
 };
 
-export default BookmarkIcon;
+export default React.memo(BookmarkIcon);

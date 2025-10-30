@@ -1,6 +1,7 @@
 import { Props } from '../types';
 import { colors } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
+import React from 'react';
 
 const TimerIcon = ({
   color = colors.typography.vampireBlack,
@@ -37,4 +38,4 @@ const TimerIcon = ({
     />
   </Svg>
 );
-export default TimerIcon;
+export default React.memo(TimerIcon);

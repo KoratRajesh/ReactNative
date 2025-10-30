@@ -1,3 +1,4 @@
+import React from 'react';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 const BirthdayIcon = (props) => (
   <Svg fill="none" height={30} viewBox="0 0 29 30" width={29} {...props}>
@@ -68,4 +69,4 @@ const BirthdayIcon = (props) => (
     </Defs>
   </Svg>
 );
-export default BirthdayIcon;
+export default React.memo(BirthdayIcon);

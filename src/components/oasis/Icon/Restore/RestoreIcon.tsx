@@ -8,6 +8,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { useAnimatedIconColor } from '@providers';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import Show from '../../Show';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -148,4 +149,4 @@ const AnimatedIconPath = () => {
   );
 };
 
-export default RestoreIcon;
+export default React.memo(RestoreIcon);

@@ -2,6 +2,7 @@ import { Path } from 'react-native-svg';
 import Svg from 'react-native-svg';
 import { colors } from '@foundation';
 import { Props } from '../types';
+import React from 'react';
 
 const LinkIcon = ({
   color = colors.common.white,
@@ -21,4 +22,4 @@ const LinkIcon = ({
   );
 };
 
-export default LinkIcon;
+export default React.memo(LinkIcon);

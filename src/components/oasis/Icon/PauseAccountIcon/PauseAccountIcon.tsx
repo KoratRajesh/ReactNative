@@ -1,4 +1,5 @@
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
@@ -54,4 +55,4 @@ const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
   );
 };
 
-export default PauseAccountIcon;
+export default React.memo(PauseAccountIcon);
