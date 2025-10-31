@@ -14,6 +14,7 @@ export interface UserLocationApiPayload {
     location_lon: number;
     is_onboarding: boolean;
     onboarding_status?: string;
+    is_location_mocked?: boolean;
   };
   authToken: string;
 }

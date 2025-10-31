@@ -6,7 +6,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 import {
-  BaseButton,
+  PrimaryButton,
   OutlinedText,
   ProfileBoostIcon,
   StyledText,
@@ -75,14 +75,7 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
     return () => progressAnim.stopAnimation();
   }, [progressAnim, isFirstCard]);
   return (
-    <CardFrame
-      extraStyles={{
-        borderWidth: 0,
-        alignContent: 'center',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <CardFrame extraStyles={{ borderWidth: 0 }}>
       <LinearGradient
         colors={['#031418', '#031418', '#031418', '#031418']}
         locations={[0, 0.6, 0.7, 1]}
@@ -92,10 +85,9 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 8,
           width: '100%',
           justifyContent: 'space-between',
-          paddingHorizontal: 16,
+          paddingHorizontal: 12,
         }}
       >
         <FastImage
@@ -138,7 +130,6 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
           flexDirection: 'column',
           alignContent: 'center',
           justifyContent: 'center',
-          width: '100%',
           alignSelf: 'center',
         }}
       >
@@ -162,10 +153,10 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
           {'Get more Visibility -> Likes -> Matches'}
         </StyledText>
         <View style={{ height: dimensions[8] }} />
-        <BaseButton
+        <PrimaryButton
           icon={<ProfileBoostIcon />}
-          label="Boost now for 1 hour"
-          size="mdStreach"
+          label="Boost now for 6 hours"
+          size="lg"
           onPress={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MemeCard,
@@ -234,6 +225,7 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
         visible={isActivateBoostModalVisible}
       >
         <ActivateBoostModal
+          source="Boost Profile Meme Intro Card"
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
             setIsBoostActivationModalVisible(true);

@@ -115,3 +115,6 @@ export { default as LanguageIcon } from './LanguageIcon';
 export { default as ReloadIcon } from './Reload';
 export * from './Send';
 export { default as ProfileBoostIcon } from './ProfileBoostIcon';
+
+export { default as PlusWithBgIcon } from './PlusWithBg';
+export * from './utils';

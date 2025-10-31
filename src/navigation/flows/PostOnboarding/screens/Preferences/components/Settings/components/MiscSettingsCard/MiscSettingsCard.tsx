@@ -8,9 +8,9 @@ import styles from './styles';
 const MiscSettingsCard = () => {
   return (
     <View style={styles.wrapper}>
-      <PauseAccountTile />
-      <Divider color={colors.divider.dividerWhiteDiv} />
       <ReadReceiptsTile />
+      <Divider color={colors.divider.dividerWhiteDiv} />
+      <PauseAccountTile />
     </View>
   );
 };

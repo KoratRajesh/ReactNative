@@ -4,11 +4,19 @@ import { Dimensions, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
+const dot_color = '#5DD8A0';
 const { width } = Dimensions.get('window');
 const NUM_COLUMNS = 2;
 const ITEM_WIDTH = (width - 58) / NUM_COLUMNS;
 
 const styles = StyleSheet.create({
+  actionModal: { flex: 1 },
+  activeIndicatorDot: {
+    aspectRatio: 1,
+    backgroundColor: dot_color,
+    borderRadius: borderRadii.full,
+    height: 5,
+  },
   arcWrap: {
     height: dimensions[14],
     position: 'absolute',
@@ -46,12 +54,33 @@ const styles = StyleSheet.create({
     left: dimensions[3],
     position: 'absolute',
   },
+  blurViewWrap: {
+    backgroundColor: colors.common.black + convertBase100ToHex(24),
+    gap: dimensions[2],
+    padding: dimensions[3],
+    paddingTop: dimensions[1.5],
+  },
   blurredImage: {
     aspectRatio: 159 / 250,
     borderRadius: 12,
     overflow: 'hidden',
     width: ITEM_WIDTH,
   },
+  boostIcon: {
+    aspectRatio: 1,
+    height: dimensions[7],
+  },
+  boostInfo: { color: colors.typography.onyx, flex: 1 },
+  boostInfoHeader: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginTop: dimensions[2],
+    padding: dimensions[2],
+  },
+  boostInfoHeaderInside: { flexDirection: 'row', gap: 2 },
   bottomInfo: { alignItems: 'center', gap: 32 },
   buttonWrapper: {
     alignItems: 'center',
@@ -75,6 +104,9 @@ const styles = StyleSheet.create({
   },
   chipText: { color: colors.monoVariants.chillGrey_5 },
   footerInfo: { color: colors.typography.onyx, flex: 1 },
+  fullScreenOverlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
   getProfilesWrap: { alignItems: 'center', gap: 12, height: 80 },
   getShortcut: { alignItems: 'center', gap: 12 },
   gradient: {
@@ -196,6 +228,7 @@ const styles = StyleSheet.create({
     height: 16,
   },
   matchText: { color: colors.background.tidalGreen },
+  nameAge: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   nameMatchInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -204,6 +237,12 @@ const styles = StyleSheet.create({
   notifyMeWrap: { alignSelf: 'center', width: 180 },
   photo1: { transform: [{ rotate: '-8deg' }] },
   photo2: { transform: [{ rotate: '8deg' }] },
+  plusWrapper: {
+    bottom: 8,
+    left: 22,
+    position: 'absolute',
+    zIndex: 2,
+  },
   profileImage: {
     height: '100%',
     width: '100%',
@@ -262,12 +301,31 @@ const styles = StyleSheet.create({
     height: dimensions[22],
     position: 'absolute',
   },
+  shortcutIcon: {
+    aspectRatio: 1,
+    height: dimensions[7],
+  },
   shortcutIntroLottie: {
     bottom: dimensions[25],
     height: dimensions[40],
     width: '100%',
   },
   swipeMore: { color: colors.typography.onyx, textAlign: 'center' },
+  tagItem: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black + convertBase100ToHex(36),
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[1],
+  },
+  tagItemNotFirst: {
+    marginLeft: dimensions[2],
+  },
+  tagText: {
+    color: colors.common.white,
+  },
   titleInfo: { gap: 8, width: '100%' },
   tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,
@@ -275,6 +333,14 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[3],
   },
+  viewBoost: {
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  viewBoostText: { color: colors.primary.yaleBlue },
   wrapper: {
     flex: 1,
   },

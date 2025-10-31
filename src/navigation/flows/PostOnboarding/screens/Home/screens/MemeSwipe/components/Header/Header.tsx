@@ -163,6 +163,12 @@ const Header = () => {
               }
             >
               <TopNavIconButton
+                hitSlop={{
+                  top: dimensions[2],
+                  bottom: dimensions[2],
+                  left: dimensions[2],
+                  right: dimensions[2],
+                }}
                 icon={
                   <View>
                     <BellIcon color={colors.primary.yaleBlue} size={20} />
@@ -197,6 +203,12 @@ const Header = () => {
         </Show>
 
         <TopNavIconButton
+          hitSlop={{
+            top: dimensions[2],
+            bottom: dimensions[2],
+            left: dimensions[2],
+            right: dimensions[2],
+          }}
           icon={
             <PreferenceIcon
               color={colors.primary.yaleBlue}

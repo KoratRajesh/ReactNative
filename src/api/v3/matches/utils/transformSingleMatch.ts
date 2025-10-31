@@ -3,8 +3,16 @@ import { MatchProfile, MatchRaw } from '../types';
 import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 
 const transformSingleMatch = (match: MatchRaw): MatchProfile => {
-  const { match_details, match_user_actions, other_user_profile } = match;
+  const {
+    match_details,
+    match_user_actions,
+    other_user_profile,
+    boost_nudge_meta,
+  } = match;
   const transformedMatch: MatchProfile = {
+    boostNudgeMeta: {
+      shouldNudge: boost_nudge_meta?.should_nudge ?? false,
+    },
     pokeSuggestionMeta: match.poke_suggestion_meta
       ? {
           lastViewedStr: match.poke_suggestion_meta.last_viewed_str,
@@ -181,6 +189,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       work: other_user_profile.work,
       likeabilityPercentage: other_user_profile?.likeability_percentage,
       matchActionOnUserCount: other_user_profile?.match_action_on_user_count,
+      bestMatchText: other_user_profile?.best_match_text,
     },
     matchUserActions: match_user_actions
       ? {

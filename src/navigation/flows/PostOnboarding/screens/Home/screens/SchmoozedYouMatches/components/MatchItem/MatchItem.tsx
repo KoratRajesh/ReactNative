@@ -7,10 +7,9 @@ import Animated, {
 import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import { Image, View } from 'react-native';
 import { LockIcon, Show, StyledText } from '@components';
-import { borderRadii, colors, gradients } from '@foundation';
+import { borderRadii, colors } from '@foundation';
 import { useEffect, useMemo } from 'react';
 
-import MatchAction from '../MatchAction';
 import MatchMetaData from '../MatchMetaData';
 import type { Props } from './types';
 import { convertBase100ToHex } from '@utils';
@@ -38,18 +37,9 @@ const MatchItem = ({
     : item.matchUserActions.pokeNote || ''; //ui of poke is same as complement so using the same variable
   const isVerified = item.otherUserProfile.isProfileVerified;
   const isCrushMatch = !!item.inviteYourCrushDetails;
-  const crushText =
-    item.inviteYourCrushDetails?.inviteUserType === 'INVITEE'
-      ? '♥️ Your crush'
-      : '♥️ Has a crush on you';
 
   const hasUserAction =
     (isSuperliked || isComplimented || isCrushMatch || isPoke) && !isLocked;
-  const gradientColors = isCrushMatch
-    ? [colors.semantics.aquaGreen, colors.semantics.aquaGreen]
-    : isSuperliked
-    ? gradients.extraDarkBlue
-    : [colors.common.white, colors.common.white];
 
   const imageSource: FastImageProps['source'] = useMemo(() => {
     return { uri: item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '' };
@@ -96,11 +86,11 @@ const MatchItem = ({
     <View
       style={[
         styles.wrapper,
-        { marginLeft: flattenedIndex % 2 === 0 ? 20 : 8 },
+        { marginLeft: flattenedIndex % 2 === 0 ? 17 : 20 },
       ]}
     >
       <Animated.View style={[styles.animatedWrapper, animatedStyles]}>
-        <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
+        <View style={styles.insideWrap}>
           <Show
             when={!isLocked}
             fallback={
@@ -110,39 +100,23 @@ const MatchItem = ({
               />
             }
           >
-            <FastImage
-              source={imageSource}
-              style={[
-                styles.media,
-                styles.topRadius,
-                hasUserAction ? null : styles.bottomRadius,
-              ]}
-            />
+            <FastImage source={imageSource} style={styles.media} />
           </Show>
 
           <View style={styles.metaDataWrapper}>
             <Show when={!isLocked}>
               <MatchMetaData
+                compliment={compliment}
                 dob={item.otherUserProfile.dob}
+                hasUserAction={hasUserAction}
                 humorMatchPercentage={item.matchDetails.humorMatchPercentage}
+                isSuperLiked={isSuperliked}
                 isVerified={isVerified}
                 name={item.otherUserProfile.firstName}
               />
             </Show>
           </View>
         </View>
-        <Show when={hasUserAction}>
-          <View style={styles.matchActionWrapper}>
-            <MatchAction
-              compliment={compliment}
-              crushText={crushText}
-              gradientColors={gradientColors}
-              isCrushMatch={isCrushMatch}
-              isPoke={isPoke}
-              isSuperLiked={isSuperliked}
-            />
-          </View>
-        </Show>
         <Show when={!isLocked}>{tagToRender}</Show>
       </Animated.View>
     </View>

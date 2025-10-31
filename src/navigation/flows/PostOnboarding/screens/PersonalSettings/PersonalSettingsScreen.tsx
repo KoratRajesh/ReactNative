@@ -178,6 +178,12 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             <TopNavIconButton
               icon={<BackWithShaftIcon size={dimensions[5]} />}
               size="md"
+              hitSlop={{
+                top: dimensions[2],
+                bottom: dimensions[2],
+                left: dimensions[2],
+                right: dimensions[2],
+              }}
               onPress={navigateToPreviousScreen}
             />
             <OutlinedText variant="h2-pro">Settings</OutlinedText>

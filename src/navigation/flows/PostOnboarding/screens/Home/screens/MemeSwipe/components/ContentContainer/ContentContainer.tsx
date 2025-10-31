@@ -7,6 +7,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMatchEquationQuery,
   usePendingMatches,
   useScreenshotMemeMutation,
@@ -85,6 +86,7 @@ const ContentContainer = ({
   const { data: pendingMatchData } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
+  const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
     if (!data) return [];
     return data.list;
@@ -138,6 +140,7 @@ const ContentContainer = ({
         eventType: EventEnum.freeComplimentCard,
         eventName: 'Appeared',
       });
+      processNextIntervention();
       initData({
         freeComplimentCardShownCount: shownCount + 1,
         freeComplimentCardShownDate: todayDateString,
@@ -412,6 +415,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'poke_intro_card') {
         //
+      } else if (bucket === 'boost_intro_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -453,7 +458,8 @@ const ContentContainer = ({
           args.data.bucket === 'profile_rating_intro_card' ||
           args.data.bucket === 'shortcut_intro_card' ||
           args.data.bucket === 'expand_match_filter_card' ||
-          args.data.bucket === 'poke_intro_card'
+          args.data.bucket === 'poke_intro_card' ||
+          args.data.bucket === 'boost_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

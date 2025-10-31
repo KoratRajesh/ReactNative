@@ -45,9 +45,11 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useInterventionQueue,
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useShortcutTabVisible,
+  useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
@@ -65,7 +67,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
 import { colors } from '@foundation';
-
+import { primitiveStorage } from '@storage';
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -78,6 +80,14 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const HomeScreen = ({ navigation }: Props) => {
+  useSwipeableMemesListener({
+    onDataChange: (data) => {
+      if (data) {
+        primitiveStorage.set('SWIPEABLE_MEMES_DATA', JSON.stringify(data));
+      }
+    },
+    debounceMs: 50, // Prevent duplicate calls within 50ms
+  });
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
@@ -106,6 +116,8 @@ const HomeScreen = ({ navigation }: Props) => {
       emailNotificationMeta: data.emailNotificationMeta,
     }),
   });
+
+  const { processNextIntervention } = useInterventionQueue();
 
   const { mutateAsync } = useInitDataMutation({});
 
@@ -149,6 +161,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const { data: interventionData } = useInterventionDataQuery();
   const onDismissRatingReview = () => {
+    processNextIntervention();
     ratingReviewRef.current?.dismiss();
   };
 
@@ -161,6 +174,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const onPressBack = (shouldDismiss: boolean) => {
     if (shouldDismiss) {
+      processNextIntervention();
       ratingReviewRef.current?.dismiss();
     }
     setTimeout(
@@ -275,31 +289,23 @@ const HomeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-
+  const timeout = useRef<number | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
+    if (timeout.current) {
+      clearTimeout(timeout.current);
+    }
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
       return;
     }
-
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FcmRegisterRequest,
-      eventName: 'notification register token refresh call',
-      properties: {
-        file: 'HomeScreen.tsx:306',
-        payload: {
-          authToken,
-          isNotificationEnabled: status === 'GRANTED' ? true : false,
-        },
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    timeout.current = setTimeout(async () => {
+      await NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED' ? true : false,
+        authToken,
+      });
+    }, 1000 * 15);
+  }, [authToken]);
 
   const { data: userInfo } = useUserDetailsQuery();
   const isProfileNotCompleted =
@@ -307,6 +313,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     updateFCMToken();
+    () => clearTimeout(timeout.current);
   }, [updateFCMToken]);
 
   useEffect(() => {
@@ -580,6 +587,7 @@ const HomeScreen = ({ navigation }: Props) => {
           <ChatInterventionContent
             closeModal={() => {
               setShowChatIntervention(false);
+              processNextIntervention();
             }}
             routeToChatroom={(chatroom) => {
               setShowChatIntervention(false);
@@ -600,6 +608,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <EditProfileIntervention
             onClickEdit={() => {
+              processNextIntervention();
               setEditProfileModal(false);
               logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
@@ -608,6 +617,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              processNextIntervention();
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
@@ -622,6 +632,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <UpdateProfileIntervention
             onClickEdit={() => {
+              processNextIntervention();
               setIsMemeSwipesEditModalOpen(false);
               logProfileInterventionEvent('100_meme_swipe', 'click');
               navigation.navigate('UserProfile', {
@@ -630,6 +641,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              processNextIntervention();
               setIsMemeSwipesEditModalOpen(false);
               logProfileInterventionEvent('100_meme_swipe', 'cross');
             }}
@@ -639,12 +651,13 @@ const HomeScreen = ({ navigation }: Props) => {
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
+            onClose={() => {
+              processNextIntervention();
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
-              }))
-            }
+              }));
+            }}
           />
         </Modal>
         <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
@@ -666,6 +679,7 @@ const HomeScreen = ({ navigation }: Props) => {
           ref={secureEmailSheetRef}
           onDismiss={() => {
             updateNotificationTimeStamp();
+            processNextIntervention();
           }}
         >
           <SecureEmailSheet
@@ -687,6 +701,7 @@ const HomeScreen = ({ navigation }: Props) => {
           ref={mailPromptSheetRef}
           onDismiss={() => {
             updateNotificationTimeStamp();
+            processNextIntervention();
           }}
         >
           <MailNotificationPromptSheet
@@ -706,7 +721,12 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </BottomSheet>
-        <BottomSheet ref={successSheetRef}>
+        <BottomSheet
+          ref={successSheetRef}
+          onDismiss={() => {
+            processNextIntervention();
+          }}
+        >
           <EmailSuccessSheet
             successEmailText={successEmailText}
             onSuccess={() => successSheetRef.current?.dismiss()}
@@ -718,6 +738,7 @@ const HomeScreen = ({ navigation }: Props) => {
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
           onDismiss={() => {
+            processNextIntervention();
             setShowPauseModal(false);
           }}
         />
@@ -726,7 +747,10 @@ const HomeScreen = ({ navigation }: Props) => {
         <VerifiedFilterModal
           name={verifiedModalData.name}
           photoUrl={verifiedModalData.photoUrl}
-          onClose={() => verifiedRef.current?.dismiss()}
+          onClose={() => {
+            processNextIntervention();
+            verifiedRef.current?.dismiss();
+          }}
         />
       </BottomModal>
     </>

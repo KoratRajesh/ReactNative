@@ -241,6 +241,7 @@ class AnalyticsManager {
       [AdjustEventTokenEnum.AppInstalled]: '5dmrcg',
       [AdjustEventTokenEnum.MaleUserSignedUp]: 'g5jcfe',
       [AdjustEventTokenEnum.FemaleUserSignedUp]: '6ev89a',
+      [AdjustEventTokenEnum.Purchase]: '7byeuo',
     };
     const event = new AdjustEvent(eventNameToTokenMap[eventName]);
     if (properties) {
@@ -289,6 +290,7 @@ export enum AdjustEventTokenEnum {
   FirstMemeSwipeFemale = 'First Meme Swipe - Female',
   MaleUserSignedUp = 'Male User Signed Up',
   FemaleUserSignedUp = 'Female User Signed Up',
+  Purchase = 'Purchase',
 }
 
 export default AnalyticsManager;

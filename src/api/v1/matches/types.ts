@@ -40,6 +40,9 @@ interface ReactToMatchData {
   complimentBuyDropOffNudgeMeta?: {
     nudgeShown: boolean;
   };
+  boostNudgeMeta?: {
+    boostNudgeFlag: boolean;
+  };
   screenTimeMs?: number;
 }
 
@@ -92,6 +95,9 @@ interface ReactToMatchAPIRawPayload {
   };
   compliment_buy_drop_off_nudge_meta?: {
     nudge_shown: boolean;
+  };
+  boost_nudge_meta?: {
+    boost_nudge_flag: boolean;
   };
   screen_time_ms?: number;
 }

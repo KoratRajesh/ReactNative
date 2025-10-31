@@ -664,7 +664,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           </Show>
         </Pressable>
         <View style={{ flex: 1 }} />
-        <Pressable style={styles.menu} onPress={onPressMenu}>
+        <Pressable
+          style={styles.menu}
+          hitSlop={{
+            top: dimensions[2],
+            bottom: dimensions[2],
+            left: dimensions[3],
+            right: dimensions[3],
+          }}
+          onPress={onPressMenu}
+        >
           <MenuHorizontalIcon
             color={colors.primary.yaleBlue}
             size={dimensions[5]}

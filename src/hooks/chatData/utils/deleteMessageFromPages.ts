@@ -59,7 +59,7 @@ const deleteMessageFromPages = (messageId: string, pages: Message[][]) => {
        * If the updated/deleted message is topmost message and previous
        * message is timestamp, delete the previous message.
        */
-      if (prevMessage.type === 'dateStamp') {
+      if (prevMessage?.type === 'dateStamp') {
         updatedPages[prevMessagePageIndex] = updatedPages[
           prevMessagePageIndex
         ].filter((message, index) => {
@@ -91,8 +91,8 @@ const deleteMessageFromPages = (messageId: string, pages: Message[][]) => {
           updatedPages[nextMessagePageIndex][nextMessageIndex];
 
         if (
-          prevMessage.type === 'dateStamp' &&
-          nextMessage.type === 'dateStamp'
+          prevMessage?.type === 'dateStamp' &&
+          nextMessage?.type === 'dateStamp'
         ) {
           updatedPages[prevMessagePageIndex] = updatedPages[
             prevMessagePageIndex

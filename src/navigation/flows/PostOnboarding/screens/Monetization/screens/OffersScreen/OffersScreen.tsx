@@ -1,12 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  CrossIcon,
-  PrimaryButton,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import {
   AppState,
   AppStateStatus,
   Linking,
@@ -16,33 +9,44 @@ import {
   View,
 } from 'react-native';
 import {
-  PaymentPendingModal,
-  PaymentSuccessModal,
-} from '../Pricing/components';
-import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { PriceCardInfoProps, Props } from './types';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+  CrossIcon,
+  PrimaryButton,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import React from 'react';
-import { PurchasableGroupTypes } from '@types';
-import { getProducts } from 'react-native-iap';
+import {
+  PaymentPendingModal,
+  PaymentSuccessModal,
+} from '../Pricing/components';
+import { PriceCardInfoProps, Props } from './types';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchSingleFlowProducts,
+  useInterventionQueue,
+  usePurchaseDropOffMutation,
+} from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import OfferCountdown from './OfferCountdown';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { getUniqueSkusForFlow } from '../../utils';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
-import { useFocusEffect } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import React from 'react';
 import { debounce } from '@utils';
+import { getProducts } from 'react-native-iap';
+import { getUniqueSkusForFlow } from '../../utils';
+import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -79,7 +83,6 @@ const getMetaData = (
     source: meta.source,
   };
 };
-
 const OffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
   const isTimerOnTop = route.params.isTimerOnTop;
@@ -124,7 +127,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-
+  const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
   //   const unsubscribe = purchaseUpdatedListener((purchase) => {
@@ -138,6 +141,12 @@ const OffersScreen = ({ navigation, route }: Props) => {
   //     errorUnsubscribe.remove();
   //   };
   // }, []);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      processNextIntervention();
+    });
+    return listener;
+  }, [navigation, processNextIntervention]);
 
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -160,6 +169,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
         groupType: selectedBasePlan?.groupType,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
     openSuccessModal();
@@ -176,6 +186,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.groupType,
     selectedBasePlan?.validityCount,
     selectedBasePlan?.validityType,
+    selectedBasePlan?.price,
     stopLoading,
   ]);
 
@@ -219,6 +230,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -237,7 +249,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
-          flow_name: ProductFlow.PurchaseFlow,
+          flow_name: flowName,
           product_details: {
             base_plan_identifier: planDetails.basePlanIdentifier,
             is_offer: planDetails.isOffer,
@@ -252,12 +264,15 @@ const OffersScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
+      flowName,
       markPurchaseDropoff,
-      purchaseProducts,
+      purchaseProducts?.screenName,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,
@@ -287,6 +302,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
@@ -341,6 +357,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
         product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
         type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
         source: flowName,
+        price: selectedBasePlan?.price ?? 0,
       },
     });
   }, [
@@ -353,6 +370,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.abExperiment?.abExpVariant,
     selectedBasePlan?.abExperiment?.abPlatform,
     selectedBasePlan?.validityType,
+    selectedBasePlan?.price,
   ]);
 
   const onPressBuyButton = async () => {
@@ -503,6 +521,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
               product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
               type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
               source: flowName,
+              price: plan?.price ?? 0,
             },
           });
           setSelectedBasePlan(plan);

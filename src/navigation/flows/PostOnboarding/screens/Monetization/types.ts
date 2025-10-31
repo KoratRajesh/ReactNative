@@ -1,10 +1,12 @@
-import { IOfferFlow } from '@api/v1/products/types';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
+  ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
 } from '@types';
+
+import { IOfferFlow } from '@api/v1/products/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 
 const MonetizationFlowRoutes = ['Pricing', 'Offer'] as const;
 
@@ -32,6 +34,12 @@ type MonetizationFlowStackParamList = {
     flowName: ProductFlow;
     isTimerOnTop: boolean;
     source?: string;
+  };
+  ComboOfferScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: ComboOfferFlowSourceName;
   };
 };
 

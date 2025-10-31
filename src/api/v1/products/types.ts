@@ -254,6 +254,16 @@ export type TemplateDetailsRaw = {
     header_url?: string;
     offer_expiry_position?: string;
   };
+  products?: TemplateProductsDetailsRaw[];
+};
+
+export type TemplateProductsDetailsRaw = {
+  hero_asset_url: string;
+  product_name: string;
+  product_desc: string;
+  icon_asset_url: string;
+  includes__qty: number;
+  includes__unit: string;
 };
 
 export type ProductDetailsRaw = {
@@ -295,6 +305,8 @@ export type FlowScreenProductsResponse =
   CamelCasedPropertiesDeep<FlowScreenProductsResponseRaw>;
 export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;
 export type TemplateDetails = CamelCasedPropertiesDeep<TemplateDetailsRaw>;
+export type TemplateProductsDetails =
+  CamelCasedPropertiesDeep<TemplateProductsDetailsRaw>;
 
 export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
   FetchFlowProductsRawResponse['data']

@@ -1,6 +1,7 @@
+import type { JSX, ReactNode } from 'react';
+
 import { Compliment } from '@types';
 import { InviteYourCrushDetails } from '@api/v3/matches/types';
-import type { JSX, ReactNode } from 'react';
 import { SharedValue } from 'react-native-reanimated';
 
 export interface Props {

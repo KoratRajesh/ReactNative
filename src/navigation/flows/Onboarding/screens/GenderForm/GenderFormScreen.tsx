@@ -1,12 +1,16 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  PrimaryButton,
   CenterModal,
   CenterModalRef,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
 } from '@components';
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
+import {
+  checkHasDatingApps,
+  checkHasPremiumApps,
+} from '@utils/checkInstalledApps';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -24,7 +28,6 @@ import { GenderField } from '../NameGenderForm';
 import { ProfileProgressBar } from '../../components';
 import Toast from 'react-native-toast-message';
 import { View } from 'react-native';
-import { checkInstalledApps } from '@utils';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -146,19 +149,39 @@ const GenderFormScreen = ({ navigation }: Props) => {
           ? 'nonbinary_selected'
           : `${gender}_selected`.toLowerCase()
       );
-      checkInstalledApps().then((val) => {
+
+      checkHasDatingApps().then((val) => {
         if (val && gender != 'Non-Binary') {
-          if (val.length > 0) {
-            facebookMutate({ eventName: `${gender}_dating_apps_installed` });
+          if (val) {
+            facebookMutate({
+              eventName: `${gender}_other_dating_apps_installed`,
+            });
             AnalyticsManager.registerAdsEvent(
-              `${gender}_dating_apps_installed`
+              `${gender}_other_dating_apps_installed`
             );
           } else {
             AnalyticsManager.registerAdsEvent(
-              `${gender}_dating_apps_not_installed`
+              `${gender}_other_dating_apps_not_installed`
             );
             facebookMutate({
-              eventName: `${gender}_dating_apps_not_installed`,
+              eventName: `${gender}_other_dating_apps_not_installed`,
+            });
+          }
+        }
+      });
+      checkHasPremiumApps().then((val) => {
+        if (val && gender != 'Non-Binary') {
+          if (val) {
+            facebookMutate({ eventName: `${gender}_premium_apps_installed` });
+            AnalyticsManager.registerAdsEvent(
+              `${gender}_premium_apps_installed`
+            );
+          } else {
+            AnalyticsManager.registerAdsEvent(
+              `${gender}_premium_apps_not_installed`
+            );
+            facebookMutate({
+              eventName: `${gender}_premium_apps_not_installed`,
             });
           }
         }

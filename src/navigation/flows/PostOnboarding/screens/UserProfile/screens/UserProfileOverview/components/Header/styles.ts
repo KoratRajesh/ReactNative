@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   rightIconsWrapper: {
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[5],
   },
   screenWrap: {
     alignItems: 'flex-end',
@@ -46,6 +46,17 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[9],
+  },
+  screenWrap: {
+    alignItems: 'flex-end',
+    flex: 1,
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[9],
+  },
+  tipWrapper: {
+    alignSelf: 'flex-end',
+    right: dimensions[12],
   },
   tipWrapper: {
     alignSelf: 'flex-end',

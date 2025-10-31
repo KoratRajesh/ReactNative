@@ -320,6 +320,12 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
         >
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             onPress={() => {
               navigation.goBack();
             }}

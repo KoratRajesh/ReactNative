@@ -38,7 +38,6 @@ import {
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type { Props } from './types';
 import {
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
@@ -63,7 +62,9 @@ import {
 import { CreateHandleBottomSheet } from './components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
@@ -94,7 +95,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
-  const { openBoostProfile } = route.params;
+  const { openBoostProfile, showBoostPurchaseSuccess } = route.params;
   const { data: profileBoostData } = useProfileBoostQuery({});
   const [isBoostActivationModalVisible, setIsBoostActivationModalVisible] =
     useState(false);
@@ -246,13 +247,50 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       didBuySomething: boolean
     ) => {
       if (didBuySomething) {
-        setType(groupType);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
+        if (groupType === 'CMB__SCP_BSP') {
+          setTimeout(() => {
+            navigation.replace('Home', {
+              screen: 'Shortcut',
+              params: {
+                paymentSuccessGroupType: 'CMB__SCP_BSP',
+              },
+            });
+          }, 100);
+        } else {
+          setType(groupType);
+          setInvoiceTitle(label);
+          setIsInvoiceModalVisible(true);
+        }
       }
     },
-    []
+    [navigation]
   );
+
+  //boost payment success
+  const isProfileBoostActive =
+    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
+
+  const [
+    isPaymentSuccessInfoModalVisible,
+    setIsPaymentSuccessInfoModalVisible,
+  ] = useState(false);
+  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
+
+  const onTapClosePaymentSuccessInfoModal = () => {
+    setIsPaymentSuccessInfoModalVisible(false);
+    if (groupType === 'BOOST_PROFILE') {
+      if (!isProfileBoostActive) {
+        setIsActivateBoostModalVisible(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (showBoostPurchaseSuccess) {
+      setGroupType('BOOST_PROFILE');
+      setIsPaymentSuccessInfoModalVisible(true);
+    }
+  }, [groupType, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -447,6 +485,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const { mutate: boostProfile } = useBoostProfileMutation({});
 
+  const profileBoostActivatedSource = useRef('');
   const onClickBoostProfile = () => {
     if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
       setIsBoostProfileInfoModalVisible(true);
@@ -458,6 +497,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         },
       });
     } else {
+      profileBoostActivatedSource.current = 'profile_settings';
       setIsBoostActivationModalVisible(true);
       setTimeout(() => {
         boostProfile({});
@@ -560,7 +600,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </View>
             <SubscriptionBalanceNudges
               discount={offerdiscountPercentage}
-              discountAvailable={isOfferActive}
+              isOfferActive={isOfferActive}
               offerType={offerType}
               showChip={isIosSubscriptionOffersEnabled}
               onSuccess={onPaymentSuccess}
@@ -568,24 +608,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             {cardList}
             <FooterCard />
           </ScrollView>
-          <Show when={showDiscountOfferCard}>
-            <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
-              <DiscountOfferCard
-                discount={offerdiscountPercentage}
-                dismissModal={dismissDiscountOffer}
-                subTitle={
-                  offerEndTime ? (
-                    <Timer
-                      color={colors.background.tidalGreen}
-                      prefix="Ends in "
-                      timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={dismissDiscountOffer}
-                    />
-                  ) : null
-                }
-              />
-            </Pressable>
-          </Show>
           <Header opacity={opacity} />
           <Show when={!hasSeenIntro}>
             <View style={styles.overlay} />
@@ -613,9 +635,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onClose={() => {
               setIsInvoiceModalVisible(false);
               if (type === 'BOOST_PROFILE') {
-                setIsActivateBoostModalVisible(true);
+                if (!isProfileBoostActive) {
+                  setIsActivateBoostModalVisible(true);
+                }
               }
             }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isPaymentSuccessInfoModalVisible}
+        >
+          <PaymentSuccessInfoModal
+            groupType={groupType}
+            onClose={onTapClosePaymentSuccessInfoModal}
           />
         </Modal>
         <BottomSheet ref={ratingReviewRef}>
@@ -635,6 +669,24 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
+      <Show when={showDiscountOfferCard}>
+        <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
+          <DiscountOfferCard
+            discount={offerdiscountPercentage}
+            dismissModal={dismissDiscountOffer}
+            subTitle={
+              offerEndTime ? (
+                <Timer
+                  color={colors.background.tidalGreen}
+                  prefix="Ends in "
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={dismissDiscountOffer}
+                />
+              ) : null
+            }
+          />
+        </Pressable>
+      </Show>
       <Modal
         transparent
         animationType="fade"
@@ -647,6 +699,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               AnalyticsManager.logEvent({
                 eventType: EventEnum.ProfileBoostActivated,
                 eventName: 'Appeared',
+                properties: { source: profileBoostActivatedSource.current },
               });
               setIsBoostProfileInfoModalVisible(true);
             }, 700);
@@ -663,13 +716,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         />
       </Modal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isActivateBoostModalVisible}
       >
         <ActivateBoostModal
+          source={
+            showBoostPurchaseSuccess
+              ? 'Boost Upsell Nudge'
+              : 'Profile Landing Page'
+          }
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
+            profileBoostActivatedSource.current = 'activate_boost_popup';
             setIsBoostActivationModalVisible(true);
           }}
         />

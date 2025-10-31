@@ -26,6 +26,7 @@ interface Props {
   rematchInfo?: string;
   enableNewLongPressUi?: boolean;
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
+  readReceiptOption?: ReadReceiptOption;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
@@ -34,6 +35,14 @@ interface UserSentMessageWithGestureProps extends UserSentMessageProps {
   isDeletedChatroom?: boolean;
   enableNewLongPressUi?: boolean;
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
+  readReceiptOption?: ReadReceiptOption;
+}
+
+export interface ReadReceiptOption {
+  isPurchased: boolean;
+  actionTitle: string;
+  belowMsgTitle: string;
+  onPress: (from: 'msg' | 'popup') => void;
 }
 
 type NavigationProp = CompositeScreenProps<

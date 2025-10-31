@@ -1,5 +1,15 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import {
   BottomSheet,
   BottomSheetRef,
   PrimaryButton,
@@ -10,17 +20,6 @@ import {
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
-import {
   Header,
   LoaderModal,
   Pagination,
@@ -30,6 +29,7 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import type { Props, SelectedPlan } from './types';
 import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
 import { colors, dimensions } from '@foundation';
@@ -38,8 +38,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
-  useShortcutConfigInfo,
   usePurchaseDropOffMutation,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -54,10 +54,10 @@ import { getProducts } from 'react-native-iap';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
-import { useFocusEffect } from '@react-navigation/native';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -90,7 +90,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
-  const { eligiblePlans } = useShortcutConfigInfo();
+  const { eligiblePlans, isShortcutMinPostsInteracted } =
+    useShortcutConfigInfo();
   const formatProfiles = (profiles: ProductDetails[]): string => {
     const counts = profiles
       .map((p) => Number(p.labelCount))
@@ -126,7 +127,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return flowDetails
       .filter((item) => {
         if (item.screenName === 'PURCHASE_FLOW__SHORTCUT') {
-          return eligiblePlans.length > 0;
+          return eligiblePlans.length > 0 && isShortcutMinPostsInteracted;
         }
         return true;
       })
@@ -139,7 +140,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
               : item.productDetails,
         };
       });
-  }, [eligiblePlans, products?.data?.flowDetails]);
+  }, [
+    eligiblePlans,
+    isShortcutMinPostsInteracted,
+    products?.data?.flowDetails,
+  ]);
 
   const offerType = useMemo(
     () =>
@@ -221,18 +226,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
           ? {
               ...properties,
               source: route.params.source,
+              price: selectedPlans[index]?.productDetails?.price ?? 0,
             }
           : {
               source: route.params.source,
+              price: selectedPlans[index]?.productDetails?.price ?? 0,
             },
       });
     },
-    [route.params.source]
+    [index, route.params.source, selectedPlans]
   );
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
       const commonProps = {
+        screen,
         source: route.params.source,
         offerType,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
@@ -250,6 +259,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       offerType,
+      index,
+      purchaseProducts,
       route.params.source,
     ]
   );
@@ -295,6 +306,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
       const drop_off_type = fromClose
@@ -328,7 +340,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
-        markPurchaseDropoff({ payload: dropOffPayload });
+        if (!isPaymentInPending.current) {
+          markPurchaseDropoff({ payload: dropOffPayload });
+        }
       }
     },
     [
@@ -364,6 +378,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
+        isPaymentInPending.current = pending;
         debouncedDropOff(errorCode);
         stopLoading();
         if (pending) {
@@ -428,6 +443,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         source: route.params.source,
+        price: selectedPlans[index]?.productDetails?.price ?? 0,
       },
     });
     openSuccessModal();
@@ -578,6 +594,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           groupType: selectedPlans[index]?.productDetails?.groupType,
           product_sku_id: productDetails?.productSkuId,
           base_pkan_identifier: plan.basePlanIdentifier,
+          price: productDetails?.price ?? 0,
         });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
@@ -595,16 +612,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     },
     [index, logPurchaseScreenEvents, selectedPlans]
   );
-
-  const label = useMemo(() => {
-    return selectedPlans
-      ? selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.label === 'Days'
-          ? `Days of 2x Memes`
-          : selectedPlans[index]?.productDetails?.label
-        : ''
-      : '';
-  }, [index, selectedPlans]);
 
   useEffect(() => {
     if (userData?.pauseStatus) {
@@ -627,6 +634,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: id,
+      price: productDetails?.price ?? 0,
     });
     // const currentPlan = selectedPlans[index];
     if (productDetails?.type === 'SUBSCRIPTION') {
@@ -705,6 +713,44 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 500);
   }, [navigation, refetchProducts]);
 
+  const onSuccessRocketUpsell = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        purchaseTrackerRef.current = true;
+        if (navigation.canGoBack()) {
+          if (route.params.onSuccess) {
+            route.params.onSuccess(type, label, didBuyAnything);
+          }
+          navigation.goBack();
+        }
+      }
+    },
+    [navigation, route.params]
+  );
+
+  const onNudgeAppeared = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Appeared', {
+      nudge,
+    });
+  };
+
+  const onPressNudgeCard = (nudge: PurchasableGroupTypes) => {
+    logPurchaseScreenEvents('Upsell Nudge Clicked', {
+      nudge,
+    });
+    if (nudge === 'CMB__SCP_BSP') {
+      navigation.navigate('Monetization', {
+        screen: 'ComboOfferScreen',
+        params: {
+          groupType: 'CMB__SCP_BSP',
+          isSwipeable: false,
+          source: 'Purchase Page-Upsell Nudge',
+          onSuccess: onSuccessRocketUpsell,
+        },
+      });
+    }
+  };
+
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -722,12 +768,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
           panGestureHandlerProps={{
             activeOffsetX: [-10, 10],
           }}
-          renderItem={({ item }) => (
+          renderItem={({ item, index: ind }) => (
             <PricingItem
+              isScreenSelected={ind === index}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item?.productDetails}
               templateDetails={item.templateDetails}
+              onNudgeAppeared={onNudgeAppeared}
+              onPressNudgeCard={onPressNudgeCard}
               onSelectPlan={onSelectPlan}
             />
           )}
@@ -772,7 +821,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </View>
-      { (
+      {
         <View style={styles.buttonWrapper}>
           {purchaseProducts[index]?.offerExpiresAt &&
           offerEndTime > Date.now() ? (
@@ -848,7 +897,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             </Show>
           </View>
         </View>
-      )}
+      }
 
       {/* pending modal */}
       <PaymentPendingModal
@@ -934,11 +983,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </Modal>
 
       {selectedPlans[index] ? (
-        <Modal transparent visible={termsOfUseVisible}>
+        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
-            label={label}
             onClose={closeTermsOfUseModal}
           />
         </Modal>

@@ -92,6 +92,12 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
+            hitSlop={{
+              top: dimensions[2],
+              bottom: dimensions[2],
+              left: dimensions[2],
+              right: dimensions[2],
+            }}
             onPress={navigateToPrevScreen}
           />
           <View style={styles.headingWrapper}>

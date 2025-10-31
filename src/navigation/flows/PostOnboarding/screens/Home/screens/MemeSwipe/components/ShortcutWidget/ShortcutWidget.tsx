@@ -2,8 +2,8 @@ import { Pressable, View } from 'react-native';
 import {
   useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
-  useShortcutConfigInfo,
   usePendingMatches,
+  useShortcutConfigInfo,
 } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -33,7 +33,9 @@ const ShortcutWidget = ({
     : undefined;
 
   const isNotVisible =
-    (lastPage?.remainingSwipeCount ?? 0) > 0 || widgetDetails?.showWidget;
+    (lastPage?.remainingSwipeCount != null &&
+      lastPage.remainingSwipeCount >= 0) ||
+    widgetDetails?.showWidget;
 
   const isShortcutPurchased = useMemo(
     () => availableItems?.itemsAvailable?.shortcutProfile ?? 0 > 0,

@@ -14,16 +14,16 @@ const Header = ({
   navigateToPrevScreen,
   onTap0Count,
   eligibleForAiCompliment,
+  forPoke = false,
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(dimensions[12], top),
   };
   const { data: availableItems } = useFetchAvailableItems();
-  const totalCount =
-    availableItems && availableItems?.itemsAvailable.compliment >= 0
-      ? availableItems?.itemsAvailable.compliment
-      : 0;
+  const totalPoke = availableItems?.itemsAvailable?.poke ?? 0;
+  const totalCompliment = availableItems?.itemsAvailable?.compliment ?? 0;
+  const totalCount = forPoke ? totalPoke : totalCompliment;
 
   const onTapCOunt = () => {
     if (totalCount === 0) onTap0Count();
@@ -42,8 +42,12 @@ const Header = ({
           style={styles.countBg}
         />
         <FastImage
-          source={require('@images/match-recommendation-screen/thunder.webp')}
           style={styles.complimentIcon}
+          source={
+            forPoke
+              ? require('@images/poke/poke.webp')
+              : require('@images/match-recommendation-screen/thunder.webp')
+          }
         />
         <StyledText style={styles.countText} variant="b2-m">
           {`${totalCount}${totalCount > 0 ? ' left' : ''}`}
