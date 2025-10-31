@@ -74,7 +74,7 @@ function useChatListQuery({
 
       const query = createFirestoreQuery({
         chatListType,
-        userId: 156919,
+        userId,
         chatRoomType: chatRoomTypeValue,
       });
 
