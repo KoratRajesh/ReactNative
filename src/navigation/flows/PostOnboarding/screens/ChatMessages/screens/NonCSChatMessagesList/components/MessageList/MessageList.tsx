@@ -119,6 +119,12 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       messageSnapshotCache.current = newCache;
       return snapshot;
     };
+    useEffect(() => {
+      const messageList = Array.from(messages);
+      messageList[0] = { ...messageList[0] };
+      messageList[1] = { ...messageList[1] };
+      setMessages(messageList);
+    }, [lastReadTime]); // eslint-disable-line
 
     useEffect(() => {
       const messageObject = realm.objects('Message');
@@ -140,11 +146,12 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           Array.from(collection) as unknown as DBMessage[]
         );
         setMessages(snapshot);
-        if (appState === 'active')
+        if (appState === 'active') {
           mutate({
             chatRoomId: chatRoomId,
             isCustomerSupport: false,
           });
+        }
       });
       return () => filteredObjects.removeAllListeners();
     }, [appState, chatRoomId, mutate, realm]);
