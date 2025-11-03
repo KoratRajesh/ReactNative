@@ -93,7 +93,7 @@ const UserSentMessage = forwardRef<View, Props>(
       message.content,
       message.isDeleted,
       message.messageId,
-      message.meta.matchUserActions.compliments,
+      message.meta?.matchUserActions?.compliments,
       message.type,
       navigation,
     ]);
