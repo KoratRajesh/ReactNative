@@ -153,6 +153,7 @@ export type PostPurchaseDropOffPayload = BaseFetchPayload & {
 export type PurchaseDropOffPayload = {
   drop_off_type: number;
   flow_name: string;
+  other_user_id?: number;
   product_details: {
     base_plan_identifier: string;
     is_offer: boolean;

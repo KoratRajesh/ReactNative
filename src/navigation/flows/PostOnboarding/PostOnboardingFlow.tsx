@@ -2881,6 +2881,7 @@ const PostOnboardingFlow = () => {
       let isMatchUnread = false;
       let isFriendUnread = false;
       let isArchiveUnread = false;
+      let isBooUnread = false;
 
       for (const chatroom of chatrooms) {
         const lastMessageDetails = chatroom.lastMessageDetails;
@@ -2908,6 +2909,9 @@ const PostOnboardingFlow = () => {
             isFriendUnread = true;
           } else {
             isMatchUnread = true;
+            if (lastMessageDetails?.senderId === 18868) {
+              isBooUnread = true;
+            }
           }
         }
       }
@@ -2916,6 +2920,7 @@ const PostOnboardingFlow = () => {
           isArchiveUnread,
           isFriendUnread,
           isMatchUnread,
+          isBooUnread,
         };
       });
     },
@@ -2931,6 +2936,7 @@ const PostOnboardingFlow = () => {
     let isMatchUnread = false;
     let isFriendUnread = false;
     let isArchiveUnread = false;
+    let isBooUnread = false;
 
     for (const chatroom of chatrooms) {
       const lastMessageDetails = chatroom.lastMessageDetails;
@@ -2958,6 +2964,9 @@ const PostOnboardingFlow = () => {
           isFriendUnread = true;
         } else {
           isMatchUnread = true;
+          if (lastMessageDetails?.senderId === 18868) {
+            isBooUnread = true;
+          }
         }
       }
     }
@@ -2966,6 +2975,7 @@ const PostOnboardingFlow = () => {
         isArchiveUnread,
         isFriendUnread,
         isMatchUnread,
+        isBooUnread,
       };
     });
     messageObject.addListener(realmCallback);

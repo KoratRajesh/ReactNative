@@ -190,7 +190,7 @@ type PostOnboardingFlowStackParamList = {
     isOnboarding: boolean;
     freestyleCrop?: boolean;
   };
-  CameraCapture: { callback: (uri: string) => void };
+  CameraCapture: { callback: (uri: string) => void; compress?: number };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 

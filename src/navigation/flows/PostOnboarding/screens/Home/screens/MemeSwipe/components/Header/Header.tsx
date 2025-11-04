@@ -175,17 +175,24 @@ const Header = () => {
                     <Show when={hasUnreadNotifications}>
                       <View
                         style={{
-                          position: 'absolute',
-                          backgroundColor: colors.semantics.cinnamonRed,
-                          borderColor: colors.background.white,
-                          borderWidth: 1.2,
+                          aspectRatio: 1,
+                          backgroundColor: colors.background.white,
+                          borderRadius: borderRadii.full,
                           height: dimensions[3],
-                          width: dimensions[3],
-                          borderRadius: borderRadii['full'],
-                          top: -3,
+                          padding: 1.5,
+                          position: 'absolute',
                           right: -3,
+                          top: -3,
                         }}
-                      />
+                      >
+                        <View
+                          style={{
+                            backgroundColor: colors.semantics.cinnamonRed,
+                            borderRadius: borderRadii.full,
+                            flex: 1,
+                          }}
+                        />
+                      </View>
                     </Show>
                   </View>
                 }
