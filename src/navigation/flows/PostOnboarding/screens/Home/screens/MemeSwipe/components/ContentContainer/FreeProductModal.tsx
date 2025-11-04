@@ -1,19 +1,22 @@
+import { PrimaryButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { Action, FreeProductModalData } from './types';
-import { borderRadii, colors, dimensions } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
-import { PrimaryButton, StyledText } from '@components';
 import { View } from 'react-native';
+import { Action, FreeProductModalData } from './types';
 
 const FreeProductModal = React.memo(
   ({
     data,
     handleAction,
   }: {
-    data: FreeProductModalData;
+    data: FreeProductModalData | null;
     handleAction: (action?: Action) => void;
   }) => {
+    if (!data) {
+      return null;
+    }
     const { genericHeaderImage, title, info, button } = data;
     return (
       <LinearGradient

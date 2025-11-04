@@ -1,3 +1,8 @@
+import { StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { LinearGradient } from 'expo-linear-gradient';
+import LottieView from 'lottie-react-native';
 import React from 'react';
 import { View } from 'react-native';
 import {
@@ -6,18 +11,13 @@ import {
   Media,
   ProgressMetaCamelCase,
 } from './types';
-import FastImage from '@d11/react-native-fast-image';
-import LottieView from 'lottie-react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { StyledText } from '@components';
-import { LinearGradient } from 'expo-linear-gradient';
 
 const FirstProfileModal = React.memo(
   ({
     data,
     handleAction,
   }: {
-    data: FirstProfileModalData;
+    data: FirstProfileModalData | null;
     handleAction: (action: Action) => void;
   }) => {
     const renderHeader = (
@@ -83,14 +83,14 @@ const FirstProfileModal = React.memo(
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <FastImage
               source={{ uri: imageLeft }}
-              style={{ width: 48, height: 48, borderRadius: 20 }}
+              style={{ width: 48, height: 48, borderRadius: 24 }}
             />
             <FastImage
               source={{ uri: imageRight }}
               style={{
                 width: 48,
                 height: 48,
-                borderRadius: 20,
+                borderRadius: 24,
                 marginLeft: -dimensions[2],
               }}
             />
@@ -100,6 +100,9 @@ const FirstProfileModal = React.memo(
         return null;
       }
     };
+    if (!data) {
+      return null;
+    }
     const { title, subtitle, cta, imageLeft, imageRight, media, progressMeta } =
       data;
     return (

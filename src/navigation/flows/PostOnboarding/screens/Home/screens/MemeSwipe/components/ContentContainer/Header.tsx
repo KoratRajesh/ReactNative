@@ -1,9 +1,17 @@
 import {
+  BottomSheet,
   BottomSheetRef,
   ProgressBar,
   StyledText,
-  BottomSheet,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useToPokeProfiles, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useNavigation } from '@react-navigation/native';
+import { Logger } from '@utils';
+import { convertKeysToCamel } from '@utils/utility';
 import React, {
   forwardRef,
   useCallback,
@@ -14,8 +22,16 @@ import React, {
   useState,
 } from 'react';
 import { TouchableOpacity, View } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
+import { FreeProductModal } from '.';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
+import { NavigationProp } from '../../types';
+import BoostProfileWidget from '../BoostProfileWidget';
+import ShortcutWidget from '../ShortcutWidget';
+import AiProductModal from './AiProductModal';
+import FirstProfileModal from './FirstProfileModal';
 import { getSnapShotQuery } from './firestore';
-import { useToPokeProfiles, useUserDetailsQuery } from '@hooks';
 import {
   Action,
   AiProductCopilotModalData,
@@ -25,22 +41,6 @@ import {
   HeaderDataPropsRaw,
   actionTypeEnum,
 } from './types';
-import { EventRegister } from 'react-native-event-listeners';
-import { convertKeysToCamel } from '@utils/utility';
-import { borderRadii, colors, dimensions } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
-import { Logger } from '@utils';
-import FreeProductModal from './FreeProductModal';
-import FirstProfileModal from './FirstProfileModal';
-import AiProductModal from './AiProductModal';
-import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
-import BoostProfileWidget from '../BoostProfileWidget';
-import ShortcutWidget from '../ShortcutWidget';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../types';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 const Header = React.memo(
   forwardRef<{ handleMemeSwipe: () => void }>((props, ref) => {
     const navigation = useNavigation<NavigationProp>();
@@ -309,8 +309,7 @@ const Header = React.memo(
                   height: dimensions[5],
                   borderRadius: 10,
                   position: 'absolute',
-                  left: dimensions[5],
-                  top: dimensions[5],
+                  alignSelf: 'center',
                   bottom: -dimensions[2.5],
                 }}
               />
@@ -323,42 +322,14 @@ const Header = React.memo(
           backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
         >
           <FreeProductModal
+            data={(headerData.action?.data as FreeProductModalData) || null}
             handleAction={handleAction}
-            data={
-              (headerData.action?.data as FreeProductModalData) || {
-                genericHeaderImage: {
-                  url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
-                },
-                title:
-                  'You have 1 FREE compliment. Guys respond better to compliments!',
-                subtitle: '1 compliment left',
-                info: {
-                  title: 'Compliments are 3x more likely to get a match!',
-                  icon: 'http://some url',
-                },
-                button: {
-                  title: 'Get Compliment',
-                  icon: 'http://some url',
-                  action: {
-                    type: 'deeplink',
-                    url: 'schmooze://pricing',
-                  },
-                },
-              }
-            }
           />
         </BottomSheet>
         <BottomSheet ref={aiProductModalRef}>
           <AiProductModal
             data={
-              (headerData.action?.data as AiProductCopilotModalData) || {
-                title:
-                  'Use “AI COMPLIMENT” for any profile recommendation who caught your eye 👀',
-                media: {
-                  type: 'IMAGE',
-                  url: 'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
-                },
-              }
+              (headerData.action?.data as AiProductCopilotModalData) || null
             }
           />
         </BottomSheet>
@@ -380,18 +351,7 @@ const Header = React.memo(
                         }
                       : null,
                   } as FirstProfileModalData)
-                : {
-                    cta: {
-                      text: 'know more',
-                    },
-                    title: 'First profile is a few swipes away',
-                    subtitle:
-                      'Every meme you swipe helps us find people who match your vibe. Keep swiping to see your first profile!',
-                    imageLeft:
-                      'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-female-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072858Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=df2323546665769c825b69ae451c158347c96e18bc3da3afeceb46fef63c7f0b',
-                    imageRight:
-                      'https://schmooze-media.s3.ap-south-1.amazonaws.com/static-assets/app-assets/poke/intro-male-1.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=AKIAU6GDXBIN5GHOF4UR%2F20251006%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20251006T072940Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=81b09de938f2d9cb09bbb5b1d0b14ae01c184860de465331d1010044fd975b0f',
-                  }
+                : null
             }
           />
         </BottomSheet>
