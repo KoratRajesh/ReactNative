@@ -4,7 +4,7 @@ import { Show, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
 
 import { View } from 'react-native';
-import { useConversation } from './LiveCompanionChat/config/AIChatProvider';
+import { useConversation } from '@elevenlabs/react-native';
 
 const LiveAIChat = () => {
   const requestAudioPermission = async () => {
@@ -24,7 +24,12 @@ const LiveAIChat = () => {
   const conversation = useConversation({
     onConnect: () => console.log('Connected to conversation'),
     onDisconnect: () => console.log('Disconnected from conversation'),
-    onMessage: (message) => console.log('Received message:', message),
+    onMessage: (message) => {
+      console.log('Received message:', message);
+      if (message.source === 'ai') {
+        conversation.sendUserMessage('Hi, can you help me with my problem?');
+      }
+    },
     onError: (error) => console.error('Conversation error:', error),
     onModeChange: (prop) => setMode(prop.mode),
     onStatusChange: (prop) =>
@@ -43,14 +48,14 @@ const LiveAIChat = () => {
         }
         oneTimeRef.current = true;
         conversation.startSession({
-          agentId: 'agent_4901k8jpjgnde7fapvnh4yvqk8er',
+          agentId: 'agent_0601k975s02tf4p85j0zqbd3cy15',
         });
       } else {
         console.log('Audio permission denied');
       }
     });
   }, [conversation]);
-
+  console.log('conversation.getId()', conversation.getId());
   return (
     <View
       style={{

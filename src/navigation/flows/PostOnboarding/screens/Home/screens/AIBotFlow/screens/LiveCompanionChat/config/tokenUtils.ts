@@ -10,28 +10,28 @@ export const extractConversationIdFromToken = (token: string): string => {
   }
 };
 
-// export const getConversationToken = async (
-//   agentId: string,
-//   tokenFetchUrl?: string
-// ): Promise<string> => {
-//   const baseUrl =
-//     tokenFetchUrl || 'https://api.elevenlabs.io/v1/convai/conversation/token';
-//   const response = await fetch(
-//     `${baseUrl}?agent_id=${agentId}&source=react_native_sdk&version=${PACKAGE_VERSION}`
-//   );
+export const getConversationToken = async (
+  agentId: string,
+  tokenFetchUrl?: string
+): Promise<string> => {
+  const baseUrl =
+    tokenFetchUrl || 'https://api.elevenlabs.io/v1/convai/conversation/token';
+  const response = await fetch(
+    `${baseUrl}?agent_id=${agentId}&source=react_native_sdk&version=0.5.1`
+  );
 
-//   const data = await response.json();
+  const data = await response.json();
 
-//   if (!response.ok) {
-//     throw new Error(`Failed to get conversation token: ${data.detail.message}`);
-//   }
+  if (!response.ok) {
+    throw new Error(`Failed to get conversation token: ${data.detail.message}`);
+  }
 
-//   if (!data.token) {
-//     throw new Error('No conversation token received from API');
-//   }
+  if (!data.token) {
+    throw new Error('No conversation token received from API');
+  }
 
-//   return data.token;
-// };
+  return data.token;
+};
 
 export const getSandboxToken = async (): Promise<string> => {
   const response = await fetch(

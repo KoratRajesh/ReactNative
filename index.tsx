@@ -9,6 +9,7 @@ import { DevCycleProvider, QueryProvider } from '@providers';
 
 import { AIChatProvider } from './src/navigation/flows/PostOnboarding/screens/Home/screens/AIBotFlow/screens/LiveCompanionChat/config/AIChatProvider';
 import App from './src/App';
+import { ElevenLabsProvider } from '@elevenlabs/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { PortalProvider } from '@gorhom/portal';
@@ -90,7 +91,7 @@ const AppWithProviders = () => {
           schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
           schemaVersion={3}
         >
-          <AIChatProvider>
+          <ElevenLabsProvider>
             <SafeAreaProvider>
               <KeyboardProvider statusBarTranslucent>
                 <PortalProvider>
@@ -103,7 +104,7 @@ const AppWithProviders = () => {
                 </PortalProvider>
               </KeyboardProvider>
             </SafeAreaProvider>
-          </AIChatProvider>
+          </ElevenLabsProvider>
         </RealmProvider>
       </QueryProvider>
     </DevCycleProvider>
