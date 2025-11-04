@@ -23,7 +23,7 @@ import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUp
 import { uploadImageToS3 } from '@api';
 import { InitData, UserMedia, UserProfile } from '@types';
 import * as Crypto from 'expo-crypto';
-import { SubmitProps } from './types';
+import { Props, SubmitProps } from './types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { asyncStorage, StorageKeys } from '@storage';
@@ -31,7 +31,7 @@ import { Show } from '@components';
 
 const MAX_PHOTOS = 6;
 
-const ProfileInfoCard = () => {
+const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   const showAiIntro = true;
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
@@ -81,6 +81,7 @@ const ProfileInfoCard = () => {
 
   const onTapCloseIntro = () => {
     setShowIntroModal(false);
+    scrollBsSection();
   };
 
   const onSuccessAIPlans = useCallback(
@@ -371,7 +372,7 @@ const ProfileInfoCard = () => {
   ]);
 
   const onPressAIPhotopicker = useCallback(async () => {
-    if (!isAiProfileLifetime) {
+    if (isAiProfileLifetime) {
       navigateToAiFlow();
       // navigate('ScanPhotos', {
       //   referenceImage: 'photoPath',
@@ -392,11 +393,15 @@ const ProfileInfoCard = () => {
   }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
 
   const onPressImproveMyBio = () => {
-    //TODO:
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false, scrollToSection: 'prompts' },
+    });
   };
 
   const navigateToBehaviorScore = () => {
     setShowIntroModal(false);
+    scrollBsSection();
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Behaviour score',
@@ -438,7 +443,6 @@ const ProfileInfoCard = () => {
       >
         <BehaviorScoreIntroModal
           // position={bsCardY}
-          position={0}
           onClose={onTapCloseIntro}
           onPress={navigateToBehaviorScore}
         />

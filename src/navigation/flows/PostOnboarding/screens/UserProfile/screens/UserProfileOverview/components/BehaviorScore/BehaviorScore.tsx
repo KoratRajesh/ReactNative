@@ -14,7 +14,7 @@ import { useBehaviourScore } from '@hooks';
 import { getBehaviorScoreData } from '@navigation/helpers/BehaviorScore';
 import { GradientProgressRing } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 
-const BehaviorScore = ({ onPress }: Props) => {
+const BehaviorScore = ({ onPress, highlightedBorder }: Props) => {
   const { data: behaviourScoreData } = useBehaviourScore();
 
   const { highlightedWords, title } = getBehaviorScoreData(behaviourScoreData);
@@ -23,7 +23,16 @@ const BehaviorScore = ({ onPress }: Props) => {
       <StyledText style={styles.title} variant="h4">
         Your profile performance
       </StyledText>
-      <Pressable style={styles.wrapper} onPress={onPress}>
+      <Pressable
+        style={[
+          styles.wrapper,
+          highlightedBorder && {
+            borderColor: colors.semantics.cinnamonRed,
+            borderWidth: 2,
+          },
+        ]}
+        onPress={onPress}
+      >
         <View style={styles.contentWrap}>
           <View style={styles.infoWrap}>
             <ProgressView

@@ -397,6 +397,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   }, [navigation]);
 
+  const [bsCardY, setBsCardY] = useState<number>(0);
+  const [highlightMoreSection, setHighlightMoreSection] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const onScrollBsSection = () => {
+    scrollRef.current?.scrollTo({ y: bsCardY - 8, animated: true });
+    setTimeout(() => setHighlightMoreSection(true), 500);
+    setTimeout(() => setHighlightMoreSection(false), 2500);
+  };
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -413,8 +422,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const yourProfileRating = (
-      <View style={styles.viewSpacing}>
-        <BehaviorScore onPress={navigateToBehaviorScore} />
+      <View
+        style={styles.viewSpacing}
+        onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}
+      >
+        <BehaviorScore
+          highlightedBorder={highlightMoreSection}
+          onPress={navigateToBehaviorScore}
+        />
       </View>
     );
 
@@ -491,6 +506,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     return list;
   }, [
+    highlightMoreSection,
     navigateToBehaviorScore,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
@@ -543,21 +559,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     { useNativeDriver: false }
   );
 
-  // const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
-  // const bookmarkIntroShown =
-  //   !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
-  // const bookmarkTooltipShown =
-  // !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
-  // const initialBookmarkIntroRef = useRef(
-  //   bookmarkIntroShown && !bookmarkTooltipShown
-  // );
+  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  const bookmarkIntroShown =
+    !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
+  const bookmarkTooltipShown =
+    !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
+  const initialBookmarkIntroRef = useRef(
+    bookmarkIntroShown && !bookmarkTooltipShown
+  );
 
-  const hasSeenIntro = true; //TODO:
-  // (introShown &&
-  //   initialBookmarkIntroRef.current ===
-  //     (bookmarkIntroShown && !bookmarkTooltipShown)) ||
-  // initialBookmarkIntroRef.current !==
-  //   (bookmarkIntroShown && !bookmarkTooltipShown);
+  const hasSeenIntro =
+    (introShown &&
+      initialBookmarkIntroRef.current ===
+        (bookmarkIntroShown && !bookmarkTooltipShown)) ||
+    initialBookmarkIntroRef.current !==
+      (bookmarkIntroShown && !bookmarkTooltipShown);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -605,6 +621,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <ScrollView
+            ref={scrollRef}
             bounces={false}
             scrollEnabled={hasSeenIntro}
             showsVerticalScrollIndicator={false}
@@ -616,7 +633,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 setProfileInfoHeight(e.nativeEvent.layout.height)
               }
             >
-              <ProfileInfoCard />
+              <ProfileInfoCard scrollBsSection={onScrollBsSection} />
             </View>
             <SubscriptionBalanceNudges
               discount={offerdiscountPercentage}
