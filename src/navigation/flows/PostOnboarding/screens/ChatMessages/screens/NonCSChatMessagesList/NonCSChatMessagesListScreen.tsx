@@ -528,9 +528,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const listRef = useRef<FlatList<ChatMessage> | null>(null);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
-  };
+  }, []);
 
   const onPressArchive = useCallback(
     (from?: 'Bottom Sheet' | 'Top bar') => {

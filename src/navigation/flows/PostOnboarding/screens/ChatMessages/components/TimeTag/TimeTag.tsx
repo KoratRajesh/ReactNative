@@ -5,6 +5,7 @@ import { Tag } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
+import React from 'react';
 
 const TimeTag = ({ timestamp }: Props) => {
   const formatDate = (timestamp: number) => {
@@ -48,4 +49,4 @@ const TimeTag = ({ timestamp }: Props) => {
   );
 };
 
-export default TimeTag;
+export default React.memo(TimeTag);

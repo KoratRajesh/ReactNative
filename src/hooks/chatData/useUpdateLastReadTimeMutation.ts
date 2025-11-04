@@ -1,6 +1,6 @@
+import firestore from '@react-native-firebase/firestore';
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import firestore from '@react-native-firebase/firestore';
 
 import { useAuth } from '../auth';
 
@@ -39,31 +39,32 @@ const useUpdateLastReadTimeMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
       const chatRoomQuery = isCustomerSupport
         ? firestore().collection('support-chatrooms_v2').doc(chatRoomId)
         : firestore().collection('chatrooms_v2').doc(chatRoomId);
-      const roomDataDoc = await chatRoomQuery.get();
+      await firestore().runTransaction(async (tx) => {
+        const roomSnap = await tx.get(chatRoomQuery);
 
-      const roomData = roomDataDoc.data();
-      if (!roomData) {
-        throw new Error(
-          'Last read time: failed to query chatroom from Firestore.'
-        );
-      }
+        const roomData = roomSnap.data();
+        if (!roomData) {
+          throw new Error(
+            'Last read time: failed to query chatroom from Firestore.'
+          );
+        }
 
-      const users = roomData.users;
+        const users = Array.isArray(roomData.users) ? [...roomData.users] : [];
+        const userIndex = users.findIndex((u) => u.user_id === userId);
+        if (userIndex === -1) {
+          throw new Error(
+            `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
+          );
+        }
 
-      const userIndex = users.findIndex((user) => user.user_id === userId);
-      if (userIndex === -1) {
-        throw new Error(
-          `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
-        );
-      }
-      const user = users[userIndex];
-      user.last_read_time = Date.now();
+        const updatedUser = { ...users[userIndex], last_read_time: Date.now() };
+        users[userIndex] = updatedUser;
 
-      chatRoomQuery.set({ users: users }, { merge: true });
+        tx.update(chatRoomQuery, { users });
+      });
 
       //   if (chatRoomType === 'archived') {
       //     if ('archived' in roomData && Array.isArray(roomData['archived'])) {

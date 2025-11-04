@@ -2,6 +2,7 @@ import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 import { Props } from '../types';
 import { dimensions } from '@foundation';
 import { View } from 'react-native';
+import React from 'react';
 
 const EyeIcon = ({ color, size = dimensions[4] }: Props) => {
   return (
@@ -30,4 +31,4 @@ const EyeIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-export default EyeIcon;
+export default React.memo(EyeIcon);

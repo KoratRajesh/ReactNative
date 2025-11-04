@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import {
+import React, {
   Fragment,
   useCallback,
   useEffect,
@@ -188,4 +188,4 @@ const L2ReasonSheet = ({
   );
 };
 
-export default L2ReasonSheet;
+export default React.memo(L2ReasonSheet);

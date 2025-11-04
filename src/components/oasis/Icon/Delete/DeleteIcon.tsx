@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions, stroke } from '@foundation';
 
 import type { AnimatedIconPathsProps, IconPathsProps, Props } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -123,4 +124,4 @@ const AnimatedIconPaths = ({
   );
 };
 
-export default DeleteIcon;
+export default React.memo(DeleteIcon);

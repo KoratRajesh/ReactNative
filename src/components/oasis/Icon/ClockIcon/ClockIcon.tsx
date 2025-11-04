@@ -1,5 +1,6 @@
 import Show from '@components/oasis/Show';
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const ClockIcon = ({
@@ -47,4 +48,4 @@ const ClockIcon = ({
   );
 };
 
-export default ClockIcon;
+export default React.memo(ClockIcon);

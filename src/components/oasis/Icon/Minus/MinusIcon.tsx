@@ -2,6 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
+import React from 'react';
 
 const MinusIcon = ({
   color = colors.primary.yaleBlue,
@@ -23,4 +24,4 @@ const MinusIcon = ({
   );
 };
 
-export default MinusIcon;
+export default React.memo(MinusIcon);

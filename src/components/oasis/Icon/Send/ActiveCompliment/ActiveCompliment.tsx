@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -56,4 +57,4 @@ const AnimatedIconPath = () => {
   );
 };
 
-export default ActiveCompliment;
+export default React.memo(ActiveCompliment);
