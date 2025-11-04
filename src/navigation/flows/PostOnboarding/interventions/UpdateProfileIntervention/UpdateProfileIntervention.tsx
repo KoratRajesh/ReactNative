@@ -1,5 +1,4 @@
 import {
-  BotIcon,
   CircularTimer,
   EditIcon,
   PrimaryButton,
@@ -8,7 +7,6 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
-import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { useEffect, useState } from 'react';
@@ -17,9 +15,7 @@ import { colors } from '@foundation';
 const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
   const [isCloseEnable, setIsCloseEnable] = useState(false);
   const { data } = useUserDetailsQuery();
-  const percentCompleteLabel = `${
-    data?.profileCompletionPercentage ?? 10
-  }% completed`;
+  const percentCompleteLabel = `${data?.profileCompletionPercentage ?? 10}%`;
   const { modalIsOpen } = useMemeSwipeEditProfileHandler();
 
   useEffect(() => {
@@ -62,7 +58,6 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
         <View style={styles.imageTile}>
           <View style={styles.circleWrapper}>
             <View style={styles.imageWrapper}>
-              <ProfileProgressRing />
               <FastImage
                 style={styles.image}
                 source={{
@@ -71,7 +66,7 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
               />
             </View>
             <View style={styles.tagWrapper}>
-              <StyledText style={styles.progressText} variant="b2-m">
+              <StyledText style={styles.progressText} variant="b2-b">
                 {percentCompleteLabel}
               </StyledText>
             </View>
@@ -80,17 +75,9 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
         <View style={styles.updateButton}>
           <Show when={showAiMode}>
             <View style={styles.aiPickerWrap}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  gap: 4,
-                }}
-              >
-                <BotIcon color={colors.background.tidalGreen} size={12} />
-                <StyledText style={styles.aiPickerTetx}>
-                  IMPROVE WITH AI
-                </StyledText>
-              </View>
+              <StyledText style={styles.aiPickerTetx}>
+                IMPROVE WITH SCHMOOZE AI
+              </StyledText>
             </View>
           </Show>
           <View
@@ -100,7 +87,7 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
             }}
           >
             <PrimaryButton
-              icon={<EditIcon color={colors.common.white} />}
+              icon={<EditIcon color={colors.common.white} strokeWidth={1.2} />}
               label="Update profile"
               size="lg"
               onPress={onClickEdit}

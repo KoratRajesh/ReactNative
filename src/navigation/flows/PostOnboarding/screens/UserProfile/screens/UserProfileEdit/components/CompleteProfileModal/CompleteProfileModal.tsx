@@ -255,8 +255,8 @@ const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
     <View style={styles.improveWithAiWrap}>
       <View style={styles.improveWithAiTopView}>
         <LinearGradient colors={['#03253A', '#093B5D']} style={styles.bgWrap} />
-        <StyledText style={styles.improveWithaiTetx} variant="h4">
-          IMPROVE WITH AI
+        <StyledText style={styles.improveWithaiTetx} variant="b2">
+          IMPROVE WITH SCHMOOZE AI
         </StyledText>
       </View>
       <View style={styles.improveWithAiListWrap}>
@@ -294,6 +294,7 @@ const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
                   icon={<BotIcon size={13} />}
                   label={'Add'}
                   size="sm"
+                  style={{ paddingHorizontal: 6 }}
                   onPress={() => onPressField(item.name)}
                 />
               </View>

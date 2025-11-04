@@ -28,6 +28,7 @@ const PrimaryButton = ({
   textColor,
   borderWidth,
   customChild,
+  style = {},
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -118,6 +119,7 @@ const PrimaryButton = ({
               gap: size === 'sm' ? 4 : size === 'm2' ? 6 : 8,
               paddingHorizontal: size === 'm2' ? 8 : 12,
             },
+            style,
           ]}
         >
           <Show

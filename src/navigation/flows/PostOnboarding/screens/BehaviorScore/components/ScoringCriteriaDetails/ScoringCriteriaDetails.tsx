@@ -1,6 +1,8 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import {
+  BotIcon,
   BottomSheet,
   BottomSheetRef,
   DashedLine,
@@ -72,7 +74,13 @@ const insightsData = [
   },
 ];
 
-const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
+const ScoringCriteriaDetails = ({
+  onTapScore,
+  onPressAiNudge,
+}: {
+  onTapScore: () => void;
+  onPressAiNudge: () => void;
+}) => {
   const [insightsDataState, setInsightsDataState] =
     useState<typeof insightsData>(insightsData);
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
@@ -84,6 +92,14 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
   );
   const isMale = userData?.gender === 'Male';
   const [title, setTitle] = useState('');
+
+  const onPressTileNudge = (
+    criteriaType: ScoringCriteriaType,
+    title: string
+  ) => {
+    console.log(criteriaType, title);
+    onPressAiNudge();
+  };
 
   const onPressTile = (criteriaType: ScoringCriteriaType, title: string) => {
     setTitle(title);
@@ -143,6 +159,10 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
     onTapScore();
   };
 
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -161,7 +181,13 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
             <InsightCard
               index={index}
               item={item}
+              bottomNudge={
+                item.id === 1 && percentComplete < 80
+                  ? 'IMPROVE WITH SCHMOOZE AI'
+                  : undefined
+              }
               onPress={() => onPressTile(item.type, item.title)}
+              onPressNudge={() => onPressTileNudge(item.type, item.title)}
             />
           )}
         />
@@ -183,10 +209,14 @@ const InsightCard = ({
   item,
   index,
   onPress,
+  onPressNudge,
+  bottomNudge,
 }: {
   item: typeof insightsData[0];
   index: number;
   onPress: () => void;
+  onPressNudge?: () => void;
+  bottomNudge?: string;
 }) => {
   const isLast = index === insightsData.length - 1;
   const isGood = item.status === 'Good';
@@ -195,7 +225,12 @@ const InsightCard = ({
     index === 0 ? { paddingTop: 12 } : isLast ? { height: 16 } : {};
 
   return (
-    <View style={styles.infoCardWrapper}>
+    <View
+      style={[
+        styles.infoCardWrapper,
+        bottomNudge !== undefined && { paddingBottom: 24 },
+      ]}
+    >
       <View style={[styles.leftLineView, wrapStyle]}>
         <DashedLine
           axis="vertical"
@@ -213,46 +248,60 @@ const InsightCard = ({
           </StyledText>
         </View>
       </View>
-      <Pressable
-        style={[styles.cardInfoWrapper, { paddingBottom: isLast ? 0 : 24 }]}
-        onPress={onPress}
-      >
-        <View style={styles.infoCard}>
-          <View style={styles.cardContent}>
-            <View style={styles.cardLeft}>
-              <View style={styles.cardTitleWrap}>
-                <StyledText style={styles.cardTitle} variant="h4">
-                  {item.title}
-                </StyledText>
-                <StatusChip status={item.status} />
-              </View>
-              <StyledText style={styles.cardDescription} variant="b2-m">
-                {isGood ? item.descriptionGood : item.descriptionLow}
-              </StyledText>
+      <View style={{ flex: 1 }}>
+        <Show when={bottomNudge !== undefined}>
+          <Pressable style={styles.aiPickerWrap} onPress={onPressNudge}>
+            <LinearGradient
+              colors={['#03253A', '#093B5D']}
+              style={styles.gradientBg}
+            />
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <BotIcon color={colors.background.tidalGreen} size={12} />
+              <StyledText style={styles.aiPickerTetx}>{bottomNudge}</StyledText>
             </View>
-            <View style={styles.cardRight}>
-              <Show
-                when={item.type === ScoringCriteriaType.ProfileQuality}
-                fallback={
-                  <FastImage
-                    source={isGood ? item.positiveImage : item.negativeImage}
-                    style={styles.cardImage}
-                  />
-                }
-              >
-                <View style={styles.progressWrapper}>
-                  <Avatar />
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/behaviour-score/name-shimmer.webp')}
-                    style={styles.nameShimmer}
-                  />
+          </Pressable>
+        </Show>
+        <Pressable
+          style={[styles.cardInfoWrapper, { marginBottom: isLast ? 0 : 24 }]}
+          onPress={onPress}
+        >
+          <View style={styles.infoCard}>
+            <View style={styles.cardContent}>
+              <View style={styles.cardLeft}>
+                <View style={styles.cardTitleWrap}>
+                  <StyledText style={styles.cardTitle} variant="h4">
+                    {item.title}
+                  </StyledText>
+                  <StatusChip status={item.status} />
                 </View>
-              </Show>
+                <StyledText style={styles.cardDescription} variant="b2-m">
+                  {isGood ? item.descriptionGood : item.descriptionLow}
+                </StyledText>
+              </View>
+              <View style={styles.cardRight}>
+                <Show
+                  when={item.type === ScoringCriteriaType.ProfileQuality}
+                  fallback={
+                    <FastImage
+                      source={isGood ? item.positiveImage : item.negativeImage}
+                      style={styles.cardImage}
+                    />
+                  }
+                >
+                  <View style={styles.progressWrapper}>
+                    <Avatar />
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/behaviour-score/name-shimmer.webp')}
+                      style={styles.nameShimmer}
+                    />
+                  </View>
+                </Show>
+              </View>
             </View>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
+      </View>
     </View>
   );
 };

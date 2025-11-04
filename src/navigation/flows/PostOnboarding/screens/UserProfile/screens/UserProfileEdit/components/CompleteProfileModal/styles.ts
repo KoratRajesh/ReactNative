@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   improveWithaiTetx: {
     color: colors.background.tidalGreen,
-    fontFamily: GTMaruFont.Medium,
+    fontFamily: GTMaruFont.Regular,
     fontSize: 10,
     letterSpacing: 1,
     lineHeight: 14,
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[8],
+    paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
   },
 });
