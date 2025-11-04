@@ -125,7 +125,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       messageList[1] = { ...messageList[1] };
       setMessages(messageList);
     }, [lastReadTime]); // eslint-disable-line
-
+    const seenMutationtimeout = useRef<number | null>(null);
     useEffect(() => {
       const messageObject = realm.objects('Message');
       const filteredObjects = messageObject
@@ -147,10 +147,15 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         );
         setMessages(snapshot);
         if (appState === 'active') {
-          mutate({
-            chatRoomId: chatRoomId,
-            isCustomerSupport: false,
-          });
+          if (seenMutationtimeout.current) {
+            clearTimeout(seenMutationtimeout.current);
+          }
+          seenMutationtimeout.current = setTimeout(() => {
+            mutate({
+              chatRoomId: chatRoomId,
+              isCustomerSupport: false,
+            });
+          }, 500);
         }
       });
       return () => filteredObjects.removeAllListeners();
