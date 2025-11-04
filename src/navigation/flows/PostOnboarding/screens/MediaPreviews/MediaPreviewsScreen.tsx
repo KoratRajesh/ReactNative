@@ -12,9 +12,11 @@ import {
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { SectionType } from '@api/v1';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -69,19 +71,31 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   }, [totalBackgroundTime]);
 
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
-  const { canShowNudge, markNudgeShown } = useAiComplimentNudgeSheet();
+  const { data: userDetails } = useUserDetailsQuery({});
+  const { data: initData } = useFetchInitData();
+  const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
   const onCloseComplimentScreen = useCallback(() => {
-    if (matchType === 'pending' && data?.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge(data?.otherUserProfile.userId);
+    if (
+      matchType === 'pending' &&
+      data?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (initData?.isAiComplimentEnabled ?? false)
+    ) {
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible('AI_COMPLIMENT', data?.otherUserProfile.userId);
       if (showModal) {
-        markNudgeShown();
+        setMatchRecNudgeShown(true);
+        markNudgeShown('AI_COMPLIMENT', data?.otherUserProfile.userId);
         aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
-    canShowNudge,
+    isNudgeEligible,
     data?.otherUserProfile.gender,
     data?.otherUserProfile.userId,
+    userDetails?.gender,
+    initData?.isAiComplimentEnabled,
     markNudgeShown,
     matchType,
   ]);

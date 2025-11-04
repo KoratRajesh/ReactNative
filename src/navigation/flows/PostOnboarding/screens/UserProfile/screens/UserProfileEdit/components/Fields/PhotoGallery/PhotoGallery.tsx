@@ -547,7 +547,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
-        const profilePic = await getProfilePicFromGallery();
+        const profilePic = await getProfilePicFromGallery({});
         if (!profilePic) {
           return;
         }

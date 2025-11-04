@@ -62,6 +62,7 @@ const MediaPicker = () => {
   const isOnboarding = route.params!['isOnboarding'];
   const selectedPhotos = route.params?.['selectedPhotos'] || null;
   const flow = route.params?.['flow'] || 'normal';
+  const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(
@@ -378,7 +379,6 @@ const MediaPicker = () => {
         pics_selected: urls.length,
       },
     });
-
     onSelectImages([...convertedUrls]);
     if (flow === 'aiphotopicker') {
       navigation.dispatch(StackActions.pop(POP_PAGES));
@@ -442,35 +442,37 @@ const MediaPicker = () => {
                   Select Photos
                 </StyledText>
 
-                <Pressable
-                  style={{
-                    right: 20,
-                    position: 'absolute',
-                    flexDirection: 'row',
-                    gap: dimensions[1],
-                    alignItems: 'center',
-                  }}
-                  onPress={handleSavePress}
-                >
-                  <StyledText
+                {!freestyleCrop && (
+                  <Pressable
                     style={{
-                      color:
+                      right: 20,
+                      position: 'absolute',
+                      flexDirection: 'row',
+                      gap: dimensions[1],
+                      alignItems: 'center',
+                    }}
+                    onPress={handleSavePress}
+                  >
+                    <StyledText
+                      style={{
+                        color:
+                          selectedItems.length > 0
+                            ? colors.background.tidalGreen
+                            : colors.typography.onyx,
+                      }}
+                    >
+                      Save
+                    </StyledText>
+                    <ForwardIcon
+                      size={12}
+                      color={
                         selectedItems.length > 0
                           ? colors.background.tidalGreen
-                          : colors.typography.onyx,
-                    }}
-                  >
-                    Save
-                  </StyledText>
-                  <ForwardIcon
-                    size={12}
-                    color={
-                      selectedItems.length > 0
-                        ? colors.background.tidalGreen
-                        : colors.typography.onyx
-                    }
-                  />
-                </Pressable>
+                          : colors.typography.onyx
+                      }
+                    />
+                  </Pressable>
+                )}
               </View>
               <View
                 style={{
@@ -490,7 +492,7 @@ const MediaPicker = () => {
                   overflow: 'scroll',
                 }}
               > */}
-                {memoChild}
+                {!freestyleCrop && memoChild}
                 {/* <ViewShot ref={imageRef} style={{ flex: 1 }}>
                   <PanGestureHandler onGestureEvent={onPanGestureEvent}>
                     <RNAnimated.View
@@ -601,6 +603,8 @@ const MediaPicker = () => {
                 currentSelectedItem={selectedItem}
                 data={assets}
                 fetchMoreItems={fetchMoreItems}
+                freestyleCrop={freestyleCrop}
+                handleSavePress={handleSavePress}
                 isFetchingNextPage={isFetchingNextPage}
                 maxLimit={maxLimit}
                 preSelectedPhotos={!!selectedPhotos?.length}

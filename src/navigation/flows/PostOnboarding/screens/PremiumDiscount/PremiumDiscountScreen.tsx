@@ -2,6 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppState,
   AppStateStatus,
+  Keyboard,
   Linking,
   Modal,
   Platform,
@@ -270,6 +271,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           : 0;
       const planDetails = selectedBasePlan;
       if (planDetails) {
+        const otherUserId = route.params.matchId;
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
           flow_name: ProductFlow.PurchaseDropOffFlow,
@@ -287,6 +289,9 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
+        if (otherUserId) {
+          dropOffPayload.other_user_id = otherUserId;
+        }
         if (!isPaymentInPending.current) {
           markPurchaseDropoff({ payload: dropOffPayload });
         }
@@ -295,11 +300,16 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     [
       markPurchaseDropoff,
       purchaseProducts?.screenName,
+      route.params.matchId,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,
     ]
   );
+
+  useEffect(() => {
+    setTimeout(() => Keyboard.dismiss(), 500);
+  }, []);
 
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {

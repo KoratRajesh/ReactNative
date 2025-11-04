@@ -494,7 +494,7 @@ const PhotoUploadScreen = ({
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
-        const profilePic = await getProfilePicFromGallery();
+        const profilePic = await getProfilePicFromGallery({});
         if (!profilePic) return;
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic.path);

@@ -2,11 +2,7 @@ import { BottomModal, BottomModalRef, Chip } from '@components';
 import { FlatList, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useCallback, useEffect } from 'react';
-import {
-  SchmoozedYouFilterFieldFlags,
-  useFetchSYFilters,
-  useSchmoozedYouMatchesV2,
-} from '@hooks';
+import { SchmoozedYouFilterFieldFlags, useSchmoozedYouMatchesV2 } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
@@ -49,10 +45,6 @@ const FilterList = ({
     setOneTimeRef.current = true;
   }, [setOneTimeRef, setSelectedChip, toggleFilter]);
 
-  const { data: onlyVerifiedProfiles } = useFetchSYFilters({
-    select: (data) => data.onlyVerifiedProfiles,
-  });
-
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,
   });
@@ -63,7 +55,6 @@ const FilterList = ({
       eventName: 'Verification Filter Clicked',
       properties: {
         user_verification_state: verificationState,
-        only_verified_profiles: !onlyVerifiedProfiles,
       },
     });
     if (verificationState === 'VERIFIED') {
@@ -72,7 +63,7 @@ const FilterList = ({
     } else {
       verificationModalRef.current?.present();
     }
-  }, [onlyVerifiedProfiles, setSelectedChip, toggleFilter, verificationState]);
+  }, [setSelectedChip, toggleFilter, verificationState]);
 
   const fieldFillStatus =
     queryClient.getQueryData<SchmoozedYouFilterFieldFlags>(

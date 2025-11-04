@@ -49,6 +49,7 @@ import {
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useShortcutTabVisible,
+  useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
@@ -62,11 +63,11 @@ import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { colors } from '@foundation';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-
+import { colors } from '@foundation';
+import { primitiveStorage } from '@storage';
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -79,6 +80,14 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const HomeScreen = ({ navigation }: Props) => {
+  useSwipeableMemesListener({
+    onDataChange: (data) => {
+      if (data) {
+        primitiveStorage.set('SWIPEABLE_MEMES_DATA', JSON.stringify(data));
+      }
+    },
+    debounceMs: 50, // Prevent duplicate calls within 50ms
+  });
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
@@ -280,31 +289,23 @@ const HomeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-
+  const timeout = useRef<number | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
+    if (timeout.current) {
+      clearTimeout(timeout.current);
+    }
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
       return;
     }
-
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FcmRegisterRequest,
-      eventName: 'notification register token refresh call',
-      properties: {
-        file: 'HomeScreen.tsx:306',
-        payload: {
-          authToken,
-          isNotificationEnabled: status === 'GRANTED' ? true : false,
-        },
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    timeout.current = setTimeout(async () => {
+      await NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED' ? true : false,
+        authToken,
+      });
+    }, 1000 * 15);
+  }, [authToken]);
 
   const { data: userInfo } = useUserDetailsQuery();
   const isProfileNotCompleted =
@@ -312,6 +313,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     updateFCMToken();
+    () => clearTimeout(timeout.current);
   }, [updateFCMToken]);
 
   useEffect(() => {

@@ -323,6 +323,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           : 0;
       const { productDetails: planDetails } = selectedPlans[index];
       if (planDetails) {
+        const otherUserId = route.params.otherUserId;
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
           flow_name: ProductFlow.PurchaseFlow,
@@ -340,6 +341,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
+        if (otherUserId) {
+          dropOffPayload.other_user_id = otherUserId;
+        }
         if (!isPaymentInPending.current) {
           markPurchaseDropoff({ payload: dropOffPayload });
         }
@@ -349,6 +353,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       index,
       markPurchaseDropoff,
       purchaseProducts,
+      route.params.otherUserId,
       route.params.source,
       selectedPlans,
       totalBackgroundTime,

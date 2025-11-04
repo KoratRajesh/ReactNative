@@ -1613,6 +1613,77 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
+              <Show when={otherUserData?.userId === 18868}>
+                <InstagramFollowContainer />
+              </Show>
+              <Show
+                fallback={
+                  <StyledText
+                    style={{
+                      alignSelf: 'center',
+                      backgroundColor: colors.background.arcticBlue,
+                      width: '100%',
+                      paddingTop: 12,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {!isDeleted
+                      ? ''
+                      : `${otherUserData?.firstName} left the chat`}
+                  </StyledText>
+                }
+                when={
+                  !isDeleted &&
+                  otherUserData?.userId !== 18868 &&
+                  !(data?.isInputDisabled ?? false)
+                }
+              >
+                <Show
+                  fallback={
+                    <SuspiciousActivityPrompt
+                      onClickIgnore={onClickIgnore}
+                      onClickReport={onReportCatfish}
+                    />
+                  }
+                  when={
+                    !(
+                      (selfUserData &&
+                        (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                          false)) ??
+                      false
+                    )
+                  }
+                >
+                  <View style={{ marginBottom: 4 }}>
+                    <Show
+                      when={
+                        showReadReceiptContainer || showSecondReadReceiptNudge
+                      }
+                    >
+                      <ReadReceiptContainer
+                        onPressCrossIcon={onPressReadReceiptCross}
+                        onPressGetReadReceipt={onPressGetReadReceipt}
+                      />
+                    </Show>
+                    <Show
+                      when={
+                        !showReadReceiptContainer && !showSecondReadReceiptNudge
+                      }
+                    >
+                      <SchmoozeSafetyBox
+                        navigateToCsChatroom={navigateToCsChatroom}
+                      />
+                    </Show>
+                    <InputBox
+                      chatRoomId={chatRoomId}
+                      prefilledInput={prefilledInput}
+                      scrollToBottom={scrollToBottom}
+                      selfUserId={selfUserId}
+                      onPressChatAssistant={onPressChatAssistant}
+                    />
+                  </View>
+                </Show>
+              </Show>
             </KeyboardAdjustableFrame>
           ) : (
             <PagerView

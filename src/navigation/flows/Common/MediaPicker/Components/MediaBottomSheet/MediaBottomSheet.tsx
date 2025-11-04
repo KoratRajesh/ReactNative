@@ -58,9 +58,11 @@ type Props = {
   };
   // eslint-disable-next-line react/boolean-prop-naming
   preSelectedPhotos?: boolean;
-
   isAIPhotopicker?: boolean;
   onChangeReferencePress?: () => void;
+  // eslint-disable-next-line react/boolean-prop-naming
+  freestyleCrop?: boolean;
+  handleSavePress: () => void;
 };
 
 interface ComponentProps {
@@ -70,12 +72,20 @@ interface ComponentProps {
   selectedIndex: number;
   currentlySelected: boolean;
   selectedItemsId?: string[];
+  freestyleCrop?: boolean;
 }
 
 const width = Dimensions.get('screen').width / 4;
 
 const Component = memo<ComponentProps>(
-  ({ item, onSelect, isSelected, selectedIndex, currentlySelected }) => {
+  ({
+    item,
+    onSelect,
+    isSelected,
+    selectedIndex,
+    currentlySelected,
+    freestyleCrop,
+  }) => {
     return (
       <Pressable
         style={
@@ -158,44 +168,46 @@ const Component = memo<ComponentProps>(
           />
         </View>
 
-        <Show
-          when={!isSelected}
-          fallback={
+        {!freestyleCrop && (
+          <Show
+            when={!isSelected}
+            fallback={
+              <View
+                style={{
+                  backgroundColor: colors.background.tidalGreen,
+                  borderRadius: borderRadii.full,
+                  position: 'absolute',
+                  top: 4,
+                  right: 4,
+                  height: 20,
+                  width: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.primary.yaleBlue }}
+                  variant="b2-m"
+                >
+                  {selectedIndex + 1}
+                </StyledText>
+              </View>
+            }
+          >
             <View
               style={{
-                backgroundColor: colors.background.tidalGreen,
-                borderRadius: borderRadii.full,
                 position: 'absolute',
                 top: 4,
                 right: 4,
                 height: 20,
                 width: 20,
-                alignItems: 'center',
-                justifyContent: 'center',
+                borderRadius: 9999,
+                borderWidth: 2,
+                borderColor: colors.common.white,
               }}
-            >
-              <StyledText
-                style={{ color: colors.primary.yaleBlue }}
-                variant="b2-m"
-              >
-                {selectedIndex + 1}
-              </StyledText>
-            </View>
-          }
-        >
-          <View
-            style={{
-              position: 'absolute',
-              top: 4,
-              right: 4,
-              height: 20,
-              width: 20,
-              borderRadius: 9999,
-              borderWidth: 2,
-              borderColor: colors.common.white,
-            }}
-          />
-        </Show>
+            />
+          </Show>
+        )}
       </Pressable>
     );
   }
@@ -218,19 +230,24 @@ const MediaBottomSheet = ({
   isAIPhotopicker = false,
   onSelectItem,
   onChangeReferencePress,
+  freestyleCrop,
+  handleSavePress,
 }: Props) => {
   const bottomSheetIndex = useRef(0);
   const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
-  const snapPoints = useMemo(
-    () => [
+  const snapPoints = useMemo(() => {
+    if (freestyleCrop) {
+      return [Dimensions.get('screen').height - 116];
+    }
+
+    return [
       Dimensions.get('screen').height -
         ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
         116,
       Dimensions.get('screen').height - 116,
-    ],
-    []
-  );
+    ];
+  }, [freestyleCrop]);
 
   const [hasLimitedGalleryAccess, setHasLimitedGalleryAccess] = useState(false);
   useEffect(() => {
@@ -244,12 +261,12 @@ const MediaBottomSheet = ({
   useEffect(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
   const renderItem = useCallback(
     ({ item }: { item: GalleryMediaItem }) => (
       <Component
         key={item.id}
         currentlySelected={currentSelectedItem?.id === item.id}
+        freestyleCrop={freestyleCrop}
         isSelected={selectedItems.filter((i) => i.id === item.id).length > 0}
         item={item}
         selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
@@ -262,8 +279,13 @@ const MediaBottomSheet = ({
         }}
       />
     ),
-    [currentSelectedItem?.id, onSelectItem, selectedItems]
+    [currentSelectedItem?.id, freestyleCrop, onSelectItem, selectedItems]
   );
+  useEffect(() => {
+    if (selectedItems?.length === 1 && freestyleCrop) {
+      handleSavePress();
+    }
+  }, [freestyleCrop, handleSavePress, selectedItems?.length]);
   const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
       length: width,
@@ -366,27 +388,29 @@ const MediaBottomSheet = ({
               </View>
             </Pressable>
           )}
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: 8,
-            }}
-          >
-            <StyledText
+          {!freestyleCrop && (
+            <View
               style={{
-                color: colors.common.white,
+                flexDirection: 'row',
+                gap: 8,
               }}
             >
-              {selectedItems.length} of {maxLimit}
-            </StyledText>
-            <FastImage
-              source={require('@images/photo-picker/photo-picker-icon.webp')}
-              style={{
-                height: 16,
-                width: 16,
-              }}
-            />
-          </View>
+              <StyledText
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {selectedItems.length} of {maxLimit}
+              </StyledText>
+              <FastImage
+                source={require('@images/photo-picker/photo-picker-icon.webp')}
+                style={{
+                  height: 16,
+                  width: 16,
+                }}
+              />
+            </View>
+          )}
         </View>
         <View style={styles.slider} />
         <View
