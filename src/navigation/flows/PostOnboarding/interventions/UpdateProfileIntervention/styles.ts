@@ -1,8 +1,36 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  GTMaruFont,
+} from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  aiPickerTetx: {
+    color: colors.primary.blueShadesBlue_1,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 10,
+    letterSpacing: 1,
+    lineHeight: 14,
+  },
+  aiPickerWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderColor: colors.divider.dividerGreenDiv,
+    borderTopLeftRadius: borderRadii.lg,
+    borderTopRightRadius: borderRadii.lg,
+    borderWidth: borderWidths.thin,
+    height: dimensions[9],
+    left: 0,
+    overflow: 'hidden',
+    paddingTop: dimensions[1.5],
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   circleWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -23,6 +51,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[4],
     textAlign: 'center',
   },
+  gradientBg: StyleSheet.absoluteFillObject,
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,

@@ -635,7 +635,7 @@ const HomeScreen = ({ navigation }: Props) => {
               logProfileInterventionEvent('100_meme_swipe', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
+                params: { incognitoStatus: false, openCompletetionModal: true },
               });
             }}
             onClose={() => {

@@ -519,6 +519,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const onAiPhotoPress = useCallback(async () => {
     if (isAiProfileLifetime) {
       navigateToAiFlow();
+      // navigate('ScanPhotos', {
+      //   referenceImage: 'photoPath',
+      //   maxLimit: 4,
+      //   openMediaPicker,
+      // });
     } else {
       navigation.navigate('Monetization', {
         screen: 'AIPlansScreen',
@@ -530,7 +535,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         },
       });
     }
-  }, [isAiProfileLifetime, navigation, navigateToAiFlow, onSuccessAIPlans]);
+  }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
 
   const galleryPress = useCallback(async () => {
     if (isLoading) return;

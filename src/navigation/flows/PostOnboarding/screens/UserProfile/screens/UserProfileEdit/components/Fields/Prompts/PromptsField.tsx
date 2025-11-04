@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   forwardRef,
   useEffect,
@@ -8,6 +9,7 @@ import {
 } from 'react';
 import { View, Pressable } from 'react-native';
 import {
+  BotIcon,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -220,6 +222,8 @@ const PromptsField = (props, ref) => {
   }, []);
 
   useImperativeHandle(ref, () => ({ onAddField: onPressPickPrompt }));
+
+  const showAiMode = true;
   return (
     <>
       <View style={styles.wrapper}>
@@ -253,11 +257,33 @@ const PromptsField = (props, ref) => {
         </View>
         {renderPrompts}
         <Show when={totalPrompts < MAX_PROMPTS}>
-          <BasicEmptyDataTile
-            imageSource={require('@assets/images/common/moreAboutMe.webp')}
-            title={'Pick a prompt & answer'}
-            onPress={onPressPickPrompt}
-          />
+          <View>
+            <Show when={showAiMode}>
+              <View style={styles.aiPickerWrap}>
+                <LinearGradient
+                  colors={['#03253A', '#093B5D']}
+                  style={styles.gradientBg}
+                />
+                <View style={{ flexDirection: 'row', gap: 4 }}>
+                  <BotIcon color={colors.background.tidalGreen} size={12} />
+                  <StyledText style={styles.aiPickerTetx}>
+                    WRITE WITH AI
+                  </StyledText>
+                </View>
+              </View>
+            </Show>
+            <View style={{ marginBottom: 22 }}>
+              <BasicEmptyDataTile
+                imageSource={require('@assets/images/common/moreAboutMe.webp')}
+                title={'Pick a prompt & answer'}
+                style={{
+                  borderWidth: 1.2,
+                  borderColor: colors.divider.dividerWhiteDiv,
+                }}
+                onPress={onPressPickPrompt}
+              />
+            </View>
+          </View>
         </Show>
       </View>
       <BottomSheet ref={addPromptSheetRef}>

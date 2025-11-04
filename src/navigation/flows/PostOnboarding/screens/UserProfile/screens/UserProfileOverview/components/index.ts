@@ -11,6 +11,7 @@ export { default as PurchaseCard } from './PurchaseCard';
 export { default as InviteYourCrushCard } from './InviteYourCrushCard';
 export { default as DiscountOfferCard } from './DiscountOfferCard';
 export { default as BehaviorScoreCard } from './BehaviorScoreCard';
+export { default as BehaviorScore } from './BehaviorScore';
 export { default as ProfileInfoCard } from './ProfileInfoCard';
 export { default as GradientBorderCircle } from './GradientBorderCircle';
 export { default as BehaviorScoreIntroModal } from './BehaviorScoreIntroModal';

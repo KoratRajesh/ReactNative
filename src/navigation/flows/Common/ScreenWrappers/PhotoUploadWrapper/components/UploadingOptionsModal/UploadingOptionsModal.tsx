@@ -23,7 +23,7 @@ const UploadingOptionsModal = ({
           iconSource={require('@assets/images/photo-picker/ai-picker.webp')}
           subTitle="Use AI to pick your photos"
           title="AI photo selector"
-          topBadgeTitle="UPLOAD WITH OUR AI"
+          topBadgeTitle="UPLOAD QUICKLY"
           variant="green"
           onPress={onAiPhotoPress}
         />

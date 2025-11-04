@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import {
   AppRatingCard,
+  BehaviorScore,
   BoostProfileInfoCard,
   DiscountOfferCard,
   FooterCard,
@@ -387,6 +388,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [isOfferActive]);
 
+  // const showAiMode = true;
+  const navigateToBehaviorScore = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Behaviour score',
+    });
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  }, [navigation]);
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -399,6 +409,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             navigateToPersonalityInsights('To review')
           }
         />
+      </View>
+    );
+
+    const yourProfileRating = (
+      <View style={styles.viewSpacing}>
+        <BehaviorScore onPress={navigateToBehaviorScore} />
       </View>
     );
 
@@ -444,6 +460,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     list.push(personalityInsightsCard);
 
     list.push(spacingView);
+    list.push(yourProfileRating);
+
+    list.push(spacingView);
     list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       list.push(spacingView);
@@ -472,14 +491,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     return list;
   }, [
-    initData?.isInviteYourCrushFlowEnabled,
+    navigateToBehaviorScore,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
-    navigateToPersonalityInsights,
-    navigateToUgc,
-    navigation,
-    user,
+    initData?.isInviteYourCrushFlowEnabled,
     navigateToCreateHandle,
+    navigateToUgc,
+    user?.state,
+    navigateToPersonalityInsights,
+    navigation,
     onPressRate,
   ]);
 
@@ -523,21 +543,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     { useNativeDriver: false }
   );
 
-  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
-  const bookmarkIntroShown =
-    !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
-  const bookmarkTooltipShown =
-    !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
-  const initialBookmarkIntroRef = useRef(
-    bookmarkIntroShown && !bookmarkTooltipShown
-  );
+  // const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  // const bookmarkIntroShown =
+  //   !!initData?.userAppConfig?.bookmarkIntro?.introModalShown;
+  // const bookmarkTooltipShown =
+  // !!initData?.userAppConfig?.bookmarkIntro?.tooltipShown;
+  // const initialBookmarkIntroRef = useRef(
+  //   bookmarkIntroShown && !bookmarkTooltipShown
+  // );
 
-  const hasSeenIntro =
-    (introShown &&
-      initialBookmarkIntroRef.current ===
-        (bookmarkIntroShown && !bookmarkTooltipShown)) ||
-    initialBookmarkIntroRef.current !==
-      (bookmarkIntroShown && !bookmarkTooltipShown);
+  const hasSeenIntro = true; //TODO:
+  // (introShown &&
+  //   initialBookmarkIntroRef.current ===
+  //     (bookmarkIntroShown && !bookmarkTooltipShown)) ||
+  // initialBookmarkIntroRef.current !==
+  //   (bookmarkIntroShown && !bookmarkTooltipShown);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {

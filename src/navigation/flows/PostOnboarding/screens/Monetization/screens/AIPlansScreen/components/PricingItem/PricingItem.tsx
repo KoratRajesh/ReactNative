@@ -25,6 +25,7 @@ const PricingItem = ({
     return (
       <View key={item.basePlanIdentifier}>
         <PriceCard
+          isOfferActive
           flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}

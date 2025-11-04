@@ -1,10 +1,18 @@
-import { BaseButton, CircularTimer, EditIcon, StyledText } from '@components';
+import {
+  BotIcon,
+  CircularTimer,
+  EditIcon,
+  PrimaryButton,
+  Show,
+  StyledText,
+} from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { useEffect, useState } from 'react';
+import { colors } from '@foundation';
 
 const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
   const [isCloseEnable, setIsCloseEnable] = useState(false);
@@ -25,6 +33,7 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
     setIsCloseEnable(true);
   };
 
+  const showAiMode = true;
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
       <View style={styles.contentWrapper}>
@@ -69,12 +78,34 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
           </View>
         </View>
         <View style={styles.updateButton}>
-          <BaseButton
-            icon={<EditIcon />}
-            label="Update profile"
-            size="lg"
-            onPress={onClickEdit}
-          />
+          <Show when={showAiMode}>
+            <View style={styles.aiPickerWrap}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: 4,
+                }}
+              >
+                <BotIcon color={colors.background.tidalGreen} size={12} />
+                <StyledText style={styles.aiPickerTetx}>
+                  IMPROVE WITH AI
+                </StyledText>
+              </View>
+            </View>
+          </Show>
+          <View
+            style={{
+              marginTop: showAiMode ? 22 : 0,
+              paddingTop: showAiMode ? 2 : 0,
+            }}
+          >
+            <PrimaryButton
+              icon={<EditIcon color={colors.common.white} />}
+              label="Update profile"
+              size="lg"
+              onPress={onClickEdit}
+            />
+          </View>
         </View>
       </View>
     </Pressable>

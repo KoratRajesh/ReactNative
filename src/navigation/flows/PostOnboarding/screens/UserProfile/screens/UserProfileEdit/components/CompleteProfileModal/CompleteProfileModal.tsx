@@ -256,7 +256,7 @@ const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
       <View style={styles.improveWithAiTopView}>
         <LinearGradient colors={['#03253A', '#093B5D']} style={styles.bgWrap} />
         <StyledText style={styles.improveWithaiTetx} variant="h4">
-          IMPROVE WITH SCHMOOZE AI
+          IMPROVE WITH AI
         </StyledText>
       </View>
       <View style={styles.improveWithAiListWrap}>

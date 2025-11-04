@@ -22,7 +22,7 @@ const PromptAnswerField = ({
   nudgeHighlightedWords = [],
   showPromtNudge = false,
   likeSectionButton,
-  isPokeProfile
+  isPokeProfile,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -40,7 +40,8 @@ const PromptAnswerField = ({
     borderBottomRightRadius: 16,
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   return (
     <View>

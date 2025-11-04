@@ -42,12 +42,20 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import BackToPreviousModal from './BackToPreviousModal';
 import FastImage from '@d11/react-native-fast-image';
-import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
 import { navigate } from '@navigation/NavigationService';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
+import CameraIcon from '@components/oasis/Icon/Camera';
+import GalleryIcon from '@components/oasis/Icon/Gallery';
+import Animated, {
+  useSharedValue,
+  useAnimatedProps,
+  withTiming,
+  interpolate,
+  Easing,
+} from 'react-native-reanimated';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
@@ -63,7 +71,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
-  const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const { hasPermission, requestPermission } = useCameraPermission();
   const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
   const [askConfirmation, setAskConfirmation] = useState<boolean>(false);
@@ -239,37 +247,18 @@ const AiPhotoPickerInstructions: React.FC = () => {
           icon={<BackWithShaftIcon size={dimensions[4]} />}
           onPress={() => navigation.canGoBack() && navigation.goBack()}
         />
-        <View style={{ flex: 1 }}>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <OutlinedText variant="h2">
             {askConfirmation ? 'Verify sample photo' : 'Pick one photo'}
           </OutlinedText>
-        </View>
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ProgressRing
-            backgroundColor={colors.divider.dividerBlueDiv}
-            completePercent={33}
-            ringWidth={4}
-            style={{
-              width: dimensions[8],
-              height: dimensions[8],
-              position: 'absolute',
-              transform: [{ rotate: '260deg' }],
-            }}
-          />
-          <StyledText
-            variant="b2-m"
-            style={{
-              textAlign: 'center',
-              color: colors.primary.yaleBlue,
-            }}
-          >
-            1/3
-          </StyledText>
+          <ProgressInfo completePercent={33} title="1/3" />
         </View>
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -324,7 +313,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
                     height: 100,
                     marginTop: dimensions[4],
                     borderRadius: 50,
-                    marginTop: dimensions[6],
                     marginBottom: dimensions[6],
                   }}
                 />
@@ -481,19 +469,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
             </View>
             <View style={{ gap: dimensions[5] }}>
               <PrimaryButton
+                icon={<CameraIcon />}
                 isDisabled={checkFaceAvailablity}
                 label="Take a selfie"
                 size="lg"
-                icon={
-                  <Image
-                    source={require('@assets/images/aiphotopicker/camera-blank.png')}
-                    style={{
-                      width: dimensions[4],
-                      aspectRatio: 1,
-                      tintColor: colors.background.white,
-                    }}
-                  />
-                }
                 onPress={openCamera}
               />
               <Pressable
@@ -505,15 +484,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
                 }}
                 onPress={openImagePicker}
               >
-                <Image
-                  source={require('@images/common/gallery.webp')}
-                  style={{ width: dimensions[4], height: dimensions[4] }}
-                />
-                <StyledText
-                  style={{
-                    color: colors.primary.yaleBlue,
-                  }}
-                >
+                <GalleryIcon />
+                <StyledText style={{ color: colors.primary.yaleBlue }}>
                   Pick one from gallery
                 </StyledText>
               </Pressable>
@@ -662,7 +634,7 @@ const InappropriatePhotoModal = ({
       />
       <View style={{ height: dimensions[4] }} />
       <StyledText style={{ textAlign: 'center' }} variant="h3">
-        We couldn&apos;t use this photo
+        {`We couldn't use this photo`}
       </StyledText>
       <View style={{ height: dimensions[3] }} />
       <StyledText
@@ -844,6 +816,89 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
           onPress={handleCapture}
         />
       </View>
+    </View>
+  );
+};
+
+const ProgressInfo = ({
+  completePercent,
+  title,
+}: {
+  completePercent: number;
+  title: string;
+}) => {
+  const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+  const size = 34;
+  const strokeWidth = 3;
+  const radius = (size - strokeWidth) / 2; // fits perfectly in viewBox
+  const circumference = 2 * Math.PI * radius;
+
+  const progress = useSharedValue(0);
+
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: interpolate(progress.value, [0, 1], [circumference, 0]),
+  }));
+
+  useEffect(() => {
+    // Smooth, elegant animation on change
+    progress.value = withTiming(Math.min(1, completePercent / 100), {
+      duration: 800,
+      easing: Easing.out(Easing.exp),
+    });
+  }, [completePercent, progress]);
+
+  return (
+    <View
+      style={{
+        height: 40,
+        width: 40,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <Svg
+        fill="none"
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        width={size}
+      >
+        {/* Background ring */}
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={colors.divider.dividerBlueDiv}
+          strokeDasharray={circumference}
+          strokeLinecap="round"
+          strokeWidth={strokeWidth}
+        />
+
+        {/* Progress ring */}
+        <AnimatedCircle
+          animatedProps={animatedProps}
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={colors.primary.yaleBlue}
+          strokeDasharray={circumference}
+          strokeLinecap="round"
+          strokeWidth={strokeWidth}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`} // start from top
+        />
+      </Svg>
+
+      {/* Center title */}
+      <StyledText
+        variant="b2-m"
+        style={{
+          color: colors.primary.yaleBlue,
+          position: 'absolute',
+          textAlign: 'center',
+        }}
+      >
+        {title}
+      </StyledText>
     </View>
   );
 };
