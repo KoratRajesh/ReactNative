@@ -4,14 +4,6 @@
  */
 
 import {
-  AIBotFlow,
-  ChatListScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -19,25 +11,6 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAuth,
@@ -52,22 +25,49 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
-import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import {
+  AIBotFlow,
+  ChatListScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import type { HomeScreenTabParamList, Props } from './types';
 
-import Constants from 'expo-constants';
-import { InitData } from '@types';
-import { MemePersonalityInsights } from '..';
-import { Modal } from 'react-native';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { PreferenceTypes } from '../Preferences/types';
-import { QueryKeyGenerator } from '@utils';
-import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { useIsFocused } from '@react-navigation/native';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { useQueryClient } from '@providers';
 import { colors } from '@foundation';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { PauseModeModal } from '@navigation/flows/Common';
+import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
 import { primitiveStorage } from '@storage';
+import { InitData } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import Constants from 'expo-constants';
+import { Modal } from 'react-native';
+import { MemePersonalityInsights } from '..';
+import { PreferenceTypes } from '../Preferences/types';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -558,6 +558,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="SchmoozedYou"
               />
               <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+
               <HomeScreenTabs.Screen
                 component={MemePersonalityInsights}
                 name="Insights"
