@@ -1,4 +1,8 @@
-import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
+import {
+  AIPromptCacheData,
+  useAIPromptFeedback,
+  useFetchAvailableItems,
+} from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
@@ -15,7 +19,7 @@ import {
 import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -39,6 +43,7 @@ const AddBio = ({
   onTipsClick,
   showFeedbackButton = false,
   isOnboarding,
+  openAiPurchase,
 }: AnswerFormProps) => {
   const selectedPrompt = 'Bio';
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
@@ -157,6 +162,14 @@ const AddBio = ({
     debouncedAnswerSetter(text);
   };
 
+  const { data: availableItems } = useFetchAvailableItems({});
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     AnalyticsManager.logEvent({
@@ -164,11 +177,17 @@ const AddBio = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: bioText },
     });
-    getUserPromptFeedback({
-      prompt: selectedPrompt,
-      response: bioText,
-    });
-  }, [bioText, getUserPromptFeedback, selectedPrompt]);
+    if (isAiProfileLifetime) {
+      getUserPromptFeedback({
+        prompt: selectedPrompt,
+        response: bioText,
+      });
+    } else {
+      if (openAiPurchase) {
+        openAiPurchase();
+      }
+    }
+  }, [bioText, getUserPromptFeedback, isAiProfileLifetime, openAiPurchase]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;

@@ -56,6 +56,7 @@ import Animated, {
   interpolate,
   Easing,
 } from 'react-native-reanimated';
+import { PaymentSuccessInfoModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
@@ -75,11 +76,26 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const { hasPermission, requestPermission } = useCameraPermission();
   const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
   const [askConfirmation, setAskConfirmation] = useState<boolean>(false);
-  const { maxLimit, openMediaPicker, isOnboarding } = route.params as {
+  const {
+    maxLimit,
+    openMediaPicker,
+    isOnboarding,
+    showSuccess = false,
+  } = route.params as {
     maxLimit: number;
     openMediaPicker: () => void;
     isOnboarding?: boolean;
+    showSuccess?: boolean;
   };
+
+  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
+  const showModalRef = useRef(false);
+  useEffect(() => {
+    if (!showModalRef.current && showSuccess) {
+      setIsPaymentSuccessVisible(true);
+    }
+  }, [showSuccess]);
+
   const cachedReferencePhotoSource = useRef<string>('');
   useEffect(() => {
     if (isComponentMounted.current) {
@@ -580,13 +596,25 @@ const AiPhotoPickerInstructions: React.FC = () => {
           onClose={() => setIsTakeSelfiModalVisible(false)}
         />
       </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={'AI_PROFILE_ASSISTANT'}
+          onClose={() => setIsPaymentSuccessVisible(false)}
+        />
+      </Modal>
+
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal
           primaryCtaLabel="Pick photo from gallery"
           secondaryCtaLabel="Take a selfie"
-          subTitle="Ensure you select your own photo, with your face clearly visible in good lighting. Be authentic!"
+          subTitle="Make sure you select your own photo and have more photos of yours in your gallery"
           tertiaryCtaLabel="Exit AI picker"
-          title="Face not found in gallery"
+          title="Face not found in gallery, reselect your sample photo"
           onPrimaryCtaPress={openImagePicker}
           onSecondaryCtaPress={openCamera}
           onTertiaryCtaPress={handleBackPress}
@@ -831,17 +859,15 @@ const ProgressInfo = ({
 
   const size = 34;
   const strokeWidth = 3;
-  const radius = (size - strokeWidth) / 2; // fits perfectly in viewBox
+  const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-
-  const progress = useSharedValue(0);
+  const progress = useRef(useSharedValue(0)).current;
 
   const animatedProps = useAnimatedProps(() => ({
     strokeDashoffset: interpolate(progress.value, [0, 1], [circumference, 0]),
   }));
 
   useEffect(() => {
-    // Smooth, elegant animation on change
     progress.value = withTiming(Math.min(1, completePercent / 100), {
       duration: 800,
       easing: Easing.out(Easing.exp),

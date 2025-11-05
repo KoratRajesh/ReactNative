@@ -1,4 +1,8 @@
-import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
+import {
+  AIPromptCacheData,
+  useAIPromptFeedback,
+  useFetchAvailableItems,
+} from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
@@ -6,7 +10,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { InfoIcon, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -25,6 +29,7 @@ const AddPromtAnswer = ({
   isLoading,
   initialAnswer,
   showFeedbackButton = false,
+  openAiPurchase,
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
   const [aiFeedback, setAiFeedback] = useState('');
@@ -130,6 +135,14 @@ const AddPromtAnswer = ({
     debouncedAnswerSetter(text);
   };
 
+  const { data: availableItems } = useFetchAvailableItems({});
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
     AnalyticsManager.logEvent({
@@ -137,11 +150,23 @@ const AddPromtAnswer = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: answer },
     });
-    await getUserPromptFeedback({
-      prompt: selectedPrompt,
-      response: answer,
-    });
-  }, [answer, getUserPromptFeedback, selectedPrompt]);
+    if (isAiProfileLifetime) {
+      await getUserPromptFeedback({
+        prompt: selectedPrompt,
+        response: answer,
+      });
+    } else {
+      if (openAiPurchase) {
+        openAiPurchase();
+      }
+    }
+  }, [
+    answer,
+    getUserPromptFeedback,
+    isAiProfileLifetime,
+    openAiPurchase,
+    selectedPrompt,
+  ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
   const isBelowTen = answer.trim().length < 10;

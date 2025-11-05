@@ -12,6 +12,7 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
+  AddPhotosQuicklyModal,
   Card,
   ProfileProgressBar,
   VerificationResultModal,
@@ -94,6 +95,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     if (oldValue && newValue) return 0; // Exists
   };
 
+  const [isAddPhotosQuicklyModalVisible, setIsAddPhotosQuicklyModalVisible] =
+    useState(false);
   const logEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
@@ -509,6 +512,17 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           screen="photo"
           onClose={() => setIsIncognitoModalVisible(false)}
           onPressCTA={() => setIsIncognitoModalVisible(false)}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isAddPhotosQuicklyModalVisible}
+      >
+        <AddPhotosQuicklyModal
+          onClickEdit={() => setIsAddPhotosQuicklyModalVisible(false)}
+          onClose={() => setIsAddPhotosQuicklyModalVisible(false)}
         />
       </Modal>
       <Modal transparent animationType="fade" visible={showPauseModal}>

@@ -42,6 +42,7 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -67,7 +68,8 @@ import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
 import { colors } from '@foundation';
-import { primitiveStorage } from '@storage';
+import { asyncStorage, primitiveStorage, StorageKeys } from '@storage';
+import { navigate } from '@navigation/NavigationService';
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -508,6 +510,67 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const { data: availableItems } = useFetchAvailableItems({});
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+
+  const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+
+  const navigateToAiFlow = useCallback(async () => {
+    if (
+      userData?.poseChallengeLog.url &&
+      userData?.poseChallengeLog.url.length > 0 &&
+      userData?.verificationState === 'VERIFIED'
+    ) {
+      const cachedReferencePhoto = await getCachedReferencePhoto();
+      navigate('ScanPhotos', {
+        referenceImage: cachedReferencePhoto,
+        // maxLimit: 6 - (selectedPhotos.size ?? 0),
+        // openMediaPicker: openMediaPicker,
+        // isOnboarding: true,
+      });
+    } else {
+      navigate('AiPhotoPickerInstructions', {
+        // maxLimit: 6 - userMedia.length,
+        // openMediaPicker: openMediaPicker,
+      });
+    }
+  }, [userData?.poseChallengeLog.url, userData?.verificationState]);
+
+  const onAddQuickly = () => {
+    processNextIntervention();
+    setEditProfileModal(false);
+    logProfileInterventionEvent('first_profile_rec', 'add quickly');
+    if (isAiProfileLifetime) {
+      navigateToAiFlow();
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Edit profile',
+          // onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  };
+
   const shortcutTabVisible = useShortcutTabVisible();
   return (
     <>
@@ -607,13 +670,14 @@ const HomeScreen = ({ navigation }: Props) => {
           visible={editProfileModal ? isFocused : false}
         >
           <EditProfileIntervention
+            onAddQuickly={onAddQuickly}
             onClickEdit={() => {
               processNextIntervention();
               setEditProfileModal(false);
               logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
+                params: { incognitoStatus: false, openCompletetionModal: true },
               });
             }}
             onClose={() => {

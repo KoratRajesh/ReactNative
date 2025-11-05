@@ -44,7 +44,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     message: `React to profiles from Shortcut, then boost for best results.`,
   },
   AI_PROFILE_ASSISTANT: {
-    images: [ICON_MAP['SHORTCUT_PROFILE'], ICON_MAP['AI_MESSAGE']],
+    images: [ICON_MAP['AI_MESSAGE']],
     title: `You bought AI for profile for lifetime `,
     message: `You can use this for picking your photos & writing prompts`,
   },

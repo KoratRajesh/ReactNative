@@ -12,14 +12,12 @@ import {
 } from 'react-native';
 import {
   BackWithShaftIcon,
-  BaseButton,
   BottomModal,
   BottomModalRef,
   BottomSheetProvider,
   CrossIcon,
   ForwardIcon,
   RefreshIcon,
-  Show,
   StyledText,
 } from '@components';
 import {

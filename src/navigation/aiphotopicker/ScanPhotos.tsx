@@ -271,7 +271,6 @@ const useProgressAnimation = (
 
 // Components
 
-
 const Header = React.memo(
   ({
     viewType,
@@ -467,9 +466,9 @@ const ScanPhotos = () => {
     navigation.dispatch(StackActions.pop(POP_PAGES - 2));
     AiPhotoPickerModule.expirePhotoPickerCache();
   }, [navigation]);
-  const handleTertiaryCtaPress = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
+  // const handleTertiaryCtaPress = useCallback(() => {
+  //   navigation.goBack();
+  // }, [navigation]);
   const handleNudgeDismiss = useCallback(async () => {
     await AsyncStorage.setItem(
       StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen,
@@ -478,16 +477,12 @@ const ScanPhotos = () => {
     setNudgeUserToChangePhoto(false);
   }, []);
 
-
-
   const handleSecondaryCtaPress = useCallback(() => {
     exitAiPicker();
     setTimeout(() => {
       openMediaPicker({ isUpdate: false });
     }, 500);
   }, [exitAiPicker, openMediaPicker]);
-
-
 
   const hasProcessedPhotos = useMemo(() => {
     return processedPhotos && Object.keys(processedPhotos).length > 0;
@@ -526,7 +521,7 @@ const ScanPhotos = () => {
         <BackToPreviousModal2
           primaryCtaLabel="Reselect sample photo"
           secondaryCtaLabel="Pick photos manually"
-          tertiaryCtaLabel="Exit AI picker"
+          tertiaryCtaLabel="Exit ADD QUICKLY"
           title="Are you sure you want to leave this page?"
           primaryCtaIcon={
             <View
@@ -593,7 +588,6 @@ const ScanPhotos = () => {
         />
       </BottomModal>
 
-      
       {/* Nudge overlay */}
       {nudgeUserToChangePhoto && !isOnboarding ? (
         <NudgeOverlay onDismiss={handleNudgeDismiss} />

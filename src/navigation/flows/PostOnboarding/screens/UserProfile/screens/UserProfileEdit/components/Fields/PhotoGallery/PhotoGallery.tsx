@@ -480,50 +480,51 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     return aiProfileAssistantCombo?.validityType === 'LIFETIME';
   }, [availableItems?.combos]);
 
+  const navigateToAiFlow = useCallback(
+    async (showSuccess: boolean) => {
+      if (
+        userData?.poseChallengeLog.url &&
+        userData?.poseChallengeLog.url.length > 0 &&
+        userData?.verificationState === 'VERIFIED'
+      ) {
+        const cachedReferencePhoto = await getCachedReferencePhoto();
+        navigate('ScanPhotos', {
+          referenceImage: cachedReferencePhoto,
+          maxLimit: 6 - (selectedPhotos.size ?? 0),
+          openMediaPicker: openMediaPicker,
+          isOnboarding: true,
+        });
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+          openMediaPicker: openMediaPicker,
+          showSuccess,
+        });
+      }
+    },
+    [
+      openMediaPicker,
+      selectedPhotos.size,
+      userData?.poseChallengeLog.url,
+      userData?.verificationState,
+      userMedia.length,
+    ]
+  );
+
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        // navigation.goBack();
+        if (isAiProfileLifetime) {
+          navigateToAiFlow(true);
+        }
       }
     },
-    []
+    [isAiProfileLifetime, navigateToAiFlow]
   );
-
-  const navigateToAiFlow = useCallback(async () => {
-    if (
-      userData?.poseChallengeLog.url &&
-      userData?.poseChallengeLog.url.length > 0 &&
-      userData?.verificationState === 'VERIFIED'
-    ) {
-      const cachedReferencePhoto = await getCachedReferencePhoto();
-      navigate('ScanPhotos', {
-        referenceImage: cachedReferencePhoto,
-        maxLimit: 6 - (selectedPhotos.size ?? 0),
-        openMediaPicker: openMediaPicker,
-        isOnboarding: true,
-      });
-    } else {
-      navigate('AiPhotoPickerInstructions', {
-        maxLimit: 6 - userMedia.length,
-        openMediaPicker: openMediaPicker,
-      });
-    }
-  }, [
-    openMediaPicker,
-    selectedPhotos.size,
-    userData?.poseChallengeLog.url,
-    userData?.verificationState,
-    userMedia.length,
-  ]);
 
   const onAiPhotoPress = useCallback(async () => {
     if (isAiProfileLifetime) {
-      navigateToAiFlow();
-      // navigate('ScanPhotos', {
-      //   referenceImage: 'photoPath',
-      //   maxLimit: 4,
-      //   openMediaPicker,
-      // });
+      navigateToAiFlow(false);
     } else {
       navigation.navigate('Monetization', {
         screen: 'AIPlansScreen',
@@ -678,6 +679,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [getSelectedPhotosArray]
   );
+  const onPressAddQuickly = () => {
+    onAiPhotoPress();
+  };
+
   const onPressEditButton = (data) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -783,6 +788,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
+          onPressAddQuickly={onPressAddQuickly}
           onShuffleImages={debouncedShuffle}
           onPressPlusBotton={() => {
             if (Platform.OS == 'android') {

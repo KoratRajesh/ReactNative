@@ -42,6 +42,7 @@ const UserMediaGrid = ({
   isLoading,
   onShuffleImages,
   presentUnclearPhotoSheet,
+  onPressAddQuickly,
 }: Props) => {
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
@@ -157,6 +158,7 @@ const UserMediaGrid = ({
         editPhoto={() => {
           updatePhoto(photoData);
         }}
+        onPressAddQuickly={onPressAddQuickly}
         onPressPlusBotton={onPressPlusBotton}
       />
     );
@@ -195,6 +197,7 @@ const RenderCard = ({
   index,
   isMainTagVisible,
   isEmptyCard,
+  onPressAddQuickly,
 }: // placeholderText,
 RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
@@ -210,13 +213,13 @@ RenderCardProps) => {
   return (
     <Pressable style={styles.cardWrap} onPress={onClick}>
       <Show when={isEmptyCard}>
-        <View style={styles.aiPickerWrap}>
+        <Pressable style={styles.aiPickerWrap} onPress={onPressAddQuickly}>
           <LinearGradient
             colors={['#03253A', '#093B5D']}
             style={styles.gradientBg}
           />
           <StyledText style={styles.aiPickerTetx}>ADD QUICKLY</StyledText>
-        </View>
+        </Pressable>
       </Show>
       <View
         style={[

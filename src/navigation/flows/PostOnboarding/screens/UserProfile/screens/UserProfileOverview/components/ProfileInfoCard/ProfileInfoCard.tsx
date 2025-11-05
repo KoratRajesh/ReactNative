@@ -87,7 +87,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        // navigation.goBack();
+        //TODO:
       }
     },
     []
@@ -374,11 +374,6 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   const onPressAIPhotopicker = useCallback(async () => {
     if (isAiProfileLifetime) {
       navigateToAiFlow();
-      // navigate('ScanPhotos', {
-      //   referenceImage: 'photoPath',
-      //   maxLimit: 4,
-      //   openMediaPicker,
-      // });
     } else {
       navigation.navigate('Monetization', {
         screen: 'AIPlansScreen',
@@ -393,10 +388,22 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
 
   const onPressImproveMyBio = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { incognitoStatus: false, scrollToSection: 'prompts' },
-    });
+    if (isAiProfileLifetime) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, scrollToSection: 'prompts' },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Edit profile',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
   };
 
   const navigateToBehaviorScore = () => {
