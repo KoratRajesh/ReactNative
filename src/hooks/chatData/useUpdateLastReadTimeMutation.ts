@@ -39,10 +39,10 @@ const useUpdateLastReadTimeMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const chatRoomQuery = isCustomerSupport
-        ? firestore().collection('support-chatrooms_v2').doc(chatRoomId)
-        : firestore().collection('chatrooms_v2').doc(chatRoomId);
       await firestore().runTransaction(async (tx) => {
+        const chatRoomQuery = isCustomerSupport
+          ? firestore().collection('support-chatrooms_v2').doc(chatRoomId)
+          : firestore().collection('chatrooms_v2').doc(chatRoomId);
         const roomSnap = await tx.get(chatRoomQuery);
 
         const roomData = roomSnap.data();
@@ -65,39 +65,6 @@ const useUpdateLastReadTimeMutation = ({
 
         tx.update(chatRoomQuery, { users });
       });
-
-      //   if (chatRoomType === 'archived') {
-      //     if ('archived' in roomData && Array.isArray(roomData['archived'])) {
-      //       await archiveChatroomInDB({
-      //         archive: false,
-      //         chatroomId: chatRoomId,
-      //         database,
-      //       });
-      //       const updatedArchivedIds = roomData['archived'].filter(
-      //         (roomUserId: number) => roomUserId !== userId
-      //       );
-
-      //       chatRoomQuery.set({ archived: updatedArchivedIds }, { merge: true });
-      //     }
-      //   } else {
-      //     await archiveChatroomInDB({
-      //       archive: true,
-      //       chatroomId: chatRoomId,
-      //       database,
-      //     });
-      //     if ('archived' in roomData && Array.isArray(roomData['archived'])) {
-      //       if (!roomData['archived'].includes(userId)) {
-      //         chatRoomQuery.set(
-      //           {
-      //             archived: [...roomData['archived'], userId],
-      //           },
-      //           { merge: true }
-      //         );
-      //       }
-      //     } else {
-      //       chatRoomQuery.set({ archived: [userId] }, { merge: true });
-      //     }
-      //   }
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
