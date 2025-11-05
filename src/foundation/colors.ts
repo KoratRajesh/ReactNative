@@ -34,6 +34,7 @@ const colors = {
     modalBackground: '#000000B3',
     greyish: '#C0D8E7',
     lightGreyish: '#D8ECF8',
+    greenOpaque: '#EBFFAF14',
   },
   typography: {
     vampireBlack: '#050505',
