@@ -22,6 +22,7 @@ import {
   transformOfferLimits,
 } from './utils';
 
+import * as DeviceInfo from 'react-native-device-info';
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
 
@@ -176,9 +177,16 @@ const postOfferTriggerLimits = async ({
 
 const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
   const queryParams = flowNames.map((f) => `flow_name=${f}`).join('&');
+  const totalMemory = await DeviceInfo.getTotalMemory();
+  const brandName = DeviceInfo.getBrand();
   const data = await fetcher<FetchFlowProductsRawResponse>(
     `${PATH_PREFIX}/screens?${queryParams}`,
-    {},
+    {
+      headers: {
+        'device-ram': totalMemory,
+        'device-brand': brandName,
+      },
+    },
     API_ORIGIN
   );
   return {
