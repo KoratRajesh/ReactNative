@@ -32,6 +32,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  mdStreachShadowView: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  mdStreachWrapper: {
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.full,
+    flex: 1,
+    height: dimensions[9],
+  },
   mdWrapper: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,

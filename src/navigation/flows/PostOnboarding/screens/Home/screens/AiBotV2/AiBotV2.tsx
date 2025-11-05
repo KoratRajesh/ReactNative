@@ -19,7 +19,15 @@ const AIBotFlow = () => {
       />
       <AIBotV2Stack.Screen component={CallScreen} name="CallScreen" />
       <AIBotV2Stack.Screen component={ChatScreen} name="ChatScreen" />
-      <AIBotV2Stack.Screen component={SelectedMessage} name="SelectedMessage" />
+      <AIBotV2Stack.Screen
+        component={SelectedMessage}
+        name="SelectedMessage"
+        options={{
+          presentation: 'transparentModal',
+          animation: 'none',
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
+      />
     </AIBotV2Stack.Navigator>
   );
 };

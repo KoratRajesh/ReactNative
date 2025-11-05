@@ -7,13 +7,13 @@ import { AnimatedIconColorProvider } from '@providers';
 
 import { useBouncyButtonAnimation } from '../shared/hooks';
 
-import styles from './styles';
-import colorSchemes from './colorSchemes';
 import { borderRadii, borderWidths } from '@foundation';
+import colorSchemes from './colorSchemes';
+import styles from './styles';
 
+import { Show, StyledText } from '@components';
 import type { Props } from './types';
 import useButtonStyleProps from './useButtonStyleProps';
-import { Show, StyledText } from '@components';
 
 const PrimaryButton = ({
   icon,
@@ -61,7 +61,11 @@ const PrimaryButton = ({
   );
 
   const textVariant =
-    size === 'sm' ? 'b2-m' : size === 'md' || size === 'm2' ? 'b1-m' : 'h4';
+    size === 'sm'
+      ? 'b2-m'
+      : size === 'md' || size === 'm2' || size === 'mdStreach'
+      ? 'b1-m'
+      : 'h4';
   const labelStyle = {
     color: textColor
       ? textColor
@@ -73,6 +77,7 @@ const PrimaryButton = ({
     xl: borderRadii.md,
     lg: borderRadii.md,
     md: 18, //height is 36
+    mdStreach: 18, //height is 36
     m2: 16, //height is 28
     sm: 12, //height is 24
   };
@@ -82,6 +87,7 @@ const PrimaryButton = ({
     lg: 0,
     m2: borderWidth ?? borderWidths.normal,
     md: borderWidth ?? borderWidths.normal,
+    mdStreach: borderWidth ?? borderWidths.normal,
     sm: borderWidth ?? borderWidths.normal,
   };
 
@@ -116,7 +122,7 @@ const PrimaryButton = ({
             {
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
               gap: size === 'sm' ? 4 : size === 'm2' ? 6 : 8,
-              paddingHorizontal: size === 'm2' ? 8 : 12,
+              paddingHorizontal: size === 'm2' || size === 'mdStreach' ? 8 : 12,
             },
           ]}
         >

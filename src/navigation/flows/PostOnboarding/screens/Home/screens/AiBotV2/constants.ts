@@ -3,6 +3,8 @@ export const PERSONA_SCREEN_DATA_MALE = [
     agentName: 'Isha',
     agentDescription: 'Sex-ed, concerns & questions',
     agentType: 'Sexual wellness',
+    detailedDescription:
+      'I’m Aditi, ready to listen, understand your loneliness and support you.',
     agentIcon:
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ai-companion/persona-1.png',
     agentImage:
@@ -13,6 +15,8 @@ export const PERSONA_SCREEN_DATA_MALE = [
     agentName: 'Riya',
     agentDescription: 'Dating advice & vent',
     agentType: 'Dating expert',
+    detailedDescription:
+      'I’m Aditi, ready to listen, understand your loneliness and support you.',
     agentIcon:
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ai-companion/persona-1.png',
     agentImage:
@@ -22,6 +26,8 @@ export const PERSONA_SCREEN_DATA_MALE = [
     agentName: 'Jasmine',
     agentDescription: 'Playful, flirtatious & sweet',
     agentType: 'Girl bestie',
+    detailedDescription:
+      'I’m Aditi, ready to listen, understand your loneliness and support you.',
     agentIcon:
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ai-companion/persona-1.png',
     agentImage:
@@ -31,6 +37,8 @@ export const PERSONA_SCREEN_DATA_MALE = [
     agentName: 'Aditi',
     agentDescription: 'Loneliness, real talk & support ',
     agentType: 'Secret crush',
+    detailedDescription:
+      'I’m Aditi, ready to listen, understand your loneliness and support you.',
     agentIcon:
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ai-companion/persona-1.png',
     agentImage:
@@ -40,6 +48,8 @@ export const PERSONA_SCREEN_DATA_MALE = [
     agentName: 'Rishi',
     agentDescription: 'Predictions, zodiac & compatibility',
     agentType: 'Spiritual Guide ',
+    detailedDescription:
+      'I’m Aditi, ready to listen, understand your loneliness and support you.',
     agentIcon:
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ai-companion/persona-1.png',
     agentImage:
@@ -49,6 +59,8 @@ export const PERSONA_SCREEN_DATA_MALE = [
     agentName: 'Aryan',
     agentDescription: 'Attention, jokes & roasting',
     agentType: 'Comedian',
+    detailedDescription:
+      'I’m Aditi, ready to listen, understand your loneliness and support you.',
     agentIcon:
       'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ai-companion/persona-1.png',
     agentImage:

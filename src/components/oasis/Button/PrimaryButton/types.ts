@@ -2,7 +2,7 @@ import { JSX, ReactNode } from 'react';
 import { AccessibilityProps, ColorValue } from 'react-native';
 import type colorSchemes from './colorSchemes';
 
-type ButtonSize = 'xl' | 'lg' | 'md' | 'm2' | 'sm';
+type ButtonSize = 'xl' | 'lg' | 'md' | 'm2' | 'sm' | 'mdStreach';
 
 interface Props extends AccessibilityProps {
   icon?: ReactNode;
@@ -22,4 +22,4 @@ interface Props extends AccessibilityProps {
   onTimerEnd?: () => void;
 }
 
-export type { Props, ButtonSize };
+export type { ButtonSize, Props };

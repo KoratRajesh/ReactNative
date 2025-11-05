@@ -46,6 +46,10 @@ const useButtonStyleProps = ({
       x: 4,
       y: 6,
     },
+    mdStreach: {
+      x: 4,
+      y: 6,
+    },
     m2: {
       x: 4,
       y: 6,

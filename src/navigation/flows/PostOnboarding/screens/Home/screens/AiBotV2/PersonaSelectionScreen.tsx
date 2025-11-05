@@ -1,16 +1,27 @@
-import { OutlinedText, StyledText } from '@components';
+import { ChatIcon, OutlinedText, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Image,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Path, Svg } from 'react-native-svg';
 import {
   PERSONA_SCREEN_DATA_FEMALE,
   PERSONA_SCREEN_DATA_MALE,
 } from './constants';
+import { AIBotV2StackParamList } from './types';
+const window = Dimensions.get('window');
 const HEADER_LINEAR_GRADIENT_PROPS = {
   colors: ['#032235', '#093B5D'],
   start: { x: 0.5, y: 0 },
@@ -18,12 +29,15 @@ const HEADER_LINEAR_GRADIENT_PROPS = {
   style: { gap: 18 },
 } as LinearGradientProps;
 const PersonaSelectionScreen = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
   const { data: userData } = useUserDetailsQuery();
   const { top } = useSafeAreaInsets();
   const gender = userData?.gender;
   const personaScreenData =
     gender === 'Male' ? PERSONA_SCREEN_DATA_MALE : PERSONA_SCREEN_DATA_FEMALE;
+  const carouselRef = useRef<ICarouselInstance>(null);
 
   const translateXAnim = useRef(new Animated.Value(0)).current;
 
@@ -35,7 +49,109 @@ const PersonaSelectionScreen = () => {
       stiffness: 120,
     }).start();
   }, [selectedAgentIndex, translateXAnim]);
+  const renderItem = ({ item, index }) => {
+    return (
+      <View
+        key={index.toString()}
+        style={{
+          flex: 1,
 
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginHorizontal: dimensions[7],
+          borderRadius: borderRadii.lg,
+          overflow: 'hidden',
+          backgroundColor: colors.primary.blueShadesBlue_10,
+        }}
+      >
+        <View
+          style={{
+            backgroundColor: colors.primary.blueShadesBlue_0,
+            width: '100%',
+            borderRadius: borderRadii.lg,
+          }}
+        >
+          <View style={{ padding: dimensions[3] }}>
+            <StyledText
+              variant="h4"
+              style={{
+                color: colors.typography.typoWhite,
+                textAlign: 'center',
+              }}
+            >
+              {item.agentName}
+            </StyledText>
+            <StyledText
+              variant="b2"
+              style={{
+                marginTop: dimensions[1],
+                color: colors.typography.typoWhite,
+                textAlign: 'center',
+              }}
+            >
+              {item.agentDescription}
+            </StyledText>
+          </View>
+          <View
+            style={{
+              borderRadius: borderRadii.lg,
+              overflow: 'hidden',
+            }}
+          >
+            <FastImage
+              source={{ uri: item.agentImage }}
+              style={{ height: 360, width: '100%' }}
+            />
+          </View>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            padding: dimensions[2],
+            justifyContent: 'space-between',
+            width: '100%',
+            flex: 1,
+          }}
+        >
+          <PrimaryButton
+            borderWidth={1}
+            icon={<ChatIcon />}
+            label={'Chat'}
+            size={'mdStreach'}
+            textColor={colors.primary.yaleBlue}
+            variant={'white'}
+            onPress={handleChatting}
+          />
+          <View style={{ width: dimensions[2] }} />
+          <PrimaryButton
+            borderWidth={0}
+            label={'Call'}
+            size="mdStreach"
+            variant={'aquaGreen'}
+            icon={
+              <Image
+                source={require('@images/invite-crush/call.webp')}
+                style={{
+                  width: dimensions[4],
+                  height: dimensions[4],
+                  tintColor: colors.common.white,
+                }}
+              />
+            }
+            onPress={handleCalling}
+          />
+        </View>
+      </View>
+    );
+  };
+  const handleChatting = useCallback(() => {
+    navigation.navigate('ChatScreen', {
+      chatroomId: '',
+      selectedAgentIndex: selectedAgentIndex,
+    });
+  }, [navigation, selectedAgentIndex]);
+  const handleCalling = useCallback(() => {}, []);
   return (
     <View
       style={{
@@ -73,6 +189,7 @@ const PersonaSelectionScreen = () => {
                   }
                   onPress={() => {
                     setSelectedAgentIndex(index);
+                    carouselRef.current?.scrollTo({ index, animated: true });
                   }}
                 >
                   <FastImage
@@ -126,7 +243,31 @@ const PersonaSelectionScreen = () => {
         style={{
           transform: [{ translateY: -100 }],
         }}
-      />
+      >
+        <Carousel
+          ref={carouselRef}
+          pagingEnabled
+          snapEnabled
+          data={personaScreenData}
+          height={478}
+          loop={false}
+          mode="parallax"
+          renderItem={renderItem}
+          width={window.width * 0.9}
+          modeConfig={{
+            parallaxScrollingScale: 0.95,
+            parallaxScrollingOffset: 60,
+          }}
+          style={{
+            width: window.width,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          onSnapToItem={(index) => {
+            setSelectedAgentIndex(index);
+          }}
+        />
+      </View>
     </View>
   );
 };

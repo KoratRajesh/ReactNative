@@ -37,6 +37,15 @@ const colorSchemes = {
     loaderColor: colors.primary.yaleBlue,
     disabledLoaderColor: colors.typography.blueDisabled,
   },
+  aquaGreen: {
+    backgroundColor: colors.semantics.aquaGreen,
+    contentColor: colors.common.white,
+    disabledBackgroundColor: colors.typography.blueDisabled,
+    pressedBackgroundColor: colors.semantics.aquaGreen,
+    disabledContentColor: colors.typography.onyx,
+    loaderColor: colors.primary.yaleBlue,
+    disabledLoaderColor: colors.typography.blueDisabled,
+  },
 } as const;
 
 export default colorSchemes;

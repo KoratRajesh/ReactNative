@@ -9,9 +9,23 @@ export type AIBotV2StackParamList = {
   PersonaSelectionScreen: undefined;
   ChatScreen: {
     chatroomId: string;
+    selectedAgentIndex: number;
   };
-  SelectedMessage: undefined;
+  SelectedMessage: {
+    message: SingleAiMessage;
+    coordinates: {
+      pageX: number;
+      pageY: number;
+    };
+    isSentBySelf: boolean;
+    height: number;
+    width: number;
+  };
   CallScreen: {
     chatroomId: string;
   };
+};
+
+export type SingleAiMessage = {
+  text: string;
 };
