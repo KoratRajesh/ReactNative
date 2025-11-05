@@ -1,13 +1,4 @@
 import {
-  ActivityIndicator,
-  Animated,
-  AppState,
-  AppStateStatus,
-  FlatList,
-  Pressable,
-  View,
-} from 'react-native';
-import {
   ArrowIcon,
   BottomSheetRef,
   DeliveredIcon,
@@ -15,11 +6,12 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Message as ChatMessage, DBMessage, DBMessageV2 } from '@types';
+import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { Message as ChatMessage, DBMessage, DBMessageV2 } from '@types';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import {
   forwardRef,
@@ -29,19 +21,27 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
+import {
+  ActivityIndicator,
+  Animated,
+  AppState,
+  AppStateStatus,
+  FlatList,
+  Pressable,
+  View,
+} from 'react-native';
 
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import Message from '../Message';
-import { PickupLineIntervention } from '../AIDatingCoach';
-import type { Props } from './types';
-import { ReportProfileSheets } from '@navigation/flows/Common';
-import { colors } from '@foundation';
-import styles from './styles';
-import { useRealm } from '@realm/react';
-import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { useRealm } from '@realm/react';
 import React from 'react';
+import { PickupLineIntervention } from '../AIDatingCoach';
+import Message from '../Message';
+import styles from './styles';
+import type { Props } from './types';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -131,11 +131,17 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       const filteredObjects = messageObject
         .filtered('chatroomId == $0', chatRoomId)
         .sorted('createdAt', true);
-      if (appState === 'active')
-        mutate({
-          chatRoomId: chatRoomId,
-          isCustomerSupport: false,
-        });
+      if (appState === 'active') {
+        if (seenMutationtimeout.current) {
+          clearTimeout(seenMutationtimeout.current);
+        }
+        seenMutationtimeout.current = setTimeout(() => {
+          mutate({
+            chatRoomId: chatRoomId,
+            isCustomerSupport: false,
+          });
+        }, 500);
+      }
       setMessages(
         createStableSnapshot(
           Array.from(filteredObjects) as unknown as DBMessage[]
@@ -395,11 +401,17 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     }, []);
 
     useEffect(() => {
-      if (appState === 'active')
-        mutate({
-          chatRoomId: chatRoomId,
-          isCustomerSupport: false,
-        });
+      if (appState === 'active') {
+        if (seenMutationtimeout.current) {
+          clearTimeout(seenMutationtimeout.current);
+        }
+        seenMutationtimeout.current = setTimeout(() => {
+          mutate({
+            chatRoomId: chatRoomId,
+            isCustomerSupport: false,
+          });
+        }, 500);
+      }
     }, [appState, chatRoomId, mutate]);
 
     if (!messages) {
