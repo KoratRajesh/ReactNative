@@ -488,12 +488,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         userData?.verificationState === 'VERIFIED'
       ) {
         const cachedReferencePhoto = await getCachedReferencePhoto();
-        navigate('ScanPhotos', {
-          referenceImage: cachedReferencePhoto,
-          maxLimit: 6 - (selectedPhotos.size ?? 0),
-          openMediaPicker: openMediaPicker,
-          isOnboarding: true,
-        });
+        if (cachedReferencePhoto.length > 0) {
+          navigate('ScanPhotos', {
+            referenceImage: cachedReferencePhoto,
+            maxLimit: 6 - (selectedPhotos.size ?? 0),
+            openMediaPicker: openMediaPicker,
+            isOnboarding: true,
+          });
+        } else {
+          navigate('AiPhotoPickerInstructions', {
+            maxLimit: 6 - userMedia.length,
+            openMediaPicker: openMediaPicker,
+            showSuccess,
+          });
+        }
       } else {
         navigate('AiPhotoPickerInstructions', {
           maxLimit: 6 - userMedia.length,
@@ -514,15 +522,18 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        if (isAiProfileLifetime) {
-          navigateToAiFlow(true);
-        }
+        setTimeout(() => {
+          if (isAiProfileLifetime) {
+            navigateToAiFlow(true);
+          }
+        }, 300);
       }
     },
     [isAiProfileLifetime, navigateToAiFlow]
   );
 
   const onAiPhotoPress = useCallback(async () => {
+    optionsBottomSheetRef.current?.dismiss();
     if (isAiProfileLifetime) {
       navigateToAiFlow(false);
     } else {

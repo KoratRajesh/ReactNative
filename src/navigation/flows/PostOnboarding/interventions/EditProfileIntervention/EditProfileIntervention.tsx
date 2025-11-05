@@ -24,11 +24,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
   const percentCompleteLabel = `${percentComplete}%`;
   const totalPromts = (data?.bioPromptResponses ?? []).length;
   const allPhotos = useMemo(() => {
-    return [
-      ...(data?.userMedia ?? []),
-      ...(data?.userMedia ?? []),
-      ...(data?.userMedia ?? []),
-    ];
+    return data?.userMedia ?? [];
   }, [data?.userMedia]);
   const showNudge = totalPromts === 0 || allPhotos.length < 4;
 
@@ -113,12 +109,12 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
             borderRadius: borderRadii.lg,
             overflow: 'hidden',
             padding: 4,
-            gap: 4,
+            gap: 8,
           },
         ]}
       >
         <LinearGradient
-          colors={['#03253A', '#093B5D']}
+          colors={['#093B5D', '#03253A']}
           style={styles.gradientBg}
         />
         <BotIcon color={colors.background.tidalGreen} size={20} />
@@ -126,7 +122,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
           style={{ color: colors.background.tidalGreen }}
           variant="c1-m"
         >
-          {data?.gender === 'Male' ? 'ADD WITH AI' : 'ADD QUICKLY'}
+          ADD QUICKLY
         </StyledText>
         <TopNavIconButton
           showShadow
@@ -138,7 +134,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
     );
 
     return photoItems;
-  }, [allPhotos, data?.gender]);
+  }, [allPhotos]);
 
   return (
     <View style={styles.wrapper}>

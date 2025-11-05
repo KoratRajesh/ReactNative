@@ -1,10 +1,9 @@
+import * as Haptics from 'expo-haptics';
 import * as MediaLibrary from 'expo-media-library';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Alert,
-  Dimensions,
   Image,
-  ImageBackground,
   Linking,
   Modal,
   Pressable,
@@ -14,7 +13,6 @@ import {
 } from 'react-native';
 import {
   BackWithShaftIcon,
-  BaseButton,
   BotIcon,
   BottomModal,
   BottomModalRef,
@@ -24,7 +22,7 @@ import {
   Divider,
   OutlinedText,
   PrimaryButton,
-  RefreshIcon,
+  ReloadIcon,
   StyledText,
   SunIcon,
   TopNavIconButton,
@@ -36,7 +34,7 @@ import {
 } from 'react-native-vision-camera';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StorageKeys, asyncStorage } from '@storage';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
@@ -57,8 +55,6 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { PaymentSuccessInfoModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-
-const WINDOW_WIDTH = Dimensions.get('window').width;
 
 export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
@@ -169,6 +165,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             return;
           }
           const image = { path: photos[0] };
+          setImagePath(image.path);
           setPreviouslyOpened('gallery');
 
           setCheckFaceAvailablity(true);
@@ -223,6 +220,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
           return;
         }
         photoPath = await copyFileToDocuments(photoPath);
+        setImagePath(photoPath);
         setIsTakeSelfiModalVisible(false);
         setCheckFaceAvailablity(true);
         const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(
@@ -241,6 +239,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
     },
     [navigateToNextScreen]
   );
+
+  const [imagePath, setImagePath] = useState('');
+
   return (
     <View
       style={[
@@ -271,243 +272,131 @@ const AiPhotoPickerInstructions: React.FC = () => {
             justifyContent: 'space-between',
           }}
         >
-          <OutlinedText variant="h2">
-            {askConfirmation ? 'Verify sample photo' : 'Pick one photo'}
-          </OutlinedText>
-          <ProgressInfo completePercent={33} title="1/3" />
+          <OutlinedText variant="h2">{'Pick one photo'}</OutlinedText>
+          <AiStepProgressInfo completePercent={33} title="1/3" />
         </View>
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        {askConfirmation ? (
+        <View
+          style={{
+            paddingTop: dimensions[20],
+            paddingBottom: dimensions[5],
+            paddingHorizontal: dimensions[4],
+            margin: dimensions[5],
+            backgroundColor: colors.background.white,
+            borderRadius: borderRadii.md,
+            justifyContent: 'center',
+            gap: dimensions[7],
+            overflow: 'hidden',
+          }}
+        >
           <View
             style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: dimensions[4],
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: dimensions[15],
             }}
           >
-            <View
-              style={{
-                backgroundColor: colors.background.white,
-                borderRadius: borderRadii.sm,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <ImageBackground
-                resizeMode="contain"
-                source={require('@assets/images/aiphotopicker/select-photo-bg.png')}
-                style={{
-                  flex: 1,
-                  position: 'absolute',
-                  top: -dimensions[4],
-                  left: 0,
-                  right: 0,
-                  height: 104,
-                }}
-              />
-
-              <View
-                style={{
-                  paddingHorizontal: dimensions[4],
-                  paddingBottom: dimensions[4],
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <FastImage
-                  source={{
-                    uri: cachedReferencePhotoSource.current?.startsWith(
-                      'file://'
-                    )
-                      ? cachedReferencePhotoSource.current
-                      : 'file://' + cachedReferencePhotoSource.current,
-                  }}
-                  style={{
-                    width: 100,
-                    height: 100,
-                    marginTop: dimensions[4],
-                    borderRadius: 50,
-                    marginBottom: dimensions[6],
-                  }}
-                />
-                <StyledText style={{ textAlign: 'center' }} variant="h2">
-                  Is this you?
-                </StyledText>
-                <View style={{ height: dimensions[3] }} />
-                <StyledText
-                  style={{ color: colors.typography.onyx, textAlign: 'center' }}
-                  variant="b1-m"
-                >
-                  We are using this photo to match your face and pick your
-                  photos quickly
-                </StyledText>
-                <BaseButton
-                  isDisabled={checkFaceAvailablity}
-                  label="Yes, continue"
-                  size="lg"
-                  variant="blue"
-                  style={{
-                    width: WINDOW_WIDTH * 0.75,
-                    marginTop: dimensions[6],
-                  }}
-                  onPress={() => {
-                    navigateToNextScreen(cachedReferencePhotoSource.current);
-                  }}
-                />
-                <View style={{ height: dimensions[4] }} />
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  onPress={() => {
-                    AiPhotoPickerModule.expirePhotoPickerCache();
-                    asyncStorage.removeItem(
-                      StorageKeys.CachedReferenceImagePath
-                    );
-                    setAskConfirmation(false);
-                  }}
-                >
-                  <RefreshIcon
-                    color={colors.primary.yaleBlue}
-                    size={dimensions[4]}
-                  />
-                  <View style={{ width: dimensions[2] }} />
-                  <StyledText
-                    style={{ color: colors.primary.yaleBlue }}
-                    variant="b1-m"
-                  >
-                    No, reselect sample photo
-                  </StyledText>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        ) : (
-          <View
-            style={{
-              paddingTop: dimensions[20],
-              paddingBottom: dimensions[5],
-              paddingHorizontal: dimensions[4],
-              margin: dimensions[5],
-              backgroundColor: colors.background.white,
-              borderRadius: borderRadii.md,
-              justifyContent: 'center',
-              gap: dimensions[7],
-              overflow: 'hidden',
-            }}
-          >
+            <LinearGradient
+              colors={['#FAFFEB', '#F1F6DF']}
+              style={[StyleSheet.absoluteFillObject, { height: 44 }]}
+            />
             <View
               style={{
                 position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: dimensions[15],
+                width: '100%',
+                top: 44,
               }}
             >
-              <LinearGradient
-                colors={['#FAFFEB', '#F1F6DF']}
-                style={[StyleSheet.absoluteFillObject, { height: 44 }]}
-              />
-              <View
-                style={{
-                  position: 'absolute',
-                  width: '100%',
-                  top: 44,
-                }}
+              <Svg
+                height={dimensions[7]}
+                preserveAspectRatio="none"
+                viewBox="0 0 1 1"
+                width="100%"
               >
-                <Svg
-                  height={dimensions[7]}
-                  preserveAspectRatio="none"
-                  viewBox="0 0 1 1"
-                  width="100%"
-                >
-                  <Path
-                    d="M 0,0 Q 0.5,1 1,0"
-                    fill={'#F1F6DF'}
-                    strokeWidth={0.01}
-                  />
-                </Svg>
-              </View>
-              <View
-                style={{
-                  marginTop: dimensions[4],
-                  backgroundColor: colors.common.white,
-                  gap: dimensions[2],
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                  borderWidth: 1.2,
-                  borderRadius: borderRadii.full,
-                  borderColor: colors.divider.dividerGreenDiv,
-                  height: dimensions[6],
-                  paddingHorizontal: dimensions[1.5],
-                }}
-              >
-                <BotIcon color={colors.greenShades.gShadesGreen_3} size={12} />
-                <StyledText
-                  style={{
-                    letterSpacing: 1.5,
-                    fontSize: 10,
-                    lineHeight: 14,
-                    color: colors.greenShades.gShadesGreen_3,
-                  }}
-                >
-                  AI PHOTO PICKER
-                </StyledText>
-              </View>
+                <Path
+                  d="M 0,0 Q 0.5,1 1,0"
+                  fill={'#F1F6DF'}
+                  strokeWidth={0.01}
+                />
+              </Svg>
             </View>
-            <FastImage
-              source={require('@assets/images/aiphotopicker/ai-face.webp')}
+            <View
               style={{
+                marginTop: dimensions[4],
+                backgroundColor: colors.common.white,
+                gap: dimensions[2],
+                flexDirection: 'row',
+                alignItems: 'center',
                 alignSelf: 'center',
-                width: 100,
-                height: 100,
-                borderRadius: 50,
+                borderWidth: 1.2,
+                borderRadius: borderRadii.full,
+                borderColor: colors.divider.dividerGreenDiv,
+                height: dimensions[6],
+                paddingHorizontal: dimensions[1.5],
               }}
-            />
-            <View style={{ gap: dimensions[3] }}>
-              <StyledText style={{ textAlign: 'center' }} variant="h2">
-                Upload your sample photo
-              </StyledText>
+            >
+              <BotIcon color={colors.greenShades.gShadesGreen_3} size={12} />
               <StyledText
                 style={{
-                  textAlign: 'center',
-                  color: colors.typography.onyx,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  lineHeight: 14,
+                  color: colors.greenShades.gShadesGreen_3,
                 }}
               >
-                Our AI will match your face and pick your photos quickly
+                AI PHOTO PICKER
               </StyledText>
             </View>
-            <View style={{ gap: dimensions[5] }}>
-              <PrimaryButton
-                icon={<CameraIcon />}
-                isDisabled={checkFaceAvailablity}
-                label="Take a selfie"
-                size="lg"
-                onPress={openCamera}
-              />
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: dimensions[2],
-                }}
-                onPress={openImagePicker}
-              >
-                <GalleryIcon />
-                <StyledText style={{ color: colors.primary.yaleBlue }}>
-                  Pick one from gallery
-                </StyledText>
-              </Pressable>
-            </View>
           </View>
-        )}
+          <FastImage
+            source={require('@assets/images/aiphotopicker/ai-face.webp')}
+            style={{
+              alignSelf: 'center',
+              width: 100,
+              height: 100,
+              borderRadius: 50,
+            }}
+          />
+          <View style={{ gap: dimensions[3] }}>
+            <StyledText style={{ textAlign: 'center' }} variant="h2">
+              Upload your sample photo
+            </StyledText>
+            <StyledText
+              style={{
+                textAlign: 'center',
+                color: colors.typography.onyx,
+              }}
+            >
+              Our AI will match your face and pick your photos quickly
+            </StyledText>
+          </View>
+          <View style={{ gap: dimensions[5] }}>
+            <PrimaryButton
+              icon={<CameraIcon />}
+              isDisabled={checkFaceAvailablity}
+              label="Take a selfie"
+              size="lg"
+              onPress={openCamera}
+            />
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: dimensions[2],
+              }}
+              onPress={openImagePicker}
+            >
+              <GalleryIcon />
+              <StyledText style={{ color: colors.primary.yaleBlue }}>
+                Pick one from gallery
+              </StyledText>
+            </Pressable>
+          </View>
+        </View>
       </View>
       <View
         style={{
@@ -545,7 +434,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
           <DeleteIcon
             color={colors.typography.blueDisabled_2}
             fillColor={colors.common.transparent}
-            size={dimensions[4]}
+            size={18}
+            strokeWidth={2}
           />
           <StyledText
             variant="b2-m"
@@ -557,7 +447,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             Your sample photo will not be used on your profile.
           </StyledText>
         </View>
-        <View
+        {/* <View
           style={{
             paddingTop: 4,
             justifyContent: 'center',
@@ -576,13 +466,14 @@ const AiPhotoPickerInstructions: React.FC = () => {
               marginLeft: dimensions[2],
             }}
           />
-        </View>
+        </View> */}
       </View>
       <BottomModal ref={photoAssistantModalRef}>
         <InappropriatePhotoModal
           openCamera={openCamera}
           openImagePicker={openImagePicker}
           previouslyOpened={previouslyOpened}
+          uri={imagePath}
         />
       </BottomModal>
       <Modal
@@ -607,7 +498,126 @@ const AiPhotoPickerInstructions: React.FC = () => {
           onClose={() => setIsPaymentSuccessVisible(false)}
         />
       </Modal>
-
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={askConfirmation}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            paddingHorizontal: dimensions[10],
+          }}
+        >
+          <View
+            style={{
+              ...StyleSheet.absoluteFillObject,
+              backgroundColor: colors.common.black,
+              opacity: 0.8,
+              position: 'absolute',
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: colors.background.white,
+              borderRadius: borderRadii.lg,
+            }}
+          >
+            <View
+              style={{
+                padding: dimensions[4],
+                alignItems: 'center',
+              }}
+            >
+              <FastImage
+                source={{
+                  uri: cachedReferencePhotoSource.current?.startsWith('file://')
+                    ? cachedReferencePhotoSource.current
+                    : 'file://' + cachedReferencePhotoSource.current,
+                }}
+                style={{
+                  width: 113,
+                  height: 164,
+                  borderRadius: 16,
+                  marginBottom: dimensions[6],
+                }}
+              />
+              <StyledText style={{ textAlign: 'center' }} variant="h2">
+                Is this you?
+              </StyledText>
+              <StyledText
+                variant="b1-m"
+                style={{
+                  color: colors.typography.onyx,
+                  marginTop: dimensions[2],
+                  textAlign: 'center',
+                }}
+              >
+                Ensure you pick your photo, face clearly visible with good
+                lighting, no blurring
+              </StyledText>
+              <View
+                style={{
+                  marginTop: dimensions[6],
+                  flexDirection: 'row',
+                  gap: 12,
+                }}
+              >
+                <Pressable
+                  style={{
+                    alignItems: 'center',
+                    backgroundColor: colors.primary.blueShadesBlue_10,
+                    borderColor: colors.primary.yaleBlue,
+                    borderRadius: borderRadii['full'],
+                    borderWidth: borderWidths.medium,
+                    flex: 1,
+                    height: 36,
+                    justifyContent: 'center',
+                  }}
+                  onPress={() => {
+                    navigateToNextScreen(cachedReferencePhotoSource.current);
+                  }}
+                >
+                  <StyledText
+                    style={{ color: colors.primary.yaleBlue }}
+                    variant="b1-m"
+                  >
+                    Yes
+                  </StyledText>
+                </Pressable>
+                <Pressable
+                  style={{
+                    alignItems: 'center',
+                    backgroundColor: colors.primary.blueShadesBlue_10,
+                    borderColor: colors.primary.yaleBlue,
+                    borderRadius: borderRadii['full'],
+                    borderWidth: borderWidths.medium,
+                    flex: 1,
+                    height: 36,
+                    justifyContent: 'center',
+                  }}
+                  onPress={() => {
+                    AiPhotoPickerModule.expirePhotoPickerCache();
+                    asyncStorage.removeItem(
+                      StorageKeys.CachedReferenceImagePath
+                    );
+                    setAskConfirmation(false);
+                  }}
+                >
+                  <StyledText
+                    style={{ color: colors.primary.yaleBlue }}
+                    variant="b1-m"
+                  >
+                    No
+                  </StyledText>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal
           primaryCtaLabel="Pick photo from gallery"
@@ -633,11 +643,13 @@ type InappropriatePhotoModalProp = {
   openCamera: () => void;
   openImagePicker: () => void;
   previouslyOpened: 'camera' | 'gallery';
+  uri: string;
 };
 const InappropriatePhotoModal = ({
   openCamera,
   openImagePicker,
   previouslyOpened,
+  uri,
 }: InappropriatePhotoModalProp) => {
   const tryAgain = useCallback(() => {
     if (previouslyOpened === 'camera') {
@@ -654,13 +666,31 @@ const InappropriatePhotoModal = ({
         alignItems: 'center',
         justifyContent: 'center',
         padding: dimensions[4],
+        paddingBottom: dimensions[6],
       }}
     >
-      <Image
-        source={require('@assets/images/aiphotopicker/inappropriate-photo.png')}
-        style={{ width: 80, height: 80 }}
-      />
-      <View style={{ height: dimensions[4] }} />
+      <View>
+        <FastImage
+          source={{ uri }}
+          style={{
+            width: 80,
+            aspectRatio: 1,
+            borderRadius: 40,
+          }}
+        />
+        <FastImage
+          source={require('@images/profile-verification-screen/warning-border.webp')}
+          style={{
+            position: 'absolute',
+            bottom: 4,
+            right: -2,
+            height: 20,
+            aspectRatio: 1,
+          }}
+        />
+      </View>
+
+      <View style={{ height: dimensions[6] }} />
       <StyledText style={{ textAlign: 'center' }} variant="h3">
         {`We couldn't use this photo`}
       </StyledText>
@@ -673,28 +703,17 @@ const InappropriatePhotoModal = ({
           ? 'Ensure you take selfie in good lighting and keep the camera still'
           : 'Ensure you pick your photo, face clearly visible with good lighting, no blurring'}
       </StyledText>
-
-      <View style={{ height: dimensions[8] }} />
-      <BaseButton
-        label="Try again"
-        size="lg"
-        style={{ width: '100%' }}
-        variant="blue"
-        icon={
-          <Image
-            source={require('@assets/images/profile-verification-screen/retry.webp')}
-            style={{
-              width: dimensions[4],
-              height: dimensions[4],
-              tintColor: colors.background.white,
-            }}
-          />
-        }
-        onPress={tryAgain}
-      />
       <View style={{ height: dimensions[6] }} />
+      <View style={{ width: '100%' }}>
+        <PrimaryButton
+          icon={<ReloadIcon />}
+          label="Try again"
+          onPress={tryAgain}
+        />
+      </View>
+      <View style={{ height: dimensions[5] }} />
       <TouchableOpacity
-        style={{ flexDirection: 'row', alignItems: 'center' }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
         onPress={() => {
           if (previouslyOpened !== 'camera') {
             openCamera();
@@ -703,19 +722,11 @@ const InappropriatePhotoModal = ({
           }
         }}
       >
-        <Image
-          source={
-            previouslyOpened !== 'camera'
-              ? require('@assets/images/aiphotopicker/camera-blank.png')
-              : require('@assets/images/aiphotopicker/gallery-blank.png')
-          }
-          style={{
-            width: dimensions[4],
-            height: dimensions[4],
-            marginRight: dimensions[2],
-            tintColor: colors.primary.yaleBlue,
-          }}
-        />
+        {previouslyOpened !== 'camera' ? (
+          <CameraIcon color={colors.primary.yaleBlue} />
+        ) : (
+          <GalleryIcon color={colors.primary.yaleBlue} />
+        )}
         <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
           {previouslyOpened !== 'camera'
             ? 'Take a selfie'
@@ -739,6 +750,7 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
   };
 
   const handleCapture = useCallback(async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     if (!camera.current) {
       console.log('Camera ref not available');
       return;
@@ -798,49 +810,41 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
           padding: dimensions[4],
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row' }}>
           <Image
-            source={require('@assets/images/aiphotopicker/incognito.png')}
+            source={require('@assets/images/aiphotopicker/incognito.webp')}
             style={{
               width: dimensions[4],
               height: dimensions[4],
               marginRight: dimensions[2],
+              top: 2,
             }}
           />
           <StyledText
             style={{ color: colors.typography.onyx, flexShrink: 1 }}
-            variant="b1-m"
+            variant="b2-m"
           >
             Don’t cover your face with a sunglasses or mask
           </StyledText>
         </View>
         <View style={{ height: dimensions[4] }} />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <SunIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+          <SunIcon
+            color={colors.primary.blueShadesBlue_4}
+            size={dimensions[4]}
+          />
           <StyledText
             style={{ color: colors.typography.onyx, flexShrink: 1 }}
-            variant="b1-m"
+            variant="b2-m"
           >
             {'  '}Ensure you’re in good lighting
           </StyledText>
         </View>
       </View>
       <View style={styles.buttonWrapper}>
-        <BaseButton
+        <PrimaryButton
+          icon={<CameraIcon />}
           label={`Capture`}
-          size="lg"
-          style={{ width: '100%' }}
-          variant="blue"
-          icon={
-            <Image
-              source={require('@images/aiphotopicker/camera-blank.png')}
-              style={{
-                width: dimensions[4],
-                height: dimensions[4],
-                tintColor: colors.background.white,
-              }}
-            />
-          }
           onPress={handleCapture}
         />
       </View>
@@ -848,7 +852,7 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
   );
 };
 
-const ProgressInfo = ({
+export const AiStepProgressInfo = ({
   completePercent,
   title,
 }: {

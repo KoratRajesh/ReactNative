@@ -8,7 +8,6 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import {
@@ -34,7 +33,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackToPreviousModal2 } from '.';
-import FastImage from '@d11/react-native-fast-image';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { StorageKeys } from '@storage';
 import { navigate } from '@navigation/NavigationService';
@@ -202,7 +200,7 @@ const FullGalleryAccess = () => {
               backToPreviousModalRef.current?.present();
             }}
           />
-          <OutlinedText variant="h1">Gallery access</OutlinedText>
+          <OutlinedText variant="h2">Gallery access</OutlinedText>
         </View>
         <View
           style={{
@@ -255,7 +253,7 @@ const FullGalleryAccess = () => {
           />
           <View style={{ height: dimensions[6] }} />
           <StyledText style={{ textAlign: 'center' }} variant="h3">
-            Turn on full gallery access to use AI picker
+            Turn on full gallery access to use AI photo picker
           </StyledText>
           <View style={{ height: dimensions[4] }} />
           <StyledText
@@ -345,7 +343,7 @@ const FullGalleryAccess = () => {
           </StyledText>
         </View>
 
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -365,13 +363,13 @@ const FullGalleryAccess = () => {
               marginLeft: dimensions[2],
             }}
           />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal2
           primaryCtaLabel="Reselect sample photo"
           secondaryCtaLabel="Pick photos manually"
-          tertiaryCtaLabel="Exit AI picker"
+          tertiaryCtaLabel="Exit ADD QUICKLY"
           title="Are you sure you want to leave this page?"
           primaryCtaIcon={
             <View

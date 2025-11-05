@@ -9,6 +9,7 @@ import {
   Pressable,
   StyleSheet,
   View,
+  Image,
 } from 'react-native';
 import {
   BackWithShaftIcon,
@@ -17,8 +18,10 @@ import {
   BottomSheetProvider,
   CrossIcon,
   ForwardIcon,
+  OutlinedText,
   RefreshIcon,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import {
   EventResponse,
@@ -55,7 +58,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
 import { Modal } from 'react-native';
-import { POP_PAGES } from './AiPhotoPickerInstructions';
+import { AiStepProgressInfo, POP_PAGES } from './AiPhotoPickerInstructions';
 import { PhotoData } from './ScanPhotos';
 import React from 'react';
 import { StorageKeys } from '@storage';
@@ -85,6 +88,7 @@ type RouteParams = {
 const TOTAL_IMAGES = 6;
 
 const AIPhotoPicker = () => {
+  const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const [selectedItems, setSelectedItems] = useState<
     SelectedGalleryMediaItem[]
   >([]);
@@ -354,7 +358,9 @@ const AIPhotoPicker = () => {
         getPhotosLoading.current = true;
         try {
           const startTime = Date.now();
-          const res = await AiPhotoPickerModule.getPhotos(referenceImage);
+          const res = await AiPhotoPickerModule.getPhotos(
+            'file:///' + referenceImage
+          );
           console.log('res:', res);
           // const endTime = Date.now();
           // console.log('getPhotos time:', endTime - startTime);
@@ -410,6 +416,7 @@ const AIPhotoPicker = () => {
     isOnboarding
   );
   const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
   console.log('show loading footer:', showLoadingFooter);
 
@@ -443,9 +450,14 @@ const AIPhotoPicker = () => {
     [bottom, top]
   );
 
-  const handleGoBack = useCallback(() => {
+  const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
+  const handleGoBack = useCallback(() => {
+    backToPreviousModalRef.current?.present();
+  }, []);
+
   const memoChild = useMemo(
     () => (
       <CropperComponent
@@ -587,156 +599,262 @@ const AIPhotoPicker = () => {
   ]);
 
   return (
-    <BottomSheetProvider>
-      {viewType === 'first' ? (
-        <LoadingView
-          progressValue={progressValue}
-          referenceImage={referenceImage}
+    <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
+      <View
+        style={{
+          paddingHorizontal: dimensions[5],
+          flexDirection: 'row',
+          alignItems: 'center',
+          position: 'absolute',
+          gap: dimensions[3],
+          paddingTop: Math.max(top, dimensions[12]),
+        }}
+      >
+        <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
+          onPress={handleGoBack}
         />
-      ) : (
-        <GestureHandlerRootView
+        <View
           style={{
             flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
           }}
         >
-          <View style={[styles.wrapper, wrapperStyle]}>
-            <>
-              <View style={styles.header}>
-                <Pressable style={styles.closeButton} onPress={handleGoBack}>
-                  <CrossIcon color={colors.common.white} size={dimensions[5]} />
-                </Pressable>
-                <StyledText
-                  variant="h3"
-                  style={{
-                    color: colors.monoVariants.chillGrey_3,
-                  }}
-                >
-                  Select Photos
-                </StyledText>
-
-                <Pressable
-                  style={{
-                    right: 20,
-                    position: 'absolute',
-                    flexDirection: 'row',
-                    gap: dimensions[1],
-                    alignItems: 'center',
-                  }}
-                  onPress={handleSavePress}
-                >
+          <OutlinedText variant="h2">{'Picking your photos'}</OutlinedText>
+          <AiStepProgressInfo completePercent={100} title="3/3" />
+        </View>
+      </View>
+      <BottomSheetProvider>
+        {viewType === 'first' ? (
+          <LoadingView
+            progressValue={progressValue}
+            referenceImage={referenceImage}
+          />
+        ) : (
+          <GestureHandlerRootView
+            style={{
+              flex: 1,
+            }}
+          >
+            <View style={[styles.wrapper, wrapperStyle]}>
+              <>
+                <View style={styles.header}>
+                  <Pressable style={styles.closeButton} onPress={handleGoBack}>
+                    <CrossIcon
+                      color={colors.common.white}
+                      size={dimensions[5]}
+                    />
+                  </Pressable>
                   <StyledText
+                    variant="h3"
                     style={{
-                      color:
+                      color: colors.monoVariants.chillGrey_3,
+                    }}
+                  >
+                    Choose photos
+                  </StyledText>
+
+                  <Pressable
+                    style={{
+                      right: 20,
+                      position: 'absolute',
+                      flexDirection: 'row',
+                      gap: dimensions[1],
+                      alignItems: 'center',
+                    }}
+                    onPress={handleSavePress}
+                  >
+                    <StyledText
+                      style={{
+                        color:
+                          selectedItems.length > 0
+                            ? colors.background.tidalGreen
+                            : colors.typography.onyx,
+                      }}
+                    >
+                      Save
+                    </StyledText>
+                    <ForwardIcon
+                      size={12}
+                      color={
                         selectedItems.length > 0
                           ? colors.background.tidalGreen
-                          : colors.typography.onyx,
-                    }}
-                  >
-                    Save
-                  </StyledText>
-                  <ForwardIcon
-                    size={12}
-                    color={
-                      selectedItems.length > 0
-                        ? colors.background.tidalGreen
-                        : colors.typography.onyx
-                    }
-                  />
-                </Pressable>
-              </View>
-              <View
-                style={{
-                  flex: 1,
-                  // justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                {memoChild}
-              </View>
-              <MediaBottomSheet
-                isAIPhotopicker
-                currentSelectedItem={selectedItem}
-                fetchMoreItems={() => {}}
-                isFetchingNextPage={showLoadingFooter}
-                maxLimit={maxLimit}
-                preSelectedPhotos={!!selectedItems?.length}
-                selectedItems={selectedItems}
-                setAlbum={() => {}}
-                data={processedPhotos.map((item) => ({
-                  ...item,
-                  id: item.matchedImagePath,
-                  uri: item.matchedImagePath,
-                  height: 0,
-                  width: 0,
-                  fileName: item.matchedImagePath,
-                }))}
-                onChangeReferencePress={handleChangeReferencePress}
-                onSelectItem={handleItemSelection}
-              />
-            </>
-          </View>
-          <BottomModal ref={changeReferencePhotoModalRef}>
-            <BackToPreviousModal2
-              primaryCtaLabel="Reselect sample photo"
-              tertiaryCtaLabel="No, go back"
-              tertiaryCtaLabelColor={colors.primary.yaleBlue}
-              title="Are you sure you want to reselect sample photo?"
-              primaryCtaIcon={
+                          : colors.typography.onyx
+                      }
+                    />
+                  </Pressable>
+                </View>
                 <View
                   style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: borderRadii.sm,
-                    backgroundColor: colors.monoVariants.chillGrey_1,
-                    marginRight: dimensions[2],
+                    flex: 1,
+                    // justifyContent: 'center',
                     alignItems: 'center',
-                    justifyContent: 'center',
                   }}
                 >
-                  <FastImage
-                    source={{
-                      uri: referenceImage?.startsWith('file://')
-                        ? referenceImage
-                        : 'file://' + referenceImage,
-                    }}
-                    style={{
-                      width: dimensions[5],
-                      height: dimensions[5],
-                      borderRadius: borderRadii.md,
-                    }}
-                  />
+                  {memoChild}
+                </View>
+                <MediaBottomSheet
+                  isAIPhotopicker
+                  currentSelectedItem={selectedItem}
+                  fetchMoreItems={() => {}}
+                  isFetchingNextPage={showLoadingFooter}
+                  maxLimit={maxLimit}
+                  preSelectedPhotos={!!selectedItems?.length}
+                  selectedItems={selectedItems}
+                  setAlbum={() => {}}
+                  data={processedPhotos.map((item) => ({
+                    ...item,
+                    id: item.matchedImagePath,
+                    uri: item.matchedImagePath,
+                    height: 0,
+                    width: 0,
+                    fileName: item.matchedImagePath,
+                  }))}
+                  onChangeReferencePress={handleChangeReferencePress}
+                  onSelectItem={handleItemSelection}
+                />
+              </>
+            </View>
+            <BottomModal ref={changeReferencePhotoModalRef}>
+              <BackToPreviousModal2
+                primaryCtaLabel="Reselect sample photo"
+                tertiaryCtaLabel="No, go back"
+                tertiaryCtaLabelColor={colors.primary.yaleBlue}
+                title="Are you sure you want to reselect sample photo?"
+                primaryCtaIcon={
                   <View
                     style={{
-                      position: 'absolute',
-                      bottom: 2,
-                      padding: dimensions[0.5],
-                      backgroundColor: colors.background.white,
-                      borderRadius: borderRadii.md,
+                      width: 36,
+                      height: 36,
+                      borderRadius: borderRadii.sm,
+                      backgroundColor: colors.monoVariants.chillGrey_1,
+                      marginRight: dimensions[2],
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                   >
-                    <RefreshIcon
-                      color={colors.primary.yaleBlue}
-                      size={dimensions[2]}
+                    <FastImage
+                      source={{
+                        uri: referenceImage?.startsWith('file://')
+                          ? referenceImage
+                          : 'file://' + referenceImage,
+                      }}
+                      style={{
+                        width: dimensions[5],
+                        height: dimensions[5],
+                        borderRadius: borderRadii.md,
+                      }}
+                    />
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: 2,
+                        padding: dimensions[0.5],
+                        backgroundColor: colors.background.white,
+                        borderRadius: borderRadii.md,
+                      }}
+                    >
+                      <RefreshIcon
+                        color={colors.primary.yaleBlue}
+                        size={dimensions[2]}
+                      />
+                    </View>
+                  </View>
+                }
+                tertiaryCtaIcon={
+                  <View style={{ marginRight: dimensions[2] }}>
+                    <BackWithShaftIcon size={dimensions[3]} />
+                  </View>
+                }
+                onClose={() => changeReferencePhotoModalRef.current?.dismiss()}
+                onPrimaryCtaPress={expireCacheAndGoToRoot}
+                onTertiaryCtaPress={handleTertiaryCtaPress}
+              />
+            </BottomModal>
+            <BottomModal ref={backToPreviousModalRef}>
+              <BackToPreviousModal2
+                primaryCtaLabel="Reselect sample photo"
+                secondaryCtaLabel="Pick photos manually"
+                tertiaryCtaLabel="Exit AI picker"
+                title="Are you sure you want to leave this page?"
+                primaryCtaIcon={
+                  <View
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: borderRadii.sm,
+                      backgroundColor: colors.monoVariants.chillGrey_1,
+                      marginRight: dimensions[2],
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Image
+                      source={{ uri: referenceImage }}
+                      style={{
+                        width: dimensions[5],
+                        height: dimensions[5],
+                        borderRadius: borderRadii.md,
+                      }}
+                    />
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: -1 * dimensions[0.5],
+                        zIndex: 1,
+                        backgroundColor: colors.background.white,
+                        borderRadius: borderRadii.md,
+                        padding: dimensions[0.5],
+                      }}
+                    >
+                      <RefreshIcon
+                        color={colors.primary.yaleBlue}
+                        size={dimensions[3]}
+                      />
+                    </View>
+                  </View>
+                }
+                secondaryCtaIcon={
+                  <View
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: borderRadii.sm,
+                      backgroundColor: colors.monoVariants.chillGrey_1,
+                      marginRight: dimensions[2],
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Image
+                      source={require('@images/common/gallery.webp')}
+                      style={{ width: dimensions[5], height: dimensions[5] }}
                     />
                   </View>
-                </View>
-              }
-              tertiaryCtaIcon={
-                <View style={{ marginRight: dimensions[2] }}>
-                  <BackWithShaftIcon size={dimensions[3]} />
-                </View>
-              }
-              onClose={() => changeReferencePhotoModalRef.current?.dismiss()}
-              onPrimaryCtaPress={expireCacheAndGoToRoot}
-              onTertiaryCtaPress={handleTertiaryCtaPress}
-            />
-          </BottomModal>
-          <Modal transparent visible={loading}>
-            <LoaderModal ref={loaderRef} />
-          </Modal>
-        </GestureHandlerRootView>
-      )}
-    </BottomSheetProvider>
+                }
+                onPrimaryCtaPress={expireCacheAndGoToRoot}
+                onTertiaryCtaPress={handleBackPress}
+                onClose={() => {
+                  backToPreviousModalRef.current?.dismiss();
+                }}
+                onSecondaryCtaPress={() => {
+                  handleBackPress();
+                  setTimeout(() => {
+                    openMediaPicker({ isUpdate: false });
+                  }, 500);
+                }}
+              />
+            </BottomModal>
+
+            <Modal transparent visible={loading}>
+              <LoaderModal ref={loaderRef} />
+            </Modal>
+          </GestureHandlerRootView>
+        )}
+      </BottomSheetProvider>
+    </View>
   );
 };
 
@@ -750,7 +868,7 @@ const LoadingView = React.memo(
   }) => (
     <View style={styles.loadingContainer}>
       <StyledText style={styles.loadingText} variant="b-ultra">
-        Hold on while we search through your recent photos
+        Hang on! Schmooze AI is working on picking your photos
       </StyledText>
       <View style={styles.loadingSpacer} />
       <View style={styles.loadingImagesContainer}>
@@ -771,10 +889,8 @@ const LoadingView = React.memo(
           <AnimatedLottieView
             autoPlay
             loop
+            source={require('@lottie/ai-photo-picker/ai-picking-photo.json')}
             style={{ width: '100%', height: '100%' }}
-            source={{
-              uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-square.json',
-            }}
           />
         </View>
       </View>
@@ -796,10 +912,8 @@ const LoadingView = React.memo(
           source={require('@assets/images/aiphotopicker/Lock.png')}
           style={styles.privacyIcon}
         />
-        <View style={styles.privacySpacer} />
         <StyledText style={styles.privacyText} variant="b2-m">
-          We only store photos you choose to post. We never collect photos from
-          your device.
+          Your photos stay secure on your device
         </StyledText>
       </View>
     </View>
@@ -864,6 +978,7 @@ const styles = {
     justifyContent: 'center' as const,
   },
   loadingText: {
+    marginHorizontal: dimensions[5],
     textAlign: 'center' as const,
   },
   loadingSpacer: {
@@ -907,27 +1022,23 @@ const styles = {
     backgroundColor: colors.primary.yaleBlue,
   },
   privacyContainer: {
-    left: dimensions[4],
-    right: dimensions[4],
+    gap: dimensions[2],
+    left: dimensions[5],
+    right: dimensions[5],
     alignItems: 'center' as const,
-    backgroundColor: colors.background.white,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii.sm,
     flexDirection: 'row' as const,
     position: 'absolute' as const,
-    padding: dimensions[4],
+    padding: dimensions[2],
     bottom: dimensions[10],
   },
   privacyIcon: {
-    width: dimensions[4],
-    height: dimensions[4],
-  },
-  privacySpacer: {
-    width: dimensions[2],
+    aspectRatio: 1,
+    width: dimensions[3],
   },
   privacyText: {
     color: colors.typography.onyx,
-    flex: 1,
-    flexShrink: 1,
   },
   nudgeOverlay: {
     position: 'absolute' as const,

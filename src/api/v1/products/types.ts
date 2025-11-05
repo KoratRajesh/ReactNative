@@ -226,6 +226,8 @@ export type FetchFlowProductsRawResponse = {
   success: boolean;
   data: {
     is_ios_subscription_offers_enabled: boolean;
+    free_bio_assistant_available?: boolean;
+    ai_profile_assistant_available?: boolean;
     profile_landing_config?: ProfileLandingConfigRaw;
     flow_details: {
       [key: string]: FlowScreenProductsResponseRaw[] | null;

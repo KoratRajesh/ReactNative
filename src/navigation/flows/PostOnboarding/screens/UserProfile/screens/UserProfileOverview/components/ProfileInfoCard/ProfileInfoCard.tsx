@@ -84,15 +84,6 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     scrollBsSection();
   };
 
-  const onSuccessAIPlans = useCallback(
-    (type: string, label: string, didBuyAnything?: boolean) => {
-      if (didBuyAnything) {
-        //TODO:
-      }
-    },
-    []
-  );
-
   const { mutateAsync } = useUserMediaMutation({});
   const { data: availableItems } = useFetchAvailableItems({});
   const isAiProfileLifetime = useMemo(() => {
@@ -344,36 +335,60 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     return cachedReferencePhoto;
   };
 
-  const navigateToAiFlow = useCallback(async () => {
-    if (
-      userData?.poseChallengeLog.url &&
-      userData?.poseChallengeLog.url.length > 0 &&
-      userData?.verificationState === 'VERIFIED'
-    ) {
-      const cachedReferencePhoto = await getCachedReferencePhoto();
-      navigate('ScanPhotos', {
-        referenceImage: cachedReferencePhoto,
-        maxLimit: 6 - (selectedPhotos.size ?? 0),
-        openMediaPicker: openMediaPicker,
-        isOnboarding: true,
-      });
-    } else {
-      navigate('AiPhotoPickerInstructions', {
-        maxLimit: 6 - userMedia.length,
-        openMediaPicker: openMediaPicker,
-      });
-    }
-  }, [
-    openMediaPicker,
-    selectedPhotos.size,
-    userData?.poseChallengeLog.url,
-    userData?.verificationState,
-    userMedia.length,
-  ]);
+  const navigateToAiFlow = useCallback(
+    async (showSuccess: boolean) => {
+      if (
+        userData?.poseChallengeLog.url &&
+        userData?.poseChallengeLog.url.length > 0 &&
+        userData?.verificationState === 'VERIFIED'
+      ) {
+        const cachedReferencePhoto = await getCachedReferencePhoto();
+        if (cachedReferencePhoto.length > 0) {
+          navigate('ScanPhotos', {
+            referenceImage: cachedReferencePhoto,
+            maxLimit: 6 - (selectedPhotos.size ?? 0),
+            openMediaPicker: openMediaPicker,
+            isOnboarding: true,
+          });
+        } else {
+          navigate('AiPhotoPickerInstructions', {
+            maxLimit: 6 - userMedia.length,
+            openMediaPicker: openMediaPicker,
+            showSuccess,
+          });
+        }
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+          openMediaPicker: openMediaPicker,
+          showSuccess,
+        });
+      }
+    },
+    [
+      openMediaPicker,
+      selectedPhotos.size,
+      userData?.poseChallengeLog.url,
+      userData?.verificationState,
+      userMedia.length,
+    ]
+  );
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      console.log('====>', didBuyAnything);
+      setTimeout(() => {
+        if (isAiProfileLifetime) {
+          navigateToAiFlow(true);
+        }
+      }, 300);
+    },
+    [isAiProfileLifetime, navigateToAiFlow]
+  );
 
   const onPressAIPhotopicker = useCallback(async () => {
     if (isAiProfileLifetime) {
-      navigateToAiFlow();
+      navigateToAiFlow(false);
     } else {
       navigation.navigate('Monetization', {
         screen: 'AIPlansScreen',
@@ -424,18 +439,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           style={[styles.gradient, wrapperStyle]}
         />
         <Avatar onPress={navigateToProfileEditScreen} />
-        <Show
-          when={showAiIntro}
-          // fallback={
-          //   <View onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}>
-          //     <BehaviorScoreCard
-          //       showIntoText={!introShown}
-          //       onFinish={() => setAnimationFinish(true)}
-          //       onPress={navigateToBehaviorScore}
-          //     />
-          //   </View>
-          // }
-        >
+        <Show when={showAiIntro}>
           <ImproveYourProfileCard
             onPressAIPhotopicker={onPressAIPhotopicker}
             onPressImproveMyBio={onPressImproveMyBio}
@@ -449,7 +453,6 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
         visible={showIntroModal}
       >
         <BehaviorScoreIntroModal
-          // position={bsCardY}
           onClose={onTapCloseIntro}
           onPress={navigateToBehaviorScore}
         />

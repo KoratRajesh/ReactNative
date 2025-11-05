@@ -220,6 +220,9 @@ const InstagramLikeImageCropper = (props: Props) => {
 
   return (
     <View style={[styles.container, { width, height }]}>
+      {/* <StyledText style={{ marginBottom: 12 }}>
+        Zoom in or out to adjust photo
+      </StyledText> */}
       <ViewShot ref={viewShotRef}>
         <PinchGestureHandler
           maxPointers={2}

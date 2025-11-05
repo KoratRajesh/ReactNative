@@ -24,12 +24,8 @@ const AddPhotosQuicklyModal = ({ onClickEdit, onClose }) => {
   const showAiMode = true;
 
   const allPhotos = useMemo(() => {
-    return [...(data?.userMedia ?? []), ...(data?.userMedia ?? [])];
+    return data?.userMedia ?? [];
   }, [data?.userMedia]);
-
-  // const allPhotos1 = useMemo(() => {
-  //   return data?.userMedia ?? [];
-  // }, [data?.userMedia]);
   const userPhotos = useMemo(() => {
     const photosWithPlaceholders = [
       ...allPhotos,

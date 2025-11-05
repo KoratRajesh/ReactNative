@@ -83,7 +83,11 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `EditIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const EditIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
+const EditIcon = ({
+  color = colors.primary.yaleBlue,
+  size = dimensions[4],
+  strokeWidth,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">

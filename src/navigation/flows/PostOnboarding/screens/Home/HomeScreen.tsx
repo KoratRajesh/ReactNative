@@ -531,6 +531,11 @@ const HomeScreen = ({ navigation }: Props) => {
     }),
   });
 
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+
   const navigateToAiFlow = useCallback(async () => {
     if (
       userData?.poseChallengeLog.url &&
@@ -538,19 +543,32 @@ const HomeScreen = ({ navigation }: Props) => {
       userData?.verificationState === 'VERIFIED'
     ) {
       const cachedReferencePhoto = await getCachedReferencePhoto();
-      navigate('ScanPhotos', {
-        referenceImage: cachedReferencePhoto,
-        // maxLimit: 6 - (selectedPhotos.size ?? 0),
-        // openMediaPicker: openMediaPicker,
-        // isOnboarding: true,
-      });
+      if (cachedReferencePhoto.length > 0) {
+        navigate('ScanPhotos', {
+          referenceImage: cachedReferencePhoto,
+          // maxLimit: 6 - (selectedPhotos.size ?? 0),
+          // openMediaPicker: openMediaPicker,
+          isOnboarding: true,
+        });
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+          // openMediaPicker: openMediaPicker,
+          // showSuccess,
+        });
+      }
     } else {
       navigate('AiPhotoPickerInstructions', {
-        // maxLimit: 6 - userMedia.length,
+        maxLimit: 6 - userMedia.length,
         // openMediaPicker: openMediaPicker,
+        // showSuccess,
       });
     }
-  }, [userData?.poseChallengeLog.url, userData?.verificationState]);
+  }, [
+    userData?.poseChallengeLog.url,
+    userData?.verificationState,
+    userMedia.length,
+  ]);
 
   const onAddQuickly = () => {
     processNextIntervention();

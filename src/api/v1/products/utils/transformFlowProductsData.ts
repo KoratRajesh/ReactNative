@@ -99,6 +99,8 @@ const transformFlowProducts = (
   const transformedData: FetchFlowProductsResponse = {
     isIosSubscriptionOffersEnabled:
       data.is_ios_subscription_offers_enabled ?? false,
+    aiProfileAssistantAvailable: data.ai_profile_assistant_available ?? false,
+    freeBioAssistantAvailable: data.free_bio_assistant_available ?? false,
     profileLandingConfig: {
       premiumOfferBubbleMeta: premium_offer_bubble_meta
         ? {
