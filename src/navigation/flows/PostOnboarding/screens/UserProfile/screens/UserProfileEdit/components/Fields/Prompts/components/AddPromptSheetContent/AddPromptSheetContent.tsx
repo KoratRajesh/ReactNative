@@ -119,10 +119,10 @@ const AddPromptSheetContent = ({ onSelect, showAddBio, showAiMode }: Props) => {
                 <View style={styles.divider} />
                 <PromptTile
                   hideBorder
-                  heading="Create your own prompt"
+                  heading="Explore all prompts"
                   headingTextVariant="h4"
-                  icon={<EditPen color={colors.primary.blueShadesBlue_4} />}
-                  promptType={BioPromtType.CreatePrompt}
+                  icon={<ListIcon color={colors.primary.blueShadesBlue_4} />}
+                  promptType={BioPromtType.ExplorePrompts}
                   variant="green"
                   onPressOption={onSelect}
                 />

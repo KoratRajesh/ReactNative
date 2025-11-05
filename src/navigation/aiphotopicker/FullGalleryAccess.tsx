@@ -33,15 +33,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackToPreviousModal2 } from '.';
-import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { StorageKeys } from '@storage';
 import { navigate } from '@navigation/NavigationService';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AiStepProgressInfo } from './AiPhotoPickerInstructions';
 
 type RouteParams = {
   referenceImage: string;
   openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
   isOnboarding?: boolean;
+  maxLimit: number;
 };
 
 const FullGalleryAccess = () => {
@@ -64,29 +65,35 @@ const FullGalleryAccess = () => {
     referenceImage = '',
     openMediaPicker,
     isOnboarding,
+    maxLimit,
   } = route.params as RouteParams;
   const handleBackPress = useCallback(() => {
+    allowToBack.current = true;
     navigation.dispatch(StackActions.pop(2));
   }, [navigation]);
-  const requestFullGalleryAccess = useCallback(async () => {
-    try {
-      const { status, canAskAgain } = await MediaLibrary.getPermissionsAsync(
-        false,
-        ['photo']
-      );
-      let permissionGranted = status === 'granted';
 
+  const requestFullGalleryAccess = useCallback(async () => {
+    let accessvalue: 'all' | 'limited' | 'none' | undefined;
+    try {
+      const { status, canAskAgain, accessPrivileges } =
+        await MediaLibrary.getPermissionsAsync(false, ['photo']);
+      let permissionGranted = status === 'granted';
+      accessvalue = accessPrivileges;
+      if (permissionGranted && accessvalue !== 'all') {
+        Linking.openSettings();
+      }
       if (!permissionGranted && canAskAgain) {
         const response = await MediaLibrary.requestPermissionsAsync(false, [
           'photo',
         ]);
         permissionGranted =
           response.granted && response.accessPrivileges === 'all';
+        accessvalue = response.accessPrivileges;
       }
       if (!permissionGranted) {
-        const { canAskAgain } = await MediaLibrary.getPermissionsAsync(false, [
-          'photo',
-        ]);
+        const { canAskAgain, accessPrivileges } =
+          await MediaLibrary.getPermissionsAsync(false, ['photo']);
+        accessvalue = accessPrivileges;
         if (canAskAgain && nudgeForFullScreen == false) {
           setNudgeForFullScreen(true);
         } else {
@@ -94,31 +101,39 @@ const FullGalleryAccess = () => {
         }
       } else {
         // AiPhotoPickerModule.clearObjectBoxDatabase();
-        navigate('ScanPhotos', {
-          referenceImage: referenceImage,
-          isOnboarding: isOnboarding,
-        });
+        if (accessvalue === 'all') {
+          navigate('ScanPhotos', {
+            maxLimit,
+            referenceImage: referenceImage,
+            isOnboarding: isOnboarding,
+          });
+        }
       }
     } catch (error) {
       Linking.openSettings();
     }
-  }, [referenceImage, isOnboarding, nudgeForFullScreen]);
+  }, [nudgeForFullScreen, maxLimit, referenceImage, isOnboarding]);
   const expireCacheAndGoToRoot = useCallback(async () => {
+    allowToBack.current = true;
     await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
     navigation.canGoBack() && navigation.goBack();
     AiPhotoPickerModule.expirePhotoPickerCache();
   }, [navigation]);
   const requestGalleryPermission = useCallback(async () => {
-    const { status } = await MediaLibrary.getPermissionsAsync(false, ['photo']);
-
-    const permissionGranted = status === 'granted';
+    const { status, accessPrivileges } = await MediaLibrary.getPermissionsAsync(
+      false,
+      ['photo']
+    );
+    const permissionGranted =
+      status === 'granted' && accessPrivileges === 'all';
     if (permissionGranted) {
       // AiPhotoPickerModule.clearObjectBoxDatabase();
       navigate('ScanPhotos', {
+        maxLimit,
         referenceImage: referenceImage,
       });
     }
-  }, [referenceImage]);
+  }, [maxLimit, referenceImage]);
 
   useEffect(() => {
     requestGalleryPermission();
@@ -166,6 +181,19 @@ const FullGalleryAccess = () => {
   useEffect(() => {
     measureButton();
   }, [measureButton]);
+
+  const allowToBack = useRef(false);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      console.log(allowToBack.current);
+      if (!allowToBack.current) {
+        e.preventDefault();
+      }
+      backToPreviousModalRef.current?.present();
+    });
+    return listener;
+  }, [navigation]);
+
   return (
     <View
       style={{
@@ -181,7 +209,7 @@ const FullGalleryAccess = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           position: 'absolute',
-          top: top,
+          top: Math.max(top, dimensions[12]),
           left: 0,
           right: 0,
         }}
@@ -191,7 +219,8 @@ const FullGalleryAccess = () => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginLeft: dimensions[2],
+            paddingHorizontal: dimensions[5],
+            gap: dimensions[4],
           }}
         >
           <TopNavIconButton
@@ -200,34 +229,10 @@ const FullGalleryAccess = () => {
               backToPreviousModalRef.current?.present();
             }}
           />
-          <OutlinedText variant="h2">Gallery access</OutlinedText>
-        </View>
-        <View
-          style={{
-            width: dimensions[17],
-            height: dimensions[17],
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ProgressRing
-            completePercent={66}
-            style={{
-              width: dimensions[8],
-              height: dimensions[8],
-              position: 'absolute',
-              transform: [{ rotate: '260deg' }],
-            }}
-          />
-          <StyledText
-            variant="b2-m"
-            style={{
-              textAlign: 'center',
-              color: colors.primary.yaleBlue,
-            }}
-          >
-            2/3
-          </StyledText>
+          <View style={{ flex: 1 }}>
+            <OutlinedText variant="h2">Gallery access</OutlinedText>
+          </View>
+          <AiStepProgressInfo completePercent={66} title="2/3" />
         </View>
       </View>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>

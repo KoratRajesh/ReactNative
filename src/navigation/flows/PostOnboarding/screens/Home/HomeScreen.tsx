@@ -570,6 +570,16 @@ const HomeScreen = ({ navigation }: Props) => {
     userMedia.length,
   ]);
 
+  const onPressPickPrompt = () => {
+    processNextIntervention();
+    setEditProfileModal(false);
+    logProfileInterventionEvent('first_profile_rec', 'pick prompt');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false, scrollToSection: 'prompts' },
+    });
+  };
+
   const onAddQuickly = () => {
     processNextIntervention();
     setEditProfileModal(false);
@@ -689,6 +699,7 @@ const HomeScreen = ({ navigation }: Props) => {
         >
           <EditProfileIntervention
             onAddQuickly={onAddQuickly}
+            onPressPickPrompt={onPressPickPrompt}
             onClickEdit={() => {
               processNextIntervention();
               setEditProfileModal(false);

@@ -1,11 +1,16 @@
 import { View, Pressable } from 'react-native';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
 
-const PhotoMenuSheet = ({ removeCTA, updateCTA, previewCTA }: Props) => {
+const PhotoMenuSheet = ({
+  removeCTA,
+  updateCTA,
+  previewCTA,
+  showRemove = true,
+}: Props) => {
   return (
     <View>
       <Pressable style={styles.optionWrapper} onPress={previewCTA}>
@@ -19,12 +24,14 @@ const PhotoMenuSheet = ({ removeCTA, updateCTA, previewCTA }: Props) => {
           Update photo
         </StyledText>
       </Pressable>
-      <View style={styles.divider} />
-      <Pressable style={styles.optionWrapper} onPress={removeCTA}>
-        <StyledText style={styles.deleteOption} variant="b1-m">
-          Remove this photo
-        </StyledText>
-      </Pressable>
+      <Show when={showRemove}>
+        <View style={styles.divider} />
+        <Pressable style={styles.optionWrapper} onPress={removeCTA}>
+          <StyledText style={styles.deleteOption} variant="b1-m">
+            Remove this photo
+          </StyledText>
+        </Pressable>
+      </Show>
     </View>
   );
 };

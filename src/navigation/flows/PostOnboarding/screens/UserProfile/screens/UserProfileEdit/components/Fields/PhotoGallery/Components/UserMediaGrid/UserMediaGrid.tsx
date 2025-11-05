@@ -6,7 +6,12 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { borderWidths, colors } from '@foundation';
 import { UserMedia } from '@types';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   PlusIcon,
@@ -44,6 +49,7 @@ const UserMediaGrid = ({
   presentUnclearPhotoSheet,
   onPressAddQuickly,
 }: Props) => {
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
   });
@@ -150,7 +156,6 @@ const UserMediaGrid = ({
         key={photoData.uuid}
         id={photoData.uuid}
         index={index}
-        isEmptyCard={photoData.uuid.includes('placeholder-')}
         isLoading={isLoading}
         isMainTagVisible={index === 0}
         photoData={photoData}
@@ -158,6 +163,9 @@ const UserMediaGrid = ({
         editPhoto={() => {
           updatePhoto(photoData);
         }}
+        showAiMode={
+          photoData.uuid.includes('placeholder-') && aiProfileAssistantAvailable
+        }
         onPressAddQuickly={onPressAddQuickly}
         onPressPlusBotton={onPressPlusBotton}
       />
@@ -196,7 +204,7 @@ const RenderCard = ({
   isLoading,
   index,
   isMainTagVisible,
-  isEmptyCard,
+  showAiMode,
   onPressAddQuickly,
 }: // placeholderText,
 RenderCardProps) => {
@@ -212,7 +220,7 @@ RenderCardProps) => {
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
   return (
     <Pressable style={styles.cardWrap} onPress={onClick}>
-      <Show when={isEmptyCard}>
+      <Show when={showAiMode}>
         <Pressable style={styles.aiPickerWrap} onPress={onPressAddQuickly}>
           <LinearGradient
             colors={['#03253A', '#093B5D']}
@@ -225,8 +233,8 @@ RenderCardProps) => {
         style={[
           styles.cardBgWrap,
           {
-            marginBottom: isEmptyCard ? 22 : 0,
-            paddingBottom: isEmptyCard ? 2 : 0,
+            marginBottom: showAiMode ? 22 : 0,
+            paddingBottom: showAiMode ? 2 : 0,
           },
         ]}
       >

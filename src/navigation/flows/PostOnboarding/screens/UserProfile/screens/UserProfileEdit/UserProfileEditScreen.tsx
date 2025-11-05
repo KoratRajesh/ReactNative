@@ -20,8 +20,13 @@ import {
 } from './components';
 import { queryClient, useQueryClient } from '@providers';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useAiProfileFeatureStatus,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import Animated from 'react-native-reanimated';
 import type { EditCardRef } from './components/Card/types';
@@ -36,6 +41,13 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
+import {
+  asyncStorage,
+  MetaInfoStorageKeys,
+  primitiveStorage,
+  StorageKeys,
+} from '@storage';
+import { navigate } from '@navigation/NavigationService';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -97,6 +109,126 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isAddPhotosQuicklyModalVisible, setIsAddPhotosQuicklyModalVisible] =
     useState(false);
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+
+  const { data: availableItems } = useFetchAvailableItems({});
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
+
+  const navigateToAiFlow = useCallback(
+    async (showSuccess: boolean) => {
+      if (
+        userData?.poseChallengeLog.url &&
+        userData?.poseChallengeLog.url.length > 0 &&
+        userData?.verificationState === 'VERIFIED'
+      ) {
+        const cachedReferencePhoto = await getCachedReferencePhoto();
+        if (cachedReferencePhoto.length > 0) {
+          navigate('ScanPhotos', {
+            referenceImage: cachedReferencePhoto,
+            // maxLimit: 6 - (selectedPhotos.size ?? 0),
+            // openMediaPicker: openMediaPicker,
+            isOnboarding: true,
+          });
+        } else {
+          navigate('AiPhotoPickerInstructions', {
+            maxLimit: 6 - userMedia.length,
+            // openMediaPicker: openMediaPicker,
+            showSuccess,
+          });
+        }
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+          // openMediaPicker: openMediaPicker,
+          showSuccess,
+        });
+      }
+    },
+    [
+      userData?.poseChallengeLog.url,
+      userData?.verificationState,
+      userMedia.length,
+    ]
+  );
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        setTimeout(() => {
+          if (isAiProfileLifetime) {
+            navigateToAiFlow(true);
+          }
+        }, 300);
+      }
+    },
+    [isAiProfileLifetime, navigateToAiFlow]
+  );
+
+  const onAiPhotoPress = useCallback(async () => {
+    if (isAiProfileLifetime) {
+      navigateToAiFlow(false);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Edit profile',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
+
+  const onAddPhotosQuickly = () => {
+    setIsAddPhotosQuicklyModalVisible(false);
+    onAiPhotoPress();
+  };
+
+  const isMoreThan7Days = (lastShownISO: string | undefined): boolean => {
+    if (!lastShownISO) return true;
+    const lastShownTime = new Date(lastShownISO).getTime();
+    const now = Date.now();
+    const diffDays = (now - lastShownTime) / (1000 * 60 * 60 * 24);
+    return diffDays > 7;
+  };
+  useEffect(() => {
+    if (route.params?.openFrom !== 'profile_landing') return;
+    if (!aiProfileAssistantAvailable) return;
+    if ((data?.userMedia ?? []).length > 3) return;
+    const lastShown = primitiveStorage.getString(
+      MetaInfoStorageKeys.AddImageUsingAI
+    );
+    if (isMoreThan7Days(lastShown)) {
+      setIsAddPhotosQuicklyModalVisible(true);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.AddImageUsingAI,
+        new Date().toISOString()
+      );
+    }
+  }, [aiProfileAssistantAvailable, data?.userMedia, route.params?.openFrom]);
+
   const logEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
@@ -521,7 +653,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         visible={isAddPhotosQuicklyModalVisible}
       >
         <AddPhotosQuicklyModal
-          onClickEdit={() => setIsAddPhotosQuicklyModalVisible(false)}
+          onClickEdit={onAddPhotosQuickly}
           onClose={() => setIsAddPhotosQuicklyModalVisible(false)}
         />
       </Modal>

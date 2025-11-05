@@ -6,6 +6,7 @@ import { dimensions, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
+  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
@@ -75,7 +76,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
-      params: { incognitoStatus: false },
+      params: { incognitoStatus: false, openFrom: 'profile_landing' },
     });
   };
 
@@ -402,8 +403,9 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     }
   }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
 
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const onPressImproveMyBio = () => {
-    if (isAiProfileLifetime) {
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',
         params: { incognitoStatus: false, scrollToSection: 'prompts' },
@@ -441,6 +443,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
         <Avatar onPress={navigateToProfileEditScreen} />
         <Show when={showAiIntro}>
           <ImproveYourProfileCard
+            showAiPhoto={aiProfileAssistantAvailable}
             onPressAIPhotopicker={onPressAIPhotopicker}
             onPressImproveMyBio={onPressImproveMyBio}
           />

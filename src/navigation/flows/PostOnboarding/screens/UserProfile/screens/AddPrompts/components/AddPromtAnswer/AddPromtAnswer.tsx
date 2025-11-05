@@ -1,5 +1,6 @@
 import {
   AIPromptCacheData,
+  useAiProfileFeatureStatus,
   useAIPromptFeedback,
   useFetchAvailableItems,
 } from '@hooks';
@@ -143,6 +144,7 @@ const AddPromtAnswer = ({
     return aiProfileAssistantCombo?.validityType === 'LIFETIME';
   }, [availableItems?.combos]);
 
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
     AnalyticsManager.logEvent({
@@ -150,7 +152,7 @@ const AddPromtAnswer = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: answer },
     });
-    if (isAiProfileLifetime) {
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       await getUserPromptFeedback({
         prompt: selectedPrompt,
         response: answer,
@@ -161,6 +163,7 @@ const AddPromtAnswer = ({
       }
     }
   }, [
+    aiProfileAssistantAvailable,
     answer,
     getUserPromptFeedback,
     isAiProfileLifetime,

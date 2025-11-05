@@ -2,12 +2,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import { BotIcon, MagicWandIcon, StyledText } from '@components';
+import { BotIcon, MagicWandIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const ImproveYourProfileCard = ({
   onPressImproveMyBio,
   onPressAIPhotopicker,
+  showAiPhoto,
 }: Props) => {
   return (
     <View style={styles.wrapper}>
@@ -23,7 +24,12 @@ const ImproveYourProfileCard = ({
           </StyledText>
         </View>
         <View style={styles.buttonWrap}>
-          <OptionsView title="AI Photo picker" onPress={onPressAIPhotopicker} />
+          <Show when={showAiPhoto}>
+            <OptionsView
+              title="AI Photo picker"
+              onPress={onPressAIPhotopicker}
+            />
+          </Show>
           <OptionsView title="Improve my bio" onPress={onPressImproveMyBio} />
         </View>
       </View>

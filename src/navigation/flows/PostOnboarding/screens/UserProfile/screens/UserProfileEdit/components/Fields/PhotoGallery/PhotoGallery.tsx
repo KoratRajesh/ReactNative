@@ -19,6 +19,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
+  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
@@ -71,6 +72,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
 
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -110,6 +112,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const [showRemove, setShowRemove] = useState(true);
   const unclearPhotoRef = useRef<BottomModalRef>(null);
   const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
   const client = useQueryClient();
@@ -491,13 +494,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         if (cachedReferencePhoto.length > 0) {
           navigate('ScanPhotos', {
             referenceImage: cachedReferencePhoto,
-            maxLimit: 6 - (selectedPhotos.size ?? 0),
+            maxLimit:
+              operation === 'UPDATE' ? 1 : 6 - (selectedPhotos.size ?? 0),
             openMediaPicker: openMediaPicker,
             isOnboarding: true,
           });
         } else {
           navigate('AiPhotoPickerInstructions', {
-            maxLimit: 6 - userMedia.length,
+            maxLimit: operation === 'UPDATE' ? 1 : 6 - userMedia.length,
             openMediaPicker: openMediaPicker,
             showSuccess,
           });
@@ -512,6 +516,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       openMediaPicker,
+      operation,
       selectedPhotos.size,
       userData?.poseChallengeLog.url,
       userData?.verificationState,
@@ -704,11 +709,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     const photos = getSelectedPhotosArray();
     setTimeout(() => {
       const isFirstPhoto = photos[0].id === data.id;
-      if (!isFirstPhoto) {
-        menuSheetRef.current?.present();
-      } else {
-        optionsBottomSheetRef.current?.present();
-      }
+      setShowRemove(!isFirstPhoto);
+      menuSheetRef.current?.present();
     }, 0);
   };
 
@@ -812,6 +814,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       </View>
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
+          showAiPhotoOption={aiProfileAssistantAvailable}
           onAiPhotoPress={onAiPhotoPress}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
@@ -821,6 +824,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         <PhotoMenuSheet
           previewCTA={previewCTA}
           removeCTA={removePhotoCTA}
+          showRemove={showRemove}
           updateCTA={updatePhotoCTA}
         />
       </BottomModal>

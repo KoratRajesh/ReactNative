@@ -11,11 +11,15 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useBehaviourScore,
+  useUserDetailsQuery,
+} from '@hooks';
 import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { FlatList } from 'react-native-gesture-handler';
 import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BehaviorScoreStatus,
   MemeSwipeSection,
@@ -163,6 +167,17 @@ const ScoringCriteriaDetails = ({
     select: (data) => data.profileCompletionPercentage,
   });
 
+  const { data } = useUserDetailsQuery();
+  const totalPromts = (data?.bioPromptResponses ?? []).length;
+  const allPhotos = useMemo(() => {
+    return data?.userMedia ?? [];
+  }, [data?.userMedia]);
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const showNudge =
+    percentComplete < 80 &&
+    ((aiProfileAssistantAvailable && allPhotos.length < 4) ||
+      totalPromts === 0);
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -182,7 +197,7 @@ const ScoringCriteriaDetails = ({
               index={index}
               item={item}
               bottomNudge={
-                item.id === 1 && percentComplete < 80
+                item.id === 1 && showNudge
                   ? 'IMPROVE WITH SCHMOOZE AI'
                   : undefined
               }

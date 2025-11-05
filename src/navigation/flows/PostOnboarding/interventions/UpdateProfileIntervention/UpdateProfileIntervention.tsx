@@ -6,10 +6,14 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useMemeSwipeEditProfileHandler,
+  useUserDetailsQuery,
+} from '@hooks';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { colors } from '@foundation';
 
 const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
@@ -29,7 +33,14 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
     setIsCloseEnable(true);
   };
 
-  const showAiMode = true;
+  const totalPromts = (data?.bioPromptResponses ?? []).length;
+  const allPhotos = useMemo(() => {
+    return data?.userMedia ?? [];
+  }, [data?.userMedia]);
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const showAiMode =
+    totalPromts === 0 || (allPhotos.length < 4 && aiProfileAssistantAvailable);
+
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
       <View style={styles.contentWrapper}>

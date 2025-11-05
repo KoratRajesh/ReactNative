@@ -14,7 +14,7 @@ import {
   StyledText,
 } from '@components';
 import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import {
   HeaderProps,
@@ -169,6 +169,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
     return fields;
   }, [profile]);
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const list = aiProfileAssistantAvailable
+    ? ['upload_photos', 'about_you']
+    : ['about_you'];
 
   return (
     <View style={styles.wrapper}>
@@ -181,10 +185,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         <ScrollView bounces={false}>
           {(() => {
             const aiImproveFields = profileFields.filter((item) =>
-              ['upload_photos', 'about_you'].includes(item.fieldKey)
+              list.includes(item.fieldKey)
             );
             const otherFields = profileFields.filter(
-              (item) => !['upload_photos', 'about_you'].includes(item.fieldKey)
+              (item) => !list.includes(item.fieldKey)
             );
             return (
               <>

@@ -1,3 +1,4 @@
+import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import * as MediaLibrary from 'expo-media-library';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -47,14 +48,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import CameraIcon from '@components/oasis/Icon/Camera';
 import GalleryIcon from '@components/oasis/Icon/Gallery';
-import Animated, {
-  useSharedValue,
-  useAnimatedProps,
-  withTiming,
-  interpolate,
-  Easing,
-} from 'react-native-reanimated';
-import { PaymentSuccessInfoModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import {
+  LoaderModal,
+  PaymentSuccessInfoModal,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 
 export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
@@ -67,6 +64,18 @@ const AiPhotoPickerInstructions: React.FC = () => {
   >('gallery');
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>;
+    if (isTakeSelfiModalVisible) {
+      timeout = setTimeout(() => setShowCamera(true), 50);
+    } else {
+      setShowCamera(false);
+    }
+    return () => clearTimeout(timeout);
+  }, [isTakeSelfiModalVisible]);
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -83,6 +92,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
     isOnboarding?: boolean;
     showSuccess?: boolean;
   };
+  console.log('======>>>', maxLimit);
 
   const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const showModalRef = useRef(false);
@@ -126,10 +136,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
         photoPath
       );
       try {
-        const { status } = await MediaLibrary.getPermissionsAsync(false, [
-          'photo',
-        ]);
-        const permissionGranted = status === 'granted';
+        const { status, accessPrivileges } =
+          await MediaLibrary.getPermissionsAsync(false, ['photo']);
+        const permissionGranted =
+          status === 'granted' && accessPrivileges === 'all';
         if (permissionGranted) {
           POP_PAGES = 3;
           // AiPhotoPickerModule.clearObjectBoxDatabase();
@@ -145,6 +155,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             referenceImage: photoPath,
             openMediaPicker,
             isOnboarding,
+            maxLimit: maxLimit,
           });
         }
       } catch (error) {
@@ -165,6 +176,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             return;
           }
           const image = { path: photos[0] };
+          console.log('=====???>>>', image);
           setImagePath(image.path);
           setPreviouslyOpened('gallery');
 
@@ -213,6 +225,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
       }
     }
   }, [hasPermission, requestPermission]);
+
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+
   const capturePhoto = useCallback(
     async (photoPath: string) => {
       try {
@@ -482,10 +497,12 @@ const AiPhotoPickerInstructions: React.FC = () => {
         visible={isTakeSelfiModalVisible}
         onRequestClose={() => setIsTakeSelfiModalVisible(false)}
       >
-        <TakeSelfiModal
-          onCapture={capturePhoto}
-          onClose={() => setIsTakeSelfiModalVisible(false)}
-        />
+        {showCamera ? (
+          <TakeSelfiModal
+            onCapture={capturePhoto}
+            onClose={() => setIsTakeSelfiModalVisible(false)}
+          />
+        ) : null}
       </Modal>
       <Modal
         statusBarTranslucent
@@ -618,6 +635,16 @@ const AiPhotoPickerInstructions: React.FC = () => {
           </View>
         </View>
       </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={checkFaceAvailablity}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
+
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal
           primaryCtaLabel="Pick photo from gallery"
@@ -859,24 +886,12 @@ export const AiStepProgressInfo = ({
   completePercent: number;
   title: string;
 }) => {
-  const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
   const size = 34;
   const strokeWidth = 3;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const progress = useRef(useSharedValue(0)).current;
-
-  const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: interpolate(progress.value, [0, 1], [circumference, 0]),
-  }));
-
-  useEffect(() => {
-    progress.value = withTiming(Math.min(1, completePercent / 100), {
-      duration: 800,
-      easing: Easing.out(Easing.exp),
-    });
-  }, [completePercent, progress]);
+  const strokeDashoffset =
+    circumference - (circumference * Math.min(completePercent, 100)) / 100;
 
   return (
     <View
@@ -905,13 +920,13 @@ export const AiStepProgressInfo = ({
         />
 
         {/* Progress ring */}
-        <AnimatedCircle
-          animatedProps={animatedProps}
+        <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           stroke={colors.primary.yaleBlue}
           strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           strokeWidth={strokeWidth}
           transform={`rotate(-90 ${size / 2} ${size / 2})`} // start from top

@@ -10,13 +10,18 @@ import {
 } from '@components';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useMemo } from 'react';
 import { BasicEmptyDataTile } from '../../screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
 
-const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
+const EditProfileIntervention = ({
+  onClose,
+  onClickEdit,
+  onAddQuickly,
+  onPressPickPrompt,
+}) => {
   const { data } = useUserDetailsQuery();
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
@@ -26,7 +31,11 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
   const allPhotos = useMemo(() => {
     return data?.userMedia ?? [];
   }, [data?.userMedia]);
-  const showNudge = totalPromts === 0 || allPhotos.length < 4;
+
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const showNudge =
+    totalPromts === 0 || (allPhotos.length < 4 && aiProfileAssistantAvailable);
+  const showPhotosList = allPhotos.length < 4 && aiProfileAssistantAvailable;
 
   const result = useMemo(() => {
     if (data?.gender === 'Male') {
@@ -44,10 +53,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
     }
   }, [data?.gender]);
 
-  const onPressPickPrompt = () => {};
-
   const onPressAddImage = () => {
-    console.log('Add photo pressed');
     onAddQuickly();
   };
 
@@ -82,7 +88,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
         </View>
       </View>
     );
-  }, [showAiMode]);
+  }, [onPressPickPrompt, showAiMode]);
 
   const userPhotos = useMemo(() => {
     const photoItems = allPhotos.map((photo, index) => (
@@ -135,7 +141,6 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
 
     return photoItems;
   }, [allPhotos]);
-
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.outerWrapper} onPress={onClose} />
@@ -165,7 +170,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
         </StyledText>
         <Show
           fallback={<Show when={totalPromts < 1}>{addPromt}</Show>}
-          when={allPhotos.length < 4}
+          when={showPhotosList ?? false}
         >
           <Pressable
             style={[
@@ -178,7 +183,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit, onAddQuickly }) => {
           </Pressable>
         </Show>
         <Show
-          when={showNudge}
+          when={showNudge ?? false}
           fallback={
             <View style={{ width: '100%' }}>
               <Show when={showAiMode}>

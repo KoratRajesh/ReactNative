@@ -29,6 +29,7 @@ export type UserProfileScreenStackParamList = {
     scrollToSection?: EditProfileSectionEnum;
     openSelfProfile?: boolean;
     openDatingIntentions?: boolean;
+    openFrom?: 'profile_landing' | undefined;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;

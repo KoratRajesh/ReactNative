@@ -73,6 +73,10 @@ const AddPhotosQuicklyModal = ({ onClickEdit, onClose }) => {
     });
   }, [allPhotos]);
 
+  const subTitle =
+    data?.gender === 'Male'
+      ? 'Profiles with good quality photos attracts more matches'
+      : 'Profiles with good quality photos attract top matches';
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -84,9 +88,7 @@ const AddPhotosQuicklyModal = ({ onClickEdit, onClose }) => {
               allPhotos.length > 1 ? 's' : ''
             }`}
           </StyledText>
-          <StyledText style={styles.descriptionText}>
-            Profiles with good quality photos attracts more matches
-          </StyledText>
+          <StyledText style={styles.descriptionText}>{subTitle}</StyledText>
         </View>
         <View style={styles.updateButton}>
           <Show when={showAiMode}>

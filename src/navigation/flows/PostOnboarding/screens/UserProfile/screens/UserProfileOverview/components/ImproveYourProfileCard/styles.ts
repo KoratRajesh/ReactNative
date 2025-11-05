@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[1.5],
+    justifyContent: 'center',
     padding: dimensions[3],
   },
   btnTitle: {},
