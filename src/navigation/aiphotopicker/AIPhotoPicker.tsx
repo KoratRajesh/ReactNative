@@ -863,8 +863,10 @@ const AIPhotoPicker = () => {
                     </View>
                   }
                   onPrimaryCtaPress={expireCacheAndGoToRoot}
-                  onTertiaryCtaPress={handleTertiaryCtaPress}
                   onClose={() =>
+                    changeReferencePhotoModalRef.current?.dismiss()
+                  }
+                  onTertiaryCtaPress={() =>
                     changeReferencePhotoModalRef.current?.dismiss()
                   }
                 />
