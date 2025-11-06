@@ -945,7 +945,10 @@ public class MobileFaceNetModule {
 
             if (temp == null || temp.isEmpty()) {
                 System.out.println(">>compare--no embeddings found in store");
-                promise.reject("NO_EMBEDDINGS_FOUND", "no embeddings found in store", null);
+                WritableMap data = Arguments.createMap();
+                WritableArray res = Arguments.createArray();
+                data.putArray("data", res);
+                promise.resolve(data);
                 return;
             }
 
