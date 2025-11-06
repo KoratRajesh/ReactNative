@@ -453,9 +453,6 @@ const FullGalleryAccess = () => {
           }
           onPrimaryCtaPress={expireCacheAndGoToRoot}
           onTertiaryCtaPress={handleBackPress}
-          onClose={() => {
-            backToPreviousModalRef.current?.dismiss();
-          }}
           onSecondaryCtaPress={() => {
             handleBackPress();
             setTimeout(() => {

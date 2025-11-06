@@ -159,6 +159,7 @@ const AIPhotoPicker = () => {
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       userMedia: data.userMedia,
+      poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
     }),
   });
@@ -450,18 +451,19 @@ const AIPhotoPicker = () => {
   }, [selectedItem]);
 
   const expireCacheAndGoToRoot = useCallback(async () => {
+    allowToBack.current = true;
     await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
-    if (userData?.verificationState === 'VERIFIED') {
+    if (
+      userData?.poseChallengeLog.url &&
+      userData?.poseChallengeLog.url.length > 0 &&
+      userData?.verificationState === 'VERIFIED'
+    ) {
       navigation.dispatch(StackActions.pop(POP_PAGES));
     } else {
       navigation.dispatch(StackActions.pop(POP_PAGES - 2));
     }
     AiPhotoPickerModule.expirePhotoPickerCache();
-  }, [navigation, userData?.verificationState]);
-
-  const handleTertiaryCtaPress = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
+  }, [navigation, userData?.poseChallengeLog.url, userData?.verificationState]);
 
   const { processedPhotos, firstEventReceived, showLoadingFooter } =
     usePhotoProcessing(referenceImage);
@@ -506,6 +508,21 @@ const AIPhotoPicker = () => {
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
+  const allowToBack = useRef(false);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (!allowToBack.current) {
+        e.preventDefault();
+      }
+      if (viewType === 'first') {
+        pickingPhotoBackModalRef.current?.present();
+      } else {
+        backToPreviousModalRef.current?.present();
+      }
+    });
+    return listener;
+  }, [navigation, viewType]);
 
   const pockingHandleGoBack = useCallback(() => {
     if (viewType === 'first') {
@@ -863,9 +880,6 @@ const AIPhotoPicker = () => {
                     </View>
                   }
                   onPrimaryCtaPress={expireCacheAndGoToRoot}
-                  onClose={() =>
-                    changeReferencePhotoModalRef.current?.dismiss()
-                  }
                   onTertiaryCtaPress={() =>
                     changeReferencePhotoModalRef.current?.dismiss()
                   }
@@ -934,14 +948,12 @@ const AIPhotoPicker = () => {
                   }
                   onPrimaryCtaPress={expireCacheAndGoToRoot}
                   onTertiaryCtaPress={onPressHaveFeedback}
-                  onClose={() => {
-                    backToPreviousModalRef.current?.dismiss();
-                  }}
-                  onSecondaryCtaPress={() =>
+                  onSecondaryCtaPress={() => {
+                    allowToBack.current = true;
                     isVerifiedUser
                       ? navigation.goBack()
-                      : navigation.dispatch(StackActions.pop(2))
-                  }
+                      : navigation.dispatch(StackActions.pop(2));
+                  }}
                 />
               </BottomModal>
               <BottomSheet ref={piAccuracyFeedbackSheetRef}>
@@ -1041,15 +1053,16 @@ const AIPhotoPicker = () => {
             </View>
           }
           onSecondaryCtaPress={expireCacheAndGoToRoot}
-          onTertiaryCtaPress={() => navigation.dispatch(StackActions.pop(2))}
-          onClose={() => {
-            backToPreviousModalRef.current?.dismiss();
-          }}
           onPrimaryCtaPress={() => {
+            allowToBack.current = true;
             handleBackPress();
             setTimeout(() => {
               openMediaPicker({ isUpdate: false });
             }, 500);
+          }}
+          onTertiaryCtaPress={() => {
+            allowToBack.current = true;
+            navigation.dispatch(StackActions.pop(2));
           }}
         />
       </BottomModal>

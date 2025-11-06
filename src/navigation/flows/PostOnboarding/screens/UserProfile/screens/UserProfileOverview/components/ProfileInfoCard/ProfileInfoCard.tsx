@@ -17,7 +17,7 @@ import { Modal, View } from 'react-native';
 import styles from './styles';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import ImproveYourProfileCard from '../ImproveYourProfileCard';
 import { navigate } from '@navigation/NavigationService';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
@@ -451,30 +451,15 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
-  const [cachedReferencePhoto, setCachedReferencePhoto] = useState<
-    string | null
-  >(null);
-  useEffect(() => {
-    (async () => {
-      try {
-        const cached =
-          (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) ||
-          null;
-        setCachedReferencePhoto(cached);
-      } catch (err) {
-        console.warn('Error fetching cached reference photo:', err);
-      }
-    })();
-  }, []);
   const usePromptAi = primitiveStorage.getBoolean(
     MetaInfoStorageKeys.UsedMakeItBetterPrompt
   );
   const { showAIPhotoPicker, showAiIntro } = useMemo(() => {
     const showAIPhotoPicker =
-      aiProfileAssistantAvailable && !cachedReferencePhoto;
+      aiProfileAssistantAvailable && userMedia.length < 6;
     const showAiIntro = !usePromptAi || showAIPhotoPicker;
     return { showAIPhotoPicker, showAiIntro };
-  }, [aiProfileAssistantAvailable, cachedReferencePhoto, usePromptAi]);
+  }, [aiProfileAssistantAvailable, usePromptAi, userMedia.length]);
 
   return (
     <>

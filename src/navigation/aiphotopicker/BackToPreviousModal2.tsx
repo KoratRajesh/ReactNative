@@ -7,7 +7,6 @@ type Props = {
   onPrimaryCtaPress: () => void;
   onSecondaryCtaPress?: () => void;
   onTertiaryCtaPress: () => void;
-  onClose: () => void;
   primaryCtaLabel?: string;
   secondaryCtaLabel?: string;
   secondaryCtaColor?: string;
