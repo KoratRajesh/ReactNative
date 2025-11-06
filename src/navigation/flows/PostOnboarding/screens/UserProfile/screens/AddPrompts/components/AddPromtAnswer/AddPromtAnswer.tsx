@@ -157,7 +157,7 @@ const AddPromtAnswer = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: answer },
     });
-    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
+    if (isOnboarding || isAiProfileLifetime || !aiProfileAssistantAvailable) {
       await getUserPromptFeedback({
         prompt: selectedPrompt,
         response: answer,
