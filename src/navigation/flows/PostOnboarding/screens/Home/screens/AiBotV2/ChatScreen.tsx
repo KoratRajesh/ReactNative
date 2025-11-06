@@ -1,6 +1,8 @@
 import {
   BackWithShaftIcon,
+  ChatIcon,
   InfoIcon,
+  PrimaryButton,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -9,17 +11,23 @@ import {
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   Dimensions,
   GestureResponderEvent,
+  Image,
   ImageBackground,
+  Keyboard,
+  Platform,
   Pressable,
   ScrollView,
+  TextInput,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -185,12 +193,418 @@ const ChatScreen = () => {
               );
             })}
         </ScrollView>
+        <FooterComponent />
       </ImageBackground>
     </View>
   );
 };
 
 export default ChatScreen;
+const inputTextVariant = textVariants['b1-m'];
+const MAX_LINES = 5;
+const FooterComponent = React.memo(() => {
+  const { bottom } = useSafeAreaInsets();
+  const [startChatting, setStartChatting] = useState<boolean>(false);
+  const [chatMessage, setChatMessage] = useState<string>('');
+  const [shouldShowCallButton, setShouldShowCallButton] =
+    useState<boolean>(true);
+  const textInputRef = useRef<TextInput>(null);
+  const keyboardHeight = useRef(new Animated.Value(0)).current;
+
+  // Animation values for view switching
+  const buttonViewOpacity = useRef(new Animated.Value(1)).current;
+  const buttonViewTranslateY = useRef(new Animated.Value(0)).current;
+  const inputViewOpacity = useRef(new Animated.Value(0)).current;
+  const inputViewTranslateY = useRef(new Animated.Value(20)).current;
+
+  // Animation values for send button
+  const sendButtonOpacity = useRef(new Animated.Value(0)).current;
+  const sendButtonScale = useRef(new Animated.Value(0.5)).current;
+
+  // Animation values for call button (in input view)
+  const callButtonOpacity = useRef(new Animated.Value(1)).current;
+  const callButtonScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const keyboardWillShowListener = Keyboard.addListener(
+      showEvent,
+      (event) => {
+        Animated.timing(keyboardHeight, {
+          duration: event.duration || 250,
+          toValue: event.endCoordinates.height,
+          useNativeDriver: true,
+        }).start();
+      }
+    );
+
+    const keyboardWillHideListener = Keyboard.addListener(
+      hideEvent,
+      (event) => {
+        Animated.timing(keyboardHeight, {
+          duration: event.duration || 250,
+          toValue: 0,
+          useNativeDriver: true,
+        }).start();
+      }
+    );
+
+    return () => {
+      keyboardWillShowListener.remove();
+      keyboardWillHideListener.remove();
+    };
+  }, [keyboardHeight]);
+
+  useEffect(() => {
+    if (startChatting) {
+      Animated.parallel([
+        Animated.timing(buttonViewOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(buttonViewTranslateY, {
+          toValue: -20,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(inputViewOpacity, {
+            toValue: 1,
+            duration: 250,
+            useNativeDriver: true,
+          }),
+          Animated.timing(inputViewTranslateY, {
+            toValue: 0,
+            duration: 250,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }, 100);
+    } else {
+      Animated.parallel([
+        Animated.timing(inputViewOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(inputViewTranslateY, {
+          toValue: 20,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(buttonViewOpacity, {
+            toValue: 1,
+            duration: 250,
+            useNativeDriver: true,
+          }),
+          Animated.timing(buttonViewTranslateY, {
+            toValue: 0,
+            duration: 250,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }, 100);
+    }
+  }, [
+    startChatting,
+    buttonViewOpacity,
+    buttonViewTranslateY,
+    inputViewOpacity,
+    inputViewTranslateY,
+  ]);
+
+  useEffect(() => {
+    if (chatMessage.length > 0) {
+      Animated.parallel([
+        Animated.spring(sendButtonScale, {
+          toValue: 1,
+          tension: 100,
+          friction: 7,
+          useNativeDriver: true,
+        }),
+        Animated.timing(sendButtonOpacity, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      Animated.parallel([
+        Animated.timing(callButtonScale, {
+          toValue: 0.5,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(callButtonOpacity, {
+          toValue: 0,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]).start(({ finished }) => {
+        if (finished) {
+          setShouldShowCallButton(false);
+        }
+      });
+    } else {
+      setShouldShowCallButton(true);
+
+      Animated.parallel([
+        Animated.timing(sendButtonScale, {
+          toValue: 0.5,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(sendButtonOpacity, {
+          toValue: 0,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      Animated.parallel([
+        Animated.spring(callButtonScale, {
+          toValue: 1,
+          tension: 100,
+          friction: 7,
+          useNativeDriver: true,
+        }),
+        Animated.timing(callButtonOpacity, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [
+    chatMessage,
+    sendButtonScale,
+    sendButtonOpacity,
+    callButtonScale,
+    callButtonOpacity,
+  ]);
+
+  const handleChangeChatMessage = useCallback((text: string) => {
+    text = text.trim?.() ?? '';
+    setChatMessage(text);
+  }, []);
+  const handleCalling = useCallback(() => {}, []);
+  const handleStartChatting = useCallback(() => {
+    setStartChatting(true);
+    setTimeout(() => {
+      textInputRef.current?.focus();
+    }, 500);
+  }, []);
+  const blurHandler = useCallback(() => {}, []);
+  const sendTextMessage = useCallback(() => {}, []);
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: colors.background.white,
+        paddingTop: dimensions[2],
+        paddingBottom: bottom,
+        transform: [
+          {
+            translateY: keyboardHeight.interpolate({
+              inputRange: [0, 1000],
+              outputRange: [0, -1000],
+              extrapolate: 'clamp',
+            }),
+          },
+        ],
+      }}
+    >
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          gap: dimensions[2],
+          paddingHorizontal: dimensions[4],
+        }}
+      >
+        {Array(10)
+          .fill(0)
+          .map((_, index) => {
+            return (
+              <TouchableOpacity
+                key={index}
+                style={{
+                  paddingHorizontal: dimensions[2],
+                  paddingVertical: dimensions[0.5],
+                  borderWidth: 1,
+                  borderColor: colors.divider.dividerWhiteDiv,
+                  borderRadius: borderRadii.md,
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="c1-m"
+                >
+                  FooterComponent
+                </StyledText>
+              </TouchableOpacity>
+            );
+          })}
+      </ScrollView>
+      {!startChatting ? (
+        <Animated.View
+          style={{
+            width: '100%',
+            paddingTop: dimensions[3],
+            paddingHorizontal: dimensions[3],
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            opacity: buttonViewOpacity,
+            transform: [{ translateY: buttonViewTranslateY }],
+          }}
+        >
+          <PrimaryButton
+            borderWidth={1}
+            icon={<ChatIcon />}
+            label={'Ask anything'}
+            size={'mdStreach'}
+            textColor={colors.typography.onyx}
+            variant={'white'}
+            onPress={handleStartChatting}
+          />
+          <View style={{ width: dimensions[2] }} />
+          <PrimaryButton
+            borderWidth={0}
+            label={'Call'}
+            size="mdStreach"
+            variant={'aquaGreen'}
+            icon={
+              <Image
+                source={require('@images/invite-crush/call.webp')}
+                style={{
+                  width: dimensions[4],
+                  height: dimensions[4],
+                  tintColor: colors.common.white,
+                }}
+              />
+            }
+            onPress={handleCalling}
+          />
+        </Animated.View>
+      ) : (
+        <Animated.View
+          style={{
+            width: '100%',
+            paddingTop: dimensions[3],
+            paddingHorizontal: dimensions[3],
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            opacity: inputViewOpacity,
+            transform: [{ translateY: inputViewTranslateY }],
+          }}
+        >
+          <View
+            style={{
+              borderWidth: 1,
+              borderRadius: borderRadii.md,
+              borderColor: colors.primary.yaleBlue,
+              flex: 1,
+              paddingHorizontal: dimensions[4],
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingVertical: dimensions[2.5],
+            }}
+          >
+            <TextInput
+              ref={textInputRef}
+              multiline
+              allowFontScaling={false}
+              placeholder="Ask anything..."
+              placeholderTextColor={colors.typography.tDisabled}
+              value={chatMessage}
+              style={{
+                flex: 1,
+                fontFamily: 'GT-Maru-Medium',
+                fontSize: 14,
+                lineHeight: 16,
+                maxHeight:
+                  MAX_LINES * inputTextVariant.lineHeight +
+                  (inputTextVariant.lineHeight - inputTextVariant.fontSize),
+                paddingBottom: 0,
+                paddingTop: 0,
+              }}
+              onChangeText={handleChangeChatMessage}
+              onEndEditing={blurHandler}
+            />
+            <Animated.View
+              pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
+              style={{
+                marginLeft: dimensions[2],
+                opacity: sendButtonOpacity,
+                transform: [{ scale: sendButtonScale }],
+              }}
+            >
+              <Pressable
+                hitSlop={dimensions[2]}
+                style={{ alignSelf: 'center' }}
+                onPress={sendTextMessage}
+              >
+                <FastImage
+                  source={require('@images/chat-screen/sendbutton.webp')}
+                  style={{
+                    width: dimensions[4],
+                    height: dimensions[4],
+                    transform: [{ scale: 1.5 }],
+                  }}
+                />
+              </Pressable>
+            </Animated.View>
+          </View>
+          {shouldShowCallButton ? (
+            <Animated.View
+              style={{
+                opacity: callButtonOpacity,
+                transform: [{ scale: callButtonScale }],
+              }}
+            >
+              <TouchableOpacity
+                style={{
+                  padding: dimensions[3],
+                  borderRadius: borderRadii.full,
+                  backgroundColor: colors.semantics.aquaGreen,
+                  marginLeft: dimensions[2],
+                }}
+                onPress={handleCalling}
+              >
+                <Image
+                  source={require('@images/invite-crush/call.webp')}
+                  style={{
+                    width: dimensions[4],
+                    height: dimensions[4],
+                    tintColor: colors.common.white,
+                  }}
+                />
+              </TouchableOpacity>
+            </Animated.View>
+          ) : null}
+        </Animated.View>
+      )}
+    </Animated.View>
+  );
+});
 const RenderBotMessage = React.memo(
   ({
     message,
