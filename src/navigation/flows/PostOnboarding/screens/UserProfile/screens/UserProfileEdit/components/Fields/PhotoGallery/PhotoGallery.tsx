@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-
+import * as MediaLibrary from 'expo-media-library';
 import { AddPhotoRef, Props, SubmitProps } from './types';
 import { Alert, Linking, Modal, Platform, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -492,16 +492,26 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       ) {
         const cachedReferencePhoto = await getCachedReferencePhoto();
         if (cachedReferencePhoto.length > 0) {
-          navigate('ScanPhotos', {
-            referenceImage: cachedReferencePhoto,
-            maxLimit:
-              operation === 'UPDATE' ? 1 : 6 - (selectedPhotos.size ?? 0),
-            openMediaPicker: openMediaPicker,
-            isOnboarding: true,
-          });
+          const { status, accessPrivileges } =
+            await MediaLibrary.getPermissionsAsync(false, ['photo']);
+          if (status !== 'granted' || accessPrivileges !== 'all') {
+            navigate('FullGalleryAccess', {
+              referenceImage: cachedReferencePhoto,
+              openMediaPicker,
+              isOnboarding: false,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+            });
+          } else {
+            navigate('ScanPhotos', {
+              referenceImage: cachedReferencePhoto,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+              openMediaPicker: openMediaPicker,
+              isOnboarding: true,
+            });
+          }
         } else {
           navigate('AiPhotoPickerInstructions', {
-            maxLimit: operation === 'UPDATE' ? 1 : 6 - userMedia.length,
+            maxLimit: 6 - userMedia.length,
             openMediaPicker: openMediaPicker,
             showSuccess,
           });
@@ -516,7 +526,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       openMediaPicker,
-      operation,
       selectedPhotos.size,
       userData?.poseChallengeLog.url,
       userData?.verificationState,

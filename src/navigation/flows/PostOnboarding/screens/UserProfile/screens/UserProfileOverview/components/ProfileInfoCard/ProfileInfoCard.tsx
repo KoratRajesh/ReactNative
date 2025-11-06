@@ -1,3 +1,4 @@
+import * as MediaLibrary from 'expo-media-library';
 import { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -345,12 +346,23 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
       ) {
         const cachedReferencePhoto = await getCachedReferencePhoto();
         if (cachedReferencePhoto.length > 0) {
-          navigate('ScanPhotos', {
-            referenceImage: cachedReferencePhoto,
-            maxLimit: 6 - (selectedPhotos.size ?? 0),
-            openMediaPicker: openMediaPicker,
-            isOnboarding: true,
-          });
+          const { status, accessPrivileges } =
+            await MediaLibrary.getPermissionsAsync(false, ['photo']);
+          if (status !== 'granted' || accessPrivileges !== 'all') {
+            navigate('FullGalleryAccess', {
+              referenceImage: cachedReferencePhoto,
+              openMediaPicker,
+              isOnboarding: false,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+            });
+          } else {
+            navigate('ScanPhotos', {
+              referenceImage: cachedReferencePhoto,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+              openMediaPicker: openMediaPicker,
+              isOnboarding: false,
+            });
+          }
         } else {
           navigate('AiPhotoPickerInstructions', {
             maxLimit: 6 - userMedia.length,

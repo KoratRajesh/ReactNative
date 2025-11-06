@@ -17,12 +17,9 @@ type Props = {
   onPrimaryCtaPress: () => void;
   onSecondaryCtaPress: () => void;
   onTertiaryCtaPress: () => void;
-  onClose: () => void;
   primaryCtaLabel?: string;
   secondaryCtaLabel?: string;
   tertiaryCtaLabel?: string;
-  primaryCtaIcon?: ImageSourcePropType;
-  secondaryCtaIcon?: ImageSourcePropType;
   tertiaryCtaIcon?: ImageSourcePropType;
   imageUri: string;
 };
@@ -32,12 +29,9 @@ const BackToPreviousModal = ({
   onPrimaryCtaPress,
   onSecondaryCtaPress,
   onTertiaryCtaPress,
-  onClose,
   primaryCtaLabel,
   secondaryCtaLabel,
   tertiaryCtaLabel,
-  primaryCtaIcon,
-  secondaryCtaIcon,
   tertiaryCtaIcon,
   imageUri,
 }: Props) => {

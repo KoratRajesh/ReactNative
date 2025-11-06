@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
-  AppState,
+  // AppState,
   Platform,
   Pressable,
   StyleSheet,
@@ -112,7 +112,7 @@ const AIPhotoPicker = () => {
   >();
   const [loading, setLoading] = useState(false);
   const loaderRef = useRef<AnimatedLottieView>(null);
-  const previouslySavedImages = useRef<PhotoData[]>([]);
+  // const previouslySavedImages = useRef<PhotoData[]>([]);
   const navigation = useNavigation();
   const onCropped = useCallback(
     (cropped: CroppedData) => {
@@ -142,7 +142,7 @@ const AIPhotoPicker = () => {
   const translationXRef = useRef<number>(0);
   const translationYRef = useRef<number>(0);
   const scaleRef = useRef(1);
-  const oldAppState = useRef(AppState.currentState);
+  // const oldAppState = useRef(AppState.currentState);
 
   const route = useRoute();
   const {
@@ -464,8 +464,16 @@ const AIPhotoPicker = () => {
     navigation.goBack();
   }, [navigation]);
 
+  const pockingHandleGoBack = useCallback(() => {
+    if (viewType === 'first') {
+      pickingPhotoBackModalRef.current?.present();
+    } else {
+      backToPreviousModalRef.current?.present();
+    }
+  }, [viewType]);
+
   const handleGoBack = useCallback(() => {
-    pickingPhotoBackModalRef.current?.present();
+    backToPreviousModalRef.current?.present();
   }, []);
 
   const memoChild = useMemo(
@@ -647,7 +655,7 @@ const AIPhotoPicker = () => {
         >
           <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
-            onPress={handleGoBack}
+            onPress={pockingHandleGoBack}
           />
           <View
             style={{
