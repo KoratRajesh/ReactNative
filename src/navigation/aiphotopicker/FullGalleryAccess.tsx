@@ -399,6 +399,7 @@ const FullGalleryAccess = () => {
               <View
                 style={{
                   position: 'absolute',
+                  transform: [{ rotate: '90deg' }],
                   bottom: -1 * dimensions[0.5],
                   zIndex: 1,
                   backgroundColor: colors.background.white,

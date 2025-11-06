@@ -121,4 +121,5 @@ export { default as ProfileBoostIcon } from './ProfileBoostIcon';
 
 export { default as PlusWithBgIcon } from './PlusWithBg';
 export { default as QuestionmarkIcon } from './Questionmark';
+export { default as ExitIcon } from './ExitIcon';
 export * from './utils';

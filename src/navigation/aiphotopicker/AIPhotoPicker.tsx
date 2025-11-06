@@ -15,8 +15,11 @@ import {
   BackWithShaftIcon,
   BottomModal,
   BottomModalRef,
+  BottomSheet,
   BottomSheetProvider,
+  BottomSheetRef,
   CrossIcon,
+  ExitIcon,
   ForwardIcon,
   OutlinedText,
   RefreshIcon,
@@ -69,6 +72,7 @@ import ViewShot from 'react-native-view-shot';
 import { uploadImageToS3 } from '@api';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 
 type SelectedGalleryMediaItem = GalleryMediaItem & {
   croppedURI?: string;
@@ -83,11 +87,13 @@ type RouteParams = {
   maxLimit: number;
   openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
   isOnboarding?: boolean;
+  onNoPhotoFound?: () => void;
 };
 
 const TOTAL_IMAGES = 6;
 
 const AIPhotoPicker = () => {
+  const pickingPhotoBackModalRef = useRef<BottomModalRef>(null);
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const [selectedItems, setSelectedItems] = useState<
     SelectedGalleryMediaItem[]
@@ -144,6 +150,7 @@ const AIPhotoPicker = () => {
     maxLimit = TOTAL_IMAGES,
     openMediaPicker,
     isOnboarding = false,
+    onNoPhotoFound,
   } = route.params as RouteParams;
 
   const useProgressAnimation = (
@@ -261,7 +268,6 @@ const AIPhotoPicker = () => {
   );
 
   const { mutateAsync } = useUserMediaMutation({});
-  const [showFaceNotFound, setShowFaceNotFound] = useState<boolean>(false);
 
   const usePhotoProcessing = (referenceImage: string) => {
     const [processedPhotos, setProcessedPhotos] = useState<PhotoData[]>([]);
@@ -362,7 +368,8 @@ const AIPhotoPicker = () => {
           const res = await AiPhotoPickerModule.getPhotos(referenceImage);
           console.log('res:', res);
           if (res.data === undefined) {
-            setShowFaceNotFound(true);
+            if (onNoPhotoFound) onNoPhotoFound();
+            navigation.goBack();
           }
           // const endTime = Date.now();
           // console.log('getPhotos time:', endTime - startTime);
@@ -408,9 +415,11 @@ const AIPhotoPicker = () => {
     navigation.dispatch(StackActions.pop(POP_PAGES - 2));
     AiPhotoPickerModule.expirePhotoPickerCache();
   }, [navigation]);
+
   const handleTertiaryCtaPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
   const { processedPhotos, firstEventReceived, showLoadingFooter } =
     usePhotoProcessing(referenceImage);
   const { progressValue, viewType } = useProgressAnimation(
@@ -456,7 +465,7 @@ const AIPhotoPicker = () => {
   }, [navigation]);
 
   const handleGoBack = useCallback(() => {
-    backToPreviousModalRef.current?.present();
+    pickingPhotoBackModalRef.current?.present();
   }, []);
 
   const memoChild = useMemo(
@@ -598,6 +607,30 @@ const AIPhotoPicker = () => {
     mutateAsync,
     navigation,
   ]);
+
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const onPressHaveFeedback = () => {
+    backToPreviousModalRef.current?.dismiss();
+    setTimeout(() => {
+      piAccuracyFeedbackSheetRef.current?.present();
+    }, 300);
+  };
+
+  const onSubmitFeedback = useCallback((feedback: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIPhotoPicker,
+      eventName: 'Submit feedback',
+      properties: {
+        feedback: feedback,
+      },
+    });
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: 'Submitted!',
+      text2: 'Thanks for your feedback',
+    });
+  }, []);
 
   return (
     <>
@@ -755,6 +788,7 @@ const AIPhotoPicker = () => {
                       />
                       <View
                         style={{
+                          transform: [{ rotate: '90deg' }],
                           position: 'absolute',
                           bottom: 2,
                           padding: dimensions[0.5],
@@ -784,8 +818,10 @@ const AIPhotoPicker = () => {
               <BottomModal ref={backToPreviousModalRef}>
                 <BackToPreviousModal2
                   primaryCtaLabel="Reselect sample photo"
-                  secondaryCtaLabel="Pick photos manually"
-                  tertiaryCtaLabel="Exit AI picker"
+                  secondaryCtaColor={colors.semantics.cinnamonRed}
+                  secondaryCtaLabel="Close AI picker"
+                  tertiaryCtaLabel="Have feedback?"
+                  tertiaryCtaLabelColor={colors.primary.yaleBlue}
                   title="Are you sure you want to leave this page?"
                   primaryCtaIcon={
                     <View
@@ -810,6 +846,7 @@ const AIPhotoPicker = () => {
                       <View
                         style={{
                           position: 'absolute',
+                          transform: [{ rotate: '90deg' }],
                           bottom: -1 * dimensions[0.5],
                           zIndex: 1,
                           backgroundColor: colors.background.white,
@@ -836,26 +873,30 @@ const AIPhotoPicker = () => {
                         justifyContent: 'center',
                       }}
                     >
-                      <Image
-                        source={require('@images/common/gallery.webp')}
-                        style={{ width: dimensions[5], height: dimensions[5] }}
-                      />
+                      <ExitIcon />
                     </View>
                   }
                   onPrimaryCtaPress={expireCacheAndGoToRoot}
-                  onTertiaryCtaPress={handleBackPress}
+                  onTertiaryCtaPress={onPressHaveFeedback}
                   onClose={() => {
                     backToPreviousModalRef.current?.dismiss();
                   }}
-                  onSecondaryCtaPress={() => {
-                    handleBackPress();
-                    setTimeout(() => {
-                      openMediaPicker({ isUpdate: false });
-                    }, 500);
-                  }}
+                  onSecondaryCtaPress={() =>
+                    navigation.dispatch(StackActions.pop(2))
+                  }
                 />
               </BottomModal>
-
+              <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+                <PIAccuracyFeedbackSheet
+                  baseButtonLabel="Send feedback"
+                  isLoading={false}
+                  placeholder="Help us improve"
+                  showSubtitle={false}
+                  title="Share your feedback on AI photo picker"
+                  titleVariant={'h4'}
+                  onSubmit={onSubmitFeedback}
+                />
+              </BottomSheet>
               <Modal transparent visible={loading}>
                 <LoaderModal ref={loaderRef} />
               </Modal>
@@ -863,42 +904,97 @@ const AIPhotoPicker = () => {
           )}
         </BottomSheetProvider>
       </View>
-
-      {/* <Modal statusBarTranslucent transparent visible={showFaceNotFound}>
-        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-          <Pressable
-            style={{
-              ...StyleSheet.absoluteFillObject,
-              backgroundColor: colors.common.black,
-              opacity: 0.8,
-            }}
-            onPress={() => setShowFaceNotFound(false)}
-          />
-          <View
-            style={{
-              backgroundColor: colors.common.white,
-              marginHorizontal: dimensions[5],
-              marginBottom: dimensions[8],
-              borderRadius: borderRadii.lg,
-              gap: dimensions[8],
-              paddingHorizontal: dimensions[4],
-              paddingVertical: dimensions[5],
-            }}
-          >
-            <View style={{ gap: dimensions[3] }}>
-              <StyledText style={{ textAlign: 'center' }} variant="h3">
-                Face not found in gallery, reselect your sample photo
-              </StyledText>
-              <StyledText
-                style={{ textAlign: 'center', color: colors.typography.onyx }}
-              >
-                Make sure you select your own photo and have more photos of
-                yours in your gallery
-              </StyledText>
+      <BottomModal ref={pickingPhotoBackModalRef}>
+        <BackToPreviousModal2
+          isTertiaryCtaWithBorder
+          primaryCtaLabel="Pick photos manually"
+          secondaryCtaLabel="Reselect sample photo"
+          tertiaryCtaLabel="Exit AI picker"
+          title="Are you sure you want to leave this page?"
+          primaryCtaIcon={
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: borderRadii.sm,
+                backgroundColor: colors.monoVariants.chillGrey_1,
+                marginRight: dimensions[2],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Image
+                source={require('@images/common/gallery.webp')}
+                style={{ width: dimensions[5], height: dimensions[5] }}
+              />
             </View>
-          </View>
-        </View>
-      </Modal> */}
+          }
+          secondaryCtaIcon={
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: borderRadii.sm,
+                backgroundColor: colors.monoVariants.chillGrey_1,
+                marginRight: dimensions[2],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Image
+                source={{ uri: referenceImage }}
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: borderRadii.md,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  transform: [{ rotate: '90deg' }],
+                  bottom: -1 * dimensions[0.5],
+                  zIndex: 1,
+                  backgroundColor: colors.background.white,
+                  borderRadius: borderRadii.md,
+                  padding: dimensions[0.5],
+                }}
+              >
+                <RefreshIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[3]}
+                />
+              </View>
+            </View>
+          }
+          tertiaryCtaIcon={
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: borderRadii.sm,
+                backgroundColor: colors.monoVariants.chillGrey_1,
+                marginRight: dimensions[2],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ExitIcon />
+            </View>
+          }
+          onSecondaryCtaPress={expireCacheAndGoToRoot}
+          onTertiaryCtaPress={() => navigation.dispatch(StackActions.pop(2))}
+          onClose={() => {
+            backToPreviousModalRef.current?.dismiss();
+          }}
+          onPrimaryCtaPress={() => {
+            handleBackPress();
+            setTimeout(() => {
+              openMediaPicker({ isUpdate: false });
+            }, 500);
+          }}
+        />
+      </BottomModal>
     </>
   );
 };

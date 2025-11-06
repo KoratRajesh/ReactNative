@@ -8,6 +8,9 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 import React from 'react';
 import { StyledText } from '@components';
+import CameraIcon from '@components/oasis/Icon/Camera';
+import GalleryIcon from '@components/oasis/Icon/Gallery';
+import FastImage from '@d11/react-native-fast-image';
 type Props = {
   title?: string;
   subTitle?: string;
@@ -21,6 +24,7 @@ type Props = {
   primaryCtaIcon?: ImageSourcePropType;
   secondaryCtaIcon?: ImageSourcePropType;
   tertiaryCtaIcon?: ImageSourcePropType;
+  imageUri: string;
 };
 const BackToPreviousModal = ({
   title,
@@ -35,6 +39,7 @@ const BackToPreviousModal = ({
   primaryCtaIcon,
   secondaryCtaIcon,
   tertiaryCtaIcon,
+  imageUri,
 }: Props) => {
   return (
     <View
@@ -46,10 +51,26 @@ const BackToPreviousModal = ({
         padding: dimensions[4],
       }}
     >
-      <Image
-        source={require('@assets/images/aiphotopicker/inappropriate-photo.png')}
-        style={{ width: 80, height: 80 }}
-      />
+      <View>
+        <FastImage
+          source={{ uri: imageUri }}
+          style={{
+            width: 80,
+            aspectRatio: 1,
+            borderRadius: 40,
+          }}
+        />
+        <FastImage
+          source={require('@images/profile-verification-screen/warning-border.webp')}
+          style={{
+            position: 'absolute',
+            bottom: 4,
+            right: -2,
+            height: 20,
+            aspectRatio: 1,
+          }}
+        />
+      </View>
       <View style={{ height: dimensions[4] }} />
       <StyledText style={{ textAlign: 'center' }} variant="h3">
         {title}
@@ -70,17 +91,11 @@ const BackToPreviousModal = ({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: 8,
           }}
           onPress={onPrimaryCtaPress}
         >
-          <Image
-            source={require('@assets/images/common/gallery.webp')}
-            style={{
-              width: dimensions[3],
-              height: dimensions[3],
-              marginRight: dimensions[2],
-            }}
-          />
+          <GalleryIcon color={colors.primary.yaleBlue} />
           <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
             {primaryCtaLabel}
           </StyledText>
@@ -105,20 +120,10 @@ const BackToPreviousModal = ({
       {!!secondaryCtaLabel && (
         <TouchableOpacity
           disabled={!onSecondaryCtaPress}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
           onPress={onSecondaryCtaPress}
         >
-          <Image
-            source={
-              primaryCtaIcon ||
-              require('@assets/images/aiphotopicker/camera-blank.png')
-            }
-            style={{
-              width: dimensions[3],
-              height: dimensions[3],
-              marginRight: dimensions[2],
-            }}
-          />
+          <CameraIcon color={colors.primary.yaleBlue} />
           <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
             {secondaryCtaLabel}
           </StyledText>

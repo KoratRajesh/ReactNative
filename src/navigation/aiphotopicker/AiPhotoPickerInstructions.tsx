@@ -128,6 +128,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
+  const onNoPhotoFound = useCallback(() => {
+    backToPreviousModalRef.current?.present();
+  }, []);
+
   const navigateToNextScreen = useCallback(
     async (photoPath: string) => {
       if (!photoPath) return;
@@ -148,6 +153,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             maxLimit: maxLimit,
             openMediaPicker,
             isOnboarding,
+            onNoPhotoFound,
           });
         } else {
           POP_PAGES = 4;
@@ -162,7 +168,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         console.log('>>navigateToNextScreen', error);
       }
     },
-    [maxLimit, openMediaPicker, isOnboarding]
+    [maxLimit, openMediaPicker, isOnboarding, onNoPhotoFound]
   );
   const openImagePicker = useCallback(async () => {
     try {
@@ -647,10 +653,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
 
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal
+          imageUri={imagePath}
           primaryCtaLabel="Pick photo from gallery"
           secondaryCtaLabel="Take a selfie"
           subTitle="Make sure you select your own photo and have more photos of yours in your gallery"
-          tertiaryCtaLabel="Exit AI picker"
+          tertiaryCtaLabel="Exit ADD QUICKLY"
           title="Face not found in gallery, reselect your sample photo"
           onPrimaryCtaPress={openImagePicker}
           onSecondaryCtaPress={openCamera}

@@ -10,11 +10,13 @@ type Props = {
   onClose: () => void;
   primaryCtaLabel?: string;
   secondaryCtaLabel?: string;
+  secondaryCtaColor?: string;
   tertiaryCtaLabel?: string;
   primaryCtaIcon?: React.ReactNode;
   secondaryCtaIcon?: React.ReactNode;
   tertiaryCtaIcon?: React.ReactNode;
   tertiaryCtaLabelColor?: string;
+  isTertiaryCtaWithBorder?: boolean;
 };
 const BackToPreviousModal2 = ({
   title,
@@ -23,11 +25,13 @@ const BackToPreviousModal2 = ({
   onTertiaryCtaPress,
   primaryCtaLabel,
   secondaryCtaLabel,
+  secondaryCtaColor,
   tertiaryCtaLabel,
   primaryCtaIcon,
   secondaryCtaIcon,
   tertiaryCtaIcon,
   tertiaryCtaLabelColor,
+  isTertiaryCtaWithBorder,
 }: Props) => {
   return (
     <View
@@ -79,7 +83,10 @@ const BackToPreviousModal2 = ({
           onPress={onSecondaryCtaPress}
         >
           {!!secondaryCtaIcon && secondaryCtaIcon}
-          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+          <StyledText
+            style={{ color: secondaryCtaColor || colors.primary.yaleBlue }}
+            variant="b1-m"
+          >
             {secondaryCtaLabel}
           </StyledText>
         </TouchableOpacity>
@@ -87,15 +94,24 @@ const BackToPreviousModal2 = ({
       {!!tertiaryCtaLabel && (
         <TouchableOpacity
           disabled={!onTertiaryCtaPress}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
+          style={[
+            { flexDirection: 'row', alignItems: 'center' },
+            isTertiaryCtaWithBorder && {
+              width: '100%',
+              padding: dimensions[3],
+              borderRadius: borderRadii.sm,
+              borderColor: colors.divider.dividerWhiteDiv,
+              borderWidth: 1,
+            },
+          ]}
           onPress={onTertiaryCtaPress}
         >
           {!!tertiaryCtaIcon && tertiaryCtaIcon}
           <StyledText
+            variant="b1-m"
             style={{
               color: tertiaryCtaLabelColor || colors.semantics.cinnamonRed,
             }}
-            variant="b1-m"
           >
             {tertiaryCtaLabel}
           </StyledText>

@@ -350,4 +350,6 @@ export enum EventEnum {
   //Rocket
   RocketPackage = 'Rocket Package',
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
+  //AI Photo Picker
+  AIPhotoPicker = 'AI Photo Picker',
 }
