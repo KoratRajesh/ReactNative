@@ -182,7 +182,7 @@ const AddBio = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: bioText },
     });
-    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
+    if (isOnboarding || isAiProfileLifetime || !aiProfileAssistantAvailable) {
       getUserPromptFeedback({
         prompt: selectedPrompt,
         response: bioText,
