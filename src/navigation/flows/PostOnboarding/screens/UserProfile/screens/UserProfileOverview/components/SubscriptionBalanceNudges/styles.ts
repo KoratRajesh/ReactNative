@@ -3,11 +3,32 @@ import {
   borderWidths,
   colors,
   dimensions,
+  GTMaruFont,
   newColors,
 } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  balanceTitle: {
+    color: colors.typography.vampireBlack,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 10,
+    letterSpacing: 2,
+    lineHeight: 20,
+  },
+  balanceTitleWrap: {
+    backgroundColor: colors.common.white,
+    borderTopLeftRadius: borderRadii.lg,
+    borderTopRightRadius: borderRadii.lg,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    height: dimensions[12],
+    justifyContent: 'center',
+    left: 0,
+    paddingTop: 2,
+    position: 'absolute',
+    right: 0,
+  },
   boostIcon1: {
     aspectRatio: 1,
     borderColor: colors.greenShades.gShadesGreen_10,
@@ -59,6 +80,7 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingHorizontal: dimensions[3],
   },
+  doge: { aspectRatio: 1, height: dimensions[3], top: 4 },
   icon: {
     aspectRatio: 1,
     width: dimensions[6],
@@ -114,12 +136,15 @@ const styles = StyleSheet.create({
     height: dimensions[8],
     paddingHorizontal: dimensions[2],
   },
-  purchasedInfoWrap: {
+  purchasedBalanceInfoWrap: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii.full,
-    marginHorizontal: dimensions[5],
+    borderRadius: borderRadii.md,
+    marginTop: dimensions[6],
     padding: dimensions[2],
+  },
+  purchasedInfoWrap: {
+    marginHorizontal: dimensions[5],
   },
   scrollWrapper: {
     gap: dimensions[2],

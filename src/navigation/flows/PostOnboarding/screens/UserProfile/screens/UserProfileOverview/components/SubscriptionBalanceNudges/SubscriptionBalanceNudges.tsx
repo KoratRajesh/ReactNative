@@ -576,24 +576,34 @@ const SubscriptionBalanceNudges = ({
     <View style={styles.wrapper}>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
-          <ScrollView
-            horizontal
-            scrollEnabled={contentWidth > scrollViewWidth}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              flexDirection: 'row',
-              gap: dimensions[2],
-              justifyContent:
-                contentWidth < scrollViewWidth ? 'center' : 'flex-start',
-              width:
-                contentWidth < scrollViewWidth ? scrollViewWidth : undefined,
-            }}
-            onContentSizeChange={(w) => setContentWidth(w)}
-            onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
-          >
-            {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
-            {renderProductChips}
-          </ScrollView>
+          <View style={styles.balanceTitleWrap}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/phone-number-screen/doge.webp')}
+              style={styles.doge}
+            />
+            <StyledText style={styles.balanceTitle}>BALANCE</StyledText>
+          </View>
+          <View style={styles.purchasedBalanceInfoWrap}>
+            <ScrollView
+              horizontal
+              scrollEnabled={contentWidth > scrollViewWidth}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{
+                flexDirection: 'row',
+                gap: dimensions[2],
+                justifyContent:
+                  contentWidth < scrollViewWidth ? 'center' : 'flex-start',
+                width:
+                  contentWidth < scrollViewWidth ? scrollViewWidth : undefined,
+              }}
+              onContentSizeChange={(w) => setContentWidth(w)}
+              onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
+            >
+              {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
+              {renderProductChips}
+            </ScrollView>
+          </View>
         </View>
       </Show>
       <View style={{ gap: 12 }}>
