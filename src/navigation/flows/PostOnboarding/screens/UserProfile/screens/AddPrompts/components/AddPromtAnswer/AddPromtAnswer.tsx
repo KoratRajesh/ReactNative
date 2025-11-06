@@ -32,6 +32,7 @@ const AddPromtAnswer = ({
   initialAnswer,
   showFeedbackButton = false,
   openAiPurchase,
+  isOnboarding = false,
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
   const [aiFeedback, setAiFeedback] = useState('');
@@ -148,7 +149,9 @@ const AddPromtAnswer = ({
   const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
-    primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+    if (!isOnboarding) {
+      primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
@@ -167,6 +170,7 @@ const AddPromtAnswer = ({
     answer,
     getUserPromptFeedback,
     isAiProfileLifetime,
+    isOnboarding,
     openAiPurchase,
     selectedPrompt,
   ]);

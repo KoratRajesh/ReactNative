@@ -43,7 +43,7 @@ const AddBio = ({
   initialAnswer,
   onTipsClick,
   showFeedbackButton = false,
-  isOnboarding,
+  isOnboarding = false,
   openAiPurchase,
 }: AnswerFormProps) => {
   const selectedPrompt = 'Bio';
@@ -174,7 +174,9 @@ const AddBio = ({
   const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
-    primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+    if (!isOnboarding) {
+      primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
@@ -193,6 +195,7 @@ const AddBio = ({
     bioText,
     getUserPromptFeedback,
     isAiProfileLifetime,
+    isOnboarding,
     openAiPurchase,
   ]);
 
