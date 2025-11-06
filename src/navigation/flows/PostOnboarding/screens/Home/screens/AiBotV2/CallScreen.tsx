@@ -16,9 +16,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AGENT_ID,
+  CALL_ENDED_FEEDBACK_TOAST_EVENT,
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
   PERSONA_SCREEN_DATA_FEMALE,
   PERSONA_SCREEN_DATA_MALE,
@@ -454,6 +456,7 @@ const CallScreenContent = () => {
               backgroundColor: colors.background.iconGreyBackground,
             }}
             onPress={() => {
+              EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
               navigation.canGoBack() && navigation.goBack();
             }}
           >

@@ -75,3 +75,14 @@ export const CALL_SCREEN_LINEAR_GRADIENT_PROPS = {
   start: { x: 0, y: 0 },
   end: { x: 0, y: 1 },
 };
+
+export const FEEDBACK_BOTTOM_SHEET_DATA = [
+  'It couldn’t hear me',
+  'It interrupted me',
+  'Audio issue',
+  'I didn’t like the responses',
+  'It misheard me',
+  'Other',
+];
+export const CALL_ENDED_FEEDBACK_TOAST_EVENT =
+  'CALL_ENDED_FEEDBACK_TOAST_EVENT';

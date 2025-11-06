@@ -1,5 +1,7 @@
 import {
   BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
   ChatIcon,
   InfoIcon,
   PrimaryButton,
@@ -30,8 +32,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import { FeedbackBottomSheet } from './components';
 import {
+  CALL_ENDED_FEEDBACK_TOAST_EVENT,
   PERSONA_SCREEN_DATA_FEMALE,
   PERSONA_SCREEN_DATA_MALE,
 } from './constants';
@@ -39,6 +46,7 @@ import { AIBotV2StackParamList, SingleAiMessage } from './types';
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
+  const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
   const route = useRoute<RouteProp<AIBotV2StackParamList, 'ChatScreen'>>();
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
@@ -50,6 +58,43 @@ const ChatScreen = () => {
   const personaScreenData =
     gender === 'Male' ? PERSONA_SCREEN_DATA_MALE : PERSONA_SCREEN_DATA_FEMALE;
   const selectedAgent = personaScreenData[selectedAgentIndex];
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  useEffect(() => {
+    const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
+      Toast.show({
+        type: 'feedbackToast',
+        text1: 'Voice chat ended',
+        text2: 'How was the experience?',
+        props: {
+          onDislikePress: () => {
+            feedbackBottomSheetRef.current?.present();
+            Toast.hide();
+          },
+          onLikePress: () => {
+            Toast.hide();
+          },
+        },
+      });
+    });
+    return () => {
+      EventRegister.rm(listener);
+    };
+  }, []);
+  const handleSubmitFeedback = useCallback((feedbacks: string[]) => {
+    if (feedbacks.length === 1 && feedbacks[0] === 'Other') {
+      setTimeout(() => {
+        piAccuracyFeedbackSheetRef.current?.present();
+      }, 1000);
+      return;
+    }
+    //todo amir send feeedback to mix pannel
+    feedbackBottomSheetRef.current?.dismiss();
+  }, []);
+  const submitCustomFeedback = useCallback((feedback: string) => {
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    console.log('feedbck', feedback);
+    //todo amir send feedback to mix pannel
+  }, []);
   return (
     <View style={{ flex: 1 }}>
       <View
@@ -195,6 +240,20 @@ const ChatScreen = () => {
         </ScrollView>
         <FooterComponent />
       </ImageBackground>
+      <BottomSheet ref={feedbackBottomSheetRef}>
+        <FeedbackBottomSheet onSubmitFeedback={handleSubmitFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          baseButtonLabel="Send feedback"
+          isLoading={false}
+          placeholder="Help us improve"
+          showSubtitle={false}
+          title="Share your feedback"
+          titleVariant={'h4'}
+          onSubmit={submitCustomFeedback}
+        />
+      </BottomSheet>
     </View>
   );
 };
