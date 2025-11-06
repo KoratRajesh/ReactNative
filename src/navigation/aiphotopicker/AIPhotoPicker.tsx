@@ -64,7 +64,7 @@ import { Modal } from 'react-native';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { PhotoData } from './types';
 import React from 'react';
-import { StorageKeys } from '@storage';
+import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import Toast from 'react-native-toast-message';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { UserMedia } from '@types';
@@ -196,6 +196,7 @@ const AIPhotoPicker = () => {
         duration: 1000,
         useNativeDriver: false,
       }).start(async () => {
+        primitiveStorage.set(MetaInfoStorageKeys.UsedAiPhotoPicker, true);
         setViewType('final');
         if (isOnboarding) {
           return;

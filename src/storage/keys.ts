@@ -95,4 +95,5 @@ export enum MetaInfoStorageKeys {
   MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
   AddImageUsingAI = 'meta.AddImageUsingAI',
   UsedMakeItBetterPrompt = 'meta.UsedMakeItBetterPrompt',
+  UsedAiPhotoPicker = 'meta.UsedAiPhotoPicker',
 }

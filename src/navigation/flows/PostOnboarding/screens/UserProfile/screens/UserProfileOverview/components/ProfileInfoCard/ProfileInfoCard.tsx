@@ -451,15 +451,22 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
-  const usePromptAi = primitiveStorage.getBoolean(
-    MetaInfoStorageKeys.UsedMakeItBetterPrompt
-  );
+  const usePromptAi =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
+    false;
+  const useAiPhotoPicker =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
   const { showAIPhotoPicker, showAiIntro } = useMemo(() => {
     const showAIPhotoPicker =
-      aiProfileAssistantAvailable && userMedia.length < 6;
+      aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
     const showAiIntro = !usePromptAi || showAIPhotoPicker;
     return { showAIPhotoPicker, showAiIntro };
-  }, [aiProfileAssistantAvailable, usePromptAi, userMedia.length]);
+  }, [
+    aiProfileAssistantAvailable,
+    useAiPhotoPicker,
+    usePromptAi,
+    userMedia.length,
+  ]);
 
   return (
     <>
