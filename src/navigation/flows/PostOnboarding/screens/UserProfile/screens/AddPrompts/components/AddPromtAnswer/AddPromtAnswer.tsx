@@ -20,6 +20,7 @@ import TextArea from '../TextArea';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -147,6 +148,7 @@ const AddPromtAnswer = ({
   const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
+    primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',

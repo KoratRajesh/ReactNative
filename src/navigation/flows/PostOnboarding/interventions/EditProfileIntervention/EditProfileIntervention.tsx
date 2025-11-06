@@ -170,7 +170,7 @@ const EditProfileIntervention = ({
         </StyledText>
         <Show
           fallback={<Show when={totalPromts < 1}>{addPromt}</Show>}
-          when={showPhotosList ?? false}
+          when={showPhotosList}
         >
           <Pressable
             style={[
@@ -183,7 +183,7 @@ const EditProfileIntervention = ({
           </Pressable>
         </Show>
         <Show
-          when={showNudge ?? false}
+          when={showNudge}
           fallback={
             <View style={{ width: '100%' }}>
               <Show when={showAiMode}>

@@ -9,6 +9,7 @@ const ImproveYourProfileCard = ({
   onPressImproveMyBio,
   onPressAIPhotopicker,
   showAiPhoto,
+  showPromptAi,
 }: Props) => {
   return (
     <View style={styles.wrapper}>
@@ -30,7 +31,9 @@ const ImproveYourProfileCard = ({
               onPress={onPressAIPhotopicker}
             />
           </Show>
-          <OptionsView title="Improve my bio" onPress={onPressImproveMyBio} />
+          <Show when={showPromptAi}>
+            <OptionsView title="Improve my bio" onPress={onPressImproveMyBio} />
+          </Show>
         </View>
       </View>
     </View>

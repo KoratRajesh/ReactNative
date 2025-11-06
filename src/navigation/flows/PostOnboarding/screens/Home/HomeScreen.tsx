@@ -2,7 +2,7 @@
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
-
+import * as MediaLibrary from 'expo-media-library';
 import {
   AIBotFlow,
   ChatListScreen,
@@ -535,7 +535,6 @@ const HomeScreen = ({ navigation }: Props) => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-
   const navigateToAiFlow = useCallback(async () => {
     if (
       userData?.poseChallengeLog.url &&
@@ -544,17 +543,27 @@ const HomeScreen = ({ navigation }: Props) => {
     ) {
       const cachedReferencePhoto = await getCachedReferencePhoto();
       if (cachedReferencePhoto.length > 0) {
-        navigate('ScanPhotos', {
-          referenceImage: cachedReferencePhoto,
-          // maxLimit: 6 - (selectedPhotos.size ?? 0),
-          // openMediaPicker: openMediaPicker,
-          isOnboarding: false,
-        });
+        const { status, accessPrivileges } =
+          await MediaLibrary.getPermissionsAsync(false, ['photo']);
+        if (status !== 'granted' || accessPrivileges !== 'all') {
+          navigate('FullGalleryAccess', {
+            referenceImage: cachedReferencePhoto,
+            // openMediaPicker,
+            isOnboarding: false,
+            maxLimit: 6 - userMedia.length,
+          });
+        } else {
+          navigate('ScanPhotos', {
+            referenceImage: cachedReferencePhoto,
+            maxLimit: 6 - userMedia.length,
+            // openMediaPicker: openMediaPicker,
+            isOnboarding: false,
+          });
+        }
       } else {
         navigate('AiPhotoPickerInstructions', {
           maxLimit: 6 - userMedia.length,
           // openMediaPicker: openMediaPicker,
-          // showSuccess,
           isOnboarding: false,
         });
       }
@@ -562,7 +571,7 @@ const HomeScreen = ({ navigation }: Props) => {
       navigate('AiPhotoPickerInstructions', {
         maxLimit: 6 - userMedia.length,
         // openMediaPicker: openMediaPicker,
-        // showSuccess,
+        isOnboarding: false,
       });
     }
   }, [

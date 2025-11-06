@@ -94,4 +94,5 @@ export enum MetaInfoStorageKeys {
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
   MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
   AddImageUsingAI = 'meta.AddImageUsingAI',
+  UsedMakeItBetterPrompt = 'meta.UsedMakeItBetterPrompt',
 }

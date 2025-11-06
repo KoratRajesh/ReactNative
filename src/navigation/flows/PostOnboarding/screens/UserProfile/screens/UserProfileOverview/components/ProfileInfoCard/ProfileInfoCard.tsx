@@ -17,7 +17,7 @@ import { Modal, View } from 'react-native';
 import styles from './styles';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ImproveYourProfileCard from '../ImproveYourProfileCard';
 import { navigate } from '@navigation/NavigationService';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
@@ -28,13 +28,17 @@ import * as Crypto from 'expo-crypto';
 import { Props, SubmitProps } from './types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { asyncStorage, StorageKeys } from '@storage';
+import {
+  asyncStorage,
+  MetaInfoStorageKeys,
+  primitiveStorage,
+  StorageKeys,
+} from '@storage';
 import { Show } from '@components';
 
 const MAX_PHOTOS = 6;
 
 const ProfileInfoCard = ({ scrollBsSection }: Props) => {
-  const showAiIntro = true;
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
@@ -447,6 +451,31 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
+  const [cachedReferencePhoto, setCachedReferencePhoto] = useState<
+    string | null
+  >(null);
+  useEffect(() => {
+    (async () => {
+      try {
+        const cached =
+          (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) ||
+          null;
+        setCachedReferencePhoto(cached);
+      } catch (err) {
+        console.warn('Error fetching cached reference photo:', err);
+      }
+    })();
+  }, []);
+  const usePromptAi = primitiveStorage.getBoolean(
+    MetaInfoStorageKeys.UsedMakeItBetterPrompt
+  );
+  const { showAIPhotoPicker, showAiIntro } = useMemo(() => {
+    const showAIPhotoPicker =
+      aiProfileAssistantAvailable && !cachedReferencePhoto;
+    const showAiIntro = !usePromptAi || showAIPhotoPicker;
+    return { showAIPhotoPicker, showAiIntro };
+  }, [aiProfileAssistantAvailable, cachedReferencePhoto, usePromptAi]);
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -457,7 +486,8 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
         <Avatar onPress={navigateToProfileEditScreen} />
         <Show when={showAiIntro}>
           <ImproveYourProfileCard
-            showAiPhoto={aiProfileAssistantAvailable}
+            showAiPhoto={showAIPhotoPicker}
+            showPromptAi={!usePromptAi}
             onPressAIPhotopicker={onPressAIPhotopicker}
             onPressImproveMyBio={onPressImproveMyBio}
           />

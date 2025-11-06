@@ -319,7 +319,7 @@ const Header = ({ showButton, gender }: HeaderProps) => {
   const copies = {
     Male: {
       message: `Complete your profile and get more likes than usual`,
-      highlightedWords: ['get more likes than ususal'],
+      highlightedWords: ['get more likes than usual'],
     },
     Female: {
       message: `Complete your profile so the perfect match doesn’t slip away`,

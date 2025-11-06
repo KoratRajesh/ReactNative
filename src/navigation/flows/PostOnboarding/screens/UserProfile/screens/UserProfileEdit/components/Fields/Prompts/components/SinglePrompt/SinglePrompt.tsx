@@ -25,7 +25,6 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
     return !isSuperbAnswer;
   }, [aiCache?.cache, prompt.is_external, prompt.prompt]);
 
-  // const showAiMode = false;
   const showAiMode = !prompt.is_external && showAiNudge;
   return (
     <View>
@@ -57,7 +56,7 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
             {prompt.prompt}
           </StyledText>
           <IconButton
-            icon={<EditIcon size={dimensions[3]} />}
+            icon={<EditIcon color={colors.common.white} size={dimensions[3]} />}
             size="md"
             onPress={onPressEdit}
           />
