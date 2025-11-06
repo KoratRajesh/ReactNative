@@ -1,5 +1,6 @@
 import {
   AIPromptCacheData,
+  useAiProfileFeatureStatus,
   useAIPromptFeedback,
   useFetchAvailableItems,
 } from '@hooks';
@@ -170,24 +171,30 @@ const AddBio = ({
     return aiProfileAssistantCombo?.validityType === 'LIFETIME';
   }, [availableItems?.combos]);
 
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
+    primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: bioText },
     });
-    if (isAiProfileLifetime) {
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       getUserPromptFeedback({
         prompt: selectedPrompt,
         response: bioText,
       });
     } else {
-      if (openAiPurchase) {
-        openAiPurchase();
-      }
+      if (openAiPurchase) openAiPurchase();
     }
-  }, [bioText, getUserPromptFeedback, isAiProfileLifetime, openAiPurchase]);
+  }, [
+    aiProfileAssistantAvailable,
+    bioText,
+    getUserPromptFeedback,
+    isAiProfileLifetime,
+    openAiPurchase,
+  ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;

@@ -196,6 +196,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           <AddBio
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
+            openAiPurchase={openAiPurchase}
             selectedPrompt={localPrompt.prompt}
             showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}

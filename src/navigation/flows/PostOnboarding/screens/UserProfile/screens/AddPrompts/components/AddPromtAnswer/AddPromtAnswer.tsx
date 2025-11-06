@@ -160,9 +160,7 @@ const AddPromtAnswer = ({
         response: answer,
       });
     } else {
-      if (openAiPurchase) {
-        openAiPurchase();
-      }
+      if (openAiPurchase) openAiPurchase();
     }
   }, [
     aiProfileAssistantAvailable,
