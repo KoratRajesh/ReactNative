@@ -55,7 +55,7 @@ import {
 
 export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
-  const backToPreviousModalRef = useRef<BottomModalRef>(null);
+  const faceNotFoundModalRef = useRef<BottomModalRef>(null);
   const isComponentMounted = useRef<boolean>(false);
   const navigation = useNavigation();
   const route = useRoute();
@@ -81,6 +81,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const { hasPermission, requestPermission } = useCameraPermission();
   const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
   const [askConfirmation, setAskConfirmation] = useState<boolean>(false);
+  const [showConfirmation, setShowConfirmation] = useState(true);
   const {
     maxLimit,
     openMediaPicker,
@@ -129,7 +130,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, [navigation]);
 
   const onNoPhotoFound = useCallback(() => {
-    backToPreviousModalRef.current?.present();
+    faceNotFoundModalRef.current?.present();
   }, []);
 
   const navigateToNextScreen = useCallback(
@@ -261,7 +262,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   );
 
   const [imagePath, setImagePath] = useState('');
-
+  const showConfirmationModal = showConfirmation && askConfirmation;
   return (
     <View
       style={[
@@ -524,7 +525,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={askConfirmation}
+        visible={showConfirmationModal}
       >
         <View
           style={{
@@ -599,6 +600,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
                     justifyContent: 'center',
                   }}
                   onPress={() => {
+                    setShowConfirmation(false);
                     navigateToNextScreen(cachedReferencePhotoSource.current);
                   }}
                 >
@@ -650,7 +652,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
 
-      <BottomModal ref={backToPreviousModalRef}>
+      <BottomModal ref={faceNotFoundModalRef}>
         <BackToPreviousModal
           imageUri={imagePath}
           primaryCtaLabel="Pick photo from gallery"
@@ -658,9 +660,15 @@ const AiPhotoPickerInstructions: React.FC = () => {
           subTitle="Make sure you select your own photo and have more photos of yours in your gallery"
           tertiaryCtaLabel="Exit ADD QUICKLY"
           title="Face not found in gallery, reselect your sample photo"
-          onPrimaryCtaPress={openImagePicker}
-          onSecondaryCtaPress={openCamera}
           onTertiaryCtaPress={handleBackPress}
+          onPrimaryCtaPress={() => {
+            faceNotFoundModalRef.current?.dismiss();
+            openImagePicker();
+          }}
+          onSecondaryCtaPress={() => {
+            faceNotFoundModalRef.current?.dismiss();
+            openCamera();
+          }}
         />
       </BottomModal>
     </View>
