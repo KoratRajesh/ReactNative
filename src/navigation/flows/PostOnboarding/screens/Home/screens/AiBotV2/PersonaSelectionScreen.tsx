@@ -151,7 +151,12 @@ const PersonaSelectionScreen = () => {
       selectedAgentIndex: selectedAgentIndex,
     });
   }, [navigation, selectedAgentIndex]);
-  const handleCalling = useCallback(() => {}, []);
+  const handleCalling = useCallback(() => {
+    navigation.navigate('CallScreen', {
+      chatroomId: '',
+      selectedAgentIndex: selectedAgentIndex,
+    });
+  }, [navigation, selectedAgentIndex]);
   return (
     <View
       style={{

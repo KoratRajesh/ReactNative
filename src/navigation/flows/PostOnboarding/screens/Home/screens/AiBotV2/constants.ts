@@ -68,3 +68,10 @@ export const PERSONA_SCREEN_DATA_MALE = [
   },
 ];
 export const PERSONA_SCREEN_DATA_FEMALE = PERSONA_SCREEN_DATA_MALE;
+export const AGENT_ID = 'agent_0601k975s02tf4p85j0zqbd3cy15';
+
+export const CALL_SCREEN_LINEAR_GRADIENT_PROPS = {
+  colors: ['#071F31', '#050505'] as const,
+  start: { x: 0, y: 0 },
+  end: { x: 0, y: 1 },
+};

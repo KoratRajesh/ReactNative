@@ -35,6 +35,7 @@ const colors = {
     greyish: '#C0D8E7',
     lightGreyish: '#D8ECF8',
     greenOpaque: '#EBFFAF14',
+    iconGreyBackground: '#C9E6FA1F',
   },
   typography: {
     vampireBlack: '#050505',
