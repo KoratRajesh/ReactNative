@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Pressable, View, StyleSheet, TouchableOpacity } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
@@ -9,6 +9,7 @@ import { UserMedia } from '@types';
 import {
   useAiProfileFeatureStatus,
   useAppAssets,
+  useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
@@ -57,6 +58,7 @@ const UserMediaGrid = ({
     select: (data) => ({
       userMedia: data.userMedia,
       isProfileVerified: data.isProfileVerified,
+      verificationState: data.verificationState,
     }),
   });
   const { data: placeholder } = useAppAssets({
@@ -149,6 +151,27 @@ const UserMediaGrid = ({
     ]
   );
 
+  const { data: availableItems } = useFetchAvailableItems({});
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+  const profileVerified = userData?.verificationState === 'VERIFIED';
+
+  const onAddQuicklyPressed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Add Quickly',
+      properties: {
+        is_profile_verified: profileVerified,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+      },
+    });
+    onPressAddQuickly();
+  };
+
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
@@ -158,6 +181,8 @@ const UserMediaGrid = ({
         index={index}
         isLoading={isLoading}
         isMainTagVisible={index === 0}
+        is_ai_for_profile_purchased={isAiProfileLifetime}
+        is_profile_verified={profileVerified}
         photoData={photoData}
         placeholderText={sourceList[index % sourceList.length]}
         editPhoto={() => {
@@ -166,7 +191,7 @@ const UserMediaGrid = ({
         showAiMode={
           photoData.uuid.includes('placeholder-') && aiProfileAssistantAvailable
         }
-        onPressAddQuickly={onPressAddQuickly}
+        onPressAddQuickly={onAddQuicklyPressed}
         onPressPlusBotton={onPressPlusBotton}
       />
     );
@@ -206,6 +231,8 @@ const RenderCard = ({
   isMainTagVisible,
   showAiMode,
   onPressAddQuickly,
+  is_profile_verified,
+  is_ai_for_profile_purchased,
 }: // placeholderText,
 RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
@@ -214,6 +241,10 @@ RenderCardProps) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Add Photo',
+      properties: {
+        is_profile_verified,
+        is_ai_for_profile_purchased,
+      },
     });
     onPressPlusBotton();
   };

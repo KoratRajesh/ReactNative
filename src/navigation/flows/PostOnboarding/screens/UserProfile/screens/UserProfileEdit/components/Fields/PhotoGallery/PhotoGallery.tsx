@@ -545,6 +545,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   );
 
   const onAiPhotoPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'AI Photo Selector',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
+    });
     optionsBottomSheetRef.current?.dismiss();
     if (isAiProfileLifetime) {
       navigateToAiFlow(false);
@@ -559,13 +567,23 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         },
       });
     }
-  }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
+  }, [
+    isAiProfileLifetime,
+    navigateToAiFlow,
+    navigation,
+    onSuccessAIPlans,
+    userData?.verificationState,
+  ]);
 
   const galleryPress = useCallback(async () => {
     if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (configData?.isCustomMediaPickerEnabled) {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
@@ -586,6 +604,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     }
     optionsBottomSheetRef.current?.dismiss();
   }, [
+    isAiProfileLifetime,
+    userData?.verificationState,
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
@@ -598,6 +618,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Camera Button',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (hasPermission) {
       try {

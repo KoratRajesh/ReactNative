@@ -726,8 +726,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         visible={isAddPhotosQuicklyModalVisible}
       >
         <AddPhotosQuicklyModal
-          onClickEdit={onAddPhotosQuickly}
           onClose={() => setIsAddPhotosQuicklyModalVisible(false)}
+          onPressAddPhotosQuickly={onAddPhotosQuickly}
         />
       </Modal>
       <Modal transparent animationType="fade" visible={showPauseModal}>

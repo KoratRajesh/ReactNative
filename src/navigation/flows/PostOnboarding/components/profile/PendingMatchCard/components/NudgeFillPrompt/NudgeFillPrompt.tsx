@@ -44,6 +44,7 @@ const NudgeFillPrompt = ({
       properties: {
         action: 'plus_button',
         type: 'u1_match_rec_prompt',
+        is_ai_tag_visible: true,
       },
     });
     addPromptSheetRef.current?.present();

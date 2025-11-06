@@ -38,4 +38,6 @@ export type RenderCardProps = {
   isMainTagVisible: boolean;
   showAiMode: boolean;
   onPressAddQuickly: () => void;
+  is_profile_verified: boolean;
+  is_ai_for_profile_purchased: boolean;
 };

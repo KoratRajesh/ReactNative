@@ -352,4 +352,5 @@ export enum EventEnum {
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
   //AI Photo Picker
   AIPhotoPicker = 'AI Photo Picker',
+  LessPhotosNudge = 'Less Photos Nudge',
 }

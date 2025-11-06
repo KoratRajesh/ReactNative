@@ -11,11 +11,27 @@ import styles from './styles';
 import { useEffect, useMemo } from 'react';
 import { colors, dimensions } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const totalSlots = 6;
-const AddPhotosQuicklyModal = ({ onClickEdit, onClose }) => {
+const AddPhotosQuicklyModal = ({ onPressAddPhotosQuickly, onClose }) => {
   const { data } = useUserDetailsQuery();
   const { modalIsOpen } = useMemeSwipeEditProfileHandler();
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LessPhotosNudge,
+      eventName: 'Appeared',
+    });
+  }, []);
+
+  const onAddPhotosQuickly = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LessPhotosNudge,
+      eventName: 'Add photos quickly',
+    });
+    onPressAddPhotosQuickly();
+  };
 
   useEffect(() => {
     modalIsOpen();
@@ -107,7 +123,7 @@ const AddPhotosQuicklyModal = ({ onClickEdit, onClose }) => {
             <PrimaryButton
               icon={<BotIcon color={colors.common.white} size={16} />}
               label="Add photos quickly"
-              onPress={onClickEdit}
+              onPress={onAddPhotosQuickly}
             />
           </View>
         </View>

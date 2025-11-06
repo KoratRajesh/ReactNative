@@ -77,6 +77,9 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
       eventName: 'Edit profile top button',
       properties: {
         current_profile_completion_score: percentComplete,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        // is_ai_tag_on_prompt_visible,
       },
     });
     navigation.navigate('UserProfile', {
