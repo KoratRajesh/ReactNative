@@ -52,12 +52,14 @@ import React, {
 } from 'react';
 import { colors, dimensions } from '@foundation';
 import {
+  useAiProfileFeatureStatus,
   useBoostProfileMutation,
   useFetchAvailableItems,
   useFetchInitData,
   useFetchSingleFlowProducts,
   useFetchUgcProfile,
   useProfileBoostQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { CreateHandleBottomSheet } from './components';
@@ -598,6 +600,38 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       ?.offerExpiresAt,
   ]);
 
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const usePromptAi =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
+    false;
+  const useAiPhotoPicker =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+
+  const ai_for_profile_nudge = useMemo(() => {
+    const canShowPhotoPicker =
+      aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
+    const shouldShowIntro = !usePromptAi || canShowPhotoPicker;
+    if (!shouldShowIntro) return 'none';
+    if (canShowPhotoPicker && !usePromptAi) return 'photo_and_prompt';
+    if (canShowPhotoPicker) return 'photo';
+    return 'prompt';
+  }, [
+    aiProfileAssistantAvailable,
+    useAiPhotoPicker,
+    usePromptAi,
+    userMedia.length,
+  ]);
+  const is_ai_for_profile_purchased = useMemo(() => {
+    return availableItems?.combos?.some(
+      (c) =>
+        c.groupType === 'AI_PROFILE_ASSISTANT' && c.validityType === 'LIFETIME'
+    );
+  }, [availableItems?.combos]);
+
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
     if (!callScreenOpenedEvent.current && offerType) {
@@ -608,10 +642,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         properties: {
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
+          is_ai_for_profile_purchased,
+          ai_for_profile_nudge,
         },
       });
     }
-  }, [isOfferActive, offerType]);
+  }, [
+    ai_for_profile_nudge,
+    isOfferActive,
+    is_ai_for_profile_purchased,
+    offerType,
+  ]);
 
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
