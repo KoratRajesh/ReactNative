@@ -1,15 +1,15 @@
 import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
+import { AiStepProgressInfo, POP_PAGES } from './AiPhotoPickerInstructions';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
-  // AppState,
+  Image,
   Platform,
   Pressable,
   StyleSheet,
   View,
-  Image,
 } from 'react-native';
 import {
   BackWithShaftIcon,
@@ -61,8 +61,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
 import { Modal } from 'react-native';
-import { AiStepProgressInfo, POP_PAGES } from './AiPhotoPickerInstructions';
-import { PhotoData } from './ScanPhotos';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { PhotoData } from './types';
 import React from 'react';
 import { StorageKeys } from '@storage';
 import Toast from 'react-native-toast-message';
@@ -72,7 +72,6 @@ import ViewShot from 'react-native-view-shot';
 import { uploadImageToS3 } from '@api';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 
 type SelectedGalleryMediaItem = GalleryMediaItem & {
   croppedURI?: string;
@@ -80,6 +79,7 @@ type SelectedGalleryMediaItem = GalleryMediaItem & {
   translateY?: number;
   scale?: number;
 };
+
 const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
 const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
 type RouteParams = {
@@ -144,6 +144,12 @@ const AIPhotoPicker = () => {
   const scaleRef = useRef(1);
   // const oldAppState = useRef(AppState.currentState);
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+      verificationState: data.verificationState,
+    }),
+  });
   const route = useRoute();
   const {
     referenceImage = '',
@@ -410,11 +416,36 @@ const AIPhotoPicker = () => {
     };
   };
 
+  useEffect(() => {
+    if (selectedItem && !selectedItem?.width) {
+      manipulateAsync(selectedItem?.uri || '', [], {
+        format: SaveFormat.JPEG,
+      }).then((res) => {
+        setSelectedItem({
+          ...selectedItem,
+          width: res.width,
+          height: res.height,
+        });
+        setSelectedItems((prev) =>
+          prev.map((item) =>
+            item.id === selectedItem.id
+              ? { ...item, width: res.width, height: res.height }
+              : item
+          )
+        );
+      });
+    }
+  }, [selectedItem]);
+
   const expireCacheAndGoToRoot = useCallback(async () => {
     await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
-    navigation.dispatch(StackActions.pop(POP_PAGES - 2));
+    if (userData?.verificationState === 'VERIFIED') {
+      navigation.dispatch(StackActions.pop(POP_PAGES));
+    } else {
+      navigation.dispatch(StackActions.pop(POP_PAGES - 2));
+    }
     AiPhotoPickerModule.expirePhotoPickerCache();
-  }, [navigation]);
+  }, [navigation, userData?.verificationState]);
 
   const handleTertiaryCtaPress = useCallback(() => {
     navigation.goBack();
@@ -512,16 +543,14 @@ const AIPhotoPicker = () => {
       placeholderItem?.uri,
       selectedItem?.id,
       selectedItem?.uri,
+      selectedItem?.width,
+      selectedItem?.height,
       selectedItem?.scale,
       selectedItem?.translateX,
       selectedItem?.translateY,
     ]
   );
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({
-      userMedia: data.userMedia,
-    }),
-  });
+
   const { addMultiplePhotos, getSelectedPhotosArray } = usePhotoQuery({
     initialData: userData?.userMedia ?? [],
   });

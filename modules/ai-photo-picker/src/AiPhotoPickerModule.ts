@@ -1,7 +1,8 @@
 import { NativeModule, requireNativeModule } from 'expo';
 
-import { PhotoData } from '@navigation/aiphotopicker/ScanPhotos';
 import { AiPhotoPickerModuleEvents } from './AiPhotoPicker.types';
+import { PhotoData } from '@navigation/aiphotopicker/types';
+
 export type EventResponse = {
   failedProcessed?: number;
   progressPercent?: number;
@@ -41,6 +42,12 @@ declare class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents
   expirePhotoPickerCache: () => void;
   clearObjectBoxDatabase: () => void;
   saveBitmapTolocal: (image: string) => Promise<string>;
+  downloadModel: (forceDownload: boolean) => Promise<{
+    success: boolean;
+    modelPath: string;
+    fileSize: number;
+    exists: boolean;
+  }>;
 }
 
 // This call loads the native module object from the JSI.

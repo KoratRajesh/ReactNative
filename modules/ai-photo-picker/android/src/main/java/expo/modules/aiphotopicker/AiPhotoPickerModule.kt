@@ -8,6 +8,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.io.File
 
 class AiPhotoPickerModule : Module() {
   private var mobileFaceNetModule: MobileFaceNetModule? = null
@@ -59,9 +60,17 @@ class AiPhotoPickerModule : Module() {
       val module = getMobileFaceNetModule()
       module.getFilePath(image, promise)
     }
+
+    
     AsyncFunction("expirePhotoPickerCache"){
-      val module = getMobileFaceNetModule()
-      module.expirePhotoPickerCache()
+          CoroutineScope(Dispatchers.IO).launch {
+            try {
+              val module = getMobileFaceNetModule()
+              module.expirePhotoPickerCache()
+            } catch (e: Exception) {
+//              promise.reject("ERROR", "Error expiring photo picker cache: ${e.message}", e)
+            }
+          }
     }
     
     AsyncFunction("clearObjectBoxDatabase"){
@@ -164,6 +173,34 @@ class AiPhotoPickerModule : Module() {
           promise.reject("COMPARISON_ERROR", "Error during photo comparison: ${e.message}", e)
         }
       }
+   }
+   
+   AsyncFunction("downloadModel") { forceDownload: Boolean?, promise: Promise ->
+     CoroutineScope(Dispatchers.IO).launch {
+       try {
+         val context = appContext.reactContext
+        //  if (context == null) {
+        //    promise.reject("CONTEXT_ERROR", "React context is null")
+        //    return@launch
+        //  }
+         
+         // Call the static method from MobileFaceNet to download the model
+         val shouldForce = forceDownload ?: false
+         val module = getMobileFaceNetModule()
+         val modelFile = module.downloadModelIfNeeded(context, shouldForce)
+         
+         val result = mapOf(
+           "success" to true,
+           "modelPath" to modelFile.absolutePath,
+           "fileSize" to modelFile.length(),
+           "exists" to modelFile.exists()
+         )
+         
+         promise.resolve(result)
+       } catch (e: Exception) {
+         promise.reject("DOWNLOAD_ERROR", "Error downloading model: ${e.message}", e)
+       }
+     }
    }
    
 

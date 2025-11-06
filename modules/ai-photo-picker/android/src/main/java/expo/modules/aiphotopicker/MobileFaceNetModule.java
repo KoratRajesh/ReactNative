@@ -306,10 +306,10 @@ public class MobileFaceNetModule {
                 System.out.println(">>ObjectBox already initialized: " + ObjectBox.get());
             }
 
-            System.out.println(">>Creating MobileFaceNet with assetManager: " + assetManager);
+            System.out.println(">>Creating MobileFaceNet with context: " + context);
             try {
-                mobileFaceNet = new MobileFaceNet(assetManager);
-                mobileFaceNetPool = new MobileFaceNetPool(assetManager, POOL_SIZE);
+                mobileFaceNet = new MobileFaceNet(context);
+                mobileFaceNetPool = new MobileFaceNetPool(context, POOL_SIZE);
                 System.out.println(">>MobileFaceNet created successfully: " + mobileFaceNet);
             } catch (IOException ioException) {
                 System.err.println(">>MobileFaceNet creation failed (IOException): " + ioException.getMessage());
@@ -616,7 +616,7 @@ public class MobileFaceNetModule {
         String lowerPath = filePath.toLowerCase();
 
         return lowerPath.contains("screen")
-                && (lowerPath.contains("short") || lowerPath.contains("record") || lowerPath.contains("snap"));
+                && (lowerPath.contains("shot") || lowerPath.contains("record") || lowerPath.contains("snap"));
     }
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
@@ -682,6 +682,9 @@ public class MobileFaceNetModule {
 
     public void isFaceAvailable(String providedImagePath, Promise promise) {
         try {
+            if (providedImagePath.startsWith("/file:/")) {
+                providedImagePath = providedImagePath.replace("/file:/", "file://");
+            }
             Bitmap bitmap = getBitmapFromString(providedImagePath);
             if (bitmap == null) {
                 promise.resolve(false);
@@ -689,6 +692,7 @@ public class MobileFaceNetModule {
             }
             Pair<Map<String, String>, Bitmap> providedFaceBitmap = detectAndCropFace(bitmap);
             if (providedFaceBitmap == null || providedFaceBitmap.second == null) {
+                System.out.println(">>isFaceAvailable--No face detected in the provided image");
                 promise.resolve(false);
                 return;
             }
@@ -743,7 +747,9 @@ public class MobileFaceNetModule {
         }
         previouslySavedImages = 0;
         newlySavedImages = 0;
-
+        if (providedImagePath.startsWith("/file:/")) {
+            providedImagePath = providedImagePath.replace("/file:/", "file://");
+        }
         // mobileFaceNet.removeEmbeddings();
 
         try {
@@ -1569,7 +1575,9 @@ public class MobileFaceNetModule {
         int[] argb = new int[width * height];
         bitmap.getPixels(argb, 0, width, 0, 0, width, height);
 
-        byte[] nv21 = new byte[width * height * 3 / 2];
+        int ySize = width * height;
+        int uvSize = ((width + 1) / 2) * ((height + 1) / 2) * 2; // ceil(width/2) * ceil(height/2) * 2
+        byte[] nv21 = new byte[ySize + uvSize];
         int yIndex = 0;
         int uvIndex = width * height;
 
@@ -2355,5 +2363,9 @@ public class MobileFaceNetModule {
         if (context != null) {
             clearObjectBoxDatabase(context);
         }
+    }
+
+    public File downloadModelIfNeeded(Context context, boolean forceDownload) throws IOException {
+        return MobileFaceNet.downloadModelIfNeeded(context, forceDownload);
     }
 }

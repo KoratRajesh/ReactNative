@@ -206,6 +206,7 @@ import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/compone
 import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
 
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
+import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -516,7 +517,9 @@ const PostOnboardingFlow = () => {
   const errorModalRef = useRef<AnimatedLottieView>(null);
   const isMultipleChatrooms = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
-
+  useEffect(() => {
+    AiPhotoPickerModule.downloadModel(false);
+  }, []);
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
