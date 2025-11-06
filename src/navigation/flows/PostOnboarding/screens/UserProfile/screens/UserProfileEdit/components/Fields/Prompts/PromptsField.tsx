@@ -259,7 +259,10 @@ const PromptsField = (props, ref) => {
         <Show when={totalPrompts < MAX_PROMPTS}>
           <View>
             <Show when={showAiMode}>
-              <View style={styles.aiPickerWrap}>
+              <Pressable
+                style={styles.aiPickerWrap}
+                onPress={onPressPickPrompt}
+              >
                 <LinearGradient
                   colors={['#03253A', '#093B5D']}
                   style={styles.gradientBg}
@@ -270,7 +273,7 @@ const PromptsField = (props, ref) => {
                     WRITE WITH AI
                   </StyledText>
                 </View>
-              </View>
+              </Pressable>
             </Show>
             <View style={{ marginBottom: 22 }}>
               <BasicEmptyDataTile
