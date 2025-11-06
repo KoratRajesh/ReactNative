@@ -37,6 +37,7 @@ import { StorageKeys } from '@storage';
 import { navigate } from '@navigation/NavigationService';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiStepProgressInfo } from './AiPhotoPickerInstructions';
+import { useUserDetailsQuery } from '@hooks';
 
 type RouteParams = {
   referenceImage: string;
@@ -67,10 +68,28 @@ const FullGalleryAccess = () => {
     isOnboarding,
     maxLimit,
   } = route.params as RouteParams;
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const isVerifiedUser = useMemo(() => {
+    return !!(
+      userData?.poseChallengeLog?.url?.length &&
+      userData?.verificationState === 'VERIFIED'
+    );
+  }, [userData?.poseChallengeLog?.url, userData?.verificationState]);
+
   const handleBackPress = useCallback(() => {
     allowToBack.current = true;
-    navigation.dispatch(StackActions.pop(2));
-  }, [navigation]);
+    if (isVerifiedUser) {
+      navigation.goBack();
+    } else {
+      navigation.dispatch(StackActions.pop(2));
+    }
+  }, [isVerifiedUser, navigation]);
 
   const requestFullGalleryAccess = useCallback(async () => {
     let accessvalue: 'all' | 'limited' | 'none' | undefined;

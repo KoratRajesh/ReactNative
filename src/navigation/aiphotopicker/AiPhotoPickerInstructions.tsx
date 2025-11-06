@@ -92,7 +92,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
     isOnboarding?: boolean;
     showSuccess?: boolean;
   };
-  console.log('======>>>', maxLimit);
 
   const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const showModalRef = useRef(false);
@@ -662,9 +661,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
           onPrimaryCtaPress={openImagePicker}
           onSecondaryCtaPress={openCamera}
           onTertiaryCtaPress={handleBackPress}
-          onClose={() => {
-            backToPreviousModalRef.current?.dismiss();
-          }}
         />
       </BottomModal>
     </View>

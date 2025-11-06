@@ -1,3 +1,4 @@
+import * as MediaLibrary from 'expo-media-library';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus, Modal, View } from 'react-native';
 import {
@@ -48,7 +49,9 @@ import {
   StorageKeys,
 } from '@storage';
 import { navigate } from '@navigation/NavigationService';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 
+const MAX_PHOTOS = 6;
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -135,6 +138,65 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     return cachedReferencePhoto;
   };
 
+  const { data: photoData } = usePhotoQuery({ initialData: userMedia });
+  const selectedPhotos = photoData?.selectedPhotos || new Map();
+  const openMediaPicker = useCallback(async ({ isUpdate }) => {
+    // if (isUpdate) {
+    //   navigation.navigate('MediaPicker', {
+    //     isOnboarding: false,
+    //     maxLimit: 1,
+    //     onSelectPhotos: async (photos: string[]) => {
+    //       setIsLoading(true);
+    //       const image = photos[0];
+    //       await updatePhotoFromPicker(image);
+    //       setIsLoading(false);
+    //     },
+    //   });
+    // } else {
+    //   navigation.navigate('MediaPicker', {
+    //     isOnboarding: false,
+    //     maxLimit: MAX_PHOTOS - userMedia.length,
+    //     onSelectPhotos: async (photos: string[]) => {
+    //       setIsLoading(true);
+    //       const idMap: Map<string, string> = new Map();
+    //       addMultiplePhotos(
+    //         photos.map((item) => {
+    //           const uuid = Crypto.randomUUID();
+    //           idMap.set(item, uuid);
+    //           return {
+    //             local: item,
+    //             status: 'loading',
+    //             cloudinary: '',
+    //             uuid,
+    //           };
+    //         }),
+    //         isVerificationFlow
+    //       );
+    //       const requests = photos.map((item) => {
+    //         return uploadImageToS3({
+    //           filePath: item,
+    //           type: 'USER_PIC',
+    //         });
+    //       });
+    //       const results = await Promise.all(requests);
+    //       const data = results.map((item) => {
+    //         const uuid = idMap.get(item?.filePath ?? '') ?? '';
+    //         return {
+    //           local: item?.url,
+    //           status: 'success',
+    //           cloudinary: item?.url,
+    //           uuid,
+    //         } as TransformedData;
+    //       });
+    //       addMultiplePhotos(data, isVerificationFlow);
+    //       setTimeout(() => {
+    //         onSubmit({ isUpdate: false });
+    //       }, 1000);
+    //     },
+    //   });
+    // }
+  }, []);
+
   const navigateToAiFlow = useCallback(
     async (showSuccess: boolean) => {
       if (
@@ -144,28 +206,41 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       ) {
         const cachedReferencePhoto = await getCachedReferencePhoto();
         if (cachedReferencePhoto.length > 0) {
-          navigate('ScanPhotos', {
-            referenceImage: cachedReferencePhoto,
-            // maxLimit: 6 - (selectedPhotos.size ?? 0),
-            // openMediaPicker: openMediaPicker,
-            isOnboarding: true,
-          });
+          const { status, accessPrivileges } =
+            await MediaLibrary.getPermissionsAsync(false, ['photo']);
+          if (status !== 'granted' || accessPrivileges !== 'all') {
+            navigate('FullGalleryAccess', {
+              referenceImage: cachedReferencePhoto,
+              openMediaPicker,
+              isOnboarding: false,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+            });
+          } else {
+            navigate('ScanPhotos', {
+              referenceImage: cachedReferencePhoto,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+              openMediaPicker: openMediaPicker,
+              isOnboarding: false,
+            });
+          }
         } else {
           navigate('AiPhotoPickerInstructions', {
             maxLimit: 6 - userMedia.length,
-            // openMediaPicker: openMediaPicker,
+            openMediaPicker,
             showSuccess,
           });
         }
       } else {
         navigate('AiPhotoPickerInstructions', {
           maxLimit: 6 - userMedia.length,
-          // openMediaPicker: openMediaPicker,
+          openMediaPicker,
           showSuccess,
         });
       }
     },
     [
+      openMediaPicker,
+      selectedPhotos.size,
       userData?.poseChallengeLog.url,
       userData?.verificationState,
       userMedia.length,

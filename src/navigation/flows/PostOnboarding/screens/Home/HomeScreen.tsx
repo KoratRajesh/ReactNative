@@ -548,13 +548,14 @@ const HomeScreen = ({ navigation }: Props) => {
           referenceImage: cachedReferencePhoto,
           // maxLimit: 6 - (selectedPhotos.size ?? 0),
           // openMediaPicker: openMediaPicker,
-          isOnboarding: true,
+          isOnboarding: false,
         });
       } else {
         navigate('AiPhotoPickerInstructions', {
           maxLimit: 6 - userMedia.length,
           // openMediaPicker: openMediaPicker,
           // showSuccess,
+          isOnboarding: false,
         });
       }
     } else {

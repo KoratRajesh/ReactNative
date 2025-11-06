@@ -143,6 +143,18 @@ const AIPhotoPicker = () => {
   const translationYRef = useRef<number>(0);
   const scaleRef = useRef(1);
   // const oldAppState = useRef(AppState.currentState);
+  const { data: userInfo } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const isVerifiedUser = useMemo(() => {
+    return !!(
+      userInfo?.poseChallengeLog?.url?.length &&
+      userInfo?.verificationState === 'VERIFIED'
+    );
+  }, [userInfo?.poseChallengeLog?.url, userInfo?.verificationState]);
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -373,9 +385,9 @@ const AIPhotoPicker = () => {
           // const startTime = Date.now();
           const res = await AiPhotoPickerModule.getPhotos(referenceImage);
           console.log('res:', res);
-          if (res.data === undefined) {
-            if (onNoPhotoFound) onNoPhotoFound();
+          if (res.data && res.data.length === 0) {
             navigation.goBack();
+            if (onNoPhotoFound) onNoPhotoFound();
           }
           // const endTime = Date.now();
           // console.log('getPhotos time:', endTime - startTime);
@@ -632,7 +644,11 @@ const AIPhotoPicker = () => {
     });
     setLoading(false);
     // if (flow === 'aiphotopicker') {
-    navigation.dispatch(StackActions.pop(2));
+    if (isVerifiedUser) {
+      navigation.goBack();
+    } else {
+      navigation.dispatch(StackActions.pop(2));
+    }
     // } else {
     // navigation.goBack();
     // }
@@ -642,6 +658,7 @@ const AIPhotoPicker = () => {
     addMultiplePhotos,
     getSelectedPhotosArray,
     mutateAsync,
+    isVerifiedUser,
     navigation,
   ]);
 
@@ -919,7 +936,9 @@ const AIPhotoPicker = () => {
                     backToPreviousModalRef.current?.dismiss();
                   }}
                   onSecondaryCtaPress={() =>
-                    navigation.dispatch(StackActions.pop(2))
+                    isVerifiedUser
+                      ? navigation.goBack()
+                      : navigation.dispatch(StackActions.pop(2))
                   }
                 />
               </BottomModal>

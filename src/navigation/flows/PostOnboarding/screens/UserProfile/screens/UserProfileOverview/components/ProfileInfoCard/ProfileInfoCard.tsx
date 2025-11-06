@@ -368,6 +368,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
             maxLimit: 6 - userMedia.length,
             openMediaPicker: openMediaPicker,
             showSuccess,
+            isOnboarding: false,
           });
         }
       } else {
@@ -375,6 +376,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           maxLimit: 6 - userMedia.length,
           openMediaPicker: openMediaPicker,
           showSuccess,
+          isOnboarding: false,
         });
       }
     },

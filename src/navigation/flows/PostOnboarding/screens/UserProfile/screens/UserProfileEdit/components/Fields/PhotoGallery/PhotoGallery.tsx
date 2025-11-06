@@ -506,7 +506,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               referenceImage: cachedReferencePhoto,
               maxLimit: 6 - (selectedPhotos.size ?? 0),
               openMediaPicker: openMediaPicker,
-              isOnboarding: true,
+              isOnboarding: false,
             });
           }
         } else {
