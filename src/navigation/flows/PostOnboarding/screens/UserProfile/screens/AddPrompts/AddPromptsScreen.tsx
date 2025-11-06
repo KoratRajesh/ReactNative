@@ -169,7 +169,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
 
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
-      if (didBuyAnything) {
+      if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
         setGroupType('AI_PROFILE_ASSISTANT');
         setIsPaymentSuccessInfoModalVisible(true);
       }

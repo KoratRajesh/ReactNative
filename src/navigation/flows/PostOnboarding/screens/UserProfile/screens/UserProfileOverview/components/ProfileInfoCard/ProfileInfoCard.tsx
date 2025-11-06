@@ -395,14 +395,13 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
 
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
-      console.log('====>', didBuyAnything);
       setTimeout(() => {
-        if (isAiProfileLifetime) {
+        if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
           navigateToAiFlow(true);
         }
-      }, 300);
+      }, 500);
     },
-    [isAiProfileLifetime, navigateToAiFlow]
+    [navigateToAiFlow]
   );
 
   const onPressAIPhotopicker = useCallback(async () => {

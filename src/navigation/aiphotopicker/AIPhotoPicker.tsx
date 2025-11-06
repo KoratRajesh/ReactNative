@@ -36,11 +36,7 @@ import {
   useUserMediaMutation,
 } from '@hooks';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
-import {
-  StackActions,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { StackActions, useRoute } from '@react-navigation/native';
 import {
   borderRadii,
   borderWidths,
@@ -62,7 +58,7 @@ import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/compo
 import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
 import { Modal } from 'react-native';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import { PhotoData } from './types';
+import { PhotoData, Props } from './types';
 import React from 'react';
 import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import Toast from 'react-native-toast-message';
@@ -92,7 +88,7 @@ type RouteParams = {
 
 const TOTAL_IMAGES = 6;
 
-const AIPhotoPicker = () => {
+const AIPhotoPicker = ({ navigation }: Props) => {
   const pickingPhotoBackModalRef = useRef<BottomModalRef>(null);
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const [selectedItems, setSelectedItems] = useState<
@@ -113,7 +109,7 @@ const AIPhotoPicker = () => {
   const [loading, setLoading] = useState(false);
   const loaderRef = useRef<AnimatedLottieView>(null);
   // const previouslySavedImages = useRef<PhotoData[]>([]);
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const onCropped = useCallback(
     (cropped: CroppedData) => {
       if (selectedItem) {
@@ -460,12 +456,21 @@ const AIPhotoPicker = () => {
       userData?.poseChallengeLog.url.length > 0 &&
       userData?.verificationState === 'VERIFIED'
     ) {
-      navigation.dispatch(StackActions.pop(POP_PAGES));
+      navigation.replace('AiPhotoPickerInstructions', {
+        maxLimit,
+        openMediaPicker,
+      });
     } else {
       navigation.dispatch(StackActions.pop(POP_PAGES - 2));
     }
     AiPhotoPickerModule.expirePhotoPickerCache();
-  }, [navigation, userData?.poseChallengeLog.url, userData?.verificationState]);
+  }, [
+    maxLimit,
+    navigation,
+    openMediaPicker,
+    userData?.poseChallengeLog.url,
+    userData?.verificationState,
+  ]);
 
   const { processedPhotos, firstEventReceived, showLoadingFooter } =
     usePhotoProcessing(referenceImage);

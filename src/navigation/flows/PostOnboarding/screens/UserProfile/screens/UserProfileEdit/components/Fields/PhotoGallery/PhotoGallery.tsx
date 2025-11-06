@@ -535,15 +535,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
-      if (didBuyAnything) {
+      if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
         setTimeout(() => {
-          if (isAiProfileLifetime) {
-            navigateToAiFlow(true);
-          }
-        }, 300);
+          navigateToAiFlow(true);
+        }, 500);
       }
     },
-    [isAiProfileLifetime, navigateToAiFlow]
+    [navigateToAiFlow]
   );
 
   const onAiPhotoPress = useCallback(async () => {
