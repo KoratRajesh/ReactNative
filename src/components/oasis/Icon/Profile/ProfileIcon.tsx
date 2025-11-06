@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
@@ -75,4 +76,4 @@ const AnimatedIconPath = () => {
   );
 };
 
-export default ProfileIcon;
+export default React.memo(ProfileIcon);

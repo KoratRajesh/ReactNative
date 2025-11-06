@@ -1,4 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+import React from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -58,4 +59,4 @@ const MagicWand = ({
   );
 };
 
-export default MagicWand;
+export default React.memo(MagicWand);

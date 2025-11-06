@@ -11,6 +11,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const SelectIcon = ({
   color = colors['vampireBlack'],
@@ -45,4 +46,4 @@ const IconPath = ({ color, strokeWidth = 1.6 }: Props) => {
   );
 };
 
-export default SelectIcon;
+export default React.memo(SelectIcon);

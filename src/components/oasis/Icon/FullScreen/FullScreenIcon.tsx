@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -128,4 +129,4 @@ const AnimatedIconPath = () => {
   );
 };
 
-export default FullScreenIcon;
+export default React.memo(FullScreenIcon);

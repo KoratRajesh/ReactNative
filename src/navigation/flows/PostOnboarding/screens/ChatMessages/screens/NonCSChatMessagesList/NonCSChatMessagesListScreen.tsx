@@ -2,35 +2,6 @@ import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
-  AIAssistantResponseBottomSheet,
-  ActivateReadReceiptsModal,
-  CoachBottomSheet,
-  DateSafetyModal,
-  DeletedBottomMenuSheetContent,
-  InputBox,
-  InstagramFollowContainer,
-  MessageList,
-  PickupLineBottomSheetWrapper,
-  ReadReceiptContainer,
-  ReadReceiptGuide,
-  SchmoozeSafetyBox,
-  TextInputBottomSheet,
-  UnavailableReadReceiptInfo,
-  UnmatchBottomSheetContent,
-  WeMetGuide,
-} from './components';
-import {
-  Alert,
-  BackHandler,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Platform,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -46,38 +17,6 @@ import {
   TimerIcon,
   TopNavIconButton,
 } from '@components';
-import { Message as ChatMessage, ChatRoomUser } from '@types';
-import {
-  KeyboardAdjustableFrame,
-  MessagesPageHeader,
-  TapToRevealSheet,
-} from '../../components';
-import {
-  LONG_PRESS_LOTTIE_URI,
-  SHOW_COPILOT_VIEW_KEY,
-  USER_CAME_COUNT,
-} from './components/Genie/constants';
-import {
-  MetFeedbackSheet,
-  NotMetSheet,
-  PauseAccountSheet,
-  ReportProfileSheets,
-  WeMetQuestionSheet,
-} from '@navigation/flows/Common';
-import PagerView, {
-  PagerViewOnPageSelectedEvent,
-} from 'react-native-pager-view';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   borderRadii,
   borderWidths,
@@ -86,8 +25,8 @@ import {
   dimensions,
 } from '@foundation';
 import {
-  useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
+  useAIChatAssistantMessagesQuery,
   useAppAssets,
   useArchiveChatRoomMutation,
   useAskAssistantMutation,
@@ -104,13 +43,73 @@ import {
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
-
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  ReportProfileSheets,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { Message as ChatMessage, ChatRoomUser } from '@types';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+  TapToRevealSheet,
+} from '../../components';
+import {
+  ActivateReadReceiptsModal,
+  AIAssistantResponseBottomSheet,
+  CoachBottomSheet,
+  DateSafetyModal,
+  DeletedBottomMenuSheetContent,
+  InputBox,
+  InstagramFollowContainer,
+  MessageList,
+  PickupLineBottomSheetWrapper,
+  ReadReceiptContainer,
+  ReadReceiptGuide,
+  SchmoozeSafetyBox,
+  TextInputBottomSheet,
+  UnavailableReadReceiptInfo,
+  UnmatchBottomSheetContent,
+  WeMetGuide,
+} from './components';
+import {
+  LONG_PRESS_LOTTIE_URI,
+  SHOW_COPILOT_VIEW_KEY,
+  USER_CAME_COUNT,
+} from './components/Genie/constants';
+import PagerView, {
+  PagerViewOnPageSelectedEvent,
+} from 'react-native-pager-view';
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
-import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -446,11 +445,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       { merge: true }
     );
   }, [chatRoomId, selfUserId]);
+  const seenMutationtimeout = useRef<number | null>(null);
   const navigateToPrevScreen = useCallback(() => {
-    lastReadMutate({
-      chatRoomId: chatRoomId,
-      isCustomerSupport: false,
-    });
+    if (seenMutationtimeout.current) {
+      clearTimeout(seenMutationtimeout.current);
+    }
+    seenMutationtimeout.current = setTimeout(() => {
+      lastReadMutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
+    }, 500);
     markSeenPickupLineNudge();
     if (route.params.fromSchmoozedYou) {
       navigation.navigate('Home', { screen: 'SchmoozedYou' });
@@ -528,9 +533,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const listRef = useRef<FlatList<ChatMessage> | null>(null);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
-  };
+  }, []);
 
   const onPressArchive = useCallback(
     (from?: 'Bottom Sheet' | 'Top bar') => {

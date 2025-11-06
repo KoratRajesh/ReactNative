@@ -1,5 +1,6 @@
 import { colors } from '@foundation';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import React from 'react';
 
 const ReadReceiptIcon = () => {
   return (
@@ -38,4 +39,4 @@ const ReadReceiptIcon = () => {
   );
 };
 
-export default ReadReceiptIcon;
+export default React.memo(ReadReceiptIcon);

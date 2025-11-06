@@ -10,6 +10,7 @@ import Svg, {
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
+import React from 'react';
 
 const TipsIcon = ({
   color = colors.primary.blueShadesBlue_4,
@@ -96,4 +97,4 @@ const TipsIcon = ({
     </View>
   );
 };
-export default TipsIcon;
+export default React.memo(TipsIcon);

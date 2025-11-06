@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { AnimatedIconPathsProps, IconPathsProps, Props } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -153,4 +154,4 @@ const AnimatedIconPaths = ({
   );
 };
 
-export default SendIcon;
+export default React.memo(SendIcon);

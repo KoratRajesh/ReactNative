@@ -1,6 +1,7 @@
 import { colors, dimensions } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
+import React from 'react';
 
 const ComplimentStrokeIcon = ({
   color = colors.common.white,
@@ -20,4 +21,4 @@ const ComplimentStrokeIcon = ({
   );
 };
 
-export default ComplimentStrokeIcon;
+export default React.memo(ComplimentStrokeIcon);

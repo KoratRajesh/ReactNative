@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props, AnimatedIconPathProps, IconPathProps } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -178,4 +179,4 @@ const AnimatedIconPath = ({ isMuted = false }: AnimatedIconPathProps) => {
   );
 };
 
-export default SoundIcon;
+export default React.memo(SoundIcon);

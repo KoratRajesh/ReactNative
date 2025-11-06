@@ -2,6 +2,7 @@ import { Dimensions, Pressable, View } from 'react-native';
 
 import { BotIcon, StyledText, TopNavIconButton } from '@components';
 import { colors } from '@foundation';
+import React from 'react';
 
 const PickupLineIntervention = ({ onPress }) => {
   return (
@@ -47,4 +48,4 @@ const PickupLineIntervention = ({ onPress }) => {
   );
 };
 
-export default PickupLineIntervention;
+export default React.memo(PickupLineIntervention);

@@ -1,6 +1,7 @@
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 
 const ChatIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
   return (
@@ -30,4 +31,4 @@ const ChatIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
   );
 };
 
-export default ChatIcon;
+export default React.memo(ChatIcon);

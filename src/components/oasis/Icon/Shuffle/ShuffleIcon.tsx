@@ -2,6 +2,7 @@ import { colors, dimensions } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
 import type { Props } from '../types';
 import { View } from 'react-native';
+import React from 'react';
 
 const SVGComponent = ({
   color = colors.primary.yaleBlue,
@@ -34,4 +35,4 @@ const SVGComponent = ({
     </Svg>
   </View>
 );
-export default SVGComponent;
+export default React.memo(SVGComponent);

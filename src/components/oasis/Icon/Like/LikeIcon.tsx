@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 import { LikeIconProps } from './types';
+import React from 'react';
 const LikeIcon = ({
   size = dimensions[4],
   isSelected = false,
@@ -18,7 +19,7 @@ const LikeIcon = ({
   );
 };
 
-export default LikeIcon;
+export default React.memo(LikeIcon);
 
 const UnselectedLikeIcon = ({
   size = dimensions[4],

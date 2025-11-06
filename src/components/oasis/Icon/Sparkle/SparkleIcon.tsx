@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
+import React from 'react';
 
 const SparkleIcon = ({
   color = colors.background.tidalGreen,
@@ -22,4 +23,4 @@ const SparkleIcon = ({
   );
 };
 
-export default SparkleIcon;
+export default React.memo(SparkleIcon);

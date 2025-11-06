@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Props } from '../types';
 import { dimensions } from '@foundation';
 import { View } from 'react-native';
+import React from 'react';
 
 const FlashIcon = ({ size = dimensions[4] }: Props) => {
   return (
@@ -54,4 +55,4 @@ const FlashIcon = ({ size = dimensions[4] }: Props) => {
   );
 };
 
-export default FlashIcon;
+export default React.memo(FlashIcon);

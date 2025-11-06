@@ -2,6 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
+import React from 'react';
 
 const ScoreMeter = ({
   color = colors.common.white,
@@ -62,4 +63,4 @@ const ScoreMeter = ({
   );
 };
 
-export default ScoreMeter;
+export default React.memo(ScoreMeter);
