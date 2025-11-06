@@ -8,7 +8,7 @@ import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { InfoIcon, StyledText } from '@components';
+import { InfoIcon, Show, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -157,7 +157,7 @@ const AddPromtAnswer = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: answer },
     });
-    if (isOnboarding || isAiProfileLifetime || !aiProfileAssistantAvailable) {
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       await getUserPromptFeedback({
         prompt: selectedPrompt,
         response: answer,
@@ -220,20 +220,21 @@ const AddPromtAnswer = ({
             onChangeText={handleTextChange}
           />
         </View>
-
-        <View>
-          <AiFeedbackContainer
-            ref={aiFeedbackContainerRef}
-            aiFeedback={aiFeedback}
-            getFeedback={getFeedback}
-            isFeedbackLoading={isFeedbackLoading}
-            prompt={selectedPrompt}
-            response={answer}
-            showFeedbackButton={showFeedbackButton}
-            uiState={uiState}
-            onPressUseThis={onPressUseThis}
-          />
-        </View>
+        <Show when={!isOnboarding}>
+          <View>
+            <AiFeedbackContainer
+              ref={aiFeedbackContainerRef}
+              aiFeedback={aiFeedback}
+              getFeedback={getFeedback}
+              isFeedbackLoading={isFeedbackLoading}
+              prompt={selectedPrompt}
+              response={answer}
+              showFeedbackButton={showFeedbackButton}
+              uiState={uiState}
+              onPressUseThis={onPressUseThis}
+            />
+          </View>
+        </Show>
       </View>
       {!isKeyboardVisible && uiState.isAiPromptVisible ? (
         <View style={styles.aiInfoText}>

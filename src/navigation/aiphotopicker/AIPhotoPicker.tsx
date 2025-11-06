@@ -388,6 +388,7 @@ const AIPhotoPicker = () => {
           const res = await AiPhotoPickerModule.getPhotos(referenceImage);
           console.log('res:', res);
           if (res.data && res.data.length === 0) {
+            allowToBack.current = true;
             navigation.goBack();
             if (onNoPhotoFound) onNoPhotoFound();
           }
@@ -586,6 +587,7 @@ const AIPhotoPicker = () => {
   });
 
   const handleSavePress = useCallback(async () => {
+    allowToBack.current = true;
     loaderRef.current?.play();
 
     setTimeout(() => {

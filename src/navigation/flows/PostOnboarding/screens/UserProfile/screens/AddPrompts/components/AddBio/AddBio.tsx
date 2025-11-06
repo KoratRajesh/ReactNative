@@ -182,7 +182,7 @@ const AddBio = ({
       eventName: 'Get ai feedback',
       properties: { prompt: selectedPrompt, response: bioText },
     });
-    if (isOnboarding || isAiProfileLifetime || !aiProfileAssistantAvailable) {
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       getUserPromptFeedback({
         prompt: selectedPrompt,
         response: bioText,
@@ -268,20 +268,22 @@ const AddBio = ({
               onChangeText={handleTextChange}
             />
           </View>
-          <View>
-            <AiFeedbackContainer
-              ref={aiFeedbackContainerRef}
-              aiFeedback={aiFeedback}
-              getFeedback={getFeedback}
-              isFeedbackLoading={isFeedbackLoading}
-              isOnboarding={isOnboarding}
-              prompt={selectedPrompt}
-              response={bioText}
-              showFeedbackButton={showFeedbackButton}
-              uiState={uiState}
-              onPressUseThis={onPressUseThis}
-            />
-          </View>
+          <Show when={!isOnboarding}>
+            <View>
+              <AiFeedbackContainer
+                ref={aiFeedbackContainerRef}
+                aiFeedback={aiFeedback}
+                getFeedback={getFeedback}
+                isFeedbackLoading={isFeedbackLoading}
+                isOnboarding={isOnboarding}
+                prompt={selectedPrompt}
+                response={bioText}
+                showFeedbackButton={showFeedbackButton}
+                uiState={uiState}
+                onPressUseThis={onPressUseThis}
+              />
+            </View>
+          </Show>
         </View>
         {!isKeyboardVisible && uiState.isAiPromptVisible ? (
           <View style={styles.aiInfoText}>
