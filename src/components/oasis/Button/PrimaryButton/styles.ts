@@ -10,6 +10,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  lgStreachShadowView: {
+    alignItems: 'center',
+    borderRadius: borderRadii.md,
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  lgStreachWrapper: {
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.lg,
+    flex: 1,
+    height: dimensions[11],
+  },
   lgWrapper: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.md,

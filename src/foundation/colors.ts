@@ -13,6 +13,7 @@ const colors = {
     white_50: '#FFFFFF80',
     black_20: '#05050515',
     whiteLight: '#DEEDF73D',
+    whiteLightAndroid: '#DEEDF752',
   },
   others: {
     paleBlue: '#D9EEFB',
@@ -47,6 +48,7 @@ const colors = {
     blueDisabled_2: '#7DAECE',
     typoWhite: '#FFFFFF',
     blueDivText: '#4080AA',
+    greyText: '#82A6BE',
   },
   divider: {
     dividerWhiteDiv: '#E1EDF4',
@@ -70,6 +72,7 @@ const colors = {
     gShadesGreen_10: '#FAFFEB',
     greenBorderDark: '#1A3239',
     neonGreen: '#04242A',
+    typoGreen: '#19784A',
   },
   monoVariants: {
     chillGrey_1: '#F5F5F5',

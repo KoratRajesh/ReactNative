@@ -163,6 +163,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 14,
   },
+  'c1-mi': {
+    fontSize: 10,
+    fontFamily: GTMaruFont.ItalicRegular,
+    letterSpacing: 0,
+    lineHeight: 14,
+  },
   'c2-i': {
     fontSize: 8,
     fontFamily: GTMaruFont.ItalicRegular,
@@ -201,4 +207,4 @@ const textVariants = {
   },
 } as const satisfies Record<string, Typeface>;
 
-export { textVariants, GTMaruFont, GTMaruFontWeight, Typeface };
+export { GTMaruFont, GTMaruFontWeight, Typeface, textVariants };

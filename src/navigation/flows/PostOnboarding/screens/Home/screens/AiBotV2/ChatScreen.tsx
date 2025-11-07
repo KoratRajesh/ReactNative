@@ -218,9 +218,10 @@ const ChatScreen = () => {
             alignItems: 'center',
             backgroundColor: colors.background.white,
             marginTop: dimensions[3],
+            borderRadius: borderRadii.sm,
           }}
         >
-          <InfoIcon color={colors.typography.onyx} size={16} />
+          <InfoIcon color={colors.typography.onyx} size={dimensions[3]} />
           <StyledText
             variant="c1-m"
             style={{
@@ -228,7 +229,7 @@ const ChatScreen = () => {
               color: colors.typography.onyx,
             }}
           >
-            This AI can make mistakes. Check important info
+            This AI can make mistakes
           </StyledText>
         </View>
       </View>
@@ -270,7 +271,14 @@ const ChatScreen = () => {
         />
         <View style={{ flex: 1 }}>
           <StyledText variant="h3">{selectedAgent.agentName}</StyledText>
-          <StyledText>{selectedAgent.agentDescription}</StyledText>
+          <StyledText numberOfLines={1} variant="c1-m">
+            {selectedAgent.agentType}
+            <StyledText numberOfLines={1} variant="c1-mi">
+              {' ('}
+              {selectedAgent.agentDescription}
+              {')'}
+            </StyledText>
+          </StyledText>
         </View>
       </View>
       <ImageBackground
@@ -328,9 +336,6 @@ const FooterComponent = React.memo(() => {
 
   // Animation values for view switching
   const buttonViewOpacity = useRef(new Animated.Value(1)).current;
-  const buttonViewTranslateY = useRef(new Animated.Value(0)).current;
-  const inputViewOpacity = useRef(new Animated.Value(0)).current;
-  const inputViewTranslateY = useRef(new Animated.Value(20)).current;
 
   // Animation values for send button
   const sendButtonOpacity = useRef(new Animated.Value(0)).current;
@@ -364,7 +369,11 @@ const FooterComponent = React.memo(() => {
           duration: event.duration || 250,
           toValue: 0,
           useNativeDriver: true,
-        }).start();
+        }).start(() => {
+          if (chatMessage.trim().length == 0) {
+            setStartChatting(false);
+          }
+        });
       }
     );
 
@@ -372,73 +381,25 @@ const FooterComponent = React.memo(() => {
       keyboardWillShowListener.remove();
       keyboardWillHideListener.remove();
     };
-  }, [keyboardHeight]);
+  }, [chatMessage, keyboardHeight]);
 
   useEffect(() => {
     if (startChatting) {
-      Animated.parallel([
-        Animated.timing(buttonViewOpacity, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(buttonViewTranslateY, {
-          toValue: -20,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-
-      setTimeout(() => {
-        Animated.parallel([
-          Animated.timing(inputViewOpacity, {
-            toValue: 1,
-            duration: 250,
-            useNativeDriver: true,
-          }),
-          Animated.timing(inputViewTranslateY, {
-            toValue: 0,
-            duration: 250,
-            useNativeDriver: true,
-          }),
-        ]).start();
-      }, 100);
+      Animated.timing(buttonViewOpacity, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
     } else {
-      Animated.parallel([
-        Animated.timing(inputViewOpacity, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(inputViewTranslateY, {
-          toValue: 20,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-
       setTimeout(() => {
-        Animated.parallel([
-          Animated.timing(buttonViewOpacity, {
-            toValue: 1,
-            duration: 250,
-            useNativeDriver: true,
-          }),
-          Animated.timing(buttonViewTranslateY, {
-            toValue: 0,
-            duration: 250,
-            useNativeDriver: true,
-          }),
-        ]).start();
+        Animated.timing(buttonViewOpacity, {
+          toValue: 1,
+          duration: 250,
+          useNativeDriver: true,
+        }).start();
       }, 100);
     }
-  }, [
-    startChatting,
-    buttonViewOpacity,
-    buttonViewTranslateY,
-    inputViewOpacity,
-    inputViewTranslateY,
-  ]);
+  }, [startChatting, buttonViewOpacity]);
 
   useEffect(() => {
     if (chatMessage.length > 0) {
@@ -532,7 +493,7 @@ const FooterComponent = React.memo(() => {
         bottom: 0,
         backgroundColor: colors.background.white,
         paddingTop: dimensions[2],
-        paddingBottom: bottom,
+        paddingBottom: bottom + (Platform.OS === 'android' ? dimensions[2] : 0),
         transform: [
           {
             translateY: keyboardHeight.interpolate({
@@ -559,8 +520,8 @@ const FooterComponent = React.memo(() => {
               <TouchableOpacity
                 key={index}
                 style={{
-                  paddingHorizontal: dimensions[2],
-                  paddingVertical: dimensions[0.5],
+                  paddingHorizontal: dimensions[2.5],
+                  paddingVertical: dimensions[1.5],
                   borderWidth: 1,
                   borderColor: colors.divider.dividerWhiteDiv,
                   borderRadius: borderRadii.md,
@@ -575,34 +536,49 @@ const FooterComponent = React.memo(() => {
               </TouchableOpacity>
             );
           })}
+        <TouchableOpacity
+          style={{
+            paddingHorizontal: dimensions[2.5],
+            paddingVertical: dimensions[1.5],
+            borderWidth: 1,
+            borderColor: colors.divider.dividerWhiteDiv,
+            borderRadius: borderRadii.md,
+            backgroundColor: colors.primary.yaleBlue,
+          }}
+          onPress={handleStartChatting}
+        >
+          <StyledText style={{ color: colors.common.white }} variant="c1-m">
+            Use your brain! 🤌🏻
+          </StyledText>
+        </TouchableOpacity>
       </ScrollView>
       {!startChatting ? (
         <Animated.View
           style={{
             width: '100%',
-            paddingTop: dimensions[3],
+            paddingTop: dimensions[4],
             paddingHorizontal: dimensions[3],
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
             opacity: buttonViewOpacity,
-            transform: [{ translateY: buttonViewTranslateY }],
           }}
         >
           <PrimaryButton
-            borderWidth={1}
+            borderWidth={1.2}
             icon={<ChatIcon />}
             label={'Ask anything'}
-            size={'mdStreach'}
-            textColor={colors.typography.onyx}
+            size={'lgStreach'}
+            textColor={colors.typography.tDisabled}
             variant={'white'}
+            wrapperStyle={{ borderColor: colors.primary.yaleBlue }}
             onPress={handleStartChatting}
           />
           <View style={{ width: dimensions[2] }} />
           <PrimaryButton
             borderWidth={0}
             label={'Call'}
-            size="mdStreach"
+            size={'lgStreach'}
             variant={'aquaGreen'}
             icon={
               <Image
@@ -626,8 +602,6 @@ const FooterComponent = React.memo(() => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            opacity: inputViewOpacity,
-            transform: [{ translateY: inputViewTranslateY }],
           }}
         >
           <View
@@ -768,6 +742,18 @@ const RenderBotMessage = React.memo(
           onLongPress={handleLongPress}
         >
           <StyledText variant="b2-m"> {message.text}</StyledText>
+          <View style={{ width: '100%' }}>
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.typography.greyText,
+                textAlign: 'right',
+                marginTop: dimensions[1],
+              }}
+            >
+              10:12 pm
+            </StyledText>
+          </View>
         </Pressable>
       </View>
     );
@@ -825,6 +811,19 @@ export const RenderUSerMessage = React.memo(
           onLongPress={handleLongPress}
         >
           <StyledText variant="b2-m"> {message.text}</StyledText>
+          {/* todo amir relace this with actual time */}
+          <View style={{ width: '100%' }}>
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.typography.greyText,
+                textAlign: 'right',
+                marginTop: dimensions[1],
+              }}
+            >
+              10:12 pm
+            </StyledText>
+          </View>
         </Pressable>
       </View>
     );

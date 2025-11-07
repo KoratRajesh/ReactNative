@@ -1,6 +1,5 @@
 import {
   ActiveTagIcon,
-  BlurView,
   ChatIcon,
   OutlinedText,
   PrimaryButton,
@@ -11,6 +10,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -20,6 +20,7 @@ import {
   Image,
   LayoutAnimation,
   Platform,
+  Pressable,
   TouchableOpacity,
   UIManager,
   View,
@@ -108,7 +109,7 @@ const PersonaSelectionScreen = () => {
   );
   const renderItem = ({ item, index }) => {
     return (
-      <View
+      <Pressable
         key={index.toString()}
         style={{
           flex: 1,
@@ -116,6 +117,7 @@ const PersonaSelectionScreen = () => {
           alignItems: 'center',
           marginHorizontal: dimensions[7],
         }}
+        onPress={handleChatting}
       >
         <View
           style={{
@@ -134,43 +136,70 @@ const PersonaSelectionScreen = () => {
               source={{ uri: item.agentImage }}
               style={{ height: 360, width: '100%' }}
             />
+            <LinearGradient
+              end={{ x: 0.5, y: 1 }}
+              locations={[0, 0.8548, 0.9169, 0.9564, 1]}
+              start={{ x: 0.5, y: 0 }}
+              colors={[
+                'rgba(0,0,0,0)',
+                'rgba(0,0,0,0)',
+                'rgba(0,0,0,0.42)',
+                'rgba(0,0,0,0.595)',
+                'rgba(0,0,0,0.7)',
+              ]}
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: 0,
+                opacity: 0.6,
+              }}
+            />
           </View>
         </View>
+        {/* todo amir if tag is not there don't show the gradient */}
         <View
           style={{
             paddingHorizontal: dimensions[4],
             paddingVertical: dimensions[2],
-            borderRadius: borderRadii.md,
+            borderRadius: borderRadii.lg,
             position: 'absolute',
-            bottom: dimensions[4],
+            bottom: dimensions[2],
             left: dimensions[4],
             right: dimensions[4],
             flexDirection: 'row',
             alignSelf: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.common.whiteLight,
+            backgroundColor:
+              Platform.OS === 'ios'
+                ? colors.common.whiteLight
+                : colors.common.whiteLightAndroid,
+            overflow: 'hidden',
           }}
         >
-          <BlurView
-            experimentalBlurMethod="dimezisBlurView"
-            intensity={Platform.OS === 'ios' ? 10 : 1}
-            tint={'dark'}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: -1,
-            }}
-          />
+          {Platform.OS === 'ios' && (
+            <BlurView
+              blurReductionFactor={10}
+              experimentalBlurMethod="dimezisBlurView"
+              intensity={10}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                zIndex: -1,
+              }}
+            />
+          )}
           <ChatIcon color={colors.common.white} />
           <StyledText style={{ color: colors.common.white }} variant="b2-m">
             {' '}
             Recently talked
           </StyledText>
         </View>
-      </View>
+      </Pressable>
     );
   };
   const handleChatting = useCallback(() => {
@@ -197,16 +226,16 @@ const PersonaSelectionScreen = () => {
           style={{
             width: '100%',
             alignItems: 'center',
-            paddingTop: 130, //Math.max(110, top),
+            paddingTop: 120, //Math.max(110, top),
           }}
         >
-          <OutlinedText>Choose your AI companion</OutlinedText>
+          <OutlinedText variant="h2-pro">Choose your AI companion</OutlinedText>
         </View>
-        <View>
+        <View style={{ marginTop: dimensions[2.5] }}>
           <View style={{ position: 'relative' }}>
             <Animated.View
               style={{
-                paddingLeft: Dimensions.get('window').width / 2.35,
+                paddingLeft: Dimensions.get('window').width / 2.25,
                 flexDirection: 'row',
                 gap: dimensions[6],
                 transform: [{ translateX: translateXAnim }],
@@ -217,7 +246,6 @@ const PersonaSelectionScreen = () => {
                   <TouchableOpacity
                     key={data.agentIcon + index.toString()}
                     onPress={() => {
-                      setSelectedAgentIndex(index);
                       carouselRef.current?.scrollTo({ index, animated: true });
                     }}
                   >
@@ -241,7 +269,7 @@ const PersonaSelectionScreen = () => {
               pointerEvents="none"
               style={{
                 position: 'absolute',
-                left: Dimensions.get('window').width / 2.35 - 8,
+                left: Dimensions.get('window').width / 2.25 - 8,
                 top: -8,
                 width: 60,
                 height: 60,

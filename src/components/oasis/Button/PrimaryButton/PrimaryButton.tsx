@@ -77,6 +77,7 @@ const PrimaryButton = ({
   const borderMap = {
     xl: borderRadii.md,
     lg: borderRadii.md,
+    lgStreach: borderRadii.lg, //height is 44
     md: 18, //height is 36
     mdStreach: 18, //height is 36
     m2: 16, //height is 28
@@ -86,6 +87,7 @@ const PrimaryButton = ({
   const borderWidthMap = {
     xl: 0,
     lg: 0,
+    lgStreach: borderWidth ?? borderWidths.normal,
     m2: borderWidth ?? borderWidths.normal,
     md: borderWidth ?? borderWidths.normal,
     mdStreach: borderWidth ?? borderWidths.normal,

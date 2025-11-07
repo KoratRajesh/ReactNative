@@ -38,10 +38,10 @@ const colorSchemes = {
     disabledLoaderColor: colors.typography.blueDisabled,
   },
   aquaGreen: {
-    backgroundColor: colors.semantics.aquaGreen,
+    backgroundColor: colors.greenShades.typoGreen,
     contentColor: colors.common.white,
     disabledBackgroundColor: colors.typography.blueDisabled,
-    pressedBackgroundColor: colors.semantics.aquaGreen,
+    pressedBackgroundColor: colors.greenShades.typoGreen,
     disabledContentColor: colors.typography.onyx,
     loaderColor: colors.primary.yaleBlue,
     disabledLoaderColor: colors.typography.blueDisabled,
