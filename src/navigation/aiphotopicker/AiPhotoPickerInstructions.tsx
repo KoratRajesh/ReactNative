@@ -368,7 +368,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
                   color: colors.greenShades.gShadesGreen_3,
                 }}
               >
-                AI PHOTO PICKER
+                AI PHOTO SELECTOR
               </StyledText>
             </View>
           </View>

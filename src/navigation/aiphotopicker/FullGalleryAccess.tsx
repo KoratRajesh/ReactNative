@@ -277,7 +277,7 @@ const FullGalleryAccess = () => {
           />
           <View style={{ height: dimensions[6] }} />
           <StyledText style={{ textAlign: 'center' }} variant="h3">
-            Turn on full gallery access to use AI photo picker
+            Turn on full gallery access to use AI photo selector
           </StyledText>
           <View style={{ height: dimensions[4] }} />
           <StyledText

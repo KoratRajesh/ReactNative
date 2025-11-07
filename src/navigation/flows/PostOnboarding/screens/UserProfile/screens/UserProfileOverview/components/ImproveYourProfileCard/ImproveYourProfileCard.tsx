@@ -27,7 +27,7 @@ const ImproveYourProfileCard = ({
         <View style={styles.buttonWrap}>
           <Show when={showAiPhoto}>
             <OptionsView
-              title="AI Photo picker"
+              title="AI Photo selector"
               onPress={onPressAIPhotopicker}
             />
           </Show>

@@ -897,7 +897,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
                 <BackToPreviousModal2
                   primaryCtaLabel="Reselect sample photo"
                   secondaryCtaColor={colors.semantics.cinnamonRed}
-                  secondaryCtaLabel="Close AI picker"
+                  secondaryCtaLabel="Close AI selector"
                   tertiaryCtaLabel="Have feedback?"
                   tertiaryCtaLabelColor={colors.primary.yaleBlue}
                   title="Are you sure you want to leave this page?"
@@ -970,7 +970,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
                   isLoading={false}
                   placeholder="Help us improve"
                   showSubtitle={false}
-                  title="Share your feedback on AI photo picker"
+                  title="Share your feedback on AI photo selector"
                   titleVariant={'h4'}
                   onSubmit={onSubmitFeedback}
                 />
@@ -987,7 +987,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           isTertiaryCtaWithBorder
           primaryCtaLabel="Pick photos manually"
           secondaryCtaLabel="Reselect sample photo"
-          tertiaryCtaLabel="Exit AI picker"
+          tertiaryCtaLabel="Exit AI selector"
           title="Are you sure you want to leave this page?"
           primaryCtaIcon={
             <View
