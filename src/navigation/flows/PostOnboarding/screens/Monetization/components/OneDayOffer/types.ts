@@ -4,7 +4,6 @@ import { OneDayOfferSourceName, PurchasableGroupTypes } from '@types';
 export interface Props {
   source: OneDayOfferSourceName;
   onTapClose: () => void;
-  onTimeEnd: () => void;
   screenDetails?: FetchFlowProductsResponse;
   onPaymentSuccess: (
     type: PurchasableGroupTypes,

@@ -10,7 +10,7 @@ import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { useBoostProfileMutation } from '@hooks';
+import { useBoostProfileMutation, useFetchAvailableItems } from '@hooks';
 import { useUserDetailsQuery } from '@hooks/userDetails';
 
 const ActivateBoostModal = ({
@@ -29,8 +29,12 @@ const ActivateBoostModal = ({
     select: (data) => data.userMedia[0].photoUrl,
   });
 
+  const { data: availableItems } = useFetchAvailableItems();
+  const total1DayBoost = availableItems?.itemsAvailable?.boostProfile1Day ?? 0;
   const { mutate: boostProfile } = useBoostProfileMutation({});
-  const endsInHrsInfo = 'Ends in 6hrs from the activation';
+  const endsInHrsInfo = `Ends in ${
+    total1DayBoost > 0 ? 24 : 6
+  }hrs from the activation`;
   return (
     <View
       style={{

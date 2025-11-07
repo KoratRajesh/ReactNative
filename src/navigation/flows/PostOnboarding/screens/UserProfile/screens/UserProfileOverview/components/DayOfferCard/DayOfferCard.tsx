@@ -1,10 +1,10 @@
+import AnimatedLottieView from 'lottie-react-native';
 import { CrossIcon, HighlightedText, StyledText } from '@components';
 import { colors } from '@foundation';
 import { AppState, AppStateStatus, Modal, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
-import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlowScreenProductsResponse,
@@ -15,52 +15,50 @@ import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Mon
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { PurchasableGroupTypes } from '@types';
 import { debounce } from '@utils';
-import { usePurchaseDropOffMutation } from '@hooks';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
 import { getProducts } from 'react-native-iap';
 import LoaderModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/LoaderModal';
 import PaymentPendingModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentPendingModal/PaymentPendingModal';
 import PaymentFailedModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentFailedModal/PaymentFailedModal';
-// import {
-//   LoaderModal,
-//   PaymentFailedModal,
-//   PaymentPendingModal,
-//   PaymentSuccessModal,
-// } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { PaymentSuccessModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 
 const DayOfferCard = ({
   dismissModal,
-  title,
-  titleHighlightedWords,
-  price,
-  expiresIn,
+  bubbleInfo,
   onTimeEnd,
-  // onPaymentSuccess,
-  screenDetails,
+  source,
+  onPaymentSuccess,
 }: Props) => {
-  const infoTitle = title ?? 'Boost 1 day for';
-  const infoHighlightedWords = titleHighlightedWords ?? ['1 day'];
-  const priceInfo = price ?? 99;
-  const source = 'Profile Landing Page';
+  const { flow, ctaTextL1, price, offerExpiresAt } = bubbleInfo;
+  const flowName: ProductFlow = flow;
+  const { data: dayOfferData, refetch: refetchProduct } =
+    useFetchSingleFlowProducts({
+      flowName,
+      enabled: false,
+    });
 
-  const flowName = ProductFlow.JustForYouOffer;
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
-    const flowDetails = screenDetails?.flowDetails?.[flowName] ?? [];
+    const flowDetails = dayOfferData?.data?.flowDetails?.[flowName] ?? [];
     return flowDetails[0] ?? null;
-  }, [flowName, screenDetails?.flowDetails]);
+  }, [flowName, dayOfferData?.data?.flowDetails]);
 
-  // const offerEndTime = useMemo(() => {
-  // return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
-  // }, [expiresIn]);
+  const [currentGroupType, setCurrentGroupType] =
+    useState<PurchasableGroupTypes>();
 
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
   }, [purchaseProducts?.productDetails]);
 
+  const abExperiment = useMemo(() => {
+    return purchaseProducts?.abExperiment;
+  }, [purchaseProducts?.abExperiment]);
+
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
-  // const successLottieRef = useRef<AnimatedLottieView>(null);
+  const successLottieRef = useRef<AnimatedLottieView>(null);
 
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
@@ -71,12 +69,12 @@ const DayOfferCard = ({
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const purchaseTrackerRef = useRef(false);
-  // const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  // const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  // const closeSuccessModal = useCallback(
-  //   () => setSuccessModalVisivle(false),
-  //   []
-  // );
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
   useEffect(() => {
@@ -85,58 +83,58 @@ const DayOfferCard = ({
     }
   }, [baseplans, selectedBasePlan]);
 
-  const [remainingTime, setRemainingTime] = useState(expiresIn);
+  const [remainingTime, setRemainingTime] = useState(offerExpiresAt);
   const intervalRef = useRef<number | null>(null);
   const hasEnded = useRef(false);
 
   useEffect(() => {
-    setRemainingTime(expiresIn);
+    setRemainingTime(offerExpiresAt);
     hasEnded.current = false;
-  }, [expiresIn]);
+  }, [offerExpiresAt]);
 
   const isPaymentInPending = useRef(false);
 
   const onSuccess = useCallback(() => {
     stopLoading();
     purchaseTrackerRef.current = true;
-    // openSuccessModal();
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PaymentSuccessPopup,
-    //   eventName: 'Appeared',
-    //   properties: {
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     product_ab_exp_variant:
-    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-    //     source: flowName,
-    //     option: `${selectedBasePlan?.labelCount ?? ''} ${
-    //       selectedBasePlan?.label ?? ''
-    //     }`,
-    //     validityCount: selectedBasePlan?.validityCount ?? '',
-    //     validityType: selectedBasePlan?.validityType,
-    //     groupType: selectedBasePlan?.groupType,
-    //     price: selectedBasePlan?.price ?? 0,
-    //   },
-    // });
+    openSuccessModal();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PaymentSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        source: flowName,
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        validityCount: selectedBasePlan?.validityCount ?? '',
+        validityType: selectedBasePlan?.validityType,
+        groupType: selectedBasePlan?.groupType,
+        price: selectedBasePlan?.price ?? 0,
+        type: 'NUDGE',
+      },
+    });
   }, [
-    // abExperiment?.abExpName,
-    // abExperiment?.abExpVariant,
-    // abExperiment?.abPlatform,
-    // flowName,
-    // openSuccessModal,
-    // refetchProfiles,
-    // selectedBasePlan?.abExperiment?.abExpName,
-    // selectedBasePlan?.abExperiment?.abExpVariant,
-    // selectedBasePlan?.abExperiment?.abPlatform,
-    // selectedBasePlan?.groupType,
-    // selectedBasePlan?.label,
-    // selectedBasePlan?.labelCount,
-    // selectedBasePlan?.price,
-    // selectedBasePlan?.validityCount,
-    // selectedBasePlan?.validityType,
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    openSuccessModal,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
+    selectedBasePlan?.groupType,
+    selectedBasePlan?.label,
+    selectedBasePlan?.labelCount,
+    selectedBasePlan?.price,
+    selectedBasePlan?.validityCount,
+    selectedBasePlan?.validityType,
     stopLoading,
   ]);
 
@@ -281,7 +279,7 @@ const DayOfferCard = ({
           if (intervalRef.current) clearInterval(intervalRef.current);
           if (!hasEnded.current) {
             hasEnded.current = true;
-            onTimeEnd?.();
+            onTimeEnd();
           }
           return 0;
         }
@@ -311,90 +309,106 @@ const DayOfferCard = ({
     }
   }, [purchaseProducts]);
 
-  const callBuyButtonEvent = useCallback(
-    () => {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.ShortcutOfferScreen,
-      //   eventName: 'Buy Button',
-      //   properties: {
-      //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-      //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-      //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-      //     product_ab_exp_variant:
-      //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-      //     option: `${selectedBasePlan?.labelCount ?? ''} ${
-      //       selectedBasePlan?.label ?? ''
-      //     }`,
-      //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-      //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-      //     source: flowName,
-      //     timer_status: timerStatus.current,
-      //     price: selectedBasePlan?.price ?? 0,
-      //   },
-      // });
-    },
-    [
-      // abExperiment?.abExpName,
-      // abExperiment?.abExpVariant,
-      // abExperiment?.abPlatform,
-      // flowName,
-      // selectedBasePlan,
-    ]
-  );
+  const callBuyButtonEvent = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutOfferScreen,
+      eventName: 'Buy Button',
+      properties: {
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        source: flowName,
+        price: selectedBasePlan?.price ?? 0,
+        type: 'NUDGE',
+      },
+    });
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    selectedBasePlan,
+  ]);
 
-  const [currentGroupType, setCurrentGroupType] =
-    useState<PurchasableGroupTypes>();
-
-  const onPressFullCard = () => {
+  const openPurchaseFlow = useCallback(async () => {
     callBuyButtonEvent();
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
     setCurrentGroupType(selectedBasePlan?.groupType);
     setHasInitiatedPurchase(true);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      //ADD SUBSCRIPTION FLOW IF NEEDED
+      //TODO: ADD SUBSCRIPTION FLOW IF NEEDED
     } else {
       startLoading();
       initiatePurchase(productSkuId);
     }
-  };
+  }, [
+    callBuyButtonEvent,
+    initiatePurchase,
+    selectedBasePlan?.groupType,
+    selectedBasePlan?.productSkuId,
+    selectedBasePlan?.type,
+    startLoading,
+  ]);
 
-  // const onSuccessAnimationFinish = () => {
-  //   closeSuccessModal();
-  //   if (selectedBasePlan) {
-  //     setTimeout(() => {
-  //       onPaymentSuccess(
-  //         selectedBasePlan.groupType,
-  //         `You bought ${
-  //           selectedBasePlan?.labelCount === 'inf'
-  //             ? ''
-  //             : selectedBasePlan?.labelCount
-  //         } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`,
-  //         purchaseTrackerRef.current
-  //       );
-  //     }, 500);
-  //   }
-  // };
+  const [callOpenPurchaseFlow, setCallOpenPurchaseFlow] = useState(false);
+  const onPressFullCard = useCallback(async () => {
+    if (dayOfferData) {
+      openPurchaseFlow();
+    } else {
+      await refetchProduct();
+      setCallOpenPurchaseFlow(true);
+    }
+  }, [dayOfferData, openPurchaseFlow, refetchProduct]);
+
+  useEffect(() => {
+    if (callOpenPurchaseFlow && selectedBasePlan) {
+      setCallOpenPurchaseFlow(false);
+      openPurchaseFlow();
+    }
+  }, [callOpenPurchaseFlow, openPurchaseFlow, selectedBasePlan]);
+
+  const onSuccessAnimationFinish = () => {
+    closeSuccessModal();
+    if (selectedBasePlan) {
+      setTimeout(() => {
+        onPaymentSuccess(
+          selectedBasePlan.groupType,
+          `You bought ${
+            selectedBasePlan?.labelCount === 'inf'
+              ? ''
+              : selectedBasePlan?.labelCount
+          } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`,
+          purchaseTrackerRef.current
+        );
+      }, 500);
+    }
+  };
 
   return (
     <>
       <Pressable style={styles.wrapper} onPress={onPressFullCard}>
-        <FastImage
-          source={require('@images/user-profile/pip-boost.webp')}
-          style={styles.bgImage}
-        />
+        <FastImage source={{ uri: bubbleInfo.bgUrl }} style={styles.bgImage} />
         <View style={styles.innerWrapper}>
           <View style={styles.infoWrap}>
             <HighlightedText
               exactMatch
               color={colors.background.tidalGreen}
-              colorVariant="b-ultra"
-              coloredWords={infoHighlightedWords}
+              colorVariant="h4"
+              coloredWords={['1 day']}
               normalColor={colors.common.white}
-              text={infoTitle}
-              variant="b-ultra"
+              style={{ textAlign: 'center' }}
+              text={ctaTextL1}
+              variant="h4"
             />
             <StyledText style={styles.subTitle} variant="h2">
-              {`₹${priceInfo}`}
+              {price}
             </StyledText>
           </View>
           <View style={styles.timerInfo}>
@@ -442,7 +456,7 @@ const DayOfferCard = ({
         />
       </Modal>
       {/* success modal */}
-      {/* <Modal
+      <Modal
         transparent
         animationType="fade"
         visible={successModalVisivle ? hasInitiatedPurchase : false}
@@ -452,7 +466,7 @@ const DayOfferCard = ({
           ref={successLottieRef}
           onAnimationFinish={onSuccessAnimationFinish}
         />
-      </Modal> */}
+      </Modal>
       {/* loader modal */}
       <Modal
         statusBarTranslucent

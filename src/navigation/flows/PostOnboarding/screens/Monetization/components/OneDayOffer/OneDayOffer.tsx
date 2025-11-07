@@ -17,10 +17,7 @@ import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import {
-  usePaginatedShortcutMatchQuery,
-  usePurchaseDropOffMutation,
-} from '@hooks';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import { debounce } from '@utils';
 import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
@@ -35,8 +32,9 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const expiresIn = 6 * 60 * 60 * 1000;
+const expiresIn = 24 * 60 * 60 * 1000;
 
 const OneDayOffer = ({
   onTapClose,
@@ -59,7 +57,7 @@ const OneDayOffer = ({
   }, [flowName, screenDetails?.flowDetails]);
 
   const offerEndTime = useMemo(() => {
-    return expiresIn; //TODO:
+    return expiresIn;
     // return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
   }, []);
 
@@ -82,7 +80,6 @@ const OneDayOffer = ({
           if (intervalRef.current) clearInterval(intervalRef.current);
           if (!hasEnded.current) {
             hasEnded.current = true;
-            // onTimeEnd?.();
           }
           return 0;
         }
@@ -128,61 +125,69 @@ const OneDayOffer = ({
   const [currentGroupType, setCurrentGroupType] =
     useState<PurchasableGroupTypes>();
 
-  // const abExperiment = useMemo(() => {
-  //   return purchaseProducts?.abExperiment;
-  // }, [purchaseProducts?.abExperiment]);
+  const abExperiment = useMemo(() => {
+    return purchaseProducts?.abExperiment;
+  }, [purchaseProducts?.abExperiment]);
 
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
   }, [purchaseProducts?.productDetails]);
 
-  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { refetch: refetchProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+  });
+  const refetchDataCalled = useRef(false);
+  const reloadProducts = useCallback(() => {
+    if (refetchDataCalled.current) return;
+    setTimeout(() => {
+      refetchDataCalled.current = true;
+      refetchProducts();
+    }, 2000);
+  }, [refetchProducts]);
+
   const onSuccess = useCallback(() => {
     stopLoading();
     purchaseTrackerRef.current = true;
-    if (selectedBasePlan?.groupType === 'SHORTCUT_PROFILE') {
-      setTimeout(() => {
-        refetchProfiles();
-      }, 100);
-    }
+    reloadProducts();
     openSuccessModal();
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.PaymentSuccessPopup,
-    //   eventName: 'Appeared',
-    //   properties: {
-    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-    //     product_ab_exp_variant:
-    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-    //     source: flowName,
-    //     option: `${selectedBasePlan?.labelCount ?? ''} ${
-    //       selectedBasePlan?.label ?? ''
-    //     }`,
-    //     validityCount: selectedBasePlan?.validityCount ?? '',
-    //     validityType: selectedBasePlan?.validityType,
-    //     groupType: selectedBasePlan?.groupType,
-    //     price: selectedBasePlan?.price ?? 0,
-    //   },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PaymentSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        source: flowName,
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        validityCount: selectedBasePlan?.validityCount ?? '',
+        validityType: selectedBasePlan?.validityType,
+        groupType: selectedBasePlan?.groupType,
+        price: selectedBasePlan?.price ?? 0,
+        type: 'NORMAL',
+      },
+    });
   }, [
-    // abExperiment?.abExpName,
-    // abExperiment?.abExpVariant,
-    // abExperiment?.abPlatform,
-    // flowName,
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
     openSuccessModal,
-    refetchProfiles,
-    // selectedBasePlan?.abExperiment?.abExpName,
-    // selectedBasePlan?.abExperiment?.abExpVariant,
-    // selectedBasePlan?.abExperiment?.abPlatform,
+    reloadProducts,
+    selectedBasePlan?.abExperiment?.abExpName,
+    selectedBasePlan?.abExperiment?.abExpVariant,
+    selectedBasePlan?.abExperiment?.abPlatform,
     selectedBasePlan?.groupType,
-    // selectedBasePlan?.label,
-    // selectedBasePlan?.labelCount,
-    // selectedBasePlan?.price,
-    // selectedBasePlan?.validityCount,
-    // selectedBasePlan?.validityType,
+    selectedBasePlan?.label,
+    selectedBasePlan?.labelCount,
+    selectedBasePlan?.price,
+    selectedBasePlan?.validityCount,
+    selectedBasePlan?.validityType,
     stopLoading,
   ]);
 
@@ -342,35 +347,33 @@ const OneDayOffer = ({
     }
   }, [purchaseProducts]);
 
-  const callBuyButtonEvent = useCallback(
-    () => {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.ShortcutOfferScreen,
-      //   eventName: 'Buy Button',
-      //   properties: {
-      //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-      //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
-      //     screen_ab_platform: abExperiment?.abPlatform ?? '',
-      //     product_ab_exp_variant:
-      //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-      //     option: `${selectedBasePlan?.labelCount ?? ''} ${
-      //       selectedBasePlan?.label ?? ''
-      //     }`,
-      //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-      //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-      //     source: flowName,
-      //     price: selectedBasePlan?.price ?? 0,
-      //   },
-      // });
-    },
-    [
-      // abExperiment?.abExpName,
-      // abExperiment?.abExpVariant,
-      // abExperiment?.abPlatform,
-      // flowName,
-      // selectedBasePlan,
-    ]
-  );
+  const callBuyButtonEvent = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutOfferScreen,
+      eventName: 'Buy Button',
+      properties: {
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        source: flowName,
+        price: selectedBasePlan?.price ?? 0,
+        type: 'NORMAL',
+      },
+    });
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+    selectedBasePlan,
+  ]);
 
   const onPressBuyButton = async () => {
     callBuyButtonEvent();
@@ -378,66 +381,34 @@ const OneDayOffer = ({
     setCurrentGroupType(selectedBasePlan?.groupType);
     setHasInitiatedPurchase(true);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      // const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
-      // const offerIdentifier = selectedBasePlan?.offerIdentifier;
-      // const isOffer = selectedBasePlan?.isOffer;
-      // if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-      //   const offerCode = selectedBasePlan?.offerCode;
-      //   const offerType = selectedBasePlan?.offerType;
-      //   if (offerType === 'CUSTOM_CODE' && offerCode) {
-      //     Linking.openURL(
-      //       `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
-      //     );
-      //   } else if (
-      //     offerType === 'PROMOTIONAL' &&
-      //     offerIdentifier &&
-      //     offerSignatures
-      //   ) {
-      //     const iosOfferDetails = offerSignatures[offerIdentifier];
-      //     startLoading();
-      //     initiateSubscription(
-      //       productSkuId,
-      //       basePlanIdentifier,
-      //       offerIdentifier,
-      //       iosOfferDetails
-      //     );
-      //   }
-      // } else {
-      //   startLoading();
-      //   initiateSubscription(
-      //     productSkuId,
-      //     basePlanIdentifier,
-      //     offerIdentifier,
-      //     undefined
-      //   );
-      // }
+      //TODO: ADD SUBSCRIPTION FLOW IF NEEDED
     } else {
       startLoading();
       initiatePurchase(productSkuId);
     }
   };
 
-  // const firstTimeRef = useRef(true);
-  // useEffect(() => {
-  //   if (firstTimeRef.current) {
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.PremiumOfferScreen,
-  //       eventName: 'Offer Triggered',
-  //       properties: {
-  //         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-  //         screen_ab_exp_name: abExperiment?.abExpName ?? '',
-  //         screen_ab_platform: abExperiment?.abPlatform ?? '',
-  //         source: flowName,
-  //       },
-  //     });
-  //     firstTimeRef.current = false;
-  //   }
-  // }, [
-  //   abExperiment?.abExpName,
-  //   abExperiment?.abExpVariant,
-  //   abExperiment?.abPlatform,
-  //   flowName,
-  // ]);
+  const firstTimeRef = useRef(true);
+  useEffect(() => {
+    if (firstTimeRef.current) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Screen Opened',
+        properties: {
+          screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+          screen_ab_exp_name: abExperiment?.abExpName ?? '',
+          screen_ab_platform: abExperiment?.abPlatform ?? '',
+          source: flowName,
+        },
+      });
+      firstTimeRef.current = false;
+    }
+  }, [
+    abExperiment?.abExpName,
+    abExperiment?.abExpVariant,
+    abExperiment?.abPlatform,
+    flowName,
+  ]);
 
   useEffect(() => {
     if (selectedBasePlan === undefined && baseplans.length > 0) {
@@ -447,7 +418,6 @@ const OneDayOffer = ({
 
   const buttonLabel = useMemo(() => {
     return purchaseProducts?.templateDetails?.otherMeta?.offerDetailsText ?? '';
-    // return 'Boost 1 full day for ₹79';
     // return `${
     //   selectedBasePlan?.labelCount === 'inf' ? '' : selectedBasePlan?.labelCount
     // } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`;
@@ -481,8 +451,12 @@ const OneDayOffer = ({
           />
           <FastImage
             resizeMode="contain"
-            source={require('@images/user-profile/boost-hrs.webp')}
             style={styles.justForYou}
+            source={{
+              uri:
+                purchaseProducts?.templateDetails.otherMeta.productAssetUrl ??
+                '',
+            }}
           />
           <View style={styles.timerWrapper}>
             <CircularTimer

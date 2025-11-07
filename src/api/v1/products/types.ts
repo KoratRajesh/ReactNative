@@ -242,6 +242,16 @@ export type ProfileLandingConfigRaw = {
     offer_expires_at: number;
     offer_type: string;
   };
+  boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
+};
+
+export type Boost1DayOfferBubbleMetaRaw = {
+  show: boolean;
+  bg_url: string;
+  offer_expires_at: number;
+  cta_text_l1: string;
+  price: string;
+  flow: string;
 };
 
 export type FlowScreenProductsResponseRaw = {
@@ -325,6 +335,8 @@ export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;
 export type TemplateDetails = CamelCasedPropertiesDeep<TemplateDetailsRaw>;
 export type TemplateProductsDetails =
   CamelCasedPropertiesDeep<TemplateProductsDetailsRaw>;
+export type Boost1DayOfferBubbleMeta =
+  CamelCasedPropertiesDeep<Boost1DayOfferBubbleMetaRaw>;
 
 export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
   FetchFlowProductsRawResponse['data']
