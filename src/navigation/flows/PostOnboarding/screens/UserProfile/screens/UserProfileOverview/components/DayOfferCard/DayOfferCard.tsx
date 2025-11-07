@@ -83,12 +83,14 @@ const DayOfferCard = ({
     }
   }, [baseplans, selectedBasePlan]);
 
-  const [remainingTime, setRemainingTime] = useState(offerExpiresAt);
+  const [remainingTime, setRemainingTime] = useState(
+    offerExpiresAt * 1000 - Date.now()
+  );
   const intervalRef = useRef<number | null>(null);
   const hasEnded = useRef(false);
 
   useEffect(() => {
-    setRemainingTime(offerExpiresAt);
+    setRemainingTime(offerExpiresAt * 1000 - Date.now());
     hasEnded.current = false;
   }, [offerExpiresAt]);
 

@@ -128,7 +128,7 @@ import {
   useInterventionFirebaseListener,
   useInterventionQueue,
   useToPokeProfiles,
-  // useFetchOneDayOffer,
+  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -487,11 +487,15 @@ const PostOnboardingFlow = () => {
   const [dayOfferData, setDayOfferData] = useState<
     FetchFlowProductsResponse | undefined
   >(undefined);
-  // const { data: oneDayOffer } = useFetchOneDayOffer(); //TODO: remove after testing
+  const { refetch: refetchProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+    enabled: false,
+  });
   const showDayOfferModal = useCallback(
     async (interventionData: Intervention) => {
       const other_meta = interventionData.modal_meta.other_meta;
       if (other_meta) {
+        refetchProducts();
         const {
           flow_details,
           is_ios_subscription_offers_enabled,
