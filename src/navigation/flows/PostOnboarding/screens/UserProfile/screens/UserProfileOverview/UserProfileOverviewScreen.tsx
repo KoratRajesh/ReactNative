@@ -65,7 +65,7 @@ import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFil
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import type { Props } from './types';
+import type { Props, SessionLevelInfo } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
@@ -604,8 +604,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
 
   const isCloseByUser =
-    queryClient.getQueryData<boolean>(QueryKeyGenerator.SessionLevelInfo()) ??
-    false;
+    queryClient.getQueryData<SessionLevelInfo>(
+      QueryKeyGenerator.SessionLevelInfo()
+    )?.isCloseDayOffer ?? false;
   const [showDayOfferCard, setShowDayOfferCard] = useState(false);
 
   const refetchDataCalled = useRef(false);
@@ -662,7 +663,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onDismissDayOffer = useCallback(() => {
     setShowDayOfferCard(false);
-    queryClient.setQueryData(QueryKeyGenerator.SessionLevelInfo(), true);
+    queryClient.setQueryData<SessionLevelInfo>(
+      QueryKeyGenerator.SessionLevelInfo(),
+      (prev) => ({
+        ...(prev ?? {}),
+        isCloseDayOffer: true,
+      })
+    );
   }, [queryClient]);
 
   return (
