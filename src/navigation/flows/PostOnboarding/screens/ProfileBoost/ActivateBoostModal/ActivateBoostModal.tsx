@@ -128,6 +128,8 @@ const ActivateBoostModal = ({
                   eventName: 'Activate Boost',
                   properties: {
                     source,
+                    validityType: 'hour',
+                    validityCount: total1DayBoost > 0 ? '24' : '6',
                   },
                 });
                 boostProfile({});

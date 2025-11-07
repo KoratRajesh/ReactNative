@@ -517,6 +517,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Boost Profile',
         properties: {
           isActive: true,
+          validityType: 'hour',
+          validityCount: total1DayBoost > 0 ? '24' : '6',
         },
       });
     } else {
@@ -530,6 +532,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Boost Profile',
         properties: {
           isActive: false,
+          validityType: 'hour',
+          validityCount: total1DayBoost > 0 ? '24' : '6',
         },
       });
     }
