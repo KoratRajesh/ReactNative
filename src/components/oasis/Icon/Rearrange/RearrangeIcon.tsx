@@ -2,6 +2,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { ColorValue } from 'react-native';
 import { colors } from '@foundation';
+import React from 'react';
 
 const RearrangeIcon = ({
   color = colors.common.white,
@@ -22,4 +23,4 @@ const RearrangeIcon = ({
   );
 };
 
-export default RearrangeIcon;
+export default React.memo(RearrangeIcon);

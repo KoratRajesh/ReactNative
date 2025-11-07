@@ -1,7 +1,7 @@
 import { BottomSheet, BottomSheetRef } from '@components';
 import { L1ReasonSheet, L2ReasonSheet, OtherReasonSheet } from './components';
 import { Props, ReportSheetRef } from './types';
-import {
+import React, {
   forwardRef,
   useCallback,
   useImperativeHandle,
@@ -119,4 +119,4 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
   }
 );
 
-export default ReportProfileSheets;
+export default React.memo(ReportProfileSheets);

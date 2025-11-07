@@ -1,6 +1,7 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 
 const ListIcon = ({ color = colors.primary.yaleBlue }: Props) => (
   <Svg fill="none" height={20} viewBox="0 0 20 20" width={20}>
@@ -45,4 +46,4 @@ const ListIcon = ({ color = colors.primary.yaleBlue }: Props) => (
     />
   </Svg>
 );
-export default ListIcon;
+export default React.memo(ListIcon);

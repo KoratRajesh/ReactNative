@@ -2,6 +2,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { ColorValue } from 'react-native';
 import { colors } from '@foundation';
+import React from 'react';
 
 const ReloadIcon = ({
   color = colors.common.white,
@@ -29,4 +30,4 @@ const ReloadIcon = ({
   );
 };
 
-export default ReloadIcon;
+export default React.memo(ReloadIcon);

@@ -14,6 +14,8 @@ export enum StorageKeys {
   AuthTokenExpiryTime = 'AuthTokenExpiryTime',
   RotateRefreshToken = 'RotateRefreshToken',
   RefreshTokenExpiryTime = 'RefreshTokenExpiryTime',
+  UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY = 'UpdatePrefrencesOnServerPayload',
+  AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
 }
 
 export enum UserInfoStorageKeys {
@@ -87,7 +89,5 @@ export enum MetaInfoStorageKeys {
   NotifyMeOnOutOfShortcuts = 'meta.NotifyMeOnOutOfShortcuts',
   isEligibleForShortcut = 'meta.isEligibleForShortcut',
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
-  AiComplimentNudgeSheet = 'meta.AiComplimentNudgeSheet',
-  AiComplimentProfileInfo = 'meta.AiComplimentProfileInfo',
-  AiComplimentClickedProfiles = 'meta.AiComplimentClickedProfiles',
+  MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
 }

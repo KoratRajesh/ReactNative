@@ -1,5 +1,6 @@
 import { Props } from '../types';
 import { colors, dimensions } from '@foundation';
+import React from 'react';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 
 const BotIcon = ({
@@ -77,4 +78,4 @@ export const NewBotIcon = ({ color = colors.primary.yaleBlue }: Props) => {
     </Svg>
   );
 };
-export default BotIcon;
+export default React.memo(BotIcon);

@@ -20,9 +20,13 @@ import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const authToken = useAuth((auth) => auth.token);
   const headerStyle = { top: Math.max(dimensions[14], top) };
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[8], bottom),
+    paddingTop: Math.max(top, dimensions[14]),
+  };
   const [isMuted, setIsMuted] = useState(false);
   const { media } = route.params;
   const isVideo = media.type === 'video';
@@ -62,7 +66,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
   return (
     <View
-      style={styles.wrapper}
+      style={[styles.wrapper, wrapperStyle]}
       onTouchStart={(e) => (touchY.current = e.nativeEvent.pageY)}
       onTouchEnd={(e) => {
         if (touchY.current - e.nativeEvent.pageY < -20) {
@@ -121,7 +125,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <TopNavIconButton
           icon={
             <CrossIcon
-              color={colors.primary.yaleBlue}
+              color={colors.common.white}
               size={dimensions[5]}
               strokeWidth={2}
             />

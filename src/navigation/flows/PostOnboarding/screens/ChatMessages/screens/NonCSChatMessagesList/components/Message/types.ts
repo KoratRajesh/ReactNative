@@ -14,9 +14,9 @@ interface Props {
   selfUserId: number;
   avatarUrl: string;
   isDeletedChatroom?: boolean;
-  onClickAppAction: (action: string) => void;
+  onClickAppAction?: (action: string) => void;
   onPressReply: () => void;
-  onRetry: () => Promise<void>;
+  onRetry?: () => Promise<void>;
   isAIBotChatroom?: boolean;
   onPressFeedback?: () => void;
   onReportProfile?: (messageId: string) => void;

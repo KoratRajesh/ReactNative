@@ -11,6 +11,7 @@ const CameraCaptureScreen = ({ navigation, route }: Props) => {
   };
   return (
     <CameraCaptureWrapper
+      compress={route.params.compress}
       navigateToPrevScreen={navigateToPrevScreen}
       onTakePhoto={onCameraCapture}
     />

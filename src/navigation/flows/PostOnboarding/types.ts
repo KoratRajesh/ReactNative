@@ -188,8 +188,9 @@ type PostOnboardingFlowStackParamList = {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
+    freestyleCrop?: boolean;
   };
-  CameraCapture: { callback: (uri: string) => void };
+  CameraCapture: { callback: (uri: string) => void; compress?: number };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 

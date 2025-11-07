@@ -5,6 +5,7 @@ import { Props } from '../types';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
 import { View } from 'react-native';
 import Show from '@components/oasis/Show';
+import React from 'react';
 
 const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
   const { data } = usePaginatedMemeInsightsQuery({
@@ -72,4 +73,4 @@ const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
   );
 };
 
-export default InsightIcon;
+export default React.memo(InsightIcon);

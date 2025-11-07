@@ -1,5 +1,6 @@
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Circle, Line } from 'react-native-svg';
 
 const Disable = ({ color = colors.primary.blueShadesBlue_4 }: Props) => (
@@ -17,4 +18,4 @@ const Disable = ({ color = colors.primary.blueShadesBlue_4 }: Props) => (
     />
   </Svg>
 );
-export default Disable;
+export default React.memo(Disable);

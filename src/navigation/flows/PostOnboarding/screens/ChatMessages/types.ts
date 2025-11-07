@@ -33,7 +33,10 @@ type InternalChatMessagesScreenStackParamList = {
     messageList: CsNotifMessage[];
     showMailBlocker?: boolean;
   };
-  MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
+  MediaCaption: {
+    localImage: string;
+    onSubmitCaption: (_imagePath: string, text: string) => void;
+  };
   MessageMedia: { media: Media<'image'> | Media<'video'> | Media<'image/b64'> };
   NonCSChatMessagesList: {
     chatRoomId: string;

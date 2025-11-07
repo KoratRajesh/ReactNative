@@ -33,8 +33,13 @@ const useCSChatRoomIdQuery = <T = ChatRoomId>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
-      const chatRoomId = await getCSChatRoomId({
+      let chatRoomId = primitiveStorage.getString(
+        MetaInfoStorageKeys.CSChatRoomId
+      );
+      if (chatRoomId) {
+        return chatRoomId;
+      }
+      chatRoomId = await getCSChatRoomId({
         authToken,
       });
       setTimeout(

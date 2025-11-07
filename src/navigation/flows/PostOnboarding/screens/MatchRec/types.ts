@@ -12,3 +12,8 @@ export type Props = CompositeScreenProps<
 export type MatchSuggestionScreenNavigationProp = Props['navigation'];
 
 export type MatchWidget = CamelCasedPropertiesDeep<MatchWidgetRaw>;
+
+export let isMatchRecNudgeShown = false;
+export const setMatchRecNudgeShown = (value: boolean) => {
+  isMatchRecNudgeShown = value;
+};

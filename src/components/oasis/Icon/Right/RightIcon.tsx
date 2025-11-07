@@ -1,6 +1,7 @@
 import { Props } from '../types';
 import { colors } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
+import React from 'react';
 
 const RightIcon = ({ color = colors.primary.blueShadesBlue_4 }: Props) => (
   <Svg fill="none" height={16} viewBox="0 0 16 16" width={16}>
@@ -13,4 +14,4 @@ const RightIcon = ({ color = colors.primary.blueShadesBlue_4 }: Props) => (
     />
   </Svg>
 );
-export default RightIcon;
+export default React.memo(RightIcon);

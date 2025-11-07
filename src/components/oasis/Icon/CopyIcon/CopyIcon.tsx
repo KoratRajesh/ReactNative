@@ -1,10 +1,11 @@
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 const CopyIcon = ({
   color = colors.typography.vampireBlack,
   strokeWidth = 1.6,
-  size = 20
+  size = 20,
 }) => {
   return (
     <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
@@ -26,4 +27,4 @@ const CopyIcon = ({
   );
 };
 
-export default CopyIcon;
+export default React.memo(CopyIcon);

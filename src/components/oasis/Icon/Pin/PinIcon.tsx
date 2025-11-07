@@ -10,6 +10,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const PinIcon = ({
   color = colors['vampireBlack'],
@@ -38,4 +39,4 @@ const IconPath = ({ color, strokeWidth = 1.6, fillColor }: Props) => {
   );
 };
 
-export default PinIcon;
+export default React.memo(PinIcon);

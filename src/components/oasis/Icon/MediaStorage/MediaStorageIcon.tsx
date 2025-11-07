@@ -1,4 +1,5 @@
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const MediaStorage = (props) => {
@@ -44,4 +45,4 @@ const MediaStorage = (props) => {
   );
 };
 
-export default MediaStorage;
+export default React.memo(MediaStorage);

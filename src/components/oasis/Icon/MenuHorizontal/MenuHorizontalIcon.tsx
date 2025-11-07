@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -139,4 +140,4 @@ const AnimatedCircles = () => {
   );
 };
 
-export default MenuHorizontalIcon;
+export default React.memo(MenuHorizontalIcon);

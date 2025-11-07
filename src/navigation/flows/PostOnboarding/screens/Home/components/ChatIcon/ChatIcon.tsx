@@ -37,10 +37,11 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-
-  const { data: csChatroomId } = useCSChatRoomIdQuery();
-
+  const { data: csChatroomId } = useCSChatRoomIdQuery({});
   useEffect(() => {
+    if (!csChatroomId) {
+      return;
+    }
     const query = firestore()
       .collection('support-chatrooms_v2')
       .doc(csChatroomId);
@@ -115,7 +116,6 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   const lineFillColor = !isActive
     ? colors.greenShades.gShadesGreen_4
     : colors.primary.yaleBlue;
-
   return (
     <View style={{ aspectRatio: 1, width: dimensions[6] }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">

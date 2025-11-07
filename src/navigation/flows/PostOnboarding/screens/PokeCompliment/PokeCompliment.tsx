@@ -238,6 +238,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male',
+          otherUserId: localMatch?.otherUserProfile.userId,
         },
       });
     }
@@ -338,6 +339,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
             source: 'Profilerec Poke',
+            otherUserId: localMatch?.otherUserProfile.userId,
           },
         });
       }

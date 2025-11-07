@@ -7,6 +7,7 @@ import Show from '../../Show';
 import { View } from 'react-native';
 import { animatedIconPropAdapter } from '@utils';
 import { useAnimatedIconColor } from '@providers';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -89,4 +90,4 @@ const AnimatedIconPath = ({ fillColor }: AnimatedPathProps) => {
   );
 };
 
-export default HeartIcon;
+export default React.memo(HeartIcon);

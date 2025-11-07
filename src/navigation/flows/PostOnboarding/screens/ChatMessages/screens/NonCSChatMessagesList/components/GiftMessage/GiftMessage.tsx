@@ -6,7 +6,7 @@ import { colors } from '@foundation';
 import { useAppAssets } from '@hooks';
 
 import { Props } from './types';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 
 const GiftMessage = ({ content }: Props) => {
   const { data: floating_gift = '' } = useAppAssets({
@@ -38,4 +38,4 @@ const GiftMessage = ({ content }: Props) => {
   );
 };
 
-export default GiftMessage;
+export default React.memo(GiftMessage);

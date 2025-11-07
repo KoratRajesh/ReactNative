@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { IconPathProps, Props } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -74,4 +75,4 @@ const AnimatedIconPath = ({ fillColor = colors.common.transparent }) => {
   );
 };
 
-export default ReportIcon;
+export default React.memo(ReportIcon);

@@ -4,6 +4,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const UnpinIcon = ({
   color = colors.primary.yaleBlue,
@@ -40,4 +41,4 @@ const UnpinIcon = ({
   );
 };
 
-export default UnpinIcon;
+export default React.memo(UnpinIcon);

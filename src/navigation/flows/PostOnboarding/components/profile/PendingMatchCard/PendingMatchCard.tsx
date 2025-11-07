@@ -60,14 +60,18 @@ import {
 import { ActionModal } from './components';
 import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import {
+  isMatchRecNudgeShown,
+  MatchSuggestionScreenNavigationProp,
+  setMatchRecNudgeShown,
+} from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { PaymentInvoiceModal } from '../../monetization';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
-import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
@@ -137,6 +141,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       select: (data) => data.showPositiveReactionNudge,
     });
 
+    const { data: config } = useFetchInitData();
     const recentMatches = useMemo(() => {
       if (!syCacheData?.recentMatches) return [];
       return syCacheData.recentMatches;
@@ -147,9 +152,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       return (
         data.otherUserProfile.gender === 'Female' &&
         userDetails?.gender === 'Male' &&
-        matchType === 'pending'
+        matchType === 'pending' &&
+        (config?.isAiComplimentEnabled ?? false)
       );
-    }, [data.otherUserProfile.gender, matchType, userDetails?.gender]);
+    }, [
+      config?.isAiComplimentEnabled,
+      data.otherUserProfile.gender,
+      matchType,
+      userDetails?.gender,
+    ]);
     const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
     const onTapUseAiCompliment = () => {
       aiComplimentGuideSheetRef.current?.dismiss();
@@ -223,6 +234,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
+    const { isNudgeEligible, markNudgeShown, skipProfileForType } =
+      useMatchRecEligibleNudgeTrigger();
     const onPaymentSuccess = useCallback(
       (
         type: PurchasableGroupTypes | '',
@@ -234,13 +247,25 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setInvoiceTitle(label);
         } else {
           const isEligible = checkForSubscriptionOfferEligibility();
+          const canShowSupervibeDropOffer =
+            !isMatchRecNudgeShown &&
+            isNudgeEligible(
+              'DROP_OFF_OFFER_SUPERVIBE',
+              data.otherUserProfile.userId
+            );
           if (
+            canShowSupervibeDropOffer &&
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
             !purchasedItemsDetails?.hasPremium &&
             isIosSubscriptionOffersEnabled &&
             isEligible
           ) {
+            setMatchRecNudgeShown(true);
+            markNudgeShown(
+              'DROP_OFF_OFFER_SUPERVIBE',
+              data.otherUserProfile.userId
+            );
             setTimeout(() => {
               navigate('PremiumDiscount', {
                 groupType: 'SUPERLIKE',
@@ -257,6 +282,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
         isIosSubscriptionOffersEnabled,
+        isNudgeEligible,
+        markNudgeShown,
         navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,
@@ -312,10 +339,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               groupType === 'SUPERLIKE'
                 ? 'Profilerec Supervibes'
                 : 'Profilerec Compliments',
+            otherUserId: data.otherUserProfile.userId,
           },
         });
       },
-      [navigate, onPaymentSuccess]
+      [data.otherUserProfile.userId, navigate, onPaymentSuccess]
     );
 
     const logMatchEvent = useCallback(
@@ -388,22 +416,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
-    const { canShowNudge, markNudgeShown, markAiButtonClicked } =
-      useAiComplimentNudgeSheet();
+
     const onCloseComplimentScreen = useCallback(() => {
-      if (data.otherUserProfile.gender === 'Female' && variant === 'green') {
-        const showModal = canShowNudge(data.otherUserProfile.userId);
+      if (showAICompliment) {
+        const showModal =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
         if (showModal) {
-          markNudgeShown();
+          setMatchRecNudgeShown(true);
+          markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
           aiComplimentGuideSheetRef.current?.present();
         }
       }
     }, [
-      canShowNudge,
-      data.otherUserProfile.gender,
+      isNudgeEligible,
+      showAICompliment,
       data.otherUserProfile.userId,
       markNudgeShown,
-      variant,
     ]);
 
     const complimentMatch = (fromAi: boolean) => {
@@ -411,7 +440,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         if (onPressCompliment) onPressCompliment();
       } else {
         if (showAICompliment) {
-          markAiButtonClicked(data.otherUserProfile.userId);
+          skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
         }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
@@ -562,7 +591,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, [matchRecBottomSheetRef]);
 
     const freeComplimentAddedSheetRef = useRef<BottomSheetRef>(null);
-    const { data: config } = useFetchInitData();
     const { mutate: initData } = useInitDataMutation();
 
     const showHeader = useMemo(() => {
