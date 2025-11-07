@@ -28,6 +28,7 @@ const PrimaryButton = ({
   textColor,
   borderWidth,
   customChild,
+  wrapperStyle,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -101,6 +102,7 @@ const PrimaryButton = ({
         styles.wrapper,
         styles[`${size}Wrapper`],
         { borderWidth: borderWidthMap[size] },
+        wrapperStyle || {},
       ]}
       onPress={onPress}
       onPressIn={flattenButton}

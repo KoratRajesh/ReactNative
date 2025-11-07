@@ -1,5 +1,10 @@
 import { JSX, ReactNode } from 'react';
-import { AccessibilityProps, ColorValue } from 'react-native';
+import {
+  AccessibilityProps,
+  ColorValue,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import type colorSchemes from './colorSchemes';
 
 type ButtonSize = 'xl' | 'lg' | 'md' | 'm2' | 'sm' | 'mdStreach';
@@ -20,6 +25,7 @@ interface Props extends AccessibilityProps {
   progressDuration?: number;
   onTick?: (remaining: number) => void;
   onTimerEnd?: () => void;
+  wrapperStyle?: StyleProp<ViewStyle>;
 }
 
 export type { ButtonSize, Props };

@@ -12,6 +12,7 @@ const colors = {
     black_rgba: 'rgba(5, 5, 5, 0.5)',
     white_50: '#FFFFFF80',
     black_20: '#05050515',
+    whiteLight: '#DEEDF73D',
   },
   others: {
     paleBlue: '#D9EEFB',

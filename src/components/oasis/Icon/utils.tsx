@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import React from 'react';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 export const CropIcon = React.memo(
   ({ height = 16, width = 16 }: { height: number; width: number }) => {
@@ -135,3 +135,16 @@ export const MikeOff = React.memo(
     );
   }
 );
+
+export const ActiveTagIcon = ({ size = 10 }) => {
+  return (
+    <Svg fill="none" height={size} viewBox="0 0 10 10" width={size}>
+      <Path
+        d="M0 5C0 2.23858 2.23858 0 5 0C7.76142 0 10 2.23858 10 5C10 7.76142 7.76142 10 5 10C2.23858 10 0 7.76142 0 5Z"
+        fill="#AFEBCE"
+        fillOpacity="0.2"
+      />
+      <Circle cx="4.99995" cy="5.00001" fill="#20905A" r="2.77778" />
+    </Svg>
+  );
+};
