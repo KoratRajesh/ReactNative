@@ -17,10 +17,17 @@ import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Animated,
   Dimensions,
+  FlatList,
   GestureResponderEvent,
   Image,
   ImageBackground,
@@ -59,6 +66,20 @@ const ChatScreen = () => {
     gender === 'Male' ? PERSONA_SCREEN_DATA_MALE : PERSONA_SCREEN_DATA_FEMALE;
   const selectedAgent = personaScreenData[selectedAgentIndex];
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+
+  // Create message data for FlatList
+  const messageData = useMemo(
+    () =>
+      Array(10)
+        .fill(0)
+        .map((_, index) => ({
+          id: index.toString(),
+          text: `sdhjsdj dsjksdjksdds dsjksdjds ${index}`,
+          isBotMessage: index % 2 === 0, //TODO amir change this
+        })),
+    []
+  );
+
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
       Toast.show({
@@ -77,24 +98,145 @@ const ChatScreen = () => {
       });
     });
     return () => {
-      EventRegister.rm(listener);
+      if (typeof listener === 'string') {
+        EventRegister.rm(listener);
+      }
     };
   }, []);
+
   const handleSubmitFeedback = useCallback((feedbacks: string[]) => {
     if (feedbacks.length === 1 && feedbacks[0] === 'Other') {
       setTimeout(() => {
         piAccuracyFeedbackSheetRef.current?.present();
       }, 1000);
-      return;
+    } else {
+      Toast.show({
+        type: 'successToast',
+        text1: `Feedback submitted!`,
+        text2: 'Thanks for helping us improve',
+      });
+      //todo amir send feeedback to mix pannel
     }
-    //todo amir send feeedback to mix pannel
     feedbackBottomSheetRef.current?.dismiss();
   }, []);
   const submitCustomFeedback = useCallback((feedback: string) => {
     piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback submitted!`,
+      text2: 'Thanks for helping us improve',
+    });
     console.log('feedbck', feedback);
     //todo amir send feedback to mix pannel
   }, []);
+
+  const handleLongPress = useCallback(
+    (
+      message: { text: string },
+      isBotMessage: boolean,
+      event: GestureResponderEvent,
+      layout: {
+        width: number;
+        height: number;
+        pageX: number;
+        pageY: number;
+      }
+    ) => {
+      navigation.navigate('SelectedMessage', {
+        message,
+        coordinates: { pageX: layout.pageX, pageY: layout.pageY },
+        isSentBySelf: !isBotMessage,
+        height: layout.height,
+        width: layout.width,
+      });
+    },
+    [navigation]
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: typeof messageData[number] }) => {
+      const message = { text: item.text };
+
+      const onLongPress = (
+        event: GestureResponderEvent,
+        layout: {
+          width: number;
+          height: number;
+          pageX: number;
+          pageY: number;
+        }
+      ) => {
+        handleLongPress(message, item.isBotMessage, event, layout);
+      };
+
+      if (item.isBotMessage) {
+        return <RenderBotMessage message={message} onLongPress={onLongPress} />;
+      }
+      return (
+        <View style={{ flexDirection: 'row-reverse' }}>
+          <RenderUSerMessage message={message} onLongPress={onLongPress} />
+        </View>
+      );
+    },
+    [handleLongPress]
+  );
+
+  const ListHeaderComponent = useCallback(
+    () => (
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: dimensions[4],
+          margin: dimensions[4],
+        }}
+      >
+        <FastImage
+          source={{ uri: selectedAgent.agentImage }}
+          style={{
+            width: dimensions[20],
+            height: dimensions[20],
+            borderRadius: borderRadii.full,
+          }}
+        />
+        <View style={{ marginTop: dimensions[4] }}>
+          <StyledText
+            style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
+            variant="h2"
+          >
+            Hi, {userName}
+          </StyledText>
+          <StyledText style={{ textAlign: 'center' }} variant="b2">
+            {selectedAgent.detailedDescription}
+          </StyledText>
+        </View>
+        <View
+          style={{
+            paddingHorizontal: dimensions[4],
+            paddingVertical: dimensions[1],
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: colors.background.white,
+            marginTop: dimensions[3],
+          }}
+        >
+          <InfoIcon color={colors.typography.onyx} size={16} />
+          <StyledText
+            variant="c1-m"
+            style={{
+              marginLeft: dimensions[2],
+              color: colors.typography.onyx,
+            }}
+          >
+            This AI can make mistakes. Check important info
+          </StyledText>
+        </View>
+      </View>
+    ),
+    [selectedAgent, userName]
+  );
+
+  const keyExtractor = useCallback((item: { id: string }) => item.id, []);
   return (
     <View style={{ flex: 1 }}>
       <View
@@ -135,109 +277,23 @@ const ChatScreen = () => {
         source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
         style={{ width: WINDOW_WIDTH, flex: 1 }}
       >
-        <ScrollView
+        <FlatList<typeof messageData[number]>
+          inverted
+          removeClippedSubviews
+          ListFooterComponent={ListHeaderComponent}
+          data={messageData}
+          initialNumToRender={10}
+          keyExtractor={keyExtractor}
+          maxToRenderPerBatch={10}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+          updateCellsBatchingPeriod={50}
+          windowSize={10}
           contentContainerStyle={{
-            paddingTop: WINDOW_HEIGHT / 4,
-            paddingBottom: dimensions[20],
+            paddingTop: dimensions[30],
+            paddingBottom: WINDOW_HEIGHT / 4,
           }}
-        >
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: dimensions[4],
-              margin: dimensions[4],
-            }}
-          >
-            <FastImage
-              source={{ uri: selectedAgent.agentImage }}
-              style={{
-                width: dimensions[20],
-                height: dimensions[20],
-                borderRadius: borderRadii.full,
-              }}
-            />
-            <View style={{ marginTop: dimensions[4] }}>
-              <StyledText
-                style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
-                variant="h2"
-              >
-                Hi, {userName}
-              </StyledText>
-              <StyledText style={{ textAlign: 'center' }} variant="b2">
-                {selectedAgent.detailedDescription}
-              </StyledText>
-            </View>
-            <View
-              style={{
-                paddingHorizontal: dimensions[4],
-                paddingVertical: dimensions[1],
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: colors.background.white,
-                marginTop: dimensions[3],
-              }}
-            >
-              <InfoIcon color={colors.typography.onyx} size={16} />
-              <StyledText
-                variant="c1-m"
-                style={{
-                  marginLeft: dimensions[2],
-                  color: colors.typography.onyx,
-                }}
-              >
-                This AI can make mistakes. Check important info
-              </StyledText>
-            </View>
-          </View>
-          {Array(10)
-            .fill(0)
-            .map((_, index) => {
-              const isBotMessage = index % 2 === 0; //TOOD amir change this
-              const message = {
-                text: `sdhjsdj dsjksdjksdds dsjksdjds ${index}`,
-              };
-
-              const handleLongPress = (
-                event: GestureResponderEvent,
-                layout: {
-                  width: number;
-                  height: number;
-                  pageX: number;
-                  pageY: number;
-                }
-              ) => {
-                navigation.navigate('SelectedMessage', {
-                  message,
-                  coordinates: { pageX: layout.pageX, pageY: layout.pageY },
-                  isSentBySelf: !isBotMessage,
-                  height: layout.height,
-                  width: layout.width,
-                });
-              };
-
-              if (isBotMessage) {
-                return (
-                  <RenderBotMessage
-                    key={`bot-${message.text}-${index.toString()}`}
-                    message={message}
-                    onLongPress={handleLongPress}
-                  />
-                );
-              }
-              return (
-                <View
-                  key={`user-${message.text}-${index.toString()}`}
-                  style={{ flexDirection: 'row-reverse' }}
-                >
-                  <RenderUSerMessage
-                    message={message}
-                    onLongPress={handleLongPress}
-                  />
-                </View>
-              );
-            })}
-        </ScrollView>
+        />
         <FooterComponent />
       </ImageBackground>
       <BottomSheet ref={feedbackBottomSheetRef}>

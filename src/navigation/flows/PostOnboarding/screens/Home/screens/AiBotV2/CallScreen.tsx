@@ -224,8 +224,8 @@ const CallScreenContent = () => {
 
     const showPermissionDeniedAlert = () => {
       Alert.alert(
-        'Microphone Permission Required',
-        'This feature requires microphone access. Please enable it in your device settings to continue.',
+        'Microphone access required',
+        'You must enable microphone access in your settings for voice recognition features',
         [
           {
             text: 'Cancel',
@@ -237,7 +237,7 @@ const CallScreenContent = () => {
             },
           },
           {
-            text: 'Open Settings',
+            text: 'Settings',
             onPress: async () => {
               if (Platform.OS === 'ios') {
                 await Linking.openURL('app-settings:');

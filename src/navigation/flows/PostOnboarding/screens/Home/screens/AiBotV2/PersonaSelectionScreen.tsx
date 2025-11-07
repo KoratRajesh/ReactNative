@@ -10,7 +10,10 @@ import {
   Animated,
   Dimensions,
   Image,
+  LayoutAnimation,
+  Platform,
   TouchableOpacity,
+  UIManager,
   View,
 } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -21,6 +24,13 @@ import {
   PERSONA_SCREEN_DATA_MALE,
 } from './constants';
 import { AIBotV2StackParamList } from './types';
+
+// Enable LayoutAnimation on Android
+if (Platform.OS === 'android') {
+  if (UIManager.setLayoutAnimationEnabledExperimental) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
+}
 const window = Dimensions.get('window');
 const HEADER_LINEAR_GRADIENT_PROPS = {
   colors: ['#032235', '#093B5D'],
@@ -32,6 +42,7 @@ const PersonaSelectionScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
+  const [displayTextIndex, setDisplayTextIndex] = useState<number>(0);
   const { data: userData } = useUserDetailsQuery();
   const { top } = useSafeAreaInsets();
   const gender = userData?.gender;
@@ -40,15 +51,47 @@ const PersonaSelectionScreen = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
 
   const translateXAnim = useRef(new Animated.Value(0)).current;
+  const textOpacityAnim = useRef(new Animated.Value(1)).current;
 
+  // Animate text container width when text changes
   useEffect(() => {
-    Animated.spring(translateXAnim, {
-      toValue: -selectedAgentIndex * (44 + dimensions[6]), // item width + gap
-      useNativeDriver: true,
-      damping: 20,
-      stiffness: 120,
-    }).start();
-  }, [selectedAgentIndex, translateXAnim]);
+    LayoutAnimation.configureNext(
+      LayoutAnimation.create(
+        200,
+        LayoutAnimation.Types.easeInEaseOut,
+        LayoutAnimation.Properties.scaleXY
+      )
+    );
+  }, [displayTextIndex]);
+
+  const handleProgressChange = useCallback(
+    (_offsetProgress: number, absoluteProgress: number) => {
+      // Calculate translateX based on carousel progress for images
+      const translateValue = -absoluteProgress * (44 + dimensions[6]); // item width + gap
+      translateXAnim.setValue(translateValue);
+
+      // Calculate text opacity and which text to show based on scroll progress
+      const currentIndex = Math.floor(absoluteProgress);
+      const fractionalProgress = absoluteProgress - currentIndex;
+
+      if (fractionalProgress < 0.5) {
+        // First half of transition: show current text, fade out
+        setDisplayTextIndex(currentIndex);
+        const opacity = 1 - fractionalProgress * 2; // Goes from 1 to 0
+        textOpacityAnim.setValue(opacity);
+      } else {
+        // Second half of transition: show next text, fade in
+        const nextIndex = Math.min(
+          currentIndex + 1,
+          personaScreenData.length - 1
+        );
+        setDisplayTextIndex(nextIndex);
+        const opacity = (fractionalProgress - 0.5) * 2; // Goes from 0 to 1
+        textOpacityAnim.setValue(opacity);
+      }
+    },
+    [translateXAnim, textOpacityAnim, personaScreenData.length]
+  );
   const renderItem = ({ item, index }) => {
     return (
       <View
@@ -169,46 +212,56 @@ const PersonaSelectionScreen = () => {
           <OutlinedText>Choose your AI companion</OutlinedText>
         </View>
         <View>
-          <Animated.View
-            style={{
-              paddingLeft: Dimensions.get('window').width / 2.35,
-              flexDirection: 'row',
-              gap: dimensions[6],
-              transform: [{ translateX: translateXAnim }],
-            }}
-          >
-            {personaScreenData.map((data, index) => {
-              return (
-                <TouchableOpacity
-                  key={data.agentIcon + index.toString()}
-                  style={
-                    index == selectedAgentIndex
-                      ? {
-                          padding: dimensions[1],
-                          borderWidth: 1.6,
-                          borderColor: colors.background.tidalGreen,
-                          borderRadius: borderRadii.full,
-                          transform: [{ scale: 1.1 }],
-                        }
-                      : {}
-                  }
-                  onPress={() => {
-                    setSelectedAgentIndex(index);
-                    carouselRef.current?.scrollTo({ index, animated: true });
-                  }}
-                >
-                  <FastImage
-                    source={{ uri: data.agentIcon }}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: borderRadii.full,
+          <View style={{ position: 'relative' }}>
+            <Animated.View
+              style={{
+                paddingLeft: Dimensions.get('window').width / 2.35,
+                flexDirection: 'row',
+                gap: dimensions[6],
+                transform: [{ translateX: translateXAnim }],
+              }}
+            >
+              {personaScreenData.map((data, index) => {
+                return (
+                  <TouchableOpacity
+                    key={data.agentIcon + index.toString()}
+                    onPress={() => {
+                      setSelectedAgentIndex(index);
+                      carouselRef.current?.scrollTo({ index, animated: true });
                     }}
-                  />
-                </TouchableOpacity>
-              );
-            })}
-          </Animated.View>
+                  >
+                    <FastImage
+                      source={{ uri: data.agentIcon }}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: borderRadii.full,
+                        transform: [
+                          { scale: index === selectedAgentIndex ? 1.1 : 1 },
+                        ],
+                      }}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </Animated.View>
+
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: Dimensions.get('window').width / 2.35 - 8,
+                top: -8,
+                width: 60,
+                height: 60,
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderWidth: 1.6,
+                borderColor: colors.background.tidalGreen,
+                borderRadius: borderRadii.full,
+              }}
+            />
+          </View>
 
           <View
             style={{
@@ -218,16 +271,22 @@ const PersonaSelectionScreen = () => {
               borderWidth: 1,
               borderColor: colors.greenShades.greenDull1,
               borderRadius: borderRadii.md,
-              marginTop: dimensions[3],
+              marginTop: dimensions[6],
               alignSelf: 'center',
             }}
           >
-            <StyledText
-              style={{ color: colors.background.tidalGreen }}
-              variant="h4"
+            <Animated.Text
+              style={{
+                color: colors.background.tidalGreen,
+                opacity: textOpacityAnim,
+                fontFamily: 'Satoshi-Bold',
+                fontSize: 16,
+                fontWeight: '700',
+                lineHeight: 21.6,
+              }}
             >
-              {personaScreenData[selectedAgentIndex].agentType}
-            </StyledText>
+              {personaScreenData[displayTextIndex].agentType}
+            </Animated.Text>
           </View>
         </View>
         <View style={{ height: 100 }} />
@@ -268,8 +327,11 @@ const PersonaSelectionScreen = () => {
             justifyContent: 'center',
             alignItems: 'center',
           }}
+          onProgressChange={handleProgressChange}
           onSnapToItem={(index) => {
             setSelectedAgentIndex(index);
+            setDisplayTextIndex(index);
+            textOpacityAnim.setValue(1);
           }}
         />
       </View>
