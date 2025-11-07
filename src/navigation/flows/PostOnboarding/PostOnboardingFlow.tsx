@@ -525,7 +525,7 @@ const PostOnboardingFlow = () => {
         processNextIntervention();
       }
     },
-    [processNextIntervention]
+    [processNextIntervention, refetchProducts]
   );
 
   const { mutate: initMutate } = useInitDataMutation();
