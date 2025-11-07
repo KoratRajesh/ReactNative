@@ -349,7 +349,7 @@ const OneDayOffer = ({
 
   const callBuyButtonEvent = useCallback(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.ShortcutOfferScreen,
+      eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Buy Button',
       properties: {
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
