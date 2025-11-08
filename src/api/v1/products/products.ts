@@ -13,6 +13,7 @@ import {
   PostPurchaseDropOffResponse,
   SaveOfferInteractionPayload,
   PostResetRenewalOfferPayload,
+  FetchOneDayOfferResponse,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import {
@@ -226,7 +227,20 @@ const postResetRenewalOffer = async ({
   };
 };
 
+const getBoostOfferOneDay = async ({ authToken }: { authToken: string }) => {
+  const data = await fetcher<FetchOneDayOfferResponse>(
+    `${PATH_PREFIX}/offers/boost-one-day`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return transformFlowProducts(data.data);
+};
+
 export {
+  getBoostOfferOneDay,
   cancelSubscription,
   fetchAvailableItems,
   fetchConsumedAIProducts,

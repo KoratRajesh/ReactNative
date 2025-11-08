@@ -3,10 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { forwardRef } from 'react';
 import type { Props } from './types';
-import Animated, { SlideInDown } from 'react-native-reanimated';
+// import Animated, { SlideInDown } from 'react-native-reanimated';
 import { gradients } from '@foundation';
 
-const AnimatedText = Animated.createAnimatedComponent(StyledText);
+// const AnimatedText = Animated.createAnimatedComponent(StyledText);
 
 const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
   ({ onAnimationFinish }, lottieRef) => {
@@ -25,9 +25,10 @@ const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
           style={{ aspectRatio: 1, height: 160 }}
           onAnimationFinish={onAnimationFinish}
         />
-        <AnimatedText entering={SlideInDown.duration(800)} variant="h3">
+        <StyledText variant="h3">Payment successful</StyledText>
+        {/* <AnimatedText entering={SlideInDown.duration(800)} variant="h3">
           Payment successful
-        </AnimatedText>
+        </AnimatedText> */}
       </LinearGradient>
     );
   }

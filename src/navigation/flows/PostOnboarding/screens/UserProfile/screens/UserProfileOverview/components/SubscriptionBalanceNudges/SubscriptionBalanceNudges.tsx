@@ -266,6 +266,7 @@ const ICON_MAP = {
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
+  BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //
@@ -296,6 +297,7 @@ const SubscriptionBalanceNudges = ({
       'twoXMemes',
       'poke',
       'boostProfile',
+      'boostProfile1Day',
     ];
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
   }, [availableItems]);
@@ -514,6 +516,14 @@ const SubscriptionBalanceNudges = ({
         source: ICON_MAP['REMATCH'],
         isVisible: itemsAvailable.rematch > 0,
       },
+      {
+        id: 8,
+        groupType: 'BOOST_PROFILE_1_DAY',
+        suffix: `Profile boost`,
+        count: Math.max(itemsAvailable.boostProfile1Day, 0),
+        source: ICON_MAP['BOOST_PROFILE'],
+        isVisible: itemsAvailable.boostProfile1Day > 0,
+      },
     ];
     return chips;
   }, [availableItems, hasPremium]);
@@ -559,24 +569,34 @@ const SubscriptionBalanceNudges = ({
     <View style={styles.wrapper}>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
-          <ScrollView
-            horizontal
-            scrollEnabled={contentWidth > scrollViewWidth}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              flexDirection: 'row',
-              gap: dimensions[2],
-              justifyContent:
-                contentWidth < scrollViewWidth ? 'center' : 'flex-start',
-              width:
-                contentWidth < scrollViewWidth ? scrollViewWidth : undefined,
-            }}
-            onContentSizeChange={(w) => setContentWidth(w)}
-            onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
-          >
-            {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
-            {renderProductChips}
-          </ScrollView>
+          <View style={styles.balanceTitleWrap}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/phone-number-screen/doge.webp')}
+              style={styles.doge}
+            />
+            <StyledText style={styles.balanceTitle}>BALANCE</StyledText>
+          </View>
+          <View style={styles.purchasedBalanceInfoWrap}>
+            <ScrollView
+              horizontal
+              scrollEnabled={contentWidth > scrollViewWidth}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{
+                flexDirection: 'row',
+                gap: dimensions[2],
+                justifyContent:
+                  contentWidth < scrollViewWidth ? 'center' : 'flex-start',
+                width:
+                  contentWidth < scrollViewWidth ? scrollViewWidth : undefined,
+              }}
+              onContentSizeChange={(w) => setContentWidth(w)}
+              onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
+            >
+              {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
+              {renderProductChips}
+            </ScrollView>
+          </View>
         </View>
       </Show>
       <View style={{ gap: 12 }}>

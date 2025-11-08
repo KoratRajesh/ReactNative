@@ -233,6 +233,8 @@ const QueryKeyGenerator = {
   ShortcutConfigInfo: () => ['shortcut', 'config', 'info'],
   AIComplimentFooter: (otherUserId: number) => ['ai', 'footer', otherUserId],
   ProfileBoost: () => ['profile', 'boost'],
+  OneDayOffer: () => ['one', 'day', 'offer'],
+  SessionLevelInfo: () => ['session', 'level', 'info'],
 } as const;
 
 export default QueryKeyGenerator;
