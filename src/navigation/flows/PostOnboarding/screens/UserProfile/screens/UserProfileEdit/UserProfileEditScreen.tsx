@@ -1,4 +1,12 @@
 import * as MediaLibrary from 'expo-media-library';
+
+import {
+  AddPhotosQuicklyModal,
+  Card,
+  ProfileProgressBar,
+  VerificationResultModal,
+  ViewProfileSheet,
+} from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus, Modal, View } from 'react-native';
 import {
@@ -13,21 +21,20 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
-  AddPhotosQuicklyModal,
-  Card,
-  ProfileProgressBar,
-  VerificationResultModal,
-  ViewProfileSheet,
-} from './components';
-import { queryClient, useQueryClient } from '@providers';
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { queryClient, useQueryClient } from '@providers';
 import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Animated from 'react-native-reanimated';
 import type { EditCardRef } from './components/Card/types';
@@ -38,18 +45,12 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { UserProfile } from '@types';
+import { navigate } from '@navigation/NavigationService';
+import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
-import {
-  asyncStorage,
-  MetaInfoStorageKeys,
-  primitiveStorage,
-  StorageKeys,
-} from '@storage';
-import { navigate } from '@navigation/NavigationService';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // const MAX_PHOTOS = 6;
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
@@ -275,6 +276,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
 
   const onAddPhotosQuickly = () => {
+    primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
     setIsAddPhotosQuicklyModalVisible(false);
     onAiPhotoPress();
   };

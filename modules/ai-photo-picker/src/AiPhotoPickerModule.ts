@@ -48,6 +48,13 @@ declare class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents
     fileSize: number;
     exists: boolean;
   }>;
+  compareSinglePhoto: (
+    image: string,
+    referenceImage: string
+  ) => Promise<{
+    score: string;
+    photoTimestamp: string;
+  }>;
 }
 
 // This call loads the native module object from the JSI.

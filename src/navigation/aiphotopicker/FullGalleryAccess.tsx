@@ -31,12 +31,12 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import { AiStepProgressInfo } from './AiPhotoPickerInstructions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackToPreviousModal2 } from '.';
 import { StorageKeys } from '@storage';
 import { navigate } from '@navigation/NavigationService';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AiStepProgressInfo } from './AiPhotoPickerInstructions';
 import { useUserDetailsQuery } from '@hooks';
 
 type RouteParams = {
@@ -150,6 +150,7 @@ const FullGalleryAccess = () => {
       navigate('ScanPhotos', {
         maxLimit,
         referenceImage: referenceImage,
+        
       });
     }
   }, [maxLimit, referenceImage]);
@@ -204,7 +205,9 @@ const FullGalleryAccess = () => {
   const allowToBack = useRef(false);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      console.log(allowToBack.current);
+      if (allowToBack.current) {
+        return;
+      }
       if (!allowToBack.current) {
         e.preventDefault();
       }

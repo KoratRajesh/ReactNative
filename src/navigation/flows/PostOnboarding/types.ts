@@ -274,6 +274,13 @@ type PostOnboardingFlowStackParamList = {
     userProfile: MatchProfile;
     onClose?: () => void;
   };
+  ScanPhotos: {
+    referenceImage: string;
+    maxLimit: number;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    isOnboarding?: boolean;
+    onNoPhotoFound?: () => void;
+  };
 };
 
 type ChatroomInterventionData = {

@@ -50,6 +50,10 @@
     <package android:name="com.flipkart.android"/>
     <package android:name="com.meesho.supply"/>
     <package android:name="com.snapchat.android"/>
+    <package android:name="ai.rumik.ira.twa"/>
+    <package android:name="ai.character.app"/>
+    <package android:name="com.reddit.frontpage"/>
+    <package android:name="com.ajitpol.indiancharai"/>
     <intent>
       <action android:name="android.intent.action.VIEW"/>
       <category android:name="android.intent.category.BROWSABLE"/>

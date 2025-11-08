@@ -203,6 +203,16 @@ class AiPhotoPickerModule : Module() {
      }
    }
    
+   AsyncFunction("compareSinglePhoto") { image: String,referenceImage: String, promise: Promise ->
+     val module = getMobileFaceNetModule()
+    val result = module.compareSinglePhoto(image, referenceImage)
+    val resultMap = mutableMapOf<String, String>()
+    resultMap["score"] = result["similarityScore"]?.toString() ?: "0.0"
+    val timestamp = result["photoTimestamp"] as? Long ?: System.currentTimeMillis()
+    // Remove the dateFormat line (line 212)
+    resultMap["photoTimestamp"] = timestamp.toString()
+    promise.resolve(resultMap)
+   }
 
 
 

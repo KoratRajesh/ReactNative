@@ -83,7 +83,7 @@ public class MobileFaceNetModule {
     private Context context;
     private static MobileFaceNetPool mobileFaceNetPool;
     private static FaceDetectorPool detectorPool;
-    private static int POOL_SIZE = Math.min(3, Runtime.getRuntime().availableProcessors());
+    private static int POOL_SIZE = Math.min(4, Math.max(2, Runtime.getRuntime().availableProcessors() / 2));
     static {
         detectorPool = new FaceDetectorPool(POOL_SIZE);
     }
@@ -482,7 +482,7 @@ public class MobileFaceNetModule {
                 "image/heic"
         };
 
-        String sortOrder = MediaStore.Images.Media.DATE_MODIFIED + " DESC";
+        String sortOrder = MediaStore.Images.Media.DATE_ADDED + " DESC";
 
         int totalCount = 0;
         int skippedCount = 0;
@@ -1820,7 +1820,7 @@ public class MobileFaceNetModule {
 
                     // Calculate sample size to avoid memory issues
                     options.inJustDecodeBounds = false;
-                    options.inSampleSize = calculateInSampleSize(options, 640, 640); // Max 1024x1024
+                    options.inSampleSize = calculateInSampleSize(options, 400, 400); // Max 1024x1024
 
                     Bitmap bitmap = BitmapFactory.decodeStream(newInputStream, null, options);
                     if (newInputStream != null) {
@@ -1851,7 +1851,7 @@ public class MobileFaceNetModule {
 
                 // Calculate sample size to avoid memory issues
                 options.inJustDecodeBounds = false;
-                options.inSampleSize = calculateInSampleSize(options, 640, 640); // Max 1024x1024
+                options.inSampleSize = calculateInSampleSize(options, 400, 400); // Max 1024x1024
 
                 Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
                 if (bitmap != null) {
@@ -1887,10 +1887,7 @@ public class MobileFaceNetModule {
         int inSampleSize = 1;
 
         if (height > reqHeight || width > reqWidth) {
-            final int halfHeight = height / 2;
-            final int halfWidth = width / 2;
-
-            while ((halfHeight / inSampleSize) >= reqHeight && (halfWidth / inSampleSize) >= reqWidth) {
+            while ((height / inSampleSize) >= reqHeight && (width / inSampleSize) >= reqWidth) {
                 inSampleSize *= 2;
             }
         }
@@ -1905,6 +1902,134 @@ public class MobileFaceNetModule {
         } catch (Exception e) {
             System.err.println("Error reading EXIF orientation: " + e.getMessage());
             return ExifInterface.ORIENTATION_NORMAL;
+        }
+    }
+
+    /**
+     * Extracts the exact timestamp from a photo path.
+     * Tries multiple methods in order: EXIF DATETIME_ORIGINAL, EXIF DATETIME, file
+     * last modified, MediaStore DATE_TAKEN, current time.
+     * 
+     * @param imagePath The image path/string (can be file path, URI, or base64)
+     * @return The photo timestamp in milliseconds, or current time if unable to
+     *         extract
+     */
+    private long getPhotoTimestampFromPath(String imagePath) {
+        if (imagePath == null || imagePath.isEmpty()) {
+            return System.currentTimeMillis();
+        }
+
+        try {
+            String filePath = null;
+
+            // Extract file path from different formats
+            if (imagePath.startsWith("file://")) {
+                filePath = imagePath.replace("file://", "");
+            } else if (imagePath.startsWith("/")) {
+                filePath = imagePath;
+            } else if (imagePath.startsWith("content://")) {
+                // Try to get file path from content URI
+                try {
+                    Uri uri = Uri.parse(imagePath);
+                    String[] projection = { MediaStore.Images.Media.DATA, MediaStore.Images.Media.DATE_TAKEN };
+                    Cursor cursor = context.getContentResolver().query(uri, projection, null, null, null);
+                    if (cursor != null && cursor.moveToFirst()) {
+                        int dataColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATA);
+                        int dateTakenColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN);
+
+                        // First try DATE_TAKEN from MediaStore
+                        if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
+                            long dateTaken = cursor.getLong(dateTakenColumn);
+                            cursor.close();
+                            if (dateTaken > 0) {
+                                System.out.println("Using MediaStore DATE_TAKEN: " + dateTaken);
+                                return dateTaken;
+                            }
+                        }
+
+                        // Get file path for EXIF extraction
+                        if (dataColumn >= 0 && !cursor.isNull(dataColumn)) {
+                            filePath = cursor.getString(dataColumn);
+                        }
+                        cursor.close();
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error querying content URI: " + e.getMessage());
+                }
+            }
+
+            // Try EXIF data if we have a file path
+            if (filePath != null && !filePath.isEmpty()) {
+                File file = new File(filePath);
+                if (file.exists() && file.isFile()) {
+                    try {
+                        ExifInterface exif = new ExifInterface(filePath);
+
+                        // Try DATETIME_ORIGINAL first (most accurate)
+                        String dateTimeOriginal = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
+                        if (dateTimeOriginal != null && !dateTimeOriginal.isEmpty()) {
+                            long timestamp = parseExifDateTime(dateTimeOriginal);
+                            if (timestamp > 0) {
+                                System.out.println(
+                                        "Using EXIF DATETIME_ORIGINAL: " + dateTimeOriginal + " -> " + timestamp);
+                                return timestamp;
+                            }
+                        }
+
+                        // Try DATETIME as fallback
+                        String dateTime = exif.getAttribute(ExifInterface.TAG_DATETIME);
+                        if (dateTime != null && !dateTime.isEmpty()) {
+                            long timestamp = parseExifDateTime(dateTime);
+                            if (timestamp > 0) {
+                                System.out.println("Using EXIF DATETIME: " + dateTime + " -> " + timestamp);
+                                return timestamp;
+                            }
+                        }
+
+                        // Fall back to file last modified time
+                        long lastModified = file.lastModified();
+                        if (lastModified > 0) {
+                            System.out.println("Using file last modified time: " + lastModified);
+                            return lastModified;
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error reading EXIF data: " + e.getMessage());
+                        // Fall back to file last modified
+                        long lastModified = file.lastModified();
+                        if (lastModified > 0) {
+                            return lastModified;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error extracting photo timestamp: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        // Final fallback to current time
+        System.out.println("Could not extract timestamp from photo path, using current time");
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * Parses EXIF datetime string (format: "yyyy:MM:dd HH:mm:ss") to milliseconds.
+     * 
+     * @param exifDateTime The EXIF datetime string
+     * @return Timestamp in milliseconds, or 0 if parsing fails
+     */
+    private long parseExifDateTime(String exifDateTime) {
+        if (exifDateTime == null || exifDateTime.isEmpty()) {
+            return 0;
+        }
+
+        try {
+            // EXIF datetime format: "yyyy:MM:dd HH:mm:ss"
+            SimpleDateFormat exifFormat = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US);
+            return exifFormat.parse(exifDateTime).getTime();
+        } catch (ParseException e) {
+            System.err.println("Error parsing EXIF datetime: " + exifDateTime + " - " + e.getMessage());
+            return 0;
         }
     }
 
@@ -2370,5 +2495,62 @@ public class MobileFaceNetModule {
 
     public File downloadModelIfNeeded(Context context, boolean forceDownload) throws IOException {
         return MobileFaceNet.downloadModelIfNeeded(context, forceDownload);
+    }
+
+    public Map<String, Object> compareSinglePhoto(String image, String referenceImage) {
+        // Find face and compare between the two photos, return similarity score and
+        // timestamp of the image
+
+        if (mobileFaceNet == null) {
+            throw new IllegalStateException("MobileFaceNet is not initialized");
+        }
+
+        long photoTimestamp = System.currentTimeMillis();
+        float similarityScore = 0.0f;
+
+        try {
+            // Get bitmap from input base64/image string
+            Bitmap bitmap1 = getBitmapFromString(image);
+            Bitmap bitmap2 = getBitmapFromString(referenceImage);
+
+            if (bitmap1 == null || bitmap2 == null) {
+                throw new IllegalArgumentException("Input images could not be decoded");
+            }
+
+            // Detect and crop faces
+            Pair<Map<String, String>, Bitmap> faceResult1 = detectAndCropFace(bitmap1);
+            Pair<Map<String, String>, Bitmap> faceResult2 = detectAndCropFace(bitmap2);
+
+            if (faceResult1 == null || faceResult1.second == null || faceResult2 == null
+                    || faceResult2.second == null) {
+                throw new IllegalArgumentException("Could not detect face in one of the images");
+            }
+
+            Bitmap faceBitmap1 = faceResult1.second;
+            Bitmap faceBitmap2 = faceResult2.second;
+
+            if (faceBitmap1 == null || faceBitmap2 == null) {
+                throw new IllegalArgumentException("Could not detect face in one of the images");
+            }
+
+            // Get embeddings for both faces
+            float[] embedding1 = mobileFaceNet.getEmbeddings(faceBitmap1);
+            float[] embedding2 = mobileFaceNet.getEmbeddings(faceBitmap2);
+
+            // Compare embeddings
+            similarityScore = mobileFaceNet.getSimilarityScore(embedding1, embedding2);
+
+            // Extract exact timestamp from photo path (EXIF data, file metadata, or
+            // MediaStore)
+            photoTimestamp = getPhotoTimestampFromPath(image);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Return error values (score=0, current time) or handle as needed
+        }
+
+        return Map.of(
+                "similarityScore", similarityScore,
+                "photoTimestamp", photoTimestamp);
     }
 }

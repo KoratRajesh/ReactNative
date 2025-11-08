@@ -3,6 +3,7 @@
  * screen from XXScreen to XXTabScreen.
  */
 import * as MediaLibrary from 'expo-media-library';
+
 import {
   AIBotFlow,
   ChatListScreen,
@@ -53,6 +54,12 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -64,12 +71,12 @@ import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { colors } from '@foundation';
+import { navigate } from '@navigation/NavigationService';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import { colors } from '@foundation';
-import { asyncStorage, primitiveStorage, StorageKeys } from '@storage';
-import { navigate } from '@navigation/NavigationService';
+
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -536,6 +543,7 @@ const HomeScreen = ({ navigation }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const navigateToAiFlow = useCallback(async () => {
+    primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
     if (
       userData?.poseChallengeLog.url &&
       userData?.poseChallengeLog.url.length > 0 &&

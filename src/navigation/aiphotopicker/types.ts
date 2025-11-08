@@ -1,5 +1,5 @@
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 
 export type PhotoData = {
   matchedFacePath: string;
@@ -14,5 +14,5 @@ export type PhotoData = {
 
 export type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
-  'AiPhotoPickerInstructions'
+  'ScanPhotos'
 >;

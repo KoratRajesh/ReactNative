@@ -1,11 +1,12 @@
 import * as MediaLibrary from 'expo-media-library';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { useInfiniteQuery } from '@tanstack/react-query';
+
 // import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 // import FastImage from '@d11/react-native-fast-image';
@@ -19,6 +20,8 @@ export type GalleryMediaItem = {
   fileName: string;
   height: number;
   width: number;
+  score?: string;
+  photoTimestamp?: string;
 };
 
 // const height = Dimensions.get('screen').width / 4;

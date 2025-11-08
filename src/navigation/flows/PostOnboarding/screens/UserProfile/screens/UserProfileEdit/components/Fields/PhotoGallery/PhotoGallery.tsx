@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
+
 import { AddPhotoRef, Props, SubmitProps } from './types';
 import { Alert, Linking, Modal, Platform, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -34,6 +35,12 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
+import {
   forwardRef,
   useCallback,
   useImperativeHandle,
@@ -51,14 +58,13 @@ import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboardi
 import SectionHeader from '../../SectionHeader';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
 import { navigate } from '@navigation/NavigationService';
 import { styles } from './styles';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useQueryClient } from '@providers';
-import { StorageKeys, asyncStorage } from '@storage';
-import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -361,6 +367,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const openMediaPicker = useCallback(
     async ({ isUpdate }) => {
+
       if (isUpdate) {
         navigation.navigate('MediaPicker', {
           isOnboarding: false,
@@ -553,6 +560,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         is_profile_verified: userData?.verificationState === 'VERIFIED',
       },
     });
+    if (operation === 'UPDATE' && selectedPhoto?.uuid) {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.UpdateImageData,
+        selectedPhoto?.uuid
+      );
+    } else {
+      primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
+    }
     optionsBottomSheetRef.current?.dismiss();
     if (isAiProfileLifetime) {
       navigateToAiFlow(false);
@@ -573,6 +588,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     navigation,
     onSuccessAIPlans,
     userData?.verificationState,
+    operation,
+    selectedPhoto?.uuid,
   ]);
 
   const galleryPress = useCallback(async () => {
@@ -586,6 +603,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       },
     });
     if (configData?.isCustomMediaPickerEnabled) {
+
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
@@ -716,11 +734,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         setIsVerificationFlow(true);
         const photos = getSelectedPhotosArray();
         if (photos.length > 4) {
+        
           setOperation('UPDATE');
         } else {
+
           setOperation('ADD');
         }
       } else {
+
         setOperation('ADD');
       }
     },
@@ -836,6 +857,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           onShuffleImages={debouncedShuffle}
           onPressPlusBotton={() => {
             if (Platform.OS == 'android') {
+              onPressPlusButton('normal');
               optionsBottomSheetRef.current?.present();
             } else {
               onPressPlusButton('normal');

@@ -1,11 +1,17 @@
+import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
-import { useAnimatedStyle } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import Avatar from '../Avatar';
-import { dimensions, gradients } from '@foundation';
+
 import { AnalyticsManager, EventEnum } from '@managers';
-import { LinearGradient } from 'expo-linear-gradient';
+import { InitData, UserMedia, UserProfile } from '@types';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
+import { Modal, View } from 'react-native';
+import { Props, SubmitProps } from './types';
+import { dimensions, gradients } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
@@ -13,28 +19,24 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { Modal, View } from 'react-native';
-import styles from './styles';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
-import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import Avatar from '../Avatar';
+import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
 import ImproveYourProfileCard from '../ImproveYourProfileCard';
-import { navigate } from '@navigation/NavigationService';
-import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { uploadImageToS3 } from '@api';
-import { InitData, UserMedia, UserProfile } from '@types';
-import * as Crypto from 'expo-crypto';
-import { Props, SubmitProps } from './types';
-import { useQueryClient } from '@providers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { QueryKeyGenerator } from '@utils';
-import {
-  asyncStorage,
-  MetaInfoStorageKeys,
-  primitiveStorage,
-  StorageKeys,
-} from '@storage';
 import { Show } from '@components';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { navigate } from '@navigation/NavigationService';
+import styles from './styles';
+import { uploadImageToS3 } from '@api';
+import { useAnimatedStyle } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_PHOTOS = 6;
 
@@ -346,6 +348,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
 
   const navigateToAiFlow = useCallback(
     async (showSuccess: boolean) => {
+      primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
       if (
         userData?.poseChallengeLog.url &&
         userData?.poseChallengeLog.url.length > 0 &&

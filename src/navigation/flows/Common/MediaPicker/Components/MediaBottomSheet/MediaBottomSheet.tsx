@@ -257,7 +257,7 @@ const MediaBottomSheet = ({
   }, []);
 
   const [albumName, setAlbumName] = useState('Recents');
-
+  const [referenceImage, setReferenceImage] = useState('');
   useEffect(() => {
     bottomSheetModalRef.current?.present();
   }, []);
@@ -275,6 +275,21 @@ const MediaBottomSheet = ({
             bottomSheetModalRef.current?.snapToIndex(0);
             bottomSheetIndex.current = 0;
           }
+          // console.log(item.uri, referenceImage, 'item.uri, referenceImage');
+          // AiPhotoPickerModule.compareSinglePhoto(item.uri, referenceImage).then(
+          //   (res) => {
+          //     console.log(res, 'res');
+          //     Alert.alert(
+          //       'Score:' + res.score,
+          //       '\nPhoto Time:\n' +
+          //         new Date(Number(res.photoTimestamp)).toLocaleString(),
+          //       [],
+          //       {
+          //         cancelable: true,
+          //       }
+          //     );
+          //   }
+          // );
           onSelectItem(item);
         }}
       />
@@ -293,8 +308,6 @@ const MediaBottomSheet = ({
       index,
     };
   }, []);
-
-  const [referenceImage, setReferenceImage] = useState('');
 
   useEffect(() => {
     asyncStorage.getItem(StorageKeys.CachedReferenceImagePath).then((res) => {

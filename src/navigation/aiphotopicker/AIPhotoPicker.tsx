@@ -35,6 +35,8 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import { PhotoData, Props } from './types';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { StackActions, useRoute } from '@react-navigation/native';
 import {
@@ -58,9 +60,7 @@ import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/compo
 import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
 import { Modal } from 'react-native';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import { PhotoData, Props } from './types';
 import React from 'react';
-import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import Toast from 'react-native-toast-message';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { UserMedia } from '@types';
@@ -85,8 +85,6 @@ type RouteParams = {
   isOnboarding?: boolean;
   onNoPhotoFound?: () => void;
 };
-
-const TOTAL_IMAGES = 6;
 
 const AIPhotoPicker = ({ navigation }: Props) => {
   const pickingPhotoBackModalRef = useRef<BottomModalRef>(null);
@@ -162,11 +160,15 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   const route = useRoute();
   const {
     referenceImage = '',
-    maxLimit = TOTAL_IMAGES,
+
     openMediaPicker,
     isOnboarding = false,
     onNoPhotoFound,
   } = route.params as RouteParams;
+  let { maxLimit } = route.params as RouteParams;
+  if (primitiveStorage.getBoolean(MetaInfoStorageKeys.UpdateImageData)) {
+    maxLimit = 1;
+  }
 
   const useProgressAnimation = (
     firstEventReceived: boolean,
@@ -246,6 +248,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   }, [maxLimit]);
   const handleItemSelection = useCallback(
     (item: GalleryMediaItem) => {
+      // console.log(item.photoTimestamp, 'photo timestamp');
+      // Alert.alert(
+      //   'Score:' + item.score,
+      //   '\nPhoto Time:\n' +
+      //     new Date(Number(item.photoTimestamp)).toLocaleString(),
+      //   [],
+      //   {
+      //     cancelable: true,
+      //   }
+      // );
+      // return;
       const isItemSelected = selectedItems.some((i) => i.id === item.id);
       const isNewItemWhenHavingSelection =
         selectedItem && selectedItem.id !== item.id && isItemSelected;
@@ -519,13 +532,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   const allowToBack = useRef(false);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
+      if (allowToBack.current) {
+        return;
+      }
       if (!allowToBack.current) {
         e.preventDefault();
-      }
-      if (viewType === 'first') {
-        pickingPhotoBackModalRef.current?.present();
-      } else {
-        backToPreviousModalRef.current?.present();
+
+        if (viewType === 'first') {
+          pickingPhotoBackModalRef.current?.present();
+        } else {
+          backToPreviousModalRef.current?.present();
+        }
       }
     });
     return listener;
@@ -587,14 +604,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     ]
   );
 
-  const { addMultiplePhotos, getSelectedPhotosArray } = usePhotoQuery({
-    initialData: userData?.userMedia ?? [],
-  });
+  const { addMultiplePhotos, getSelectedPhotosArray, updatePhoto } =
+    usePhotoQuery({
+      initialData: userData?.userMedia ?? [],
+    });
 
   const handleSavePress = useCallback(async () => {
     allowToBack.current = true;
     loaderRef.current?.play();
-
+    const updateImageData = primitiveStorage.getString(
+      MetaInfoStorageKeys.UpdateImageData
+    );
     setTimeout(() => {
       setLoading(true);
     }, 100);
@@ -616,8 +636,14 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       })
     );
 
-    console.log('>>convertedUrls:', convertedUrls);
-
+    if (updateImageData) {
+      updatePhoto({
+        local: convertedUrls[0],
+        status: 'loading',
+        cloudinary: convertedUrls[0],
+        uuid: updateImageData,
+      });
+    }
     AnalyticsManager.logEvent({
       eventType: isOnboarding
         ? EventEnum.OnboardingPictures
@@ -635,38 +661,67 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       })
     );
 
-    const results = await Promise.all(requests);
-    const data = results.map(
-      (item) =>
-        ({
-          local: item?.url,
-          status: 'success',
-          cloudinary: item?.url,
-          uuid: Crypto.randomUUID(),
-        } as TransformedData)
-    );
-    console.log('>>data:', data);
-    addMultiplePhotos(data);
-    const imagesArray = getSelectedPhotosArray();
+    if (updateImageData) {
+      const results = await Promise.all(requests);
+      updatePhoto({
+        local: results[0]?.url ?? '',
+        status: 'success',
+        cloudinary: results[0]?.url,
+        uuid: updateImageData,
+      });
+      const imagesArray = getSelectedPhotosArray();
+      const updateImageMap = imagesArray.map((item) => {
+        const id =
+          item.id === null ? 0 : item.id === updateImageData ? 0 : item.id ?? 0;
 
-    if (imagesArray.length <= 0) {
-      return;
+        return {
+          mediaType: 'gallery',
+          photoUrl: item.cloudinary,
+          userMediaId: id,
+          publicId: item.publicId,
+          externalId: item.externalId,
+
+          externalSource: item.externalSource,
+        };
+      }) as UserMedia[];
+      mutateAsync({
+        userMedia: updateImageMap,
+        isOnboarding: false,
+      });
+    } else {
+      const results = await Promise.all(requests);
+      const data = results.map(
+        (item) =>
+          ({
+            local: item?.url,
+            status: 'success',
+            cloudinary: item?.url,
+            uuid: Crypto.randomUUID(),
+          } as TransformedData)
+      );
+      console.log('>>data:', data);
+      addMultiplePhotos(data);
+      const imagesArray = getSelectedPhotosArray();
+
+      if (imagesArray.length <= 0) {
+        return;
+      }
+      const imageMap = imagesArray.map((image) => {
+        return {
+          mediaType: 'gallery',
+          photoUrl: image.cloudinary,
+          userMediaId: image.id ?? 0,
+          publicId: image.publicId ?? '',
+          externalId: image.externalId,
+          externalSource: image.externalSource,
+        };
+      }) as UserMedia[];
+      mutateAsync({
+        userMedia: imageMap,
+        isOnboarding: false,
+      });
     }
-    const imageMap = imagesArray.map((image) => {
-      return {
-        mediaType: 'gallery',
-        photoUrl: image.cloudinary,
-        userMediaId: image.id ?? 0,
-        publicId: image.publicId ?? '',
-        externalId: image.externalId,
-        externalSource: image.externalSource,
-      };
-    }) as UserMedia[];
-    console.log('>>imageMap:', imageMap);
-    mutateAsync({
-      userMedia: imageMap,
-      isOnboarding: false,
-    });
+
     setLoading(false);
     // if (flow === 'aiphotopicker') {
     if (isVerifiedUser) {
@@ -680,10 +735,11 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   }, [
     selectedItems,
     isOnboarding,
-    addMultiplePhotos,
+    isVerifiedUser,
+    updatePhoto,
     getSelectedPhotosArray,
     mutateAsync,
-    isVerifiedUser,
+    addMultiplePhotos,
     navigation,
   ]);
 
@@ -829,6 +885,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
                       height: 0,
                       width: 0,
                       fileName: item.matchedImagePath,
+                      score: item.score,
+                      photoTimestamp: item.photoTimestamp,
                     }))}
                     onChangeReferencePress={handleChangeReferencePress}
                     onSelectItem={handleItemSelection}
