@@ -34,6 +34,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     left: 20,
     position: 'absolute',
+    zIndex: 3,
   },
   crown: {
     aspectRatio: 1,
