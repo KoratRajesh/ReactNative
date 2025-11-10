@@ -1,3 +1,5 @@
+import { AIBotV2Message } from '@api/v1/ai-bot/types';
+
 export const AIBotV2Routes = [
   'PersonaSelectionScreen',
   'ChatScreen',
@@ -12,7 +14,7 @@ export type AIBotV2StackParamList = {
     selectedAgentIndex: number;
   };
   SelectedMessage: {
-    message: SingleAiMessage;
+    message: AIBotV2Message;
     coordinates: {
       pageX: number;
       pageY: number;
@@ -25,8 +27,4 @@ export type AIBotV2StackParamList = {
     chatroomId: string;
     selectedAgentIndex: number;
   };
-};
-
-export type SingleAiMessage = {
-  text: string;
 };

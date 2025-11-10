@@ -41,21 +41,21 @@ const SelectedMessage = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const copyMessage = useCallback(() => {
-    if (typeof message.text === 'string') {
-      Clipboard.setString(message.text);
+    if (typeof message.content?.text === 'string') {
+      Clipboard.setString(message.content?.text);
     }
     dismissScreen();
-  }, [message.text, dismissScreen]);
+  }, [message.content?.text, dismissScreen]);
 
   const reportMessage = useCallback(() => {
     // TODO: Implement report functionality
-    console.log('Report message:', message.text);
+    console.log('Report message:', message.content?.text);
     dismissScreen();
-  }, [message.text, dismissScreen]);
+  }, [message.content?.text, dismissScreen]);
   const replyToMessage = useCallback(() => {
-    console.log('Reply to message:', message.text);
+    console.log('Reply to message:', message.content?.text);
     dismissScreen();
-  }, [message.text, dismissScreen]);
+  }, [message.content?.text, dismissScreen]);
   const clearAllChats = useCallback(() => {
     console.log('Clear all chats');
     dismissScreen();
@@ -96,7 +96,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
           backgroundColor: colors.background.greyish,
         }}
       >
-        <StyledText variant="b2-m">{message.text}</StyledText>
+        <StyledText variant="b2-m">{message.content?.text}</StyledText>
       </View>
     </View>
   );
@@ -127,7 +127,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
           backgroundColor: colors.background.white,
         }}
       >
-        <StyledText variant="b2-m">{message.text}</StyledText>
+        <StyledText variant="b2-m">{message.content?.text || ''}</StyledText>
       </View>
     </View>
   );

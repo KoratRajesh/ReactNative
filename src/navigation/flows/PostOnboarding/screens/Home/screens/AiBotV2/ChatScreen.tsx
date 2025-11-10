@@ -1,3 +1,4 @@
+import { AIBotV2Message } from '@api/v1/ai-bot/types';
 import {
   BackWithShaftIcon,
   BottomSheet,
@@ -17,7 +18,7 @@ import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import useAIBotV2SuggestionsQuery from '@hooks/ai-bot/useAIBotV2SuggestionsQuery';
 import useCreateaiBotV2ChatroomMutation from '@hooks/ai-bot/useCreateAIBotV2ChatroomMutation';
-import firestore from '@react-native-firebase/firestore';
+import { usePaginatedAIBotQuery } from '@hooks/ai-bot/usePaginatedAIBotQuery';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, {
@@ -48,7 +49,8 @@ import Toast from 'react-native-toast-message';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { FeedbackBottomSheet } from './components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { AIBotV2StackParamList, SingleAiMessage } from './types';
+import { AIBotV2StackParamList } from './types';
+import { categorizeTimeDifference } from './utils';
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
@@ -75,37 +77,24 @@ const ChatScreen = () => {
         []
       );
     }, [selectedAgent, suggestions]) ?? [];
-  // Create message data for FlatList
-  const messageData = useMemo(
-    () =>
-      Array(10)
-        .fill(0)
-        .map((_, index) => ({
-          id: index.toString(),
-          text: `sdhjsdj dsjksdjksdds dsjksdjds ${index}`,
-          isBotMessage: index % 2 === 0, //TODO amir change this
-        })),
-    []
-  );
+
   useEffect(() => {
     if (selectedAgent?.personaId) {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
     }
   }, [createAIBotV2ChatroomMutation, selectedAgent.personaId]);
-  useEffect(() => {
-    const query = firestore()
-      .collection('ai-companion_chatrooms')
-      .doc(chatroomId)
-      .collection('chats')
-      .orderBy('created_at', 'desc')
-      .limit(1);
-    const unsubscribe = query.onSnapshot((snapshot) => {
-      console.log('>>snapshot', snapshot);
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [chatroomId]);
+
+  const {
+    data: messagesData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = usePaginatedAIBotQuery({ chatroomId });
+
+  const messageData = useMemo(() => {
+    if (!messagesData?.pages) return [];
+    return messagesData.pages.flat();
+  }, [messagesData]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
       Toast.show({
@@ -158,7 +147,7 @@ const ChatScreen = () => {
 
   const handleLongPress = useCallback(
     (
-      message: { text: string },
+      message: AIBotV2Message,
       isBotMessage: boolean,
       event: GestureResponderEvent,
       layout: {
@@ -169,7 +158,7 @@ const ChatScreen = () => {
       }
     ) => {
       navigation.navigate('SelectedMessage', {
-        message,
+        message: message,
         coordinates: { pageX: layout.pageX, pageY: layout.pageY },
         isSentBySelf: !isBotMessage,
         height: layout.height,
@@ -180,8 +169,8 @@ const ChatScreen = () => {
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: typeof messageData[number] }) => {
-      const message = { text: item.text };
+    ({ item }: { item: AIBotV2Message }) => {
+      const isBotMessage = !!item.personaType;
 
       const onLongPress = (
         event: GestureResponderEvent,
@@ -192,15 +181,15 @@ const ChatScreen = () => {
           pageY: number;
         }
       ) => {
-        handleLongPress(message, item.isBotMessage, event, layout);
+        handleLongPress(item, isBotMessage, event, layout);
       };
 
-      if (item.isBotMessage) {
-        return <RenderBotMessage message={message} onLongPress={onLongPress} />;
+      if (isBotMessage) {
+        return <RenderBotMessage message={item} onLongPress={onLongPress} />;
       }
       return (
         <View style={{ flexDirection: 'row-reverse' }}>
-          <RenderUSerMessage message={message} onLongPress={onLongPress} />
+          <RenderUSerMessage message={item} onLongPress={onLongPress} />
         </View>
       );
     },
@@ -263,7 +252,16 @@ const ChatScreen = () => {
     [selectedAgent, userName]
   );
 
-  const keyExtractor = useCallback((item: { id: string }) => item.id, []);
+  const keyExtractor = useCallback(
+    (item: AIBotV2Message) => item.messageId,
+    []
+  );
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   return (
     <View style={{ flex: 1 }}>
       <View
@@ -311,22 +309,32 @@ const ChatScreen = () => {
         source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
         style={{ width: WINDOW_WIDTH, flex: 1 }}
       >
-        <FlatList<typeof messageData[number]>
+        <FlatList<AIBotV2Message>
           inverted
           removeClippedSubviews
           ListFooterComponent={ListHeaderComponent}
           data={messageData}
-          initialNumToRender={10}
+          initialNumToRender={20}
           keyExtractor={keyExtractor}
-          maxToRenderPerBatch={10}
+          maxToRenderPerBatch={20}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
           updateCellsBatchingPeriod={50}
           windowSize={10}
-          contentContainerStyle={{
-            paddingTop: dimensions[30],
-            paddingBottom: WINDOW_HEIGHT / 4,
-          }}
+          contentContainerStyle={
+            messageData.length === 0
+              ? {
+                  flex: 1,
+                  justifyContent: 'center',
+                  paddingTop: WINDOW_HEIGHT / 8,
+                }
+              : {
+                  paddingTop: dimensions[30],
+                  paddingBottom: WINDOW_HEIGHT / 4,
+                }
+          }
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
         />
         <FooterComponent
           suggestionList={suggestionList}
@@ -372,14 +380,11 @@ const FooterComponent = React.memo(
     const textInputRef = useRef<TextInput>(null);
     const keyboardHeight = useRef(new Animated.Value(0)).current;
 
-    // Animation values for view switching
     const buttonViewOpacity = useRef(new Animated.Value(1)).current;
 
-    // Animation values for send button
     const sendButtonOpacity = useRef(new Animated.Value(0)).current;
     const sendButtonScale = useRef(new Animated.Value(0.5)).current;
 
-    // Animation values for call button (in input view)
     const callButtonOpacity = useRef(new Animated.Value(1)).current;
     const callButtonScale = useRef(new Animated.Value(1)).current;
 
@@ -741,7 +746,7 @@ const RenderBotMessage = React.memo(
     message,
     onLongPress,
   }: {
-    message: SingleAiMessage;
+    message: AIBotV2Message;
     onLongPress: (
       event: GestureResponderEvent,
       layout: { width: number; height: number; pageX: number; pageY: number }
@@ -783,7 +788,7 @@ const RenderBotMessage = React.memo(
           }}
           onLongPress={handleLongPress}
         >
-          <StyledText variant="b2-m"> {message.text}</StyledText>
+          <StyledText variant="b2-m"> {message.content?.text || ''}</StyledText>
           <View style={{ width: '100%' }}>
             <StyledText
               variant="c1-m"
@@ -793,7 +798,7 @@ const RenderBotMessage = React.memo(
                 marginTop: dimensions[1],
               }}
             >
-              10:12 pm
+              {categorizeTimeDifference(message.createdAt)}
             </StyledText>
           </View>
         </Pressable>
@@ -807,7 +812,7 @@ export const RenderUSerMessage = React.memo(
     message,
     onLongPress,
   }: {
-    message: SingleAiMessage;
+    message: AIBotV2Message;
     onLongPress: (
       event: GestureResponderEvent,
       layout: { width: number; height: number; pageX: number; pageY: number }
@@ -852,7 +857,7 @@ export const RenderUSerMessage = React.memo(
           }}
           onLongPress={handleLongPress}
         >
-          <StyledText variant="b2-m"> {message.text}</StyledText>
+          <StyledText variant="b2-m"> {message.content?.text || ''}</StyledText>
           {/* todo amir relace this with actual time */}
           <View style={{ width: '100%' }}>
             <StyledText
@@ -863,7 +868,7 @@ export const RenderUSerMessage = React.memo(
                 marginTop: dimensions[1],
               }}
             >
-              10:12 pm
+              {categorizeTimeDifference(message.createdAt)}
             </StyledText>
           </View>
         </Pressable>

@@ -87,3 +87,22 @@ export type AIBotV2MessageSuggestionsRawResponse = {
 export type AIBotV2MessageSuggestionsResponse = CamelCasedPropertiesDeep<
   AIBotV2MessageSuggestionsRawResponse['message_suggestions']
 >;
+type ContentTypeRaw = 'text';
+export type AIBotV2MessageRaw = {
+  chatroom_id: string;
+  content: {
+    text: string | null;
+  };
+  content_type: ContentTypeRaw;
+  message_id: string;
+  meta?: Partial<{
+    reply: { parent_message_id: string };
+  }>;
+  meta_type?: 'text' | 'reply';
+  type: 'text' | 'reply';
+  conversation_id?: string;
+  persona_type?: string;
+  created_at: number;
+  updated_at: number;
+};
+export type AIBotV2Message = CamelCasedPropertiesDeep<AIBotV2MessageRaw>;
