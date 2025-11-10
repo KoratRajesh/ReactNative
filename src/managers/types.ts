@@ -350,4 +350,8 @@ export enum EventEnum {
   //Rocket
   RocketPackage = 'Rocket Package',
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
+
+  //temprory debugging events
+  API_CALL = 'API_CALL',
+  MEMES_IN_CACHE = 'MEMES_IN_CACHE',
 }

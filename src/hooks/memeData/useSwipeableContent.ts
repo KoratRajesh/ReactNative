@@ -1,14 +1,15 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getSwipeableContent } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { primitiveStorage } from '@storage';
 import Constants from 'expo-constants';
@@ -62,6 +63,14 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
       } else {
         shouldMakeApiCall = true;
       }
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.API_CALL,
+        eventName: 'Should Make Api Call For Swipable Content',
+        properties: {
+          shouldMakeApiCall: shouldMakeApiCall,
+          cachedDataString: cachedDataString,
+        },
+      });
       if (shouldMakeApiCall) {
         const data = await getSwipeableContent({
           authToken,
@@ -165,6 +174,6 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
 
 export default useSwipeableContent;
 export type {
-  QueryData as SwipeableContentQueryData,
   SwipeableItem as SwipeableContentItem,
+  QueryData as SwipeableContentQueryData,
 };
