@@ -460,68 +460,31 @@ const PersonaSelectionScreen = () => {
               wrapperStyle={{ borderColor: colors.primary.yaleBlue }}
               onPress={handleChatting}
             />
-            <View style={{ width: dimensions[2] }} />
-            <PrimaryButton
-              borderWidth={1.2}
-              label={'Call'}
-              size="mdStreach"
-              variant={'aquaGreen'}
-              icon={
-                <Image
-                  source={require('@images/invite-crush/call.webp')}
-                  style={{
-                    width: dimensions[4],
-                    height: dimensions[4],
-                    tintColor: colors.common.white,
-                  }}
+            {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
+              ?.voiceEnabled && (
+              <>
+                <View style={{ width: dimensions[2] }} />
+                <PrimaryButton
+                  borderWidth={1.2}
+                  label={'Call'}
+                  size="mdStreach"
+                  variant={'aquaGreen'}
+                  icon={
+                    <Image
+                      source={require('@images/invite-crush/call.webp')}
+                      style={{
+                        width: dimensions[4],
+                        height: dimensions[4],
+                        tintColor: colors.common.white,
+                      }}
+                    />
+                  }
+                  onPress={handleCalling}
                 />
-              }
-              onPress={handleCalling}
-            />
+              </>
+            )}
           </View>
         </View>
-        {/* <View style={{backgroundColor:colors.primary.blueShadesBlue_10,}}>
-
-        <View
-          style={{
-            alignSelf: 'center',
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: dimensions[2],
-            justifyContent: 'space-between',
-            width: '70%',
-            flex: 1,
-          }}
-        >
-          <PrimaryButton
-            borderWidth={1}
-            icon={<ChatIcon />}
-            label={'Chat'}
-            size={'mdStreach'}
-            textColor={colors.primary.yaleBlue}
-            variant={'white'}
-            onPress={handleChatting}
-          />
-          <View style={{ width: dimensions[2] }} />
-          <PrimaryButton
-            borderWidth={0}
-            label={'Call'}
-            size="mdStreach"
-            variant={'aquaGreen'}
-            icon={
-              <Image
-                source={require('@images/invite-crush/call.webp')}
-                style={{
-                  width: dimensions[4],
-                  height: dimensions[4],
-                  tintColor: colors.common.white,
-                }}
-              />
-            }
-            onPress={handleCalling}
-          />
-        </View>
-        </View> */}
       </View>
     </View>
   );

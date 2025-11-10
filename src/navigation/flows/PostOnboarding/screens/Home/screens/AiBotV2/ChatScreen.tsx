@@ -579,6 +579,15 @@ const FooterComponent = React.memo(
                   borderColor: colors.divider.dividerWhiteDiv,
                   borderRadius: borderRadii.md,
                 }}
+                onPress={() => {
+                  setStartChatting(true);
+                  setTimeout(() => {
+                    textInputRef.current?.setNativeProps({
+                      text: suggestion.trim() ?? '',
+                    });
+                    textInputRef.current?.focus();
+                  }, 500);
+                }}
               >
                 <StyledText
                   style={{ color: colors.typography.onyx }}
