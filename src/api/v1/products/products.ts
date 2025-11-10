@@ -1,3 +1,5 @@
+import * as DeviceInfo from 'react-native-device-info';
+
 import {
   BaseFetchPayload,
   BaseSuccessResponse,
@@ -7,6 +9,7 @@ import {
   FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
+  FetchOneDayOfferResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
   PostPurchaseDropOffPayload,
@@ -22,7 +25,6 @@ import {
   transformOfferLimits,
 } from './utils';
 
-import * as DeviceInfo from 'react-native-device-info';
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
 
@@ -234,7 +236,20 @@ const postResetRenewalOffer = async ({
   };
 };
 
+const getBoostOfferOneDay = async ({ authToken }: { authToken: string }) => {
+  const data = await fetcher<FetchOneDayOfferResponse>(
+    `${PATH_PREFIX}/offers/boost-one-day`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return transformFlowProducts(data.data);
+};
+
 export {
+  getBoostOfferOneDay,
   cancelSubscription,
   fetchAvailableItems,
   fetchConsumedAIProducts,

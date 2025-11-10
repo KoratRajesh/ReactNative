@@ -1,4 +1,6 @@
 import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Dimensions,
   FlatList,
@@ -9,7 +11,15 @@ import {
   ViewToken,
 } from 'react-native';
 import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
+import {
+  NudgeCardProps,
+  ProductChipProps,
+  Props,
+  PurchasableChipProps,
+} from './types';
+import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
 import { colors, constants, dimensions } from '@foundation';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -18,22 +28,14 @@ import {
   useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import styles from './styles';
-import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
-import { ScrollView } from 'react-native-gesture-handler';
+
 import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  NudgeCardProps,
-  ProductChipProps,
-  Props,
-  PurchasableChipProps,
-} from './types';
-import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
+import { NavigationProp } from '../../types';
+import { PurchasableGroupTypes } from '@types';
+import { ScrollView } from 'react-native-gesture-handler';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -266,6 +268,7 @@ const ICON_MAP = {
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
+  BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //
@@ -304,6 +307,7 @@ const SubscriptionBalanceNudges = ({
       'twoXMemes',
       'poke',
       'boostProfile',
+      'boostProfile1Day',
     ];
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
   }, [availableItems, isAiProfileLifetime]);
@@ -529,6 +533,14 @@ const SubscriptionBalanceNudges = ({
         count: 99999,
         source: ICON_MAP['AI_MESSAGE'],
         isVisible: isAiProfileLifetime,
+      },
+      {
+        id: 9,
+        groupType: 'BOOST_PROFILE_1_DAY',
+        suffix: `Profile boost`,
+        count: Math.max(itemsAvailable.boostProfile1Day, 0),
+        source: ICON_MAP['BOOST_PROFILE'],
+        isVisible: itemsAvailable.boostProfile1Day > 0,
       },
     ];
     return chips;

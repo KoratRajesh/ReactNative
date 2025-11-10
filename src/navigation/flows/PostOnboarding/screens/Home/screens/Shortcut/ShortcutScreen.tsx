@@ -161,6 +161,8 @@ const ShortcutScreen = ({ route }: Props) => {
     return availableItems?.itemsAvailable.boostProfile ?? 0;
   }, [availableItems?.itemsAvailable.boostProfile]);
 
+  const total1DayBoost = availableItems?.itemsAvailable?.boostProfile1Day ?? 0;
+
   const isExhaustingShortcutProfiles = useMemo(() => {
     return (availableItems?.itemsAllocated?.shortcutProfile ?? 0) > 0;
   }, [availableItems?.itemsAllocated?.shortcutProfile]);
@@ -352,7 +354,11 @@ const ShortcutScreen = ({ route }: Props) => {
               AnalyticsManager.logEvent({
                 eventType: EventEnum.ProfileBoostActivated,
                 eventName: 'Appeared',
-                properties: { source: profileBoostActivatedSource.current },
+                properties: {
+                  source: profileBoostActivatedSource.current,
+                  validityType: 'hour',
+                  validityCount: total1DayBoost > 0 ? '24' : '6',
+                },
               });
               setIsBoostProfileInfoModalVisible(true);
             }, 700);

@@ -2,6 +2,7 @@ import { View, Pressable } from 'react-native';
 import type { MetaInfoProps, Props } from './types';
 import {
   CrossIcon,
+  InfoIcon,
   PlusWithBgIcon,
   PrimaryButton,
   StyledText,
@@ -23,7 +24,42 @@ const ICON_MAP = {
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
+  SUBSCRIPTION: {
+    images: [ICON_MAP['SUBSCRIPTION']],
+    title: `You’ve successfully upgraded to Schmooze premium! Enjoy🎉`,
+    message: ``,
+  },
+  SHORTCUT_PROFILE: {
+    images: [ICON_MAP['SHORTCUT_PROFILE']],
+    title: ``,
+    message: ``,
+  },
+  SUPERLIKE: {
+    images: [ICON_MAP['SUPERLIKE']],
+    title: ``,
+    message: `Really like someone? Use Supervibe to let them know :)`,
+  },
+  COMPLIMENT: {
+    images: [ICON_MAP['COMPLIMENT']],
+    title: ``,
+    message: `Tell them why you like them before you match!`,
+  },
+  TWO_X_MEMES: {
+    images: [ICON_MAP['TWO_X_MEMES']],
+    title: ``,
+    message: ``,
+  },
+  REMATCH: {
+    images: [ICON_MAP['TWO_X_MEMES']],
+    title: ``,
+    message: ``,
+  },
   BOOST_PROFILE: {
+    images: [ICON_MAP['BOOST_PROFILE']],
+    title: `You bought Profile Boost`,
+    message: `You can activate it anytime from the profile page.`,
+  },
+  BOOST_PROFILE_1_DAY: {
     images: [ICON_MAP['BOOST_PROFILE']],
     title: `You bought Profile Boost`,
     message: `You can activate it anytime from the profile page.`,
@@ -59,7 +95,7 @@ const PaymentSuccessInfoModal = ({
   footerButtonTitle,
   onPressFooterButton,
 }: Props) => {
-  const info = groupType ? metaData[groupType] : undefined;
+  const info = groupType === '' ? undefined : metaData[groupType];
   const header = title ?? info?.title;
   const infoText = message ?? info?.message;
   const iconList = info?.images ?? [];
@@ -107,6 +143,16 @@ const PaymentSuccessInfoModal = ({
             ) : null}
           </View>
         </View>
+        {groupType === 'SUBSCRIPTION' && (
+          <View style={styles.bottomInfoWrap}>
+            <View style={styles.infoIcon}>
+              <InfoIcon color={colors.greenShades.gShadesGreen_3} size={12} />
+            </View>
+            <StyledText style={styles.infoText} variant="c1-m">
+              Unused Supervibes and compliments expire at the end of every week
+            </StyledText>
+          </View>
+        )}
         {footerButtonTitle ? (
           <View style={styles.footerButton}>
             <PrimaryButton

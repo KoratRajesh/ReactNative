@@ -39,3 +39,7 @@ export type PurchasedInfoItem = {
   source: FastImageProps['source'];
   isVisible: boolean;
 };
+
+export type SessionLevelInfo = {
+  isCloseDayOffer: boolean;
+};

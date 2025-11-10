@@ -16,6 +16,7 @@ import {
   AppRatingCard,
   BehaviorScore,
   BoostProfileInfoCard,
+  DayOfferCard,
   DiscountOfferCard,
   FooterCard,
   Header,
@@ -67,12 +68,14 @@ import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFil
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import type { Props } from './types';
+import type { Props, SessionLevelInfo } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { createSelector } from 'reselect';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -107,12 +110,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const [isActivateBoostModalVisible, setIsActivateBoostModalVisible] =
     useState(false);
 
+  const totalBoost = availableItems?.itemsAvailable?.boostProfile ?? 0;
+  const total1DayBoost = availableItems?.itemsAvailable?.boostProfile1Day ?? 0;
+  const queryClient = useQueryClient();
   useEffect(() => {
     if (openBoostProfile) {
       if (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) {
         setIsBoostProfileInfoModalVisible(true);
       } else {
-        if (availableItems?.itemsAvailable.boostProfile ?? 0 > 0) {
+        if (total1DayBoost > 0) {
+          setIsActivateBoostModalVisible(true);
+        } else if (totalBoost > 0) {
           setIsActivateBoostModalVisible(true);
         } else {
           navigation.navigate('Monetization', {
@@ -126,10 +134,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [
-    availableItems?.itemsAvailable.boostProfile,
+    totalBoost,
     navigation,
     openBoostProfile,
     profileBoostData,
+    total1DayBoost,
   ]);
 
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -162,12 +171,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   });
 
   //OFFER PROFILE_LANDING_CONFIG
-  const { data: purchaseFlow } = useFetchSingleFlowProducts({
-    flowName: ProductFlow.PurchaseFlow,
-  });
+  const { data: purchaseFlow, refetch: refetchProducts } =
+    useFetchSingleFlowProducts({
+      flowName: ProductFlow.PurchaseFlow,
+    });
   const premiumOfferBubbleMeta = useMemo(
     () => purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta,
     [purchaseFlow?.data?.profileLandingConfig?.premiumOfferBubbleMeta]
+  );
+  const boost1DayOfferBubbleMeta = useMemo(
+    () => purchaseFlow?.data?.profileLandingConfig?.boost1DayOfferBubbleMeta,
+    [purchaseFlow?.data?.profileLandingConfig?.boost1DayOfferBubbleMeta]
   );
 
   const isIosSubscriptionOffersEnabled = useMemo(() => {
@@ -187,8 +201,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [premiumOfferBubbleMeta?.discountPercentage]
   );
   const offerType = useMemo(
-    () => (isOfferActive ? premiumOfferBubbleMeta?.offerType ?? '' : 'none'),
-    [isOfferActive, premiumOfferBubbleMeta?.offerType]
+    () =>
+      isOfferActive
+        ? premiumOfferBubbleMeta?.offerType ?? ''
+        : boost1DayOfferBubbleMeta?.show ?? false
+        ? '1 Day Boost Offer'
+        : 'none',
+    [
+      boost1DayOfferBubbleMeta?.show,
+      isOfferActive,
+      premiumOfferBubbleMeta?.offerType,
+    ]
   );
 
   const navigateToCreateHandle = useCallback(() => {
@@ -281,7 +304,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onTapClosePaymentSuccessInfoModal = () => {
     setIsPaymentSuccessInfoModalVisible(false);
-    if (groupType === 'BOOST_PROFILE') {
+    if (groupType === 'BOOST_PROFILE' || groupType === 'BOOST_PROFILE_1_DAY') {
       if (!isProfileBoostActive) {
         setIsActivateBoostModalVisible(true);
       }
@@ -532,6 +555,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Boost Profile',
         properties: {
           isActive: true,
+          validityType: 'hour',
+          validityCount: total1DayBoost > 0 ? '24' : '6',
         },
       });
     } else {
@@ -545,6 +570,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventName: 'Boost Profile',
         properties: {
           isActive: false,
+          validityType: 'hour',
+          validityCount: total1DayBoost > 0 ? '24' : '6',
         },
       });
     }
@@ -657,6 +684,75 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
 
+  const isCloseByUser =
+    queryClient.getQueryData<SessionLevelInfo>(
+      QueryKeyGenerator.SessionLevelInfo()
+    )?.isCloseDayOffer ?? false;
+  const [showDayOfferCard, setShowDayOfferCard] = useState(false);
+
+  const refetchDataCalled = useRef(false);
+  const reloadProducts = useCallback(() => {
+    if (refetchDataCalled.current) return;
+    setTimeout(() => {
+      refetchDataCalled.current = true;
+      refetchProducts();
+    }, 2000);
+  }, [refetchProducts]);
+
+  const onSuccessDayOffer = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (didBuyAnything) {
+        if (type === 'BOOST_PROFILE_1_DAY') {
+          reloadProducts();
+          setGroupType(type);
+          setIsPaymentSuccessInfoModalVisible(true);
+        } else {
+          setType(type);
+          setInvoiceTitle(label);
+          setIsInvoiceModalVisible(true);
+        }
+      }
+    },
+    [reloadProducts]
+  );
+
+  useEffect(() => {
+    if (
+      boost1DayOfferBubbleMeta &&
+      !showDiscountOfferCard &&
+      boost1DayOfferBubbleMeta.show &&
+      !isCloseByUser
+    ) {
+      setShowDayOfferCard(true);
+    }
+  }, [
+    boost1DayOfferBubbleMeta,
+    isCloseByUser,
+    purchaseFlow,
+    queryClient,
+    showDiscountOfferCard,
+    total1DayBoost,
+  ]);
+
+  const onDayOfferFinish = useCallback(() => {
+    reloadProducts();
+  }, [reloadProducts]);
+
+  const onDismissDayOffer = useCallback(() => {
+    setShowDayOfferCard(false);
+    queryClient.setQueryData<SessionLevelInfo>(
+      QueryKeyGenerator.SessionLevelInfo(),
+      (prev) => ({
+        ...(prev ?? {}),
+        isCloseDayOffer: true,
+      })
+    );
+  }, [queryClient]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -721,6 +817,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={isPaymentSuccessInfoModalVisible}
@@ -743,7 +840,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-      {(availableItems?.itemsAvailable?.boostProfile ?? 0) > 0 ||
+      {totalBoost > 0 ||
+      total1DayBoost > 0 ||
       (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
@@ -765,6 +863,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Pressable>
       </Show>
+      {boost1DayOfferBubbleMeta && showDayOfferCard ? (
+        <View style={styles.dayOfferWrapper}>
+          <DayOfferCard
+            bubbleInfo={boost1DayOfferBubbleMeta}
+            dismissModal={onDismissDayOffer}
+            source="Profile Landing Page"
+            onPaymentSuccess={onSuccessDayOffer}
+            onTimeEnd={onDayOfferFinish}
+          />
+        </View>
+      ) : null}
       <Modal
         transparent
         animationType="fade"
@@ -777,7 +886,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               AnalyticsManager.logEvent({
                 eventType: EventEnum.ProfileBoostActivated,
                 eventName: 'Appeared',
-                properties: { source: profileBoostActivatedSource.current },
+                properties: {
+                  source: profileBoostActivatedSource.current,
+                  validityType: 'hour',
+                  validityCount: total1DayBoost > 0 ? '24' : '6',
+                },
               });
               setIsBoostProfileInfoModalVisible(true);
             }, 700);

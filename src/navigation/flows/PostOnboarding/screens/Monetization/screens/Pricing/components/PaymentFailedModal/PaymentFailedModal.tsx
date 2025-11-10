@@ -15,6 +15,7 @@ const metaData = {
   SHORTCUT_PROFILE: 'Shortcut',
   REMATCH: 'Rematch',
   BOOST_PROFILE: 'Boost',
+  BOOST_PROFILE_1_DAY: 'Profile boost',
   TWO_X_MEMES: '2x profiles',
   CANDLE: 'Candle',
   CHOCOLATE: 'Chocolate',

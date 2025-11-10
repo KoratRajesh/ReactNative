@@ -13,3 +13,4 @@ export { default as useFetchSingleFlowProducts } from './useFetchSingleFlowProdu
 export { default as useResetRenewalOffer } from './useResetRenewalOffer';
 export { default as usePurchaseDropOffMutation } from './usePurchaseDropOffMutation';
 export { default as useAiProfileFeatureStatus } from './useAiProfileFeatureStatus';
+export { default as useFetchOneDayOffer } from './useFetchOneDayOffer';

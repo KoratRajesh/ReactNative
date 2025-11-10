@@ -42,6 +42,7 @@ export type ComboOfferFlowSourceName =
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
 export type AiPurchaseFlowSourceName = 'Edit profile';
+export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
@@ -64,7 +65,8 @@ export type NormalPurchasableGroupTypes =
   | 'BOOST_PROFILE'
   | 'REMATCH'
   | 'CMB__SCP_BSP'
-  | 'AI_PROFILE_ASSISTANT';
+  | 'AI_PROFILE_ASSISTANT'
+  | 'BOOST_PROFILE_1_DAY';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
