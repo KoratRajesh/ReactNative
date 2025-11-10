@@ -1587,6 +1587,20 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'SINGLES_DAY_OFFER' &&
+          interventionData.subtype === 'TRIGGERED'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showSinglesDayOffer: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();

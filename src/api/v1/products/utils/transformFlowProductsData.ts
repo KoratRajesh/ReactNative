@@ -112,6 +112,7 @@ const transformFlowProducts = (
             discountPercentage: premium_offer_bubble_meta.discount_percentage,
             offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
             offerType: premium_offer_bubble_meta.offer_type,
+            bgUrl: premium_offer_bubble_meta?.bg_url,
           }
         : undefined,
       boost1DayOfferBubbleMeta: boost_1_day_offer_bubble_meta
