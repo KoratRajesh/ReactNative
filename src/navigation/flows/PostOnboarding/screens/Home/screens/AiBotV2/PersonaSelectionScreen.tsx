@@ -1,3 +1,4 @@
+import { Persona } from '@api/v1/ai-bot/types';
 import {
   ActiveTagIcon,
   ChatIcon,
@@ -7,7 +8,7 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BlurView } from 'expo-blur';
@@ -27,10 +28,7 @@ import {
 } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Path, Svg } from 'react-native-svg';
-import {
-  PERSONA_SCREEN_DATA_FEMALE,
-  PERSONA_SCREEN_DATA_MALE,
-} from './constants';
+import { LoaderModal } from '../../components';
 import { AIBotV2StackParamList } from './types';
 
 // Enable LayoutAnimation on Android
@@ -47,14 +45,12 @@ const HEADER_LINEAR_GRADIENT_PROPS = {
   style: { gap: 18 },
 } as LinearGradientProps;
 const PersonaSelectionScreen = () => {
+  const { data: personaScreenData = [], isLoading: isLoadingPersonas } =
+    useAIBotV2Personas({});
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
   const [displayTextIndex, setDisplayTextIndex] = useState<number>(0);
-  const { data: userData } = useUserDetailsQuery();
-  const gender = userData?.gender;
-  const personaScreenData =
-    gender === 'Male' ? PERSONA_SCREEN_DATA_MALE : PERSONA_SCREEN_DATA_FEMALE;
   const carouselRef = useRef<ICarouselInstance>(null);
 
   const translateXAnim = useRef(new Animated.Value(0)).current;
@@ -107,7 +103,7 @@ const PersonaSelectionScreen = () => {
     },
     [translateXAnim, textOpacityAnim, personaScreenData.length]
   );
-  const renderItem = ({ item, index }) => {
+  const renderItem = ({ item, index }: { item: Persona; index: number }) => {
     return (
       <Pressable
         key={index.toString()}
@@ -133,7 +129,7 @@ const PersonaSelectionScreen = () => {
             }}
           >
             <FastImage
-              source={{ uri: item.agentImage }}
+              source={{ uri: item.personaImage }}
               style={{ height: 360, width: '100%' }}
             />
             <LinearGradient
@@ -214,6 +210,9 @@ const PersonaSelectionScreen = () => {
       selectedAgentIndex: selectedAgentIndex,
     });
   }, [navigation, selectedAgentIndex]);
+  if (isLoadingPersonas) {
+    return <LoaderModal />;
+  }
   return (
     <View
       style={{
@@ -241,16 +240,16 @@ const PersonaSelectionScreen = () => {
                 transform: [{ translateX: translateXAnim }],
               }}
             >
-              {personaScreenData.map((data, index) => {
+              {personaScreenData?.map((data, index) => {
                 return (
                   <TouchableOpacity
-                    key={data.agentIcon + index.toString()}
+                    key={data.personaId + index.toString()}
                     onPress={() => {
                       carouselRef.current?.scrollTo({ index, animated: true });
                     }}
                   >
                     <FastImage
-                      source={{ uri: data.agentIcon }}
+                      source={{ uri: data.personaImage }}
                       style={{
                         width: 44,
                         height: 44,
@@ -304,7 +303,10 @@ const PersonaSelectionScreen = () => {
                 opacity: textOpacityAnim,
               }}
             >
-              {personaScreenData[displayTextIndex].agentType}
+              {
+                personaScreenData?.[displayTextIndex]?.personalityDetails
+                  ?.personaType
+              }
             </Animated.Text>
           </View>
         </View>
@@ -360,7 +362,7 @@ const PersonaSelectionScreen = () => {
                     textAlign: 'center',
                   }}
                 >
-                  {personaScreenData[displayTextIndex].agentName}
+                  {personaScreenData?.[displayTextIndex]?.personaName}
                   {'  '}
                 </StyledText>
                 <ActiveTagIcon size={10} />
@@ -373,7 +375,10 @@ const PersonaSelectionScreen = () => {
                   textAlign: 'center',
                 }}
               >
-                {personaScreenData[displayTextIndex].agentDescription}
+                {
+                  personaScreenData?.[displayTextIndex]?.personalityDetails
+                    ?.title
+                }
               </StyledText>
             </Animated.View>
           </View>
