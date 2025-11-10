@@ -20,7 +20,7 @@ export type FlowProducts = Awaited<
   ReturnType<typeof fetchFlowProducts>
 >['data'];
 
-export type OffersFlowType = 'weekend' | 'welcome' | 'renewal';
+export type OffersFlowType = 'weekend' | 'welcome' | 'renewal' | 'singlesDay';
 
 interface Options<TData>
   extends Omit<

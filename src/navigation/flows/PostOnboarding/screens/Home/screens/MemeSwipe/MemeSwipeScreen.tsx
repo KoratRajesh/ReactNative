@@ -236,6 +236,13 @@ const MemeSwipeScreen = () => {
 
   const navigation = useNavigation<NavigationProp>();
 
+  const { openOfferScreen: openSinglesDayOfferScreen } =
+    useOfferinterventionHandler({
+      flow: 'singlesDay',
+      flowName: ProductFlow.SinglesDayOffer,
+      interventionKey: 'showSinglesDayOffer',
+    });
+
   const { openOfferScreen: openWeekendOffersScreen } =
     useOfferinterventionHandler({
       flow: 'weekend',
@@ -258,7 +265,9 @@ const MemeSwipeScreen = () => {
     });
 
   useEffect(() => {
-    if (interventionData?.showWeekendOffer) {
+    if (interventionData?.showSinglesDayOffer) {
+      openSinglesDayOfferScreen({ isTimerOnTop: false });
+    } else if (interventionData?.showWeekendOffer) {
       openWeekendOffersScreen({ isTimerOnTop: false });
     } else if (interventionData?.showWelcomeOffer?.showIntervention) {
       openWelcomeOffersScreen({
@@ -342,6 +351,8 @@ const MemeSwipeScreen = () => {
     openWelcomeOffersScreen,
     interventionData?.showRenewalOffer,
     openRenewalOffersScreen,
+    interventionData?.showSinglesDayOffer,
+    openSinglesDayOfferScreen,
   ]);
   //Finish Behavior Score Logic
 
