@@ -394,6 +394,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         getPhotosLoading.current = true;
         try {
           // const startTime = Date.now();
+
           const res = await AiPhotoPickerModule.getPhotos(referenceImage);
           console.log('res:', res);
           if (res.data && res.data.length === 0) {

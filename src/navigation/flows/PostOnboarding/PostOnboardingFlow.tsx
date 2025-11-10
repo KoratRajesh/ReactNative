@@ -144,7 +144,6 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
   checkInstalledApps,
-  saveMediaToGallery,
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -209,6 +208,8 @@ import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 import { OneDayOffer } from './screens/Monetization/components';
+import RNFetchBlob from 'rn-fetch-blob';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -1650,14 +1651,25 @@ const PostOnboardingFlow = () => {
 
     if (user?.verificationState === 'VERIFIED') {
       setShowForceVerifyModal(false);
-      if (user.poseChallengeLog.url && user.poseChallengeLog.url.length > 0) {
-        saveMediaToGallery({
-          url: user.poseChallengeLog.url,
-          type: 'image',
-        }).then((filePath) => {
-          console.log('>>filePath', filePath);
-          asyncStorage.setItem(StorageKeys.CachedReferenceImagePath, filePath);
-        });
+      if (
+        user.poseChallengeLog.url &&
+        user.poseChallengeLog.url.length > 0 &&
+        !asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)
+      ) {
+        RNFetchBlob.config({
+          fileCache: true,
+          appendExt: 'png',
+        })
+          .fetch('GET', user.poseChallengeLog.url)
+          .then(async (res) => {
+            const result = await manipulateAsync(res.path(), [], {
+              format: SaveFormat.JPEG,
+            });
+            asyncStorage.setItem(
+              StorageKeys.CachedReferenceImagePath,
+              result.uri
+            );
+          });
       }
     }
   }, [
