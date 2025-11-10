@@ -11,7 +11,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import TextArea from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/TextArea';
 
 const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
@@ -75,4 +75,4 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   );
 };
 
-export default OtherReasonsSheet;
+export default React.memo(OtherReasonsSheet);

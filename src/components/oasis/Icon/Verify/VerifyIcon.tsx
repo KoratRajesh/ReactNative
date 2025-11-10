@@ -1,6 +1,7 @@
 import { Props } from '../types';
 import { colors, dimensions } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
+import React from 'react';
 
 const VerifyIcon = ({
   color = colors.common.white,
@@ -23,4 +24,4 @@ const VerifyIcon = ({
     />
   </Svg>
 );
-export default VerifyIcon;
+export default React.memo(VerifyIcon);

@@ -33,8 +33,8 @@ import { QueryKeyGenerator, debounce } from '@utils';
 
 import AnimatedLottieView from 'lottie-react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { useAiComplimentNudgeSheet } from '../../hooks';
 import FastImage from '@d11/react-native-fast-image';
+import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 // const ITEM_WIDTH = Dimensions.get('screen').width - (dimensions[8] + 3.2);
@@ -329,9 +329,9 @@ const Compliment = ({
     }, 800);
   }, [complimentList, currentIndex]);
 
-  const { markAiButtonClicked } = useAiComplimentNudgeSheet();
+  const { skipProfileForType } = useMatchRecEligibleNudgeTrigger();
   const onTapMakeItBetter = () => {
-    markAiButtonClicked(matchUserId);
+    skipProfileForType('AI_COMPLIMENT', matchUserId);
     if (forPoke) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,

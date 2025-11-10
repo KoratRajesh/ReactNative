@@ -151,6 +151,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Rematch screen',
+          otherUserId: matchId,
         },
       });
     }

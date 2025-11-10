@@ -1,6 +1,7 @@
 import { colors } from '@foundation';
 import { Props } from '../types';
 import Svg, { Path, G, Defs, ClipPath, Rect } from 'react-native-svg';
+import React from 'react';
 
 const ContactsIcon = ({ color = colors.primary.yaleBlue }: Props) => (
   <Svg fill="none" height={21} viewBox="0 0 20 21" width={20}>
@@ -42,4 +43,4 @@ const ContactsIcon = ({ color = colors.primary.yaleBlue }: Props) => (
     </Defs>
   </Svg>
 );
-export default ContactsIcon;
+export default React.memo(ContactsIcon);

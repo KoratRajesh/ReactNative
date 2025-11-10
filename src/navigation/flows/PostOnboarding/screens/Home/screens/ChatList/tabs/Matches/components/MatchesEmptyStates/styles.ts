@@ -79,6 +79,21 @@ const styles = StyleSheet.create({
     height: '100%',
     position: 'absolute',
   },
+  redDotInside: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    flex: 1,
+  },
+  redDotWrap: {
+    aspectRatio: 1,
+    backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    height: dimensions[3],
+    padding: 1.5,
+    position: 'absolute',
+    right: -4,
+    top: -4,
+  },
   topSectionBg: StyleSheet.absoluteFillObject,
   topSectionInfo: {
     color: colors.typography.onyx,

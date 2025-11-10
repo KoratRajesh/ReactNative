@@ -2,6 +2,7 @@ import { Path } from 'react-native-svg';
 import Svg from 'react-native-svg';
 import { colors } from '@foundation';
 import { Props } from '../types';
+import React from 'react';
 
 const InstaShareIcon = ({
   color = colors.typography.blueDisabled_2,
@@ -23,4 +24,4 @@ const InstaShareIcon = ({
   );
 };
 
-export default InstaShareIcon;
+export default React.memo(InstaShareIcon);

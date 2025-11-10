@@ -1,6 +1,7 @@
 import { Props } from '../types';
 import { colors, dimensions } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
+import React from 'react';
 
 const ReplyFillIcon = ({
   color = colors.typography.vampireBlack,
@@ -13,4 +14,4 @@ const ReplyFillIcon = ({
     />
   </Svg>
 );
-export default ReplyFillIcon;
+export default React.memo(ReplyFillIcon);

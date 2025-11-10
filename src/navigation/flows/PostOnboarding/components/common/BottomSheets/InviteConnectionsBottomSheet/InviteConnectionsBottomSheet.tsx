@@ -21,7 +21,13 @@ import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Linking } from 'react-native';
 import { AppState, Dimensions, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -425,12 +431,12 @@ const InviteConnectionsBottomSheet = forwardRef<
   );
 });
 
-const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+const PaddedWrapper = React.memo(({ children }: { children: JSX.Element }) => {
   return (
     <View style={{ paddingHorizontal: dimensions[5], flex: 1 }}>
       {children}
     </View>
   );
-};
+});
 
-export default InviteConnectionsBottomSheet;
+export default React.memo(InviteConnectionsBottomSheet);

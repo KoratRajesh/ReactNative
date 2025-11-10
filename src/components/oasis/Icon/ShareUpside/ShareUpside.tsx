@@ -2,6 +2,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
 import { View } from 'react-native';
 import { colors, dimensions } from '@foundation';
+import React from 'react';
 
 const ShareUpsideIcon = ({
   color = colors.typography.tDisabled,
@@ -36,4 +37,4 @@ const ShareUpsideIcon = ({
     </View>
   );
 };
-export default ShareUpsideIcon;
+export default React.memo(ShareUpsideIcon);

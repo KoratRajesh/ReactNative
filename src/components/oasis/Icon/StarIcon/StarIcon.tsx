@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
+import React from 'react';
 
 const StarIcon = ({
   color = colors.primary.yaleBlue,
@@ -22,4 +23,4 @@ const StarIcon = ({
   );
 };
 
-export default StarIcon;
+export default React.memo(StarIcon);

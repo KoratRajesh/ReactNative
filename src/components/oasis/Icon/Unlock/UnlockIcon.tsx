@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 
 const UnlockIcon = ({
   strokeWidth = 1.6,
@@ -21,4 +22,4 @@ const UnlockIcon = ({
     />
   </Svg>
 );
-export default UnlockIcon;
+export default React.memo(UnlockIcon);

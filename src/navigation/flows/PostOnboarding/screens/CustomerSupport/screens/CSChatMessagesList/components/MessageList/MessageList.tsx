@@ -3,16 +3,16 @@ import { useEffect, useRef } from 'react';
 
 import { BottomSheetRef, StyledText } from '@components';
 /* eslint-disable @typescript-eslint/no-empty-function */
-import { FlashList } from '@shopify/flash-list';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import type { Props } from './types';
-import UserSentMessageWithGesture from '../UserSentMessageWithGesture';
-import { View } from 'react-native';
 import { gridSystem } from '@foundation';
-import styles from './styles';
 import { useUpdateLastReadTimeMutation } from '@hooks';
-import { getCSMessageType } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { TimeTag } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { getCSMessageType } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import { FlashList } from '@shopify/flash-list';
+import { View } from 'react-native';
+import UserSentMessageWithGesture from '../UserSentMessageWithGesture';
+import styles from './styles';
+import type { Props } from './types';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -33,15 +33,20 @@ const MessageList = ({
   const messagesList = data?.pages.flat(1) ?? [];
 
   const { mutate } = useUpdateLastReadTimeMutation();
-
+  const seenMutationtimeout = useRef<number | null>(null);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    mutate({
-      chatRoomId: chatRoomId,
-      isCustomerSupport: true,
-    });
-  }, [chatRoomId, data, mutate]);
+    if (seenMutationtimeout.current) {
+      clearTimeout(seenMutationtimeout.current);
+    }
+    seenMutationtimeout.current = setTimeout(() => {
+      mutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: true,
+      });
+    }, 500);
+  }, [chatRoomId, mutate]);
 
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2

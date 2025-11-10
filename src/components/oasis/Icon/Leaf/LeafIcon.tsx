@@ -2,6 +2,7 @@ import { Path } from 'react-native-svg';
 import Svg from 'react-native-svg';
 import { Props } from '../types';
 import { View } from 'react-native';
+import React from 'react';
 
 const LeafIcon = ({ color = '#437783', size = 14 }: Props) => {
   return (
@@ -16,4 +17,4 @@ const LeafIcon = ({ color = '#437783', size = 14 }: Props) => {
   );
 };
 
-export default LeafIcon;
+export default React.memo(LeafIcon);

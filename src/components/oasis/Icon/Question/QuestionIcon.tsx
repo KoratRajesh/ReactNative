@@ -2,6 +2,7 @@ import Svg, { Path, Ellipse } from 'react-native-svg';
 import { Props } from '../types';
 import { View } from 'react-native';
 import { colors, dimensions } from '@foundation';
+import React from 'react';
 
 const QuestionIcon = ({
   color = colors.typography.blueDisabled_2,
@@ -35,4 +36,4 @@ const QuestionIcon = ({
     </View>
   );
 };
-export default QuestionIcon;
+export default React.memo(QuestionIcon);

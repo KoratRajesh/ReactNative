@@ -79,7 +79,7 @@ const PhotoUploadScreen = ({
   flow,
 }: Props) => {
   const queryClient = useQueryClient();
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({
@@ -436,7 +436,7 @@ const PhotoUploadScreen = ({
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
-        const profilePic = await getProfilePicFromGallery();
+        const profilePic = await getProfilePicFromGallery({});
         if (!profilePic) return;
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic.path);
@@ -843,7 +843,12 @@ const PhotoUploadScreen = ({
           <Show when={selectedPhotos.size > 0}>
             <CheckOutTips onPress={onPressTips} />
           </Show>
-          <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+          <View
+            style={[
+              styles.buttonWrapper,
+              { paddingBottom: bottom + dimensions[4] },
+            ]}
+          >
             <PrimaryButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}

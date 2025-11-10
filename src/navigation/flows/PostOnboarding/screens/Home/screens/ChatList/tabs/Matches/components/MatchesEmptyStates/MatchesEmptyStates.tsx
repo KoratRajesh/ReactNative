@@ -16,6 +16,7 @@ import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useChatUnreadQuery,
   useFetchAvailableItems,
   useIsMemeExhausted,
   useSchmoozedYouMatchesV2,
@@ -342,6 +343,11 @@ const SchmoozeBooHeader = () => {
   const [lastMsg, setLastMsg] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
 
+  const { data: unreadData } = useChatUnreadQuery();
+  const [isUnread, setIsUnread] = useState(false);
+  useEffect(() => {
+    if (unreadData) setIsUnread(unreadData?.isBooUnread ?? false);
+  }, [unreadData]);
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
@@ -412,6 +418,11 @@ const SchmoozeBooHeader = () => {
         <View style={{ position: 'absolute' }}>
           <PlayIcon color={colors.common.white} size={16} />
         </View>
+        <Show when={isUnread}>
+          <View style={styles.redDotWrap}>
+            <View style={styles.redDotInside} />
+          </View>
+        </Show>
       </View>
       <View style={{ flex: 1 }}>
         <StyledText style={styles.topSectionTitle} variant="h4">

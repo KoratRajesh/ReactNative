@@ -11,6 +11,7 @@ const CircularTimer = ({
   onClose,
   seconds,
   onTimeout,
+  showCrossBorder = false,
   crossIconColor = colors.common.white,
   circleFillColor = colors.common.black,
   progressColor = colors.background.tidalGreen,
@@ -21,20 +22,23 @@ const CircularTimer = ({
   const animatedProgress = useRef(new Animated.Value(0)).current;
 
   const size = 32;
-  const strokeWidth = 3;
+  const strokeWidth = 2;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
   useEffect(() => {
-    Animated.timing(animatedProgress, {
-      toValue: 1,
-      duration: (seconds + 1) * 1000,
-      easing: Easing.inOut(Easing.quad),
-      useNativeDriver: true,
-    }).start();
+    setTimeout(() => {
+      Animated.timing(animatedProgress, {
+        toValue: 1,
+        duration: (seconds + 1) * 1000,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      }).start();
+    }, 1000);
   }, [animatedProgress, seconds]);
 
   useEffect(() => {
+    if (showCloseIcon) return;
     if (secondsLeft > 0) {
       const interval = setInterval(() => {
         setSecondsLeft((prev) => prev - 1);
@@ -44,7 +48,7 @@ const CircularTimer = ({
       setShowCloseIcon(true);
       if (onTimeout) onTimeout();
     }
-  }, [onTimeout, secondsLeft]);
+  }, [onTimeout, secondsLeft, showCloseIcon]);
 
   const strokeDashoffset = animatedProgress.interpolate({
     inputRange: [0, 1],
@@ -54,7 +58,17 @@ const CircularTimer = ({
   if (showCloseIcon) {
     return (
       <Pressable onPress={onClose}>
-        <CrossIcon color={crossIconColor} size={dimensions[6]} />
+        <View
+          style={[
+            styles.crossBtnWrap,
+            showCrossBorder && { borderColor: colors.typography.onyx },
+          ]}
+        >
+          <CrossIcon
+            color={crossIconColor}
+            size={showCrossBorder ? dimensions[5] : dimensions[6]}
+          />
+        </View>
       </Pressable>
     );
   }

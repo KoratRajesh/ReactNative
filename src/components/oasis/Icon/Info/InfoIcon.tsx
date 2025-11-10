@@ -18,6 +18,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -177,4 +178,4 @@ const AnimatedIconShape = () => {
   );
 };
 
-export default InfoIcon;
+export default React.memo(InfoIcon);
