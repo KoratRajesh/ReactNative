@@ -17,15 +17,23 @@ import { Props } from './types';
 
 const ROTATION_DURATION = 6500;
 
-const DiscountOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
+const DiscountOfferCard = ({
+  dismissModal,
+  discount,
+  subTitle,
+  bgUrl,
+}: Props) => {
   const rotation = useSharedValue(0);
   useEffect(() => {
     rotation.value = withRepeat(
-      withTiming(360, { duration: ROTATION_DURATION, easing: Easing.linear }),
+      withTiming(360, {
+        duration: bgUrl ? 0 : ROTATION_DURATION,
+        easing: Easing.linear,
+      }),
       -1, // Infinite loop
       false // No reverse
     );
-  }, [rotation]);
+  }, [bgUrl, rotation]);
 
   // Animated style
   const animatedStyle = useAnimatedStyle(() => ({
@@ -37,9 +45,16 @@ const DiscountOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
         colors={gradients.premiumGradient}
         style={styles.insideWrapper}
       >
+        {bgUrl ? (
+          <View style={styles.bgImage}>
+            <FastImage source={{ uri: bgUrl }} style={styles.bgImage} />
+            <View style={styles.scrim} />
+          </View>
+        ) : null}
         <View style={styles.innerWrapper}>
           <FastImage
-            source={require('@images/common/golden-crown.webp')}
+            resizeMode="contain"
+            source={require('@images/user-profile/PIP_crown.webp')}
             style={styles.premiumLogo}
           />
           <StyledText style={styles.title} variant="h3">
@@ -47,12 +62,14 @@ const DiscountOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
           </StyledText>
           {subTitle}
         </View>
-        <Animated.View style={[animatedStyle, styles.bgImage]}>
-          <FastImage
-            source={require('@images/user-profile/rays.webp')}
-            style={styles.bgImage}
-          />
-        </Animated.View>
+        {bgImage ? null : (
+          <Animated.View style={[animatedStyle, styles.bgImage]}>
+            <FastImage
+              source={require('@images/user-profile/rays.webp')}
+              style={styles.bgImage}
+            />
+          </Animated.View>
+        )}
         <Pressable
           hitSlop={32}
           style={styles.crossIconWrapper}

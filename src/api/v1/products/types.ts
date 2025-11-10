@@ -242,6 +242,7 @@ export type ProfileLandingConfigRaw = {
     discount_percentage: number;
     offer_expires_at: number;
     offer_type: string;
+    bg_url?: string;
   };
   boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
 };

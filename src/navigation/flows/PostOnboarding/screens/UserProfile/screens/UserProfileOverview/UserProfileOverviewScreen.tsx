@@ -197,6 +197,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     () => premiumOfferBubbleMeta?.discountPercentage,
     [premiumOfferBubbleMeta?.discountPercentage]
   );
+
+  const offerBgUrl = useMemo(
+    () => premiumOfferBubbleMeta?.bgUrl,
+    [premiumOfferBubbleMeta?.bgUrl]
+  );
   const offerType = useMemo(
     () =>
       isOfferActive
@@ -770,6 +775,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       <Show when={showDiscountOfferCard}>
         <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
           <DiscountOfferCard
+            bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}
             dismissModal={dismissDiscountOffer}
             subTitle={
