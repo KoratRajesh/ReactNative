@@ -62,7 +62,7 @@ const DiscountOfferCard = ({
           </StyledText>
           {subTitle}
         </View>
-        {bgImage ? null : (
+        {bgUrl ? null : (
           <Animated.View style={[animatedStyle, styles.bgImage]}>
             <FastImage
               source={require('@images/user-profile/rays.webp')}

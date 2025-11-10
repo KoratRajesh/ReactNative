@@ -544,6 +544,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.labelCount,
     selectedBasePlan?.price,
   ]);
+  const isSinglesDay = flowName === 'singles_day_offer';
 
   return (
     <ScreenFrame screenName="OffersScreen">
@@ -558,47 +559,102 @@ const OffersScreen = ({ navigation, route }: Props) => {
           />
           <View style={[styles.headerInside, wrapperStyle]}>
             <View style={styles.headerTitle}>
-              <StyledText style={styles.welcomeOffer}>
+              <StyledText
+                style={isSinglesDay ? styles.dayOffer : styles.welcomeOffer}
+              >
                 {purchaseProducts?.templateDetails.headerText ?? ''}
               </StyledText>
-              <Pressable style={styles.crossIcon} onPress={onPressClose}>
-                <CrossIcon color={colors.common.white} size={16} />
+              <Pressable
+                style={[styles.crossIcon, isSinglesDay && styles.tDisabled]}
+                onPress={onPressClose}
+              >
+                <CrossIcon
+                  size={16}
+                  color={
+                    isSinglesDay ? colors.common.black : colors.common.white
+                  }
+                />
               </Pressable>
             </View>
           </View>
-          <LinearGradient
-            colors={['#0505050D', '#0505059E', '#050505CC', '#050505']}
-            end={{ x: 0.5, y: 1 }}
-            locations={[0, 0.2, 0.3, 1]}
-            start={{ x: 0.5, y: 0 }}
-            style={styles.gradientOverlay}
-          >
-            <FastImage
-              source={require('@images/common/golden-crown.webp')}
-              style={styles.crown}
-            />
-            <StyledText style={styles.offText} variant="h-xxl">
-              {showClaimText ? 'Claim your' : offPercentage}
-            </StyledText>
-            <Show when={isPremium}>
-              <StyledText style={styles.premiumText} variant="h-xxl">
-                {showClaimText ? offPercentage : `Premium`}
-              </StyledText>
-            </Show>
-            <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>
+          {isSinglesDay ? (
+            <View style={styles.bgOverlay}>
               <LinearGradient
-                colors={['#FFFFFF00', '#FFFFFF4D', '#FFFFFF4D', '#FFFFFF00']}
-                end={{ x: 1, y: 0.5 }}
-                start={{ x: 0, y: 0.5 }}
-                style={styles.gradient}
-              >
-                <OfferCountdown
-                  timeInMs={offerEndTime - Date.now()}
-                  onTimeEnd={onTimeEnd}
+                colors={['#05050500', '#0505053D', '#050505BD', '#050505']}
+                end={{ x: 0.5, y: 1 }}
+                locations={[0.65, 0.73, 0.84, 1]}
+                start={{ x: 0.5, y: 0 }}
+                style={styles.bgOverlay}
+              />
+              <View style={styles.singleDayWrap}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/user-profile/PIP_crown.webp')}
+                  style={styles.pipCrown}
                 />
-              </LinearGradient>
-            </Show>
-          </LinearGradient>
+                <StyledText style={styles.offText} variant="h-ultra-max">
+                  {showClaimText ? 'Claim your' : offPercentage}
+                </StyledText>
+                <Show when={isPremium}>
+                  <StyledText style={styles.premiumText} variant="h-ultra-max">
+                    {showClaimText ? offPercentage : `Premium`}
+                  </StyledText>
+                </Show>
+                <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>
+                  <LinearGradient
+                    end={{ x: 1, y: 0.5 }}
+                    start={{ x: 0, y: 0.5 }}
+                    style={styles.gradient}
+                    colors={[
+                      '#FFFFFF00',
+                      '#FFFFFF4D',
+                      '#FFFFFF4D',
+                      '#FFFFFF00',
+                    ]}
+                  >
+                    <OfferCountdown
+                      timeInMs={offerEndTime - Date.now()}
+                      onTimeEnd={onTimeEnd}
+                    />
+                  </LinearGradient>
+                </Show>
+              </View>
+            </View>
+          ) : (
+            <LinearGradient
+              colors={['#0505050D', '#0505059E', '#050505CC', '#050505']}
+              end={{ x: 0.5, y: 1 }}
+              locations={[0, 0.2, 0.3, 1]}
+              start={{ x: 0.5, y: 0 }}
+              style={styles.gradientOverlay}
+            >
+              <FastImage
+                source={require('@images/common/golden-crown.webp')}
+                style={styles.crown}
+              />
+              <StyledText style={styles.offText} variant="h-xxl">
+                {showClaimText ? 'Claim your' : offPercentage}
+              </StyledText>
+              <Show when={isPremium}>
+                <StyledText style={styles.premiumText} variant="h-xxl">
+                  {showClaimText ? offPercentage : `Premium`}
+                </StyledText>
+              </Show>
+              <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>
+                <LinearGradient
+                  colors={['#FFFFFF00', '#FFFFFF4D', '#FFFFFF4D', '#FFFFFF00']}
+                  end={{ x: 1, y: 0.5 }}
+                  start={{ x: 0, y: 0.5 }}
+                  style={styles.gradient}
+                >
+                  <OfferCountdown
+                    timeInMs={offerEndTime - Date.now()}
+                    onTimeEnd={onTimeEnd}
+                  />
+                </LinearGradient>
+              </Show>
+            </LinearGradient>
+          )}
         </View>
         <View style={styles.bottomContainer}>
           <View style={styles.offerings}>{renderedOffering}</View>
@@ -684,7 +740,10 @@ const PriceInfoCard = ({
         </StyledText>
       </View>
       <View>
-        <StyledText style={styles.whiteText} variant="h2">
+        <StyledText
+          style={isSelected ? styles.greenText : styles.whiteText}
+          variant="h2"
+        >
           {`₹${offerPrice}`}
         </StyledText>
         <StyledText style={styles.priceCardOriginalPrice} variant="b2-m">

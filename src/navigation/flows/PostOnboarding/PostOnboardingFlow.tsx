@@ -1532,7 +1532,7 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
         } else if (
           interventionData.type === 'SINGLES_DAY_OFFER' &&
-          interventionData.subtype === 'TRIGGER'
+          interventionData.subtype === 'TRIGGERED'
         ) {
           client.setQueryData(
             QueryKeyGenerator.Intervention(),

@@ -13,6 +13,7 @@ const PRICE_TEXT = '#8B8B8B';
 const SELECTED_CARD = '#272727';
 
 const styles = StyleSheet.create({
+  bgOverlay: StyleSheet.absoluteFillObject,
   bottomContainer: {
     backgroundColor: colors.typography.vampireBlack,
     gap: 20,
@@ -44,6 +45,13 @@ const styles = StyleSheet.create({
     height: 20,
     width: 16,
   },
+  dayOffer: {
+    color: colors.common.black,
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 14,
+    letterSpacing: 1.5,
+    lineHeight: 24,
+  },
   divider: {
     backgroundColor: DIVIDER_COLOR,
     height: '100%',
@@ -63,6 +71,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     position: 'absolute',
     width: '100%',
+  },
+  greenText: {
+    color: colors.background.tidalGreen,
+    textAlign: 'center',
   },
   headerInside: {
     left: 0,
@@ -125,6 +137,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -11,
   },
+  pipCrown: {
+    aspectRatio: 1,
+    height: 54,
+    marginBottom: dimensions[2],
+  },
   planCardSelected: {
     backgroundColor: SELECTED_CARD,
     borderColor: colors.background.tidalGreen,
@@ -154,6 +171,15 @@ const styles = StyleSheet.create({
     color: PRICE_TEXT,
     textAlign: 'center',
     textDecorationLine: 'line-through',
+  },
+  singleDayWrap: {
+    alignItems: 'center',
+    bottom: 0,
+    position: 'absolute',
+    width: '100%',
+  },
+  tDisabled: {
+    borderColor: colors.typography.tDisabled,
   },
   welcomeOffer: {
     color: colors.divider.dividerGreenDiv,
