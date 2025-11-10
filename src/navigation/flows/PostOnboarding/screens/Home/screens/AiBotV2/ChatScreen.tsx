@@ -46,6 +46,7 @@ import {
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import { ChatGestureDetector } from '../../../ChatMessages/components';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { FeedbackBottomSheet } from './components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
@@ -167,11 +168,12 @@ const ChatScreen = () => {
     },
     [navigation]
   );
-
+  const onSwipe = useCallback((message: AIBotV2Message) => {
+    console.log('>>swipe', message);
+  }, []);
   const renderItem = useCallback(
     ({ item }: { item: AIBotV2Message }) => {
       const isBotMessage = !!item.personaType;
-
       const onLongPress = (
         event: GestureResponderEvent,
         layout: {
@@ -185,15 +187,25 @@ const ChatScreen = () => {
       };
 
       if (isBotMessage) {
-        return <RenderBotMessage message={item} onLongPress={onLongPress} />;
+        return (
+          <RenderBotMessage
+            message={item}
+            onLongPress={onLongPress}
+            onSwipe={onSwipe}
+          />
+        );
       }
       return (
         <View style={{ flexDirection: 'row-reverse' }}>
-          <RenderUSerMessage message={item} onLongPress={onLongPress} />
+          <RenderUSerMessage
+            message={item}
+            onLongPress={onLongPress}
+            onSwipe={onSwipe}
+          />
         </View>
       );
     },
-    [handleLongPress]
+    [handleLongPress, onSwipe]
   );
 
   const ListHeaderComponent = useCallback(
@@ -329,8 +341,7 @@ const ChatScreen = () => {
                   paddingTop: WINDOW_HEIGHT / 8,
                 }
               : {
-                  paddingTop: dimensions[30],
-                  paddingBottom: WINDOW_HEIGHT / 4,
+                  paddingTop: dimensions[35],
                 }
           }
           onEndReached={handleLoadMore}
@@ -745,8 +756,10 @@ const RenderBotMessage = React.memo(
   ({
     message,
     onLongPress,
+    onSwipe,
   }: {
     message: AIBotV2Message;
+    onSwipe: (message: AIBotV2Message) => void;
     onLongPress: (
       event: GestureResponderEvent,
       layout: { width: number; height: number; pageX: number; pageY: number }
@@ -761,48 +774,61 @@ const RenderBotMessage = React.memo(
     };
 
     return (
-      <View style={{ flexDirection: 'row', marginLeft: dimensions[2] }}>
-        <View
-          style={{
-            left: 2.2,
-            position: 'absolute',
-            top: 11.8 / 2,
-            zIndex: 1,
-          }}
-        >
-          <LeftAngleTriangle2 size={dimensions[3.5]} />
-        </View>
-        <Pressable
-          ref={viewRef}
-          style={{
-            alignSelf: 'flex-start',
-            borderColor: colors.background.greyish,
-            borderRadius: borderRadii.md,
-            borderTopLeftRadius: 0,
-            borderWidth: 1,
-            margin: dimensions[3],
-            marginVertical: dimensions[1.5],
-            maxWidth: WINDOW_WIDTH * 0.8,
-            padding: dimensions[3],
-            backgroundColor: colors.background.greyish,
-          }}
-          onLongPress={handleLongPress}
-        >
-          <StyledText variant="b2-m"> {message.content?.text || ''}</StyledText>
-          <View style={{ width: '100%' }}>
-            <StyledText
-              variant="c1-m"
-              style={{
-                color: colors.typography.greyText,
-                textAlign: 'right',
-                marginTop: dimensions[1],
-              }}
-            >
-              {categorizeTimeDifference(message.createdAt)}
-            </StyledText>
+      <ChatGestureDetector
+        isAIBotChatroom={false}
+        onLongPress={(e) => {
+          handleLongPress(e as unknown as GestureResponderEvent);
+        }}
+        onSwipe={() => {
+          onSwipe?.(message);
+        }}
+      >
+        <View style={{ flexDirection: 'row', marginLeft: dimensions[2] }}>
+          <View
+            style={{
+              left: 2.2,
+              position: 'absolute',
+              top: 11.8 / 2,
+              zIndex: 1,
+            }}
+          >
+            <LeftAngleTriangle2 size={dimensions[3.5]} />
           </View>
-        </Pressable>
-      </View>
+          <Pressable
+            ref={viewRef}
+            style={{
+              alignSelf: 'flex-start',
+              borderColor: colors.background.greyish,
+              borderRadius: borderRadii.md,
+              borderTopLeftRadius: 0,
+              borderWidth: 1,
+              margin: dimensions[3],
+              marginVertical: dimensions[1.5],
+              maxWidth: WINDOW_WIDTH * 0.8,
+              padding: dimensions[3],
+              backgroundColor: colors.background.greyish,
+            }}
+            onLongPress={handleLongPress}
+          >
+            <StyledText variant="b2-m">
+              {' '}
+              {message.content?.text || ''}
+            </StyledText>
+            <View style={{ width: '100%' }}>
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.typography.greyText,
+                  textAlign: 'right',
+                  marginTop: dimensions[1],
+                }}
+              >
+                {categorizeTimeDifference(message.createdAt)}
+              </StyledText>
+            </View>
+          </Pressable>
+        </View>
+      </ChatGestureDetector>
     );
   }
 );
@@ -811,8 +837,10 @@ export const RenderUSerMessage = React.memo(
   ({
     message,
     onLongPress,
+    onSwipe,
   }: {
     message: AIBotV2Message;
+    onSwipe: (message: AIBotV2Message) => void;
     onLongPress: (
       event: GestureResponderEvent,
       layout: { width: number; height: number; pageX: number; pageY: number }
@@ -827,52 +855,65 @@ export const RenderUSerMessage = React.memo(
     };
 
     return (
-      <View style={{ flexDirection: 'row', marginRight: dimensions[2] }}>
-        <View
-          style={{
-            position: 'absolute',
-            right: 2,
-            top: 11.8 / 2,
-            zIndex: 1,
-          }}
-        >
-          <RightAngleTriangle
-            color={colors.background.white}
-            size={dimensions[3]}
-          />
-        </View>
-        <Pressable
-          ref={viewRef}
-          style={{
-            alignSelf: 'flex-start',
-            borderColor: colors.background.greyish,
-            borderRadius: borderRadii.md,
-            borderTopRightRadius: 0,
-            borderWidth: 1,
-            margin: dimensions[3],
-            marginVertical: dimensions[1.5],
-            maxWidth: WINDOW_WIDTH * 0.8,
-            padding: dimensions[3],
-            backgroundColor: colors.background.white,
-          }}
-          onLongPress={handleLongPress}
-        >
-          <StyledText variant="b2-m"> {message.content?.text || ''}</StyledText>
-          {/* todo amir relace this with actual time */}
-          <View style={{ width: '100%' }}>
-            <StyledText
-              variant="c1-m"
-              style={{
-                color: colors.typography.greyText,
-                textAlign: 'right',
-                marginTop: dimensions[1],
-              }}
-            >
-              {categorizeTimeDifference(message.createdAt)}
-            </StyledText>
+      <ChatGestureDetector
+        isAIBotChatroom={false}
+        onLongPress={(e) => {
+          handleLongPress(e as unknown as GestureResponderEvent);
+        }}
+        onSwipe={() => {
+          onSwipe?.(message);
+        }}
+      >
+        <View style={{ flexDirection: 'row', marginRight: dimensions[2] }}>
+          <View
+            style={{
+              position: 'absolute',
+              right: 2,
+              top: 11.8 / 2,
+              zIndex: 1,
+            }}
+          >
+            <RightAngleTriangle
+              color={colors.background.white}
+              size={dimensions[3]}
+            />
           </View>
-        </Pressable>
-      </View>
+          <Pressable
+            ref={viewRef}
+            style={{
+              alignSelf: 'flex-start',
+              borderColor: colors.background.greyish,
+              borderRadius: borderRadii.md,
+              borderTopRightRadius: 0,
+              borderWidth: 1,
+              margin: dimensions[3],
+              marginVertical: dimensions[1.5],
+              maxWidth: WINDOW_WIDTH * 0.8,
+              padding: dimensions[3],
+              backgroundColor: colors.background.white,
+            }}
+            onLongPress={handleLongPress}
+          >
+            <StyledText variant="b2-m">
+              {' '}
+              {message.content?.text || ''}
+            </StyledText>
+            {/* todo amir relace this with actual time */}
+            <View style={{ width: '100%' }}>
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.typography.greyText,
+                  textAlign: 'right',
+                  marginTop: dimensions[1],
+                }}
+              >
+                {categorizeTimeDifference(message.createdAt)}
+              </StyledText>
+            </View>
+          </Pressable>
+        </View>
+      </ChatGestureDetector>
     );
   }
 );
