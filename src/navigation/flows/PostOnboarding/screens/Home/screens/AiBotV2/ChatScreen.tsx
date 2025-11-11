@@ -1,4 +1,8 @@
-import { AIBotV2Message } from '@api/v1/ai-bot/types';
+import {
+  AIBotV2Message,
+  AIBotV2MessageRaw,
+  Persona,
+} from '@api/v1/ai-bot/types';
 import {
   BackWithShaftIcon,
   BottomSheet,
@@ -15,12 +19,17 @@ import {
 } from '@components/shapes/Triangle/Triangle';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
-import useAIBotV2SuggestionsQuery from '@hooks/ai-bot/useAIBotV2SuggestionsQuery';
-import useCreateaiBotV2ChatroomMutation from '@hooks/ai-bot/useCreateAIBotV2ChatroomMutation';
-import { usePaginatedAIBotQuery } from '@hooks/ai-bot/usePaginatedAIBotQuery';
+import {
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useAIBotV2SuggestionsQuery,
+  useCreateaiBotV2ChatroomMutation,
+  usePaginatedAIBotQuery,
+} from '@hooks';
+import firestore from '@react-native-firebase/firestore';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as Crypto from 'expo-crypto';
 import React, {
   useCallback,
   useEffect,
@@ -348,6 +357,8 @@ const ChatScreen = () => {
           onEndReachedThreshold={0.5}
         />
         <FooterComponent
+          chatroomId={chatroomId ?? ''}
+          selectedAgent={selectedAgent}
           suggestionList={suggestionList}
           isCallingEnabled={
             selectedAgent?.voiceAgentDetails?.voiceEnabled ?? false
@@ -379,12 +390,18 @@ const FooterComponent = React.memo(
   ({
     suggestionList,
     isCallingEnabled,
+    chatroomId,
+    selectedAgent,
   }: {
     suggestionList: string[];
     isCallingEnabled: boolean;
+    chatroomId: string;
+    selectedAgent: Persona;
   }) => {
+    const { mutate: sendMessageMutation } = useAIBotV2SendMutations({});
     const { bottom } = useSafeAreaInsets();
     const [startChatting, setStartChatting] = useState<boolean>(false);
+    const conversationIdRef = useRef<string>('');
     const [chatMessage, setChatMessage] = useState<string>('');
     const [shouldShowCallButton, setShouldShowCallButton] =
       useState<boolean>(true);
@@ -398,7 +415,23 @@ const FooterComponent = React.memo(
 
     const callButtonOpacity = useRef(new Animated.Value(1)).current;
     const callButtonScale = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+      if (chatroomId) {
+        const unsubscribe = firestore()
+          .collection('ai-companion_chatrooms')
+          .doc(chatroomId)
+          .onSnapshot((snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (data) {
+                conversationIdRef.current = data.conversation_id;
+              }
+            }
+          });
 
+        return () => unsubscribe();
+      }
+    }, [chatroomId]);
     useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -425,7 +458,7 @@ const FooterComponent = React.memo(
             useNativeDriver: true,
           }).start(() => {
             if (chatMessage.trim().length == 0) {
-              setStartChatting(false);
+              // setStartChatting(false);
             }
           });
         }
@@ -436,7 +469,6 @@ const FooterComponent = React.memo(
         keyboardWillHideListener.remove();
       };
     }, [chatMessage, keyboardHeight]);
-
     useEffect(() => {
       if (startChatting) {
         Animated.timing(buttonViewOpacity, {
@@ -537,7 +569,41 @@ const FooterComponent = React.memo(
       }, 500);
     }, []);
     const blurHandler = useCallback(() => {}, []);
-    const sendTextMessage = useCallback(() => {}, []);
+    const getMessagePayload = useCallback(
+      (text: string) => {
+        text = text.trim?.() ?? '';
+        if (!text || !chatroomId) {
+          return null;
+        }
+        const messagePayload: AIBotV2MessageRaw = {
+          chatroom_id: chatroomId,
+          content: {
+            text: text,
+          },
+          content_type: 'text',
+          message_id: Crypto.randomUUID(),
+          meta: {
+            reply: {
+              parent_message_id: '', //if reply is there
+            },
+          },
+          meta_type: 'text',
+          type: 'text',
+          conversation_id: conversationIdRef.current,
+          persona_type: selectedAgent?.personalityDetails?.personaType,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+        };
+        return messagePayload;
+      },
+      [chatroomId, selectedAgent?.personalityDetails?.personaType]
+    );
+    const sendTextMessage = useCallback(() => {
+      const messagePayload = getMessagePayload(chatMessage);
+      if (messagePayload) {
+        sendMessageMutation(messagePayload);
+      }
+    }, [chatMessage, getMessagePayload, sendMessageMutation]);
     return (
       <Animated.View
         style={{

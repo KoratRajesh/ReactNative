@@ -173,3 +173,5 @@ export const usePaginatedAIBotQuery = ({
 
   return chatMessagesQuery;
 };
+
+export default usePaginatedAIBotQuery;

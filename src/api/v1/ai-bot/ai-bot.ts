@@ -16,6 +16,7 @@ import {
 } from '../chat/send/utils';
 
 import {
+  AIBotV2MessageRaw,
   AIBotV2MessageSuggestionsRawResponse,
   AIChatroomRawResponse,
   CreateAIBotV2ChatroomPayload,
@@ -372,6 +373,16 @@ const getAIBotV2MessageSuggestions = async () => {
   }>('/ai-bot/v1/ai-companion/chatroom/message-suggestions');
   return data?.message_suggestions ?? {};
 };
+const sendAIBotV2Message = async (payload: AIBotV2MessageRaw) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    '/ai-bot/v1/ai-companion/chatroom/message/send',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return success;
+};
 export {
   clearConversation,
   createAIBotChatroom,
@@ -384,6 +395,7 @@ export {
   initBotApi,
   regenerateMessage,
   retryMessage,
+  sendAIBotV2Message,
   sendAnswerReaction,
   sendFeedback,
   sendGenieMessage,

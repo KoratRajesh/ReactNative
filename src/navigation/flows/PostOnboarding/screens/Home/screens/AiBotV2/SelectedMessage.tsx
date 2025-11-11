@@ -6,14 +6,16 @@ import {
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useCreateaiBotV2ChatroomMutation } from '@hooks';
 import Clipboard from '@react-native-clipboard/clipboard';
+import firestore from '@react-native-firebase/firestore';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as Crypto from 'expo-crypto';
 import { useCallback } from 'react';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { AIBotV2StackParamList } from './types';
-
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const MODAL_BACKGROUND_COLOR = 'rgba(0, 0, 0, 0.5)';
 
@@ -23,6 +25,7 @@ type Props = {
 };
 
 const SelectedMessage = ({ navigation, route }: Props) => {
+  const { data: chatroomId } = useCreateaiBotV2ChatroomMutation({});
   const { message, coordinates, isSentBySelf, width } = route.params;
 
   const screenHeight = Dimensions.get('screen').height;
@@ -56,10 +59,16 @@ const SelectedMessage = ({ navigation, route }: Props) => {
     console.log('Reply to message:', message.content?.text);
     dismissScreen();
   }, [message.content?.text, dismissScreen]);
-  const clearAllChats = useCallback(() => {
-    console.log('Clear all chats');
+  const clearAllChats = useCallback(async () => {
+    await firestore()
+      .collection('ai-companion_chatrooms')
+      .doc(chatroomId)
+      .update({
+        conversation_id: Crypto.randomUUID(),
+        last_message_details: null,
+      });
     dismissScreen();
-  }, [dismissScreen]);
+  }, [chatroomId, dismissScreen]);
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
 
