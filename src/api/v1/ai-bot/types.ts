@@ -64,7 +64,7 @@ export type PersonaRaw = {
   persona_image: string;
   personality_details: {
     persona_type: string;
-    title: string;
+    topics: string;
     introduction: string;
   };
   voice_agent_details: {
@@ -96,7 +96,7 @@ export type AIBotV2MessageRaw = {
   content_type: ContentTypeRaw;
   message_id: string;
   meta?: Partial<{
-    reply: { parent_message_id: string };
+    reply: { parent_message_id: string; original_message: AIBotV2MessageRaw };
   }>;
   meta_type?: 'text' | 'reply';
   type: 'text' | 'reply';
@@ -104,5 +104,7 @@ export type AIBotV2MessageRaw = {
   persona_type?: string;
   created_at: number;
   updated_at: number;
+  persona_id: number;
+  sender: number;
 };
 export type AIBotV2Message = CamelCasedPropertiesDeep<AIBotV2MessageRaw>;

@@ -47,7 +47,7 @@ export const usePaginatedAIBotQuery = ({
         }
 
         const beforeMessage = pageParam as AIBotV2Message | undefined;
-
+        console.log('>>beforeMessage', beforeMessage);
         let query = firestore()
           .collection('ai-companion_chatrooms')
           .doc(chatroomId)
@@ -77,7 +77,6 @@ export const usePaginatedAIBotQuery = ({
             messagesRef.current.add(parsedMessage.messageId);
           }
         }
-
         return parsedMessages ?? [];
       } catch (err) {
         const errorMessage =
@@ -86,7 +85,7 @@ export const usePaginatedAIBotQuery = ({
         return [];
       }
     },
-    staleTime: Infinity,
+    // staleTime: Infinity,
     enabled: isSignedIn && !!chatroomId,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
@@ -136,22 +135,30 @@ export const usePaginatedAIBotQuery = ({
           const messageUpdateRaw = changedSnapshot.doc.data();
           const parsedMessage = toCamelCase(messageUpdateRaw) as AIBotV2Message;
 
-          // Handle different change types
+          const messageExistsInPages = updatedPages.some((page) =>
+            page.some((msg) => msg.messageId === parsedMessage.messageId)
+          );
+
           if (changedSnapshot.type === 'added') {
-            // Add new message to the first page if it's not already there
-            if (!messagesRef.current.has(parsedMessage.messageId)) {
+            if (messageExistsInPages) {
+              updatedPages = updatedPages.map((page) =>
+                page.map((msg) =>
+                  msg.messageId === parsedMessage.messageId
+                    ? parsedMessage
+                    : msg
+                )
+              );
+            } else {
               updatedPages[0] = [parsedMessage, ...(updatedPages[0] || [])];
               messagesRef.current.add(parsedMessage.messageId);
             }
           } else if (changedSnapshot.type === 'modified') {
-            // Update existing message
             updatedPages = updatedPages.map((page) =>
               page.map((msg) =>
                 msg.messageId === parsedMessage.messageId ? parsedMessage : msg
               )
             );
           } else if (changedSnapshot.type === 'removed') {
-            // Remove message
             updatedPages = updatedPages.map((page) =>
               page.filter((msg) => msg.messageId !== parsedMessage.messageId)
             );

@@ -64,7 +64,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
       .collection('ai-companion_chatrooms')
       .doc(chatroomId)
       .update({
-        conversation_id: Crypto.randomUUID(),
+        current_conversation_id: Crypto.randomUUID(),
         last_message_details: null,
       });
     dismissScreen();

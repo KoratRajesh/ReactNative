@@ -377,7 +377,7 @@ const PersonaSelectionScreen = () => {
               >
                 {
                   personaScreenData?.[displayTextIndex]?.personalityDetails
-                    ?.title
+                    ?.topics
                 }
               </StyledText>
             </Animated.View>

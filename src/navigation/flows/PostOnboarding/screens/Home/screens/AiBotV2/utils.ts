@@ -7,20 +7,20 @@ export const categorizeTimeDifference = (timestamp: number) => {
   const diffMonths = Math.floor(diffDays / 30.44);
   const diffYears = Math.floor(diffDays / 365.25);
   if (differenceInSeconds < 60) {
-    return 'Seen now';
+    return 'Just now';
   } else if (differenceInSeconds < 3600) {
     // 60 minutes
-    return `Seen ${diffMinutes}m ago`;
+    return ` ${diffMinutes}m ago`;
   } else if (differenceInSeconds < 86400) {
     // 24 hours
-    return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
+    return `${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
   } else if (differenceInSeconds < 2592000) {
     // 30 days
-    return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
+    return `${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
   } else if (differenceInSeconds < 31536000) {
     // 12 months
-    return `Seen ${diffMonths} ${diffMonths > 1 ? 'months' : 'month'} ago`;
+    return `${diffMonths} ${diffMonths > 1 ? 'months' : 'month'} ago`;
   } else {
-    return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
+    return `${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
   }
 };

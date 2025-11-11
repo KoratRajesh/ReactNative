@@ -8,8 +8,11 @@ import {
   BottomSheet,
   BottomSheetRef,
   ChatIcon,
+  CrossIcon,
   InfoIcon,
+  LoadingModal,
   PrimaryButton,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -25,11 +28,13 @@ import {
   useAIBotV2SuggestionsQuery,
   useCreateaiBotV2ChatroomMutation,
   usePaginatedAIBotQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 import firestore from '@react-native-firebase/firestore';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Crypto from 'expo-crypto';
+import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
   useEffect,
@@ -38,6 +43,7 @@ import React, {
   useState,
 } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Dimensions,
   FlatList,
@@ -56,6 +62,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { ChatGestureDetector } from '../../../ChatMessages/components';
+import { AI_THINKING_LOTTIE } from '../../../ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { FeedbackBottomSheet } from './components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
@@ -65,7 +72,14 @@ const WINDOW_WIDTH = Dimensions.get('window').width;
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
   const { data: suggestions } = useAIBotV2SuggestionsQuery({});
+  const { data: userData } = useUserDetailsQuery({});
+  const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
+  const [parentMessage, setParentMessage] = useState<AIBotV2Message | null>(
+    null
+  );
+  const [lastMessageDetails, setLastMessageDetails] =
+    useState<AIBotV2Message | null>(null);
   const { mutate: createAIBotV2ChatroomMutation, data: chatroomId } =
     useCreateaiBotV2ChatroomMutation({});
   const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -73,7 +87,7 @@ const ChatScreen = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
   const { selectedAgentIndex } = route.params;
-  const userName = 'Ashwin';
+  const userName = userData?.firstName ?? '';
   const { top } = useSafeAreaInsets();
   const selectedAgent = personaScreenData?.[selectedAgentIndex];
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -87,7 +101,23 @@ const ChatScreen = () => {
         []
       );
     }, [selectedAgent, suggestions]) ?? [];
+  useEffect(() => {
+    if (chatroomId) {
+      const unsubscribe = firestore()
+        .collection('ai-companion_chatrooms')
+        .doc(chatroomId)
+        .onSnapshot((snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            if (data) {
+              setLastMessageDetails(data.last_message_details);
+            }
+          }
+        });
 
+      return () => unsubscribe();
+    }
+  }, [chatroomId]);
   useEffect(() => {
     if (selectedAgent?.personaId) {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
@@ -99,6 +129,7 @@ const ChatScreen = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
   } = usePaginatedAIBotQuery({ chatroomId });
 
   const messageData = useMemo(() => {
@@ -178,11 +209,11 @@ const ChatScreen = () => {
     [navigation]
   );
   const onSwipe = useCallback((message: AIBotV2Message) => {
-    console.log('>>swipe', message);
+    setParentMessage(message);
   }, []);
   const renderItem = useCallback(
-    ({ item }: { item: AIBotV2Message }) => {
-      const isBotMessage = !!item.personaType;
+    ({ item, index }: { item: AIBotV2Message; index: number }) => {
+      const isBotMessage = !item.sender;
       const onLongPress = (
         event: GestureResponderEvent,
         layout: {
@@ -194,25 +225,29 @@ const ChatScreen = () => {
       ) => {
         handleLongPress(item, isBotMessage, event, layout);
       };
-
-      if (isBotMessage) {
-        return (
-          <RenderBotMessage
-            message={item}
-            onLongPress={onLongPress}
-            onSwipe={onSwipe}
-          />
+      const isLastMessage = index === 0;
+      let messageComponent = (
+        <RenderBotMessage
+          message={item}
+          onLongPress={onLongPress}
+          onSwipe={onSwipe}
+        />
+      );
+      if (!isBotMessage) {
+        messageComponent = (
+          <View style={{ flexDirection: 'row-reverse' }}>
+            <RenderUserMessage
+              message={item}
+              onLongPress={onLongPress}
+              onSwipe={onSwipe}
+            />
+          </View>
         );
       }
-      return (
-        <View style={{ flexDirection: 'row-reverse' }}>
-          <RenderUSerMessage
-            message={item}
-            onLongPress={onLongPress}
-            onSwipe={onSwipe}
-          />
-        </View>
-      );
+      if (isLastMessage) {
+        messageComponent = <AnimatedView>{messageComponent}</AnimatedView>;
+      }
+      return messageComponent;
     },
     [handleLongPress, onSwipe]
   );
@@ -283,6 +318,13 @@ const ChatScreen = () => {
       fetchNextPage();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const removeParentMessage = useCallback(() => {
+    setParentMessage(null);
+  }, []);
+  if (isLoading) {
+    return <LoadingModal />;
+  }
+  console.log('>>messageData', messageData);
   return (
     <View style={{ flex: 1 }}>
       <View
@@ -318,11 +360,13 @@ const ChatScreen = () => {
           <StyledText variant="h3">{selectedAgent?.personaName}</StyledText>
           <StyledText numberOfLines={1} variant="c1-m">
             {selectedAgent?.personalityDetails?.personaType}
-            <StyledText numberOfLines={1} variant="c1-mi">
-              {' ('}
-              {selectedAgent?.personalityDetails?.title}
-              {')'}
-            </StyledText>
+            {!!selectedAgent?.personalityDetails?.topics && (
+              <StyledText numberOfLines={1} variant="c1-mi">
+                {' ('}
+                {selectedAgent?.personalityDetails?.topics}
+                {')'}
+              </StyledText>
+            )}
           </StyledText>
         </View>
       </View>
@@ -330,6 +374,17 @@ const ChatScreen = () => {
         source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
         style={{ width: WINDOW_WIDTH, flex: 1 }}
       >
+        {!!isFetchingNextPage && (
+          <View
+            style={{
+              width: '100%',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
+          </View>
+        )}
         <FlatList<AIBotV2Message>
           inverted
           removeClippedSubviews
@@ -342,6 +397,15 @@ const ChatScreen = () => {
           showsVerticalScrollIndicator={false}
           updateCellsBatchingPeriod={50}
           windowSize={10}
+          ListHeaderComponent={
+            <Show
+              when={
+                !!lastMessageDetails && lastMessageDetails?.sender == selfId
+              }
+            >
+              <LottieAnimatedView />
+            </Show>
+          }
           contentContainerStyle={
             messageData.length === 0
               ? {
@@ -358,6 +422,8 @@ const ChatScreen = () => {
         />
         <FooterComponent
           chatroomId={chatroomId ?? ''}
+          parentMessage={parentMessage}
+          removeParentMessage={removeParentMessage}
           selectedAgent={selectedAgent}
           suggestionList={suggestionList}
           isCallingEnabled={
@@ -392,13 +458,19 @@ const FooterComponent = React.memo(
     isCallingEnabled,
     chatroomId,
     selectedAgent,
+    parentMessage,
+    removeParentMessage,
   }: {
     suggestionList: string[];
     isCallingEnabled: boolean;
     chatroomId: string;
     selectedAgent: Persona;
+    parentMessage: AIBotV2Message | null;
+    removeParentMessage: () => void;
   }) => {
     const { mutate: sendMessageMutation } = useAIBotV2SendMutations({});
+    const { data: userData } = useUserDetailsQuery({});
+    const userId = userData?.userId;
     const { bottom } = useSafeAreaInsets();
     const [startChatting, setStartChatting] = useState<boolean>(false);
     const conversationIdRef = useRef<string>('');
@@ -424,7 +496,7 @@ const FooterComponent = React.memo(
             if (snapshot.exists()) {
               const data = snapshot.data();
               if (data) {
-                conversationIdRef.current = data.conversation_id;
+                conversationIdRef.current = data.current_conversation_id;
               }
             }
           });
@@ -584,26 +656,49 @@ const FooterComponent = React.memo(
           message_id: Crypto.randomUUID(),
           meta: {
             reply: {
-              parent_message_id: '', //if reply is there
+              parent_message_id: parentMessage?.messageId ?? '',
             },
           },
-          meta_type: 'text',
-          type: 'text',
+          meta_type: parentMessage?.messageId ? 'reply' : 'text',
+          type: parentMessage?.messageId ? 'reply' : 'text',
           conversation_id: conversationIdRef.current,
           persona_type: selectedAgent?.personalityDetails?.personaType,
           created_at: Date.now(),
           updated_at: Date.now(),
+          persona_id: selectedAgent?.personaId,
+          sender: userId ?? 0,
         };
         return messagePayload;
       },
-      [chatroomId, selectedAgent?.personalityDetails?.personaType]
+      [
+        chatroomId,
+        parentMessage?.messageId,
+        selectedAgent?.personaId,
+        selectedAgent?.personalityDetails?.personaType,
+        userId,
+      ]
     );
     const sendTextMessage = useCallback(() => {
       const messagePayload = getMessagePayload(chatMessage);
       if (messagePayload) {
-        sendMessageMutation(messagePayload);
+        sendMessageMutation({ message: messagePayload });
+        setChatMessage('');
+        setTimeout(() => {
+          textInputRef.current?.clear();
+        }, 500);
+        removeParentMessage();
       }
-    }, [chatMessage, getMessagePayload, sendMessageMutation]);
+    }, [
+      chatMessage,
+      getMessagePayload,
+      removeParentMessage,
+      sendMessageMutation,
+    ]);
+    useEffect(() => {
+      if (parentMessage?.content?.text) {
+        setStartChatting(true);
+      }
+    }, [parentMessage?.content?.text, setStartChatting]);
     return (
       <Animated.View
         style={{
@@ -731,96 +826,149 @@ const FooterComponent = React.memo(
               width: '100%',
               paddingTop: dimensions[3],
               paddingHorizontal: dimensions[3],
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
             }}
           >
             <View
               style={{
-                borderWidth: 1,
-                borderRadius: borderRadii.md,
-                borderColor: colors.primary.yaleBlue,
-                flex: 1,
-                paddingHorizontal: dimensions[4],
                 flexDirection: 'row',
-                alignItems: 'center',
+                alignItems: 'flex-end',
                 justifyContent: 'space-between',
-                paddingVertical: dimensions[2.5],
               }}
             >
-              <TextInput
-                ref={textInputRef}
-                multiline
-                allowFontScaling={false}
-                placeholder="Ask anything..."
-                placeholderTextColor={colors.typography.tDisabled}
-                value={chatMessage}
+              <View
                 style={{
+                  borderWidth: 1,
+                  borderRadius: borderRadii.md,
+                  borderColor: colors.primary.yaleBlue,
                   flex: 1,
-                  fontFamily: 'GT-Maru-Medium',
-                  fontSize: 14,
-                  lineHeight: 16,
-                  maxHeight:
-                    MAX_LINES * inputTextVariant.lineHeight +
-                    (inputTextVariant.lineHeight - inputTextVariant.fontSize),
-                  paddingBottom: 0,
-                  paddingTop: 0,
-                }}
-                onChangeText={handleChangeChatMessage}
-                onEndEditing={blurHandler}
-              />
-              <Animated.View
-                pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
-                style={{
-                  marginLeft: dimensions[2],
-                  opacity: sendButtonOpacity,
-                  transform: [{ scale: sendButtonScale }],
+                  paddingHorizontal: dimensions[4],
+                  paddingTop: parentMessage ? dimensions[2] : dimensions[2.5],
+                  paddingBottom: dimensions[2.5],
                 }}
               >
-                <Pressable
-                  hitSlop={dimensions[2]}
-                  style={{ alignSelf: 'center' }}
-                  onPress={sendTextMessage}
-                >
-                  <FastImage
-                    source={require('@images/chat-screen/sendbutton.webp')}
+                <Show when={!!parentMessage}>
+                  <View
                     style={{
-                      width: dimensions[4],
-                      height: dimensions[4],
-                      transform: [{ scale: 1.5 }],
+                      alignItems: 'center',
+                      backgroundColor: colors.monoVariants.chillGrey_1,
+                      borderRadius: borderRadii.sm,
+                      flexDirection: 'row',
+                      gap: dimensions[2],
+                      padding: dimensions[2],
+                      marginBottom: dimensions[2],
                     }}
-                  />
-                </Pressable>
-              </Animated.View>
-            </View>
-            {shouldShowCallButton ? (
-              <Animated.View
-                style={{
-                  opacity: callButtonOpacity,
-                  transform: [{ scale: callButtonScale }],
-                }}
-              >
-                <TouchableOpacity
+                  >
+                    <View
+                      style={{
+                        flex: 1,
+                        gap: dimensions[1],
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <StyledText
+                        style={{ color: colors.typography.tDisabled }}
+                        variant="b2-m"
+                      >
+                        {parentMessage?.sender ? 'You' : 'AI'}
+                      </StyledText>
+                      <StyledText
+                        numberOfLines={2}
+                        style={{ color: colors.typography.vampireBlack }}
+                        variant="b2-m"
+                      >
+                        {parentMessage?.content?.text || ''}
+                      </StyledText>
+                    </View>
+                    <Pressable hitSlop={16} onPress={removeParentMessage}>
+                      <CrossIcon
+                        color={colors.primary.yaleBlue}
+                        size={dimensions[4]}
+                      />
+                    </Pressable>
+                  </View>
+                </Show>
+                <View
                   style={{
-                    padding: dimensions[3],
-                    borderRadius: borderRadii.full,
-                    backgroundColor: colors.semantics.aquaGreen,
-                    marginLeft: dimensions[2],
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
                   }}
-                  onPress={handleCalling}
                 >
-                  <Image
-                    source={require('@images/invite-crush/call.webp')}
+                  <TextInput
+                    ref={textInputRef}
+                    multiline
+                    allowFontScaling={false}
+                    placeholder="Ask anything..."
+                    placeholderTextColor={colors.typography.tDisabled}
+                    value={chatMessage}
                     style={{
-                      width: dimensions[4],
-                      height: dimensions[4],
-                      tintColor: colors.common.white,
+                      flex: 1,
+                      fontFamily: 'GT-Maru-Medium',
+                      fontSize: 14,
+                      lineHeight: 16,
+                      maxHeight:
+                        MAX_LINES * inputTextVariant.lineHeight +
+                        (inputTextVariant.lineHeight -
+                          inputTextVariant.fontSize),
+                      paddingBottom: 0,
+                      paddingTop: 0,
                     }}
+                    onChangeText={handleChangeChatMessage}
+                    onEndEditing={blurHandler}
                   />
-                </TouchableOpacity>
-              </Animated.View>
-            ) : null}
+                  <Animated.View
+                    pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
+                    style={{
+                      marginLeft: dimensions[2],
+                      opacity: sendButtonOpacity,
+                      transform: [{ scale: sendButtonScale }],
+                    }}
+                  >
+                    <Pressable
+                      hitSlop={dimensions[2]}
+                      style={{ alignSelf: 'center' }}
+                      onPress={sendTextMessage}
+                    >
+                      <FastImage
+                        source={require('@images/chat-screen/sendbutton.webp')}
+                        style={{
+                          width: dimensions[4],
+                          height: dimensions[4],
+                          transform: [{ scale: 1.5 }],
+                        }}
+                      />
+                    </Pressable>
+                  </Animated.View>
+                </View>
+              </View>
+              {shouldShowCallButton ? (
+                <Animated.View
+                  style={{
+                    opacity: callButtonOpacity,
+                    transform: [{ scale: callButtonScale }],
+                  }}
+                >
+                  <TouchableOpacity
+                    style={{
+                      padding: dimensions[3],
+                      borderRadius: borderRadii.full,
+                      backgroundColor: colors.semantics.aquaGreen,
+                      marginLeft: dimensions[2],
+                    }}
+                    onPress={handleCalling}
+                  >
+                    <Image
+                      source={require('@images/invite-crush/call.webp')}
+                      style={{
+                        width: dimensions[4],
+                        height: dimensions[4],
+                        tintColor: colors.common.white,
+                      }}
+                    />
+                  </TouchableOpacity>
+                </Animated.View>
+              ) : null}
+            </View>
           </Animated.View>
         )}
       </Animated.View>
@@ -908,7 +1056,7 @@ const RenderBotMessage = React.memo(
   }
 );
 
-export const RenderUSerMessage = React.memo(
+export const RenderUserMessage = React.memo(
   ({
     message,
     onLongPress,
@@ -969,6 +1117,24 @@ export const RenderUSerMessage = React.memo(
             }}
             onLongPress={handleLongPress}
           >
+            {message.type === 'reply' && (
+              <View
+                style={{
+                  backgroundColor: colors.monoVariants.chillGrey_1,
+                  paddingHorizontal: dimensions[4],
+                  paddingVertical: dimensions[2],
+                  borderRadius: borderRadii.md,
+                  marginBottom: dimensions[4],
+                }}
+              >
+                <StyledText
+                  numberOfLines={2}
+                  style={{ color: colors.typography.onyx }}
+                >
+                  {message.meta?.reply?.originalMessage?.content?.text}
+                </StyledText>
+              </View>
+            )}
             <StyledText variant="b2-m">
               {' '}
               {message.content?.text || ''}
@@ -992,3 +1158,64 @@ export const RenderUSerMessage = React.memo(
     );
   }
 );
+const AnimatedView = React.memo(
+  ({ children }: { children: React.ReactNode }) => {
+    const translateY = useRef(new Animated.Value(80)).current;
+    const opacity = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+      Animated.parallel([
+        Animated.spring(translateY, {
+          toValue: 0,
+          tension: 100,
+          friction: 8,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }, [translateY, opacity]);
+
+    return (
+      <Animated.View
+        style={{
+          transform: [{ translateY: translateY }],
+          opacity: opacity,
+        }}
+      >
+        {children}
+      </Animated.View>
+    );
+  }
+);
+
+const LottieAnimatedView = React.memo(() => {
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }, 300);
+  }, [opacity]);
+  return (
+    <Animated.View style={{ opacity: opacity }}>
+      <AnimatedLottieView
+        autoPlay
+        renderMode="HARDWARE"
+        resizeMode="cover"
+        source={{ uri: AI_THINKING_LOTTIE }}
+        style={{
+          height: 68 * 1.02,
+          width: 176 * 1.02,
+          marginBottom: dimensions[3],
+        }}
+      />
+    </Animated.View>
+  );
+});

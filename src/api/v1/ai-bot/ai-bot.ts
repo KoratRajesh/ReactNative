@@ -343,7 +343,7 @@ const getPersonas = async (): Promise<GetPersonasResponse> => {
     personaImage: persona.persona_image,
     personalityDetails: {
       personaType: persona.personality_details.persona_type,
-      title: persona.personality_details.title,
+      topics: persona.personality_details.topics,
       introduction: persona.personality_details.introduction,
     },
     voiceAgentDetails: {
