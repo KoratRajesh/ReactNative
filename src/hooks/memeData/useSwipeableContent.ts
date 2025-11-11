@@ -57,20 +57,11 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
           list = cachedData.list;
           isLastBatch = cachedData.isLastBatch;
         } else {
-          primitiveStorage.delete('SWIPEABLE_MEMES_DATA');
           shouldMakeApiCall = true;
         }
       } else {
         shouldMakeApiCall = true;
       }
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.API_CALL,
-        eventName: 'Should Make Api Call For Swipable Content',
-        properties: {
-          shouldMakeApiCall: shouldMakeApiCall,
-          cachedDataString: cachedDataString,
-        },
-      });
       if (shouldMakeApiCall) {
         const data = await getSwipeableContent({
           authToken,
@@ -140,11 +131,22 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
             console.log('duplicate first time', item.id);
           }
         }
-        return {
+        const result = {
           list: finalList,
           isFinalSuggestion: isLastBatch,
           previouslySwipedSet: set,
         };
+        if (shouldMakeApiCall && !isLastBatch) {
+          primitiveStorage.set('SWIPEABLE_MEMES_DATA', JSON.stringify(result));
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.API_CALL,
+            eventName: 'Set Swipable Content Data To Cache',
+            properties: {
+              ...result,
+            },
+          });
+        }
+        return result;
       }
     },
     cacheTime: Infinity,
