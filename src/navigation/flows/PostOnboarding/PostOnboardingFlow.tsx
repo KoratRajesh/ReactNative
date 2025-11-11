@@ -1,6 +1,6 @@
+import JailMonkey from 'jail-monkey';
 import * as DeviceInfo from 'react-native-device-info';
 import * as RNUxcam from 'react-native-ux-cam';
-import JailMonkey from 'jail-monkey';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -34,6 +34,7 @@ import {
   NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
+  PokeComplimentScreen,
   ProfileVerificationScreen,
   ReactToMatchScreen,
   RejectedPhotoBlocker,
@@ -44,7 +45,6 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
-  PokeComplimentScreen,
 } from './screens';
 
 import {
@@ -98,19 +98,21 @@ import {
 } from './components';
 
 import {
-  type InterventionQueryData,
-
+  LocalIntervention,
   // MemeInsightData,
   useAIPromptsQuery,
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useCurrentIntervention,
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
   // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
+  useInterventionFirebaseListener,
+  useInterventionQueue,
   useNotificationChannelQuery,
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
@@ -121,15 +123,12 @@ import {
   useSendSnapchatEventMutation,
   useSessionStartMutation,
   useShortcutTooltipNudge,
+  useToPokeProfiles,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
-  LocalIntervention,
-  useCurrentIntervention,
-  useInterventionFirebaseListener,
-  useInterventionQueue,
-  useToPokeProfiles,
+  type InterventionQueryData,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -153,16 +152,24 @@ import {
   useUpdateSchmoozedYouMatches,
 } from './utils';
 
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
+import { deleteDatabase } from '@db';
+import { getAllChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
+import { constants } from '@foundation';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
+import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import notifee from '@notifee/react-native';
@@ -175,11 +182,10 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
-  useSQLiteContext,
-  addDatabaseChangeListener,
   DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
 } from 'expo-sqlite';
-import { getAllChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
 import AnimatedLottieView from 'lottie-react-native';
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
@@ -189,21 +195,14 @@ import {
   BehaviorScoreToastProvider,
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
+import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
-import { constants } from '@foundation';
-import { deleteDatabase } from '@db';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
-import { transformFlowProducts } from '@api/v1/products/utils';
-import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
-import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
-import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -2983,7 +2982,7 @@ const PostOnboardingFlow = () => {
                 isMatchUnread,
               };
             });
-          });
+          }, 500);
         }
       } catch (error) {
         console.error('Error processing chatrooms for unread status:', error);

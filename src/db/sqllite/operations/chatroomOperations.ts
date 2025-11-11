@@ -1,5 +1,5 @@
-import * as SQLite from 'expo-sqlite';
 import { DBChatroom } from '@types';
+import * as SQLite from 'expo-sqlite';
 
 export const addChatroomToSQLite = async (
   db: SQLite.SQLiteDatabase,
@@ -33,14 +33,19 @@ export const addChatroomsToSQLite = async (
   chatrooms: DBChatroom[]
 ): Promise<void> => {
   try {
-    // Handle empty array
     if (!chatrooms || chatrooms.length === 0) {
       return;
     }
+    await db.withTransactionAsync(async () => {
+      const BATCH_SIZE = 100;
 
-    for (const chatroom of chatrooms) {
-      try {
-        const values = [
+      for (let i = 0; i < chatrooms.length; i += BATCH_SIZE) {
+        const batch = chatrooms.slice(i, i + BATCH_SIZE);
+
+        const placeholders = batch
+          .map(() => '(?, ?, ?, ?, ?, ?, ?, ?)')
+          .join(', ');
+        const values = batch.flatMap((chatroom) => [
           chatroom.chatroomId,
           chatroom.chatroom,
           chatroom.lastMessageTime || null,
@@ -49,21 +54,15 @@ export const addChatroomsToSQLite = async (
           chatroom.lastMessageDetails || null,
           chatroom.isDeleted ? 1 : 0,
           chatroom.isEmpty !== undefined ? (chatroom.isEmpty ? 1 : 0) : null,
-        ];
+        ]);
 
         await db.runAsync(
           `INSERT OR REPLACE INTO chatrooms (chatroomId, chatroom, lastMessageTime, type, isArchived, lastMessageDetails, isDeleted, isEmpty)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES ${placeholders}`,
           values
         );
-      } catch (singleError) {
-        console.error(
-          `Error adding chatroom ${chatroom.chatroomId}:`,
-          singleError
-        );
-        // Continue with other chatrooms instead of failing completely
       }
-    }
+    });
   } catch (error) {
     console.error('Error adding multiple chatrooms:', error);
     throw error;

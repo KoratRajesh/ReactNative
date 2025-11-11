@@ -1,3 +1,11 @@
+import {
+  addChatroomToSQLite,
+  addChatroomsToSQLite,
+  deleteChatroomFromSQLite,
+} from '@db';
+import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
+import { reorderChatRoom, transformRawChatRoom } from '../utils';
 import type {
   ArchivedQueryArgs,
   ArchivedQueryResult,
@@ -9,28 +17,20 @@ import type {
   MnOQueryArgs,
   MnOQueryResult,
 } from './types';
-import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
-import { Logger, QueryKeyGenerator } from '@utils';
-import {
-  addChatroomToSQLite,
-  addChatroomsToSQLite,
-  deleteChatroomFromSQLite,
-} from '@db';
 import {
   createFirestoreQuery,
   getParsedChatList,
   parseMnOChatRoom,
   sortChatRoomList,
 } from './utils';
-import { reorderChatRoom, transformRawChatRoom } from '../utils';
 
-import Constants from 'expo-constants';
-import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useQueryClient } from '@providers';
+import { useQuery } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect } from 'react';
 import { useSignInStatus } from '../../auth';
 import { useUserDetailsQuery } from '../../userDetails';
-import { useSQLiteContext } from 'expo-sqlite';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -91,7 +91,8 @@ function useChatListQuery({
           room.invisible_to_user_ids?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
-      addChatroomsToSQLite(
+
+      await addChatroomsToSQLite(
         db,
         sortedChatRoomList.map((ch) => {
           const isUserInvisible =
@@ -137,6 +138,9 @@ function useChatListQuery({
         error: new Error('Failed to fetch chatrooms list'),
       });
     },
+    staleTime: Infinity,
+    cacheTime: Infinity,
+    refetchOnReconnect: false,
     ...options,
   });
 
