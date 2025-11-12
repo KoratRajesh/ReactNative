@@ -2,7 +2,6 @@ import {
   AIPromptCacheData,
   useAiProfileFeatureStatus,
   useAIPromptFeedback,
-  useFetchAvailableItems,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -11,7 +10,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { InfoIcon, Show, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -138,15 +137,8 @@ const AddPromtAnswer = ({
     debouncedAnswerSetter(text);
   };
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
-
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
     if (!isOnboarding) {

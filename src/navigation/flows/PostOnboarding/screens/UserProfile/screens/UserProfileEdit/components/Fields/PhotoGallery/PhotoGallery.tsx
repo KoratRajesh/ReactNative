@@ -21,7 +21,6 @@ import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
-  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInstagramTokenQuery,
@@ -44,7 +43,6 @@ import {
   forwardRef,
   useCallback,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -78,7 +76,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
 
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -95,7 +94,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   });
 
   const { data: configData } = useFetchInitData();
-  const { data: availableItems } = useFetchAvailableItems({});
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       // name: data.fullFirstName,
@@ -367,7 +365,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const openMediaPicker = useCallback(
     async ({ isUpdate }) => {
-
       if (isUpdate) {
         navigation.navigate('MediaPicker', {
           isOnboarding: false,
@@ -483,13 +480,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
-
   const navigateToAiFlow = useCallback(
     async (showSuccess: boolean) => {
       if (
@@ -603,7 +593,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       },
     });
     if (configData?.isCustomMediaPickerEnabled) {
-
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
@@ -734,14 +723,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         setIsVerificationFlow(true);
         const photos = getSelectedPhotosArray();
         if (photos.length > 4) {
-        
           setOperation('UPDATE');
         } else {
-
           setOperation('ADD');
         }
       } else {
-
         setOperation('ADD');
       }
     },

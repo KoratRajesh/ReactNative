@@ -21,6 +21,7 @@ import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
 import { colors, constants, dimensions } from '@foundation';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   useIsFreeMemeExhausted,
@@ -76,6 +77,7 @@ const getMaleList = ({
   isShortcutAvailable,
   isOfferActive,
   userMedia,
+  isAiProfileAvailable,
 }: {
   isFreeMemeExhausted: boolean;
   isMoreThan7Days: boolean;
@@ -84,6 +86,7 @@ const getMaleList = ({
   isShortcutAvailable: boolean;
   isOfferActive: boolean;
   userMedia: string;
+  isAiProfileAvailable: boolean;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
   // bucket: Compliment, Superlike, Subscription
@@ -150,6 +153,24 @@ const getMaleList = ({
     });
   }
 
+  // Ai for profile
+  if (isAiProfileAvailable) {
+    list.push({
+      title: 'Improve your bio & photo with Schmooze AI ',
+      products: reorderByBalance(
+        [
+          {
+            key: 'AI_PROFILE_ASSISTANT',
+            title: 'AI for profile',
+            icon: ICON_MAP['AI_PROFILE_ASSISTANT'],
+          },
+        ],
+        hasBalance
+      ),
+      discountAvailable: false,
+    });
+  }
+
   if (!isOfferActive) {
     list.push(premiumBucket);
   }
@@ -193,6 +214,7 @@ const getMaleList = ({
 const getFemaleList = ({
   isFreeMemeExhausted,
   hasBalance,
+  isAiProfileAvailable,
   isPokeProfilesAvailable,
   isOfferActive,
 }: {
@@ -200,6 +222,7 @@ const getFemaleList = ({
   hasBalance: Partial<Record<PurchasableGroupTypes, boolean>>;
   isPokeProfilesAvailable: boolean;
   isOfferActive: boolean;
+  isAiProfileAvailable: boolean;
 }): NudgeProductItem[] => {
   const list: NudgeProductItem[] = [];
   const premiumBucket: NudgeProductItem = {
@@ -225,7 +248,24 @@ const getFemaleList = ({
   if (!isOfferActive) {
     list.push(premiumBucket);
   }
-  // second bucket: Poke
+  // second bucket: Ai for profile
+  if (isAiProfileAvailable) {
+    list.push({
+      title: 'Stuck on your dating profile? AI’s got you',
+      products: reorderByBalance(
+        [
+          {
+            key: 'AI_PROFILE_ASSISTANT',
+            title: 'AI for profile',
+            icon: ICON_MAP['AI_PROFILE_ASSISTANT'],
+          },
+        ],
+        hasBalance
+      ),
+      discountAvailable: false,
+    });
+  }
+  // third bucket: Poke
   if (isPokeProfilesAvailable) {
     list.push({
       title: 'Didn’t get a like back? Poke now.',
@@ -267,6 +307,7 @@ const ICON_MAP = {
   SUBSCRIPTION: require('@images/common/premium.webp'),
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
 };
@@ -287,12 +328,8 @@ const SubscriptionBalanceNudges = ({
     return availableItems?.hasPremium ?? false;
   }, [availableItems?.hasPremium]);
 
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
 
   const purchasedAnyItems = useMemo(() => {
     if (!availableItems) return false;
@@ -350,6 +387,7 @@ const SubscriptionBalanceNudges = ({
         product_index: productIndex + 1,
         product: groupType,
         other_product: otherKeys.join(','),
+        is_ai_for_profile_visible: isAiProfileAvailable,
       },
     });
     navigateToPricing({ groupType: groupType });
@@ -362,11 +400,16 @@ const SubscriptionBalanceNudges = ({
         return;
       }
       const isCombo = groupType === 'CMB__SCP_BSP';
+      const isAiProfile = groupType === 'AI_PROFILE_ASSISTANT';
       navigation.navigate('Monetization', {
-        screen: isCombo ? 'ComboOfferScreen' : 'Pricing',
+        screen: isAiProfile
+          ? 'AIPlansScreen'
+          : isCombo
+          ? 'ComboOfferScreen'
+          : 'Pricing',
         params: {
           groupType,
-          isSwipeable: !isCombo,
+          isSwipeable: !isAiProfile && !isCombo,
           onSuccess: onSuccess,
           source: 'Profile Landing Page',
         },
@@ -416,6 +459,10 @@ const SubscriptionBalanceNudges = ({
     );
   };
 
+  const isAiProfileAvailable = useMemo(() => {
+    return !isAiProfileLifetime && aiProfileAssistantAvailable;
+  }, [aiProfileAssistantAvailable, isAiProfileLifetime]);
+
   const hasBalance = useMemo<
     Partial<Record<PurchasableGroupTypes, boolean>>
   >(() => {
@@ -431,6 +478,7 @@ const SubscriptionBalanceNudges = ({
       POKE: itemsAvailable.poke > 0,
       BOOST_PROFILE: itemsAvailable.boostProfile > 0,
       REMATCH: itemsAvailable.rematch > 0,
+      AI_PROFILE_ASSISTANT: false,
     };
   }, [availableItems]);
 
@@ -447,12 +495,14 @@ const SubscriptionBalanceNudges = ({
     isShortcutAvailable,
     isOfferActive,
     userMedia,
+    isAiProfileAvailable,
   });
   const femaleList = getFemaleList({
     isFreeMemeExhausted,
     hasBalance,
     isPokeProfilesAvailable,
     isOfferActive,
+    isAiProfileAvailable,
   });
 
   const list = userDetails?.gender === 'Male' ? maleList : femaleList;

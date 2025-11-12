@@ -60,6 +60,10 @@ const metaData = {
     source: require('@images/profile-boost/profile-boost-icon.webp'),
     metaText: `You can use boost now to get more views on your profile`,
   },
+  AI_PROFILE_ASSISTANT: {
+    source: require('@images/common/schmooze-ai.webp'),
+    metaText: `You can use this for picking your photos & writing prompts`,
+  },
 };
 const PaymentInvoiceModal = ({
   onClose,

@@ -43,7 +43,7 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
-  useFetchAvailableItems,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -517,13 +517,7 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =

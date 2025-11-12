@@ -14,7 +14,6 @@ import { Props, SubmitProps } from './types';
 import { dimensions, gradients } from '@foundation';
 import {
   useAiProfileFeatureStatus,
-  useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
   useUserMediaMutation,
@@ -96,13 +95,8 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
   };
 
   const { mutateAsync } = useUserMediaMutation({});
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -426,7 +420,6 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     }
   }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
 
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const onPressImproveMyBio = () => {
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       navigation.navigate('UserProfile', {

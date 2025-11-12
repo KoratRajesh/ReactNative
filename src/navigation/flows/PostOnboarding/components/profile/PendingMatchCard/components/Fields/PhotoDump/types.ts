@@ -13,7 +13,9 @@ export interface Props {
   matchType?: 'pending' | 'schmooze';
   likeSectionButton?: (id: number) => JSX.Element;
   onPressPhoto?: (index: number) => void;
-  isPokeProfile?:boolean
+  isPokeProfile?: boolean;
+  onAddPhotosQuickly?: () => void;
+  otherUserName: string;
 }
 
 export type PaginationProps = {

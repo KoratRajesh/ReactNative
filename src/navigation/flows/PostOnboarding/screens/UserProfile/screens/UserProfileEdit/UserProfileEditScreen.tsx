@@ -30,11 +30,10 @@ import { colors, dimensions } from '@foundation';
 import { queryClient, useQueryClient } from '@providers';
 import {
   useAiProfileFeatureStatus,
-  useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Animated from 'react-native-reanimated';
 import type { EditCardRef } from './components/Card/types';
@@ -113,15 +112,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isAddPhotosQuicklyModalVisible, setIsAddPhotosQuicklyModalVisible] =
     useState(false);
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
-
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],

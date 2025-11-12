@@ -409,6 +409,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'boost_intro_card') {
         //
+      } else if (bucket === 'ai_for_profile_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -450,7 +452,8 @@ const ContentContainer = ({
           args.data.bucket === 'shortcut_intro_card' ||
           args.data.bucket === 'expand_match_filter_card' ||
           args.data.bucket === 'poke_intro_card' ||
-          args.data.bucket === 'boost_intro_card'
+          args.data.bucket === 'boost_intro_card' ||
+          args.data.bucket === 'ai_for_profile_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

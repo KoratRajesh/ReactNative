@@ -97,4 +97,5 @@ export enum MetaInfoStorageKeys {
   UsedMakeItBetterPrompt = 'meta.UsedMakeItBetterPrompt',
   UsedAiPhotoPicker = 'meta.UsedAiPhotoPicker',
   UpdateImageData = 'meta.UpdateImageData',
+  AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
 }

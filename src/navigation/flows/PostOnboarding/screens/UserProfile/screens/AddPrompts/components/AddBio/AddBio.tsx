@@ -2,7 +2,6 @@ import {
   AIPromptCacheData,
   useAiProfileFeatureStatus,
   useAIPromptFeedback,
-  useFetchAvailableItems,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -20,7 +19,7 @@ import {
 import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -163,15 +162,8 @@ const AddBio = ({
     debouncedAnswerSetter(text);
   };
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
-
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     if (!isOnboarding) {
@@ -203,8 +195,8 @@ const AddBio = ({
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
   useEffect(() => {
-    let timeout1: NodeJS.Timeout;
-    let timeout2: NodeJS.Timeout;
+    let timeout1: ReturnType<typeof setTimeout>;
+    let timeout2: ReturnType<typeof setTimeout>;
     const bioTipsShown =
       primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
     if (initialAnswer) {

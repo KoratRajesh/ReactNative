@@ -287,6 +287,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               },
             });
           }, 100);
+        } else if (groupType === 'AI_PROFILE_ASSISTANT') {
+          setGroupType(groupType);
+          setIsPaymentSuccessInfoModalVisible(true);
         } else {
           setType(groupType);
           setInvoiceTitle(label);
@@ -636,7 +639,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
   const usePromptAi =
     primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
     false;
@@ -657,12 +661,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     usePromptAi,
     userMedia.length,
   ]);
-  const is_ai_for_profile_purchased = useMemo(() => {
-    return availableItems?.combos?.some(
-      (c) =>
-        c.groupType === 'AI_PROFILE_ASSISTANT' && c.validityType === 'LIFETIME'
-    );
-  }, [availableItems?.combos]);
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
@@ -674,16 +672,19 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         properties: {
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
-          is_ai_for_profile_purchased,
+          is_ai_for_profile_purchased: isAiProfileLifetime,
           ai_for_profile_nudge,
+          is_ai_for_profile_visible:
+            !isAiProfileLifetime && aiProfileAssistantAvailable,
         },
       });
     }
   }, [
     ai_for_profile_nudge,
     isOfferActive,
-    is_ai_for_profile_purchased,
+    isAiProfileLifetime,
     offerType,
+    aiProfileAssistantAvailable,
   ]);
 
   const showDiscountOfferCard =

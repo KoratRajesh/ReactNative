@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import {
+  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   usePromptNudge,
@@ -46,6 +47,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -320,6 +322,46 @@ const CardContent = ({
     openPreviewScreen(index, 'PHOTO_DUMP');
   };
 
+  const onSuccessAIPlans = useCallback(
+    (
+      groupType: PurchasableGroupTypes | '',
+      label: string,
+      didBuySomething: boolean
+    ) => {
+      if (didBuySomething) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            openCompletetionModal: true,
+          },
+        });
+      }
+    },
+    [navigation]
+  );
+
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const onAddPhotosQuickly = useCallback(() => {
+    if (isAiProfileLifetime) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          openCompletetionModal: true,
+        },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigation, onSuccessAIPlans]);
+
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
   };
@@ -419,6 +461,7 @@ const CardContent = ({
               isPokeProfile={isPokeProfile}
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
+              otherUserName={otherUserProfile.firstName}
               ownerName={otherUserProfile.firstName}
               variant={variant}
               data={otherUserProfile.userMedia.slice(1).map((media) => ({
@@ -426,6 +469,7 @@ const CardContent = ({
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
               }))}
+              onAddPhotosQuickly={onAddPhotosQuickly}
               onPressPhoto={(index) => onTapPhotos(index + 1)}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />

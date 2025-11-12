@@ -1,4 +1,12 @@
-import { FullScreenIcon, IconButton, Show } from '@components';
+import {
+  BotIcon,
+  FullScreenIcon,
+  IconButton,
+  PrimaryButton,
+  QuestionmarkIcon,
+  Show,
+  StyledText,
+} from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import * as React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -10,14 +18,20 @@ import Pagination from '../Pagination';
 import type { Props } from './types';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
-import { useModalDisclosure } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useModalDisclosure,
+  useUserDetailsQuery,
+} from '@hooks';
 import {
   ImageListModal,
   ImageWithSkeleton,
 } from '@navigation/flows/PostOnboarding/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Blurhash } from 'react-native-blurhash';
+import { AnalyticsManager, EventEnum } from '@managers';
 
+const totalSlots = 6;
 const InteractiveCarousel = ({
   analyticsFn,
   data,
@@ -31,8 +45,23 @@ const InteractiveCarousel = ({
   showComplimentSection = false,
   likeSectionButton,
   onPressPhoto,
+  otherUserName = '',
+  onAddPhotosQuickly,
 }: Props) => {
-  const condition = paginationEnabled && data.length > 1;
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const { data: userData } = useUserDetailsQuery();
+  const showAiPhotoNudge =
+    aiProfileAssistantAvailable &&
+    !isAiProfileLifetime &&
+    data.length > 3 &&
+    (userData?.userMedia ?? []).length < 4;
+
+  const allPhotos = showAiPhotoNudge
+    ? [...data, { photoId: -1, uri: '', contentBlurhash: '' }]
+    : data;
+
+  const showPagerHeader = paginationEnabled && allPhotos.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
 
   const onPressNext = (index: number) => {
@@ -66,8 +95,8 @@ const InteractiveCarousel = ({
       <Carousel
         ref={ref}
         pagingEnabled
-        data={data}
-        loop={data.length > 1 && loop}
+        data={allPhotos}
+        loop={allPhotos.length > 1 && loop}
         testID={'xxx'}
         width={imageWidth}
         renderItem={({ item, index }) => {
@@ -82,7 +111,9 @@ const InteractiveCarousel = ({
             }
           };
 
-          return (
+          return item.uri === '' ? (
+            <AddPhotosNudge name={otherUserName} onPress={onAddPhotosQuickly} />
+          ) : (
             <View key={item.uri} style={styles.renderItemContainer}>
               <Show
                 when={variant === 'normal'}
@@ -173,15 +204,15 @@ const InteractiveCarousel = ({
           (progressValue.value = absoluteProgress)
         }
       />
-      <Show when={condition}>
+      <Show when={showPagerHeader}>
         <View style={styles.paginationContainer}>
-          {data.map((img, index) => {
+          {allPhotos.map((img, index) => {
             return (
               <Pagination
                 key={img.uri}
                 animValue={progressValue}
                 index={index}
-                length={data.length}
+                length={allPhotos.length}
               />
             );
           })}
@@ -200,5 +231,108 @@ const InteractiveCarousel = ({
     </View>
   );
 };
+
+const AddPhotosNudge = React.memo(
+  ({ onPress, name }: { onPress?: () => void; name: string }) => {
+    const { data } = useUserDetailsQuery();
+    const allPhotos = React.useMemo(() => {
+      return data?.userMedia ?? [];
+    }, [data?.userMedia]);
+
+    const allPrompts = data?.bioPromptResponses?.length ?? 0;
+    React.useEffect(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'AI for Profile Nudge Appeared',
+        properties: {
+          photos: allPhotos.length,
+          prompts: allPrompts,
+        },
+      });
+    }, [allPhotos.length, allPrompts]);
+
+    const onPressAddPhotosQuickly = React.useCallback(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'AI for Profile Nudge Clicked',
+        properties: {
+          photos: allPhotos.length,
+          prompts: allPrompts,
+        },
+      });
+      onPress?.();
+    }, [allPhotos.length, allPrompts, onPress]);
+
+    const userPhotos = React.useMemo(() => {
+      const placeholders = Array(
+        Math.max(0, totalSlots - allPhotos.length)
+      ).fill(null);
+      const photosWithPlaceholders = [...allPhotos, ...placeholders];
+      const rotationAngles = [-8, 8];
+
+      return photosWithPlaceholders.map((photo, index) => {
+        const rotation = `${rotationAngles[index % 2]}deg`;
+        const translateX = -index * dimensions[9];
+        const commonStyle = [
+          styles.avatar,
+          {
+            transform: [{ translateX }, { rotate: rotation }],
+          },
+        ];
+        if (photo?.photoUrl) {
+          return (
+            <FastImage
+              key={photo.photoUrl}
+              source={{ uri: photo.photoUrl }}
+              style={commonStyle}
+            />
+          );
+        }
+        return (
+          <View
+            key={`placeholder-${index}`}
+            style={[
+              ...commonStyle,
+              {
+                backgroundColor: colors.divider.dividerWhiteDiv,
+                justifyContent: 'center',
+                alignItems: 'center',
+              },
+            ]}
+          >
+            <QuestionmarkIcon size={34} />
+          </View>
+        );
+      });
+    }, [allPhotos]);
+
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: dimensions[5],
+          gap: dimensions[5],
+        }}
+      >
+        <LinearGradient
+          colors={['#071C2C', '#050505']}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <View style={styles.avatarRow}>{userPhotos}</View>
+        <StyledText style={{ color: colors.common.white, textAlign: 'center' }}>
+          {`${name} likes profiles with more photos`}
+        </StyledText>
+        <PrimaryButton
+          icon={<BotIcon color={colors.common.white} size={16} />}
+          label="Add photos quickly"
+          size="lg"
+          onPress={onPressAddPhotosQuickly}
+        />
+      </View>
+    );
+  }
+);
 
 export default InteractiveCarousel;
