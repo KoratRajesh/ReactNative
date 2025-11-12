@@ -75,6 +75,7 @@ import { categorizeTimeDifference } from './utils';
 import firestore from '@react-native-firebase/firestore';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
   const { data: suggestions } = useAIBotV2SuggestionsQuery({});
@@ -718,7 +719,6 @@ const FooterComponent = React.memo(
     ]);
 
     const handleChangeChatMessage = useCallback((text: string) => {
-      text = text.trim?.() ?? '';
       setChatMessage(text);
     }, []);
     const handleCalling = useCallback(() => {}, []);
