@@ -1,13 +1,17 @@
-import Svg, { Ellipse, Path } from 'react-native-svg';
-import { colors } from '@foundation';
-import { useRef } from 'react';
-import { View } from 'react-native';
-import { TabBarIconProps } from '../types';
 import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
+import { Show, StyledText } from '@components';
+import Svg, { Ellipse, Path } from 'react-native-svg';
+import { borderRadii, colors } from '@foundation';
+import { useMemo, useRef } from 'react';
+
+import { TabBarIconProps } from '../types';
+import { View } from 'react-native';
+import { useFetchInitData } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
+
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 
@@ -20,7 +24,10 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
   const earsPathRef = useRef(null); // Ref for ears Path
 
   const activeAnimation = useTabBarIconAnimation({ isActive });
-
+  const { data: configData } = useFetchInitData({});
+  const hideAIBotNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideAIBotNewTag ?? false;
+  }, [configData?.userAppConfig?.hideAIBotNewTag]);
   const shapeProps = useAnimatedProps(() => {
     return {
       fill: interpolateColor(
@@ -89,6 +96,34 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           d="M20.5 18.998l.043-8 1.694 2.18a3 3 0 01-.041 3.734L20.5 18.998zM3.5 18.998l-.043-8-1.694 2.18a3 3 0 00.041 3.734L3.5 18.998z"
         />
       </Svg>
+      <Show when={!hideAIBotNewTag}>
+        <View
+          style={{
+            alignItems: 'center',
+            position: 'absolute',
+            backgroundColor: colors.greenShades.gShadesGreen_9,
+            borderRadius: borderRadii.full,
+            paddingHorizontal: 2,
+            paddingVertical: 1.5,
+            left: 2,
+            right: -12,
+            top: -6,
+          }}
+        >
+          <View
+            style={{
+              borderRadius: borderRadii.full,
+              backgroundColor: colors.semantics.cinnamonRed,
+              paddingHorizontal: 2,
+              paddingVertical: 1.5,
+            }}
+          >
+            <StyledText style={{ color: colors.common.white }} variant="c2-m">
+              New
+            </StyledText>
+          </View>
+        </View>
+      </Show>
     </View>
   );
 };
