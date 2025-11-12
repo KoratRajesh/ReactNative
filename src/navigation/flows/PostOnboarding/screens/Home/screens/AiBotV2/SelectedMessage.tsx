@@ -94,7 +94,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
       });
     dismissScreen();
     AnalyticsManager.logEvent({
-      eventType: EventEnum.AIChat,
+      eventType: EventEnum.AIBotV2,
       eventName: 'Clear All Chats',
       properties: {
         chatroom_id: chatroomId ?? '',
