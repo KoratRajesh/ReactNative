@@ -47,7 +47,6 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
-import { PurchasableGroupTypes } from '@types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -323,17 +322,11 @@ const CardContent = ({
   };
 
   const onSuccessAIPlans = useCallback(
-    (
-      groupType: PurchasableGroupTypes | '',
-      label: string,
-      didBuySomething: boolean
-    ) => {
-      if (didBuySomething) {
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',
-          params: {
-            openCompletetionModal: true,
-          },
+          params: { openCompletetionModal: true },
         });
       }
     },

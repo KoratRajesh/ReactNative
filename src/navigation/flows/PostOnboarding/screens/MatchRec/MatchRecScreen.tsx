@@ -576,12 +576,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [isEligibleForAiProfileNudge]);
 
   const onSuccessAIPlans = useCallback(
-    (
-      groupType: PurchasableGroupTypes | '',
-      label: string,
-      didBuySomething: boolean
-    ) => {
-      if (didBuySomething) {
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',
           params: {

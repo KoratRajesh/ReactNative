@@ -592,6 +592,18 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openCompletetionModal: true },
+        });
+      }
+    },
+    [navigation]
+  );
+
   const onAddQuickly = () => {
     processNextIntervention();
     setEditProfileModal(false);
@@ -605,7 +617,7 @@ const HomeScreen = ({ navigation }: Props) => {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
           source: 'Edit profile',
-          // onSuccess: onSuccessAIPlans,
+          onSuccess: onSuccessAIPlans,
         },
       });
     }

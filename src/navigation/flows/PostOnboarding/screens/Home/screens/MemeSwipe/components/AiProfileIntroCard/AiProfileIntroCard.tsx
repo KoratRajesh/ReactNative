@@ -6,7 +6,6 @@ import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationProp } from '../../types';
-import { PurchasableGroupTypes } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import styles from './styles';
 import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
@@ -25,16 +24,14 @@ const AiProfileIntroCard = ({ isFirstCard }: Props) => {
       : 'GET 3X BETTER MATCHES';
 
   const onPaymentSuccess = useCallback(
-    (
-      groupType: PurchasableGroupTypes | '',
-      label: string,
-      didBuySomething: boolean
-    ) => {
-      if (didBuySomething) {
-        navigation.navigate('UserProfile', {
-          screen: 'UserProfileEdit',
-          params: { openCompletetionModal: false },
-        });
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        setTimeout(() => {
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: { openCompletetionModal: false },
+          });
+        }, 200);
       }
     },
     [navigation]
