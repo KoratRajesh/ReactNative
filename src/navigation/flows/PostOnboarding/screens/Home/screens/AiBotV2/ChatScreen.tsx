@@ -304,7 +304,9 @@ const ChatScreen = () => {
     const keyboardWillShowListener = Keyboard.addListener(
       showEvent,
       (event) => {
-        setKeyboardHeight(event.endCoordinates.height);
+        if (Platform.OS === 'ios') {
+          setKeyboardHeight(event.endCoordinates.height);
+        }
         setTimeout(() => {
           flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
         }, 100);
@@ -312,7 +314,9 @@ const ChatScreen = () => {
     );
 
     const keyboardWillHideListener = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(0);
+      if (Platform.OS === 'ios') {
+        setKeyboardHeight(0);
+      }
     });
 
     return () => {
