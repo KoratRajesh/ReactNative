@@ -77,7 +77,6 @@ const PersonaSelectionScreen = () => {
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
   const [displayTextIndex, setDisplayTextIndex] = useState<number>(0);
   const carouselRef = useRef<ICarouselInstance>(null);
-  const [lastMessageDetails, setLastMessageDetails] = useState({});
   const [allChatrooms, setAllChatrooms] = useState<AICompanionChatroom[]>([]);
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
@@ -96,7 +95,6 @@ const PersonaSelectionScreen = () => {
     if (bots.length === 0) {
       return;
     }
-    console.log('>>bots', bots);
     const unsubscribe = firestore()
       .collection('ai-companion_chatrooms')
       .where('persona_id', 'in', bots)
@@ -115,7 +113,6 @@ const PersonaSelectionScreen = () => {
             } as AICompanionChatroom;
           });
 
-          console.log('>>All chatrooms fetched:', chatrooms);
           setAllChatrooms(chatrooms);
 
           const lastMessages: Record<
@@ -127,7 +124,6 @@ const PersonaSelectionScreen = () => {
               lastMessages[chatroom.persona_id] = chatroom.last_message_details;
             }
           });
-          setLastMessageDetails(lastMessages);
         },
         (error) => {
           console.error('Error listening to chatrooms:', error);
@@ -139,8 +135,6 @@ const PersonaSelectionScreen = () => {
     };
   }, [personaScreenData, userData?.userId]);
 
-  console.log('>>lastMessage', lastMessageDetails);
-  console.log('>>allChatrooms', allChatrooms);
   useEffect(() => {
     LayoutAnimation.configureNext(
       LayoutAnimation.create(
@@ -207,7 +201,15 @@ const PersonaSelectionScreen = () => {
     );
     return currentChatroom?.last_message_details;
   }, [allChatrooms, personaScreenData, selectedAgentIndex]);
-  console.log('>>currentLastMessage', { currentLastMessage, pendingSeenUser });
+  console.log('>>here', {
+    pendingSeenUser,
+    currentLastMessage,
+    currentChatroom: allChatrooms?.find(
+      (chatroom) =>
+        chatroom?.persona_id ===
+        personaScreenData?.[selectedAgentIndex]?.personaId
+    ),
+  });
   const renderItem = ({ item, index }: { item: Persona; index: number }) => {
     return (
       <Pressable
@@ -236,60 +238,63 @@ const PersonaSelectionScreen = () => {
             />
           </View>
         </View>
-        {/* todo amir if tag is not there don't show the gradient */}
-        {!!currentLastMessage && !!pendingSeenUser && (
-          <View
-            style={[
-              styles.lastMessageBadge,
-              {
-                backgroundColor:
-                  Platform.OS === 'ios'
-                    ? colors.common.whiteLight
-                    : colors.common.whiteLightAndroid,
-              },
-            ]}
-          >
-            {Platform.OS === 'ios' && (
-              <BlurView
-                blurReductionFactor={10}
-                experimentalBlurMethod="dimezisBlurView"
-                intensity={10}
-                style={styles.blurViewStyle}
-              />
-            )}
-            {currentLastMessage.createdAt > pendingSeenUser?.last_read_time ? (
-              <View style={styles.newMessageContainer}>
-                <View style={styles.newMessageContentRow}>
-                  <FastImage
-                    source={require('@images/chat-screen/chat-icon-blue.webp')}
-                    style={styles.chatIconBlue}
-                  />
-                  <StyledText
-                    numberOfLines={1}
-                    style={styles.newMessageText}
-                    variant="b2-m"
-                  >
+        {!!currentLastMessage &&
+          !!pendingSeenUser &&
+          index === selectedAgentIndex && (
+            <View
+              style={[
+                styles.lastMessageBadge,
+                {
+                  backgroundColor:
+                    Platform.OS === 'ios'
+                      ? colors.common.whiteLight
+                      : colors.common.whiteLightAndroid,
+                },
+              ]}
+            >
+              {Platform.OS === 'ios' && (
+                <BlurView
+                  blurReductionFactor={10}
+                  experimentalBlurMethod="dimezisBlurView"
+                  intensity={10}
+                  style={styles.blurViewStyle}
+                />
+              )}
+              {currentLastMessage.created_at >
+                pendingSeenUser?.last_read_time &&
+              currentLastMessage?.sender === 0 ? (
+                <View style={styles.newMessageContainer}>
+                  <View style={styles.newMessageContentRow}>
+                    <FastImage
+                      source={require('@images/chat-screen/chat-icon-blue.webp')}
+                      style={styles.chatIconBlue}
+                    />
+                    <StyledText
+                      numberOfLines={1}
+                      style={styles.newMessageText}
+                      variant="b2-m"
+                    >
+                      {' '}
+                      {currentLastMessage?.content?.text ?? ''}
+                    </StyledText>
+                  </View>
+                  <View style={styles.replyButtonBadge}>
+                    <StyledText style={styles.replyButtonText} variant="c1-m">
+                      Reply
+                    </StyledText>
+                  </View>
+                </View>
+              ) : (
+                <>
+                  <ChatIcon color={colors.common.white} />
+                  <StyledText style={styles.recentlyTalkedText} variant="b2-m">
                     {' '}
-                    {currentLastMessage?.content?.text ?? ''}
+                    Recently talked
                   </StyledText>
-                </View>
-                <View style={styles.replyButtonBadge}>
-                  <StyledText style={styles.replyButtonText} variant="c1-m">
-                    Reply
-                  </StyledText>
-                </View>
-              </View>
-            ) : (
-              <>
-                <ChatIcon color={colors.common.white} />
-                <StyledText style={styles.recentlyTalkedText} variant="b2-m">
-                  {' '}
-                  Recently talked
-                </StyledText>
-              </>
-            )}
-          </View>
-        )}
+                </>
+              )}
+            </View>
+          )}
       </Pressable>
     );
   };

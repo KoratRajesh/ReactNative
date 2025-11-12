@@ -95,6 +95,7 @@ const ChatScreen = () => {
   const selectedAgent = personaScreenData?.[selectedAgentIndex];
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const suggestionList =
     useMemo(() => {
       if (!selectedAgent) return [];
@@ -105,23 +106,6 @@ const ChatScreen = () => {
         []
       );
     }, [selectedAgent, suggestions]) ?? [];
-  useEffect(() => {
-    if (chatroomId) {
-      const unsubscribe = firestore()
-        .collection('ai-companion_chatrooms')
-        .doc(chatroomId)
-        .onSnapshot((snapshot) => {
-          if (snapshot.exists()) {
-            const data = snapshot.data();
-            if (data) {
-              setLastMessageDetails(data.last_message_details);
-            }
-          }
-        });
-
-      return () => unsubscribe();
-    }
-  }, [chatroomId]);
   useEffect(() => {
     if (selectedAgent?.personaId) {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
@@ -134,7 +118,35 @@ const ChatScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-  } = usePaginatedAIBotQuery({ chatroomId });
+    refetch,
+  } = usePaginatedAIBotQuery({
+    chatroomId,
+    conversationId: conversationId ?? '',
+  });
+  useEffect(() => {
+    if (chatroomId) {
+      const unsubscribe = firestore()
+        .collection('ai-companion_chatrooms')
+        .doc(chatroomId)
+        .onSnapshot((snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            if (data) {
+              console.log('>>before', data);
+              setLastMessageDetails(data.last_message_details);
+              if (conversationId !== data.current_conversation_id) {
+                setConversationId(data.current_conversation_id);
+                setTimeout(() => {
+                  refetch();
+                }, 1000);
+              }
+            }
+          }
+        });
+
+      return () => unsubscribe();
+    }
+  }, [chatroomId, conversationId, refetch]);
 
   const messageData = useMemo(() => {
     if (!messagesData?.pages) return [];
@@ -149,11 +161,6 @@ const ChatScreen = () => {
       clearTimeout(readTimeUpdateTimeout.current);
     }
     readTimeUpdateTimeout.current = setTimeout(() => {
-      console.log('>>', {
-        chatRoomId: chatroomId ?? '',
-        isCustomerSupport: false,
-        chatroomName: 'ai-companion_chatrooms',
-      });
       readTimeUpdateMutation({
         chatRoomId: chatroomId ?? '',
         isCustomerSupport: false,
@@ -310,7 +317,7 @@ const ChatScreen = () => {
   );
 
   const keyExtractor = useCallback(
-    (item: AIBotV2Message) => item.messageId,
+    (item: AIBotV2Message) => item.messageId + item.createdAt + item.updatedAt,
     []
   );
 
@@ -360,7 +367,17 @@ const ChatScreen = () => {
             left: dimensions[2],
             right: dimensions[2],
           }}
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            if (readTimeUpdateTimeout.current) {
+              clearTimeout(readTimeUpdateTimeout.current);
+            }
+            readTimeUpdateMutation({
+              chatRoomId: chatroomId ?? '',
+              isCustomerSupport: false,
+              chatroomName: 'ai-companion_chatrooms',
+            });
+            navigation.goBack();
+          }}
         />
         <View>
           <View
@@ -517,6 +534,11 @@ const FooterComponent = React.memo(
 
     const callButtonOpacity = useRef(new Animated.Value(1)).current;
     const callButtonScale = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+      if (parentMessage?.messageId) {
+        textInputRef.current?.focus();
+      }
+    }, [parentMessage?.messageId]);
     useEffect(() => {
       if (chatroomId) {
         const unsubscribe = firestore()
@@ -756,18 +778,6 @@ const FooterComponent = React.memo(
           {
             paddingBottom:
               bottom + (Platform.OS === 'android' ? dimensions[2] : 0),
-            transform:
-              Platform.OS === 'ios'
-                ? [
-                    {
-                      translateY: keyboardHeight.interpolate({
-                        inputRange: [0, 1000],
-                        outputRange: [0, -1000],
-                        extrapolate: 'clamp',
-                      }),
-                    },
-                  ]
-                : undefined,
           },
         ]}
       >
@@ -885,6 +895,15 @@ const FooterComponent = React.memo(
                       />
                     </Pressable>
                   </View>
+                  <View
+                    style={{
+                      backgroundColor: colors.divider.dividerBlueDiv,
+                      height: 1,
+                      width: '100%',
+                      marginTop: dimensions[2],
+                      marginBottom: dimensions[4],
+                    }}
+                  />
                 </Show>
                 <View style={styles.inputInnerRow}>
                   <TextInput
@@ -929,7 +948,7 @@ const FooterComponent = React.memo(
                   </Animated.View>
                 </View>
               </View>
-              {shouldShowCallButton ? (
+              {!!shouldShowCallButton && !!isCallingEnabled ? (
                 <Animated.View
                   style={{
                     opacity: callButtonOpacity,

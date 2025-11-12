@@ -79,11 +79,11 @@ export const styles = StyleSheet.create({
   },
   inputBorder: {
     borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii.md,
+    borderRadius: borderRadii.lg,
     borderWidth: 1,
     flex: 1,
-    paddingBottom: dimensions[2.5],
-    paddingHorizontal: dimensions[4],
+    paddingBottom: dimensions[4],
+    padding: dimensions[4],
   },
   inputInnerRow: {
     alignItems: 'center',
@@ -180,7 +180,6 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[2],
-    marginBottom: dimensions[2],
     padding: dimensions[2],
   },
   parentMessageContent: {
