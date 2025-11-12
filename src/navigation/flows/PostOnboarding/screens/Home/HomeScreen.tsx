@@ -286,26 +286,6 @@ const HomeScreen = ({ navigation }: Props) => {
     }, 2000);
   }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
   useEffect(() => {
-    const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
-    if (cachedData) {
-      const cachedDataJson = JSON.parse(cachedData);
-      if (
-        Array.isArray(cachedDataJson?.list) &&
-        cachedDataJson?.list?.findIndex(
-          (item) => item?.bucket === 'exhaustion_with_enough_profiles'
-        ) !== -1
-      ) {
-        primitiveStorage.delete('SWIPEABLE_MEMES_DATA');
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MEMES_IN_CACHE,
-          eventName: 'cache deleted',
-          properties: {
-            cachedData: cachedDataJson,
-          },
-        });
-      }
-    }
-
     setTimeout(() => {
       const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
       AnalyticsManager.logEvent({
@@ -315,7 +295,7 @@ const HomeScreen = ({ navigation }: Props) => {
           cachedData: JSON.parse(cachedData ?? '{}'),
         },
       });
-    }, 1000);
+    }, 100);
   }, []);
   useEffect(() => {
     checkWhitelistedRouting();

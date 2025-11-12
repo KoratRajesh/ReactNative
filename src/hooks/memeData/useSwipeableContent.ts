@@ -28,6 +28,13 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
 }
+const EXHAUST_BUCKET_SET = [
+  'exhaustion_prompt_for_purchase',
+  'exhaustion_with_enough_profiles',
+  'exhaustion_without_profiles',
+  'two_x_memes_exhausted',
+  'user_per_day_exhaustion',
+];
 const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
@@ -53,7 +60,10 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
           const cachedData = JSON.parse(cachedDataString);
           if (
             cachedData?.list?.length >
-            Constants.expoConfig?.extra?.renderedSwipeableMemesCount
+              Constants.expoConfig?.extra?.renderedSwipeableMemesCount &&
+            cachedData?.list?.findIndex((item) =>
+              EXHAUST_BUCKET_SET.includes(item?.bucket)
+            ) !== -1
           ) {
             list = cachedData.list;
             isLastBatch = cachedData.isLastBatch;
