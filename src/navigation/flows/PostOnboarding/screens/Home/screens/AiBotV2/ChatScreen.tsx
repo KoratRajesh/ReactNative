@@ -34,7 +34,6 @@ import firestore from '@react-native-firebase/firestore';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Crypto from 'expo-crypto';
-import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
   useEffect,
@@ -61,10 +60,12 @@ import {
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { ChatGestureDetector } from '../../../ChatMessages/components';
-import { AI_THINKING_LOTTIE } from '../../../ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import {
+  AnimatedView,
+  ChatGestureDetector,
+} from '../../../ChatMessages/components';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import { FeedbackBottomSheet } from './components';
+import { FeedbackBottomSheet, ThinkingLottie } from './components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
@@ -389,7 +390,7 @@ const ChatScreen = () => {
                 !!lastMessageDetails && lastMessageDetails?.sender == selfId
               }
             >
-              <LottieAnimatedView />
+              <ThinkingLottie />
             </Show>
           }
           contentContainerStyle={
@@ -1021,60 +1022,3 @@ export const RenderUserMessage = React.memo(
     );
   }
 );
-const AnimatedView = React.memo(
-  ({ children }: { children: React.ReactNode }) => {
-    const translateY = useRef(new Animated.Value(80)).current;
-    const opacity = useRef(new Animated.Value(0)).current;
-
-    useEffect(() => {
-      Animated.parallel([
-        Animated.spring(translateY, {
-          toValue: 0,
-          tension: 100,
-          friction: 8,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 400,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }, [translateY, opacity]);
-
-    return (
-      <Animated.View
-        style={{
-          transform: [{ translateY: translateY }],
-          opacity: opacity,
-        }}
-      >
-        {children}
-      </Animated.View>
-    );
-  }
-);
-
-const LottieAnimatedView = React.memo(() => {
-  const opacity = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    setTimeout(() => {
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-    }, 300);
-  }, [opacity]);
-  return (
-    <Animated.View style={{ opacity: opacity }}>
-      <AnimatedLottieView
-        autoPlay
-        renderMode="HARDWARE"
-        resizeMode="cover"
-        source={{ uri: AI_THINKING_LOTTIE }}
-        style={styles.lottieContainer}
-      />
-    </Animated.View>
-  );
-});

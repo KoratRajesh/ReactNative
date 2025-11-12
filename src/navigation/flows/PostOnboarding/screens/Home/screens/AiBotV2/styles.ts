@@ -260,13 +260,6 @@ export const styles = StyleSheet.create({
     color: colors.typography.onyx,
   },
 
-  // Lottie animation styles
-  lottieContainer: {
-    height: 68 * 1.02,
-    marginBottom: dimensions[3],
-    width: 176 * 1.02,
-  },
-
   // Wrapper styles
   userMessageWrapper: {
     flexDirection: 'row-reverse',
