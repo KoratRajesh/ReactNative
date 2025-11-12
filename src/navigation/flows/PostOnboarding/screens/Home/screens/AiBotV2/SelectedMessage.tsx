@@ -16,6 +16,7 @@ import { useCallback } from 'react';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { styles as sharedStyles } from './styles';
 import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
 const WINDOW_WIDTH = Dimensions.get('window').width;
@@ -103,86 +104,43 @@ const SelectedMessage = ({ navigation, route }: Props) => {
   });
 
   const renderBotMessage = () => (
-    <View style={{ flexDirection: 'row' }}>
-      <View
-        style={{
-          position: 'absolute',
-          left: -8,
-        }}
-      >
+    <View style={sharedStyles.selectedMessageRow}>
+      <View style={sharedStyles.botTrianglePosition}>
         <LeftAngleTriangle2 size={dimensions[3.5]} />
       </View>
-      <View
-        style={{
-          alignSelf: 'flex-start',
-          borderColor: colors.background.greyish,
-          borderRadius: borderRadii.md,
-          borderTopLeftRadius: 0,
-          borderWidth: 1,
-          maxWidth: WINDOW_WIDTH * 0.8,
-          padding: dimensions[3],
-          backgroundColor: colors.background.greyish,
-        }}
-      >
+      <View style={sharedStyles.botMessageBubbleContainer}>
         <StyledText variant="b2-m">{message.content?.text}</StyledText>
+        <View style={sharedStyles.messageTimeWrapper}>
+          <StyledText style={sharedStyles.messageTimeText} variant="c1-m">
+            {categorizeTimeDifference(message.createdAt)}
+          </StyledText>
+        </View>
       </View>
     </View>
   );
 
   const renderUserMessage = () => (
-    <View style={{ flexDirection: 'row' }}>
-      <View
-        style={{
-          position: 'absolute',
-          right: 8 * -1,
-          zIndex: 1,
-        }}
-      >
+    <View style={sharedStyles.selectedMessageRow}>
+      <View style={sharedStyles.userTrianglePosition}>
         <RightAngleTriangle
           color={colors.background.white}
           size={dimensions[3]}
         />
       </View>
-      <View
-        style={{
-          alignSelf: 'flex-start',
-          borderColor: colors.background.greyish,
-          borderRadius: borderRadii.md,
-          borderTopRightRadius: 0,
-          borderWidth: 1,
-          maxWidth: WINDOW_WIDTH * 0.8,
-          padding: dimensions[3],
-          backgroundColor: colors.background.white,
-        }}
-      >
+      <View style={sharedStyles.userMessageBubbleContainer}>
         {message.type === 'reply' && (
-          <View
-            style={{
-              backgroundColor: colors.monoVariants.chillGrey_1,
-              paddingHorizontal: dimensions[4],
-              paddingVertical: dimensions[2],
-              borderRadius: borderRadii.md,
-              marginBottom: dimensions[4],
-            }}
-          >
+          <View style={sharedStyles.selectedMessageReplyPreview}>
             <StyledText
               numberOfLines={2}
-              style={{ color: colors.typography.onyx }}
+              style={sharedStyles.selectedMessageReplyText}
             >
               {message.meta?.reply?.originalMessage?.content?.text}
             </StyledText>
           </View>
         )}
         <StyledText variant="b2-m">{message.content?.text || ''}</StyledText>
-        <View style={{ width: '100%' }}>
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: colors.typography.greyText,
-              textAlign: 'right',
-              marginTop: dimensions[1],
-            }}
-          >
+        <View style={sharedStyles.messageTimeWrapper}>
+          <StyledText style={sharedStyles.messageTimeText} variant="c1-m">
             {categorizeTimeDifference(message.createdAt)}
           </StyledText>
         </View>
@@ -204,13 +162,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
         {isSentBySelf ? renderUserMessage() : renderBotMessage()}
 
         <Animated.View style={[styles.menu, menuStyle]}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
+          <View style={sharedStyles.menuOptionsRow}>
             <Pressable style={styles.menuOption} onPress={replyToMessage}>
               <MagicWand
                 fillColor={colors.primary.yaleBlue}
@@ -220,7 +172,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
                 Reply
               </StyledText>
             </Pressable>
-            <View style={{ height: '100%', width: 1 }} />
+            <View style={sharedStyles.menuDivider} />
             <Pressable style={styles.menuOption} onPress={copyMessage}>
               <CopyIcon color={colors.primary.yaleBlue} />
               <StyledText style={styles.menuText} variant="b2-m">
@@ -236,11 +188,8 @@ const SelectedMessage = ({ navigation, route }: Props) => {
                 size={dimensions[4]}
               />
               <StyledText
+                style={[styles.menuText, sharedStyles.menuTextDanger]}
                 variant="b2-m"
-                style={[
-                  styles.menuText,
-                  { color: colors.semantics.cinnamonRed },
-                ]}
               >
                 Report
               </StyledText>
@@ -252,11 +201,8 @@ const SelectedMessage = ({ navigation, route }: Props) => {
                 size={dimensions[4]}
               />
               <StyledText
+                style={[styles.menuText, sharedStyles.menuTextDanger]}
                 variant="b2-m"
-                style={[
-                  styles.menuText,
-                  { color: colors.semantics.cinnamonRed },
-                ]}
               >
                 Clear all chats
               </StyledText>

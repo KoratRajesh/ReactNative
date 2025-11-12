@@ -21,7 +21,7 @@ import {
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+import { colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
   useAIBotV2SendMutations,
@@ -66,9 +66,9 @@ import { AI_THINKING_LOTTIE } from '../../../ChatMessages/screens/NonCSChatMessa
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { FeedbackBottomSheet } from './components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
-const WINDOW_WIDTH = Dimensions.get('window').width;
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
   const { data: suggestions } = useAIBotV2SuggestionsQuery({});
@@ -86,6 +86,7 @@ const ChatScreen = () => {
   const route = useRoute<RouteProp<AIBotV2StackParamList, 'ChatScreen'>>();
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { selectedAgentIndex } = route.params;
   const userName = userData?.firstName ?? '';
   const { top } = useSafeAreaInsets();
@@ -236,7 +237,7 @@ const ChatScreen = () => {
       );
       if (!isBotMessage) {
         messageComponent = (
-          <View style={{ flexDirection: 'row-reverse' }}>
+          <View style={styles.userMessageWrapper}>
             <RenderUserMessage
               message={item}
               onLongPress={onLongPress}
@@ -255,52 +256,22 @@ const ChatScreen = () => {
 
   const ListHeaderComponent = useCallback(
     () => (
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: dimensions[4],
-          margin: dimensions[4],
-        }}
-      >
+      <View style={styles.listHeaderContainer}>
         <FastImage
           source={{ uri: selectedAgent?.personaImage }}
-          style={{
-            width: dimensions[20],
-            height: dimensions[20],
-            borderRadius: borderRadii.full,
-          }}
+          style={styles.personaImage}
         />
-        <View style={{ marginTop: dimensions[4] }}>
-          <StyledText
-            style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
-            variant="h2"
-          >
+        <View style={styles.listHeaderTextContainer}>
+          <StyledText style={styles.listHeaderTitle} variant="h2">
             Hi, {userName}
           </StyledText>
-          <StyledText style={{ textAlign: 'center' }} variant="b2">
+          <StyledText style={styles.listHeaderSubtitle} variant="b2">
             {selectedAgent?.personalityDetails?.introduction}
           </StyledText>
         </View>
-        <View
-          style={{
-            paddingHorizontal: dimensions[4],
-            paddingVertical: dimensions[1],
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: colors.background.white,
-            marginTop: dimensions[3],
-            borderRadius: borderRadii.sm,
-          }}
-        >
+        <View style={styles.infoContainer}>
           <InfoIcon color={colors.typography.onyx} size={dimensions[3]} />
-          <StyledText
-            variant="c1-m"
-            style={{
-              marginLeft: dimensions[2],
-              color: colors.typography.onyx,
-            }}
-          >
+          <StyledText style={styles.infoText} variant="c1-m">
             This AI can make mistakes
           </StyledText>
         </View>
@@ -322,19 +293,44 @@ const ChatScreen = () => {
   const removeParentMessage = useCallback(() => {
     setParentMessage(null);
   }, []);
+  const flatListRef = useRef<FlatList<AIBotV2Message>>(null);
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const keyboardWillShowListener = Keyboard.addListener(
+      showEvent,
+      (event) => {
+        setKeyboardHeight(event.endCoordinates.height);
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 100);
+      }
+    );
+
+    const keyboardWillHideListener = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      keyboardWillShowListener.remove();
+      keyboardWillHideListener.remove();
+    };
+  }, []);
   if (isLoading) {
     return <LoadingModal />;
   }
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.container}>
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingTop: top,
-          backgroundColor: colors.background.arcticBlue,
-          padding: dimensions[4],
-        }}
+        style={[
+          styles.headerContainer,
+          {
+            paddingTop: top,
+          },
+        ]}
       >
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
@@ -349,14 +345,9 @@ const ChatScreen = () => {
         />
         <FastImage
           source={{ uri: selectedAgent?.personaImage }}
-          style={{
-            width: dimensions[11],
-            height: dimensions[11],
-            borderRadius: borderRadii.full,
-            marginHorizontal: dimensions[4],
-          }}
+          style={styles.headerPersonaImage}
         />
-        <View style={{ flex: 1 }}>
+        <View style={styles.headerPersonaContainer}>
           <StyledText variant="h3">{selectedAgent?.personaName}</StyledText>
           <StyledText numberOfLines={1} variant="c1-m">
             {selectedAgent?.personalityDetails?.personaType}
@@ -372,20 +363,15 @@ const ChatScreen = () => {
       </View>
       <ImageBackground
         source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
-        style={{ width: WINDOW_WIDTH, flex: 1 }}
+        style={styles.backgroundImage}
       >
         {!!isFetchingNextPage && (
-          <View
-            style={{
-              width: '100%',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
+          <View style={styles.loadMoreContainer}>
             <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
           </View>
         )}
         <FlatList<AIBotV2Message>
+          ref={flatListRef}
           inverted
           removeClippedSubviews
           ListFooterComponent={ListHeaderComponent}
@@ -414,7 +400,7 @@ const ChatScreen = () => {
                   paddingTop: WINDOW_HEIGHT / 8,
                 }
               : {
-                  paddingTop: dimensions[35],
+                  paddingTop: dimensions[35] + keyboardHeight,
                 }
           }
           onEndReached={handleLoadMore}
@@ -674,7 +660,7 @@ const FooterComponent = React.memo(
           meta: {
             reply: {
               parent_message_id: parentMessage?.messageId ?? '',
-              original_message: parentMessage,
+              original_message: parentMessage ?? undefined,
             },
           },
           meta_type: parentMessage?.messageId ? 'reply' : 'text',
@@ -719,91 +705,67 @@ const FooterComponent = React.memo(
     }, [parentMessage?.content?.text, setStartChatting]);
     return (
       <Animated.View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: colors.background.white,
-          paddingTop: dimensions[2],
-          paddingBottom:
-            bottom + (Platform.OS === 'android' ? dimensions[2] : 0),
-          transform: [
-            {
-              translateY: keyboardHeight.interpolate({
-                inputRange: [0, 1000],
-                outputRange: [0, -1000],
-                extrapolate: 'clamp',
-              }),
-            },
-          ],
-        }}
+        style={[
+          styles.footerAnimatedContainer,
+          {
+            paddingBottom:
+              bottom + (Platform.OS === 'android' ? dimensions[2] : 0),
+            transform: [
+              {
+                translateY: keyboardHeight.interpolate({
+                  inputRange: [0, 1000],
+                  outputRange: [0, -1000],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ],
+          },
+        ]}
       >
         <ScrollView
           horizontal
+          contentContainerStyle={styles.suggestionScrollContent}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            gap: dimensions[2],
-            paddingHorizontal: dimensions[4],
-          }}
         >
           {suggestionList.map((suggestion, index) => {
             return (
               <TouchableOpacity
                 key={index.toString() + suggestion}
-                style={{
-                  paddingHorizontal: dimensions[2.5],
-                  paddingVertical: dimensions[1.5],
-                  borderWidth: 1,
-                  borderColor: colors.divider.dividerWhiteDiv,
-                  borderRadius: borderRadii.md,
-                }}
+                style={styles.suggestionChip}
                 onPress={() => {
                   setStartChatting(true);
                   setTimeout(() => {
                     textInputRef.current?.setNativeProps({
                       text: suggestion.trim() ?? '',
                     });
+                    setChatMessage(suggestion.trim() ?? '');
                     textInputRef.current?.focus();
                   }, 500);
                 }}
               >
-                <StyledText
-                  style={{ color: colors.typography.onyx }}
-                  variant="c1-m"
-                >
+                <StyledText style={styles.suggestionChipText} variant="c1-m">
                   {suggestion}
                 </StyledText>
               </TouchableOpacity>
             );
           })}
           <TouchableOpacity
-            style={{
-              paddingHorizontal: dimensions[2.5],
-              paddingVertical: dimensions[1.5],
-              borderWidth: 1,
-              borderColor: colors.divider.dividerWhiteDiv,
-              borderRadius: borderRadii.md,
-              backgroundColor: colors.primary.yaleBlue,
-            }}
+            style={styles.suggestionChipActive}
             onPress={handleStartChatting}
           >
-            <StyledText style={{ color: colors.common.white }} variant="c1-m">
+            <StyledText style={styles.suggestionChipActiveText} variant="c1-m">
               Use your brain! 🤌🏻
             </StyledText>
           </TouchableOpacity>
         </ScrollView>
         {!startChatting ? (
           <Animated.View
-            style={{
-              width: '100%',
-              paddingTop: dimensions[4],
-              paddingHorizontal: dimensions[3],
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              opacity: buttonViewOpacity,
-            }}
+            style={[
+              styles.buttonViewContainer,
+              {
+                opacity: buttonViewOpacity,
+              },
+            ]}
           >
             <PrimaryButton
               borderWidth={1.2}
@@ -812,12 +774,12 @@ const FooterComponent = React.memo(
               size={'lgStreach'}
               textColor={colors.typography.tDisabled}
               variant={'white'}
-              wrapperStyle={{ borderColor: colors.primary.yaleBlue }}
+              wrapperStyle={styles.askButtonBorder}
               onPress={handleStartChatting}
             />
             {!!isCallingEnabled && (
               <>
-                <View style={{ width: dimensions[2] }} />
+                <View style={styles.buttonSpacer} />
                 <PrimaryButton
                   borderWidth={0}
                   label={'Call'}
@@ -826,11 +788,7 @@ const FooterComponent = React.memo(
                   icon={
                     <Image
                       source={require('@images/invite-crush/call.webp')}
-                      style={{
-                        width: dimensions[4],
-                        height: dimensions[4],
-                        tintColor: colors.common.white,
-                      }}
+                      style={styles.callButtonImage}
                     />
                   }
                   onPress={handleCalling}
@@ -839,59 +797,28 @@ const FooterComponent = React.memo(
             )}
           </Animated.View>
         ) : (
-          <Animated.View
-            style={{
-              width: '100%',
-              paddingTop: dimensions[3],
-              paddingHorizontal: dimensions[3],
-            }}
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'flex-end',
-                justifyContent: 'space-between',
-              }}
-            >
+          <Animated.View style={styles.inputViewContainer}>
+            <View style={styles.inputRowContainer}>
               <View
-                style={{
-                  borderWidth: 1,
-                  borderRadius: borderRadii.md,
-                  borderColor: colors.primary.yaleBlue,
-                  flex: 1,
-                  paddingHorizontal: dimensions[4],
-                  paddingTop: parentMessage ? dimensions[2] : dimensions[2.5],
-                  paddingBottom: dimensions[2.5],
-                }}
+                style={[
+                  styles.inputBorder,
+                  {
+                    paddingTop: parentMessage ? dimensions[2] : dimensions[2.5],
+                  },
+                ]}
               >
                 <Show when={!!parentMessage}>
-                  <View
-                    style={{
-                      alignItems: 'center',
-                      backgroundColor: colors.monoVariants.chillGrey_1,
-                      borderRadius: borderRadii.sm,
-                      flexDirection: 'row',
-                      gap: dimensions[2],
-                      padding: dimensions[2],
-                      marginBottom: dimensions[2],
-                    }}
-                  >
-                    <View
-                      style={{
-                        flex: 1,
-                        gap: dimensions[1],
-                        justifyContent: 'center',
-                      }}
-                    >
+                  <View style={styles.parentMessageContainer}>
+                    <View style={styles.parentMessageContent}>
                       <StyledText
-                        style={{ color: colors.typography.tDisabled }}
+                        style={styles.parentMessageLabel}
                         variant="b2-m"
                       >
                         {parentMessage?.sender ? 'You' : 'AI'}
                       </StyledText>
                       <StyledText
                         numberOfLines={2}
-                        style={{ color: colors.typography.vampireBlack }}
+                        style={styles.parentMessageText}
                         variant="b2-m"
                       >
                         {parentMessage?.content?.text || ''}
@@ -905,13 +832,7 @@ const FooterComponent = React.memo(
                     </Pressable>
                   </View>
                 </Show>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}
-                >
+                <View style={styles.inputInnerRow}>
                   <TextInput
                     ref={textInputRef}
                     multiline
@@ -919,41 +840,36 @@ const FooterComponent = React.memo(
                     placeholder="Ask anything..."
                     placeholderTextColor={colors.typography.tDisabled}
                     value={chatMessage}
-                    style={{
-                      flex: 1,
-                      fontFamily: 'GT-Maru-Medium',
-                      fontSize: 14,
-                      lineHeight: 16,
-                      maxHeight:
-                        MAX_LINES * inputTextVariant.lineHeight +
-                        (inputTextVariant.lineHeight -
-                          inputTextVariant.fontSize),
-                      paddingBottom: 0,
-                      paddingTop: 0,
-                    }}
+                    style={[
+                      styles.textInputStyle,
+                      {
+                        maxHeight:
+                          MAX_LINES * inputTextVariant.lineHeight +
+                          (inputTextVariant.lineHeight -
+                            inputTextVariant.fontSize),
+                      },
+                    ]}
                     onChangeText={handleChangeChatMessage}
                     onEndEditing={blurHandler}
                   />
                   <Animated.View
                     pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
-                    style={{
-                      marginLeft: dimensions[2],
-                      opacity: sendButtonOpacity,
-                      transform: [{ scale: sendButtonScale }],
-                    }}
+                    style={[
+                      styles.sendButtonContainer,
+                      {
+                        opacity: sendButtonOpacity,
+                        transform: [{ scale: sendButtonScale }],
+                      },
+                    ]}
                   >
                     <Pressable
                       hitSlop={dimensions[2]}
-                      style={{ alignSelf: 'center' }}
+                      style={styles.sendButtonInner}
                       onPress={sendTextMessage}
                     >
                       <FastImage
                         source={require('@images/chat-screen/sendbutton.webp')}
-                        style={{
-                          width: dimensions[4],
-                          height: dimensions[4],
-                          transform: [{ scale: 1.5 }],
-                        }}
+                        style={styles.sendButtonImage}
                       />
                     </Pressable>
                   </Animated.View>
@@ -967,21 +883,12 @@ const FooterComponent = React.memo(
                   }}
                 >
                   <TouchableOpacity
-                    style={{
-                      padding: dimensions[3],
-                      borderRadius: borderRadii.full,
-                      backgroundColor: colors.semantics.aquaGreen,
-                      marginLeft: dimensions[2],
-                    }}
+                    style={styles.callButtonAnimated}
                     onPress={handleCalling}
                   >
                     <Image
                       source={require('@images/invite-crush/call.webp')}
-                      style={{
-                        width: dimensions[4],
-                        height: dimensions[4],
-                        tintColor: colors.common.white,
-                      }}
+                      style={styles.callButtonImage}
                     />
                   </TouchableOpacity>
                 </Animated.View>
@@ -1024,46 +931,21 @@ const RenderBotMessage = React.memo(
           onSwipe?.(message);
         }}
       >
-        <View style={{ flexDirection: 'row', marginLeft: dimensions[2] }}>
-          <View
-            style={{
-              left: 2.2,
-              position: 'absolute',
-              top: 11.8 / 2,
-              zIndex: 1,
-            }}
-          >
+        <View style={styles.botMessageRow}>
+          <View style={styles.botTriangleContainer}>
             <LeftAngleTriangle2 size={dimensions[3.5]} />
           </View>
           <Pressable
             ref={viewRef}
-            style={{
-              alignSelf: 'flex-start',
-              borderColor: colors.background.greyish,
-              borderRadius: borderRadii.md,
-              borderTopLeftRadius: 0,
-              borderWidth: 1,
-              margin: dimensions[3],
-              marginVertical: dimensions[1.5],
-              maxWidth: WINDOW_WIDTH * 0.8,
-              padding: dimensions[3],
-              backgroundColor: colors.background.greyish,
-            }}
+            style={styles.botMessageBubble}
             onLongPress={handleLongPress}
           >
             <StyledText variant="b2-m">
               {' '}
               {message.content?.text || ''}
             </StyledText>
-            <View style={{ width: '100%' }}>
-              <StyledText
-                variant="c1-m"
-                style={{
-                  color: colors.typography.greyText,
-                  textAlign: 'right',
-                  marginTop: dimensions[1],
-                }}
-              >
+            <View style={styles.messageTimeContainer}>
+              <StyledText style={styles.messageTime} variant="c1-m">
                 {categorizeTimeDifference(message.createdAt)}
               </StyledText>
             </View>
@@ -1105,15 +987,8 @@ export const RenderUserMessage = React.memo(
           onSwipe?.(message);
         }}
       >
-        <View style={{ flexDirection: 'row', marginRight: dimensions[2] }}>
-          <View
-            style={{
-              position: 'absolute',
-              right: 2,
-              top: 11.8 / 2,
-              zIndex: 1,
-            }}
-          >
+        <View style={styles.userMessageRow}>
+          <View style={styles.userTriangleContainer}>
             <RightAngleTriangle
               color={colors.background.white}
               size={dimensions[3]}
@@ -1121,34 +996,12 @@ export const RenderUserMessage = React.memo(
           </View>
           <Pressable
             ref={viewRef}
-            style={{
-              alignSelf: 'flex-start',
-              borderColor: colors.background.greyish,
-              borderRadius: borderRadii.md,
-              borderTopRightRadius: 0,
-              borderWidth: 1,
-              margin: dimensions[3],
-              marginVertical: dimensions[1.5],
-              maxWidth: WINDOW_WIDTH * 0.8,
-              padding: dimensions[3],
-              backgroundColor: colors.background.white,
-            }}
+            style={styles.userMessageBubble}
             onLongPress={handleLongPress}
           >
             {message.type === 'reply' && (
-              <View
-                style={{
-                  backgroundColor: colors.monoVariants.chillGrey_1,
-                  paddingHorizontal: dimensions[4],
-                  paddingVertical: dimensions[2],
-                  borderRadius: borderRadii.md,
-                  marginBottom: dimensions[4],
-                }}
-              >
-                <StyledText
-                  numberOfLines={2}
-                  style={{ color: colors.typography.onyx }}
-                >
+              <View style={styles.replyPreviewContainer}>
+                <StyledText numberOfLines={2} style={styles.replyPreviewText}>
                   {message.meta?.reply?.originalMessage?.content?.text}
                 </StyledText>
               </View>
@@ -1157,15 +1010,8 @@ export const RenderUserMessage = React.memo(
               {' '}
               {message.content?.text || ''}
             </StyledText>
-            <View style={{ width: '100%' }}>
-              <StyledText
-                variant="c1-m"
-                style={{
-                  color: colors.typography.greyText,
-                  textAlign: 'right',
-                  marginTop: dimensions[1],
-                }}
-              >
+            <View style={styles.messageTimeContainer}>
+              <StyledText style={styles.messageTime} variant="c1-m">
                 {categorizeTimeDifference(message.createdAt)}
               </StyledText>
             </View>
@@ -1227,11 +1073,7 @@ const LottieAnimatedView = React.memo(() => {
         renderMode="HARDWARE"
         resizeMode="cover"
         source={{ uri: AI_THINKING_LOTTIE }}
-        style={{
-          height: 68 * 1.02,
-          width: 176 * 1.02,
-          marginBottom: dimensions[3],
-        }}
+        style={styles.lottieContainer}
       />
     </Animated.View>
   );

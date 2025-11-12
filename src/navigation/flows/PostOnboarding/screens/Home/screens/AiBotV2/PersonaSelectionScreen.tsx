@@ -7,7 +7,7 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import firestore from '@react-native-firebase/firestore';
@@ -32,6 +32,7 @@ import {
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Path, Svg } from 'react-native-svg';
 import { LoaderModal } from '../../components';
+import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -138,35 +139,20 @@ const PersonaSelectionScreen = () => {
     return (
       <Pressable
         key={index.toString()}
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginHorizontal: dimensions[7],
-        }}
+        style={styles.carouselItemPressable}
         onPress={handleChatting}
       >
-        <View
-          style={{
-            width: '100%',
-          }}
-        >
-          <View
-            style={{
-              borderRadius: borderRadii.lg,
-              borderWidth: 1.2,
-              borderColor: colors.divider.dividerBlueDiv,
-              overflow: 'hidden',
-            }}
-          >
+        <View style={styles.carouselItemInner}>
+          <View style={styles.personaImageBorder}>
             <FastImage
               source={{ uri: item.personaImage }}
-              style={{ height: 360, width: '100%' }}
+              style={styles.personaImageStyle}
             />
             <LinearGradient
               end={{ x: 0.5, y: 1 }}
               locations={[0, 0.8548, 0.9169, 0.9564, 1]}
               start={{ x: 0.5, y: 0 }}
+              style={styles.personaImageGradient}
               colors={[
                 'rgba(0,0,0,0)',
                 'rgba(0,0,0,0)',
@@ -174,61 +160,35 @@ const PersonaSelectionScreen = () => {
                 'rgba(0,0,0,0.595)',
                 'rgba(0,0,0,0.7)',
               ]}
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: 0,
-                opacity: 0.6,
-              }}
             />
           </View>
         </View>
         {/* todo amir if tag is not there don't show the gradient */}
         {!!lastMessageDetails?.[item.personaId] && (
           <View
-            style={{
-              paddingHorizontal: dimensions[4],
-              paddingVertical: dimensions[2],
-              borderRadius: borderRadii.lg,
-              position: 'absolute',
-              bottom: dimensions[2],
-              left: dimensions[4],
-              right: dimensions[4],
-              flexDirection: 'row',
-              alignSelf: 'center',
-              justifyContent: 'center',
-              backgroundColor:
-                Platform.OS === 'ios'
-                  ? colors.common.whiteLight
-                  : colors.common.whiteLightAndroid,
-              overflow: 'hidden',
-            }}
+            style={[
+              styles.lastMessageBadge,
+              {
+                backgroundColor:
+                  Platform.OS === 'ios'
+                    ? colors.common.whiteLight
+                    : colors.common.whiteLightAndroid,
+              },
+            ]}
           >
             {Platform.OS === 'ios' && (
               <BlurView
                 blurReductionFactor={10}
                 experimentalBlurMethod="dimezisBlurView"
                 intensity={10}
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  zIndex: -1,
-                }}
+                style={styles.blurViewStyle}
               />
             )}
             {lastMessageDetails?.[item.personaId]?.sender ===
               userData?.userId && (
               <>
                 <ChatIcon color={colors.common.white} />
-                <StyledText
-                  style={{ color: colors.common.white }}
-                  variant="b2-m"
-                >
+                <StyledText style={styles.recentlyTalkedText} variant="b2-m">
                   {' '}
                   Recently talked
                 </StyledText>
@@ -236,44 +196,23 @@ const PersonaSelectionScreen = () => {
             )}
             {lastMessageDetails?.[item.personaId]?.sender !==
               userData?.userId && (
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexDirection: 'row',
-                  flex: 1,
-                }}
-              >
-                <View style={{ flexDirection: 'row', flex: 1 }}>
+              <View style={styles.newMessageContainer}>
+                <View style={styles.newMessageContentRow}>
                   <FastImage
                     source={require('@images/chat-screen/chat-icon-blue.webp')}
-                    style={{ aspectRatio: 1, height: 20 }}
+                    style={styles.chatIconBlue}
                   />
                   <StyledText
                     numberOfLines={1}
-                    style={{ color: colors.common.white, flexShrink: 1 }}
+                    style={styles.newMessageText}
                     variant="b2-m"
                   >
                     {' '}
                     {lastMessageDetails?.[item.personaId]?.content?.text}
                   </StyledText>
                 </View>
-                <View
-                  style={{
-                    marginLeft: dimensions[2],
-                    backgroundColor: colors.greenShades.gShadesGreen_10,
-                    paddingHorizontal: dimensions[1.5],
-                    paddingTop: dimensions[0.5],
-                    borderRadius: borderRadii.sm,
-                  }}
-                >
-                  <StyledText
-                    variant="c1-m"
-                    style={{
-                      color: colors.primary.yaleBlue,
-                      textAlign: 'center',
-                    }}
-                  >
+                <View style={styles.replyButtonBadge}>
+                  <StyledText style={styles.replyButtonText} variant="c1-m">
                     Reply
                   </StyledText>
                 </View>
@@ -300,31 +239,18 @@ const PersonaSelectionScreen = () => {
     return <LoaderModal />;
   }
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.background.arcticBlue,
-      }}
-    >
+    <View style={styles.personaScreenContainer}>
       <LinearGradient {...HEADER_LINEAR_GRADIENT_PROPS}>
-        <View
-          style={{
-            width: '100%',
-            alignItems: 'center',
-            paddingTop: 120, //Math.max(110, top),
-          }}
-        >
+        <View style={styles.headerGradientInner}>
           <OutlinedText variant="h2-pro">Choose your AI companion</OutlinedText>
         </View>
-        <View style={{ marginTop: dimensions[2.5] }}>
-          <View style={{ position: 'relative' }}>
+        <View style={styles.avatarSectionContainer}>
+          <View style={styles.avatarListContainer}>
             <Animated.View
-              style={{
-                paddingLeft: Dimensions.get('window').width / 2.25,
-                flexDirection: 'row',
-                gap: dimensions[6],
-                transform: [{ translateX: translateXAnim }],
-              }}
+              style={[
+                styles.animatedAvatarRow,
+                { transform: [{ translateX: translateXAnim }] },
+              ]}
             >
               {personaScreenData?.map((data, index) => {
                 return (
@@ -336,14 +262,14 @@ const PersonaSelectionScreen = () => {
                   >
                     <FastImage
                       source={{ uri: data.personaImage }}
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: borderRadii.full,
-                        transform: [
-                          { scale: index === selectedAgentIndex ? 1.1 : 1 },
-                        ],
-                      }}
+                      style={[
+                        styles.avatarImage,
+                        {
+                          transform: [
+                            { scale: index === selectedAgentIndex ? 1.1 : 1 },
+                          ],
+                        },
+                      ]}
                     />
                   </TouchableOpacity>
                 );
@@ -352,42 +278,13 @@ const PersonaSelectionScreen = () => {
 
             <View
               pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: Dimensions.get('window').width / 2.25 - 8,
-                top: -8,
-                width: 60,
-                height: 60,
-                justifyContent: 'center',
-                alignItems: 'center',
-                borderWidth: 1.6,
-                borderColor: colors.background.tidalGreen,
-                borderRadius: borderRadii.full,
-              }}
+              style={styles.avatarSelectionIndicator}
             />
           </View>
 
-          <View
-            style={{
-              paddingHorizontal: dimensions[2],
-              paddingVertical: dimensions[1],
-              backgroundColor: colors.background.greenOpaque,
-              borderWidth: 1,
-              borderColor: colors.greenShades.greenDull1,
-              borderRadius: borderRadii.md,
-              marginTop: dimensions[6],
-              alignSelf: 'center',
-            }}
-          >
+          <View style={styles.personaTypeBadge}>
             <Animated.Text
-              style={{
-                fontSize: 14,
-                fontFamily: 'GT-Maru-Medium',
-                letterSpacing: 0,
-                lineHeight: 19,
-                color: colors.background.tidalGreen,
-                opacity: textOpacityAnim,
-              }}
+              style={[styles.personaTypeText, { opacity: textOpacityAnim }]}
             >
               {
                 personaScreenData?.[displayTextIndex]?.personalityDetails
@@ -396,71 +293,24 @@ const PersonaSelectionScreen = () => {
             </Animated.Text>
           </View>
         </View>
-        <View style={{ height: 110 }} />
+        <View style={styles.headerGradientSpacer} />
       </LinearGradient>
-      <View
-        style={{
-          transform: [
-            {
-              rotate: '180deg',
-            },
-          ],
-        }}
-      >
+      <View style={styles.svgBackgroundContainer}>
         <HeaderBackgroundSvg />
       </View>
 
-      <View
-        style={{
-          transform: [{ translateY: -150 }],
-        }}
-      >
-        <View
-          style={{
-            padding: dimensions[3],
-            width: window.width * 0.9,
-            alignSelf: 'center',
-          }}
-        >
-          <View
-            style={{
-              marginHorizontal: dimensions[6],
-              backgroundColor: colors.primary.blueShadesBlue_0,
-              padding: dimensions[3],
-              borderTopLeftRadius: borderRadii['3xl'],
-              borderTopRightRadius: borderRadii['3xl'],
-              paddingBottom: dimensions[10],
-              marginBottom: -dimensions[11],
-            }}
-          >
+      <View style={styles.mainContentContainer}>
+        <View style={styles.personaCardOuterContainer}>
+          <View style={styles.personaCardTopSection}>
             <Animated.View style={{ opacity: textOpacityAnim }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  alignSelf: 'center',
-                }}
-              >
-                <StyledText
-                  variant="h4"
-                  style={{
-                    color: colors.typography.typoWhite,
-                    textAlign: 'center',
-                  }}
-                >
+              <View style={styles.personaNameRow}>
+                <StyledText style={styles.personaNameText} variant="h4">
                   {personaScreenData?.[displayTextIndex]?.personaName}
                   {'  '}
                 </StyledText>
                 <ActiveTagIcon size={10} />
               </View>
-              <StyledText
-                variant="b2"
-                style={{
-                  marginTop: dimensions[1],
-                  color: colors.typography.typoWhite,
-                  textAlign: 'center',
-                }}
-              >
+              <StyledText style={styles.personaTopicsText} variant="b2">
                 {
                   personaScreenData?.[displayTextIndex]?.personalityDetails
                     ?.topics
@@ -469,24 +319,17 @@ const PersonaSelectionScreen = () => {
             </Animated.View>
           </View>
         </View>
-        <View style={{ position: 'relative' }}>
+        <View style={styles.carouselContainer}>
           <View
             pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: '50%',
-              top: dimensions[4],
-              marginBottom: dimensions[4],
-              width: window.width * 0.9 - dimensions[18],
-              height: 336,
-
-              backgroundColor: colors.divider.dividerBlueDiv,
-              borderRadius: borderRadii.lg,
-              transform: [
-                { translateX: -(window.width * 0.9 - dimensions[18]) / 2 },
-              ],
-              zIndex: 0,
-            }}
+            style={[
+              styles.carouselShadowCard,
+              {
+                transform: [
+                  { translateX: -(window.width * 0.9 - dimensions[18]) / 2 },
+                ],
+              },
+            ]}
           />
           <Carousel
             ref={carouselRef}
@@ -497,15 +340,11 @@ const PersonaSelectionScreen = () => {
             loop={false}
             mode="parallax"
             renderItem={renderItem}
+            style={styles.carouselStyle}
             width={window.width * 0.9}
             modeConfig={{
               parallaxScrollingScale: 0.95,
               parallaxScrollingOffset: 60,
-            }}
-            style={{
-              width: window.width,
-              justifyContent: 'center',
-              alignItems: 'center',
             }}
             onProgressChange={handleProgressChange}
             onSnapToItem={(index) => {
@@ -515,27 +354,8 @@ const PersonaSelectionScreen = () => {
             }}
           />
         </View>
-        <View
-          style={{
-            padding: dimensions[3],
-            width: window.width * 0.9,
-            alignSelf: 'center',
-          }}
-        >
-          <View
-            style={{
-              marginHorizontal: dimensions[6],
-              backgroundColor: colors.primary.blueShadesBlue_10,
-              padding: dimensions[3],
-              borderBottomLeftRadius: borderRadii.lg,
-              borderBottomRightRadius: borderRadii.lg,
-              paddingTop: dimensions[10],
-              marginTop: -dimensions[12],
-              flexDirection: 'row',
-              alignItems: 'center',
-              zIndex: -1,
-            }}
-          >
+        <View style={styles.bottomButtonContainer}>
+          <View style={styles.bottomButtonInner}>
             <PrimaryButton
               borderWidth={1.2}
               icon={<ChatIcon />}
@@ -549,7 +369,7 @@ const PersonaSelectionScreen = () => {
             {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
               ?.voiceEnabled && (
               <>
-                <View style={{ width: dimensions[2] }} />
+                <View style={styles.callButtonSpacer} />
                 <PrimaryButton
                   borderWidth={1.2}
                   label={'Call'}
@@ -558,11 +378,7 @@ const PersonaSelectionScreen = () => {
                   icon={
                     <Image
                       source={require('@images/invite-crush/call.webp')}
-                      style={{
-                        width: dimensions[4],
-                        height: dimensions[4],
-                        tintColor: colors.common.white,
-                      }}
+                      style={styles.callIcon}
                     />
                   }
                   onPress={handleCalling}
