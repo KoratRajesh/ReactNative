@@ -96,7 +96,7 @@ export type AIBotV2MessageRaw = {
   content_type: ContentTypeRaw;
   message_id: string;
   meta?: Partial<{
-    reply: { parent_message_id: string; original_message: AIBotV2MessageRaw };
+    reply: { parent_message_id: string; original_message?: AIBotV2MessageRaw };
   }>;
   meta_type?: 'text' | 'reply';
   type: 'text' | 'reply';

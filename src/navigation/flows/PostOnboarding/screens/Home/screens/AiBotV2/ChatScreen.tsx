@@ -185,7 +185,9 @@ const ChatScreen = () => {
     console.log('feedbck', feedback);
     //todo amir send feedback to mix pannel
   }, []);
-
+  const onSwipe = useCallback((message: AIBotV2Message) => {
+    setParentMessage(message);
+  }, []);
   const handleLongPress = useCallback(
     (
       message: AIBotV2Message,
@@ -204,13 +206,12 @@ const ChatScreen = () => {
         isSentBySelf: !isBotMessage,
         height: layout.height,
         width: layout.width,
+        reply: onSwipe,
+        chatroomId: chatroomId,
       });
     },
-    [navigation]
+    [chatroomId, navigation, onSwipe]
   );
-  const onSwipe = useCallback((message: AIBotV2Message) => {
-    setParentMessage(message);
-  }, []);
   const renderItem = useCallback(
     ({ item, index }: { item: AIBotV2Message; index: number }) => {
       const isBotMessage = !item.sender;
@@ -324,7 +325,6 @@ const ChatScreen = () => {
   if (isLoading) {
     return <LoadingModal />;
   }
-  console.log('>>messageData', messageData);
   return (
     <View style={{ flex: 1 }}>
       <View
@@ -505,6 +505,21 @@ const FooterComponent = React.memo(
       }
     }, [chatroomId]);
     useEffect(() => {
+      const listner = EventRegister.addEventListener(
+        'COPY_MESSAGE',
+        (message: AIBotV2Message) => {
+          setStartChatting(true);
+          setChatMessage(message.content.text ?? '');
+          setTimeout(() => {
+            textInputRef.current?.focus();
+          }, 500);
+        }
+      );
+      return () => {
+        EventRegister.removeEventListener(listner as string);
+      };
+    }, []);
+    useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
       const hideEvent =
@@ -513,9 +528,11 @@ const FooterComponent = React.memo(
       const keyboardWillShowListener = Keyboard.addListener(
         showEvent,
         (event) => {
+          const height =
+            Platform.OS == 'android' ? 40 : event.endCoordinates.height;
           Animated.timing(keyboardHeight, {
             duration: event.duration || 250,
-            toValue: event.endCoordinates.height,
+            toValue: height,
             useNativeDriver: true,
           }).start();
         }
@@ -657,6 +674,7 @@ const FooterComponent = React.memo(
           meta: {
             reply: {
               parent_message_id: parentMessage?.messageId ?? '',
+              original_message: parentMessage,
             },
           },
           meta_type: parentMessage?.messageId ? 'reply' : 'text',
@@ -672,7 +690,7 @@ const FooterComponent = React.memo(
       },
       [
         chatroomId,
-        parentMessage?.messageId,
+        parentMessage,
         selectedAgent?.personaId,
         selectedAgent?.personalityDetails?.personaType,
         userId,
@@ -1139,7 +1157,6 @@ export const RenderUserMessage = React.memo(
               {' '}
               {message.content?.text || ''}
             </StyledText>
-            {/* todo amir relace this with actual time */}
             <View style={{ width: '100%' }}>
               <StyledText
                 variant="c1-m"

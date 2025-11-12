@@ -47,7 +47,7 @@ export const usePaginatedAIBotQuery = ({
         }
 
         const beforeMessage = pageParam as AIBotV2Message | undefined;
-        console.log('>>beforeMessage', beforeMessage);
+        console.log('>>beforeMessage', { beforeMessage, chatroomId });
         let query = firestore()
           .collection('ai-companion_chatrooms')
           .doc(chatroomId)

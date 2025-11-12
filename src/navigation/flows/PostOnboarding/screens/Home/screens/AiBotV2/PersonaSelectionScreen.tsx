@@ -8,9 +8,12 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
@@ -30,8 +33,6 @@ import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Path, Svg } from 'react-native-svg';
 import { LoaderModal } from '../../components';
 import { AIBotV2StackParamList } from './types';
-
-// Enable LayoutAnimation on Android
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -45,6 +46,7 @@ const HEADER_LINEAR_GRADIENT_PROPS = {
   style: { gap: 18 },
 } as LinearGradientProps;
 const PersonaSelectionScreen = () => {
+  const { data: userData } = useUserDetailsQuery();
   const { data: personaScreenData = [], isLoading: isLoadingPersonas } =
     useAIBotV2Personas({});
   const navigation =
@@ -52,11 +54,40 @@ const PersonaSelectionScreen = () => {
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
   const [displayTextIndex, setDisplayTextIndex] = useState<number>(0);
   const carouselRef = useRef<ICarouselInstance>(null);
-
+  const [lastMessageDetails, setLastMessageDetails] = useState({});
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
 
-  // Animate text container width when text changes
+  useEffect(() => {
+    const selectedPersonaId =
+      personaScreenData?.[selectedAgentIndex]?.personaId;
+    if (selectedPersonaId) {
+      const chatroomId = primitiveStorage.getString(
+        StorageKeys.AI_BOT_CHAT_ROOMS_KEY + selectedPersonaId.toString()
+      );
+      if (chatroomId && !lastMessageDetails[selectedPersonaId]) {
+        const unsubscribe = firestore()
+          .collection('ai-companion_chatrooms')
+          .doc(chatroomId)
+          .onSnapshot((snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (data?.last_message_details) {
+                setLastMessageDetails((prev) => ({
+                  ...prev,
+                  [selectedPersonaId]: data.last_message_details,
+                }));
+              }
+            }
+          });
+
+        return () => {
+          unsubscribe();
+        };
+      }
+    }
+  }, [lastMessageDetails, personaScreenData, selectedAgentIndex]);
+  console.log('>>lastMessage', lastMessageDetails);
   useEffect(() => {
     LayoutAnimation.configureNext(
       LayoutAnimation.create(
@@ -155,46 +186,101 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
         {/* todo amir if tag is not there don't show the gradient */}
-        <View
-          style={{
-            paddingHorizontal: dimensions[4],
-            paddingVertical: dimensions[2],
-            borderRadius: borderRadii.lg,
-            position: 'absolute',
-            bottom: dimensions[2],
-            left: dimensions[4],
-            right: dimensions[4],
-            flexDirection: 'row',
-            alignSelf: 'center',
-            justifyContent: 'center',
-            backgroundColor:
-              Platform.OS === 'ios'
-                ? colors.common.whiteLight
-                : colors.common.whiteLightAndroid,
-            overflow: 'hidden',
-          }}
-        >
-          {Platform.OS === 'ios' && (
-            <BlurView
-              blurReductionFactor={10}
-              experimentalBlurMethod="dimezisBlurView"
-              intensity={10}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                zIndex: -1,
-              }}
-            />
-          )}
-          <ChatIcon color={colors.common.white} />
-          <StyledText style={{ color: colors.common.white }} variant="b2-m">
-            {' '}
-            Recently talked
-          </StyledText>
-        </View>
+        {!!lastMessageDetails?.[item.personaId] && (
+          <View
+            style={{
+              paddingHorizontal: dimensions[4],
+              paddingVertical: dimensions[2],
+              borderRadius: borderRadii.lg,
+              position: 'absolute',
+              bottom: dimensions[2],
+              left: dimensions[4],
+              right: dimensions[4],
+              flexDirection: 'row',
+              alignSelf: 'center',
+              justifyContent: 'center',
+              backgroundColor:
+                Platform.OS === 'ios'
+                  ? colors.common.whiteLight
+                  : colors.common.whiteLightAndroid,
+              overflow: 'hidden',
+            }}
+          >
+            {Platform.OS === 'ios' && (
+              <BlurView
+                blurReductionFactor={10}
+                experimentalBlurMethod="dimezisBlurView"
+                intensity={10}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  zIndex: -1,
+                }}
+              />
+            )}
+            {lastMessageDetails?.[item.personaId]?.sender ===
+              userData?.userId && (
+              <>
+                <ChatIcon color={colors.common.white} />
+                <StyledText
+                  style={{ color: colors.common.white }}
+                  variant="b2-m"
+                >
+                  {' '}
+                  Recently talked
+                </StyledText>
+              </>
+            )}
+            {lastMessageDetails?.[item.personaId]?.sender !==
+              userData?.userId && (
+              <View
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexDirection: 'row',
+                  flex: 1,
+                }}
+              >
+                <View style={{ flexDirection: 'row', flex: 1 }}>
+                  <FastImage
+                    source={require('@images/chat-screen/chat-icon-blue.webp')}
+                    style={{ aspectRatio: 1, height: 20 }}
+                  />
+                  <StyledText
+                    numberOfLines={1}
+                    style={{ color: colors.common.white, flexShrink: 1 }}
+                    variant="b2-m"
+                  >
+                    {' '}
+                    {lastMessageDetails?.[item.personaId]?.content?.text}
+                  </StyledText>
+                </View>
+                <View
+                  style={{
+                    marginLeft: dimensions[2],
+                    backgroundColor: colors.greenShades.gShadesGreen_10,
+                    paddingHorizontal: dimensions[1.5],
+                    paddingTop: dimensions[0.5],
+                    borderRadius: borderRadii.sm,
+                  }}
+                >
+                  <StyledText
+                    variant="c1-m"
+                    style={{
+                      color: colors.primary.yaleBlue,
+                      textAlign: 'center',
+                    }}
+                  >
+                    Reply
+                  </StyledText>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
       </Pressable>
     );
   };

@@ -22,6 +22,8 @@ export type AIBotV2StackParamList = {
     isSentBySelf: boolean;
     height: number;
     width: number;
+    reply: (message: AIBotV2Message) => void;
+    chatroomId: string | undefined;
   };
   CallScreen: {
     chatroomId: string;

@@ -6,16 +6,18 @@ import {
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useCreateaiBotV2ChatroomMutation } from '@hooks';
-import Clipboard from '@react-native-clipboard/clipboard';
+import AnalyticsManager from '@managers/AnalyticsManager';
+import { EventEnum } from '@managers/types';
 import firestore from '@react-native-firebase/firestore';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Crypto from 'expo-crypto';
 import { useCallback } from 'react';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { AIBotV2StackParamList } from './types';
+import { categorizeTimeDifference } from './utils';
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const MODAL_BACKGROUND_COLOR = 'rgba(0, 0, 0, 0.5)';
 
@@ -25,8 +27,9 @@ type Props = {
 };
 
 const SelectedMessage = ({ navigation, route }: Props) => {
-  const { data: chatroomId } = useCreateaiBotV2ChatroomMutation({});
-  const { message, coordinates, isSentBySelf, width } = route.params;
+  const { message, coordinates, isSentBySelf, width, reply, chatroomId } =
+    route.params;
+  console.log('>>chatroomId', chatroomId);
 
   const screenHeight = Dimensions.get('screen').height;
 
@@ -44,21 +47,37 @@ const SelectedMessage = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const copyMessage = useCallback(() => {
-    if (typeof message.content?.text === 'string') {
-      Clipboard.setString(message.content?.text);
-    }
     dismissScreen();
-  }, [message.content?.text, dismissScreen]);
+    setTimeout(() => {
+      EventRegister.emit('COPY_MESSAGE', message);
+    }, 1000);
+  }, [dismissScreen, message]);
 
   const reportMessage = useCallback(() => {
-    // TODO: Implement report functionality
-    console.log('Report message:', message.content?.text);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBotV2,
+      eventName: 'Report Message',
+      properties: {
+        message_id: message.messageId,
+        message_type: message.type,
+        is_bot_message: !isSentBySelf,
+        chatroom_id: chatroomId,
+        text: message.content.text,
+      },
+    });
     dismissScreen();
-  }, [message.content?.text, dismissScreen]);
+  }, [
+    message.content?.text,
+    message.messageId,
+    message.type,
+    isSentBySelf,
+    chatroomId,
+    dismissScreen,
+  ]);
   const replyToMessage = useCallback(() => {
-    console.log('Reply to message:', message.content?.text);
+    reply(message);
     dismissScreen();
-  }, [message.content?.text, dismissScreen]);
+  }, [dismissScreen, message, reply]);
   const clearAllChats = useCallback(async () => {
     await firestore()
       .collection('ai-companion_chatrooms')
@@ -136,7 +155,37 @@ const SelectedMessage = ({ navigation, route }: Props) => {
           backgroundColor: colors.background.white,
         }}
       >
+        {message.type === 'reply' && (
+          <View
+            style={{
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              paddingHorizontal: dimensions[4],
+              paddingVertical: dimensions[2],
+              borderRadius: borderRadii.md,
+              marginBottom: dimensions[4],
+            }}
+          >
+            <StyledText
+              numberOfLines={2}
+              style={{ color: colors.typography.onyx }}
+            >
+              {message.meta?.reply?.originalMessage?.content?.text}
+            </StyledText>
+          </View>
+        )}
         <StyledText variant="b2-m">{message.content?.text || ''}</StyledText>
+        <View style={{ width: '100%' }}>
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: colors.typography.greyText,
+              textAlign: 'right',
+              marginTop: dimensions[1],
+            }}
+          >
+            {categorizeTimeDifference(message.createdAt)}
+          </StyledText>
+        </View>
       </View>
     </View>
   );
