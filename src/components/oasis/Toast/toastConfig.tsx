@@ -1,12 +1,13 @@
-import { colors, dimensions } from '@foundation';
-import { Dimensions, Pressable, View } from 'react-native';
-import { ForwardIcon, RestoreIcon } from '../Icon';
-
 import { Show } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
 import { useAuth } from '@hooks';
+import { LOTTIE_URI } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import AnimatedLottieView from 'lottie-react-native';
+import { Dimensions, Pressable, TouchableOpacity, View } from 'react-native';
 import { ToastConfig } from 'react-native-toast-message';
 import { TextButton } from '../Button';
+import { ForwardIcon, LikeIcon, RestoreIcon, UnlikeIcon } from '../Icon';
 import StyledText from '../StyledText';
 import styles from './toastStyles';
 
@@ -277,6 +278,41 @@ const toastConfig: ToastConfig = {
       <StyledText style={[styles.label, { flex: 1 }]} variant="b2-m">
         {text1}
       </StyledText>
+    </View>
+  ),
+  feedbackToast: ({ text1, text2, props }) => (
+    <View style={styles.wrapper}>
+      <AnimatedLottieView
+        autoPlay
+        // cacheComposition
+        loop
+        source={{ uri: LOTTIE_URI }}
+        style={{
+          alignSelf: 'center',
+          height: 32,
+          width: 32,
+        }}
+      />
+      <View style={{ flex: 1, marginLeft: dimensions[2] }}>
+        <StyledText style={styles.label} variant="b1-m">
+          {text1}
+        </StyledText>
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          {text2}
+        </StyledText>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <TouchableOpacity hitSlop={dimensions[1]} onPress={props.onLikePress}>
+          <LikeIcon color={colors.primary.yaleBlue} isSelected={false} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          hitSlop={dimensions[1]}
+          style={{ marginLeft: dimensions[2] }}
+          onPress={props.onDislikePress}
+        >
+          <UnlikeIcon color={colors.primary.yaleBlue} isSelected={false} />
+        </TouchableOpacity>
+      </View>
     </View>
   ),
 };

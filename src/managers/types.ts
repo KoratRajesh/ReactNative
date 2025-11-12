@@ -262,6 +262,7 @@ export enum EventEnum {
   WemetIfYouMeet = 'We Met - If you meet Prompt',
   AIChat = 'AI Chat',
   AIChatScreen = 'AI Chat Screen',
+  AIBotV2 = 'AI Bot V2',
   AIGiftOption = 'AI Gift Option',
   AIGiftOptionBottomSheet = 'AI Gift Option Bottom Sheet',
   DatingCoachPopUp = 'Dating Coach Pop Up',

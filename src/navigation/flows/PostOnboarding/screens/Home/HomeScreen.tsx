@@ -667,6 +667,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="SchmoozedYou"
               />
               <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+
               <HomeScreenTabs.Screen
                 component={MemePersonalityInsights}
                 name="Insights"

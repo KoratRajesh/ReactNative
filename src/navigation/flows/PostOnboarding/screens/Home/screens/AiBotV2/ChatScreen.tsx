@@ -1,0 +1,1124 @@
+import * as Crypto from 'expo-crypto';
+
+import {
+  AIBotV2Message,
+  AIBotV2MessageRaw,
+  Persona,
+} from '@api/v1/ai-bot/types';
+import {
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  FlatList,
+  GestureResponderEvent,
+  Image,
+  ImageBackground,
+  Keyboard,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AnimatedView,
+  ChatGestureDetector,
+  KeyboardAdjustableFrame,
+} from '../../../ChatMessages/components';
+import {
+  BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
+  ChatIcon,
+  CrossIcon,
+  InfoIcon,
+  LoadingModal,
+  PrimaryButton,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import { FeedbackBottomSheet, ThinkingLottie } from './components';
+import {
+  LeftAngleTriangle2,
+  RightAngleTriangle,
+} from '@components/shapes/Triangle/Triangle';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useAIBotV2SuggestionsQuery,
+  useCreateaiBotV2ChatroomMutation,
+  usePaginatedAIBotQuery,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import { AIBotV2StackParamList } from './types';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import Toast from 'react-native-toast-message';
+import { categorizeTimeDifference } from './utils';
+import firestore from '@react-native-firebase/firestore';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+const WINDOW_HEIGHT = Dimensions.get('window').height;
+const ChatScreen = () => {
+  const { data: suggestions } = useAIBotV2SuggestionsQuery({});
+  const { data: userData } = useUserDetailsQuery({});
+  const selfId = userData?.userId;
+  const { data: personaScreenData = [] } = useAIBotV2Personas({});
+  const [parentMessage, setParentMessage] = useState<AIBotV2Message | null>(
+    null
+  );
+  const [lastMessageDetails, setLastMessageDetails] =
+    useState<AIBotV2Message | null>(null);
+  const [chatroomId, setChatroomId] = useState<string | null>(null);
+  const { mutate: createAIBotV2ChatroomMutation } =
+    useCreateaiBotV2ChatroomMutation({
+      onSuccess: (data) => {
+        setChatroomId(data);
+      },
+    });
+  const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
+  const route = useRoute<RouteProp<AIBotV2StackParamList, 'ChatScreen'>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
+  const { selectedAgentIndex } = route.params;
+  const userName = userData?.firstName ?? '';
+  const { top } = useSafeAreaInsets();
+  const selectedAgent = personaScreenData?.[selectedAgentIndex];
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const suggestionList =
+    useMemo(() => {
+      if (!selectedAgent) return [];
+      const currentPersonaId = selectedAgent.personaId;
+      return (
+        suggestions?.['persona_id_' + currentPersonaId] ||
+        suggestions?.[currentPersonaId] ||
+        []
+      );
+    }, [selectedAgent, suggestions]) ?? [];
+  useEffect(() => {
+    if (selectedAgent?.personaId) {
+      createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
+    }
+  }, [createAIBotV2ChatroomMutation, selectedAgent.personaId]);
+  const {
+    data: messagesData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    refetch,
+  } = usePaginatedAIBotQuery({
+    chatroomId,
+    conversationId: conversationId ?? '',
+  });
+  useEffect(() => {
+    if (chatroomId) {
+      const unsubscribe = firestore()
+        .collection('ai-companion_chatrooms')
+        .doc(chatroomId)
+        .onSnapshot((snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            if (data) {
+              console.log('>>before', data);
+              setLastMessageDetails(data.last_message_details);
+              if (conversationId !== data.current_conversation_id) {
+                setConversationId(data.current_conversation_id);
+                setTimeout(() => {
+                  refetch();
+                }, 1000);
+              }
+            }
+          }
+        });
+
+      return () => unsubscribe();
+    }
+  }, [chatroomId, conversationId, refetch]);
+
+  const messageData = useMemo(() => {
+    if (!messagesData?.pages) return [];
+    return messagesData.pages.flat();
+  }, [messagesData]);
+  const readTimeUpdateTimeout = useRef<number | null>(null);
+  useEffect(() => {
+    if (!chatroomId) {
+      return;
+    }
+    if (readTimeUpdateTimeout.current) {
+      clearTimeout(readTimeUpdateTimeout.current);
+    }
+    readTimeUpdateTimeout.current = setTimeout(() => {
+      readTimeUpdateMutation({
+        chatRoomId: chatroomId ?? '',
+        isCustomerSupport: false,
+        chatroomName: 'ai-companion_chatrooms',
+      });
+    }, 1000);
+    return () => {
+      if (readTimeUpdateTimeout.current) {
+        clearTimeout(readTimeUpdateTimeout.current);
+      }
+    };
+  }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChat,
+      eventName: 'Chat Screen Opened',
+      properties: {
+        chatroom_id: chatroomId ?? '',
+        persona_id: selectedAgent?.personaId ?? '',
+      },
+    });
+  }, [chatroomId, selectedAgent?.personaId]);
+  useEffect(() => {
+    const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
+      Toast.show({
+        type: 'feedbackToast',
+        text1: 'Voice chat ended',
+        text2: 'How was the experience?',
+        props: {
+          onDislikePress: () => {
+            feedbackBottomSheetRef.current?.present();
+            Toast.hide();
+          },
+          onLikePress: () => {
+            Toast.hide();
+          },
+        },
+      });
+    });
+    return () => {
+      if (typeof listener === 'string') {
+        EventRegister.rm(listener);
+      }
+    };
+  }, []);
+
+  const handleSubmitFeedback = useCallback((feedbacks: string[]) => {
+    if (feedbacks.length === 1 && feedbacks[0] === 'Other') {
+      setTimeout(() => {
+        piAccuracyFeedbackSheetRef.current?.present();
+      }, 1000);
+    } else {
+      Toast.show({
+        type: 'successToast',
+        text1: `Feedback submitted!`,
+        text2: 'Thanks for helping us improve',
+      });
+      //todo amir send feeedback to mix pannel
+    }
+    feedbackBottomSheetRef.current?.dismiss();
+  }, []);
+  const submitCustomFeedback = useCallback((feedback: string) => {
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback submitted!`,
+      text2: 'Thanks for helping us improve',
+    });
+    console.log('feedbck', feedback);
+    //todo amir send feedback to mix pannel
+  }, []);
+  const onSwipe = useCallback((message: AIBotV2Message) => {
+    setParentMessage(message);
+  }, []);
+  const handleLongPress = useCallback(
+    (
+      message: AIBotV2Message,
+      isBotMessage: boolean,
+      event: GestureResponderEvent,
+      layout: {
+        width: number;
+        height: number;
+        pageX: number;
+        pageY: number;
+      }
+    ) => {
+      navigation.navigate('SelectedMessage', {
+        message: message,
+        coordinates: { pageX: layout.pageX, pageY: layout.pageY },
+        isSentBySelf: !isBotMessage,
+        height: layout.height,
+        width: layout.width,
+        reply: onSwipe,
+        chatroomId: chatroomId,
+      });
+    },
+    [chatroomId, navigation, onSwipe]
+  );
+  const renderItem = useCallback(
+    ({ item, index }: { item: AIBotV2Message; index: number }) => {
+      const isBotMessage = !item.sender;
+      const onLongPress = (
+        event: GestureResponderEvent,
+        layout: {
+          width: number;
+          height: number;
+          pageX: number;
+          pageY: number;
+        }
+      ) => {
+        handleLongPress(item, isBotMessage, event, layout);
+      };
+      const isLastMessage = index === 0;
+      let messageComponent = (
+        <RenderBotMessage
+          message={item}
+          onLongPress={onLongPress}
+          onSwipe={onSwipe}
+        />
+      );
+      if (!isBotMessage) {
+        messageComponent = (
+          <View style={styles.userMessageWrapper}>
+            <RenderUserMessage
+              message={item}
+              onLongPress={onLongPress}
+              onSwipe={onSwipe}
+            />
+          </View>
+        );
+      }
+      if (isLastMessage) {
+        messageComponent = <AnimatedView>{messageComponent}</AnimatedView>;
+      }
+      return messageComponent;
+    },
+    [handleLongPress, onSwipe]
+  );
+
+  const ListHeaderComponent = useCallback(
+    () => (
+      <View style={styles.listHeaderContainer}>
+        <FastImage
+          source={{ uri: selectedAgent?.personaImage }}
+          style={styles.personaImage}
+        />
+        <View style={styles.listHeaderTextContainer}>
+          <StyledText style={styles.listHeaderTitle} variant="h2">
+            Hi, {userName}
+          </StyledText>
+          <StyledText style={styles.listHeaderSubtitle} variant="b2">
+            {selectedAgent?.personalityDetails?.introduction}
+          </StyledText>
+        </View>
+        <View style={styles.infoContainer}>
+          <InfoIcon color={colors.typography.onyx} size={dimensions[3]} />
+          <StyledText style={styles.infoText} variant="c1-m">
+            This AI can make mistakes
+          </StyledText>
+        </View>
+      </View>
+    ),
+    [selectedAgent, userName]
+  );
+
+  const keyExtractor = useCallback(
+    (item: AIBotV2Message) => item.messageId + item.createdAt + item.updatedAt,
+    []
+  );
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const removeParentMessage = useCallback(() => {
+    setParentMessage(null);
+  }, []);
+  const flatListRef = useRef<FlatList<AIBotV2Message>>(null);
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+
+    const keyboardWillShowListener = Keyboard.addListener(showEvent, () => {
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+      }, 100);
+    });
+
+    return () => {
+      keyboardWillShowListener.remove();
+    };
+  }, []);
+  if (isLoading) {
+    return <LoadingModal />;
+  }
+  return (
+    <View style={styles.container}>
+      <View
+        style={[
+          styles.headerContainer,
+          {
+            paddingTop: top,
+          },
+        ]}
+      >
+        <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
+          size="md"
+          hitSlop={{
+            top: dimensions[2],
+            bottom: dimensions[2],
+            left: dimensions[2],
+            right: dimensions[2],
+          }}
+          onPress={() => {
+            if (readTimeUpdateTimeout.current) {
+              clearTimeout(readTimeUpdateTimeout.current);
+            }
+            readTimeUpdateMutation({
+              chatRoomId: chatroomId ?? '',
+              isCustomerSupport: false,
+              chatroomName: 'ai-companion_chatrooms',
+            });
+            navigation.goBack();
+          }}
+        />
+        <View>
+          <View
+            style={{
+              position: 'absolute',
+              right: dimensions[3],
+              top: dimensions[1],
+              zIndex: 1,
+              borderWidth: 2,
+              borderColor: colors.common.white,
+              borderRadius: borderRadii.full,
+            }}
+          >
+            <View
+              style={{
+                height: dimensions[2],
+                width: dimensions[2],
+                borderRadius: borderRadii.full,
+                backgroundColor: colors.semantics.aquaGreen,
+              }}
+            />
+          </View>
+          <FastImage
+            source={{ uri: selectedAgent?.personaImage }}
+            style={styles.headerPersonaImage}
+          />
+        </View>
+        <View style={styles.headerPersonaContainer}>
+          <StyledText variant="h3">{selectedAgent?.personaName}</StyledText>
+          <StyledText numberOfLines={1} variant="c1-m">
+            {selectedAgent?.personalityDetails?.personaType}
+            {!!selectedAgent?.personalityDetails?.topics && (
+              <StyledText numberOfLines={1} variant="c1-mi">
+                {' ('}
+                {selectedAgent?.personalityDetails?.topics}
+                {')'}
+              </StyledText>
+            )}
+          </StyledText>
+        </View>
+      </View>
+      <KeyboardAdjustableFrame style={{ flex: 1 }}>
+        <ImageBackground
+          source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
+          style={styles.backgroundImage}
+        >
+          {!!isFetchingNextPage && (
+            <View style={styles.loadMoreContainer}>
+              <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
+            </View>
+          )}
+          <FlatList<AIBotV2Message>
+            ref={flatListRef}
+            inverted
+            removeClippedSubviews
+            ListFooterComponent={ListHeaderComponent}
+            data={messageData}
+            initialNumToRender={20}
+            keyExtractor={keyExtractor}
+            maxToRenderPerBatch={20}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+            updateCellsBatchingPeriod={50}
+            windowSize={10}
+            ListHeaderComponent={
+              <Show
+                when={
+                  !!lastMessageDetails && lastMessageDetails?.sender == selfId
+                }
+              >
+                <ThinkingLottie />
+              </Show>
+            }
+            contentContainerStyle={
+              messageData.length === 0
+                ? {
+                    flex: 1,
+                    justifyContent: 'center',
+                    paddingTop: WINDOW_HEIGHT / 8,
+                  }
+                : {
+                    paddingTop: dimensions[35],
+                  }
+            }
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.5}
+          />
+          <FooterComponent
+            chatroomId={chatroomId ?? ''}
+            parentMessage={parentMessage}
+            removeParentMessage={removeParentMessage}
+            selectedAgent={selectedAgent}
+            suggestionList={suggestionList}
+            isCallingEnabled={
+              selectedAgent?.voiceAgentDetails?.voiceEnabled ?? false
+            }
+          />
+        </ImageBackground>
+      </KeyboardAdjustableFrame>
+      <BottomSheet ref={feedbackBottomSheetRef}>
+        <FeedbackBottomSheet onSubmitFeedback={handleSubmitFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          baseButtonLabel="Send feedback"
+          isLoading={false}
+          placeholder="Help us improve"
+          showSubtitle={false}
+          title="Share your feedback"
+          titleVariant={'h4'}
+          onSubmit={submitCustomFeedback}
+        />
+      </BottomSheet>
+    </View>
+  );
+};
+
+export default ChatScreen;
+const inputTextVariant = textVariants['b1-m'];
+const MAX_LINES = 5;
+const FooterComponent = React.memo(
+  ({
+    suggestionList,
+    isCallingEnabled,
+    chatroomId,
+    selectedAgent,
+    parentMessage,
+    removeParentMessage,
+  }: {
+    suggestionList: string[];
+    isCallingEnabled: boolean;
+    chatroomId: string;
+    selectedAgent: Persona;
+    parentMessage: AIBotV2Message | null;
+    removeParentMessage: () => void;
+  }) => {
+    const { mutate: sendMessageMutation } = useAIBotV2SendMutations({});
+    const { data: userData } = useUserDetailsQuery({});
+    const userId = userData?.userId;
+    const { bottom } = useSafeAreaInsets();
+    const [startChatting, setStartChatting] = useState<boolean>(false);
+    const conversationIdRef = useRef<string>('');
+    const [chatMessage, setChatMessage] = useState<string>('');
+    const [shouldShowCallButton, setShouldShowCallButton] =
+      useState<boolean>(true);
+    const textInputRef = useRef<TextInput>(null);
+    const keyboardHeight = useRef(new Animated.Value(0)).current;
+    const [keyboardVisible, setKeyboardVisible] = useState<boolean>(false);
+
+    const buttonViewOpacity = useRef(new Animated.Value(1)).current;
+
+    const sendButtonOpacity = useRef(new Animated.Value(0)).current;
+    const sendButtonScale = useRef(new Animated.Value(0.5)).current;
+
+    const callButtonOpacity = useRef(new Animated.Value(1)).current;
+    const callButtonScale = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+      if (parentMessage?.messageId) {
+        textInputRef.current?.focus();
+      }
+    }, [parentMessage?.messageId]);
+    useEffect(() => {
+      if (chatroomId) {
+        const unsubscribe = firestore()
+          .collection('ai-companion_chatrooms')
+          .doc(chatroomId)
+          .onSnapshot((snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (data) {
+                conversationIdRef.current = data.current_conversation_id;
+              }
+            }
+          });
+
+        return () => unsubscribe();
+      }
+    }, [chatroomId]);
+    useEffect(() => {
+      const listner = EventRegister.addEventListener(
+        'COPY_MESSAGE',
+        (message: AIBotV2Message) => {
+          setStartChatting(true);
+          setChatMessage(message.content.text ?? '');
+          setTimeout(() => {
+            textInputRef.current?.focus();
+          }, 500);
+        }
+      );
+      return () => {
+        EventRegister.removeEventListener(listner as string);
+      };
+    }, []);
+    useEffect(() => {
+      const showEvent =
+        Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+      const hideEvent =
+        Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+      const keyboardWillShowListener = Keyboard.addListener(
+        showEvent,
+        (event) => {
+          setKeyboardVisible(true);
+          const height =
+            Platform.OS == 'android' ? 40 : event.endCoordinates.height;
+          Animated.timing(keyboardHeight, {
+            duration: event.duration || 250,
+            toValue: height,
+            useNativeDriver: true,
+          }).start();
+        }
+      );
+
+      const keyboardWillHideListener = Keyboard.addListener(
+        hideEvent,
+        (event) => {
+          setKeyboardVisible(false);
+          Animated.timing(keyboardHeight, {
+            duration: event.duration || 250,
+            toValue: 0,
+            useNativeDriver: true,
+          }).start(() => {
+            if (chatMessage.trim().length == 0) {
+              // setStartChatting(false);
+            }
+          });
+        }
+      );
+
+      return () => {
+        keyboardWillShowListener.remove();
+        keyboardWillHideListener.remove();
+      };
+    }, [chatMessage, keyboardHeight]);
+    useEffect(() => {
+      if (startChatting) {
+        Animated.timing(buttonViewOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start();
+      } else {
+        setTimeout(() => {
+          Animated.timing(buttonViewOpacity, {
+            toValue: 1,
+            duration: 250,
+            useNativeDriver: true,
+          }).start();
+        }, 100);
+      }
+    }, [startChatting, buttonViewOpacity]);
+
+    useEffect(() => {
+      if (chatMessage.length > 0) {
+        Animated.parallel([
+          Animated.spring(sendButtonScale, {
+            toValue: 1,
+            tension: 100,
+            friction: 7,
+            useNativeDriver: true,
+          }),
+          Animated.timing(sendButtonOpacity, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }),
+        ]).start();
+
+        Animated.parallel([
+          Animated.timing(callButtonScale, {
+            toValue: 0.5,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+          Animated.timing(callButtonOpacity, {
+            toValue: 0,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+        ]).start(({ finished }) => {
+          if (finished) {
+            setShouldShowCallButton(false);
+          }
+        });
+      } else {
+        setShouldShowCallButton(true);
+
+        Animated.parallel([
+          Animated.timing(sendButtonScale, {
+            toValue: 0.5,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+          Animated.timing(sendButtonOpacity, {
+            toValue: 0,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+        ]).start();
+
+        Animated.parallel([
+          Animated.spring(callButtonScale, {
+            toValue: 1,
+            tension: 100,
+            friction: 7,
+            useNativeDriver: true,
+          }),
+          Animated.timing(callButtonOpacity, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
+    }, [
+      chatMessage,
+      sendButtonScale,
+      sendButtonOpacity,
+      callButtonScale,
+      callButtonOpacity,
+    ]);
+
+    const handleChangeChatMessage = useCallback((text: string) => {
+      text = text.trim?.() ?? '';
+      setChatMessage(text);
+    }, []);
+    const handleCalling = useCallback(() => {}, []);
+    const handleStartChatting = useCallback(() => {
+      setStartChatting(true);
+      setTimeout(() => {
+        textInputRef.current?.focus();
+      }, 500);
+    }, []);
+    const blurHandler = useCallback(() => {}, []);
+    const getMessagePayload = useCallback(
+      (text: string) => {
+        text = text.trim?.() ?? '';
+        if (!text || !chatroomId) {
+          return null;
+        }
+        const messagePayload: AIBotV2MessageRaw = {
+          chatroom_id: chatroomId,
+          content: {
+            text: text,
+          },
+          content_type: 'text',
+          message_id: Crypto.randomUUID(),
+          meta: {
+            reply: {
+              parent_message_id: parentMessage?.messageId ?? '',
+              original_message: parentMessage ?? undefined,
+            },
+          },
+          meta_type: parentMessage?.messageId ? 'reply' : 'text',
+          type: parentMessage?.messageId ? 'reply' : 'text',
+          conversation_id: conversationIdRef.current,
+          persona_type: selectedAgent?.personalityDetails?.personaType,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          persona_id: selectedAgent?.personaId,
+          sender: userId ?? 0,
+        };
+        return messagePayload;
+      },
+      [
+        chatroomId,
+        parentMessage,
+        selectedAgent?.personaId,
+        selectedAgent?.personalityDetails?.personaType,
+        userId,
+      ]
+    );
+    const sendTextMessage = useCallback(() => {
+      const messagePayload = getMessagePayload(chatMessage);
+      if (messagePayload) {
+        sendMessageMutation({ message: messagePayload });
+        setChatMessage('');
+        setTimeout(() => {
+          textInputRef.current?.clear();
+        }, 500);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIChat,
+          eventName: 'Message Sent',
+          properties: {
+            chatroom_id: chatroomId ?? '',
+            persona_id: selectedAgent?.personaId ?? '',
+            message: messagePayload,
+          },
+        });
+        removeParentMessage();
+      }
+    }, [
+      chatMessage,
+      chatroomId,
+      getMessagePayload,
+      removeParentMessage,
+      selectedAgent?.personaId,
+      sendMessageMutation,
+    ]);
+    useEffect(() => {
+      if (parentMessage?.content?.text) {
+        setStartChatting(true);
+      }
+    }, [parentMessage?.content?.text, setStartChatting]);
+    return (
+      <Animated.View
+        style={[
+          styles.footerAnimatedContainer,
+          {
+            paddingBottom:
+              bottom + (Platform.OS === 'android' ? dimensions[2] : 0),
+          },
+        ]}
+      >
+        {!keyboardVisible && suggestionList.length > 0 && (
+          <ScrollView
+            horizontal
+            contentContainerStyle={styles.suggestionScrollContent}
+            showsHorizontalScrollIndicator={false}
+          >
+            {suggestionList.map((suggestion, index) => {
+              return (
+                <TouchableOpacity
+                  key={index.toString() + suggestion}
+                  style={styles.suggestionChip}
+                  onPress={() => {
+                    setStartChatting(true);
+                    setTimeout(() => {
+                      textInputRef.current?.setNativeProps({
+                        text: suggestion.trim() ?? '',
+                      });
+                      setChatMessage(suggestion.trim() ?? '');
+                      textInputRef.current?.focus();
+                    }, 500);
+                  }}
+                >
+                  <StyledText style={styles.suggestionChipText} variant="c1-m">
+                    {suggestion}
+                  </StyledText>
+                </TouchableOpacity>
+              );
+            })}
+            <TouchableOpacity
+              style={styles.suggestionChipActive}
+              onPress={handleStartChatting}
+            >
+              <StyledText
+                style={styles.suggestionChipActiveText}
+                variant="c1-m"
+              >
+                Use your brain! 🤌🏻
+              </StyledText>
+            </TouchableOpacity>
+          </ScrollView>
+        )}
+        {!startChatting ? (
+          <Animated.View
+            style={[
+              styles.buttonViewContainer,
+              {
+                opacity: buttonViewOpacity,
+              },
+            ]}
+          >
+            <PrimaryButton
+              borderWidth={1.2}
+              icon={<ChatIcon />}
+              label={'Ask anything'}
+              size={'lgStreach'}
+              textColor={colors.typography.tDisabled}
+              variant={'white'}
+              wrapperStyle={styles.askButtonBorder}
+              onPress={handleStartChatting}
+            />
+            {!!isCallingEnabled && (
+              <>
+                <View style={styles.buttonSpacer} />
+                <PrimaryButton
+                  borderWidth={0}
+                  label={'Call'}
+                  size={'lgStreach'}
+                  variant={'aquaGreen'}
+                  icon={
+                    <Image
+                      source={require('@images/invite-crush/call.webp')}
+                      style={styles.callButtonImage}
+                    />
+                  }
+                  onPress={handleCalling}
+                />
+              </>
+            )}
+          </Animated.View>
+        ) : (
+          <Animated.View style={styles.inputViewContainer}>
+            <View style={styles.inputRowContainer}>
+              <View
+                style={[
+                  styles.inputBorder,
+                  {
+                    paddingTop: parentMessage ? dimensions[2] : dimensions[2.5],
+                  },
+                ]}
+              >
+                <Show when={!!parentMessage}>
+                  <View style={styles.parentMessageContainer}>
+                    <View style={styles.parentMessageContent}>
+                      <StyledText
+                        style={styles.parentMessageLabel}
+                        variant="b2-m"
+                      >
+                        {parentMessage?.sender ? 'You' : 'AI'}
+                      </StyledText>
+                      <StyledText
+                        numberOfLines={2}
+                        style={styles.parentMessageText}
+                        variant="b2-m"
+                      >
+                        {parentMessage?.content?.text || ''}
+                      </StyledText>
+                    </View>
+                    <Pressable hitSlop={16} onPress={removeParentMessage}>
+                      <CrossIcon
+                        color={colors.primary.yaleBlue}
+                        size={dimensions[4]}
+                      />
+                    </Pressable>
+                  </View>
+                  <View
+                    style={{
+                      backgroundColor: colors.divider.dividerBlueDiv,
+                      height: 1,
+                      width: '100%',
+                      marginTop: dimensions[2],
+                      marginBottom: dimensions[4],
+                    }}
+                  />
+                </Show>
+                <View style={styles.inputInnerRow}>
+                  <TextInput
+                    ref={textInputRef}
+                    multiline
+                    allowFontScaling={false}
+                    placeholder="Ask anything..."
+                    placeholderTextColor={colors.typography.tDisabled}
+                    value={chatMessage}
+                    style={[
+                      styles.textInputStyle,
+                      {
+                        maxHeight:
+                          MAX_LINES * inputTextVariant.lineHeight +
+                          (inputTextVariant.lineHeight -
+                            inputTextVariant.fontSize),
+                      },
+                    ]}
+                    onChangeText={handleChangeChatMessage}
+                    onEndEditing={blurHandler}
+                  />
+                  <Animated.View
+                    pointerEvents={chatMessage.length > 0 ? 'auto' : 'none'}
+                    style={[
+                      styles.sendButtonContainer,
+                      {
+                        opacity: sendButtonOpacity,
+                        transform: [{ scale: sendButtonScale }],
+                      },
+                    ]}
+                  >
+                    <Pressable
+                      hitSlop={dimensions[2]}
+                      style={styles.sendButtonInner}
+                      onPress={sendTextMessage}
+                    >
+                      <FastImage
+                        source={require('@images/chat-screen/sendbutton.webp')}
+                        style={styles.sendButtonImage}
+                      />
+                    </Pressable>
+                  </Animated.View>
+                </View>
+              </View>
+              {!!shouldShowCallButton && !!isCallingEnabled ? (
+                <Animated.View
+                  style={{
+                    opacity: callButtonOpacity,
+                    transform: [{ scale: callButtonScale }],
+                  }}
+                >
+                  <TouchableOpacity
+                    style={styles.callButtonAnimated}
+                    onPress={handleCalling}
+                  >
+                    <Image
+                      source={require('@images/invite-crush/call.webp')}
+                      style={styles.callButtonImage}
+                    />
+                  </TouchableOpacity>
+                </Animated.View>
+              ) : null}
+            </View>
+          </Animated.View>
+        )}
+      </Animated.View>
+    );
+  }
+);
+const RenderBotMessage = React.memo(
+  ({
+    message,
+    onLongPress,
+    onSwipe,
+  }: {
+    message: AIBotV2Message;
+    onSwipe: (message: AIBotV2Message) => void;
+    onLongPress: (
+      event: GestureResponderEvent,
+      layout: { width: number; height: number; pageX: number; pageY: number }
+    ) => void;
+  }) => {
+    const viewRef = React.useRef<View>(null);
+
+    const handleLongPress = (event: GestureResponderEvent) => {
+      viewRef.current?.measure((_x, _y, width, height, pageX, pageY) => {
+        onLongPress(event, { width, height, pageX, pageY });
+      });
+    };
+
+    return (
+      <ChatGestureDetector
+        isAIBotChatroom={false}
+        onLongPress={(e) => {
+          handleLongPress(e as unknown as GestureResponderEvent);
+        }}
+        onSwipe={() => {
+          onSwipe?.(message);
+        }}
+      >
+        <View style={styles.botMessageRow}>
+          <View style={styles.botTriangleContainer}>
+            <LeftAngleTriangle2 size={dimensions[3.5]} />
+          </View>
+          <Pressable
+            ref={viewRef}
+            style={styles.botMessageBubble}
+            onLongPress={handleLongPress}
+          >
+            <StyledText variant="b2-m">
+              {' '}
+              {message.content?.text || ''}
+            </StyledText>
+            <View style={styles.messageTimeContainer}>
+              <StyledText style={styles.messageTime} variant="c1-m">
+                {categorizeTimeDifference(message.createdAt)}
+              </StyledText>
+            </View>
+          </Pressable>
+        </View>
+      </ChatGestureDetector>
+    );
+  }
+);
+
+export const RenderUserMessage = React.memo(
+  ({
+    message,
+    onLongPress,
+    onSwipe,
+  }: {
+    message: AIBotV2Message;
+    onSwipe: (message: AIBotV2Message) => void;
+    onLongPress: (
+      event: GestureResponderEvent,
+      layout: { width: number; height: number; pageX: number; pageY: number }
+    ) => void;
+  }) => {
+    const viewRef = React.useRef<View>(null);
+
+    const handleLongPress = (event: GestureResponderEvent) => {
+      viewRef.current?.measure((_x, _y, width, height, pageX, pageY) => {
+        onLongPress(event, { width, height, pageX, pageY });
+      });
+    };
+
+    return (
+      <ChatGestureDetector
+        isAIBotChatroom={false}
+        onLongPress={(e) => {
+          handleLongPress(e as unknown as GestureResponderEvent);
+        }}
+        onSwipe={() => {
+          onSwipe?.(message);
+        }}
+      >
+        <View style={styles.userMessageRow}>
+          <View style={styles.userTriangleContainer}>
+            <RightAngleTriangle
+              color={colors.background.white}
+              size={dimensions[3]}
+            />
+          </View>
+          <Pressable
+            ref={viewRef}
+            style={styles.userMessageBubble}
+            onLongPress={handleLongPress}
+          >
+            {message.type === 'reply' && (
+              <View style={styles.replyPreviewContainer}>
+                <StyledText numberOfLines={2} style={styles.replyPreviewText}>
+                  {message.meta?.reply?.originalMessage?.content?.text}
+                </StyledText>
+              </View>
+            )}
+            <StyledText variant="b2-m">
+              {' '}
+              {message.content?.text || ''}
+            </StyledText>
+            <View style={styles.messageTimeContainer}>
+              <StyledText style={styles.messageTime} variant="c1-m">
+                {categorizeTimeDifference(message.createdAt)}
+              </StyledText>
+            </View>
+          </Pressable>
+        </View>
+      </ChatGestureDetector>
+    );
+  }
+);

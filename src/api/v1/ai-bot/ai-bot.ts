@@ -1,13 +1,13 @@
+import { fetcher, getHeaders } from '@api/utils';
 import {
-  SendMessageAPIPayload,
-  SendMessageAPIRawPayload,
-  SendMessageAPIResponse,
   CreateGenieChatRoomParams,
   CreateGenieChatRoomResponse,
   GenieMessageModelRaw,
   RetryMessageParams,
+  SendMessageAPIPayload,
+  SendMessageAPIRawPayload,
+  SendMessageAPIResponse,
 } from '../chat/send/types';
-import { fetcher, getHeaders } from '@api/utils';
 import {
   getRawContentType,
   getRawMetaType,
@@ -16,7 +16,14 @@ import {
 } from '../chat/send/utils';
 
 import {
+  AIBotV2MessageRaw,
+  AIBotV2MessageSuggestionsRawResponse,
   AIChatroomRawResponse,
+  CreateAIBotV2ChatroomPayload,
+  CreateAIBotV2ChatroomResponse,
+  CreateAIBotV2ChatroomResponseRaw,
+  GetPersonasRawResponse,
+  GetPersonasResponse,
   GetUserPromptFeedbackPayload,
   GetUserPromptFeedbackRawResponse,
 } from './types';
@@ -322,18 +329,76 @@ const setGeneiResponseLanguage = async (payload: { languages: string[] }) => {
   });
   return data;
 };
+
+const getPersonas = async (): Promise<GetPersonasResponse> => {
+  const { data } = await fetcher<GetPersonasRawResponse>(
+    '/ai-bot/v1/ai-companion/personas',
+    {
+      method: 'GET',
+    }
+  );
+  const personas: GetPersonasResponse = data.personas.map((persona) => ({
+    personaId: persona.persona_id,
+    personaName: persona.persona_name,
+    personaImage: persona.persona_image,
+    personalityDetails: {
+      personaType: persona.personality_details.persona_type,
+      topics: persona.personality_details.topics,
+      introduction: persona.personality_details.introduction,
+    },
+    voiceAgentDetails: {
+      voiceEnabled: persona.voice_agent_details.voice_enabled,
+      voiceAgentId: persona.voice_agent_details.voice_agent_id,
+    },
+  }));
+  return personas;
+};
+const createAIBotV2Chatroom = async (
+  payload: CreateAIBotV2ChatroomPayload
+): Promise<CreateAIBotV2ChatroomResponse> => {
+  const { data } = await fetcher<CreateAIBotV2ChatroomResponseRaw>(
+    '/ai-bot/v1/ai-companion/chatroom/create',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return {
+    chatroomId: data.chatroom_id,
+  };
+};
+const getAIBotV2MessageSuggestions = async () => {
+  const { data } = await fetcher<{
+    data: AIBotV2MessageSuggestionsRawResponse;
+  }>('/ai-bot/v1/ai-companion/chatroom/message-suggestions');
+  return data?.message_suggestions ?? {};
+};
+const sendAIBotV2Message = async (payload: AIBotV2MessageRaw) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    '/ai-bot/v1/ai-companion/chatroom/message/send',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return success;
+};
 export {
-  sendFeedback,
-  sendMessageToBot,
-  sendAnswerReaction,
-  regenerateMessage,
-  getPrompts,
   clearConversation,
   createAIBotChatroom,
-  initBotApi,
-  sendGenieMessage,
+  createAIBotV2Chatroom,
   createChatRoom,
-  retryMessage,
+  getAIBotV2MessageSuggestions,
   getGeneiResponseLanguage,
+  getPersonas,
+  getPrompts,
+  initBotApi,
+  regenerateMessage,
+  retryMessage,
+  sendAIBotV2Message,
+  sendAnswerReaction,
+  sendFeedback,
+  sendGenieMessage,
+  sendMessageToBot,
   setGeneiResponseLanguage,
 };

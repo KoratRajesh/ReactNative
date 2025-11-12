@@ -292,7 +292,73 @@
 			shellPath = /bin/sh;
 			shellScript = "#!/usr/bin/env bash\n#\n# Copyright (c) 2016-present Invertase Limited & Contributors\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this library except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\nset -e\n\nif [[ ${PODS_ROOT} ]]; then\n  echo \"info: Exec FirebaseCrashlytics Run from Pods\"\n  \"${PODS_ROOT}/FirebaseCrashlytics/run\"\nelse\n  echo \"info: Exec FirebaseCrashlytics Run from framework\"\n  \"${PROJECT_DIR}/FirebaseCrashlytics.framework/run\"\nfi\n";
 		};
-		8475BFF87823232E35CA881F /* [CP-User] [RNFB] Core Configuration */ = {
+		28999D789FE17D85C3108021 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Schmooze/Pods-Schmooze-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/AdjustSignature/AdjustSigSdk.framework/AdjustSigSdk",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCaptureService/EmbraceCaptureService.framework/EmbraceCaptureService",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCommonInternal/EmbraceCommonInternal.framework/EmbraceCommonInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceConfigInternal/EmbraceConfigInternal.framework/EmbraceConfigInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceConfiguration/EmbraceConfiguration.framework/EmbraceConfiguration",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCore/EmbraceCore.framework/EmbraceCore",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCoreDataInternal/EmbraceCoreDataInternal.framework/EmbraceCoreDataInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCrash/EmbraceCrash.framework/EmbraceCrash",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceIO/EmbraceIO.framework/EmbraceIO",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceOTelInternal/EmbraceOTelInternal.framework/EmbraceOTelInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceObjCUtilsInternal/EmbraceObjCUtilsInternal.framework/EmbraceObjCUtilsInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceSemantics/EmbraceSemantics.framework/EmbraceSemantics",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceStorageInternal/EmbraceStorageInternal.framework/EmbraceStorageInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceUploadInternal/EmbraceUploadInternal.framework/EmbraceUploadInternal",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/GRDB/GRDB.framework/GRDB",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashCore/KSCrashCore.framework/KSCrashCore",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashRecording/KSCrashRecording.framework/KSCrashRecording",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashRecordingCore/KSCrashRecordingCore.framework/KSCrashRecordingCore",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetryApi/OpenTelemetryApi.framework/OpenTelemetryApi",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetrySdk/OpenTelemetrySdk.framework/OpenTelemetrySdk",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/Giphy/GiphyUISDK.framework/GiphyUISDK",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Core/WebEngage.framework/WebEngage",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Location/WELocation.framework/WELocation",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebRTC-SDK/WebRTC.framework/WebRTC",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AdjustSigSdk.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCaptureService.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCommonInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceConfigInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceConfiguration.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCore.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCoreDataInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCrash.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceIO.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceOTelInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceObjCUtilsInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceSemantics.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceStorageInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceUploadInternal.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GRDB.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashCore.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashRecording.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashRecordingCore.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetryApi.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetrySdk.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GiphyUISDK.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WebEngage.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WELocation.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WebRTC.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Schmooze/Pods-Schmooze-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		420831B7AB932C49BB0870A8 /* [CP-User] [RNFB] Core Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
