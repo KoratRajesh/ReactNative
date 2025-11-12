@@ -19,7 +19,6 @@ import AnimatedLottieView from 'lottie-react-native';
 import { Show } from '@components';
 import { Navigator } from '@navigation';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { primitiveStorage } from '@storage';
 
 // import growthbook from '@api/utils/GrowthBook';
 
@@ -50,38 +49,7 @@ const App = () => {
       crashlytics().recordError(error);
     }
   };
-  useEffect(() => {
-    const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
-    if (cachedData) {
-      const cachedDataJson = JSON.parse(cachedData);
-      if (
-        Array.isArray(cachedDataJson?.list) &&
-        cachedDataJson?.list?.findIndex(
-          (item) => item?.bucket === 'exhaustion_with_enough_profiles'
-        ) !== -1
-      ) {
-        primitiveStorage.delete('SWIPEABLE_MEMES_DATA');
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MEMES_IN_CACHE,
-          eventName: 'cache deleted',
-          properties: {
-            cachedData,
-          },
-        });
-      }
-    }
 
-    setTimeout(() => {
-      const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MEMES_IN_CACHE,
-        eventName: 'app open',
-        properties: {
-          cachedData,
-        },
-      });
-    }, 1000);
-  }, []);
   if (
     Platform.OS === 'android' &&
     UIManager.setLayoutAnimationEnabledExperimental
