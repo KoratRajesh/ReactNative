@@ -8,9 +8,11 @@ import {
 import { borderRadii, colors, dimensions } from '@foundation';
 import AnalyticsManager from '@managers/AnalyticsManager';
 import { EventEnum } from '@managers/types';
+import { useQueryClient } from '@providers';
 import firestore from '@react-native-firebase/firestore';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { QueryKeyGenerator } from '@utils';
 import * as Crypto from 'expo-crypto';
 import { useCallback } from 'react';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
@@ -28,6 +30,7 @@ type Props = {
 };
 
 const SelectedMessage = ({ navigation, route }: Props) => {
+  const queryClient = useQueryClient();
   const { message, coordinates, isSentBySelf, width, reply, chatroomId } =
     route.params;
   console.log('>>chatroomId', chatroomId);
@@ -88,7 +91,10 @@ const SelectedMessage = ({ navigation, route }: Props) => {
         last_message_details: null,
       });
     dismissScreen();
-  }, [chatroomId, dismissScreen]);
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.AIBotV2ChatMessages(chatroomId || ''),
+    });
+  }, [chatroomId, dismissScreen, queryClient]);
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
 

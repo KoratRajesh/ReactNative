@@ -13,11 +13,16 @@ import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StorageKeys, primitiveStorage } from '@storage';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Animated,
   Dimensions,
@@ -34,6 +39,23 @@ import { Path, Svg } from 'react-native-svg';
 import { LoaderModal } from '../../components';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
+
+// Type definition for AI Companion chatroom
+interface AICompanionChatroom {
+  chatroomId: string;
+  persona_id: number;
+  user_ids: number[];
+  current_conversation_id: string;
+  last_message_details?: {
+    sender: number;
+    content: {
+      text: string;
+    };
+    createdAt: number;
+  } | null;
+  [key: string]: unknown;
+}
+
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -56,39 +78,69 @@ const PersonaSelectionScreen = () => {
   const [displayTextIndex, setDisplayTextIndex] = useState<number>(0);
   const carouselRef = useRef<ICarouselInstance>(null);
   const [lastMessageDetails, setLastMessageDetails] = useState({});
+  const [allChatrooms, setAllChatrooms] = useState<AICompanionChatroom[]>([]);
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
 
+  // Fetch and listen to all chatrooms
   useEffect(() => {
-    const selectedPersonaId =
-      personaScreenData?.[selectedAgentIndex]?.personaId;
-    if (selectedPersonaId) {
-      const chatroomId = primitiveStorage.getString(
-        StorageKeys.AI_BOT_CHAT_ROOMS_KEY + selectedPersonaId.toString()
-      );
-      if (chatroomId && !lastMessageDetails[selectedPersonaId]) {
-        const unsubscribe = firestore()
-          .collection('ai-companion_chatrooms')
-          .doc(chatroomId)
-          .onSnapshot((snapshot) => {
-            if (snapshot.exists()) {
-              const data = snapshot.data();
-              if (data?.last_message_details) {
-                setLastMessageDetails((prev) => ({
-                  ...prev,
-                  [selectedPersonaId]: data.last_message_details,
-                }));
-              }
-            }
+    if (!userData?.userId || personaScreenData.length === 0) {
+      return;
+    }
+
+    const bots: number[] = [];
+    personaScreenData.forEach((item) => {
+      bots.push(item.personaId);
+    });
+
+    if (bots.length === 0) {
+      return;
+    }
+    console.log('>>bots', bots);
+    const unsubscribe = firestore()
+      .collection('ai-companion_chatrooms')
+      .where('persona_id', 'in', bots)
+      .where('user_ids', 'array-contains', userData?.userId)
+      .onSnapshot(
+        (snapshot) => {
+          const chatrooms: AICompanionChatroom[] = snapshot.docs.map((doc) => {
+            const data = doc.data();
+            return {
+              chatroomId: doc.id,
+              persona_id: data.persona_id,
+              user_ids: data.user_ids,
+              current_conversation_id: data.current_conversation_id,
+              last_message_details: data.last_message_details,
+              ...data,
+            } as AICompanionChatroom;
           });
 
-        return () => {
-          unsubscribe();
-        };
-      }
-    }
-  }, [lastMessageDetails, personaScreenData, selectedAgentIndex]);
+          console.log('>>All chatrooms fetched:', chatrooms);
+          setAllChatrooms(chatrooms);
+
+          const lastMessages: Record<
+            number,
+            AICompanionChatroom['last_message_details']
+          > = {};
+          chatrooms.forEach((chatroom) => {
+            if (chatroom.last_message_details && chatroom.persona_id) {
+              lastMessages[chatroom.persona_id] = chatroom.last_message_details;
+            }
+          });
+          setLastMessageDetails(lastMessages);
+        },
+        (error) => {
+          console.error('Error listening to chatrooms:', error);
+        }
+      );
+
+    return () => {
+      unsubscribe();
+    };
+  }, [personaScreenData, userData?.userId]);
+
   console.log('>>lastMessage', lastMessageDetails);
+  console.log('>>allChatrooms', allChatrooms);
   useEffect(() => {
     LayoutAnimation.configureNext(
       LayoutAnimation.create(
@@ -135,6 +187,27 @@ const PersonaSelectionScreen = () => {
     },
     [translateXAnim, textOpacityAnim, personaScreenData.length]
   );
+  const pendingSeenUser = useMemo(() => {
+    const currentChatroom = allChatrooms?.find(
+      (chatroom) =>
+        chatroom?.persona_id ===
+        personaScreenData?.[selectedAgentIndex]?.personaId
+    );
+    if (currentChatroom) {
+      return currentChatroom?.users?.find(
+        (user: { user_id: number }) => user?.user_id === userData?.userId
+      );
+    }
+  }, [allChatrooms, personaScreenData, selectedAgentIndex, userData?.userId]);
+  const currentLastMessage = useMemo(() => {
+    const currentChatroom = allChatrooms?.find(
+      (chatroom) =>
+        chatroom?.persona_id ===
+        personaScreenData?.[selectedAgentIndex]?.personaId
+    );
+    return currentChatroom?.last_message_details;
+  }, [allChatrooms, personaScreenData, selectedAgentIndex]);
+  console.log('>>currentLastMessage', { currentLastMessage, pendingSeenUser });
   const renderItem = ({ item, index }: { item: Persona; index: number }) => {
     return (
       <Pressable
@@ -145,7 +218,7 @@ const PersonaSelectionScreen = () => {
         <View style={styles.carouselItemInner}>
           <View style={styles.personaImageBorder}>
             <FastImage
-              source={{ uri: item.personaImage }}
+              source={{ uri: item.personaImage?.trim() }}
               style={styles.personaImageStyle}
             />
             <LinearGradient
@@ -164,7 +237,7 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
         {/* todo amir if tag is not there don't show the gradient */}
-        {!!lastMessageDetails?.[item.personaId] && (
+        {!!currentLastMessage && !!pendingSeenUser && (
           <View
             style={[
               styles.lastMessageBadge,
@@ -184,18 +257,7 @@ const PersonaSelectionScreen = () => {
                 style={styles.blurViewStyle}
               />
             )}
-            {lastMessageDetails?.[item.personaId]?.sender ===
-              userData?.userId && (
-              <>
-                <ChatIcon color={colors.common.white} />
-                <StyledText style={styles.recentlyTalkedText} variant="b2-m">
-                  {' '}
-                  Recently talked
-                </StyledText>
-              </>
-            )}
-            {lastMessageDetails?.[item.personaId]?.sender !==
-              userData?.userId && (
+            {currentLastMessage.createdAt > pendingSeenUser?.last_read_time ? (
               <View style={styles.newMessageContainer}>
                 <View style={styles.newMessageContentRow}>
                   <FastImage
@@ -208,7 +270,7 @@ const PersonaSelectionScreen = () => {
                     variant="b2-m"
                   >
                     {' '}
-                    {lastMessageDetails?.[item.personaId]?.content?.text}
+                    {currentLastMessage?.content?.text ?? ''}
                   </StyledText>
                 </View>
                 <View style={styles.replyButtonBadge}>
@@ -217,6 +279,14 @@ const PersonaSelectionScreen = () => {
                   </StyledText>
                 </View>
               </View>
+            ) : (
+              <>
+                <ChatIcon color={colors.common.white} />
+                <StyledText style={styles.recentlyTalkedText} variant="b2-m">
+                  {' '}
+                  Recently talked
+                </StyledText>
+              </>
             )}
           </View>
         )}
@@ -261,7 +331,7 @@ const PersonaSelectionScreen = () => {
                     }}
                   >
                     <FastImage
-                      source={{ uri: data.personaImage }}
+                      source={{ uri: data.personaImage?.trim() }}
                       style={[
                         styles.avatarImage,
                         {

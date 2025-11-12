@@ -21,13 +21,14 @@ import {
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions, textVariants } from '@foundation';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
   useAIBotV2SendMutations,
   useAIBotV2SuggestionsQuery,
   useCreateaiBotV2ChatroomMutation,
   usePaginatedAIBotQuery,
+  useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import firestore from '@react-native-firebase/firestore';
@@ -63,6 +64,7 @@ import Toast from 'react-native-toast-message';
 import {
   AnimatedView,
   ChatGestureDetector,
+  KeyboardAdjustableFrame,
 } from '../../../ChatMessages/components';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { FeedbackBottomSheet, ThinkingLottie } from './components';
@@ -87,12 +89,12 @@ const ChatScreen = () => {
   const route = useRoute<RouteProp<AIBotV2StackParamList, 'ChatScreen'>>();
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { selectedAgentIndex } = route.params;
   const userName = userData?.firstName ?? '';
   const { top } = useSafeAreaInsets();
   const selectedAgent = personaScreenData?.[selectedAgentIndex];
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const suggestionList =
     useMemo(() => {
       if (!selectedAgent) return [];
@@ -138,6 +140,32 @@ const ChatScreen = () => {
     if (!messagesData?.pages) return [];
     return messagesData.pages.flat();
   }, [messagesData]);
+  const readTimeUpdateTimeout = useRef<number | null>(null);
+  useEffect(() => {
+    if (!chatroomId) {
+      return;
+    }
+    if (readTimeUpdateTimeout.current) {
+      clearTimeout(readTimeUpdateTimeout.current);
+    }
+    readTimeUpdateTimeout.current = setTimeout(() => {
+      console.log('>>', {
+        chatRoomId: chatroomId ?? '',
+        isCustomerSupport: false,
+        chatroomName: 'ai-companion_chatrooms',
+      });
+      readTimeUpdateMutation({
+        chatRoomId: chatroomId ?? '',
+        isCustomerSupport: false,
+        chatroomName: 'ai-companion_chatrooms',
+      });
+    }, 1000);
+    return () => {
+      if (readTimeUpdateTimeout.current) {
+        clearTimeout(readTimeUpdateTimeout.current);
+      }
+    };
+  }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
       Toast.show({
@@ -295,33 +323,19 @@ const ChatScreen = () => {
     setParentMessage(null);
   }, []);
   const flatListRef = useRef<FlatList<AIBotV2Message>>(null);
+
   useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent =
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 
-    const keyboardWillShowListener = Keyboard.addListener(
-      showEvent,
-      (event) => {
-        if (Platform.OS === 'ios') {
-          setKeyboardHeight(event.endCoordinates.height);
-        }
-        setTimeout(() => {
-          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-        }, 100);
-      }
-    );
-
-    const keyboardWillHideListener = Keyboard.addListener(hideEvent, () => {
-      if (Platform.OS === 'ios') {
-        setKeyboardHeight(0);
-      }
+    const keyboardWillShowListener = Keyboard.addListener(showEvent, () => {
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+      }, 100);
     });
 
     return () => {
       keyboardWillShowListener.remove();
-      keyboardWillHideListener.remove();
     };
   }, []);
   if (isLoading) {
@@ -348,10 +362,32 @@ const ChatScreen = () => {
           }}
           onPress={() => navigation.goBack()}
         />
-        <FastImage
-          source={{ uri: selectedAgent?.personaImage }}
-          style={styles.headerPersonaImage}
-        />
+        <View>
+          <View
+            style={{
+              position: 'absolute',
+              right: dimensions[3],
+              top: dimensions[1],
+              zIndex: 1,
+              borderWidth: 2,
+              borderColor: colors.common.white,
+              borderRadius: borderRadii.full,
+            }}
+          >
+            <View
+              style={{
+                height: dimensions[2],
+                width: dimensions[2],
+                borderRadius: borderRadii.full,
+                backgroundColor: colors.semantics.aquaGreen,
+              }}
+            />
+          </View>
+          <FastImage
+            source={{ uri: selectedAgent?.personaImage }}
+            style={styles.headerPersonaImage}
+          />
+        </View>
         <View style={styles.headerPersonaContainer}>
           <StyledText variant="h3">{selectedAgent?.personaName}</StyledText>
           <StyledText numberOfLines={1} variant="c1-m">
@@ -366,62 +402,64 @@ const ChatScreen = () => {
           </StyledText>
         </View>
       </View>
-      <ImageBackground
-        source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
-        style={styles.backgroundImage}
-      >
-        {!!isFetchingNextPage && (
-          <View style={styles.loadMoreContainer}>
-            <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
-          </View>
-        )}
-        <FlatList<AIBotV2Message>
-          ref={flatListRef}
-          inverted
-          removeClippedSubviews
-          ListFooterComponent={ListHeaderComponent}
-          data={messageData}
-          initialNumToRender={20}
-          keyExtractor={keyExtractor}
-          maxToRenderPerBatch={20}
-          renderItem={renderItem}
-          showsVerticalScrollIndicator={false}
-          updateCellsBatchingPeriod={50}
-          windowSize={10}
-          ListHeaderComponent={
-            <Show
-              when={
-                !!lastMessageDetails && lastMessageDetails?.sender == selfId
-              }
-            >
-              <ThinkingLottie />
-            </Show>
-          }
-          contentContainerStyle={
-            messageData.length === 0
-              ? {
-                  flex: 1,
-                  justifyContent: 'center',
-                  paddingTop: WINDOW_HEIGHT / 8,
+      <KeyboardAdjustableFrame style={{ flex: 1 }}>
+        <ImageBackground
+          source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
+          style={styles.backgroundImage}
+        >
+          {!!isFetchingNextPage && (
+            <View style={styles.loadMoreContainer}>
+              <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
+            </View>
+          )}
+          <FlatList<AIBotV2Message>
+            ref={flatListRef}
+            inverted
+            removeClippedSubviews
+            ListFooterComponent={ListHeaderComponent}
+            data={messageData}
+            initialNumToRender={20}
+            keyExtractor={keyExtractor}
+            maxToRenderPerBatch={20}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+            updateCellsBatchingPeriod={50}
+            windowSize={10}
+            ListHeaderComponent={
+              <Show
+                when={
+                  !!lastMessageDetails && lastMessageDetails?.sender == selfId
                 }
-              : {
-                  paddingTop: dimensions[35] + keyboardHeight,
-                }
-          }
-          onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.5}
-        />
-        <FooterComponent
-          chatroomId={chatroomId ?? ''}
-          parentMessage={parentMessage}
-          removeParentMessage={removeParentMessage}
-          selectedAgent={selectedAgent}
-          suggestionList={suggestionList}
-          isCallingEnabled={
-            selectedAgent?.voiceAgentDetails?.voiceEnabled ?? false
-          }
-        />
-      </ImageBackground>
+              >
+                <ThinkingLottie />
+              </Show>
+            }
+            contentContainerStyle={
+              messageData.length === 0
+                ? {
+                    flex: 1,
+                    justifyContent: 'center',
+                    paddingTop: WINDOW_HEIGHT / 8,
+                  }
+                : {
+                    paddingTop: dimensions[35],
+                  }
+            }
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.5}
+          />
+          <FooterComponent
+            chatroomId={chatroomId ?? ''}
+            parentMessage={parentMessage}
+            removeParentMessage={removeParentMessage}
+            selectedAgent={selectedAgent}
+            suggestionList={suggestionList}
+            isCallingEnabled={
+              selectedAgent?.voiceAgentDetails?.voiceEnabled ?? false
+            }
+          />
+        </ImageBackground>
+      </KeyboardAdjustableFrame>
       <BottomSheet ref={feedbackBottomSheetRef}>
         <FeedbackBottomSheet onSubmitFeedback={handleSubmitFeedback} />
       </BottomSheet>
@@ -470,6 +508,7 @@ const FooterComponent = React.memo(
       useState<boolean>(true);
     const textInputRef = useRef<TextInput>(null);
     const keyboardHeight = useRef(new Animated.Value(0)).current;
+    const [keyboardVisible, setKeyboardVisible] = useState<boolean>(false);
 
     const buttonViewOpacity = useRef(new Animated.Value(1)).current;
 
@@ -519,6 +558,7 @@ const FooterComponent = React.memo(
       const keyboardWillShowListener = Keyboard.addListener(
         showEvent,
         (event) => {
+          setKeyboardVisible(true);
           const height =
             Platform.OS == 'android' ? 40 : event.endCoordinates.height;
           Animated.timing(keyboardHeight, {
@@ -532,6 +572,7 @@ const FooterComponent = React.memo(
       const keyboardWillHideListener = Keyboard.addListener(
         hideEvent,
         (event) => {
+          setKeyboardVisible(false);
           Animated.timing(keyboardHeight, {
             duration: event.duration || 250,
             toValue: 0,
@@ -715,54 +756,62 @@ const FooterComponent = React.memo(
           {
             paddingBottom:
               bottom + (Platform.OS === 'android' ? dimensions[2] : 0),
-            transform: [
-              {
-                translateY: keyboardHeight.interpolate({
-                  inputRange: [0, 1000],
-                  outputRange: [0, -1000],
-                  extrapolate: 'clamp',
-                }),
-              },
-            ],
+            transform:
+              Platform.OS === 'ios'
+                ? [
+                    {
+                      translateY: keyboardHeight.interpolate({
+                        inputRange: [0, 1000],
+                        outputRange: [0, -1000],
+                        extrapolate: 'clamp',
+                      }),
+                    },
+                  ]
+                : undefined,
           },
         ]}
       >
-        <ScrollView
-          horizontal
-          contentContainerStyle={styles.suggestionScrollContent}
-          showsHorizontalScrollIndicator={false}
-        >
-          {suggestionList.map((suggestion, index) => {
-            return (
-              <TouchableOpacity
-                key={index.toString() + suggestion}
-                style={styles.suggestionChip}
-                onPress={() => {
-                  setStartChatting(true);
-                  setTimeout(() => {
-                    textInputRef.current?.setNativeProps({
-                      text: suggestion.trim() ?? '',
-                    });
-                    setChatMessage(suggestion.trim() ?? '');
-                    textInputRef.current?.focus();
-                  }, 500);
-                }}
-              >
-                <StyledText style={styles.suggestionChipText} variant="c1-m">
-                  {suggestion}
-                </StyledText>
-              </TouchableOpacity>
-            );
-          })}
-          <TouchableOpacity
-            style={styles.suggestionChipActive}
-            onPress={handleStartChatting}
+        {!keyboardVisible && suggestionList.length > 0 && (
+          <ScrollView
+            horizontal
+            contentContainerStyle={styles.suggestionScrollContent}
+            showsHorizontalScrollIndicator={false}
           >
-            <StyledText style={styles.suggestionChipActiveText} variant="c1-m">
-              Use your brain! 🤌🏻
-            </StyledText>
-          </TouchableOpacity>
-        </ScrollView>
+            {suggestionList.map((suggestion, index) => {
+              return (
+                <TouchableOpacity
+                  key={index.toString() + suggestion}
+                  style={styles.suggestionChip}
+                  onPress={() => {
+                    setStartChatting(true);
+                    setTimeout(() => {
+                      textInputRef.current?.setNativeProps({
+                        text: suggestion.trim() ?? '',
+                      });
+                      setChatMessage(suggestion.trim() ?? '');
+                      textInputRef.current?.focus();
+                    }, 500);
+                  }}
+                >
+                  <StyledText style={styles.suggestionChipText} variant="c1-m">
+                    {suggestion}
+                  </StyledText>
+                </TouchableOpacity>
+              );
+            })}
+            <TouchableOpacity
+              style={styles.suggestionChipActive}
+              onPress={handleStartChatting}
+            >
+              <StyledText
+                style={styles.suggestionChipActiveText}
+                variant="c1-m"
+              >
+                Use your brain! 🤌🏻
+              </StyledText>
+            </TouchableOpacity>
+          </ScrollView>
+        )}
         {!startChatting ? (
           <Animated.View
             style={[
