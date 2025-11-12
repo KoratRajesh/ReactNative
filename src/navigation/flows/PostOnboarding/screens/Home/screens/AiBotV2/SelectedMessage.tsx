@@ -93,6 +93,13 @@ const SelectedMessage = ({ navigation, route }: Props) => {
         last_message_details: null,
       });
     dismissScreen();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChat,
+      eventName: 'Clear All Chats',
+      properties: {
+        chatroom_id: chatroomId ?? '',
+      },
+    });
   }, [chatroomId, dismissScreen]);
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;

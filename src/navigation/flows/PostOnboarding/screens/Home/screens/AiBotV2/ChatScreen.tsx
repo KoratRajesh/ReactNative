@@ -31,6 +31,7 @@ import {
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import firestore from '@react-native-firebase/firestore';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -83,8 +84,13 @@ const ChatScreen = () => {
   );
   const [lastMessageDetails, setLastMessageDetails] =
     useState<AIBotV2Message | null>(null);
-  const { mutate: createAIBotV2ChatroomMutation, data: chatroomId } =
-    useCreateaiBotV2ChatroomMutation({});
+  const [chatroomId, setChatroomId] = useState<string | null>(null);
+  const { mutate: createAIBotV2ChatroomMutation } =
+    useCreateaiBotV2ChatroomMutation({
+      onSuccess: (data) => {
+        setChatroomId(data);
+      },
+    });
   const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
   const route = useRoute<RouteProp<AIBotV2StackParamList, 'ChatScreen'>>();
   const navigation =
@@ -111,7 +117,6 @@ const ChatScreen = () => {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
     }
   }, [createAIBotV2ChatroomMutation, selectedAgent.personaId]);
-
   const {
     data: messagesData,
     fetchNextPage,
@@ -173,6 +178,16 @@ const ChatScreen = () => {
       }
     };
   }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChat,
+      eventName: 'Chat Screen Opened',
+      properties: {
+        chatroom_id: chatroomId ?? '',
+        persona_id: selectedAgent?.personaId ?? '',
+      },
+    });
+  }, [chatroomId, selectedAgent?.personaId]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
       Toast.show({
@@ -758,12 +773,23 @@ const FooterComponent = React.memo(
         setTimeout(() => {
           textInputRef.current?.clear();
         }, 500);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIChat,
+          eventName: 'Message Sent',
+          properties: {
+            chatroom_id: chatroomId ?? '',
+            persona_id: selectedAgent?.personaId ?? '',
+            message: messagePayload,
+          },
+        });
         removeParentMessage();
       }
     }, [
       chatMessage,
+      chatroomId,
       getMessagePayload,
       removeParentMessage,
+      selectedAgent?.personaId,
       sendMessageMutation,
     ]);
     useEffect(() => {

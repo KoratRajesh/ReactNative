@@ -39,7 +39,6 @@ export const usePaginatedAIBotQuery = ({
   const queryClient = useQueryClient();
   const messagesRef = useRef<Set<string>>(new Set<string>());
   const { isSignedIn } = useSignInStatus();
-  console.log('conversation', { chatroomId, conversationId });
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.AIBotV2ChatMessages(chatroomId || ''),
     queryFn: async ({ pageParam }) => {
@@ -101,10 +100,9 @@ export const usePaginatedAIBotQuery = ({
     },
 
     onError: (error) => {
-      console.log(error);
       Logger.error({
         error: new Error(
-          `Failed to fetch AI Bot V2 chat room messages for ${chatroomId}`
+          `Failed to fetch AI Bot V2 chat room messages for ${chatroomId} ${error}`
         ),
       });
     },

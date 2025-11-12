@@ -15,7 +15,11 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>['chatroomId'], unknown, ApiParams>,
   'mutationFn'
 >;
-const useCreateaiBotV2ChatroomMutation = ({ onError, ...options }: Options) => {
+const useCreateaiBotV2ChatroomMutation = ({
+  onError,
+  onSuccess,
+  ...options
+}: Options) => {
   const { isSignedIn } = useSignInStatus();
   const mutation = useMutation({
     mutationFn: async (payload: CreateAIBotV2ChatroomPayload) => {
@@ -35,7 +39,8 @@ const useCreateaiBotV2ChatroomMutation = ({ onError, ...options }: Options) => {
       );
       return result.chatroomId;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables, context) => {
+      onSuccess?.(data, variables, context);
       return data;
     },
     onError(error, variables, context) {

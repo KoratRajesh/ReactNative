@@ -10,6 +10,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import { AnalyticsManager, EventEnum } from '@managers';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -201,15 +202,6 @@ const PersonaSelectionScreen = () => {
     );
     return currentChatroom?.last_message_details;
   }, [allChatrooms, personaScreenData, selectedAgentIndex]);
-  console.log('>>here', {
-    pendingSeenUser,
-    currentLastMessage,
-    currentChatroom: allChatrooms?.find(
-      (chatroom) =>
-        chatroom?.persona_id ===
-        personaScreenData?.[selectedAgentIndex]?.personaId
-    ),
-  });
   const renderItem = ({ item, index }: { item: Persona; index: number }) => {
     return (
       <Pressable
@@ -333,6 +325,13 @@ const PersonaSelectionScreen = () => {
                     key={data.personaId + index.toString()}
                     onPress={() => {
                       carouselRef.current?.scrollTo({ index, animated: true });
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.AIChat,
+                        eventName: 'Select Persona',
+                        properties: {
+                          persona_id: data.personaId,
+                        },
+                      });
                     }}
                   >
                     <FastImage
