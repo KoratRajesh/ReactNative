@@ -58,12 +58,21 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         );
         if (cachedDataString) {
           const cachedData = JSON.parse(cachedDataString);
+          console.log(
+            '>>here',
+            cachedData?.list?.length,
+            Constants.expoConfig?.extra?.renderedSwipeableMemesCount,
+
+            cachedData?.list?.findIndex((item) =>
+              EXHAUST_BUCKET_SET.includes(item?.bucket)
+            )
+          );
           if (
             cachedData?.list?.length >
               Constants.expoConfig?.extra?.renderedSwipeableMemesCount &&
             cachedData?.list?.findIndex((item) =>
               EXHAUST_BUCKET_SET.includes(item?.bucket)
-            ) !== -1
+            ) === -1
           ) {
             list = cachedData.list;
             isLastBatch = cachedData.isLastBatch;
