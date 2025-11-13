@@ -60,6 +60,15 @@ const QueryKeyGenerator = {
   ],
 
   AIBotData: () => ['ai', 'bot', 'data'],
+  AIBotV2Personas: () => ['ai', 'bot', 'v2', 'personas'],
+  AIBotV2Suggestions: () => ['ai', 'bot', 'v2', 'suggestions'],
+  AIBotV2ChatMessages: (chatroomId: string) => [
+    'ai',
+    'bot',
+    'v2',
+    'chatMessages',
+    chatroomId,
+  ],
   AIPrompts: () => ['ai', 'prompts'],
   ChatUnreadData: () => ['chat', 'unread'],
 

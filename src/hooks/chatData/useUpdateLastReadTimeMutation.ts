@@ -16,6 +16,7 @@ const REQUEST_RETRY_COUNT: number =
 type MutationArgs = {
   chatRoomId: ChatRoom['chatRoomId'];
   isCustomerSupport: boolean;
+  chatroomName?: string;
 };
 type Options = Omit<
   UseMutationOptions<void, unknown, MutationArgs, void>,
@@ -35,14 +36,18 @@ const useUpdateLastReadTimeMutation = ({
   });
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, isCustomerSupport }) => {
+    mutationFn: async ({ chatRoomId, isCustomerSupport, chatroomName }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       await firestore().runTransaction(async (tx) => {
         const chatRoomQuery = isCustomerSupport
-          ? firestore().collection('support-chatrooms_v2').doc(chatRoomId)
-          : firestore().collection('chatrooms_v2').doc(chatRoomId);
+          ? firestore()
+              .collection(chatroomName || 'support-chatrooms_v2')
+              .doc(chatRoomId)
+          : firestore()
+              .collection(chatroomName || 'chatrooms_v2')
+              .doc(chatRoomId);
         const roomSnap = await tx.get(chatRoomQuery);
 
         const roomData = roomSnap.data();
