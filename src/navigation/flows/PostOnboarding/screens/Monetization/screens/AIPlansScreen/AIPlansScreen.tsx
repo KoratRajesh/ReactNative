@@ -34,7 +34,7 @@ import {
   getSelectedPlanIdsForFlow,
   getUniqueSkusForFlow,
 } from '../../utils';
-import { convertBase100ToHex, debounce, QueryKeyGenerator } from '@utils';
+import { convertBase100ToHex, debounce } from '@utils';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   LoaderModal,
@@ -47,8 +47,6 @@ import {
 import { getProducts } from 'react-native-iap';
 import { useSendAdEvents } from '../Pricing/hooks';
 import { PricingItem } from './components';
-import { useQueryClient } from '@providers';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const AIPlansScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -172,30 +170,8 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const client = useQueryClient();
-  const removeAiCard = useCallback(() => {
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData?.list) return oldData;
-        const hasAiCard = oldData.list.some(
-          (item) => item.bucket === 'ai_for_profile_card'
-        );
-        if (!hasAiCard) return oldData;
-        const filteredList = oldData.list.filter(
-          (item) => item.bucket !== 'ai_for_profile_card'
-        );
-        return {
-          ...oldData,
-          list: filteredList,
-        };
-      }
-    );
-  }, [client]);
-
   const onSuccess = useCallback(() => {
     stopLoading();
-    removeAiCard();
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -215,7 +191,6 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     index,
     logScreenEvents,
     openSuccessModal,
-    removeAiCard,
     selectedPlans,
     sendEvents,
     stopLoading,
