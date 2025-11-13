@@ -25,7 +25,6 @@ import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
   useAIBotV2SendMutations,
-  useAIBotV2SuggestionsQuery,
   useCreateaiBotV2ChatroomMutation,
   usePaginatedAIBotQuery,
   useUpdateLastReadTimeMutation,
@@ -75,7 +74,6 @@ import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
-  const { data: suggestions } = useAIBotV2SuggestionsQuery({});
   const { data: userData } = useUserDetailsQuery({});
   const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
@@ -102,16 +100,8 @@ const ChatScreen = () => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const suggestionList =
-    useMemo(() => {
-      if (!selectedAgent) return [];
-      const currentPersonaId = selectedAgent.personaId;
-      return (
-        suggestions?.['persona_id_' + currentPersonaId] ||
-        suggestions?.[currentPersonaId] ||
-        []
-      );
-    }, [selectedAgent, suggestions]) ?? [];
+  const suggestionList = selectedAgent?.messageSuggestions ?? [];
+
   useEffect(() => {
     if (selectedAgent?.personaId) {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
