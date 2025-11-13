@@ -26,7 +26,6 @@ export type AIBotV2StackParamList = {
     chatroomId: string | undefined;
   };
   CallScreen: {
-    chatroomId: string;
     selectedAgentIndex: number;
   };
 };

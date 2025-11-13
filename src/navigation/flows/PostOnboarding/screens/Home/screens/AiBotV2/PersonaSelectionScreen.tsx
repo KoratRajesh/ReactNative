@@ -298,7 +298,6 @@ const PersonaSelectionScreen = () => {
   }, [navigation, selectedAgentIndex]);
   const handleCalling = useCallback(() => {
     navigation.navigate('CallScreen', {
-      chatroomId: '',
       selectedAgentIndex: selectedAgentIndex,
     });
   }, [navigation, selectedAgentIndex]);
@@ -441,24 +440,26 @@ const PersonaSelectionScreen = () => {
               onPress={handleChatting}
             />
             {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
-              ?.voiceEnabled && (
-              <>
-                <View style={styles.callButtonSpacer} />
-                <PrimaryButton
-                  borderWidth={1.2}
-                  label={'Call'}
-                  size="mdStreach"
-                  variant={'aquaGreen'}
-                  icon={
-                    <Image
-                      source={require('@images/invite-crush/call.webp')}
-                      style={styles.callIcon}
-                    />
-                  }
-                  onPress={handleCalling}
-                />
-              </>
-            )}
+              ?.voiceEnabled ||
+              (!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
+                ?.voiceAgentId && (
+                <>
+                  <View style={styles.callButtonSpacer} />
+                  <PrimaryButton
+                    borderWidth={1.2}
+                    label={'Call'}
+                    size="mdStreach"
+                    variant={'aquaGreen'}
+                    icon={
+                      <Image
+                        source={require('@images/invite-crush/call.webp')}
+                        style={styles.callIcon}
+                      />
+                    }
+                    onPress={handleCalling}
+                  />
+                </>
+              ))}
           </View>
         </View>
       </View>
