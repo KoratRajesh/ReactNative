@@ -11,7 +11,7 @@ import type { Props } from './types';
 import styles from './styles';
 import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import { useMemo, useRef } from 'react';
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import { BioPromtType } from '@navigation/flows/Onboarding/screens/AddPrompts/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
@@ -70,13 +70,7 @@ const NudgeFillPrompt = ({
       verificationState: data.verificationState,
     }),
   });
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     addPromptSheetRef.current?.dismiss();

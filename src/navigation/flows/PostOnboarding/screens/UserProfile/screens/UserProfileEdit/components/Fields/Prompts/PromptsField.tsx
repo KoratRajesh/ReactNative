@@ -21,7 +21,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
-  useFetchAvailableItems,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsMutation,
@@ -138,13 +138,7 @@ const PromptsField = (props, ref) => {
       verificationState: data.verificationState,
     }),
   });
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({

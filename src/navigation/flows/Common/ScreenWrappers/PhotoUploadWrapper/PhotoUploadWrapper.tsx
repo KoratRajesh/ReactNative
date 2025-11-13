@@ -444,13 +444,6 @@ const PhotoUploadScreen = ({
     const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
 
-  // const isAiProfileLifetime = useMemo(() => {
-  //   const aiProfileAssistantCombo = availableItems?.combos?.find(
-  //     (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-  //   );
-  //   return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  // }, [availableItems?.combos]);
-
   const aiPhotoPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();
     if (isAiProfileLifetime) {

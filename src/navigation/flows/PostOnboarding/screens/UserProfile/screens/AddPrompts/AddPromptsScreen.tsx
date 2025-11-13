@@ -8,7 +8,7 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { gradients } from '@foundation';
 import {
-  useFetchAvailableItems,
+  useAiProfileFeatureStatus,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -96,14 +96,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       verificationState: data.verificationState,
     }),
   });
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
-
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,

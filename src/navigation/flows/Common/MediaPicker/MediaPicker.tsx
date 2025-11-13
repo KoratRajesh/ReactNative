@@ -12,7 +12,7 @@ import {
 import {
   GalleryMediaItem,
   useAlbumMediaQuery,
-  useFetchAvailableItems,
+  useAiProfileFeatureStatus,
   useUserDetailsQuery,
 } from '@hooks';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
@@ -356,13 +356,7 @@ const MediaPicker = () => {
     ]
   );
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   // const useAiPhotoPicker =
   //   primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
   const { data: userInfo } = useUserDetailsQuery({
