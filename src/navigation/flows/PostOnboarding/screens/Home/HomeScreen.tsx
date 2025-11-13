@@ -5,14 +5,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AIBotFlow,
-  ChatListScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -20,25 +12,6 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAuth,
@@ -61,7 +34,34 @@ import {
   primitiveStorage,
 } from '@storage';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import {
+  AIBotFlow,
+  ChatListScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import type { HomeScreenTabParamList, Props } from './types';
 
 import Constants from 'expo-constants';
 import { InitData } from '@types';
@@ -667,6 +667,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="SchmoozedYou"
               />
               <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+
               <HomeScreenTabs.Screen
                 component={MemePersonalityInsights}
                 name="Insights"

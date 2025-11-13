@@ -1,5 +1,8 @@
 import * as Haptics from 'expo-haptics';
 
+import { MagicWandIcon, ReplyIcon, Show } from '@components';
+import { colors, dimensions } from '@foundation';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -8,13 +11,10 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { MagicWandIcon, ReplyIcon, Show } from '@components';
-import { colors, dimensions } from '@foundation';
 
-import type { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
+import type { Props } from './types';
 
 const MAX_TRANSLATION = dimensions[20] * 0.5;
 const CUTOFF_DISTANCE = dimensions[15] * 0.5;
@@ -26,10 +26,10 @@ const ChatGestureDetector = ({
   isAIBotChatroom,
   onSwipe,
 }: Props) => {
-  const longPressGesture = Gesture.LongPress().onStart(() => {
+  const longPressGesture = Gesture.LongPress().onStart((e) => {
     runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
     if (onLongPress) {
-      runOnJS(onLongPress)();
+      runOnJS(onLongPress)(e);
     }
   });
 
