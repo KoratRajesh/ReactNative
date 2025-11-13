@@ -652,9 +652,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
     const shouldShowIntro = !usePromptAi || canShowPhotoPicker;
     if (!shouldShowIntro) return 'none';
-    if (canShowPhotoPicker && !usePromptAi) return 'photo_and_prompt';
-    if (canShowPhotoPicker) return 'photo';
-    return 'prompt';
+    if (canShowPhotoPicker && !usePromptAi) return 'ai_photo_and_prompt';
+    if (canShowPhotoPicker) return 'ai_photo';
+    return 'ai_prompt';
   }, [
     aiProfileAssistantAvailable,
     useAiPhotoPicker,

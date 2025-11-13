@@ -404,41 +404,6 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     [navigateToAiFlow]
   );
 
-  const onPressAIPhotopicker = useCallback(async () => {
-    if (isAiProfileLifetime) {
-      navigateToAiFlow(false);
-    } else {
-      navigation.navigate('Monetization', {
-        screen: 'AIPlansScreen',
-        params: {
-          groupType: 'AI_PROFILE_ASSISTANT',
-          isSwipeable: false,
-          source: 'Edit profile',
-          onSuccess: onSuccessAIPlans,
-        },
-      });
-    }
-  }, [isAiProfileLifetime, navigateToAiFlow, navigation, onSuccessAIPlans]);
-
-  const onPressImproveMyBio = () => {
-    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: { incognitoStatus: false, scrollToSection: 'prompts' },
-      });
-    } else {
-      navigation.navigate('Monetization', {
-        screen: 'AIPlansScreen',
-        params: {
-          groupType: 'AI_PROFILE_ASSISTANT',
-          isSwipeable: false,
-          source: 'Edit profile',
-          onSuccess: onSuccessAIPlans,
-        },
-      });
-    }
-  };
-
   const navigateToBehaviorScore = () => {
     setShowIntroModal(false);
     scrollBsSection();
@@ -465,6 +430,80 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     usePromptAi,
     userMedia.length,
   ]);
+
+  const options = useMemo(() => {
+    const canShowPhotoPicker =
+      aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
+    const shouldShowIntro = !usePromptAi || canShowPhotoPicker;
+    if (!shouldShowIntro) return 'none';
+    if (canShowPhotoPicker && !usePromptAi) return 'ai_photo_and_prompt';
+    if (canShowPhotoPicker) return 'ai_photo';
+    return 'ai_prompt';
+  }, [
+    aiProfileAssistantAvailable,
+    useAiPhotoPicker,
+    usePromptAi,
+    userMedia.length,
+  ]);
+
+  const onPressAIPhotopicker = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Nudge Clicked',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        ai_for_profile_nudge: 'ai_photo',
+        options,
+      },
+    });
+    if (isAiProfileLifetime) {
+      navigateToAiFlow(false);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'My Profile Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [
+    isAiProfileLifetime,
+    navigateToAiFlow,
+    navigation,
+    onSuccessAIPlans,
+    options,
+  ]);
+
+  const onPressImproveMyBio = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Nudge Clicked',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        options,
+        ai_for_profile_nudge: 'ai_prompt',
+      },
+    });
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, scrollToSection: 'prompts' },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'My Profile Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  };
 
   return (
     <>

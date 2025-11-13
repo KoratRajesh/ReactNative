@@ -2,6 +2,7 @@ import {
   AIPromptCacheData,
   useAiProfileFeatureStatus,
   useAIPromptFeedback,
+  useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -139,6 +140,13 @@ const AddPromtAnswer = ({
 
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
     if (!isOnboarding) {
@@ -147,7 +155,12 @@ const AddPromtAnswer = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
-      properties: { prompt: selectedPrompt, response: answer },
+      properties: {
+        prompt: selectedPrompt,
+        response: answer,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       await getUserPromptFeedback({
@@ -165,6 +178,7 @@ const AddPromtAnswer = ({
     isOnboarding,
     openAiPurchase,
     selectedPrompt,
+    userData?.verificationState,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;

@@ -11,6 +11,13 @@ const ImproveYourProfileCard = ({
   showAiPhoto,
   showPromptAi,
 }: Props) => {
+  // useEffect(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.ProfileRatingModal,
+  //     eventName: 'Appeared',
+  //   });
+  // }, []);
+
   return (
     <View style={styles.wrapper}>
       <LinearGradient

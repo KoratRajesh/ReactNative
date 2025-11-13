@@ -27,8 +27,13 @@ const AddPhotosQuicklyModal = ({ onPressAddPhotosQuickly, onClose }) => {
 
   const onAddPhotosQuickly = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.LessPhotosNudge,
-      eventName: 'Add photos quickly',
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Update Profile Nudge Clicked',
+      properties: {
+        action: 'add quickly',
+        type: 'less_photo_nudge',
+        is_ai_tag_visible: true,
+      },
     });
     onPressAddPhotosQuickly();
   };

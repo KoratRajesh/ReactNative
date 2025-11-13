@@ -260,7 +260,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         params: {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
-          source: 'Edit profile',
+          source: 'Update Profile Nudge',
           onSuccess: onSuccessAIPlans,
         },
       });

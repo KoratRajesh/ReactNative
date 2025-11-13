@@ -541,46 +541,49 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [navigateToAiFlow]
   );
 
-  const onAiPhotoPress = useCallback(async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'AI Photo Selector',
-      properties: {
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-        is_profile_verified: userData?.verificationState === 'VERIFIED',
-      },
-    });
-    if (operation === 'UPDATE' && selectedPhoto?.uuid) {
-      primitiveStorage.set(
-        MetaInfoStorageKeys.UpdateImageData,
-        selectedPhoto?.uuid
-      );
-    } else {
-      primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
-    }
-    optionsBottomSheetRef.current?.dismiss();
-    if (isAiProfileLifetime) {
-      navigateToAiFlow(false);
-    } else {
-      navigation.navigate('Monetization', {
-        screen: 'AIPlansScreen',
-        params: {
-          groupType: 'AI_PROFILE_ASSISTANT',
-          isSwipeable: false,
-          source: 'Edit profile',
-          onSuccess: onSuccessAIPlans,
+  const onAiPhotoPress = useCallback(
+    async (from: 'nudge' | 'bs') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfilePictures,
+        eventName: 'AI Photo Selector',
+        properties: {
+          is_ai_for_profile_purchased: isAiProfileLifetime,
+          is_profile_verified: userData?.verificationState === 'VERIFIED',
         },
       });
-    }
-  }, [
-    isAiProfileLifetime,
-    navigateToAiFlow,
-    navigation,
-    onSuccessAIPlans,
-    userData?.verificationState,
-    operation,
-    selectedPhoto?.uuid,
-  ]);
+      if (operation === 'UPDATE' && selectedPhoto?.uuid) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.UpdateImageData,
+          selectedPhoto?.uuid
+        );
+      } else {
+        primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
+      }
+      optionsBottomSheetRef.current?.dismiss();
+      if (isAiProfileLifetime) {
+        navigateToAiFlow(false);
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: from === 'bs' ? 'Photo Selection BS' : 'Edit profile',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+      }
+    },
+    [
+      isAiProfileLifetime,
+      navigateToAiFlow,
+      navigation,
+      onSuccessAIPlans,
+      userData?.verificationState,
+      operation,
+      selectedPhoto?.uuid,
+    ]
+  );
 
   const galleryPress = useCallback(async () => {
     if (isLoading) return;
@@ -734,7 +737,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [getSelectedPhotosArray]
   );
   const onPressAddQuickly = () => {
-    onAiPhotoPress();
+    onAiPhotoPress('nudge');
   };
 
   const onPressEditButton = (data) => {
@@ -854,7 +857,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
           showAiPhotoOption={aiProfileAssistantAvailable}
-          onAiPhotoPress={onAiPhotoPress}
+          onAiPhotoPress={() => onAiPhotoPress('bs')}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
         />
