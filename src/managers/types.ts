@@ -360,4 +360,8 @@ export enum EventEnum {
   ProfileRatingModal = 'Profile Rating Modal',
   PickingYourPhotos = 'Picking your Photos',
   SelectFromGallery = 'Select from Gallery',
+
+  //temprory debugging events
+  API_CALL = 'API CALL',
+  MEMES_IN_CACHE = 'MEMES IN CACHE',
 }
