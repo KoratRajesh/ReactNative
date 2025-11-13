@@ -410,7 +410,9 @@ const ContentContainer = ({
       } else if (bucket === 'boost_intro_card') {
         //
       } else if (bucket === 'ai_for_profile_card') {
-        //
+        initData({
+          aiForProfileIntroCardShown: true,
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -426,7 +428,7 @@ const ContentContainer = ({
         }
       );
     },
-    [queryClient]
+    [initData, queryClient]
   );
 
   const swipeHandler = useCallback(

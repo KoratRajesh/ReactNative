@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   imagesWrap: {
     height: dimensions[36],
   },
-  infoText: { textAlign: 'center' },
+  infoText: { paddingHorizontal: dimensions[5], textAlign: 'center' },
   profilePic: {
     borderRadius: 20,
     height: 40,

@@ -42,4 +42,5 @@ export type PurchasedInfoItem = {
 
 export type SessionLevelInfo = {
   isCloseDayOffer: boolean;
+  matchRecIds: number[];
 };

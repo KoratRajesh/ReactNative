@@ -571,6 +571,7 @@ const HomeScreen = ({ navigation }: Props) => {
             maxLimit: 6 - userMedia.length,
             // openMediaPicker: openMediaPicker,
             isOnboarding: false,
+            userPhotoType: 'saved_photos',
           });
         }
       } else {

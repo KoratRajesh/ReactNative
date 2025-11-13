@@ -119,7 +119,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       }
       // TODO confirm amir we may need to remove this
       if (isOnboarding && cachedReferencePhoto) {
-        navigateToNextScreen(cachedReferencePhoto);
+        navigateToNextScreen(cachedReferencePhoto, 'gallery');
       }
     };
     checkCachedPhoto();
@@ -136,7 +136,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, []);
 
   const navigateToNextScreen = useCallback(
-    async (photoPath: string) => {
+    async (photoPath: string, from: 'selfie' | 'gallery') => {
       if (!photoPath) return;
       await asyncStorage.setItem(
         StorageKeys.CachedReferenceImagePath,
@@ -156,6 +156,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             openMediaPicker,
             isOnboarding,
             onNoPhotoFound,
+            userPhotoType: from,
           });
         } else {
           POP_PAGES = 4;
@@ -227,7 +228,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             logEvent(EventEnum.SamplePhotoError, 'Appeared');
             return;
           }
-          navigateToNextScreen(image.path);
+          navigateToNextScreen(image.path, 'gallery');
         },
       });
     } catch (error) {
@@ -286,7 +287,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
           logEvent(EventEnum.SamplePhotoError, 'Appeared');
           return;
         }
-        navigateToNextScreen(photoPath);
+        navigateToNextScreen(photoPath, 'selfie');
       } catch (error) {
         console.log('>>capturePhoto', error);
         logEvent(EventEnum.SamplePhotoError, 'Appeared');
@@ -646,7 +647,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
                   }}
                   onPress={() => {
                     setShowConfirmation(false);
-                    navigateToNextScreen(cachedReferencePhotoSource.current);
+                    navigateToNextScreen(
+                      cachedReferencePhotoSource.current,
+                      'gallery'
+                    );
                   }}
                 >
                   <StyledText

@@ -684,8 +684,8 @@ const MemeSwipeScreen = () => {
   const addAiForProfileIntroCard = useCallback(() => {
     if (
       aiProfileAssistantAvailable &&
-      config &&
-      !config.aiForProfileIntroCardShown &&
+      appconfig &&
+      !(appconfig?.userAppConfig?.aiForProfileIntroCardShown ?? false) &&
       !isAiProfileLifetime
     ) {
       const aiProfileCard: MemeSwipeableItem = {
@@ -723,17 +723,8 @@ const MemeSwipeScreen = () => {
           };
         }
       );
-      initData({
-        aiForProfileIntroCardShown: true,
-      });
     }
-  }, [
-    aiProfileAssistantAvailable,
-    client,
-    config,
-    initData,
-    isAiProfileLifetime,
-  ]);
+  }, [aiProfileAssistantAvailable, client, appconfig, isAiProfileLifetime]);
 
   useEffect(() => {
     addAiForProfileIntroCard();

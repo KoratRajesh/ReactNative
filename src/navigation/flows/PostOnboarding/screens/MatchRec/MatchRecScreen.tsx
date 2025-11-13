@@ -92,6 +92,7 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -541,6 +542,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const isEligibleForAiProfileNudge = useMemo(() => {
+    const matchRecIds =
+      queryClient.getQueryData<SessionLevelInfo>(
+        QueryKeyGenerator.SessionLevelInfo()
+      )?.matchRecIds ?? [];
+    if (matchRecIds.length < 2) return false;
     if (shouldBoostNudge || isAiProfileLifetime) return false;
     const completion = userDetails?.profileCompletionPercentage ?? 0;
     const totalPhotos = userDetails?.userMedia?.length ?? 0;
@@ -552,6 +558,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const hasBioResponses = (otherUser.bioPromptResponses?.length ?? 0) > 0;
     return hasEnoughMedia && hasBioResponses;
   }, [
+    queryClient,
     shouldBoostNudge,
     isAiProfileLifetime,
     userDetails?.profileCompletionPercentage,
@@ -578,12 +585,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        navigation.navigate('UserProfile', {
-          screen: 'UserProfileEdit',
-          params: {
-            openCompletetionModal: true,
-          },
-        });
+        setTimeout(() => {
+          navigation.replace('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              openCompletetionModal: true,
+            },
+          });
+        }, 300);
       }
     },
     [navigation]
@@ -591,12 +600,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onPressImproveProfile = useCallback(() => {
     if (isAiProfileLifetime) {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: {
-          openCompletetionModal: true,
-        },
-      });
+      setTimeout(() => {
+        navigation.replace('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            openCompletetionModal: true,
+          },
+        });
+      }, 300);
     } else {
       navigation.navigate('Monetization', {
         screen: 'AIPlansScreen',
@@ -1197,7 +1208,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 0;
               if (
                 matchRecCount > 2 &&
-                !(shouldBoostNudge && type === 'schmooze')
+                !(
+                  (shouldBoostNudge || shouldAiProfileNudge) &&
+                  type === 'schmooze'
+                )
               ) {
                 setTimeout(() => {
                   updateInitData();
@@ -1699,6 +1713,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       todayDateString
     );
   }, []);
+
+  useEffect(() => {
+    const userId = localMatchData?.otherUserProfile.userId;
+    if (userId) {
+      const key = QueryKeyGenerator.SessionLevelInfo();
+      const existingData = queryClient.getQueryData<SessionLevelInfo>(key);
+      const currentIds = existingData?.matchRecIds ?? [];
+      if (currentIds.includes(userId)) return;
+      const updatedData: SessionLevelInfo = {
+        isCloseDayOffer: existingData?.isCloseDayOffer ?? false,
+        matchRecIds: [...currentIds, userId],
+      };
+      queryClient.setQueryData(key, updatedData);
+    }
+  }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
   const logOpendEvent = useCallback(
     (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {

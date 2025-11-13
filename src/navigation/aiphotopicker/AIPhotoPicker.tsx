@@ -32,6 +32,7 @@ import {
 } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import {
   GalleryMediaItem,
+  useAiProfileFeatureStatus,
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
@@ -84,6 +85,7 @@ type RouteParams = {
   openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
   isOnboarding?: boolean;
   onNoPhotoFound?: () => void;
+  userPhotoType?: 'selfie' | 'gallery' | 'saved_photos';
 };
 
 const AIPhotoPicker = ({ navigation }: Props) => {
@@ -160,16 +162,17 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   const route = useRoute();
   const {
     referenceImage = '',
-
     openMediaPicker,
     isOnboarding = false,
     onNoPhotoFound,
+    userPhotoType = 'gallery',
   } = route.params as RouteParams;
   let { maxLimit } = route.params as RouteParams;
   if (primitiveStorage.getBoolean(MetaInfoStorageKeys.UpdateImageData)) {
     maxLimit = 1;
   }
 
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const useProgressAnimation = (
     firstEventReceived: boolean,
     isOnboarding: boolean
@@ -321,6 +324,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     const [firstEventReceived, setFirstEventReceived] = useState(false);
     const [showLoadingFooter, setShowLoadingFooter] = useState(false);
     const getPhotosLoading = useRef(false);
+    const [isProcessFinished, setIsProcessFinished] = useState(false);
+    const [totalProcessed, setTotalProcessed] = useState(0);
     const previouslySavedImages = useRef<PhotoData[]>([]);
 
     useEffect(() => {
@@ -333,6 +338,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
           const progressSub = moduleWithEvents.addListener(
             'FaceComparisonProgress',
             (data: EventResponse) => {
+              setTotalProcessed(data.totalProcessed ?? 0);
               if (
                 Array.isArray(data?.data?.results) &&
                 data.data.results.length > 0
@@ -442,6 +448,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         } catch (error) {
           console.error(error);
         } finally {
+          setIsProcessFinished(true);
           getPhotosLoading.current = false;
           if (!firstEventReceived) {
             // setFirstEventReceived(true);
@@ -453,6 +460,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     }, [firstEventReceived, referenceImage]);
 
     return {
+      totalProcessed,
+      isProcessFinished,
       processedPhotos,
       firstEventReceived,
       showLoadingFooter,
@@ -504,8 +513,13 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     userData?.verificationState,
   ]);
 
-  const { processedPhotos, firstEventReceived, showLoadingFooter } =
-    usePhotoProcessing(referenceImage);
+  const {
+    processedPhotos,
+    firstEventReceived,
+    showLoadingFooter,
+    isProcessFinished,
+    totalProcessed,
+  } = usePhotoProcessing(referenceImage);
   const { progressValue, viewType } = useProgressAnimation(
     firstEventReceived,
     isOnboarding
@@ -513,6 +527,32 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
 
   console.log('show loading footer:', showLoadingFooter);
+
+  const calledPhotosResultEventRef = useRef(false);
+  const callPhotosResultEvent = useCallback(
+    (isFinished: boolean) => {
+      if (!calledPhotosResultEventRef.current) {
+        calledPhotosResultEventRef.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.PickingYourPhotos,
+          eventName: 'Result',
+          properties: {
+            is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+            is_processing_finished: isFinished,
+            photos_processed: totalProcessed,
+            photos_fetched: processedPhotos.length,
+            processing_time_in_ms: 0,
+          },
+        });
+      }
+    },
+    [processedPhotos.length, totalProcessed, userInfo?.verificationState]
+  );
+  useEffect(() => {
+    if (isProcessFinished) {
+      callPhotosResultEvent(true);
+    }
+  }, [callPhotosResultEvent, isProcessFinished]);
 
   const styles = StyleSheet.create({
     closeButton: {
@@ -552,6 +592,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       if (allowToBack.current) {
+        callPhotosResultEvent(isProcessFinished);
         return;
       }
       if (!allowToBack.current) {
@@ -566,7 +607,13 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       }
     });
     return listener;
-  }, [logEvent, navigation, viewType]);
+  }, [
+    callPhotosResultEvent,
+    isProcessFinished,
+    logEvent,
+    navigation,
+    viewType,
+  ]);
 
   const pockingHandleGoBack = useCallback(() => {
     if (viewType === 'first') {
@@ -674,7 +721,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         pics_selected: urls.length,
         is_profile_verified: userInfo?.verificationState === 'VERIFIED',
         is_ai_for_profile_used: true,
-        is_ai_for_profile_purchased: true, //isAiProfileLifetime
+        is_ai_for_profile_purchased: isAiProfileLifetime,
         photos_fetched: processedPhotos.length,
       },
     });
@@ -761,6 +808,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     selectedItems,
     isOnboarding,
     userInfo?.verificationState,
+    isAiProfileLifetime,
     processedPhotos.length,
     isVerifiedUser,
     updatePhoto,
@@ -791,6 +839,21 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       text2: 'Thanks for your feedback',
     });
   }, []);
+
+  const callScreenAppearedEvent = useRef(false);
+  useEffect(() => {
+    if (!callScreenAppearedEvent.current) {
+      callScreenAppearedEvent.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PickingYourPhotos,
+        eventName: 'Appeared',
+        properties: {
+          option: userPhotoType,
+          is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+        },
+      });
+    }
+  }, [userInfo?.verificationState, userPhotoType]);
 
   return (
     <>

@@ -393,6 +393,13 @@ const SubscriptionBalanceNudges = ({
     navigateToPricing({ groupType: groupType });
   };
 
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      onSuccess?.(type, label, didBuyAnything, undefined);
+    },
+    [onSuccess]
+  );
+
   const navigateToPricing = useCallback(
     ({ groupType }: { groupType: PurchasableGroupTypes }) => {
       if (!initData?.isMonetizationEnabled) {
@@ -410,12 +417,12 @@ const SubscriptionBalanceNudges = ({
         params: {
           groupType,
           isSwipeable: !isAiProfile && !isCombo,
-          onSuccess: onSuccess,
+          onSuccess: isAiProfile ? onSuccessAIPlans : onSuccess,
           source: 'Profile Landing Page',
         },
       });
     },
-    [initData?.isMonetizationEnabled, navigation, onSuccess]
+    [initData?.isMonetizationEnabled, navigation, onSuccess, onSuccessAIPlans]
   );
 
   const onPressPremiumCard = useCallback(() => {

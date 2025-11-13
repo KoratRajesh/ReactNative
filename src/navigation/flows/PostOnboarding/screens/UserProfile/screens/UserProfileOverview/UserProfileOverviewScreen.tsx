@@ -750,12 +750,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onDismissDayOffer = useCallback(() => {
     setShowDayOfferCard(false);
+    const existingData = queryClient.getQueryData<SessionLevelInfo>(
+      QueryKeyGenerator.SessionLevelInfo()
+    );
     queryClient.setQueryData<SessionLevelInfo>(
       QueryKeyGenerator.SessionLevelInfo(),
-      (prev) => ({
-        ...(prev ?? {}),
+      {
+        matchRecIds: existingData?.matchRecIds ?? [],
         isCloseDayOffer: true,
-      })
+      }
     );
   }, [queryClient]);
 

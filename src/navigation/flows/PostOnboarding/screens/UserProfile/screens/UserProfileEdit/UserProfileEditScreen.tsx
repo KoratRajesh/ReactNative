@@ -214,6 +214,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               maxLimit: 6 - (selectedPhotos.size ?? 0),
               // openMediaPicker: openMediaPicker,
               isOnboarding: false,
+              userPhotoType: 'saved_photos',
             });
           }
         } else {
