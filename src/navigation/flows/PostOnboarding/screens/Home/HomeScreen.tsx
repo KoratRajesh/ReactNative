@@ -294,7 +294,18 @@ const HomeScreen = ({ navigation }: Props) => {
       }
     }, 2000);
   }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
-
+  useEffect(() => {
+    setTimeout(() => {
+      const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MEMES_IN_CACHE,
+        eventName: 'app open',
+        properties: {
+          cachedData: JSON.parse(cachedData ?? '{}'),
+        },
+      });
+    }, 100);
+  }, []);
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
