@@ -1,3 +1,5 @@
+import * as Crypto from 'expo-crypto';
+
 import {
   AIBotV2Message,
   AIBotV2MessageRaw,
@@ -20,7 +22,6 @@ import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
-import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
@@ -31,10 +32,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import firestore from '@react-native-firebase/firestore';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import * as Crypto from 'expo-crypto';
 import React, {
   useCallback,
   useEffect,
@@ -58,20 +56,25 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 import {
   AnimatedView,
   ChatGestureDetector,
   KeyboardAdjustableFrame,
 } from '../../../ChatMessages/components';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { FeedbackBottomSheet, ThinkingLottie } from './components';
+
+import FastImage from '@d11/react-native-fast-image';
+import firestore from '@react-native-firebase/firestore';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { EventRegister } from 'react-native-event-listeners';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
+
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
   const { data: userData } = useUserDetailsQuery({});
@@ -706,7 +709,6 @@ const FooterComponent = React.memo(
     ]);
 
     const handleChangeChatMessage = useCallback((text: string) => {
-      text = text.trim?.() ?? '';
       setChatMessage(text);
     }, []);
     const handleCalling = useCallback(() => {}, []);
