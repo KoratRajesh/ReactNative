@@ -296,6 +296,24 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     ]
   );
 
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [userInfo?.verificationState]
+  );
+
   const { mutateAsync } = useUserMediaMutation({});
 
   const usePhotoProcessing = (referenceImage: string) => {
@@ -540,6 +558,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         e.preventDefault();
 
         if (viewType === 'first') {
+          logEvent(EventEnum.PickingYourPhotos, 'Back');
           pickingPhotoBackModalRef.current?.present();
         } else {
           backToPreviousModalRef.current?.present();
@@ -547,15 +566,16 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       }
     });
     return listener;
-  }, [navigation, viewType]);
+  }, [logEvent, navigation, viewType]);
 
   const pockingHandleGoBack = useCallback(() => {
     if (viewType === 'first') {
+      logEvent(EventEnum.PickingYourPhotos, 'Back');
       pickingPhotoBackModalRef.current?.present();
     } else {
       backToPreviousModalRef.current?.present();
     }
-  }, [viewType]);
+  }, [logEvent, viewType]);
 
   const handleGoBack = useCallback(() => {
     backToPreviousModalRef.current?.present();
@@ -654,8 +674,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         pics_selected: urls.length,
         is_profile_verified: userInfo?.verificationState === 'VERIFIED',
         is_ai_for_profile_used: true,
-        // is_ai_for_profile_purchased: isAiProfileLifetime,
-        // photos_fetched: 0,
+        is_ai_for_profile_purchased: true, //isAiProfileLifetime
+        photos_fetched: processedPhotos.length,
       },
     });
 
@@ -740,6 +760,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   }, [
     selectedItems,
     isOnboarding,
+    userInfo?.verificationState,
+    processedPhotos.length,
     isVerifiedUser,
     updatePhoto,
     getSelectedPhotosArray,
@@ -758,11 +780,9 @@ const AIPhotoPicker = ({ navigation }: Props) => {
 
   const onSubmitFeedback = useCallback((feedback: string) => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.AIPhotoPicker,
-      eventName: 'Submit feedback',
-      properties: {
-        feedback: feedback,
-      },
+      eventType: EventEnum.AIPhotoPickerFeedback,
+      eventName: 'Send Feedback',
+      properties: { feedback },
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
     Toast.show({
@@ -1017,13 +1037,32 @@ const AIPhotoPicker = ({ navigation }: Props) => {
                       <ExitIcon />
                     </View>
                   }
-                  onPrimaryCtaPress={expireCacheAndGoToRoot}
-                  onTertiaryCtaPress={onPressHaveFeedback}
+                  onPrimaryCtaPress={() => {
+                    logEvent(
+                      EventEnum.SelectFromGallery,
+                      'Back - Option Selected',
+                      { option: 'reselect_sample_photo' }
+                    );
+                    expireCacheAndGoToRoot();
+                  }}
                   onSecondaryCtaPress={() => {
+                    logEvent(
+                      EventEnum.SelectFromGallery,
+                      'Back - Option Selected',
+                      { option: 'exit_ai_picker' }
+                    );
                     allowToBack.current = true;
                     isVerifiedUser
                       ? navigation.goBack()
                       : navigation.dispatch(StackActions.pop(2));
+                  }}
+                  onTertiaryCtaPress={() => {
+                    logEvent(
+                      EventEnum.SelectFromGallery,
+                      'Back - Option Selected',
+                      { option: 'give_feedback' }
+                    );
+                    onPressHaveFeedback();
                   }}
                 />
               </BottomModal>
@@ -1123,15 +1162,26 @@ const AIPhotoPicker = ({ navigation }: Props) => {
               <ExitIcon />
             </View>
           }
-          onSecondaryCtaPress={expireCacheAndGoToRoot}
           onPrimaryCtaPress={() => {
+            logEvent(EventEnum.PickingYourPhotos, 'Back - Option Selected', {
+              option: 'pick_photo_manually',
+            });
             allowToBack.current = true;
             handleBackPress();
             setTimeout(() => {
               openMediaPicker({ isUpdate: false });
             }, 500);
           }}
+          onSecondaryCtaPress={() => {
+            logEvent(EventEnum.PickingYourPhotos, 'Back - Option Selected', {
+              option: 'reselect_sample_photo',
+            });
+            expireCacheAndGoToRoot();
+          }}
           onTertiaryCtaPress={() => {
+            logEvent(EventEnum.PickingYourPhotos, 'Back - Option Selected', {
+              option: 'exit_ai_picker',
+            });
             allowToBack.current = true;
             navigation.dispatch(StackActions.pop(2));
           }}
