@@ -2,7 +2,7 @@ import {
   AIPromptCacheData,
   useAiProfileFeatureStatus,
   useAIPromptFeedback,
-  useFetchAvailableItems,
+  useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -20,7 +20,7 @@ import {
 import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -163,15 +163,15 @@ const AddBio = ({
     debouncedAnswerSetter(text);
   };
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
 
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     if (!isOnboarding) {
@@ -180,7 +180,12 @@ const AddBio = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
-      properties: { prompt: selectedPrompt, response: bioText },
+      properties: {
+        prompt: selectedPrompt,
+        response: bioText,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       getUserPromptFeedback({
@@ -197,14 +202,15 @@ const AddBio = ({
     isAiProfileLifetime,
     isOnboarding,
     openAiPurchase,
+    userData?.verificationState,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
   useEffect(() => {
-    let timeout1: NodeJS.Timeout;
-    let timeout2: NodeJS.Timeout;
+    let timeout1: ReturnType<typeof setTimeout>;
+    let timeout2: ReturnType<typeof setTimeout>;
     const bioTipsShown =
       primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
     if (initialAnswer) {

@@ -1,3 +1,4 @@
+import { JSX } from 'react';
 export type Props = {
   paginationEnabled?: boolean;
   imageHeight: number;
@@ -15,4 +16,6 @@ export type Props = {
   showComplimentSection?: boolean;
   likeSectionButton?: (id: number) => JSX.Element;
   onPressPhoto?: (index: number) => void;
+  otherUserName?: string;
+  onAddPhotosQuickly?: () => void;
 };

@@ -2,7 +2,7 @@ import {
   AIPromptCacheData,
   useAiProfileFeatureStatus,
   useAIPromptFeedback,
-  useFetchAvailableItems,
+  useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -11,7 +11,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { InfoIcon, Show, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
@@ -138,15 +138,15 @@ const AddPromtAnswer = ({
     debouncedAnswerSetter(text);
   };
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
 
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
     if (!isOnboarding) {
@@ -155,7 +155,12 @@ const AddPromtAnswer = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
-      properties: { prompt: selectedPrompt, response: answer },
+      properties: {
+        prompt: selectedPrompt,
+        response: answer,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       await getUserPromptFeedback({
@@ -173,6 +178,7 @@ const AddPromtAnswer = ({
     isOnboarding,
     openAiPurchase,
     selectedPrompt,
+    userData?.verificationState,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;

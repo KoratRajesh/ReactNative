@@ -52,6 +52,8 @@ import {
   LoaderModal,
   PaymentSuccessInfoModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useUserDetailsQuery } from '@hooks';
 
 export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
@@ -117,7 +119,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       }
       // TODO confirm amir we may need to remove this
       if (isOnboarding && cachedReferencePhoto) {
-        navigateToNextScreen(cachedReferencePhoto);
+        navigateToNextScreen(cachedReferencePhoto, 'gallery');
       }
     };
     checkCachedPhoto();
@@ -134,7 +136,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, []);
 
   const navigateToNextScreen = useCallback(
-    async (photoPath: string) => {
+    async (photoPath: string, from: 'selfie' | 'gallery') => {
       if (!photoPath) return;
       await asyncStorage.setItem(
         StorageKeys.CachedReferenceImagePath,
@@ -154,6 +156,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             openMediaPicker,
             isOnboarding,
             onNoPhotoFound,
+            userPhotoType: from,
           });
         } else {
           POP_PAGES = 4;
@@ -170,6 +173,36 @@ const AiPhotoPickerInstructions: React.FC = () => {
     },
     [maxLimit, openMediaPicker, isOnboarding, onNoPhotoFound]
   );
+
+  const { data: userInfo } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [userInfo?.verificationState]
+  );
+
+  useEffect(() => {
+    logEvent(EventEnum.UploadSamplePhoto, 'Appeared');
+  }, [logEvent]);
+
   const openImagePicker = useCallback(async () => {
     try {
       photoAssistantModalRef.current?.dismiss();
@@ -182,7 +215,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
             return;
           }
           const image = { path: photos[0] };
-          console.log('=====???>>>', image);
           setImagePath(image.path);
           setPreviouslyOpened('gallery');
 
@@ -193,15 +225,17 @@ const AiPhotoPickerInstructions: React.FC = () => {
           setCheckFaceAvailablity(false);
           if (!isFaceAvailable) {
             photoAssistantModalRef.current?.present();
+            logEvent(EventEnum.SamplePhotoError, 'Appeared');
             return;
           }
-          navigateToNextScreen(image.path);
+          navigateToNextScreen(image.path, 'gallery');
         },
       });
     } catch (error) {
       console.log(error);
     }
-  }, [navigateToNextScreen, navigation]);
+  }, [logEvent, navigateToNextScreen, navigation]);
+
   const openCamera = useCallback(async () => {
     photoAssistantModalRef.current?.dismiss();
     setPreviouslyOpened('camera');
@@ -250,15 +284,17 @@ const AiPhotoPickerInstructions: React.FC = () => {
         setCheckFaceAvailablity(false);
         if (!isFaceAvailable) {
           photoAssistantModalRef.current?.present();
+          logEvent(EventEnum.SamplePhotoError, 'Appeared');
           return;
         }
-        navigateToNextScreen(photoPath);
+        navigateToNextScreen(photoPath, 'selfie');
       } catch (error) {
         console.log('>>capturePhoto', error);
+        logEvent(EventEnum.SamplePhotoError, 'Appeared');
         photoAssistantModalRef.current?.present();
       }
     },
-    [navigateToNextScreen]
+    [logEvent, navigateToNextScreen]
   );
 
   const [imagePath, setImagePath] = useState('');
@@ -400,7 +436,12 @@ const AiPhotoPickerInstructions: React.FC = () => {
               isDisabled={checkFaceAvailablity}
               label="Take a selfie"
               size="lg"
-              onPress={openCamera}
+              onPress={() => {
+                logEvent(EventEnum.UploadSamplePhoto, 'Option Selected', {
+                  option: 'selfie',
+                });
+                openCamera();
+              }}
             />
             <Pressable
               style={{
@@ -409,7 +450,12 @@ const AiPhotoPickerInstructions: React.FC = () => {
                 justifyContent: 'center',
                 gap: dimensions[2],
               }}
-              onPress={openImagePicker}
+              onPress={() => {
+                logEvent(EventEnum.UploadSamplePhoto, 'Option Selected', {
+                  option: 'gallery',
+                });
+                openImagePicker();
+              }}
             >
               <GalleryIcon />
               <StyledText style={{ color: colors.primary.yaleBlue }}>
@@ -601,7 +647,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
                   }}
                   onPress={() => {
                     setShowConfirmation(false);
-                    navigateToNextScreen(cachedReferencePhotoSource.current);
+                    navigateToNextScreen(
+                      cachedReferencePhotoSource.current,
+                      'gallery'
+                    );
                   }}
                 >
                   <StyledText
@@ -660,14 +709,25 @@ const AiPhotoPickerInstructions: React.FC = () => {
           subTitle="Make sure you select your own photo and have more photos of yours in your gallery"
           tertiaryCtaLabel="Exit ADD QUICKLY"
           title="Face not found in gallery, reselect your sample photo"
-          onTertiaryCtaPress={handleBackPress}
           onPrimaryCtaPress={() => {
+            logEvent(EventEnum.PickingYourPhotos, 'Error - Option Selected', {
+              option: 'pick_photo_from_gallery',
+            });
             faceNotFoundModalRef.current?.dismiss();
             openImagePicker();
           }}
           onSecondaryCtaPress={() => {
+            logEvent(EventEnum.PickingYourPhotos, 'Error - Option Selected', {
+              option: 'take_selfie',
+            });
             faceNotFoundModalRef.current?.dismiss();
             openCamera();
+          }}
+          onTertiaryCtaPress={() => {
+            logEvent(EventEnum.PickingYourPhotos, 'Error - Option Selected', {
+              option: 'exit_ai_picker',
+            });
+            handleBackPress();
           }}
         />
       </BottomModal>
@@ -683,19 +743,48 @@ type InappropriatePhotoModalProp = {
   previouslyOpened: 'camera' | 'gallery';
   uri: string;
 };
+
 const InappropriatePhotoModal = ({
   openCamera,
   openImagePicker,
   previouslyOpened,
   uri,
 }: InappropriatePhotoModalProp) => {
+  const { data: userInfo } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+          ...(properties ?? {}),
+        },
+      });
+    },
+    [userInfo?.verificationState]
+  );
+
   const tryAgain = useCallback(() => {
+    logEvent(EventEnum.SamplePhotoError, 'Option Selected', {
+      option: 'try_again',
+    });
     if (previouslyOpened === 'camera') {
       openCamera();
     } else {
       openImagePicker();
     }
-  }, [previouslyOpened, openCamera, openImagePicker]);
+  }, [logEvent, previouslyOpened, openCamera, openImagePicker]);
+
   return (
     <View
       style={{
@@ -753,6 +842,9 @@ const InappropriatePhotoModal = ({
       <TouchableOpacity
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
         onPress={() => {
+          logEvent(EventEnum.SamplePhotoError, 'Option Selected', {
+            option: previouslyOpened !== 'camera' ? 'selfie' : 'gallery',
+          });
           if (previouslyOpened !== 'camera') {
             openCamera();
           } else {

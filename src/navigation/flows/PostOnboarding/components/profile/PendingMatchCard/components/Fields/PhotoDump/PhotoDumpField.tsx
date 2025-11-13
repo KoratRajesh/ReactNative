@@ -16,7 +16,9 @@ const PhotoDumpField = ({
   matchType,
   likeSectionButton,
   onPressPhoto,
-  isPokeProfile
+  isPokeProfile,
+  onAddPhotosQuickly,
+  otherUserName,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -26,7 +28,8 @@ const PhotoDumpField = ({
     photoId: pic.photoId,
   }));
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
@@ -66,7 +69,9 @@ const PhotoDumpField = ({
           imageWidth={imageWidth}
           likeSectionButton={likeSectionButton}
           modalTitle={modalTitle}
+          otherUserName={otherUserName}
           showComplimentSection={showComplimentSection}
+          onAddPhotosQuickly={onAddPhotosQuickly}
           onPressPhoto={onPressPhoto}
           onSnapToIndex={onSnapToIndex}
         />

@@ -43,7 +43,7 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
-  useFetchAvailableItems,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -62,7 +62,6 @@ import {
 } from '@storage';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
 import Constants from 'expo-constants';
 import { InitData } from '@types';
 import { MemePersonalityInsights } from '..';
@@ -518,6 +517,7 @@ const HomeScreen = ({ navigation }: Props) => {
       properties: {
         type,
         action,
+        is_ai_tag_visible: true,
       },
     });
   };
@@ -528,13 +528,7 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
 
   const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =
@@ -577,6 +571,7 @@ const HomeScreen = ({ navigation }: Props) => {
             maxLimit: 6 - userMedia.length,
             // openMediaPicker: openMediaPicker,
             isOnboarding: false,
+            userPhotoType: 'saved_photos',
           });
         }
       } else {
@@ -609,6 +604,18 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openCompletetionModal: true },
+        });
+      }
+    },
+    [navigation]
+  );
+
   const onAddQuickly = () => {
     processNextIntervention();
     setEditProfileModal(false);
@@ -621,8 +628,8 @@ const HomeScreen = ({ navigation }: Props) => {
         params: {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
-          source: 'Edit profile',
-          // onSuccess: onSuccessAIPlans,
+          onSuccess: onSuccessAIPlans,
+          source: 'Update Profile Nudge',
         },
       });
     }

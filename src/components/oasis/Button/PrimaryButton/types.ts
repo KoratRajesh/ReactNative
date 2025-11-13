@@ -1,11 +1,10 @@
+import { JSX, ReactNode } from 'react';
 import {
   AccessibilityProps,
   ColorValue,
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { JSX, ReactNode } from 'react';
-
 import type colorSchemes from './colorSchemes';
 
 type ButtonSize = 'xl' | 'lg' | 'md' | 'm2' | 'sm' | 'mdStreach' | 'lgStreach';

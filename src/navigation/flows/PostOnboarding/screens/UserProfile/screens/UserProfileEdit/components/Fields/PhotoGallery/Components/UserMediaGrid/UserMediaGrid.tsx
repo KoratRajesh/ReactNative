@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, View, StyleSheet, TouchableOpacity } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
@@ -9,7 +9,6 @@ import { UserMedia } from '@types';
 import {
   useAiProfileFeatureStatus,
   useAppAssets,
-  useFetchAvailableItems,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
@@ -50,7 +49,8 @@ const UserMediaGrid = ({
   presentUnclearPhotoSheet,
   onPressAddQuickly,
 }: Props) => {
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
   });
@@ -150,14 +150,6 @@ const UserMediaGrid = ({
       userData?.userMedia,
     ]
   );
-
-  const { data: availableItems } = useFetchAvailableItems({});
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
   const profileVerified = userData?.verificationState === 'VERIFIED';
 
   const onAddQuicklyPressed = () => {
@@ -356,41 +348,5 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
     </View>
   );
 };
-
-/*const EditButton = ({ onPress }: EditButtonProps) => {
-  return (
-    <View style={styles.crossButton}>
-      <IconButton
-        icon={<EditIcon size={dimensions[2]} />}
-        size="sm"
-        onPress={onPress}
-      />
-    </View>
-  );
-};*/
-
-/*const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
-  return (
-    <View style={styles.plusButton}>
-      <Show
-        when={picState.status === 'loading'}
-        fallback={
-          <IconButton
-            icon={<PlusIcon size={dimensions[4]} />}
-            onPress={onPressPlusBotton}
-          />
-        }
-      >
-        <AnimatedLottieView
-          autoPlay
-          loop
-          cacheComposition
-          source={require('@lottie/common/loader.json')}
-          style={styles.loader}
-        />
-      </Show>
-    </View>
-  );
-};*/
 
 export default UserMediaGrid;

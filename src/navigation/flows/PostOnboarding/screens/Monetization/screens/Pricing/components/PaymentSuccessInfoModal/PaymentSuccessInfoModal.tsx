@@ -22,6 +22,7 @@ const ICON_MAP = {
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -81,7 +82,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   },
   AI_PROFILE_ASSISTANT: {
     images: [ICON_MAP['AI_MESSAGE']],
-    title: `You bought AI for profile for lifetime `,
+    title: `You bought AI for profile for lifetime`,
     message: `You can use this for picking your photos & writing prompts`,
   },
 };

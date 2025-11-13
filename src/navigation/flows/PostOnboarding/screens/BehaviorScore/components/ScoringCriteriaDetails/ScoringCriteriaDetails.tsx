@@ -101,6 +101,15 @@ const ScoringCriteriaDetails = ({
     criteriaType: ScoringCriteriaType,
     title: string
   ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Update Profile Nudge Clicked',
+      properties: {
+        action: 'improve_with_ai',
+        type: 'profile_rating',
+        is_ai_tag_visible: true,
+      },
+    });
     console.log(criteriaType, title);
     onPressAiNudge();
   };

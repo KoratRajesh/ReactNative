@@ -354,6 +354,7 @@ interface UserAppConfig {
     tooltipShown: boolean;
   };
   boostProfileIntroCardShown: boolean;
+  aiForProfileIntroCardShown: boolean;
 }
 
 interface Chat {

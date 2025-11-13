@@ -7,7 +7,11 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { gradients } from '@foundation';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Prompt, PurchasableGroupTypes } from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -86,12 +90,22 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation]);
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
       eventName: 'Option selected',
       properties: {
         option: type,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        //"option : Write with AI
       },
     });
     if (type === BioPromtType.CreatePrompt) {
@@ -183,7 +197,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       params: {
         groupType: 'AI_PROFILE_ASSISTANT',
         isSwipeable: false,
-        source: 'Edit profile',
+        source: 'Add Prompts',
         onSuccess: onSuccessAIPlans,
       },
     });

@@ -21,6 +21,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsMutation,
@@ -45,6 +46,7 @@ const subTitle =
   "Drop truth bombs, get faster matches. Write something they'd swipe right for ;)";
 
 const PromptsField = (props, ref) => {
+  const showAiMode = true;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation<EditProfileNavigationProp>();
@@ -70,6 +72,15 @@ const PromptsField = (props, ref) => {
   });
 
   const onPressPickPrompt = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Add Prompt',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        is_ai_tag_visible: showAiMode,
+      },
+    });
     setLocalPrompt({ prompt: '', response: '' });
     setIndex(totalPrompts);
     addPromptSheetRef.current?.present();
@@ -121,12 +132,23 @@ const PromptsField = (props, ref) => {
     );
   });
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
       eventName: 'Option selected',
       properties: {
         option: type,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        //"option : Write with AI
       },
     });
     addPromptSheetRef.current?.dismiss();
@@ -223,7 +245,6 @@ const PromptsField = (props, ref) => {
 
   useImperativeHandle(ref, () => ({ onAddField: onPressPickPrompt }));
 
-  const showAiMode = true;
   return (
     <>
       <View style={styles.wrapper}>

@@ -441,12 +441,8 @@ const PhotoUploadScreen = ({
     return cachedReferencePhoto;
   };
 
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
+    const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
 
   const aiPhotoPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();

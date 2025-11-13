@@ -21,7 +21,6 @@ import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
-  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInstagramTokenQuery,
@@ -44,7 +43,6 @@ import {
   forwardRef,
   useCallback,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -78,7 +76,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
 
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -95,7 +94,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   });
 
   const { data: configData } = useFetchInitData();
-  const { data: availableItems } = useFetchAvailableItems({});
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       // name: data.fullFirstName,
@@ -367,7 +365,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const openMediaPicker = useCallback(
     async ({ isUpdate }) => {
-
       if (isUpdate) {
         navigation.navigate('MediaPicker', {
           isOnboarding: false,
@@ -483,13 +480,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
-  const isAiProfileLifetime = useMemo(() => {
-    const aiProfileAssistantCombo = availableItems?.combos?.find(
-      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
-    );
-    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
-  }, [availableItems?.combos]);
-
   const navigateToAiFlow = useCallback(
     async (showSuccess: boolean) => {
       if (
@@ -514,6 +504,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               maxLimit: 6 - (selectedPhotos.size ?? 0),
               openMediaPicker: openMediaPicker,
               isOnboarding: false,
+              userPhotoType: 'saved_photos',
             });
           }
         } else {
@@ -551,46 +542,49 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [navigateToAiFlow]
   );
 
-  const onAiPhotoPress = useCallback(async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'AI Photo Selector',
-      properties: {
-        is_ai_for_profile_purchased: isAiProfileLifetime,
-        is_profile_verified: userData?.verificationState === 'VERIFIED',
-      },
-    });
-    if (operation === 'UPDATE' && selectedPhoto?.uuid) {
-      primitiveStorage.set(
-        MetaInfoStorageKeys.UpdateImageData,
-        selectedPhoto?.uuid
-      );
-    } else {
-      primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
-    }
-    optionsBottomSheetRef.current?.dismiss();
-    if (isAiProfileLifetime) {
-      navigateToAiFlow(false);
-    } else {
-      navigation.navigate('Monetization', {
-        screen: 'AIPlansScreen',
-        params: {
-          groupType: 'AI_PROFILE_ASSISTANT',
-          isSwipeable: false,
-          source: 'Edit profile',
-          onSuccess: onSuccessAIPlans,
+  const onAiPhotoPress = useCallback(
+    async (from: 'nudge' | 'bs') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfilePictures,
+        eventName: 'AI Photo Selector',
+        properties: {
+          is_ai_for_profile_purchased: isAiProfileLifetime,
+          is_profile_verified: userData?.verificationState === 'VERIFIED',
         },
       });
-    }
-  }, [
-    isAiProfileLifetime,
-    navigateToAiFlow,
-    navigation,
-    onSuccessAIPlans,
-    userData?.verificationState,
-    operation,
-    selectedPhoto?.uuid,
-  ]);
+      if (operation === 'UPDATE' && selectedPhoto?.uuid) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.UpdateImageData,
+          selectedPhoto?.uuid
+        );
+      } else {
+        primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
+      }
+      optionsBottomSheetRef.current?.dismiss();
+      if (isAiProfileLifetime) {
+        navigateToAiFlow(false);
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: from === 'bs' ? 'Photo Selection BS' : 'Edit profile',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+      }
+    },
+    [
+      isAiProfileLifetime,
+      navigateToAiFlow,
+      navigation,
+      onSuccessAIPlans,
+      userData?.verificationState,
+      operation,
+      selectedPhoto?.uuid,
+    ]
+  );
 
   const galleryPress = useCallback(async () => {
     if (isLoading) return;
@@ -603,7 +597,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       },
     });
     if (configData?.isCustomMediaPickerEnabled) {
-
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
@@ -734,21 +727,18 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         setIsVerificationFlow(true);
         const photos = getSelectedPhotosArray();
         if (photos.length > 4) {
-        
           setOperation('UPDATE');
         } else {
-
           setOperation('ADD');
         }
       } else {
-
         setOperation('ADD');
       }
     },
     [getSelectedPhotosArray]
   );
   const onPressAddQuickly = () => {
-    onAiPhotoPress();
+    onAiPhotoPress('nudge');
   };
 
   const onPressEditButton = (data) => {
@@ -868,7 +858,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
           showAiPhotoOption={aiProfileAssistantAvailable}
-          onAiPhotoPress={onAiPhotoPress}
+          onAiPhotoPress={() => onAiPhotoPress('bs')}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
         />
