@@ -58,15 +58,6 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         );
         if (cachedDataString) {
           const cachedData = JSON.parse(cachedDataString);
-          console.log(
-            '>>here',
-            cachedData?.list?.length,
-            Constants.expoConfig?.extra?.renderedSwipeableMemesCount,
-
-            cachedData?.list?.findIndex((item) =>
-              EXHAUST_BUCKET_SET.includes(item?.bucket)
-            )
-          );
           if (
             cachedData?.list?.length >
               Constants.expoConfig?.extra?.renderedSwipeableMemesCount &&
@@ -90,6 +81,15 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
           });
           list = data.list;
           isLastBatch = data.isLastBatch;
+        } else {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.API_CALL,
+            eventName: 'api not called because data available in cache',
+            properties: {
+              cachedDataString: cachedDataString || '',
+              cachedData: JSON.parse(cachedDataString || '{}'),
+            },
+          });
         }
 
         const previousData = queryClient.getQueryData<QueryData>(queryKey);
