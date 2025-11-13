@@ -374,7 +374,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
       product_sku_id: productSkuId,
-      base_pkan_identifier: id,
+      base_plan_identifier: id,
       price: productDetails?.price ?? 0,
     });
     if (productDetails?.type === 'SUBSCRIPTION') {
@@ -521,7 +521,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
         //   validityType,
         //   groupType: selectedPlans[index]?.productDetails?.groupType,
         //   product_sku_id: productDetails?.productSkuId,
-        //   base_pkan_identifier: plan.basePlanIdentifier,
+        //   base_plan_identifier: plan.basePlanIdentifier,
         //   price: productDetails?.price ?? 0,
         // });
         setSelectedPlans((prevData) => {

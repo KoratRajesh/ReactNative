@@ -507,6 +507,7 @@ const HomeScreen = ({ navigation }: Props) => {
       properties: {
         type,
         action,
+        is_ai_tag_visible: true,
       },
     });
   };
@@ -610,7 +611,7 @@ const HomeScreen = ({ navigation }: Props) => {
         params: {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
-          source: 'Edit profile',
+          source: 'Update Profile Nudge',
           // onSuccess: onSuccessAIPlans,
         },
       });

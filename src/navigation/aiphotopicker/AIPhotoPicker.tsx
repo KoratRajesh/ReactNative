@@ -652,6 +652,10 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       eventName: 'Save Button',
       properties: {
         pics_selected: urls.length,
+        is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+        is_ai_for_profile_used: true,
+        // is_ai_for_profile_purchased: isAiProfileLifetime,
+        // photos_fetched: 0,
       },
     });
 

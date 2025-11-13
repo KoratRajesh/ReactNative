@@ -648,9 +648,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
     const shouldShowIntro = !usePromptAi || canShowPhotoPicker;
     if (!shouldShowIntro) return 'none';
-    if (canShowPhotoPicker && !usePromptAi) return 'photo_and_prompt';
-    if (canShowPhotoPicker) return 'photo';
-    return 'prompt';
+    if (canShowPhotoPicker && !usePromptAi) return 'ai_photo_and_prompt';
+    if (canShowPhotoPicker) return 'ai_photo';
+    return 'ai_prompt';
   }, [
     aiProfileAssistantAvailable,
     useAiPhotoPicker,
@@ -658,9 +658,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     userMedia.length,
   ]);
   const is_ai_for_profile_purchased = useMemo(() => {
-    return availableItems?.combos?.some(
-      (c) =>
-        c.groupType === 'AI_PROFILE_ASSISTANT' && c.validityType === 'LIFETIME'
+    return (
+      availableItems?.combos?.some(
+        (c) =>
+          c.groupType === 'AI_PROFILE_ASSISTANT' &&
+          c.validityType === 'LIFETIME'
+      ) ?? false
     );
   }, [availableItems?.combos]);
 
@@ -676,6 +679,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           is_discount_visible: isOfferActive,
           is_ai_for_profile_purchased,
           ai_for_profile_nudge,
+          //  ai_for_profile_nudge (photo / prompt / photo_and_prompt)
         },
       });
     }

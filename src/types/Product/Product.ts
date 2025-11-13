@@ -41,7 +41,12 @@ export type ComboOfferFlowSourceName =
   | 'Purchase Page-Upsell Nudge';
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
-export type AiPurchaseFlowSourceName = 'Edit profile';
+export type AiPurchaseFlowSourceName =
+  | 'My Profile Nudge'
+  | 'Edit profile'
+  | 'Photo Selection BS'
+  | 'Add Prompts'
+  | 'Update Profile Nudge';
 export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =

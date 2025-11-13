@@ -390,7 +390,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
       product_sku_id: productSkuId,
-      base_pkan_identifier: id,
+      base_plan_identifier: id,
       price: productDetails?.price ?? 0,
     });
     if (productDetails?.type === 'SUBSCRIPTION') {

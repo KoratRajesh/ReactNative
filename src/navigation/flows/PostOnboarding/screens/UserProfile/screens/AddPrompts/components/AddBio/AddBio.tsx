@@ -3,6 +3,7 @@ import {
   useAiProfileFeatureStatus,
   useAIPromptFeedback,
   useFetchAvailableItems,
+  useUserDetailsQuery,
 } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
@@ -163,6 +164,12 @@ const AddBio = ({
     debouncedAnswerSetter(text);
   };
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
   const { data: availableItems } = useFetchAvailableItems({});
   const isAiProfileLifetime = useMemo(() => {
     const aiProfileAssistantCombo = availableItems?.combos?.find(
@@ -180,7 +187,12 @@ const AddBio = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
-      properties: { prompt: selectedPrompt, response: bioText },
+      properties: {
+        prompt: selectedPrompt,
+        response: bioText,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
       getUserPromptFeedback({
@@ -197,6 +209,7 @@ const AddBio = ({
     isAiProfileLifetime,
     isOnboarding,
     openAiPurchase,
+    userData?.verificationState,
   ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;

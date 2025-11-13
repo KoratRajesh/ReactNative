@@ -9,7 +9,12 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
+import {
+  GalleryMediaItem,
+  useAlbumMediaQuery,
+  useFetchAvailableItems,
+  useUserDetailsQuery,
+} from '@hooks';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -351,6 +356,21 @@ const MediaPicker = () => {
     ]
   );
 
+  const { data: availableItems } = useFetchAvailableItems({});
+  const isAiProfileLifetime = useMemo(() => {
+    const aiProfileAssistantCombo = availableItems?.combos?.find(
+      (combo) => combo.groupType === 'AI_PROFILE_ASSISTANT'
+    );
+    return aiProfileAssistantCombo?.validityType === 'LIFETIME';
+  }, [availableItems?.combos]);
+  // const useAiPhotoPicker =
+  //   primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+  const { data: userInfo } = useUserDetailsQuery({
+    select: (data) => ({
+      verificationState: data.verificationState,
+    }),
+  });
+
   const handleSavePress = useCallback(async () => {
     if (selectedItems.length === 0) return;
 
@@ -377,6 +397,10 @@ const MediaPicker = () => {
       eventName: 'Save Button',
       properties: {
         pics_selected: urls.length,
+        is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+        is_ai_for_profile_used: false,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        photos_fetched: 0,
       },
     });
     onSelectImages([...convertedUrls]);
@@ -385,7 +409,15 @@ const MediaPicker = () => {
     } else {
       navigation.goBack();
     }
-  }, [selectedItems, isOnboarding, onSelectImages, navigation, flow]);
+  }, [
+    selectedItems,
+    isOnboarding,
+    userInfo?.verificationState,
+    isAiProfileLifetime,
+    onSelectImages,
+    flow,
+    navigation,
+  ]);
 
   const handleGoBack = useCallback(() => {
     navigation.goBack();
