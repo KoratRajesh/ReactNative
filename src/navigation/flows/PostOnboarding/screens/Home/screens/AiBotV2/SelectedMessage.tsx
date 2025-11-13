@@ -29,9 +29,15 @@ type Props = {
 };
 
 const SelectedMessage = ({ navigation, route }: Props) => {
-  const { message, coordinates, isSentBySelf, width, reply, chatroomId } =
-    route.params;
-  console.log('>>chatroomId', chatroomId);
+  const {
+    message,
+    coordinates,
+    isSentBySelf,
+    width,
+    reply,
+    chatroomId,
+    personaId,
+  } = route.params;
 
   const screenHeight = Dimensions.get('screen').height;
 
@@ -69,15 +75,17 @@ const SelectedMessage = ({ navigation, route }: Props) => {
         is_bot_message: !isSentBySelf,
         chatroom_id: chatroomId,
         text: message.content.text,
+        persona_id: personaId,
       },
     });
     dismissScreen();
   }, [
-    message.content?.text,
     message.messageId,
     message.type,
+    message.content.text,
     isSentBySelf,
     chatroomId,
+    personaId,
     dismissScreen,
   ]);
   const replyToMessage = useCallback(() => {
@@ -98,9 +106,10 @@ const SelectedMessage = ({ navigation, route }: Props) => {
       eventName: 'Clear All Chats',
       properties: {
         chatroom_id: chatroomId ?? '',
+        personaId: personaId ?? '',
       },
     });
-  }, [chatroomId, dismissScreen]);
+  }, [chatroomId, dismissScreen, personaId]);
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
 

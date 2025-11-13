@@ -230,9 +230,21 @@ const ChatScreen = () => {
     console.log('feedbck', feedback);
     //todo amir send feedback to mix pannel
   }, []);
-  const onSwipe = useCallback((message: AIBotV2Message) => {
-    setParentMessage(message);
-  }, []);
+  const onSwipe = useCallback(
+    (message: AIBotV2Message) => {
+      setParentMessage(message);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Reply Button',
+        properties: {
+          is_bot_message: !message.sender,
+          persona_id: selectedAgent?.personaId,
+          text: message?.content?.text || '',
+        },
+      });
+    },
+    [selectedAgent?.personaId]
+  );
   const handleLongPress = useCallback(
     (
       message: AIBotV2Message,
@@ -252,10 +264,11 @@ const ChatScreen = () => {
         height: layout.height,
         width: layout.width,
         reply: onSwipe,
-        chatroomId: chatroomId,
+        chatroomId: chatroomId || undefined,
+        personaId: selectedAgent?.personaId,
       });
     },
-    [chatroomId, navigation, onSwipe]
+    [chatroomId, navigation, onSwipe, selectedAgent?.personaId]
   );
   const renderItem = useCallback(
     ({ item, index }: { item: AIBotV2Message; index: number }) => {
@@ -573,12 +586,21 @@ const FooterComponent = React.memo(
           setTimeout(() => {
             textInputRef.current?.focus();
           }, 500);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Copy Message',
+            properties: {
+              is_bot_message: !message.sender,
+              persona_id: selectedAgent?.personaId,
+              text: message?.content?.text || '',
+            },
+          });
         }
       );
       return () => {
         EventRegister.removeEventListener(listner as string);
       };
-    }, []);
+    }, [selectedAgent?.personaId]);
     useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
