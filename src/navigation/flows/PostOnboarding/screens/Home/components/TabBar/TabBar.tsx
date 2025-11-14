@@ -17,11 +17,11 @@ import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
 import InsightsIcon from '../InsightsIcon';
 import type { Props } from './types';
+import ShortcutIcon from '../ShortcutIcon';
 import type { TabBarIconProps } from '../types';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ShortcutIcon from '../ShortcutIcon';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -44,7 +44,9 @@ const TabBar = ({ navigation, state }: Props) => {
   const hideNewTag = useMemo(() => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
-
+  const hideAIBotNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideAIBotNewTag ?? false;
+  }, [configData?.userAppConfig?.hideAIBotNewTag]);
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
@@ -75,6 +77,9 @@ const TabBar = ({ navigation, state }: Props) => {
       });
       if (isShortcutTab && !hideNewTag) {
         initMutate({ hideShortcutTabNewTag: true });
+      }
+      if (route.name === 'AIBot' && !hideAIBotNewTag) {
+        initMutate({ hideAIBotNewTag: true });
       }
       if (route.name === 'AIBot') {
         const type = data?.chatroomDetails.chatroomType ?? '';

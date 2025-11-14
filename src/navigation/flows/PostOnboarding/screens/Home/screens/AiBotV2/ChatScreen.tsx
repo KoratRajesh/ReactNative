@@ -1,48 +1,10 @@
+import * as Crypto from 'expo-crypto';
+
 import {
   AIBotV2Message,
   AIBotV2MessageRaw,
   Persona,
 } from '@api/v1/ai-bot/types';
-import {
-  BackWithShaftIcon,
-  BottomSheet,
-  BottomSheetRef,
-  ChatIcon,
-  CrossIcon,
-  InfoIcon,
-  LoadingModal,
-  PrimaryButton,
-  Show,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import {
-  LeftAngleTriangle2,
-  RightAngleTriangle,
-} from '@components/shapes/Triangle/Triangle';
-import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useAIBotV2SendMutations,
-  useAIBotV2SuggestionsQuery,
-  useCreateaiBotV2ChatroomMutation,
-  usePaginatedAIBotQuery,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import firestore from '@react-native-firebase/firestore';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import * as Crypto from 'expo-crypto';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -59,20 +21,61 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedView,
   ChatGestureDetector,
   KeyboardAdjustableFrame,
 } from '../../../ChatMessages/components';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import {
+  BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
+  ChatIcon,
+  CrossIcon,
+  InfoIcon,
+  LoadingModal,
+  PrimaryButton,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { FeedbackBottomSheet, ThinkingLottie } from './components';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { styles } from './styles';
+import {
+  LeftAngleTriangle2,
+  RightAngleTriangle,
+} from '@components/shapes/Triangle/Triangle';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useAIBotV2SuggestionsQuery,
+  useCreateaiBotV2ChatroomMutation,
+  usePaginatedAIBotQuery,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
 import { AIBotV2StackParamList } from './types';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import Toast from 'react-native-toast-message';
 import { categorizeTimeDifference } from './utils';
+import firestore from '@react-native-firebase/firestore';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
   const { data: suggestions } = useAIBotV2SuggestionsQuery({});
@@ -716,7 +719,6 @@ const FooterComponent = React.memo(
     ]);
 
     const handleChangeChatMessage = useCallback((text: string) => {
-      text = text.trim?.() ?? '';
       setChatMessage(text);
     }, []);
     const handleCalling = useCallback(() => {}, []);

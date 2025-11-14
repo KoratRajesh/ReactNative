@@ -339,6 +339,7 @@ interface UserAppConfig {
   shownShortcutTooltip: boolean;
   showShortcutIntro: boolean;
   hideShortcutTabNewTag: boolean;
+  hideAIBotNewTag: boolean;
   shortcutNudgeModal: {
     modalShownCount: number;
     modalShownDate: string;
