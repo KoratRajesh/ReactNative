@@ -6,8 +6,35 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionType } from '../Genie/types';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AskAIChatNudge = ({ onPressSuggetion, pronoun }: Props) => {
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Dating Coach V2 Nudge Appeared',
+      properties: {
+        options: ['start_a_conversation', 'personalise_a_text'],
+      },
+    });
+  }, []);
+
+  const onPress = (text: ActionType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Dating Coach V2 Nudge Clicked',
+      properties: {
+        options: ['start_a_conversation', 'personalise_a_text'],
+        value:
+          text === ActionType.START_CONVERSATION
+            ? 'start_a_conversation'
+            : 'personalise_a_text',
+      },
+    });
+    onPressSuggetion(text);
+  };
+
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.title} variant="b2-m">
@@ -20,11 +47,11 @@ const AskAIChatNudge = ({ onPressSuggetion, pronoun }: Props) => {
       >
         <SuggetionOptionChip
           title="Start a conversation"
-          onPress={() => onPressSuggetion(ActionType.START_CONVERSATION)}
+          onPress={() => onPress(ActionType.START_CONVERSATION)}
         />
         <SuggetionOptionChip
           title={`Personalize text for ${pronoun}`}
-          onPress={() => onPressSuggetion(ActionType.PERSONALIZE_TEXT)}
+          onPress={() => onPress(ActionType.PERSONALIZE_TEXT)}
         />
       </ScrollView>
     </View>
