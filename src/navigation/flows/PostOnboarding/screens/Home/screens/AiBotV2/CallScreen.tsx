@@ -2,28 +2,24 @@ import { CallIcon, MikeIcon, MikeOff, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
 import { useAIBotV2Personas } from '@hooks';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Audio } from 'expo-av';
 import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Dimensions,
-  Linking,
-  Platform,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Alert, Linking, Platform, TouchableOpacity, View } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CALL_ENDED_FEEDBACK_TOAST_EVENT,
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
+  LISTNING_LOTTIE,
+  SPEAKING_LOTTIE,
 } from './constants';
 import { AIBotV2StackParamList } from './types';
-
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -31,7 +27,6 @@ const connectedSound = require('@assets/sounds/call_connected.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
 
-const WINDOW_HEIGHT = Dimensions.get('window').height;
 let sessionStarted = false;
 
 const CallTimer = React.memo(
@@ -89,6 +84,10 @@ CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
   const [subtitle, setSubtitle] = useState('');
+  const subtitleTimeoutRef = useRef<number | undefined>(undefined);
+  const fullMessageRef = useRef('');
+  const chunkIndexRef = useRef(0);
+  const isDisplayingChunksRef = useRef(false);
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
@@ -159,6 +158,53 @@ const CallScreenContent = () => {
     loadSounds();
   }, []);
 
+  const handleAgentMessage = useCallback((fullText: string) => {
+    // Clear any existing timeout
+    if (subtitleTimeoutRef.current) {
+      clearTimeout(subtitleTimeoutRef.current);
+    }
+
+    fullMessageRef.current = fullText;
+    isDisplayingChunksRef.current = true;
+
+    // Split text into chunks (approximately 2 lines worth of words)
+    const words = fullText.split(' ');
+    const wordsPerChunk = 15; // Approximately 2 lines worth of words
+    const chunks: string[] = [];
+
+    // Create chunks
+    for (let i = 0; i < words.length; i += wordsPerChunk) {
+      const chunk = words.slice(i, i + wordsPerChunk).join(' ');
+      chunks.push(chunk);
+    }
+
+    // Display chunks progressively with timing based on speech
+    const displayChunk = (index: number) => {
+      if (index >= chunks.length) {
+        isDisplayingChunksRef.current = false;
+        subtitleTimeoutRef.current = setTimeout(() => {
+          setSubtitle('');
+        }, 2000);
+        return;
+      }
+
+      const currentChunk = chunks[index];
+      console.log('>>Current chunk:', currentChunk);
+      setSubtitle(currentChunk);
+
+      // Estimate timing based on text length and speech rate
+      // Adjust these values based on agent's speech speed
+      const wordsInChunk = currentChunk.split(' ').length;
+      const estimatedDuration = wordsInChunk * 300 + 200;
+      subtitleTimeoutRef.current = setTimeout(() => {
+        displayChunk(index + 1);
+      }, estimatedDuration);
+    };
+
+    chunkIndexRef.current = 0;
+    displayChunk(0);
+  }, []);
+
   const onConnect = useCallback((props: { conversationId: string }) => {
     console.log('>>Connected to conversation:', props.conversationId);
     setIsMicMuted(false);
@@ -173,12 +219,17 @@ const CallScreenContent = () => {
   const onMessage = useCallback(
     (props: { message: string; source: 'user' | 'ai' }) => {
       if (props.source === 'ai') {
-        setSubtitle(props.message);
+        // Handle agent response for progressive subtitles
+        handleAgentMessage(props.message);
       } else {
-        setSubtitle('');
+        // User is speaking, clear subtitles
+        if (subtitleTimeoutRef.current) {
+          clearTimeout(subtitleTimeoutRef.current);
+        }
+        isDisplayingChunksRef.current = false;
       }
     },
-    []
+    [handleAgentMessage]
   );
 
   const onError = useCallback((message: string, context?: unknown) => {
@@ -192,6 +243,21 @@ const CallScreenContent = () => {
       if (lastModeRef.current !== prop.mode) {
         console.log('>>Conversation mode changed:', prop.mode);
         lastModeRef.current = prop.mode;
+
+        if (prop.mode === 'speaking') {
+          // Agent started speaking - prepare for subtitles
+          console.log('🎤 Agent started speaking');
+        } else {
+          // Agent stopped speaking
+          // Don't clear timeout if we're still displaying chunks
+          // The chunks will handle clearing the subtitle after they finish
+          if (!isDisplayingChunksRef.current && subtitleTimeoutRef.current) {
+            clearTimeout(subtitleTimeoutRef.current);
+            subtitleTimeoutRef.current = setTimeout(() => {
+              setSubtitle('');
+            }, 2000);
+          }
+        }
       }
     },
     []
@@ -388,6 +454,10 @@ const CallScreenContent = () => {
   }, []);
   const handleCleanupBeforeRemove = useCallback(async () => {
     try {
+      // Clear subtitle timeout
+      if (subtitleTimeoutRef.current) {
+        clearTimeout(subtitleTimeoutRef.current);
+      }
       conversation.endSession();
       const disconnectedSound = soundObjects.current.disconnected;
       if (disconnectedSound && soundsLoaded) {
@@ -478,6 +548,7 @@ const CallScreenContent = () => {
           width: '100%',
           alignItems: 'center',
           justifyContent: 'center',
+          paddingBottom: dimensions[3],
         }}
       >
         <StyledText style={{ color: colors.common.white }} variant="h3">
@@ -488,16 +559,36 @@ const CallScreenContent = () => {
           <CallTimer callStatus={conversation.status} />
         )}
       </View>
-      <FastImage
-        source={{ uri: selectedAgent.personaImage }}
+      <View
         style={{
-          width: 100,
-          height: 100,
-          borderRadius: borderRadii.full,
           alignSelf: 'center',
-          marginTop: WINDOW_HEIGHT * 0.2,
+          width: WINDOW_WIDTH * 0.85,
+          aspectRatio: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
-      />
+      >
+        <AnimatedLottieView
+          autoPlay
+          loop
+          source={{
+            uri: conversation.isSpeaking ? SPEAKING_LOTTIE : LISTNING_LOTTIE,
+          }}
+          style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+          }}
+        />
+        <FastImage
+          source={{ uri: selectedAgent.personaImage }}
+          style={{
+            width: 100,
+            height: 100,
+            borderRadius: borderRadii.full,
+          }}
+        />
+      </View>
       {!!subtitle.length && (
         <View
           style={{
