@@ -36,6 +36,7 @@ import {
   View,
 } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Path, Svg } from 'react-native-svg';
 import { LoaderModal } from '../../components';
 import { styles } from './styles';
@@ -302,13 +303,19 @@ const PersonaSelectionScreen = () => {
       selectedAgentIndex: selectedAgentIndex,
     });
   }, [navigation, selectedAgentIndex]);
+  const { top } = useSafeAreaInsets();
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }
   return (
     <View style={styles.personaScreenContainer}>
       <LinearGradient {...HEADER_LINEAR_GRADIENT_PROPS}>
-        <View style={styles.headerGradientInner}>
+        <View
+          style={
+            (styles.headerGradientInner,
+            { paddingTop: top, alignItems: 'center' })
+          }
+        >
           <OutlinedText variant="h2-pro">Choose your AI companion</OutlinedText>
         </View>
         <View style={styles.avatarSectionContainer}>

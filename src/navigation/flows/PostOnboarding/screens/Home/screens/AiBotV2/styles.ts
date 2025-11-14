@@ -1,7 +1,6 @@
 /* eslint-disable */
 
 import { borderRadii, colors, dimensions } from '@foundation';
-import { WINDOW_HEIGHT } from '@gorhom/bottom-sheet';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
@@ -272,7 +271,6 @@ export const styles = StyleSheet.create({
   },
   headerGradientInner: {
     alignItems: 'center',
-    paddingTop: WINDOW_HEIGHT * 0.1,
     width: '100%',
   },
   avatarSectionContainer: {
