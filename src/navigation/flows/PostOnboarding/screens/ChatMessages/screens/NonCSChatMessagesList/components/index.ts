@@ -14,3 +14,4 @@ export * from './AIDatingCoach';
 export { default as POVCard } from './POVCard';
 export { default as MessageView } from './Message';
 export { default as ActivateReadReceiptsModal } from './ActivateReadReceiptsModal';
+export { default as AskAIChatNudge } from './AskAIChatNudge';
