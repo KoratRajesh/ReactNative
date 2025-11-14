@@ -384,6 +384,8 @@ const BubbleContent = ({
   }
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
+      case 'profileSectionReply':
+        break;
       case 'povReply':
         renderedMessage =
           typeof message.content === 'string' ? (

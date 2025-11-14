@@ -56,6 +56,10 @@ export const ComplimentSectionContext =
   createContext<(section: SectionType, meta?: { index?: number }) => void>(
     dummyHandlePress
   );
+export const ReplyOnSectionContext =
+  createContext<(section: SectionType, meta?: { index?: number }) => void>(
+    dummyHandlePress
+  );
 const CardContent = ({
   data,
   matchType,

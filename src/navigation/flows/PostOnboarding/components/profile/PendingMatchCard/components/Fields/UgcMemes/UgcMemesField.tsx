@@ -36,6 +36,7 @@ import { NewUgcMeme } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ReplyButtonView } from '../..';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const GREEN_BORDER = '#A1B565';
@@ -56,7 +57,8 @@ const UgcMemesField = ({
   show2xBlocker,
   profileID,
   userProfile,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -139,7 +141,8 @@ const UgcMemesField = ({
     }
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const renderItem = ({ item, index }) => {
     const isVideo = item.mediaType === 'video';
@@ -238,7 +241,19 @@ const UgcMemesField = ({
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={16}
+              meta={{ index: currentIndex }}
+              section="UGC_MEMES"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={16}
           meta={{ index: currentIndex }}

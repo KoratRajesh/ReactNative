@@ -6,6 +6,7 @@ import type { Props } from './types';
 import { colors, dimensions } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 import { FlatList } from 'react-native-gesture-handler';
+import { ReplyButtonView } from '../..';
 
 const MusicListField = ({
   data,
@@ -15,7 +16,8 @@ const MusicListField = ({
   onAddItem,
   likeSectionButton,
   onTapPreview,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   useModalDisclosure();
@@ -57,7 +59,8 @@ const MusicListField = ({
     borderBottomRightRadius: 16,
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const placeholders = Array(4).fill({});
   const renderEmptyCards = ({ index }) => {
@@ -83,7 +86,9 @@ const MusicListField = ({
         style={[
           styles.contentWrapper,
           backgroundStyles,
-          !showComplimentSection ? bottomBorderStyles : null,
+          !(showComplimentSection || showReplyButton)
+            ? bottomBorderStyles
+            : null,
         ]}
       >
         <View style={styles.headerWrap}>
@@ -117,7 +122,18 @@ const MusicListField = ({
           />
         </Show>
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={16}
+              section="ARTISTS"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={16}
           section="ARTISTS"

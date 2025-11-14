@@ -18,5 +18,6 @@ export interface Props {
   show2xBlocker?: boolean;
   profileID?: number;
   userProfile?: MatchProfile;
-  isPokeProfile?:boolean
+  isPokeProfile?: boolean;
+  showReplyButton?: boolean;
 }

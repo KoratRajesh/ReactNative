@@ -7,6 +7,7 @@ import type { Props } from './types';
 import { dimensions } from '@foundation';
 // import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
+import { ReplyButtonView } from '../..';
 
 const PhotoDumpField = ({
   data,
@@ -16,7 +17,8 @@ const PhotoDumpField = ({
   matchType,
   likeSectionButton,
   onPressPhoto,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -26,7 +28,8 @@ const PhotoDumpField = ({
     photoId: pic.photoId,
   }));
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
@@ -66,12 +69,23 @@ const PhotoDumpField = ({
           imageWidth={imageWidth}
           likeSectionButton={likeSectionButton}
           modalTitle={modalTitle}
-          showComplimentSection={showComplimentSection}
+          showComplimentSection={showComplimentSection || showReplyButton}
           onPressPhoto={onPressPhoto}
           onSnapToIndex={onSnapToIndex}
         />
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={12}
+              section="PHOTO_DUMP"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={12}
           section="PHOTO_DUMP"

@@ -17,6 +17,7 @@ import {
 } from './components';
 import { styles } from './styles';
 import type { Props } from './types';
+import { ReplyButtonView } from '../..';
 
 const POV_INFO_BG = ['#194649', '#13233B'];
 const assetMap = {
@@ -45,6 +46,7 @@ const HumorMatchCard = ({
   likeSectionButton,
   onTapPreview,
   isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const showPreview = likeSectionButton ? false : true;
@@ -187,7 +189,7 @@ const HumorMatchCard = ({
         >
           <Pressable
             style={
-              showComplimentSection
+              showComplimentSection || showReplyButton
                 ? styles.vibeInfoViewTopCorner
                 : styles.vibeInfoViewAllCorner
             }
@@ -199,7 +201,7 @@ const HumorMatchCard = ({
               colors={POV_INFO_BG}
               locations={[0, 1]}
               style={
-                showComplimentSection
+                showComplimentSection || showReplyButton
                   ? styles.bothVibeGradientNormal
                   : styles.bothVibeGradientRound
               }
@@ -234,8 +236,22 @@ const HumorMatchCard = ({
             </LinearGradient>
           </Pressable>
         </Show>
-        <Show when={listToRender.length > 0 && showComplimentSection}>
-          <View style={styles.complimentWrap}>
+        <Show
+          when={listToRender.length > 0 && showComplimentSection}
+          fallback={
+            <Show when={showReplyButton}>
+              <View style={{ paddingHorizontal: 20 }}>
+                <ReplyButtonView
+                  borderRadius={12}
+                  section={section}
+                  variant={variant}
+                  onPress={onTapExternalCompliment}
+                />
+              </View>
+            </Show>
+          }
+        >
+          <View style={{ paddingHorizontal: 20 }}>
             <ComplimentSection
               bgColor={colors.background.tidalGreen}
               borderRadius={12}

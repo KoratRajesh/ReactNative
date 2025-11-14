@@ -37,6 +37,7 @@ import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchInitData,
+  useFetchMatchTypeChats,
   useFetchSingleFlowProducts,
   usePurchaseDropOffMutation,
   useShortcutConfigInfo,
@@ -756,6 +757,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const { data: nudgeData } = useFetchMatchTypeChats();
+
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -776,6 +779,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           renderItem={({ item, index: ind }) => (
             <PricingItem
               isScreenSelected={ind === index}
+              nudgeData={nudgeData}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item?.productDetails}

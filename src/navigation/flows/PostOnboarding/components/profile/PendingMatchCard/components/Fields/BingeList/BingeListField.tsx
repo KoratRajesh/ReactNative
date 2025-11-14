@@ -6,6 +6,7 @@ import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import ComplimentSection from '../../ComplimentSection';
 import { colors, dimensions } from '@foundation';
+import { ReplyButtonView } from '../..';
 
 const BingeListField = ({
   data,
@@ -15,7 +16,8 @@ const BingeListField = ({
   onAddItem,
   likeSectionButton,
   onTapPreview,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const interestList = data.map((artist) => ({
@@ -59,7 +61,8 @@ const BingeListField = ({
     );
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const placeholders = Array(4).fill({});
   const renderEmptyCards = ({ index }) => {
@@ -85,7 +88,9 @@ const BingeListField = ({
         style={[
           styles.contentWrapper,
           backgroundStyles,
-          !showComplimentSection ? bottomBorderStyles : null,
+          !(showComplimentSection || showReplyButton) || !showReplyButton
+            ? bottomBorderStyles
+            : null,
         ]}
       >
         <View style={styles.headerWrap}>
@@ -118,7 +123,18 @@ const BingeListField = ({
           />
         </Show>
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={16}
+              section="WATCHLIST"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={16}
           section="WATCHLIST"

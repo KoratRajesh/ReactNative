@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingTop: dimensions[3],
   },
+  saveWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',

@@ -154,6 +154,11 @@ const IsTheOneModal = lazy(() =>
     default: module.IsTheOneModal,
   }))
 );
+const IncreaseYourChanceModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.IncreaseYourChanceModal,
+  }))
+);
 
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
@@ -1686,6 +1691,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     superLikeCount,
   ]);
 
+  const onDismissIcreaseChanceModal = useCallback(() => {
+    setIncreaseYourChanceModal(false);
+  }, []);
+
   const onDismissIsTheOneModal = useCallback(() => {
     setIsTheOne(false);
   }, []);
@@ -1697,6 +1706,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     onPressSuperlikeFromShortcut();
   }, [onPressSuperlikeFromShortcut]);
 
+  const [increaseYourChanceModal, setIncreaseYourChanceModal] = useState(false);
   const [isTheOne, setIsTheOne] = useState(false);
   const openShortcutQuickActionRef = useRef(false);
 
@@ -1948,6 +1958,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ) : null}
         </View>
         <ModalProvider
+          complimentCount={complimentCount}
+          increaseChanceType={'Compliment'}
+          increaseYourChance={increaseYourChanceModal}
           invoiceTitle={invoiceTitle}
           isFreeComModalVisible={isFreeComModalVisible}
           isFreeComplimentAvailable={isFreeComplimentAvailable}
@@ -1957,10 +1970,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isTheOne={isTheOne}
           localMatchData={localMatchData}
           selfProfilePhoto={selfProfilePhoto}
+          superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
           type={type}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
+          onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
           onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
@@ -2058,7 +2073,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <SchmoozedYouSheet
             action={action}
             forShortcut={shortcutProfile !== undefined}
-            metaText={`It's their turn now!`}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined || !!pokeProfile}
@@ -2288,8 +2302,13 @@ const ModalProvider = React.memo(
     onDismissInvoiceModal,
     twoXMemeProfile,
     isTheOne,
+    increaseYourChance,
     onPressSendSupervibe,
     onDismissIsTheOneModal,
+    onDismissIcreaseChanceModal,
+    complimentCount,
+    superLikeCount,
+    increaseChanceType,
   }: {
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
@@ -2313,8 +2332,13 @@ const ModalProvider = React.memo(
     onDismissInvoiceModal: () => void;
     twoXMemeProfile: MatchProfile | undefined;
     isTheOne: boolean;
+    increaseYourChance: boolean;
     onPressSendSupervibe: () => void;
     onDismissIsTheOneModal: () => void;
+    onDismissIcreaseChanceModal: () => void;
+    complimentCount: number;
+    superLikeCount: number;
+    increaseChanceType: 'Supervibe' | 'Compliment';
   }) => {
     return (
       <>
@@ -2405,6 +2429,29 @@ const ModalProvider = React.memo(
                 localMatchData?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
               }
               onDismiss={onDismissIsTheOneModal}
+              onPressSendSupervibe={onPressSendSupervibe}
+            />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={increaseYourChance}
+        >
+          <Suspense fallback={<View />}>
+            <IncreaseYourChanceModal
+              type={increaseChanceType}
+              count={
+                increaseChanceType === 'Supervibe'
+                  ? superLikeCount
+                  : complimentCount
+              }
+              uri={
+                localMatchData?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
+              }
+              onDismiss={onDismissIcreaseChanceModal}
+              onPressSchmoozeAnyway={onPressSendSupervibe}
               onPressSendSupervibe={onPressSendSupervibe}
             />
           </Suspense>

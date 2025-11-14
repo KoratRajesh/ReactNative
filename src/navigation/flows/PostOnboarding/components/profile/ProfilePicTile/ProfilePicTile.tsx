@@ -17,7 +17,10 @@ import { useAppAssets, useFetchInitData } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { Blurhash } from 'react-native-blurhash';
-import { ComplimentSection } from '../PendingMatchCard/components';
+import {
+  ComplimentSection,
+  ReplyButtonView,
+} from '../PendingMatchCard/components';
 import FastImage from '@d11/react-native-fast-image';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -62,6 +65,7 @@ const ProfilePicTile = ({
   pokeNote,
   isPopularProfile,
   onPressPopularTag,
+  showReplyButton = false,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -150,7 +154,9 @@ const ProfilePicTile = ({
           colors={visibleGradient}
           style={[
             styles.gradient,
-            showComplimentSection ? null : gradientBorderStyles,
+            showComplimentSection || showReplyButton
+              ? null
+              : gradientBorderStyles,
           ]}
         >
           <Show
@@ -206,7 +212,19 @@ const ProfilePicTile = ({
       <Show when={isPopularProfile}>
         <PopularTag variant={variant} onPress={onPressPopularTag} />
       </Show>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={dimensions[5]}
+              meta={{ index: 0 }}
+              section="PHOTO_DUMP"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={dimensions[5]}
           meta={{ index: 0 }}

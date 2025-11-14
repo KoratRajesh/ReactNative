@@ -15,6 +15,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  icon: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    bottom: -3,
+    height: dimensions[4],
+    position: 'absolute',
+    right: -3,
+  },
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,

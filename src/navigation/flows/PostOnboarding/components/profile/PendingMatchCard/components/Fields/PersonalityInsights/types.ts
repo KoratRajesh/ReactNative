@@ -1,4 +1,5 @@
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { JSX } from 'react';
 
 export interface Props {
   data: MemeInsight[];
@@ -6,5 +7,6 @@ export interface Props {
   variant: 'blue' | 'green';
   likeSectionButton?: (id: number) => JSX.Element;
   onTapPreview?: (index: number) => void;
-  isPokeProfile?:boolean
+  isPokeProfile?: boolean;
+  showReplyButton?: boolean;
 }

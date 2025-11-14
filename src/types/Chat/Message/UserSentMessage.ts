@@ -1,4 +1,9 @@
-import { Compliment } from '@types';
+import {
+  Compliment,
+  ComplimentedOnAsset,
+  ComplimentPovRaw,
+  ComplimentSections,
+} from '@types';
 import type { Media } from '../Content';
 import type { MessageBase } from './MessageBase';
 import type { Reaction } from '../MessageMeta';
@@ -63,7 +68,7 @@ interface MatchUserActionMessage extends MessageBase {
     matchUserActions: {
       compliments: Compliment[];
       isSuperliked: boolean;
-      pokeNote?: string | null
+      pokeNote?: string | null;
     };
   };
   reactions: Reaction[];
@@ -102,6 +107,53 @@ interface CsQueryInitiationMessage extends MessageBase {
   senderId: number;
   content: string;
 }
+interface ProfileSectionReplyMessage extends MessageBase {
+  type: 'profileSectionReply';
+  senderId: number;
+  content: string;
+  meta: {
+    section: ComplimentSections;
+    complimentedOnAsset: ComplimentedOnAsset;
+    meta?: {
+      povMemes?: ComplimentPovRaw;
+      photoDump?: {
+        id?: number;
+        url: string;
+        thumbnailUrl?: string;
+      };
+      prompts?: {
+        prompt: string;
+        bio: string;
+      };
+      watchlist?: {
+        id?: number;
+        url: string;
+        name?: string;
+      };
+      artists?: {
+        id?: number;
+        url: string;
+        name?: string;
+      };
+      ugcMemes?: {
+        id?: number;
+        url: string;
+        thumbnailUrl?: string;
+        contentType?: string;
+      };
+      userMemeInsights?: {
+        insightText: string;
+        highlightWords: string[];
+        pattern: string;
+        graphic: string;
+        gradient: string[];
+        id: number;
+        isMothersDayInsight?: boolean;
+        promptId?: number;
+      };
+    };
+  };
+}
 
 type UserSentMessage =
   | MediaMessage
@@ -112,7 +164,8 @@ type UserSentMessage =
   | MatchUserActionMessage
   | LinkActionMessage
   | POVReplyMessage
-  | CsQueryInitiationMessage;
+  | CsQueryInitiationMessage
+  | ProfileSectionReplyMessage;
 
 export type {
   MediaMessage,
@@ -126,4 +179,5 @@ export type {
   AIGiftNudge,
   POVReplyMessage,
   CsQueryInitiationMessage,
+  ProfileSectionReplyMessage,
 };

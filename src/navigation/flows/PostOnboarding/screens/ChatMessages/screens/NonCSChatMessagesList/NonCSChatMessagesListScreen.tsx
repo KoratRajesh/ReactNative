@@ -14,7 +14,6 @@ import {
   SettingsIcon,
   Show,
   StyledText,
-  TimerIcon,
   TopNavIconButton,
 } from '@components';
 import {
@@ -128,6 +127,7 @@ import {
   USER_CAME_COUNT,
 } from './components/Genie/constants';
 import { ReadReceiptOption } from './components/Message/types';
+import { SectionType } from '@api/v1';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
@@ -408,6 +408,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     canBuyReadReceipt &&
     !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
     !!data?.lastMessageDetails &&
+    data.lastMessageDetails.senderId === selfUserId &&
     !isReadReceiptEnabled;
 
   const showSecondReadReceiptNudge =
@@ -873,6 +874,23 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     if (gender === 'female') return 'her';
     return 'their';
   }, [fullOtherUserData?.otherUserProfile?.gender]);
+
+  const [profileReplyInfo, setProfileReplyInfo] = useState<{
+    section: SectionType;
+    mediaUrl?: string;
+  }>();
+  const onPressRemoveProfileReply = useCallback(() => {
+    setProfileReplyInfo(undefined);
+  }, []);
+
+  const handleReplyPress = useCallback(
+    (section: SectionType, meta?: { index: number }) => {
+      console.log('=====>>>333', section, meta);
+      setProfileReplyInfo({ section, mediaUrl: '' });
+    },
+    []
+  );
+
   const navigateToMatchProfileScreen = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
@@ -882,6 +900,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           userId: otherUserData.userId,
           chatIdeaCallback: onChatIdeaPress,
           otherUserPronoun: getPossessivePronoun(),
+          onPressSendReply: handleReplyPress,
         });
     }
   }, [
@@ -891,6 +910,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     chatRoomId,
     onChatIdeaPress,
     getPossessivePronoun,
+    handleReplyPress,
   ]);
 
   const onReportCallback = useCallback(
@@ -1399,6 +1419,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const hoursLeft = useMemo(() => {
     return Math.floor(msLeft / constants.MS_IN_HOUR);
   }, [msLeft]);
+
+  const isEmptyChat = useMemo(() => {
+    return data?.lastMessageDetails === null && !isDeleted;
+  }, [data?.lastMessageDetails, isDeleted]);
+
   const showTimerHeader = useMemo(() => {
     const isDeleted =
       (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
@@ -1505,6 +1530,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           <View style={[styles.headerWrapper, wrapperTopStyle]}>
             <View style={styles.headerInsideWrapper}>
               <MessagesPageHeader
+                matchtype={data?.u1MatchActionType}
                 avatarUrl={
                   isDeleted
                     ? icon ?? ''
@@ -1556,7 +1582,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             {isDeleted ||
             isSchmoozeStoriesChatRoom ||
             chatRoomDetailsLoading ? null : (
-              <View style={{ marginTop: showTimerHeader ? 6 : 0 }}>
+              // <View style={{ marginTop: showTimerHeader ? 6 : 0 }}>
+              <View>
                 <PagerViewHeader
                   pagerRef={pagerRef}
                   selectedTab={selectedTab}
@@ -1579,7 +1606,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 </StyledText>
               </View>
             )}
-            <Show when={showTimerHeader ? selectedTab === 0 : false}>
+            {/* <Show when={showTimerHeader ? selectedTab === 0 : false}>
               <View style={styles.timeLeftInfo}>
                 <TimerIcon />
                 <StyledText style={styles.timeHrInfo} variant="c1-m">
@@ -1589,7 +1616,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </StyledText>
                 </StyledText>
               </View>
-            </Show>
+            </Show> */}
           </View>
 
           {isDeleted || isSchmoozeStoriesChatRoom || chatRoomDetailsLoading ? (
@@ -1603,6 +1630,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 _aiHelperCallback={_aiHelperCallback}
                 avatarUrl={otherUserData?.profilePicUrl ?? ''}
                 chatRoomId={chatRoomId}
+                hoursLeft={hoursLeft}
+                isEmptyChat={isEmptyChat}
                 isReadReceiptEnabled={isReadReceiptEnabled ?? false}
                 lastMessage={lastMessage}
                 lastReadTime={otherUserData?.lastReadTime ?? 0}
@@ -1614,6 +1643,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 selfId={selfUserId}
                 showAiPickupline={false}
                 showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
+                showTimerHeader={showTimerHeader}
                 usermatchType={route.params.usermatchType}
                 onReportProfile={(data, meta) =>
                   onReportCallback(data, 'message', meta)
@@ -1683,8 +1713,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     <InputBox
                       chatRoomId={chatRoomId}
                       prefilledInput={prefilledInput}
+                      profileSectionReply={profileReplyInfo}
                       scrollToBottom={scrollToBottom}
                       selfUserId={selfUserId}
+                      onClearProfileSctionReply={onPressRemoveProfileReply}
                       onPressChatAssistant={onPressChatAssistant}
                     />
                   </View>
@@ -1709,6 +1741,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   _aiHelperCallback={_aiHelperCallback}
                   avatarUrl={otherUserData?.profilePicUrl ?? ''}
                   chatRoomId={chatRoomId}
+                  hoursLeft={hoursLeft}
+                  isEmptyChat={isEmptyChat}
                   isReadReceiptEnabled={isReadReceiptEnabled ?? false}
                   lastMessage={lastMessage}
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
@@ -1720,6 +1754,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   selfId={selfUserId}
                   showAiPickupline={false}
                   showReceiptNudgeOnLastMsg={showLastMessageReadReceiptNudge}
+                  showTimerHeader={showTimerHeader}
                   usermatchType={route.params.usermatchType}
                   onReportProfile={(data, meta) =>
                     onReportCallback(data, 'message', meta)
@@ -1790,8 +1825,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       <InputBox
                         chatRoomId={chatRoomId}
                         prefilledInput={prefilledInput}
+                        profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
                         selfUserId={selfUserId}
+                        onClearProfileSctionReply={onPressRemoveProfileReply}
                         onPressChatAssistant={onPressChatAssistant}
                       />
                     </View>

@@ -12,6 +12,7 @@ import { colors } from '@foundation';
 import styles from './styles';
 import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ReplyButtonView } from '../..';
 
 const itemWidth = calculateItemWitdh(20, 6);
 const PersonalityInsightsField = ({
@@ -20,7 +21,8 @@ const PersonalityInsightsField = ({
   matchType,
   likeSectionButton,
   onTapPreview,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -32,7 +34,8 @@ const PersonalityInsightsField = ({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   };
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const viewabilityConfig = useRef({
@@ -85,7 +88,9 @@ const PersonalityInsightsField = ({
         style={[
           styles.contentWrapper,
           backgroundStyles,
-          !showComplimentSection ? bottomBorderStyles : null,
+          !(showComplimentSection || showReplyButton)
+            ? bottomBorderStyles
+            : null,
         ]}
       >
         <StyledText style={styles.title} variant="h4">
@@ -108,7 +113,20 @@ const PersonalityInsightsField = ({
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={16}
+              meta={{ index: currentIndex }}
+              section="USER_MEME_INSIGHTS"
+              variant={variant}
+              onPress={onPressCompliment}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={16}
           meta={{ index: currentIndex }}

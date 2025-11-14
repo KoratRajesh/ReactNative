@@ -29,6 +29,7 @@ export interface Props {
   pokeNote?: string | null;
   isPopularProfile: boolean;
   onPressPopularTag?: () => void;
+  showReplyButton?: boolean;
 }
 
 export interface MatchRecToolTipProps {

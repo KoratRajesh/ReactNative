@@ -2,15 +2,18 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
+const TEXT = '#0C6267';
 
 const styles = StyleSheet.create({
   badge: {
     borderRadius: borderRadii.full,
     bottom: -75,
-    height: 120,
+    height: 124,
     position: 'absolute',
-    width: 120,
+    width: 124,
   },
+  balanceText: { color: TEXT },
+  body: { gap: dimensions[3] },
   closeButton: {
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.greenShades.greenDull2,
@@ -39,6 +42,12 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     width: '100%',
   },
+  hitSlop: {
+    bottom: dimensions[2],
+    left: dimensions[2],
+    right: dimensions[2],
+    top: dimensions[2],
+  },
   image: {
     aspectRatio: 107 / 114,
     borderColor: colors.background.tidalGreen,
@@ -46,27 +55,29 @@ const styles = StyleSheet.create({
     borderWidth: dimensions[2],
     height: 228,
   },
-  metaText: { marginTop: 60, textAlign: 'center' },
-  progressWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.greenShades.gShadesGreen_8,
-    borderRadius: 40,
-    flexDirection: 'row',
-    gap: 8,
-    padding: 8,
+  infoText: {
+    color: colors.common.black,
+    marginHorizontal: dimensions[5],
+    marginTop: 80,
+    textAlign: 'center',
   },
   ringView: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
   },
-  superlikeWrapper: {
-    flexDirection: 'row',
-    gap: dimensions[3],
-    justifyContent: 'center',
+  supervibeBalance: {
+    alignSelf: 'center',
+    backgroundColor: colors.greenShades.matchRecCard,
+    borderRadius: borderRadii.full,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  supervibeWrap: {
+    gap: dimensions[5],
+    marginTop: 'auto',
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
-    width: '100%',
   },
   topHearts: {
     height: dimensions[18],
@@ -75,7 +86,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[10],
+    gap: dimensions[5],
   },
 });
 

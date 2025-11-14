@@ -30,13 +30,15 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     profileID,
     userProfile,
     isPokeProfile = false,
+    showSendMessage = false,
+    onPressSendReply,
   } = route.params;
 
-  const onTapClose = () => {
+  const onTapClose = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -148,6 +150,13 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     },
     [isPokeProfile, field, openCompliment]
   );
+  const onTapSendReply = useCallback(
+    (index: number) => {
+      if (onPressSendReply) onPressSendReply(field, index);
+      onTapClose();
+    },
+    [field, onPressSendReply, onTapClose]
+  );
 
   return (
     <>
@@ -158,8 +167,10 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
           otherUserId={otherUserId}
           section={field}
           showCompliment={matchType === 'pending' && !isPokeProfile}
+          showSendMessage={showSendMessage}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       </View>
       <BottomSheet ref={aiComplimentGuideSheetRef}>
@@ -182,6 +193,8 @@ const RenderedFieldList = ({
   showCompliment,
   onTapCompliment,
   otherUserId,
+  showSendMessage,
+  onTapSendReply,
 }: RenderedComponentProps) => {
   let componentToRender: ReactNode = null;
 
@@ -191,11 +204,13 @@ const RenderedFieldList = ({
         <Bingelist
           index={index}
           showCompliment={showCompliment}
+          showSendMessage={showSendMessage}
           bingeList={data?.otherUserProfile.watchlist.map(
             (item) => item.thumbnailUrl
           )}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       );
       break;
@@ -205,8 +220,10 @@ const RenderedFieldList = ({
           index={index}
           playlist={data?.otherUserProfile.artists}
           showCompliment={showCompliment}
+          showSendMessage={showSendMessage}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       );
       break;
@@ -216,8 +233,10 @@ const RenderedFieldList = ({
           index={index}
           povDetails={data?.matchCompatibility.pov}
           showCompliment={showCompliment}
+          showSendMessage={showSendMessage}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       );
       break;
@@ -227,8 +246,10 @@ const RenderedFieldList = ({
           index={index}
           photos={data?.otherUserProfile.userMedia}
           showCompliment={showCompliment}
+          showSendMessage={showSendMessage}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       );
       break;
@@ -239,8 +260,10 @@ const RenderedFieldList = ({
           memes={data?.otherUserProfile.ugcUserData.profileUgcMemes.items}
           otherUserId={otherUserId}
           showCompliment={showCompliment}
+          showSendMessage={showSendMessage}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       );
 
@@ -251,8 +274,10 @@ const RenderedFieldList = ({
           index={index}
           insights={data?.otherUserProfile.userMemeInsights}
           showCompliment={showCompliment}
+          showSendMessage={showSendMessage}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
+          onTapSendReply={onTapSendReply}
         />
       );
       break;

@@ -141,6 +141,7 @@ type PostOnboardingFlowStackParamList = {
     showDeletedModal?: () => void;
     chatIdeaCallback?: () => void;
     otherUserPronoun?: string;
+    onPressSendReply?: (section: SectionType, meta?: { index: number }) => void;
   };
   MatchFeedback: {
     userId: number;
@@ -263,6 +264,8 @@ type PostOnboardingFlowStackParamList = {
     profileID?: number;
     userProfile?: MatchProfile;
     isPokeProfile?: boolean;
+    showSendMessage?: boolean;
+    onPressSendReply?: (section: SectionType, index: number) => void;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   PokeCompliment: {

@@ -45,6 +45,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { USER_CAME_COUNT } from '../Genie/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,6 +64,8 @@ const InputBox = ({
   onShowKeyboard,
   onHideKeyboard,
   prefilledInput,
+  profileSectionReply,
+  onClearProfileSctionReply,
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
@@ -80,6 +83,12 @@ const InputBox = ({
   };
   const textInputRef = useRef<ChatInputboxRef>(null);
   const { data } = usePopulateChatInputQuery();
+
+  const [profileSectionReplyInfo, setProfileSectionReplyInfo] =
+    useState(profileSectionReply);
+  useEffect(() => {
+    setProfileSectionReplyInfo(profileSectionReply);
+  }, [profileSectionReply]);
 
   const { data: featureDetails } = useChatAssistantDetailsQuery();
 
@@ -130,6 +139,7 @@ const InputBox = ({
   const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
     onMutate: clearReply,
   });
+
   const sendMessage = (messageText: string) => {
     if (
       hasReply &&
@@ -270,6 +280,7 @@ const InputBox = ({
     removeNudge();
     onPressChatAssistant?.();
   }, [onPressChatAssistant, removeNudge]);
+
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
       <ChatInputBoxReplyTag
@@ -280,6 +291,19 @@ const InputBox = ({
       <View style={styles.divider} />
     </View>
   ) : null;
+
+  const renderedProfileSectionReply =
+    !hasReply && profileSectionReplyInfo ? (
+      <View style={styles.replyAndDividerWrapper}>
+        <ChatProfileSctionReplyCard
+          mediaUrl={profileSectionReplyInfo.mediaUrl}
+          section={profileSectionReplyInfo.section}
+          onClear={onClearProfileSctionReply}
+        />
+        <View style={styles.divider} />
+      </View>
+    ) : null;
+
   useEffect(() => {
     if (showNudge) {
       AnalyticsManager.logEvent({
@@ -319,6 +343,7 @@ const InputBox = ({
         onSend={sendMessage}
       >
         {renderedReplyTag}
+        {renderedProfileSectionReply}
       </ChatInputBox>
       <Show
         when={

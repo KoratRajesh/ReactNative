@@ -1,3 +1,4 @@
+import { SectionType } from '@api/v1';
 import type {
   ChatRoom,
   MediaMessage,
@@ -21,6 +22,8 @@ export interface Props {
   onShowKeyboard?: () => void;
   onHideKeyboard?: () => void;
   prefilledInput?: string;
+  profileSectionReply?: { section: SectionType; mediaUrl?: string };
+  onClearProfileSctionReply: () => void;
 }
 
 export interface GifSendButtonProps extends Props {
