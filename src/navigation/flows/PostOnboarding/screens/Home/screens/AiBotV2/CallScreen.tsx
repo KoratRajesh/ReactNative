@@ -539,7 +539,7 @@ const CallScreenContent = () => {
       start={CALL_SCREEN_LINEAR_GRADIENT_PROPS.start}
       style={{
         flex: 1,
-        paddingTop: top,
+        paddingTop: Math.max(top, 60),
         paddingBottom: bottom,
       }}
     >
@@ -583,8 +583,8 @@ const CallScreenContent = () => {
         <FastImage
           source={{ uri: selectedAgent.personaImage }}
           style={{
-            width: 100,
-            height: 100,
+            width: 108,
+            height: 108,
             borderRadius: borderRadii.full,
           }}
         />
@@ -595,11 +595,11 @@ const CallScreenContent = () => {
             backgroundColor: colors.typography.vampireBlack,
             padding: dimensions[4],
             borderRadius: borderRadii.md,
-            marginTop: dimensions[6],
+            marginTop: dimensions[5],
             marginHorizontal: dimensions[4],
           }}
         >
-          <StyledText style={{ color: colors.common.white }} variant="b1-m">
+          <StyledText style={{ color: colors.common.white }} variant="b2-m">
             {subtitle}
           </StyledText>
         </View>
@@ -614,12 +614,14 @@ const CallScreenContent = () => {
           right: 0,
         }}
       >
-        <StyledText
-          style={{ color: colors.common.white, textAlign: 'center' }}
-          variant={'b-ultra'}
-        >
-          {getCallStatusText(conversation.status)}
-        </StyledText>
+        {!conversation.isSpeaking && (
+          <StyledText
+            style={{ color: colors.common.white, textAlign: 'center' }}
+            variant={'b-ultra'}
+          >
+            {getCallStatusText(conversation.status)}
+          </StyledText>
+        )}
         <View
           style={{
             flexDirection: 'row',
@@ -640,7 +642,7 @@ const CallScreenContent = () => {
               onPress={toggleMicrophone}
             >
               <MikeOff
-                color={colors.semantics.cinnamonRed}
+                color={colors.semantics.cinnamonRedRed_1}
                 size={dimensions[6]}
               />
             </TouchableOpacity>
@@ -693,7 +695,7 @@ const CallScreenContent = () => {
             onPress={navigation.goBack}
           >
             <CallIcon
-              color={colors.semantics.cinnamonRed}
+              color={colors.semantics.cinnamonRedRed_1}
               size={dimensions[6]}
             />
           </TouchableOpacity>

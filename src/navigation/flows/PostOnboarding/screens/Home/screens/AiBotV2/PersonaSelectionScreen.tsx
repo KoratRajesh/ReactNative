@@ -207,7 +207,7 @@ const PersonaSelectionScreen = () => {
       <Pressable
         key={index.toString()}
         style={styles.carouselItemPressable}
-        onPress={handleChatting}
+        onPress={() => handleChatting(index)}
       >
         <View style={styles.carouselItemInner}>
           <View style={styles.personaImageBorder}>
@@ -290,12 +290,19 @@ const PersonaSelectionScreen = () => {
       </Pressable>
     );
   };
-  const handleChatting = useCallback(() => {
-    navigation.navigate('ChatScreen', {
-      chatroomId: '',
-      selectedAgentIndex: selectedAgentIndex,
-    });
-  }, [navigation, selectedAgentIndex]);
+  const handleChatting = useCallback(
+    (index?: number) => {
+      if (!!index && index >= 0 && index !== selectedAgentIndex) {
+        carouselRef.current?.scrollTo({ index, animated: true });
+        return;
+      }
+      navigation.navigate('ChatScreen', {
+        chatroomId: '',
+        selectedAgentIndex: selectedAgentIndex,
+      });
+    },
+    [navigation, selectedAgentIndex]
+  );
   const handleCalling = useCallback(() => {
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,

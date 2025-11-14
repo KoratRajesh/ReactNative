@@ -6,28 +6,6 @@ import {
   Persona,
 } from '@api/v1/ai-bot/types';
 import {
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  FlatList,
-  GestureResponderEvent,
-  Image,
-  ImageBackground,
-  Keyboard,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AnimatedView,
-  ChatGestureDetector,
-  KeyboardAdjustableFrame,
-} from '../../../ChatMessages/components';
-import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
@@ -40,19 +18,10 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { FeedbackBottomSheet, ThinkingLottie } from './components';
 import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
@@ -63,20 +32,60 @@ import {
   useUpdateLastReadTimeMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  FlatList,
+  GestureResponderEvent,
+  Image,
+  ImageBackground,
+  Keyboard,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
+import {
+  AnimatedView,
+  ChatGestureDetector,
+  KeyboardAdjustableFrame,
+} from '../../../ChatMessages/components';
+import { FeedbackBottomSheet, ThinkingLottie } from './components';
 
-import { AIBotV2StackParamList } from './types';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import Toast from 'react-native-toast-message';
-import { categorizeTimeDifference } from './utils';
 import firestore from '@react-native-firebase/firestore';
-import { styles } from './styles';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
+import { categorizeTimeDifference } from './utils';
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 const ChatScreen = () => {
   const { data: suggestions } = useAIBotV2SuggestionsQuery({});
   const { data: userData } = useUserDetailsQuery({});
@@ -155,11 +164,29 @@ const ChatScreen = () => {
       return () => unsubscribe();
     }
   }, [chatroomId, conversationId, refetch]);
+  const prevMessagesLength = useRef(0);
 
   const messageData = useMemo(() => {
     if (!messagesData?.pages) return [];
     return messagesData.pages.flat();
   }, [messagesData]);
+  // Trigger smooth animation when new messages are added
+  useEffect(() => {
+    const currentLength = messageData.length;
+    if (currentLength > prevMessagesLength.current) {
+      LayoutAnimation.configureNext({
+        duration: 300,
+        create: {
+          type: LayoutAnimation.Types.easeInEaseOut,
+          property: LayoutAnimation.Properties.opacity,
+        },
+        update: {
+          type: LayoutAnimation.Types.easeInEaseOut,
+        },
+      });
+    }
+    prevMessagesLength.current = currentLength;
+  }, [lastMessageDetails, messageData.length, selfId]);
   const readTimeUpdateTimeout = useRef<number | null>(null);
   useEffect(() => {
     if (!chatroomId) {
@@ -197,6 +224,7 @@ const ChatScreen = () => {
         type: 'feedbackToast',
         text1: 'Voice chat ended',
         text2: 'How was the experience?',
+        visibilityTime: 100000,
         props: {
           onDislikePress: () => {
             feedbackBottomSheetRef.current?.present();
@@ -348,7 +376,11 @@ const ChatScreen = () => {
     setParentMessage(null);
   }, []);
   const flatListRef = useRef<FlatList<AIBotV2Message>>(null);
-
+  const handleCalling = useCallback(() => {
+    navigation.navigate('CallScreen', {
+      selectedAgentIndex: selectedAgentIndex,
+    });
+  }, [navigation, selectedAgentIndex]);
   useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -485,12 +517,14 @@ const ChatScreen = () => {
           />
           <FooterComponent
             chatroomId={chatroomId ?? ''}
+            handleCalling={handleCalling}
             parentMessage={parentMessage}
             removeParentMessage={removeParentMessage}
             selectedAgent={selectedAgent}
             suggestionList={suggestionList}
             isCallingEnabled={
-              selectedAgent?.voiceAgentDetails?.voiceEnabled ?? false
+              selectedAgent?.voiceAgentDetails?.voiceEnabled ||
+              selectedAgent?.voiceAgentDetails?.voiceAgentId
             }
           />
         </ImageBackground>
@@ -507,6 +541,12 @@ const ChatScreen = () => {
           title="Share your feedback"
           titleVariant={'h4'}
           onSubmit={submitCustomFeedback}
+          onBackPress={() => {
+            piAccuracyFeedbackSheetRef.current?.dismiss();
+            setTimeout(() => {
+              feedbackBottomSheetRef.current?.present();
+            }, 1000);
+          }}
         />
       </BottomSheet>
     </View>
@@ -524,6 +564,7 @@ const FooterComponent = React.memo(
     selectedAgent,
     parentMessage,
     removeParentMessage,
+    handleCalling,
   }: {
     suggestionList: string[];
     isCallingEnabled: boolean;
@@ -531,6 +572,7 @@ const FooterComponent = React.memo(
     selectedAgent: Persona;
     parentMessage: AIBotV2Message | null;
     removeParentMessage: () => void;
+    handleCalling: () => void;
   }) => {
     const { mutate: sendMessageMutation } = useAIBotV2SendMutations({});
     const { data: userData } = useUserDetailsQuery({});
@@ -721,7 +763,7 @@ const FooterComponent = React.memo(
     const handleChangeChatMessage = useCallback((text: string) => {
       setChatMessage(text);
     }, []);
-    const handleCalling = useCallback(() => {}, []);
+
     const handleStartChatting = useCallback(() => {
       setStartChatting(true);
       setTimeout(() => {
@@ -767,33 +809,36 @@ const FooterComponent = React.memo(
         userId,
       ]
     );
-    const sendTextMessage = useCallback(() => {
-      const messagePayload = getMessagePayload(chatMessage);
-      if (messagePayload) {
-        sendMessageMutation({ message: messagePayload });
-        setChatMessage('');
-        setTimeout(() => {
-          textInputRef.current?.clear();
-        }, 500);
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.AIChat,
-          eventName: 'Message Sent',
-          properties: {
-            chatroom_id: chatroomId ?? '',
-            persona_id: selectedAgent?.personaId ?? '',
-            message: messagePayload,
-          },
-        });
-        removeParentMessage();
-      }
-    }, [
-      chatMessage,
-      chatroomId,
-      getMessagePayload,
-      removeParentMessage,
-      selectedAgent?.personaId,
-      sendMessageMutation,
-    ]);
+    const sendTextMessage = useCallback(
+      (text?: string) => {
+        const messagePayload = getMessagePayload(text ?? chatMessage);
+        if (messagePayload) {
+          sendMessageMutation({ message: messagePayload });
+          setChatMessage('');
+          setTimeout(() => {
+            textInputRef.current?.clear();
+          }, 500);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIChat,
+            eventName: 'Message Sent',
+            properties: {
+              chatroom_id: chatroomId ?? '',
+              persona_id: selectedAgent?.personaId ?? '',
+              message: messagePayload,
+            },
+          });
+          removeParentMessage();
+        }
+      },
+      [
+        chatMessage,
+        chatroomId,
+        getMessagePayload,
+        removeParentMessage,
+        selectedAgent?.personaId,
+        sendMessageMutation,
+      ]
+    );
     useEffect(() => {
       if (parentMessage?.content?.text) {
         setStartChatting(true);
@@ -821,14 +866,7 @@ const FooterComponent = React.memo(
                   key={index.toString() + suggestion}
                   style={styles.suggestionChip}
                   onPress={() => {
-                    setStartChatting(true);
-                    setTimeout(() => {
-                      textInputRef.current?.setNativeProps({
-                        text: suggestion.trim() ?? '',
-                      });
-                      setChatMessage(suggestion.trim() ?? '');
-                      textInputRef.current?.focus();
-                    }, 500);
+                    sendTextMessage(suggestion);
                   }}
                 >
                   <StyledText style={styles.suggestionChipText} variant="c1-m">

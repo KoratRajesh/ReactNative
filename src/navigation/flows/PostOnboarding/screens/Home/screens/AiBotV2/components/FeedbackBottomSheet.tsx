@@ -42,7 +42,11 @@ const FeedbackBottomSheet = React.memo(
                     alignItems: 'center',
                   }}
                   onPress={() => {
-                    console.log(item, selectedItems);
+                    if (item === 'Other') {
+                      onSubmitFeedback(['Other']);
+                      setSelectedItems([]);
+                      return;
+                    }
                     if (selectedItems.includes(item)) {
                       setSelectedItems(
                         selectedItems.filter((_item) => _item !== item)
