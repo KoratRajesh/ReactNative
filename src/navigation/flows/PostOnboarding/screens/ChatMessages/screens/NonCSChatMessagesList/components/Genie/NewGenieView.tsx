@@ -103,6 +103,7 @@ if (
 const NewGenieView = forwardRef<
   {
     getMessages: () => Message[];
+    onActionSelected: (type: ActionType) => void;
   },
   NewGenieViewProps
 >(
@@ -127,6 +128,7 @@ const NewGenieView = forwardRef<
 
     useImperativeHandle(ref, () => ({
       getMessages: () => aiMessages?.pages?.flat() || [],
+      onActionSelected: onActionSelected,
     }));
 
     const { data: fullOtherUserData } = useOtherUserDetailsQuery({

@@ -2,86 +2,9 @@ import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  CenterModal,
-  LoadingModal,
-  MenuHorizontalIcon,
-  ScreenFrame,
-  SettingsIcon,
-  Show,
-  StyledText,
-  TimerIcon,
-  TopNavIconButton,
-} from '@components';
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  constants,
-  dimensions,
-} from '@foundation';
-import {
-  useActivateChatroomReadReceiptMutation,
-  useAIChatAssistantMessagesQuery,
-  useAppAssets,
-  useArchiveChatRoomMutation,
-  useAskAssistantMutation,
-  useBlockUserMutation,
-  useChatMessagesQuery,
-  useChatRoomDetailsQuery,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useHideReadReceiptContainerMutation,
-  useIgnoreCatfishMutation,
-  useInitDataMutation,
-  useOtherUserDetailsQuery,
-  useSendSwiggyValentineRewardsMessage,
-  useUpdateLastReadTimeMutation,
-  useWeMetMutation,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  MetFeedbackSheet,
-  NotMetSheet,
-  PauseAccountSheet,
-  ReportProfileSheets,
-  WeMetQuestionSheet,
-} from '@navigation/flows/Common';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { Message as ChatMessage, ChatRoomUser } from '@types';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Alert,
-  BackHandler,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Platform,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
-  KeyboardAdjustableFrame,
-  MessagesPageHeader,
-  TapToRevealSheet,
-} from '../../components';
-import {
-  ActivateReadReceiptsModal,
   AIAssistantResponseBottomSheet,
+  ActivateReadReceiptsModal,
+  AskAIChatNudge,
   CoachBottomSheet,
   DateSafetyModal,
   DeletedBottomMenuSheetContent,
@@ -98,18 +21,98 @@ import {
   WeMetGuide,
 } from './components';
 import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  CenterModal,
+  LoadingModal,
+  MenuHorizontalIcon,
+  ScreenFrame,
+  SettingsIcon,
+  Show,
+  StyledText,
+  TimerIcon,
+  TopNavIconButton,
+} from '@components';
+import { Message as ChatMessage, ChatRoomUser } from '@types';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+  TapToRevealSheet,
+} from '../../components';
+import {
   LONG_PRESS_LOTTIE_URI,
   SHOW_COPILOT_VIEW_KEY,
   USER_CAME_COUNT,
 } from './components/Genie/constants';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  ReportProfileSheets,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
 import PagerView, {
   PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  constants,
+  dimensions,
+} from '@foundation';
+import {
+  useAIChatAssistantMessagesQuery,
+  useActivateChatroomReadReceiptMutation,
+  useAppAssets,
+  useArchiveChatRoomMutation,
+  useAskAssistantMutation,
+  useBlockUserMutation,
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useHideReadReceiptContainerMutation,
+  useIgnoreCatfishMutation,
+  useInitDataMutation,
+  useOtherUserDetailsQuery,
+  useSendSwiggyValentineRewardsMessage,
+  useUpdateLastReadTimeMutation,
+  useWeMetMutation,
+} from '@hooks';
+
 import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
+import { ActionType } from './components/Genie/types';
 import AnimatedLottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
+import Clipboard from '@react-native-clipboard/clipboard';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -191,7 +194,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       return true;
     },
   });
-  const newGenieViewRef = useRef<{ getMessages: () => unknown }>(null);
+  const newGenieViewRef = useRef<{
+    getMessages: () => unknown;
+    onActionSelected: (type: ActionType) => void;
+  }>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -1409,6 +1415,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     msLeft,
   ]);
 
+  const showGineeAi = useMemo(() => {
+    const isDeleted =
+      (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
+    return data?.lastMessageDetails === null && !isDeleted;
+  }, [
+    data?.invisibleToUserIds?.length,
+    data?.isClosed,
+    data?.lastMessageDetails,
+  ]);
+
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();
     pickupLineBottomSheetRef.current?.present();
@@ -1786,8 +1802,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           navigateToCsChatroom={navigateToCsChatroom}
                         />
                       </Show>
+                      <Show when={showGineeAi}>
+                        <AskAIChatNudge
+                          pronoun={getPossessivePronoun()}
+                          onPressSuggetion={(type: ActionType) => {
+                            newGenieViewRef.current?.onActionSelected(type);
+                            pagerRef.current?.setPage(1);
+                          }}
+                        />
+                      </Show>
                       <InputBox
                         chatRoomId={chatRoomId}
+                        hideAIAssistant={showGineeAi}
                         prefilledInput={prefilledInput}
                         scrollToBottom={scrollToBottom}
                         selfUserId={selfUserId}
