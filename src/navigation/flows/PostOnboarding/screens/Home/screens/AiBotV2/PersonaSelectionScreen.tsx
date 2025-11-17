@@ -12,8 +12,9 @@ import { useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { AnalyticsManager, EventEnum } from '@managers';
 import firestore from '@react-native-firebase/firestore';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { primitiveStorage } from '@storage';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
@@ -38,6 +39,7 @@ import {
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Path, Svg } from 'react-native-svg';
 import { LoaderModal } from '../../components';
+import { RECENTLY_CALLED_KEY } from './constants';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 
@@ -202,12 +204,46 @@ const PersonaSelectionScreen = () => {
     );
     return currentChatroom?.last_message_details;
   }, [allChatrooms, personaScreenData, selectedAgentIndex]);
+  const [isRecentlyCalled, setIsRecentlyCalled] = useState<boolean>(false);
+
+  const updateIsRecentlyCalled = useCallback(() => {
+    const voiceAgentId =
+      personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails?.voiceAgentId;
+    if (voiceAgentId) {
+      const recentlyCalled = primitiveStorage.getBoolean(
+        RECENTLY_CALLED_KEY + '_' + voiceAgentId
+      );
+      setIsRecentlyCalled(recentlyCalled === true);
+    } else {
+      setIsRecentlyCalled(false);
+    }
+  }, [personaScreenData, selectedAgentIndex]);
+
+  useEffect(() => {
+    updateIsRecentlyCalled();
+  }, [updateIsRecentlyCalled]);
+
+  useFocusEffect(
+    useCallback(() => {
+      updateIsRecentlyCalled();
+    }, [updateIsRecentlyCalled])
+  );
   const renderItem = ({ item, index }: { item: Persona; index: number }) => {
     return (
       <Pressable
         key={index.toString()}
         style={styles.carouselItemPressable}
-        onPress={() => handleChatting(index)}
+        onPress={() => {
+          handleChatting(index);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Persona Card Clicked',
+            properties: {
+              persona_id: item.personaId,
+              type: 'card',
+            },
+          });
+        }}
       >
         <View style={styles.carouselItemInner}>
           <View style={styles.personaImageBorder}>
@@ -230,53 +266,64 @@ const PersonaSelectionScreen = () => {
             />
           </View>
         </View>
-        {!!currentLastMessage &&
-          !!pendingSeenUser &&
-          index === selectedAgentIndex && (
-            <View
-              style={[
-                styles.lastMessageBadge,
-                {
-                  backgroundColor:
-                    Platform.OS === 'ios'
-                      ? colors.common.whiteLight
-                      : colors.common.whiteLightAndroid,
-                },
-              ]}
-            >
-              {Platform.OS === 'ios' && (
-                <BlurView
-                  blurReductionFactor={10}
-                  experimentalBlurMethod="dimezisBlurView"
-                  intensity={10}
-                  style={styles.blurViewStyle}
-                />
-              )}
-              {currentLastMessage.created_at >
-                pendingSeenUser?.last_read_time &&
-              currentLastMessage?.sender === 0 ? (
-                <View style={styles.newMessageContainer}>
-                  <View style={styles.newMessageContentRow}>
-                    <FastImage
-                      source={require('@images/chat-screen/chat-icon-blue.webp')}
-                      style={styles.chatIconBlue}
-                    />
-                    <StyledText
-                      numberOfLines={1}
-                      style={styles.newMessageText}
-                      variant="b2-m"
-                    >
-                      {' '}
-                      {currentLastMessage?.content?.text ?? ''}
-                    </StyledText>
-                  </View>
-                  <View style={styles.replyButtonBadge}>
-                    <StyledText style={styles.replyButtonText} variant="c1-m">
-                      Reply
-                    </StyledText>
-                  </View>
+        {!!(
+          (!!currentLastMessage &&
+            !!pendingSeenUser &&
+            index === selectedAgentIndex) ||
+          (isRecentlyCalled && index === selectedAgentIndex)
+        ) && (
+          <View
+            style={[
+              styles.lastMessageBadge,
+              {
+                backgroundColor:
+                  Platform.OS === 'ios'
+                    ? colors.common.whiteLight
+                    : colors.common.whiteLightAndroid,
+              },
+            ]}
+          >
+            {Platform.OS === 'ios' && (
+              <BlurView
+                blurReductionFactor={10}
+                experimentalBlurMethod="dimezisBlurView"
+                intensity={10}
+                style={styles.blurViewStyle}
+              />
+            )}
+            {currentLastMessage?.created_at > pendingSeenUser?.last_read_time &&
+            currentLastMessage?.sender === 0 ? (
+              <View style={styles.newMessageContainer}>
+                <View style={styles.newMessageContentRow}>
+                  <FastImage
+                    source={require('@images/chat-screen/chat-icon-blue.webp')}
+                    style={styles.chatIconBlue}
+                  />
+                  <StyledText
+                    numberOfLines={1}
+                    style={styles.newMessageText}
+                    variant="b2-m"
+                  >
+                    {' '}
+                    {currentLastMessage?.content?.text ?? ''}
+                  </StyledText>
                 </View>
-              ) : (
+                <View style={styles.replyButtonBadge}>
+                  <StyledText style={styles.replyButtonText} variant="c1-m">
+                    Reply
+                  </StyledText>
+                </View>
+              </View>
+            ) : isRecentlyCalled ? (
+              <>
+                <ChatIcon color={colors.common.white} />
+                <StyledText style={styles.recentlyTalkedText} variant="b2-m">
+                  {' '}
+                  Recently called
+                </StyledText>
+              </>
+            ) : (
+              !!currentLastMessage && (
                 <>
                   <ChatIcon color={colors.common.white} />
                   <StyledText style={styles.recentlyTalkedText} variant="b2-m">
@@ -284,9 +331,10 @@ const PersonaSelectionScreen = () => {
                     Recently talked
                   </StyledText>
                 </>
-              )}
-            </View>
-          )}
+              )
+            )}
+          </View>
+        )}
       </Pressable>
     );
   };

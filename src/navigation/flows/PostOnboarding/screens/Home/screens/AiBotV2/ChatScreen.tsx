@@ -149,7 +149,6 @@ const ChatScreen = () => {
           if (snapshot.exists()) {
             const data = snapshot.data();
             if (data) {
-              console.log('>>before', data);
               setLastMessageDetails(data.last_message_details);
               if (conversationId !== data.current_conversation_id) {
                 setConversationId(data.current_conversation_id);
@@ -224,16 +223,42 @@ const ChatScreen = () => {
   }, [chatroomId, selectedAgent?.personaId]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Voice Chat Feedback Nudge Appeared',
+        properties: {
+          persona_id: selectedAgent?.personaId ?? '',
+          chatroom_id: chatroomId ?? '',
+        },
+      });
       Toast.show({
         type: 'feedbackToast',
         text1: 'Voice chat ended',
         text2: 'How was the experience?',
         props: {
           onDislikePress: () => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.AIBotV2,
+              eventName: 'Voice Chat Feedback Nudge Clicked',
+              properties: {
+                persona_id: selectedAgent?.personaId ?? '',
+                chatroom_id: chatroomId ?? '',
+                option: 'dislike',
+              },
+            });
             feedbackBottomSheetRef.current?.present();
             Toast.hide();
           },
           onLikePress: () => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.AIBotV2,
+              eventName: 'Voice Chat Feedback Nudge Clicked',
+              properties: {
+                persona_id: selectedAgent?.personaId ?? '',
+                chatroom_id: chatroomId ?? '',
+                option: 'like',
+              },
+            });
             Toast.hide();
           },
         },
@@ -244,33 +269,54 @@ const ChatScreen = () => {
         EventRegister.rm(listener);
       }
     };
-  }, []);
+  }, [chatroomId, selectedAgent?.personaId]);
 
-  const handleSubmitFeedback = useCallback((feedbacks: string[]) => {
-    if (feedbacks.length === 1 && feedbacks[0] === 'Other') {
-      setTimeout(() => {
-        piAccuracyFeedbackSheetRef.current?.present();
-      }, 1000);
-    } else {
+  const handleSubmitFeedback = useCallback(
+    (feedbacks: string[]) => {
+      if (feedbacks.length === 1 && feedbacks[0] === 'Other') {
+        setTimeout(() => {
+          piAccuracyFeedbackSheetRef.current?.present();
+        }, 1000);
+      } else {
+        Toast.show({
+          type: 'successToast',
+          text1: `Feedback submitted!`,
+          text2: 'Thanks for helping us improve',
+        });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIBotV2,
+          eventName: 'Voice Chat Feedback Submitted',
+          properties: {
+            persona_id: selectedAgent?.personaId ?? '',
+            chatroom_id: chatroomId ?? '',
+            reasons: feedbacks,
+          },
+        });
+      }
+      feedbackBottomSheetRef.current?.dismiss();
+    },
+    [chatroomId, selectedAgent?.personaId]
+  );
+  const submitCustomFeedback = useCallback(
+    (feedback: string) => {
+      piAccuracyFeedbackSheetRef.current?.dismiss();
       Toast.show({
         type: 'successToast',
         text1: `Feedback submitted!`,
         text2: 'Thanks for helping us improve',
       });
-      //todo amir send feeedback to mix pannel
-    }
-    feedbackBottomSheetRef.current?.dismiss();
-  }, []);
-  const submitCustomFeedback = useCallback((feedback: string) => {
-    piAccuracyFeedbackSheetRef.current?.dismiss();
-    Toast.show({
-      type: 'successToast',
-      text1: `Feedback submitted!`,
-      text2: 'Thanks for helping us improve',
-    });
-    console.log('feedbck', feedback);
-    //todo amir send feedback to mix pannel
-  }, []);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Voice Chat Feedback Submitted',
+        properties: {
+          persona_id: selectedAgent?.personaId ?? '',
+          chatroom_id: chatroomId ?? '',
+          reasons: feedback,
+        },
+      });
+    },
+    [chatroomId, selectedAgent?.personaId]
+  );
   const onSwipe = useCallback((message: AIBotV2Message) => {
     setParentMessage(message);
   }, []);
@@ -813,7 +859,7 @@ const FooterComponent = React.memo(
       ]
     );
     const sendTextMessage = useCallback(
-      (text?: string) => {
+      (text: string) => {
         const messagePayload = getMessagePayload(text ?? chatMessage);
         if (messagePayload) {
           sendMessageMutation({ message: messagePayload });
@@ -908,7 +954,18 @@ const FooterComponent = React.memo(
               textColor={colors.typography.tDisabled}
               variant={'white'}
               wrapperStyle={styles.askButtonBorder}
-              onPress={handleStartChatting}
+              onPress={() => {
+                handleStartChatting();
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.AIBotV2,
+                  eventName: 'Chat Screen Quick Action Button',
+                  properties: {
+                    persona_id: selectedAgent?.personaId ?? '',
+                    chatroom_id: chatroomId ?? '',
+                    type: 'chat',
+                  },
+                });
+              }}
             />
             {!!isCallingEnabled && (
               <>
@@ -924,7 +981,18 @@ const FooterComponent = React.memo(
                       style={styles.callButtonImage}
                     />
                   }
-                  onPress={handleCalling}
+                  onPress={() => {
+                    handleCalling();
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.AIBotV2,
+                      eventName: 'Chat Screen Quick Action Button',
+                      properties: {
+                        persona_id: selectedAgent?.personaId ?? '',
+                        chatroom_id: chatroomId ?? '',
+                        type: 'call',
+                      },
+                    });
+                  }}
                 />
               </>
             )}
@@ -1007,7 +1075,7 @@ const FooterComponent = React.memo(
                     <Pressable
                       hitSlop={dimensions[2]}
                       style={styles.sendButtonInner}
-                      onPress={sendTextMessage}
+                      onPress={() => sendTextMessage(chatMessage)}
                     >
                       <FastImage
                         source={require('@images/chat-screen/sendbutton.webp')}
@@ -1026,7 +1094,18 @@ const FooterComponent = React.memo(
                 >
                   <TouchableOpacity
                     style={styles.callButtonAnimated}
-                    onPress={handleCalling}
+                    onPress={() => {
+                      handleCalling();
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.AIBotV2,
+                        eventName: 'Chat Screen Call CTA',
+                        properties: {
+                          persona_id: selectedAgent?.personaId ?? '',
+                          chatroom_id: chatroomId ?? '',
+                          type: 'call',
+                        },
+                      });
+                    }}
                   >
                     <Image
                       source={require('@images/invite-crush/call.webp')}

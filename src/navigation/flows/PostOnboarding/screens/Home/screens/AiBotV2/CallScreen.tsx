@@ -5,13 +5,24 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
 import { useAIBotV2Personas } from '@hooks';
 import { useSound } from '@hooks/useSound';
+import { AnalyticsManager, EventEnum } from '@managers';
+import NetInfo from '@react-native-community/netinfo';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { primitiveStorage } from '@storage';
 import { Audio } from 'expo-av';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Platform, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  AppState,
+  AppStateStatus,
+  Linking,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TwoLineStreamingText } from './components';
@@ -19,6 +30,7 @@ import {
   CALL_ENDED_FEEDBACK_TOAST_EVENT,
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
   LISTNING_LOTTIE,
+  RECENTLY_CALLED_KEY,
   SPEAKING_LOTTIE,
 } from './constants';
 import { AIBotV2StackParamList } from './types';
@@ -85,6 +97,10 @@ const CallTimer = React.memo(
 CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
+  const [isInternetReachable, setIsInternetReachable] = useState(true);
+  const [appState, setAppState] = useState<AppStateStatus>('active');
+  const prevAppStateRef = useRef<AppStateStatus>('active');
+  const isConnectedAtleastOnceRef = useRef(false);
   const [subtitle, setSubtitle] = useState('');
   const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
@@ -100,7 +116,7 @@ const CallScreenContent = () => {
   const selectedAgent = personaScreenData[selectedAgentIndex];
   const hasShownAlert = useRef(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
-  const { play, stop } = useSound();
+  const { play, stop } = useSound({ enabled: isInternetReachable });
   const handleAgentMessage = useCallback((fullText: string) => {
     if (subtitleTimeoutRef.current) {
       clearTimeout(subtitleTimeoutRef.current);
@@ -157,7 +173,6 @@ const CallScreenContent = () => {
     sessionStarted = false;
     setIsMicMuted(false);
   }, []);
-
   const onMessage = useCallback(
     (props: { message: string; source: 'user' | 'ai' }) => {
       if (props.source === 'ai') {
@@ -246,6 +261,24 @@ const CallScreenContent = () => {
       console.log('>>onAgentChatResponsePart', props);
     },
   });
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      setAppState(state);
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+  useEffect(() => {
+    const internetListener = NetInfo.addEventListener((state) => {
+      if (state.isInternetReachable === false) {
+        setIsInternetReachable(false);
+      } else {
+        setIsInternetReachable(true);
+      }
+    });
+    return internetListener;
+  }, []);
   const sessionStartedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isConnectedSoundPlayedRef = useRef(false);
   useEffect(() => {
@@ -255,9 +288,24 @@ const CallScreenContent = () => {
           play(connectedSound);
         });
         isConnectedSoundPlayedRef.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIBotV2,
+          eventName: 'Call Connected',
+          properties: {
+            persona_id: selectedAgent?.personaId ?? '',
+            voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+          },
+        });
       }
     }
-  }, [conversation.status, play, stop]);
+  }, [
+    conversation.status,
+    play,
+    selectedAgent?.personaId,
+    selectedAgent.voiceAgentDetails?.voiceAgentId,
+    stop,
+  ]);
+
   useEffect(() => {
     if (sessionStarted) {
       console.log('>>Session already started, skipping');
@@ -268,18 +316,20 @@ const CallScreenContent = () => {
       try {
         const { status: existingStatus } = await Audio.getPermissionsAsync();
 
-        let finalStatus = existingStatus;
-
-        if (existingStatus !== 'granted') {
-          const { status } = await Audio.requestPermissionsAsync();
-          finalStatus = status;
-        }
-
+        const finalStatus = existingStatus;
         if (finalStatus === 'granted') {
-          console.log('Microphone permission granted');
           sessionStarted = true;
           await conversation.startSession({
             agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+          });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Microphone permission granted',
+            properties: {
+              persona_id: selectedAgent?.personaId ?? '',
+              voice_agent_id:
+                selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+            },
           });
         } else {
           if (!hasShownAlert.current) {
@@ -290,6 +340,7 @@ const CallScreenContent = () => {
       } catch (error) {
         console.error('Error requesting microphone permission:', error);
         sessionStarted = false;
+        showPermissionDeniedAlert();
       }
     };
 
@@ -325,7 +376,12 @@ const CallScreenContent = () => {
       clearTimeout(sessionStartedRef.current);
     }
     sessionStartedRef.current = setTimeout(() => {
-      requestMicrophonePermission();
+      if (isInternetReachable) {
+        requestMicrophonePermission();
+      } else {
+        sessionStarted = false;
+        conversation.endSession();
+      }
     }, 1000);
     return () => {
       if (sessionStartedRef.current) {
@@ -333,18 +389,62 @@ const CallScreenContent = () => {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isInternetReachable]);
+
+  useEffect(() => {
+    const prevAppState = prevAppStateRef.current;
+    const isTransitioningToActive =
+      prevAppState !== 'active' && appState === 'active';
+
+    if (isTransitioningToActive) {
+      conversation.setMicMuted(false);
+      conversation.startSession({
+        agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+      });
+    } else if (appState !== 'active') {
+      conversation.setMicMuted(true);
+      conversation.endSession();
+    }
+
+    prevAppStateRef.current = appState;
+  }, [appState, conversation, selectedAgent?.voiceAgentDetails?.voiceAgentId]);
   const handleCleanupBeforeRemove = useCallback(async () => {
     try {
       if (subtitleTimeoutRef.current) {
         clearTimeout(subtitleTimeoutRef.current);
       }
       conversation.endSession();
-      EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
+      if (isConnectedAtleastOnceRef.current) {
+        EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
+        primitiveStorage.set(
+          RECENTLY_CALLED_KEY +
+            '_' +
+            selectedAgent.voiceAgentDetails?.voiceAgentId,
+          true
+        );
+      }
+      stop();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Disconnect Call',
+        properties: {
+          persona_id: selectedAgent?.personaId ?? '',
+          voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+        },
+      });
     } catch (error) {
-      console.error('>>Error cleaning up before remove:', error);
+      console.error(
+        '>>Error cleaning up before remove:',
+        error,
+        selectedAgent.voiceAgentDetails?.voiceAgentId
+      );
     }
-  }, [conversation]);
+  }, [
+    conversation,
+    stop,
+    selectedAgent?.personaId,
+    selectedAgent.voiceAgentDetails?.voiceAgentId,
+  ]);
   useEffect(() => {
     const unsubscribe = navigation.addListener(
       'beforeRemove',
@@ -396,8 +496,10 @@ const CallScreenContent = () => {
     }
   }, [conversation, isMicMuted]);
   useEffect(() => {
-    console.log('>>effect');
-  }, []);
+    if (conversation.status === 'connected') {
+      isConnectedAtleastOnceRef.current = true;
+    }
+  }, [conversation.status]);
   return (
     <LinearGradient
       colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
@@ -532,23 +634,47 @@ const CallScreenContent = () => {
               />
             </TouchableOpacity>
           )}
-          {!!conversation.isSpeaking && (
-            <TouchableOpacity
+          {!isInternetReachable ? (
+            <StyledText
+              variant={'b2-m'}
               style={{
-                borderRadius: borderRadii.md,
-                backgroundColor: colors.background.iconGreyBackground,
-                paddingHorizontal: dimensions[4],
-                paddingVertical: dimensions[2],
+                color: colors.semantics.cinnamonRedRed_1,
+                textAlign: 'center',
               }}
-              onPress={() => conversation.sendUserMessage('stop talking')}
             >
-              <StyledText
-                style={{ color: colors.background.tidalGreen }}
-                variant="b2-m"
+              No internet
+            </StyledText>
+          ) : (
+            !!conversation.isSpeaking && (
+              <TouchableOpacity
+                style={{
+                  borderRadius: borderRadii.md,
+                  backgroundColor: colors.background.iconGreyBackground,
+                  paddingHorizontal: dimensions[4],
+                  paddingVertical: dimensions[2],
+                }}
+                onPress={() => {
+                  conversation.sendUserMessage('stop talking');
+                  setSubtitle('');
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.AIBotV2,
+                    eventName: 'Tap to interrupt',
+                    properties: {
+                      persona_id: selectedAgent?.personaId ?? '',
+                      voice_agent_id:
+                        selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+                    },
+                  });
+                }}
               >
-                {'Tap to interrupt'}
-              </StyledText>
-            </TouchableOpacity>
+                <StyledText
+                  style={{ color: colors.background.tidalGreen }}
+                  variant="b2-m"
+                >
+                  {'Tap to interrupt'}
+                </StyledText>
+              </TouchableOpacity>
+            )
           )}
           <TouchableOpacity
             hitSlop={32}

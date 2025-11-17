@@ -1,10 +1,24 @@
 import { Audio } from 'expo-av';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
-export function useSound() {
+export function useSound({ enabled = true }: { enabled: boolean }) {
   const soundRef = useRef<Audio.Sound | null>(null);
+  const currentSourceRef = useRef<number | null>(null);
+  const isPlayingRef = useRef(false);
 
   const play = async (source: number) => {
+    if (!enabled) {
+      return;
+    }
+    // If the same source is already playing, don't restart it
+    if (
+      soundRef.current &&
+      currentSourceRef.current === source &&
+      isPlayingRef.current
+    ) {
+      return;
+    }
+
     if (soundRef.current) {
       await soundRef.current.stopAsync();
       await soundRef.current.unloadAsync();
@@ -13,13 +27,25 @@ export function useSound() {
 
     const { sound } = await Audio.Sound.createAsync(source);
     soundRef.current = sound;
+    currentSourceRef.current = source;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    isPlayingRef.current = true;
     await sound.playAsync();
+
+    // Reset when playback finishes
+    sound.setOnPlaybackStatusUpdate((status) => {
+      if (status.isLoaded && status.didJustFinish) {
+        isPlayingRef.current = false;
+        currentSourceRef.current = null;
+      }
+    });
   };
 
   const stop = async () => {
     if (soundRef.current) {
       await soundRef.current.stopAsync();
+      isPlayingRef.current = false;
+      currentSourceRef.current = null;
     }
   };
 
@@ -27,6 +53,8 @@ export function useSound() {
     if (soundRef.current) {
       await soundRef.current.unloadAsync();
       soundRef.current = null;
+      isPlayingRef.current = false;
+      currentSourceRef.current = null;
     }
   };
 

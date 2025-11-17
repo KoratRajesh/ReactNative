@@ -310,8 +310,11 @@ const toastConfig: ToastConfig = {
         </StyledText>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <TouchableOpacity hitSlop={dimensions[1]} onPress={props.onLikePress}>
-          <LikeIcon
+        <TouchableOpacity
+          hitSlop={dimensions[1]}
+          onPress={props.onDislikePress}
+        >
+          <UnlikeIcon
             isSelected={false}
             size={dimensions[5]}
             strokeColor={colors.primary.yaleBlue}
@@ -320,9 +323,9 @@ const toastConfig: ToastConfig = {
         <TouchableOpacity
           hitSlop={dimensions[1]}
           style={{ marginLeft: dimensions[4] }}
-          onPress={props.onDislikePress}
+          onPress={props.onLikePress}
         >
-          <UnlikeIcon
+          <LikeIcon
             isSelected={false}
             size={dimensions[5]}
             strokeColor={colors.primary.yaleBlue}
