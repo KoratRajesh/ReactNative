@@ -148,7 +148,7 @@ const ChatRoomTile = ({
       <View>
         <FastImage
           resizeMode="cover"
-          source={profileImageSource}
+          source={profilePicUrl ? profileImageSource : { uri: '' }}
           style={styles.avatar}
         />
         <Show when={!isDeleted && isExpired}>
