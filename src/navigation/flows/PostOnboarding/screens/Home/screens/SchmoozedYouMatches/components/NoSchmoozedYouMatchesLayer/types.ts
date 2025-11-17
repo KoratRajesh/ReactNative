@@ -1,6 +1,10 @@
 import { JSX } from 'react';
 
-export type SyEmptySectionEnum = 'upgrade' | 'edit profile' | 'verify yourself';
+export type SyEmptySectionEnum =
+  | 'upgrade'
+  | 'edit profile'
+  | 'verify yourself'
+  | 'shortcut';
 
 export type SYCommonEmptyProps = {
   title: string;

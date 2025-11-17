@@ -1,4 +1,5 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -25,8 +26,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   emptyCardWrap: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.xl,
     flex: 1,
     gap: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[5],
   },
   fallbackIcon: {
     alignSelf: 'center',
