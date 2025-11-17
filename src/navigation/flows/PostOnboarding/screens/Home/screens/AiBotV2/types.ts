@@ -23,7 +23,8 @@ export type AIBotV2StackParamList = {
     height: number;
     width: number;
     reply: (message: AIBotV2Message) => void;
-    chatroomId: string | undefined;
+    chatroomId?: string;
+    personaId?: number;
   };
   CallScreen: {
     selectedAgentIndex: number;

@@ -383,7 +383,7 @@ const PersonaSelectionScreen = () => {
                     onPress={() => {
                       carouselRef.current?.scrollTo({ index, animated: true });
                       AnalyticsManager.logEvent({
-                        eventType: EventEnum.AIChat,
+                        eventType: EventEnum.AIBotV2,
                         eventName: 'Select Persona',
                         properties: {
                           persona_id: data.personaId,

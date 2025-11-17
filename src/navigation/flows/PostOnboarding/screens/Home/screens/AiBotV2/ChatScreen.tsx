@@ -26,7 +26,6 @@ import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
   useAIBotV2Personas,
   useAIBotV2SendMutations,
-  useAIBotV2SuggestionsQuery,
   useCreateaiBotV2ChatroomMutation,
   usePaginatedAIBotQuery,
   useUpdateLastReadTimeMutation,
@@ -87,7 +86,6 @@ if (
 }
 
 const ChatScreen = () => {
-  const { data: suggestions } = useAIBotV2SuggestionsQuery({});
   const { data: userData } = useUserDetailsQuery({});
   const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
@@ -114,16 +112,8 @@ const ChatScreen = () => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const suggestionList =
-    useMemo(() => {
-      if (!selectedAgent) return [];
-      const currentPersonaId = selectedAgent.personaId;
-      return (
-        suggestions?.['persona_id_' + currentPersonaId] ||
-        suggestions?.[currentPersonaId] ||
-        []
-      );
-    }, [selectedAgent, suggestions]) ?? [];
+  const suggestionList = selectedAgent?.messageSuggestions ?? [];
+
   useEffect(() => {
     if (selectedAgent?.personaId) {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
@@ -339,10 +329,11 @@ const ChatScreen = () => {
         height: layout.height,
         width: layout.width,
         reply: onSwipe,
-        chatroomId: chatroomId,
+        chatroomId: chatroomId || undefined,
+        personaId: selectedAgent?.personaId,
       });
     },
-    [chatroomId, navigation, onSwipe]
+    [chatroomId, navigation, onSwipe, selectedAgent?.personaId]
   );
   const renderItem = useCallback(
     ({ item, index }: { item: AIBotV2Message; index: number }) => {
@@ -674,12 +665,21 @@ const FooterComponent = React.memo(
           setTimeout(() => {
             textInputRef.current?.focus();
           }, 500);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Copy Message',
+            properties: {
+              is_bot_message: !message.sender,
+              persona_id: selectedAgent?.personaId,
+              text: message?.content?.text || '',
+            },
+          });
         }
       );
       return () => {
         EventRegister.removeEventListener(listner as string);
       };
-    }, []);
+    }, [selectedAgent?.personaId]);
     useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';

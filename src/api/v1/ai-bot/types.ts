@@ -71,6 +71,7 @@ export type PersonaRaw = {
     voice_enabled: boolean;
     voice_agent_id: string;
   };
+  message_suggestions: string[];
 };
 
 export type GetPersonasResponse = CamelCasedPropertiesDeep<
