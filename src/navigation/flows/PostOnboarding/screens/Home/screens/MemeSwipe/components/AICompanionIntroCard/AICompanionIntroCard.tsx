@@ -8,6 +8,7 @@ import { NavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 3000;
 
@@ -25,14 +26,10 @@ const AICompanionIntroCard = ({ isFirstCard }: Props) => {
   useEffect(() => {
     if (isFirstCard && !callAppearedEvent.current) {
       callAppearedEvent.current = true;
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MemeCard,
-      //   eventName: 'AI for Profile Nudge Appeared',
-      //   properties: {
-      //     photos: userDetails?.userMedia?.length ?? 0,
-      //     prompts: userDetails?.bioPromptResponses?.length ?? 0,
-      //   },
-      // });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeCard,
+        eventName: 'AI Companion Nudge Appeared',
+      });
     }
   }, [
     isFirstCard,
@@ -57,10 +54,10 @@ const AICompanionIntroCard = ({ isFirstCard }: Props) => {
   ]);
 
   const onPressTryForFree = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MemeCard,
-    //   eventName: 'SC Clicked CTA',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeCard,
+      eventName: 'AI Companion clicked CTA',
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('AIBot');
   };
