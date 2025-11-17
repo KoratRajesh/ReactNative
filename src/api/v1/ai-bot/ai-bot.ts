@@ -350,6 +350,7 @@ const getPersonas = async (): Promise<GetPersonasResponse> => {
       voiceEnabled: persona.voice_agent_details.voice_enabled,
       voiceAgentId: persona.voice_agent_details.voice_agent_id,
     },
+    messageSuggestions: persona.message_suggestions ?? [],
   }));
   return personas;
 };

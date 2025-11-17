@@ -16,3 +16,4 @@ export { default as MessageView } from './Message';
 export { default as ActivateReadReceiptsModal } from './ActivateReadReceiptsModal';
 export { default as ChatHeaderCard } from './ChatHeaderCard';
 export { default as ChatProfileSctionReplyCard } from './ChatProfileSctionReplyCard';
+export { default as AskAIChatNudge } from './AskAIChatNudge';

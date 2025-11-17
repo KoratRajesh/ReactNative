@@ -6,6 +6,41 @@ import {
   Persona,
 } from '@api/v1/ai-bot/types';
 import {
+  BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
+  ChatIcon,
+  CrossIcon,
+  InfoIcon,
+  LoadingModal,
+  PrimaryButton,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import {
+  LeftAngleTriangle2,
+  RightAngleTriangle,
+} from '@components/shapes/Triangle/Triangle';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useCreateaiBotV2ChatroomMutation,
+  usePaginatedAIBotQuery,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
   ActivityIndicator,
   Animated,
   Dimensions,
@@ -21,64 +56,27 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedView,
   ChatGestureDetector,
   KeyboardAdjustableFrame,
 } from '../../../ChatMessages/components';
-import {
-  BackWithShaftIcon,
-  BottomSheet,
-  BottomSheetRef,
-  ChatIcon,
-  CrossIcon,
-  InfoIcon,
-  LoadingModal,
-  PrimaryButton,
-  Show,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
 import { FeedbackBottomSheet, ThinkingLottie } from './components';
-import {
-  LeftAngleTriangle2,
-  RightAngleTriangle,
-} from '@components/shapes/Triangle/Triangle';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useAIBotV2SendMutations,
-  useAIBotV2SuggestionsQuery,
-  useCreateaiBotV2ChatroomMutation,
-  usePaginatedAIBotQuery,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
 
-import { AIBotV2StackParamList } from './types';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import Toast from 'react-native-toast-message';
-import { categorizeTimeDifference } from './utils';
 import firestore from '@react-native-firebase/firestore';
-import { styles } from './styles';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
+import { categorizeTimeDifference } from './utils';
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 const ChatScreen = () => {
-  const { data: suggestions } = useAIBotV2SuggestionsQuery({});
   const { data: userData } = useUserDetailsQuery({});
   const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
@@ -105,16 +103,8 @@ const ChatScreen = () => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const suggestionList =
-    useMemo(() => {
-      if (!selectedAgent) return [];
-      const currentPersonaId = selectedAgent.personaId;
-      return (
-        suggestions?.['persona_id_' + currentPersonaId] ||
-        suggestions?.[currentPersonaId] ||
-        []
-      );
-    }, [selectedAgent, suggestions]) ?? [];
+  const suggestionList = selectedAgent?.messageSuggestions ?? [];
+
   useEffect(() => {
     if (selectedAgent?.personaId) {
       createAIBotV2ChatroomMutation({ persona_id: selectedAgent?.personaId });
@@ -183,7 +173,7 @@ const ChatScreen = () => {
   }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
   useEffect(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.AIChat,
+      eventType: EventEnum.AIBotV2,
       eventName: 'Chat Screen Opened',
       properties: {
         chatroom_id: chatroomId ?? '',
@@ -240,9 +230,21 @@ const ChatScreen = () => {
     console.log('feedbck', feedback);
     //todo amir send feedback to mix pannel
   }, []);
-  const onSwipe = useCallback((message: AIBotV2Message) => {
-    setParentMessage(message);
-  }, []);
+  const onSwipe = useCallback(
+    (message: AIBotV2Message) => {
+      setParentMessage(message);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Reply Button',
+        properties: {
+          is_bot_message: !message.sender,
+          persona_id: selectedAgent?.personaId,
+          text: message?.content?.text || '',
+        },
+      });
+    },
+    [selectedAgent?.personaId]
+  );
   const handleLongPress = useCallback(
     (
       message: AIBotV2Message,
@@ -262,10 +264,11 @@ const ChatScreen = () => {
         height: layout.height,
         width: layout.width,
         reply: onSwipe,
-        chatroomId: chatroomId,
+        chatroomId: chatroomId || undefined,
+        personaId: selectedAgent?.personaId,
       });
     },
-    [chatroomId, navigation, onSwipe]
+    [chatroomId, navigation, onSwipe, selectedAgent?.personaId]
   );
   const renderItem = useCallback(
     ({ item, index }: { item: AIBotV2Message; index: number }) => {
@@ -583,12 +586,21 @@ const FooterComponent = React.memo(
           setTimeout(() => {
             textInputRef.current?.focus();
           }, 500);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Copy Message',
+            properties: {
+              is_bot_message: !message.sender,
+              persona_id: selectedAgent?.personaId,
+              text: message?.content?.text || '',
+            },
+          });
         }
       );
       return () => {
         EventRegister.removeEventListener(listner as string);
       };
-    }, []);
+    }, [selectedAgent?.personaId]);
     useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -776,7 +788,7 @@ const FooterComponent = React.memo(
           textInputRef.current?.clear();
         }, 500);
         AnalyticsManager.logEvent({
-          eventType: EventEnum.AIChat,
+          eventType: EventEnum.AIBotV2,
           eventName: 'Message Sent',
           properties: {
             chatroom_id: chatroomId ?? '',

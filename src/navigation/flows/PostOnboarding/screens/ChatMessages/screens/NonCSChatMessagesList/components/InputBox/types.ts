@@ -24,6 +24,7 @@ export interface Props {
   prefilledInput?: string;
   profileSectionReply?: { section: SectionType; mediaUrl?: string };
   onClearProfileSctionReply: () => void;
+  hideAIAssistant?: boolean;
 }
 
 export interface GifSendButtonProps extends Props {

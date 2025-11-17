@@ -66,6 +66,7 @@ const InputBox = ({
   prefilledInput,
   profileSectionReply,
   onClearProfileSctionReply,
+  hideAIAssistant = false,
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
@@ -74,7 +75,9 @@ const InputBox = ({
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
-  const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
+  const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(
+    !hideAIAssistant
+  );
   const [showNudge, setShowNudge] = useState(false);
   const client = useQueryClient();
   const clearReply = () => dispatchReply({ type: 'clear' });
@@ -104,7 +107,7 @@ const InputBox = ({
   useEffect(() => {
     const checkNudge = async () => {
       const messages = chatMessages?.pages?.flat() || [];
-      if (messages.length <= 1) {
+      if (messages.length > 1) {
         const [showNudge, userCameCount] = await Promise.all([
           AsyncStorage.getItem('showNudge'),
           AsyncStorage.getItem(USER_CAME_COUNT),
@@ -246,7 +249,7 @@ const InputBox = ({
       if (onShowKeyboard) onShowKeyboard();
     };
     const hideKeyboard = () => {
-      setIsAIAssistantVisible(true);
+      if (!hideAIAssistant) setIsAIAssistantVisible(true);
       if (onHideKeyboard) onHideKeyboard();
     };
 
@@ -264,7 +267,7 @@ const InputBox = ({
       if (showListener) showListener.remove();
       if (hideListener) hideListener.remove();
     };
-  }, [onHideKeyboard, onShowKeyboard]);
+  }, [hideAIAssistant, onHideKeyboard, onShowKeyboard]);
   const removeNudge = useCallback(async () => {
     await AsyncStorage.setItem('showNudge', 'true');
     setShowNudge(false);

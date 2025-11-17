@@ -81,6 +81,7 @@ import {
 import {
   ActivateReadReceiptsModal,
   AIAssistantResponseBottomSheet,
+  AskAIChatNudge,
   CoachBottomSheet,
   DateSafetyModal,
   DeletedBottomMenuSheetContent,
@@ -128,6 +129,7 @@ import {
 } from './components/Genie/constants';
 import { ReadReceiptOption } from './components/Message/types';
 import { SectionType } from '@api/v1';
+import { ActionType } from './components/Genie/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
@@ -192,7 +194,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       return true;
     },
   });
-  const newGenieViewRef = useRef<{ getMessages: () => unknown }>(null);
+  const newGenieViewRef = useRef<{
+    getMessages: () => unknown;
+    onActionSelected: (type: ActionType) => void;
+  }>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -1435,6 +1440,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     msLeft,
   ]);
 
+  const showGineeAi = useMemo(() => {
+    const isDeleted =
+      (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
+    return data?.lastMessageDetails === null && !isDeleted;
+  }, [
+    data?.invisibleToUserIds?.length,
+    data?.isClosed,
+    data?.lastMessageDetails,
+  ]);
+
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();
     pickupLineBottomSheetRef.current?.present();
@@ -1822,8 +1837,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           navigateToCsChatroom={navigateToCsChatroom}
                         />
                       </Show>
+                      <Show when={showGineeAi}>
+                        <AskAIChatNudge
+                          pronoun={getPossessivePronoun()}
+                          onPressSuggetion={(type: ActionType) => {
+                            newGenieViewRef.current?.onActionSelected(type);
+                            pagerRef.current?.setPage(1);
+                          }}
+                        />
+                      </Show>
                       <InputBox
                         chatRoomId={chatRoomId}
+                        hideAIAssistant={showGineeAi}
                         prefilledInput={prefilledInput}
                         profileSectionReply={profileReplyInfo}
                         scrollToBottom={scrollToBottom}
