@@ -1,8 +1,7 @@
 import { CallIcon, MikeIcon, MikeOff, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
+import { colors, dimensions } from '@foundation';
 import { useAIBotV2Personas } from '@hooks';
 import { useSound } from '@hooks/useSound';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -33,6 +32,7 @@ import {
   RECENTLY_CALLED_KEY,
   SPEAKING_LOTTIE,
 } from './constants';
+import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
@@ -81,13 +81,7 @@ const CallTimer = React.memo(
     }, []);
 
     return (
-      <StyledText
-        variant="b1"
-        style={{
-          color: colors.divider.dividerBlueDiv,
-          marginTop: dimensions[2.5],
-        }}
-      >
+      <StyledText style={styles.callScreenCallTimerText} variant="b1">
         {formatCallDuration(callDuration)}
       </StyledText>
     );
@@ -455,6 +449,21 @@ const CallScreenContent = () => {
   }, [handleCleanupBeforeRemove, navigation]);
 
   const { top, bottom } = useSafeAreaInsets();
+  const getGradientContainerStyle = useCallback(
+    () => ({
+      ...styles.callScreenGradientContainer,
+      paddingTop: Math.max(top, 60),
+      paddingBottom: bottom,
+    }),
+    [top, bottom]
+  );
+  const getBottomContainerStyle = useCallback(
+    () => ({
+      ...styles.callScreenBottomContainer,
+      paddingBottom: Math.max(52, bottom),
+    }),
+    [bottom]
+  );
   const getCallStatusText = useCallback(
     (status: 'disconnected' | 'connecting' | 'connected' | 'disconnecting') => {
       if (status === 'connected' && isMicMuted) {
@@ -505,21 +514,10 @@ const CallScreenContent = () => {
       colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
       end={CALL_SCREEN_LINEAR_GRADIENT_PROPS.end}
       start={CALL_SCREEN_LINEAR_GRADIENT_PROPS.start}
-      style={{
-        flex: 1,
-        paddingTop: Math.max(top, 60),
-        paddingBottom: bottom,
-      }}
+      style={getGradientContainerStyle()}
     >
-      <View
-        style={{
-          width: '100%',
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingBottom: dimensions[3],
-        }}
-      >
-        <StyledText style={{ color: colors.common.white }} variant="h3">
+      <View style={styles.callScreenHeaderContainer}>
+        <StyledText style={styles.callScreenHeaderText} variant="h3">
           {selectedAgent.personalityDetails.personaType} {' - '}{' '}
           {selectedAgent.personaName}
         </StyledText>
@@ -527,85 +525,39 @@ const CallScreenContent = () => {
           <CallTimer callStatus={conversation.status} />
         )}
       </View>
-      <View
-        style={{
-          alignSelf: 'center',
-          width: WINDOW_WIDTH * 0.85,
-          aspectRatio: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <View style={styles.callScreenLottieContainer}>
         <AnimatedLottieView
           autoPlay
           loop
+          style={styles.callScreenLottieView}
           source={{
             uri: conversation.isSpeaking ? SPEAKING_LOTTIE : LISTNING_LOTTIE,
-          }}
-          style={{
-            position: 'absolute',
-            width: '100%',
-            height: '100%',
           }}
         />
         <FastImage
           source={{ uri: selectedAgent.personaImage }}
-          style={{
-            width: 108,
-            height: 108,
-            borderRadius: borderRadii.full,
-          }}
+          style={styles.callScreenPersonaImage}
         />
       </View>
       {!!subtitle.length && (
         <TwoLineStreamingText
+          containerStyle={styles.callScreenSubtitleContainer}
           delay={200}
           subtitle={subtitle}
-          textStyle={{ color: colors.common.white }}
-          containerStyle={{
-            backgroundColor: colors.typography.vampireBlack,
-            padding: dimensions[4],
-            borderRadius: borderRadii.md,
-            marginTop: dimensions[5],
-            marginHorizontal: dimensions[4],
-          }}
+          textStyle={styles.callScreenSubtitleText}
         />
       )}
-      <View
-        style={{
-          paddingHorizontal: dimensions[4],
-          paddingBottom: Math.max(52, bottom),
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-        }}
-      >
+      <View style={getBottomContainerStyle()}>
         {
-          <StyledText
-            style={{ color: colors.common.white, textAlign: 'center' }}
-            variant={'b-ultra'}
-          >
+          <StyledText style={styles.callScreenStatusText} variant={'b-ultra'}>
             {getCallStatusText(conversation.status)}
           </StyledText>
         }
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: dimensions[11],
-            paddingHorizontal: dimensions[4],
-          }}
-        >
+        <View style={styles.callScreenControlsRow}>
           {isMicMuted ? (
             <TouchableOpacity
               hitSlop={32}
-              style={{
-                padding: dimensions[4],
-                borderRadius: borderRadii.full,
-                backgroundColor: colors.background.iconGreyBackground,
-              }}
+              style={styles.callScreenMicButton}
               onPress={toggleMicrophone}
             >
               <MikeOff
@@ -617,11 +569,7 @@ const CallScreenContent = () => {
             <TouchableOpacity
               disabled={conversation.status !== 'connected'}
               hitSlop={32}
-              style={{
-                padding: dimensions[4],
-                borderRadius: borderRadii.full,
-                backgroundColor: colors.background.iconGreyBackground,
-              }}
+              style={styles.callScreenMicButton}
               onPress={toggleMicrophone}
             >
               <MikeIcon
@@ -636,23 +584,15 @@ const CallScreenContent = () => {
           )}
           {!isInternetReachable ? (
             <StyledText
+              style={styles.callScreenNoInternetText}
               variant={'b2-m'}
-              style={{
-                color: colors.semantics.cinnamonRedRed_1,
-                textAlign: 'center',
-              }}
             >
               No internet
             </StyledText>
           ) : (
             !!conversation.isSpeaking && (
               <TouchableOpacity
-                style={{
-                  borderRadius: borderRadii.md,
-                  backgroundColor: colors.background.iconGreyBackground,
-                  paddingHorizontal: dimensions[4],
-                  paddingVertical: dimensions[2],
-                }}
+                style={styles.callScreenInterruptButton}
                 onPress={() => {
                   conversation.sendUserMessage('stop talking');
                   setSubtitle('');
@@ -668,7 +608,7 @@ const CallScreenContent = () => {
                 }}
               >
                 <StyledText
-                  style={{ color: colors.background.tidalGreen }}
+                  style={styles.callScreenInterruptButtonText}
                   variant="b2-m"
                 >
                   {'Tap to interrupt'}
@@ -678,11 +618,7 @@ const CallScreenContent = () => {
           )}
           <TouchableOpacity
             hitSlop={32}
-            style={{
-              padding: dimensions[4],
-              borderRadius: borderRadii.full,
-              backgroundColor: colors.background.iconGreyBackground,
-            }}
+            style={styles.callScreenEndCallButton}
             onPress={navigation.goBack}
           >
             <CallIcon
