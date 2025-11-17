@@ -204,18 +204,18 @@ const PersonaSelectionScreen = () => {
     );
     return currentChatroom?.last_message_details;
   }, [allChatrooms, personaScreenData, selectedAgentIndex]);
-  const [isRecentlyCalled, setIsRecentlyCalled] = useState<boolean>(false);
+  const [isRecentlyCalled, setIsRecentlyCalled] = useState<number>(0);
 
   const updateIsRecentlyCalled = useCallback(() => {
     const voiceAgentId =
       personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails?.voiceAgentId;
     if (voiceAgentId) {
-      const recentlyCalled = primitiveStorage.getBoolean(
+      const recentlyCalled = primitiveStorage.getNumber(
         RECENTLY_CALLED_KEY + '_' + voiceAgentId
       );
-      setIsRecentlyCalled(recentlyCalled === true);
+      setIsRecentlyCalled(recentlyCalled ?? 0);
     } else {
-      setIsRecentlyCalled(false);
+      setIsRecentlyCalled(0);
     }
   }, [personaScreenData, selectedAgentIndex]);
 
@@ -314,7 +314,9 @@ const PersonaSelectionScreen = () => {
                   </StyledText>
                 </View>
               </View>
-            ) : isRecentlyCalled ? (
+            ) : isRecentlyCalled >
+              (currentLastMessage?.createdAt ||
+                currentLastMessage?.created_at) ? (
               <>
                 <ChatIcon color={colors.common.white} />
                 <StyledText style={styles.recentlyTalkedText} variant="b2-m">

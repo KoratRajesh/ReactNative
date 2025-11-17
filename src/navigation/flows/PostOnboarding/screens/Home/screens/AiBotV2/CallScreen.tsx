@@ -420,7 +420,7 @@ const CallScreenContent = () => {
           RECENTLY_CALLED_KEY +
             '_' +
             selectedAgent.voiceAgentDetails?.voiceAgentId,
-          true
+          Date.now()
         );
       }
       stop();
