@@ -304,10 +304,11 @@ const PersonaSelectionScreen = () => {
     [navigation, selectedAgentIndex]
   );
   const handleCalling = useCallback(() => {
+    handleChatting();
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [navigation, selectedAgentIndex]);
+  }, [handleChatting, navigation, selectedAgentIndex]);
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }

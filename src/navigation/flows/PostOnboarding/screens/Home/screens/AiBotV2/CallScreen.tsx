@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform, TouchableOpacity, View } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TwoLineStreamingText } from './components';
 import {
   CALL_ENDED_FEEDBACK_TOAST_EVENT,
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
@@ -211,16 +212,14 @@ const CallScreenContent = () => {
       if (prop.status === 'connecting') {
         play(ringingSound);
       } else if (prop.status === 'connected') {
-        stop().then(() => {
-          play(connectedSound);
-        });
+        // stop().then(() => {
+        //   play(connectedSound);
+        // });
       } else if (prop.status === 'disconnected') {
-        stop().then(() => {
-          play(disconnectedSound);
-        });
+        play(disconnectedSound);
       }
     },
-    [play, stop]
+    [play]
   );
 
   const onCanSendFeedbackChange = useCallback(
@@ -248,6 +247,17 @@ const CallScreenContent = () => {
     },
   });
   const sessionStartedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isConnectedSoundPlayedRef = useRef(false);
+  useEffect(() => {
+    if (conversation.status === 'connected') {
+      if (!isConnectedSoundPlayedRef.current) {
+        stop().then(() => {
+          play(connectedSound);
+        });
+        isConnectedSoundPlayedRef.current = true;
+      }
+    }
+  }, [conversation.status, play, stop]);
   useEffect(() => {
     if (sessionStarted) {
       console.log('>>Session already started, skipping');
@@ -446,19 +456,18 @@ const CallScreenContent = () => {
         />
       </View>
       {!!subtitle.length && (
-        <View
-          style={{
+        <TwoLineStreamingText
+          delay={200}
+          subtitle={subtitle}
+          textStyle={{ color: colors.common.white }}
+          containerStyle={{
             backgroundColor: colors.typography.vampireBlack,
             padding: dimensions[4],
             borderRadius: borderRadii.md,
             marginTop: dimensions[5],
             marginHorizontal: dimensions[4],
           }}
-        >
-          <StyledText style={{ color: colors.common.white }} variant="b2-m">
-            {subtitle}
-          </StyledText>
-        </View>
+        />
       )}
       <View
         style={{

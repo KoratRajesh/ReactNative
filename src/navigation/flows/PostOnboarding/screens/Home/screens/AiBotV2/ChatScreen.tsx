@@ -187,7 +187,9 @@ const ChatScreen = () => {
     }
     prevMessagesLength.current = currentLength;
   }, [lastMessageDetails, messageData.length, selfId]);
-  const readTimeUpdateTimeout = useRef<number | null>(null);
+  const readTimeUpdateTimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   useEffect(() => {
     if (!chatroomId) {
       return;
@@ -226,7 +228,6 @@ const ChatScreen = () => {
         type: 'feedbackToast',
         text1: 'Voice chat ended',
         text2: 'How was the experience?',
-        visibilityTime: 100000,
         props: {
           onDislikePress: () => {
             feedbackBottomSheetRef.current?.present();
