@@ -10,7 +10,7 @@ const IncreaseYourChanceModal = ({
   type,
   uri,
   onDismiss,
-  onPressSendSupervibe,
+  onPressIncreaseChanceSend,
   onPressSchmoozeAnyway,
 }: Props) => {
   return (
@@ -25,7 +25,7 @@ const IncreaseYourChanceModal = ({
           />
           <FastImage
             resizeMode="contain"
-            style={styles.supervibeIcon}
+            style={styles.nudgeIcon}
             source={
               type === 'Supervibe'
                 ? require('@assets/images/chat-list-screen/suopervibe-s.webp')
@@ -80,7 +80,7 @@ const IncreaseYourChanceModal = ({
           <View style={{ gap: 8 }}>
             <PrimaryButton
               label={`Send ${type}`}
-              onPress={onPressSendSupervibe}
+              onPress={onPressIncreaseChanceSend}
             />
             <Pressable
               style={styles.bottomButton}

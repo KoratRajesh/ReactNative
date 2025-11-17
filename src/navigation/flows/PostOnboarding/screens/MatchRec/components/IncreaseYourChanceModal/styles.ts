@@ -44,19 +44,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 1,
   },
-  profileImage: {
-    alignSelf: 'center',
-    aspectRatio: 1,
-    borderRadius: borderRadii.full,
-    width: dimensions[20],
-  },
-  supervibeIcon: {
+  nudgeIcon: {
     alignSelf: 'center',
     aspectRatio: 1,
     bottom: -10,
     height: 30,
     position: 'absolute',
     right: 0,
+  },
+  profileImage: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    width: dimensions[20],
   },
   wrapper: {
     flex: 1,
