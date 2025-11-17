@@ -21,6 +21,7 @@ export interface Props {
   onShowKeyboard?: () => void;
   onHideKeyboard?: () => void;
   prefilledInput?: string;
+  hideAIAssistant?: boolean;
 }
 
 export interface GifSendButtonProps extends Props {
