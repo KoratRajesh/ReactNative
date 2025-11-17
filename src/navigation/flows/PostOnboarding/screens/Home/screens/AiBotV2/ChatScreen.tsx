@@ -209,14 +209,16 @@ const ChatScreen = () => {
     };
   }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
   useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AIChat,
-      eventName: 'Chat Screen Opened',
-      properties: {
-        chatroom_id: chatroomId ?? '',
-        persona_id: selectedAgent?.personaId ?? '',
-      },
-    });
+    if (chatroomId && selectedAgent?.personaId) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIChat,
+        eventName: 'Chat Screen Opened',
+        properties: {
+          chatroom_id: chatroomId ?? '',
+          persona_id: selectedAgent?.personaId ?? '',
+        },
+      });
+    }
   }, [chatroomId, selectedAgent?.personaId]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {

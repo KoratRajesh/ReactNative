@@ -4,6 +4,7 @@ import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
 import { useAIBotV2Personas } from '@hooks';
+import { useSound } from '@hooks/useSound';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Audio } from 'expo-av';
@@ -84,7 +85,9 @@ CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
   const [subtitle, setSubtitle] = useState('');
-  const subtitleTimeoutRef = useRef<number | undefined>(undefined);
+  const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
   const fullMessageRef = useRef('');
   const chunkIndexRef = useRef(0);
   const isDisplayingChunksRef = useRef(false);
@@ -96,70 +99,8 @@ const CallScreenContent = () => {
   const selectedAgent = personaScreenData[selectedAgentIndex];
   const hasShownAlert = useRef(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
-  const [soundsLoaded, setSoundsLoaded] = useState(false);
-  const soundObjects = useRef<{
-    ringing?: Audio.Sound;
-    connected?: Audio.Sound;
-    disconnected?: Audio.Sound;
-  }>({});
-
-  useEffect(() => {
-    const loadSounds = async () => {
-      try {
-        console.log('>>Loading sound files...');
-
-        const { sound: ringing } = await Audio.Sound.createAsync(ringingSound, {
-          shouldPlay: false,
-          isLooping: true,
-          volume: 1.0,
-        });
-        console.log('>>LoadingRinging sound loaded:', ringing !== null);
-
-        const { sound: connected } = await Audio.Sound.createAsync(
-          connectedSound,
-          { shouldPlay: false, volume: 1.0 }
-        );
-        console.log('>>LoadingConnected sound loaded:', connected !== null);
-
-        const { sound: disconnected } = await Audio.Sound.createAsync(
-          disconnectedSound,
-          { shouldPlay: false, volume: 1.0 }
-        );
-        console.log(
-          '>>LoadingDisconnected sound loaded:',
-          disconnected !== null
-        );
-
-        soundObjects.current = {
-          ringing,
-          connected,
-          disconnected,
-        };
-
-        // Verify all sounds are actually loaded
-        const ringStatus = await ringing.getStatusAsync();
-        const connStatus = await connected.getStatusAsync();
-        const discStatus = await disconnected.getStatusAsync();
-
-        console.log('>>LoadingSound statuses:', {
-          ringing: ringStatus.isLoaded,
-          connected: connStatus.isLoaded,
-          disconnected: discStatus.isLoaded,
-        });
-
-        setSoundsLoaded(true);
-        console.log('>>LoadingAll sounds loaded successfully');
-      } catch (error) {
-        console.error('>>LoadingError loading sound files:', error);
-        setSoundsLoaded(false);
-      }
-    };
-
-    loadSounds();
-  }, []);
-
+  const { play, stop } = useSound();
   const handleAgentMessage = useCallback((fullText: string) => {
-    // Clear any existing timeout
     if (subtitleTimeoutRef.current) {
       clearTimeout(subtitleTimeoutRef.current);
     }
@@ -267,9 +208,19 @@ const CallScreenContent = () => {
     (prop: {
       status: 'disconnected' | 'connecting' | 'connected' | 'disconnecting';
     }) => {
-      console.log('>>Conversation status changed:', prop.status);
+      if (prop.status === 'connecting') {
+        play(ringingSound);
+      } else if (prop.status === 'connected') {
+        stop().then(() => {
+          play(connectedSound);
+        });
+      } else if (prop.status === 'disconnected') {
+        stop().then(() => {
+          play(disconnectedSound);
+        });
+      }
     },
-    []
+    [play, stop]
   );
 
   const onCanSendFeedbackChange = useCallback(
@@ -286,105 +237,17 @@ const CallScreenContent = () => {
   const conversation = useConversation({
     onConnect,
     onDisconnect,
-    onMessage,
+    onMessage: onMessage,
     onError,
     onModeChange,
     onStatusChange,
     onCanSendFeedbackChange,
     onUnhandledClientToolCall,
+    onAgentChatResponsePart: (props) => {
+      console.log('>>onAgentChatResponsePart', props);
+    },
   });
-
-  const previousStatusRef = useRef<typeof conversation.status>('disconnected');
-  useEffect(() => {
-    if (!soundsLoaded) {
-      console.log(
-        '>>Sounds not loaded yet, skipping playback. Status:',
-        conversation.status
-      );
-      return;
-    }
-
-    console.log(
-      '>>Sound effect triggered. Status:',
-      conversation.status,
-      'Sounds loaded:',
-      soundsLoaded
-    );
-
-    const playSound = async (soundKey: keyof typeof soundObjects.current) => {
-      try {
-        const sound = soundObjects.current[soundKey];
-        if (!sound) {
-          console.log(`>>Sound ${soundKey} not available`);
-          return;
-        }
-        const status = await sound.getStatusAsync();
-
-        if (!status.isLoaded) {
-          console.log(`>>Sound ${soundKey} is not loaded, skipping`);
-          return;
-        }
-
-        console.log(`>>Sound ${soundKey} status before play:`, status);
-
-        if (status.isPlaying) {
-          await sound.stopAsync();
-        }
-
-        await sound.setPositionAsync(0);
-        await sound.setVolumeAsync(1.0);
-        await sound.playAsync();
-        console.log(`>>Sound ${soundKey} playing successfully`);
-      } catch (error) {
-        console.log(`>>Could not play ${soundKey} sound:`, error);
-      }
-    };
-
-    const stopSound = async (soundKey: keyof typeof soundObjects.current) => {
-      try {
-        const sound = soundObjects.current[soundKey];
-        if (!sound) {
-          return;
-        }
-
-        const status = await sound.getStatusAsync();
-        if (status.isLoaded && status.isPlaying) {
-          console.log(`>>Stopping sound: ${soundKey}`);
-          await sound.stopAsync();
-        }
-      } catch (error) {
-        // Silently ignore if player doesn't exist - it's already stopped/cleaned up
-        console.log(`>>Sound ${soundKey} already stopped or cleaned up`);
-      }
-    };
-    if (previousStatusRef.current !== conversation.status) {
-      const previousStatus = previousStatusRef.current;
-      const currentStatus = conversation.status;
-
-      console.log(
-        `>>Call status changed: ${previousStatus} -> ${currentStatus}`
-      );
-
-      if (currentStatus === 'connecting') {
-        playSound('ringing');
-      } else if (currentStatus === 'connected') {
-        // Stop ringing immediately when connected
-        // Don't play connected sound to avoid conflict with AI voice
-        stopSound('ringing');
-      } else if (
-        currentStatus === 'disconnected' &&
-        previousStatus !== 'disconnected'
-      ) {
-        // Stop any playing sounds and play disconnected sound
-        stopSound('ringing');
-        stopSound('connected');
-        // playSound('disconnected');
-      }
-
-      previousStatusRef.current = currentStatus;
-    }
-  }, [conversation.status, soundsLoaded]);
-
+  const sessionStartedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (sessionStarted) {
       console.log('>>Session already started, skipping');
@@ -448,43 +311,30 @@ const CallScreenContent = () => {
         { cancelable: false }
       );
     };
-
-    requestMicrophonePermission();
+    if (sessionStartedRef.current) {
+      clearTimeout(sessionStartedRef.current);
+    }
+    sessionStartedRef.current = setTimeout(() => {
+      requestMicrophonePermission();
+    }, 1000);
+    return () => {
+      if (sessionStartedRef.current) {
+        clearTimeout(sessionStartedRef.current);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const handleCleanupBeforeRemove = useCallback(async () => {
     try {
-      // Clear subtitle timeout
       if (subtitleTimeoutRef.current) {
         clearTimeout(subtitleTimeoutRef.current);
       }
       conversation.endSession();
-      const disconnectedSound = soundObjects.current.disconnected;
-      if (disconnectedSound && soundsLoaded) {
-        await disconnectedSound.setPositionAsync(0);
-        await disconnectedSound.playAsync();
-
-        const status = await disconnectedSound.getStatusAsync();
-        if (status.isLoaded && status.durationMillis) {
-          const waitTime = Math.min(status.durationMillis, 1500);
-          await new Promise((resolve) => setTimeout(resolve, waitTime));
-        }
-      }
       EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
-      await disconnectedSound?.stopAsync?.();
-      const sounds = Object.entries(soundObjects.current);
-      for (const [key, sound] of sounds) {
-        if (key !== 'disconnected' && sound) {
-          const status = await sound.getStatusAsync();
-          if (status.isLoaded && status.isPlaying) {
-            await sound.stopAsync();
-          }
-        }
-      }
     } catch (error) {
       console.error('>>Error cleaning up before remove:', error);
     }
-  }, [conversation, soundsLoaded]);
+  }, [conversation]);
   useEffect(() => {
     const unsubscribe = navigation.addListener(
       'beforeRemove',
@@ -502,10 +352,13 @@ const CallScreenContent = () => {
       }
       switch (status) {
         case 'disconnected':
-          return 'Disconnected';
+          return '';
         case 'connecting':
           return 'Connecting...';
         case 'connected':
+          if (conversation.isSpeaking) {
+            return '';
+          }
           return '👂🏻 Listening! speak now';
         case 'disconnecting':
           return 'Disconnecting...';
@@ -513,7 +366,7 @@ const CallScreenContent = () => {
           return '';
       }
     },
-    [isMicMuted]
+    [conversation.isSpeaking, isMicMuted]
   );
   const isTogglingMic = useRef(false);
   const toggleMicrophone = useCallback(async () => {
@@ -532,6 +385,9 @@ const CallScreenContent = () => {
       }
     }
   }, [conversation, isMicMuted]);
+  useEffect(() => {
+    console.log('>>effect');
+  }, []);
   return (
     <LinearGradient
       colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
@@ -614,14 +470,14 @@ const CallScreenContent = () => {
           right: 0,
         }}
       >
-        {!conversation.isSpeaking && (
+        {
           <StyledText
             style={{ color: colors.common.white, textAlign: 'center' }}
             variant={'b-ultra'}
           >
             {getCallStatusText(conversation.status)}
           </StyledText>
-        )}
+        }
         <View
           style={{
             flexDirection: 'row',
