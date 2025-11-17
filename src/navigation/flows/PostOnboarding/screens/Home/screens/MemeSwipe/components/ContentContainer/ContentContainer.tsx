@@ -163,6 +163,53 @@ const ContentContainer = ({
   ]);
   //Finish free compliment card logic
 
+  //AI Companion Intro Card card logic
+  const { mutate: initMutation } = useInitDataMutation();
+  const addAICompanionIntroCard = useCallback(() => {
+    if (
+      dataList.length > 0 &&
+      configData &&
+      !configData.userAppConfig.aiCompanionIntroCardShown
+    ) {
+      const boostProfileIntroCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'ai_companion_intro_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      queryClient.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'ai_companion_intro_card'
+          );
+          return {
+            ...oldData,
+            list: [boostProfileIntroCard, ...updatedList],
+          };
+        }
+      );
+      setTimeout(() => {
+        initMutation({ aiCompanionIntroCardShown: true });
+      }, 1000);
+    }
+  }, [configData, dataList.length, initMutation, queryClient]);
+
+  useEffect(() => {
+    addAICompanionIntroCard();
+  }, [addAICompanionIntroCard]);
+
   const backgroundTime = useRef(new Date());
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -409,6 +456,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'boost_intro_card') {
         //
+      } else if (bucket === 'ai_companion_intro_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -450,7 +499,8 @@ const ContentContainer = ({
           args.data.bucket === 'shortcut_intro_card' ||
           args.data.bucket === 'expand_match_filter_card' ||
           args.data.bucket === 'poke_intro_card' ||
-          args.data.bucket === 'boost_intro_card'
+          args.data.bucket === 'boost_intro_card' ||
+          args.data.bucket === 'ai_companion_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
