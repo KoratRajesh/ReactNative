@@ -37,7 +37,8 @@ class LottieStorageModule: NSObject {
     }
 }
 
-// MARK: - RCTBridgeModule
+// MARK: - RCTBridgeModule (compatible with both old and new architecture)
+// Note: Bridge modules are automatically bridged to TurboModules in new architecture
 extension LottieStorageModule: RCTBridgeModule {
     
     static func moduleName() -> String! {
