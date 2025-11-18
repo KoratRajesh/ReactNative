@@ -1,4 +1,5 @@
-import { Persona } from '@api/v1/ai-bot/types';
+import * as Haptics from 'expo-haptics';
+
 import {
   ActiveTagIcon,
   ChatIcon,
@@ -6,25 +7,7 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
-import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { AnalyticsManager, EventEnum } from '@managers';
-import firestore from '@react-native-firebase/firestore';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { primitiveStorage } from '@storage';
-import { BlurView } from 'expo-blur';
-import * as Haptics from 'expo-haptics';
-import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   Animated,
   Dimensions,
@@ -37,11 +20,30 @@ import {
   View,
 } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
 import { Path, Svg } from 'react-native-svg';
-import { LoaderModal } from '../../components';
-import { RECENTLY_CALLED_KEY } from './constants';
-import { styles } from './styles';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { colors, dimensions } from '@foundation';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+
 import { AIBotV2StackParamList } from './types';
+import { BlurView } from 'expo-blur';
+import FastImage from '@d11/react-native-fast-image';
+import { LoaderModal } from '../../components';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Persona } from '@api/v1/ai-bot/types';
+import { RECENTLY_CALLED_KEY } from './constants';
+import firestore from '@react-native-firebase/firestore';
+import { primitiveStorage } from '@storage';
+import { styles } from './styles';
+import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import { useUserDetailsQuery } from '@hooks';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -498,8 +500,8 @@ const PersonaSelectionScreen = () => {
               onPress={handleChatting}
             />
             {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
-              ?.voiceEnabled ||
-              (!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
+              ?.voiceEnabled &&
+              !!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
                 ?.voiceAgentId && (
                 <>
                   <View style={styles.callButtonSpacer} />
@@ -517,7 +519,7 @@ const PersonaSelectionScreen = () => {
                     onPress={handleCalling}
                   />
                 </>
-              ))}
+              )}
           </View>
         </View>
       </View>

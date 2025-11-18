@@ -6,41 +6,6 @@ import {
   Persona,
 } from '@api/v1/ai-bot/types';
 import {
-  BackWithShaftIcon,
-  BottomSheet,
-  BottomSheetRef,
-  ChatIcon,
-  CrossIcon,
-  InfoIcon,
-  LoadingModal,
-  PrimaryButton,
-  Show,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import {
-  LeftAngleTriangle2,
-  RightAngleTriangle,
-} from '@components/shapes/Triangle/Triangle';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useAIBotV2SendMutations,
-  useCreateaiBotV2ChatroomMutation,
-  usePaginatedAIBotQuery,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
   ActivityIndicator,
   Animated,
   Dimensions,
@@ -58,24 +23,59 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedView,
   ChatGestureDetector,
   KeyboardAdjustableFrame,
 } from '../../../ChatMessages/components';
+import {
+  BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
+  ChatIcon,
+  CrossIcon,
+  InfoIcon,
+  LoadingModal,
+  PrimaryButton,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { FeedbackBottomSheet, ThinkingLottie } from './components';
+import {
+  LeftAngleTriangle2,
+  RightAngleTriangle,
+} from '@components/shapes/Triangle/Triangle';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useCreateaiBotV2ChatroomMutation,
+  usePaginatedAIBotQuery,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import FastImage from '@d11/react-native-fast-image';
-import firestore from '@react-native-firebase/firestore';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import Toast from 'react-native-toast-message';
 import { categorizeTimeDifference } from './utils';
+import firestore from '@react-native-firebase/firestore';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 if (
@@ -564,7 +564,7 @@ const ChatScreen = () => {
             suggestionList={suggestionList}
             isCallingEnabled={
               selectedAgent?.voiceAgentDetails?.voiceEnabled ||
-              selectedAgent?.voiceAgentDetails?.voiceAgentId
+              !!selectedAgent?.voiceAgentDetails?.voiceAgentId
             }
           />
         </ImageBackground>
