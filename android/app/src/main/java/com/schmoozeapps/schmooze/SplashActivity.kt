@@ -8,6 +8,9 @@ import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import com.airbnb.lottie.LottieAnimationView
 import com.airbnb.lottie.LottieDrawable
+import com.airbnb.lottie.LottieCompositionFactory
+import android.util.Log
+import java.io.File
 
 class SplashActivity : AppCompatActivity() {
     
@@ -45,10 +48,38 @@ class SplashActivity : AppCompatActivity() {
         
         val lottieAnimationView: LottieAnimationView = findViewById(R.id.lottie_splash)
         
-        // Load the Lottie animation from assets
-        lottieAnimationView.setAnimation("lottieSplashScreen.json")
-        lottieAnimationView.repeatCount = 0 // Play once
-        lottieAnimationView.playAnimation()
+        // Check if there's a saved Lottie file, otherwise use default
+        val savedLottiePath = LottieStorageModule.getSavedLottiePath(this)
+        if (savedLottiePath != null) {
+            try {
+                // Load from saved file
+                val file = File(savedLottiePath)
+                val jsonString = file.readText(charset = Charsets.UTF_8)
+                LottieCompositionFactory.fromJsonString(jsonString, "saved_lottie")
+                    .addListener {
+                        if (it != null) {
+                            lottieAnimationView.setComposition(it)
+                            lottieAnimationView.repeatCount = 0
+                            lottieAnimationView.playAnimation()
+                        } else {
+                            // Fallback to default if saved file is invalid
+                            loadDefaultAnimation(lottieAnimationView)
+                        }
+                    }
+                    .addFailureListener { e ->
+                        Log.e("SplashActivity", "Error loading saved Lottie file", e)
+                        // Fallback to default on error
+                        loadDefaultAnimation(lottieAnimationView)
+                    }
+            } catch (e: Exception) {
+                Log.e("SplashActivity", "Error reading saved Lottie file", e)
+                // Fallback to default on error
+                loadDefaultAnimation(lottieAnimationView)
+            }
+        } else {
+            // Load the default Lottie animation from assets
+            loadDefaultAnimation(lottieAnimationView)
+        }
         
         // Listen for animation completion
         lottieAnimationView.addAnimatorListener(object : android.animation.Animator.AnimatorListener {
@@ -71,6 +102,12 @@ class SplashActivity : AppCompatActivity() {
     fun onReactReady() {
         isReactReady = true
         checkIfReadyToFinish()
+    }
+    
+    private fun loadDefaultAnimation(lottieAnimationView: LottieAnimationView) {
+        lottieAnimationView.setAnimation("lottieSplashScreen.json")
+        lottieAnimationView.repeatCount = 0 // Play once
+        lottieAnimationView.playAnimation()
     }
     
     private fun checkIfReadyToFinish() {
