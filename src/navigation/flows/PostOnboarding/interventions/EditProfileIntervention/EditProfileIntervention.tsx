@@ -135,12 +135,13 @@ const EditProfileIntervention = ({
           withBackground
           icon={<PlusIcon color={colors.primary.yaleBlue} size={12} />}
           size="sm"
+          onPress={onAddQuickly}
         />
       </View>
     );
 
     return photoItems;
-  }, [allPhotos]);
+  }, [allPhotos, onAddQuickly]);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.outerWrapper} onPress={onClose} />
