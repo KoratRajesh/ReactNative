@@ -21,9 +21,9 @@ extension ImageEmbedding: ObjectBox.EntityInspectable {
     internal typealias EntityBindingType = ImageEmbeddingBinding
 
     /// Generated metadata used by ObjectBox to persist the entity.
-    internal static var entityInfo = ObjectBox.EntityInfo(name: "ImageEmbedding", id: 1)
+    internal static let entityInfo = ObjectBox.EntityInfo(name: "ImageEmbedding", id: 1)
 
-    internal static var entityBinding = EntityBindingType()
+    internal static let entityBinding = EntityBindingType()
 
     fileprivate static func buildEntity(modelBuilder: ObjectBox.ModelBuilder) throws {
         let entityBuilder = try modelBuilder.entityBuilder(for: ImageEmbedding.self, id: 1, uid: 6104801715135556352)
@@ -135,7 +135,7 @@ extension ObjectBox.Property where E == ImageEmbedding {
 
 
 /// Generated service type to handle persisting and reading entity data. Exposed through `ImageEmbedding.EntityBindingType`.
-internal class ImageEmbeddingBinding: ObjectBox.EntityBinding {
+internal final class ImageEmbeddingBinding: ObjectBox.EntityBinding, Sendable {
     internal typealias EntityType = ImageEmbedding
     internal typealias IdType = Id
 

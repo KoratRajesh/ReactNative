@@ -355,6 +355,7 @@ interface UserAppConfig {
   };
   boostProfileIntroCardShown: boolean;
   aiForProfileIntroCardShown: boolean;
+  aiCompanionIntroCardShown: boolean;
 }
 
 interface Chat {

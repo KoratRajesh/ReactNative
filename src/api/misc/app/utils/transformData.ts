@@ -286,6 +286,8 @@ const transformInitData = (rawData: Init_Raw) => {
     userAppConfig: {
       aiForProfileIntroCardShown:
         rawData.user_app_config.aiForProfileIntroCardShown ?? false,
+      aiCompanionIntroCardShown:
+        rawData.user_app_config.aiCompanionIntroCardShown ?? false,
       boostProfileIntroCardShown:
         rawData.user_app_config.boostProfileIntroCardShown ?? false,
       hideAIBotNewTag: rawData.user_app_config.hideAIBotNewTag ?? false,

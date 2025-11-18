@@ -83,6 +83,7 @@ public class MobileFaceNetModule {
     private Context context;
     private static MobileFaceNetPool mobileFaceNetPool;
     private static FaceDetectorPool detectorPool;
+
     private static int POOL_SIZE = Math.min(4, Math.max(2, Runtime.getRuntime().availableProcessors() / 2));
     static {
         detectorPool = new FaceDetectorPool(POOL_SIZE);
@@ -310,6 +311,7 @@ public class MobileFaceNetModule {
             try {
                 mobileFaceNet = new MobileFaceNet(context);
                 mobileFaceNetPool = new MobileFaceNetPool(context, POOL_SIZE);
+
                 System.out.println(">>MobileFaceNet created successfully: " + mobileFaceNet);
             } catch (IOException ioException) {
                 System.err.println(">>MobileFaceNet creation failed (IOException): " + ioException.getMessage());
@@ -2494,7 +2496,9 @@ public class MobileFaceNetModule {
     }
 
     public File downloadModelIfNeeded(Context context, boolean forceDownload) throws IOException {
+
         return MobileFaceNet.downloadModelIfNeeded(context, forceDownload);
+
     }
 
     public Map<String, Object> compareSinglePhoto(String image, String referenceImage) {

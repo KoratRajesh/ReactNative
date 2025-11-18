@@ -49,7 +49,8 @@ export type AiPurchaseFlowSourceName =
   | 'My Profile Nudge'
   | 'Photo Selection BS'
   | 'Add Prompts'
-  | 'Update Profile Nudge';
+  | 'Update Profile Nudge'
+  | 'Empty Chats Tab';
 
 export type OneDayOfferSourceName = 'Profile Landing Page';
 
