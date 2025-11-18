@@ -1,5 +1,4 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   ComplimentStrokeIcon,
@@ -12,33 +11,37 @@ import {
   SupervibeIcon,
   VerifyIcon,
 } from '@components';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import {
+  ChCommonEmptyProps,
+  ChComplimentNudgeProps,
+  ChEditProfileNudgeProps,
+  ChEmptySectionEnum,
+  ChFallbackStateProps,
+  ChShortcutNudgeProps,
+  ChVerifyProfileNudgeProps,
+  Props,
+} from './types';
+import { ChatRoom, PurchasableGroupTypes } from '@types';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useChatUnreadQuery,
   useFetchAvailableItems,
   useIsMemeExhausted,
   useSchmoozedYouMatchesV2,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import {
-  ChCommonEmptyProps,
-  ChEditProfileNudgeProps,
-  ChComplimentNudgeProps,
-  ChVerifyProfileNudgeProps,
-  ChEmptySectionEnum,
-  ChFallbackStateProps,
-  Props,
-} from './types';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { ChatRoom, PurchasableGroupTypes } from '@types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+
 import { ChatListScreenNavigationProp } from '../../../../types';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import styles from './styles';
 import { useRealm } from '@realm/react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -75,6 +78,20 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     return (purchaseData?.itemsAvailable.superlike ?? 0) > 0;
   }, [purchaseData?.itemsAvailable.superlike]);
 
+  const { isShortcutMatchAvailable } = useShortcutConfigInfo();
+
+  const isEligibleForShortcut = useMemo(() => {
+    return (
+      (purchaseData?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
+      (purchaseData?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
+      isShortcutMatchAvailable
+    );
+  }, [
+    isShortcutMatchAvailable,
+    purchaseData?.itemsAllocated.shortcutProfile,
+    purchaseData?.itemsAvailable.shortcutProfile,
+  ]);
+
   const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
 
@@ -102,6 +119,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       if (!isProfileComplete) cards.push('edit profile');
       if (!isProfileVerified) cards.push('verify yourself');
     } else {
+      if (isEligibleForShortcut) cards.push('shortcut');
       if (!hasPremium && !hasCompliments) cards.push('compliments');
       if (!hasPremium && !hasSuperlike) cards.push('supervibes');
       if (!isProfileVerified) cards.push('verify yourself');
@@ -113,6 +131,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     hasCompliments,
     hasPremium,
     hasSuperlike,
+    isEligibleForShortcut,
     isFemale,
     isProfileComplete,
     isProfileVerified,
@@ -184,6 +203,21 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     [hasOutreach, navigation]
   );
 
+  const onPressShortcut = () => {
+    logActionEvent('Get shortcut', {
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SHORTCUT_PROFILE',
+        isSwipeable: true,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Chats Tab',
+      },
+    });
+  };
+
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
     return item === 'compliments' ? (
       <ComplimentsNudgeView
@@ -205,6 +239,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         isFemale={isFemale}
         onPressVerify={onPressVerify}
       />
+    ) : item === 'shortcut' ? (
+      <ShortcutNudgeView onPressShortcut={onPressShortcut} />
     ) : (
       <View />
     );
@@ -297,7 +333,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
               autoPlayInterval={5000}
               data={nudgeCards}
               enabled={nudgeCards.length > 1}
-              height={264}
+              height={300}
               renderItem={renderInfoCardItem}
               width={Dimensions.get('screen').width - 40}
               onProgressChange={onProgressChange}
@@ -580,6 +616,40 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
             style={styles.overlayButton}
             onPress={() => onPressUpgrade('graphic')}
           />
+        </View>
+      }
+    />
+  );
+};
+
+const ShortcutNudgeView = ({ onPressShortcut }: ChShortcutNudgeProps) => {
+  return (
+    <CommonEmptyCard
+      title="Your vibe match could be in the next Shortcut batch"
+      button={
+        <PrimaryButton
+          label="Get shortcut"
+          size="md"
+          icon={
+            <FastImage
+              source={require('@images/common/shortcut-white.webp')}
+              style={{
+                width: 16,
+                height: 16,
+              }}
+            />
+          }
+          onPress={onPressShortcut}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/empty-shortcut.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable style={styles.overlayButton} onPress={onPressShortcut} />
         </View>
       }
     />

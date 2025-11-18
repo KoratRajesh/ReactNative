@@ -119,6 +119,13 @@ const ChatRoomTile = ({
     }
   }, [matchtype]);
 
+  const profilePlaceholder = useMemo(
+    () => ({
+      uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/other/user-placeholder.png',
+    }),
+    []
+  );
+
   const profileImageSource = useMemo(
     () => ({
       uri: profilePicUrl?.includes('cloudinary')
@@ -148,7 +155,7 @@ const ChatRoomTile = ({
       <View>
         <FastImage
           resizeMode="cover"
-          source={profilePicUrl ? profileImageSource : { uri: '' }}
+          source={profilePicUrl ? profileImageSource : profilePlaceholder}
           style={styles.avatar}
         />
         <Show when={!isDeleted && isExpired}>
