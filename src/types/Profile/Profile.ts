@@ -106,6 +106,7 @@ interface UserProfile extends BaseProfile {
   obfuscatedReferrerId?: string;
   onboardingCompletedAt?: string;
   memeSeedItems?: MemeSeed[];
+  profileCreatedAt?: string;
 }
 
 export type { MatchProfile, UserProfile };
