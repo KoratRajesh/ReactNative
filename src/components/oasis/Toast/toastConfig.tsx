@@ -284,7 +284,7 @@ const toastConfig: ToastConfig = {
     <View style={styles.wrapper}>
       <AnimatedLottieView
         autoPlay
-        // cacheComposition
+        cacheComposition
         loop
         source={{ uri: LOTTIE_URI }}
         style={{
@@ -293,24 +293,43 @@ const toastConfig: ToastConfig = {
           width: 32,
         }}
       />
-      <View style={{ flex: 1, marginLeft: dimensions[2] }}>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'flex-start',
+        }}
+      >
         <StyledText style={styles.label} variant="b1-m">
           {text1}
         </StyledText>
-        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+        <StyledText
+          style={{ color: colors.typography.onyx, textAlign: 'left' }}
+          variant="b2-m"
+        >
           {text2}
         </StyledText>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <TouchableOpacity hitSlop={dimensions[1]} onPress={props.onLikePress}>
-          <LikeIcon color={colors.primary.yaleBlue} isSelected={false} />
+        <TouchableOpacity
+          hitSlop={dimensions[1]}
+          onPress={props.onDislikePress}
+        >
+          <UnlikeIcon
+            isSelected={false}
+            size={dimensions[5]}
+            strokeColor={colors.primary.yaleBlue}
+          />
         </TouchableOpacity>
         <TouchableOpacity
           hitSlop={dimensions[1]}
-          style={{ marginLeft: dimensions[2] }}
-          onPress={props.onDislikePress}
+          style={{ marginLeft: dimensions[4] }}
+          onPress={props.onLikePress}
         >
-          <UnlikeIcon color={colors.primary.yaleBlue} isSelected={false} />
+          <LikeIcon
+            isSelected={false}
+            size={dimensions[5]}
+            strokeColor={colors.primary.yaleBlue}
+          />
         </TouchableOpacity>
       </View>
     </View>

@@ -69,7 +69,7 @@ export type PersonaRaw = {
   };
   voice_agent_details: {
     voice_enabled: boolean;
-    voice_agent_id: number;
+    voice_agent_id: string;
   };
   message_suggestions: string[];
 };
