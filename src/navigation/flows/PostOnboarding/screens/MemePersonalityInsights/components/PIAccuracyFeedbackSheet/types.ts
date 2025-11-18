@@ -8,4 +8,5 @@ export interface Props {
   titleVariant?: keyof typeof textVariants;
   placeholder?: string;
   baseButtonLabel?: string;
+  onBackPress?: () => void;
 }

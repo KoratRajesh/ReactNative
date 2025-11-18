@@ -1,5 +1,5 @@
-import { Dimensions, StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { convertBase100ToHex } from '@utils';
 

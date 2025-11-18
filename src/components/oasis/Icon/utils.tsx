@@ -100,36 +100,36 @@ export const MikeOff = React.memo(
         <Path
           d="M8.99994 9.35461L8.99994 12.0428C8.99994 12.8271 9.31601 13.5793 9.87862 14.1338C10.4412 14.6884 11.2043 15 11.9999 15C12.5311 15 13.0478 14.8611 13.4999 14.6038M8.99994 4.9637L8.99994 4.1571C8.99994 3.37281 9.31601 2.62065 9.87862 2.06608C10.4412 1.51151 11.2043 1.19995 11.9999 1.19995C12.7956 1.19995 13.5587 1.51151 14.1213 2.06608C14.6839 2.62065 14.9999 3.37281 14.9999 4.1571L14.9999 11.2364"
           stroke={color}
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
         />
         <Path
           d="M4.79998 9.6001L4.79998 11.7334C4.79998 13.7137 5.55855 15.6129 6.90881 17.0132C8.25908 18.4134 10.0904 19.2001 12 19.2001C13.9095 19.2001 15.7409 18.4134 17.0912 17.0132C18.4414 15.6129 19.2 13.7137 19.2 11.7334L19.2 9.6001"
           stroke={color}
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
         />
         <Path
           d="M11.9999 19.2001L11.9999 22.8001"
           stroke={color}
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
         />
         <Path
           d="M14.25 22.8002L9.75 22.8002"
           stroke={color}
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
         />
         <Path
           d="M2.77222 2.40003L21.4196 21.0474"
           stroke={color}
-          stroke-linecap="round"
-          stroke-width="2"
+          strokeLinecap="round"
+          strokeWidth="2"
         />
       </Svg>
     );

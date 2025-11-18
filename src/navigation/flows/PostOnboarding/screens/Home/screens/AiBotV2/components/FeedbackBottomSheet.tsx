@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FEEDBACK_BOTTOM_SHEET_DATA } from '../constants';
+import { feedbackBottomSheetStyles } from './styles';
 const FeedbackBottomSheet = React.memo(
   ({
     onSubmitFeedback,
@@ -15,34 +16,31 @@ const FeedbackBottomSheet = React.memo(
     const { bottom } = useSafeAreaInsets();
     return (
       <View
-        style={{
-          flex: 1,
-          paddingHorizontal: dimensions[4],
-          paddingBottom: bottom,
-        }}
+        style={[feedbackBottomSheetStyles.container, { paddingBottom: bottom }]}
       >
         <View>
           <StyledText variant="h3">What went wrong?</StyledText>
           <StyledText
-            style={{ color: colors.typography.onyx, marginTop: dimensions[2] }}
+            style={feedbackBottomSheetStyles.subtitleText}
             variant="b2-m"
           >
             Select all that apply
           </StyledText>
         </View>
-        <View style={{ marginTop: dimensions[6] }}>
+        <View style={feedbackBottomSheetStyles.listContainer}>
           {FEEDBACK_BOTTOM_SHEET_DATA.map((item: string, index: number) => {
             return (
               <View key={item}>
                 <TouchableOpacity
                   key={item}
                   hitSlop={dimensions[2]}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  }}
+                  style={feedbackBottomSheetStyles.itemTouchable}
                   onPress={() => {
-                    console.log(item, selectedItems);
+                    if (item === 'Other') {
+                      onSubmitFeedback(['Other']);
+                      setSelectedItems([]);
+                      return;
+                    }
                     if (selectedItems.includes(item)) {
                       setSelectedItems(
                         selectedItems.filter((_item) => _item !== item)
@@ -66,35 +64,28 @@ const FeedbackBottomSheet = React.memo(
                     }}
                   />
                   <StyledText
+                    style={feedbackBottomSheetStyles.itemText}
                     variant="b1-m"
-                    style={{
-                      color: colors.typography.onyx,
-                      marginLeft: dimensions[2],
-                    }}
                   >
                     {item}
                   </StyledText>
                 </TouchableOpacity>
                 {index < FEEDBACK_BOTTOM_SHEET_DATA.length - 1 && (
-                  <View
-                    style={{
-                      width: '100%',
-                      height: 1,
-                      marginVertical: dimensions[4],
-                      backgroundColor: colors.divider.dividerWhiteDiv,
-                    }}
-                  />
+                  <View style={feedbackBottomSheetStyles.divider} />
                 )}
               </View>
             );
           })}
         </View>
-        <View style={{ marginTop: dimensions[6] }}>
-          <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
+        <View style={feedbackBottomSheetStyles.bottomSection}>
+          <StyledText
+            style={feedbackBottomSheetStyles.footerText}
+            variant="c1-m"
+          >
             Submitting feedback will include this full conversation to help
             improve schmooze AI.
           </StyledText>
-          <View style={{ width: '100%', marginTop: dimensions[6] }}>
+          <View style={feedbackBottomSheetStyles.buttonContainer}>
             <BaseButton
               isDisabled={selectedItems.length === 0}
               isLoading={false}

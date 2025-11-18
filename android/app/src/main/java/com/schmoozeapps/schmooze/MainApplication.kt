@@ -66,7 +66,15 @@ class MainApplication : Application(), ReactApplication {
             // Load the native entry point for the new architecture
             DefaultNewArchitectureEntryPoint.load()
         }
-        ApplicationLifecycleDispatcher.onApplicationCreate(this)
+        try {
+            ApplicationLifecycleDispatcher.onApplicationCreate(this)
+        } catch (e: IllegalStateException) {
+            // DevLauncher may already be initialized by ReactNativeHostWrapper
+            // This is safe to ignore
+            if (e.message?.contains("DevelopmentClientController was initialized") != true) {
+                throw e
+            }
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
