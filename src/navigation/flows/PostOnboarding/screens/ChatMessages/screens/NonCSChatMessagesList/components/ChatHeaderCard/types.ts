@@ -23,6 +23,8 @@ export type POVCardInfoProps = {
   humorScore: string; // humor score of the match
   povDetails: IPov[]; // pov details of the match compatibility
   version: number; // version of the card enum is 0,2
+  currentIndex: number;
+  setCurrentIndex: React.Dispatch<React.SetStateAction<number>>;
 };
 export type MatchInfoProps = {
   matchProfilePhoto: string; // profile photo of the match

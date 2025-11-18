@@ -46,6 +46,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { USER_CAME_COUNT } from '../Genie/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
+import { createProfileSectionReplyMessage } from '@utils/createProfileSectionReplyMessage';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -67,6 +68,7 @@ const InputBox = ({
   profileSectionReply,
   onClearProfileSctionReply,
   hideAIAssistant = false,
+  onMessageSend,
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
@@ -80,7 +82,11 @@ const InputBox = ({
   );
   const [showNudge, setShowNudge] = useState(false);
   const client = useQueryClient();
-  const clearReply = () => dispatchReply({ type: 'clear' });
+  const clearReply = () => {
+    dispatchReply({ type: 'clear' });
+    setProfileSectionReplyInfo(undefined);
+    if (onMessageSend) onMessageSend();
+  };
   const wrapperStyle = {
     paddingBottom: 0,
   };
@@ -159,7 +165,18 @@ const InputBox = ({
       if (scrollToBottom) {
         scrollToBottom();
       }
-
+      return;
+    }
+    if (profileSectionReply?.meta) {
+      const message = createProfileSectionReplyMessage({
+        meta: profileSectionReply.meta,
+        content: messageText,
+        senderId: selfUserId,
+      });
+      mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
       return;
     }
     const message = hasReply
@@ -299,8 +316,13 @@ const InputBox = ({
     !hasReply && profileSectionReplyInfo ? (
       <View style={styles.replyAndDividerWrapper}>
         <ChatProfileSctionReplyCard
-          mediaUrl={profileSectionReplyInfo.mediaUrl}
-          section={profileSectionReplyInfo.section}
+          graphic={profileSectionReplyInfo.meta.meta?.userMemeInsights?.graphic}
+          mediaUrl={profileSectionReplyInfo.meta.complimentedOnAsset.url ?? ''}
+          pattern={profileSectionReplyInfo.meta.meta?.userMemeInsights?.pattern}
+          section={profileSectionReplyInfo.meta.section}
+          gradient={
+            profileSectionReplyInfo.meta.meta?.userMemeInsights?.gradient
+          }
           onClear={onClearProfileSctionReply}
         />
         <View style={styles.divider} />

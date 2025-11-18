@@ -75,6 +75,7 @@ const Message = ({
     case 'textReply':
     case 'aiGift':
     case 'clickableLink':
+    case 'profileSectionReply':
     case 'povReply':
       return (
         <UserSentMessageWithGesture

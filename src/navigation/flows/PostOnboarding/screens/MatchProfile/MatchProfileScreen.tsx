@@ -31,7 +31,7 @@ import { StackActions } from '@react-navigation/native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ReplyOnSectionContext } from '../../components/profile/PendingMatchCard/components/CardContent/CardContent';
-import { SectionType } from '@api/v1';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -217,9 +217,8 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   }, [chatIdeaCallback]);
 
   const handleReplyPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
-      console.log('=====>>>222', section, meta);
-      if (onPressSendReply) onPressSendReply(section, meta);
+    (meta: ProfileSectionReplyMeta) => {
+      if (onPressSendReply) onPressSendReply(meta);
       navigateBack();
     },
     [navigateBack, onPressSendReply]

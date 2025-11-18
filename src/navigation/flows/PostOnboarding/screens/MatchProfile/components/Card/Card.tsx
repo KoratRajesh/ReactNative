@@ -35,6 +35,7 @@ import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 import { SectionType } from '@api/v1';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const Card = ({
   userId,
@@ -155,8 +156,8 @@ const CardContent = ({
   }, []);
 
   const handleReplyPress = useContext(ReplyOnSectionContext);
-  const onPressSendReply = (section: SectionType, index: number) => {
-    handleReplyPress(section, { index });
+  const onPressSendReply = (meta: ProfileSectionReplyMeta) => {
+    handleReplyPress(meta);
   };
 
   const openPreviewScreen = (index: number, field: SectionType) => {
@@ -286,6 +287,7 @@ const CardContent = ({
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+              photoId: otherUserProfile.userMedia[0].userMediaId,
             }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'

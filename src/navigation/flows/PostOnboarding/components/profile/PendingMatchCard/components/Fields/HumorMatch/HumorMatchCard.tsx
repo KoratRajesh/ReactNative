@@ -18,6 +18,7 @@ import {
 import { styles } from './styles';
 import type { Props } from './types';
 import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const POV_INFO_BG = ['#194649', '#13233B'];
 const assetMap = {
@@ -134,6 +135,61 @@ const HumorMatchCard = ({
     });
   }, [variant]);
 
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (!listToRender?.length) return undefined;
+    const {
+      postId,
+      contentUrl,
+      thumbnailUrl,
+      cardType,
+      contentType,
+      cardDetails,
+      prompt,
+    } = listToRender[0];
+    const povCompliment = {
+      card_type: cardType,
+    };
+    switch (cardType) {
+      case 'common_insights':
+        povCompliment['common_insights'] = {
+          id: postId ?? 0,
+          url: contentUrl,
+          thumbnail_url: thumbnailUrl ?? '',
+          prompt: cardDetails?.commonInsights?.prompt ?? '',
+          content_type: contentType ?? '',
+        };
+        break;
+      case 'compatible_tags':
+        povCompliment['compatible_tags'] = {
+          header: cardDetails?.compatibleTags?.header ?? '',
+          tags: cardDetails?.compatibleTags?.tags ?? [],
+        };
+        break;
+
+      case 'schmooze_predicts':
+        povCompliment['schmooze_predicts'] = {
+          id: postId ?? 0,
+          url: contentUrl,
+          thumbnail_url: thumbnailUrl ?? '',
+          content_type: contentType ?? '',
+          prompt: prompt ?? '',
+          prompt_header: cardDetails?.schmoozePredicts?.promptHeader ?? '',
+        };
+        break;
+    }
+    return {
+      complimentedOnAsset: {
+        id: postId ?? 0,
+        url: contentUrl,
+        thumbnailUrl: thumbnailUrl ?? '',
+      },
+      section: 'POV_MEMES',
+      meta: {
+        povMemes: povCompliment,
+      },
+    };
+  }, [listToRender]);
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -243,6 +299,7 @@ const HumorMatchCard = ({
               <View style={{ paddingHorizontal: 20 }}>
                 <ReplyButtonView
                   borderRadius={12}
+                  meta={metaData}
                   section={section}
                   variant={variant}
                   onPress={onTapExternalCompliment}

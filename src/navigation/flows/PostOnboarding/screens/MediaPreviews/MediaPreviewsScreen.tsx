@@ -17,6 +17,7 @@ import { SectionType } from '@api/v1';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const {
@@ -150,12 +151,162 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     },
     [isPokeProfile, field, openCompliment]
   );
+
+  const getMetaData = useCallback(
+    (index: number): ProfileSectionReplyMeta | undefined => {
+      if (!data) return undefined;
+
+      switch (field) {
+        case 'WATCHLIST': {
+          const item = data.otherUserProfile.watchlist?.[index];
+          if (!item) return undefined;
+          const { externalId: id, thumbnailUrl, name } = item;
+          return {
+            complimentedOnAsset: { id, url: thumbnailUrl },
+            section: 'WATCHLIST',
+            meta: { watchlist: { id, url: thumbnailUrl, name } },
+          };
+        }
+        case 'ARTISTS': {
+          const item = data.otherUserProfile.artists?.[index];
+          if (!item) return undefined;
+          const { id, thumbnailUrl: url, name } = item;
+          return {
+            complimentedOnAsset: { id, url },
+            section: 'ARTISTS',
+            meta: { artists: { id, url, name } },
+          };
+        }
+        case 'PHOTO_DUMP': {
+          const item = data.otherUserProfile.userMedia?.[index];
+          if (!item) return undefined;
+          const { photoUrl: url, userMediaId: id } = item;
+          return {
+            complimentedOnAsset: { id, url },
+            section: 'PHOTO_DUMP',
+            meta: { photoDump: { id, url } },
+          };
+        }
+        case 'POV_MEMES': {
+          const items = data.matchCompatibility.pov?.filter(
+            (item) => item.cardType === 'schmooze_predicts'
+          );
+          const item = items?.[index];
+          if (!item) return undefined;
+          const {
+            postId: id,
+            contentUrl: url,
+            thumbnailUrl: thumbnail_url,
+            cardType: card_type,
+            contentType,
+            cardDetails,
+            prompt,
+          } = item;
+          const povCompliment = { card_type };
+          switch (card_type) {
+            case 'common_insights':
+              povCompliment['common_insights'] = {
+                id,
+                url,
+                thumbnail_url,
+                prompt: cardDetails?.commonInsights?.prompt ?? '',
+                content_type: contentType ?? '',
+              };
+              break;
+            case 'compatible_tags':
+              povCompliment['compatible_tags'] = {
+                header: cardDetails?.compatibleTags?.header ?? '',
+                tags: cardDetails?.compatibleTags?.tags ?? [],
+              };
+              break;
+            case 'schmooze_predicts':
+              povCompliment['schmooze_predicts'] = {
+                id,
+                url,
+                thumbnail_url,
+                content_type: contentType ?? '',
+                prompt: prompt ?? '',
+                prompt_header:
+                  cardDetails?.schmoozePredicts?.promptHeader ?? '',
+              };
+              break;
+          }
+          return {
+            complimentedOnAsset: { id, url, thumbnail_url },
+            section: 'POV_MEMES',
+            meta: { povMemes: povCompliment },
+          };
+        }
+        case 'PROMPTS': {
+          const item = data.otherUserProfile.bioPromptResponses?.[index];
+          if (!item) return undefined;
+          const { prompt, response: bio } = item;
+          return {
+            complimentedOnAsset: { id: index, meta: { bio, prompt } },
+            section: 'PROMPTS',
+            meta: { prompts: { bio, prompt } },
+          };
+        }
+        case 'UGC_MEMES': {
+          const item =
+            data.otherUserProfile.ugcUserData?.profileUgcMemes?.items?.[index];
+          if (!item) return undefined;
+          const {
+            ugcMemeId: id,
+            url,
+            thumbnailUrl,
+            mediaType: contentType,
+          } = item;
+          return {
+            complimentedOnAsset: { id, url },
+            section: 'UGC_MEMES',
+            meta: { ugcMemes: { id, url, thumbnailUrl, contentType } },
+          };
+        }
+        case 'USER_MEME_INSIGHTS': {
+          const item = data.otherUserProfile.userMemeInsights?.[index];
+          if (!item) return undefined;
+          const {
+            id,
+            gradient,
+            graphic,
+            highlightWords,
+            insightText,
+            pattern,
+            isMothersDayInsight,
+          } = item;
+          return {
+            complimentedOnAsset: { id },
+            section: 'USER_MEME_INSIGHTS',
+            meta: {
+              userMemeInsights: {
+                gradient,
+                graphic,
+                highlightWords,
+                id,
+                insightText,
+                pattern,
+                isMothersDayInsight,
+              },
+            },
+          };
+        }
+        default:
+          return undefined;
+      }
+    },
+    [data, field]
+  );
+
   const onTapSendReply = useCallback(
     (index: number) => {
-      if (onPressSendReply) onPressSendReply(field, index);
+      const meta = getMetaData(index);
+      if (onPressSendReply && meta) {
+        onPressSendReply(meta);
+      }
       onTapClose();
     },
-    [field, onPressSendReply, onTapClose]
+    [getMetaData, onPressSendReply, onTapClose]
   );
 
   return (

@@ -28,7 +28,9 @@ import type {
 import {
   GenieMessageModel,
   GenieMessageModelRaw,
+  ProfileSectionReplyMetaRaw,
 } from '@api/v1/chat/send/types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 interface Args {
   isRepliedMessage?: boolean;
@@ -310,9 +312,61 @@ const transformRawMessage = ({
           : transformMedia(rawMessage.content.media),
         reactions: [],
       };
+    case 'profile_section_reply':
+      return {
+        ...parsedCommonData,
+        type: 'profileSectionReply',
+        meta: profileSectionReplyTransformer(
+          rawMessage.meta.profile_section_reply
+        ),
+        senderId: rawMessage.sender,
+        content: rawMessage.content.text ?? '',
+        reactions: rawMessage.meta.reactions
+          ? transformReactions(rawMessage.meta.reactions)
+          : [],
+      };
     default:
       return null;
   }
+};
+
+const profileSectionReplyTransformer = (
+  compliment: ProfileSectionReplyMetaRaw
+) => {
+  const transformedCompliment: ProfileSectionReplyMeta = {
+    complimentedOnAsset: compliment.complimented_on_asset,
+    section: compliment.section,
+    meta: {
+      artists: compliment.meta?.artists,
+      photoDump: {
+        url: compliment.meta?.photo_dump?.url ?? '',
+        id: compliment.meta?.photo_dump?.id ?? 0,
+        thumbnailUrl: compliment.meta?.photo_dump?.thumbnail_url ?? '',
+      },
+      prompts: compliment.meta?.prompts,
+      watchlist: compliment.meta?.watchlist,
+      ugcMemes: {
+        url: compliment.meta?.ugc_memes?.url ?? '',
+        id: compliment.meta?.ugc_memes?.id ?? 0,
+        thumbnailUrl: compliment.meta?.ugc_memes?.thumbnail_url ?? '',
+        contentType: compliment.meta?.ugc_memes?.content_type ?? '',
+      },
+      povMemes: compliment.meta?.pov_memes,
+      userMemeInsights: {
+        id: compliment.meta?.user_meme_insights?.id ?? 0,
+        gradient: compliment.meta?.user_meme_insights?.gradient ?? [],
+        graphic: compliment.meta?.user_meme_insights?.graphic ?? '',
+        highlightWords:
+          compliment.meta?.user_meme_insights?.highlight_words ?? [],
+        insightText: compliment.meta?.user_meme_insights?.insight_text ?? '',
+        pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
+        isMothersDayInsight:
+          compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
+        promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
+      },
+    },
+  };
+  return transformedCompliment;
 };
 
 const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {

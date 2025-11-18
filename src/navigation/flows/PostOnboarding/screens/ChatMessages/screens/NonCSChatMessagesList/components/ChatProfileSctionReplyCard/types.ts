@@ -4,4 +4,7 @@ export interface Props {
   onClear: () => void;
   section: SectionType;
   mediaUrl?: string;
+  pattern?: string;
+  graphic?: string;
+  gradient?: string[];
 }

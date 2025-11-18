@@ -11,6 +11,8 @@ import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 import NudgeFillPrompt from '../../NudgeFillPrompt';
 import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { useMemo } from 'react';
 // yo
 const PromptAnswerField = ({
   answer,
@@ -44,6 +46,25 @@ const PromptAnswerField = ({
 
   const showComplimentSection =
     variant == 'green' && matchType === 'pending' && !isPokeProfile;
+
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    return {
+      complimentedOnAsset: {
+        id: index,
+        meta: {
+          bio: answer,
+          prompt,
+        },
+      },
+      section: 'PROMPTS',
+      meta: {
+        prompts: {
+          bio: answer,
+          prompt,
+        },
+      },
+    };
+  }, [answer, index, prompt]);
 
   return (
     <View>
@@ -79,7 +100,7 @@ const PromptAnswerField = ({
             <Show when={showReplyButton}>
               <ReplyButtonView
                 borderRadius={16}
-                meta={{ index }}
+                meta={metaData}
                 section="PROMPTS"
                 variant={variant}
               />

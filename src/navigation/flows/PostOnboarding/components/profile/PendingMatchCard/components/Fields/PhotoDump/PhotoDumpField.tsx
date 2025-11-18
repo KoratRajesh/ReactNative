@@ -8,6 +8,8 @@ import { dimensions } from '@foundation';
 // import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
 import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { useMemo } from 'react';
 
 const PhotoDumpField = ({
   data,
@@ -56,6 +58,25 @@ const PhotoDumpField = ({
       // });
     }
   };
+
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (!photos?.length) return undefined;
+    const { uri, photoId } = photos[0];
+    return {
+      complimentedOnAsset: {
+        id: photoId ?? 0,
+        url: uri ?? '',
+      },
+      section: 'PHOTO_DUMP',
+      meta: {
+        photoDump: {
+          id: photoId ?? 0,
+          url: uri ?? '',
+        },
+      },
+    };
+  }, [photos]);
+
   return (
     <View>
       <View style={styles.contentWrapper}>
@@ -80,6 +101,7 @@ const PhotoDumpField = ({
           <Show when={showReplyButton}>
             <ReplyButtonView
               borderRadius={12}
+              meta={metaData}
               section="PHOTO_DUMP"
               variant={variant}
             />

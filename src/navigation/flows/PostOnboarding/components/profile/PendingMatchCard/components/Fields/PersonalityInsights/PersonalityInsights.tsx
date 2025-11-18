@@ -4,7 +4,7 @@ import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import ComplimentSection from '../../ComplimentSection';
 import { FlatList } from 'react-native-gesture-handler';
 import type { Props } from './types';
@@ -13,6 +13,7 @@ import styles from './styles';
 import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const itemWidth = calculateItemWitdh(20, 6);
 const PersonalityInsightsField = ({
@@ -82,6 +83,28 @@ const PersonalityInsightsField = ({
     });
   };
 
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (!data?.length) return undefined;
+    const insight = data[0];
+    return {
+      complimentedOnAsset: {
+        id: insight.id,
+      },
+      section: 'USER_MEME_INSIGHTS',
+      meta: {
+        userMemeInsights: {
+          gradient: insight.gradient,
+          graphic: insight.graphic,
+          highlightWords: insight.highlightWords,
+          id: insight.id,
+          insightText: insight.insightText,
+          pattern: insight.pattern,
+          isMothersDayInsight: insight.isMothersDayInsight,
+        },
+      },
+    };
+  }, [data]);
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
@@ -119,7 +142,7 @@ const PersonalityInsightsField = ({
           <Show when={showReplyButton}>
             <ReplyButtonView
               borderRadius={16}
-              meta={{ index: currentIndex }}
+              meta={metaData}
               section="USER_MEME_INSIGHTS"
               variant={variant}
               onPress={onPressCompliment}

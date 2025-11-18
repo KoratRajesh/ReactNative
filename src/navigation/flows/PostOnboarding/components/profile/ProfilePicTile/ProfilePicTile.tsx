@@ -25,6 +25,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -114,6 +115,23 @@ const ProfilePicTile = ({
       eventType: EventEnum.MatchRecCard,
     });
   };
+
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    const { url, photoId } = mediaDetails;
+    return {
+      complimentedOnAsset: {
+        id: photoId ?? 0,
+        url,
+      },
+      section: 'PHOTO_DUMP',
+      meta: {
+        photoDump: {
+          id: photoId ?? 0,
+          url,
+        },
+      },
+    };
+  }, [mediaDetails]);
 
   return (
     <View>
@@ -218,7 +236,7 @@ const ProfilePicTile = ({
           <Show when={showReplyButton}>
             <ReplyButtonView
               borderRadius={dimensions[5]}
-              meta={{ index: 0 }}
+              meta={metaData}
               section="PHOTO_DUMP"
               variant={variant}
             />

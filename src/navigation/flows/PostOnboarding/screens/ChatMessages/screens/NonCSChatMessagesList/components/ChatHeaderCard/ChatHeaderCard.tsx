@@ -5,7 +5,7 @@ import {
   StyledText,
   TimerIcon,
 } from '@components';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import FastImage, { Source } from '@d11/react-native-fast-image';
@@ -14,6 +14,8 @@ import styles from './styles';
 import { POVCardInfoProps, Props } from './types';
 import LottieView from 'lottie-react-native';
 import { PovCardsPreview } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
+import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const ChatHeaderCard = ({
   humorScore,
@@ -70,6 +72,67 @@ const ChatHeaderCard = ({
     }
   }, [listToRender]);
 
+  const getMetaData = useCallback(
+    (index: number): ProfileSectionReplyMeta | undefined => {
+      const item = listToRender?.[index];
+      if (!item) return undefined;
+      const {
+        postId: id,
+        contentUrl: url,
+        thumbnailUrl: thumbnail_url,
+        cardType: card_type,
+        contentType,
+        cardDetails,
+        prompt,
+      } = item;
+      const povCompliment = { card_type };
+      switch (card_type) {
+        case 'common_insights':
+          povCompliment['common_insights'] = {
+            id,
+            url,
+            thumbnail_url,
+            prompt: cardDetails?.commonInsights?.prompt ?? '',
+            content_type: contentType ?? '',
+          };
+          break;
+        case 'compatible_tags':
+          povCompliment['compatible_tags'] = {
+            header: cardDetails?.compatibleTags?.header ?? '',
+            tags: cardDetails?.compatibleTags?.tags ?? [],
+          };
+          break;
+        case 'schmooze_predicts':
+          povCompliment['schmooze_predicts'] = {
+            id,
+            url,
+            thumbnail_url,
+            content_type: contentType ?? '',
+            prompt: prompt ?? '',
+            prompt_header: cardDetails?.schmoozePredicts?.promptHeader ?? '',
+          };
+          break;
+      }
+      return {
+        complimentedOnAsset: { id, url, thumbnail_url },
+        section: 'POV_MEMES',
+        meta: { povMemes: povCompliment },
+      };
+    },
+    [listToRender]
+  );
+
+  const handleReplyPress = useContext(ReplyOnSectionContext);
+  const onTapSendReply = useCallback(
+    (index: number) => {
+      const meta = getMetaData(index);
+      if (meta) handleReplyPress(meta);
+    },
+    [getMetaData, handleReplyPress]
+  );
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+
   const closePreview = useCallback(() => {
     bottomSheetRef.current?.dismiss();
   }, []);
@@ -88,8 +151,10 @@ const ChatHeaderCard = ({
           ) : (
             <View style={styles.povInfoWrap}>
               <POVCarouselCard
+                currentIndex={currentIndex}
                 humorScore={humorScore}
                 povDetails={povDetails}
+                setCurrentIndex={setCurrentIndex}
                 version={version}
               />
               {showTimerInfo ? <TimeLeftInfo hoursLeft={hoursLeft} /> : null}
@@ -137,17 +202,19 @@ const ChatHeaderCard = ({
         }}
       >
         <PovCardsPreview
+          showReplyButton
           humorScore={humorScore}
           matchName=""
           matchProfilePhoto={matchProfilePhoto}
           matchType="schmooze"
           povDetails={povDetails}
-          selectedIndex={0} //currentIndex
+          selectedIndex={currentIndex}
           showComplimentSection={false}
           variant="blue"
           version={version}
           onClose={closePreview}
           onTapCompliment={() => {}}
+          onTapReply={onTapSendReply}
         />
       </BottomSheet>
     </>
@@ -169,9 +236,10 @@ const POVCarouselCard = ({
   povDetails,
   version,
   humorScore,
+  currentIndex,
+  setCurrentIndex,
 }: POVCardInfoProps) => {
   const carouselRef = useRef<ICarouselInstance>(null);
-  // const [currentIndex, setCurrentIndex] = useState(0);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -229,11 +297,12 @@ const POVCarouselCard = ({
           autoPlay={listToRender.length > 1}
           autoPlayInterval={3000}
           data={listToRender}
+          defaultIndex={currentIndex}
           enabled={false}
           height={48}
           renderItem={renderItem}
           width={carouselWidth}
-          // onSnapToItem={setCurrentIndex}
+          onSnapToItem={setCurrentIndex}
         />
       </Show>
     </View>

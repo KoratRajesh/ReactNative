@@ -1,4 +1,3 @@
-import { SectionType } from '@api/v1';
 import type {
   ChatRoom,
   MediaMessage,
@@ -6,6 +5,7 @@ import type {
   ReplyMediaMessage,
   UserSentMessage,
 } from '@types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 import { ReactNode } from 'react';
 
@@ -22,7 +22,8 @@ export interface Props {
   onShowKeyboard?: () => void;
   onHideKeyboard?: () => void;
   prefilledInput?: string;
-  profileSectionReply?: { section: SectionType; mediaUrl?: string };
+  profileSectionReply?: { meta: ProfileSectionReplyMeta };
+  onMessageSend?: () => void;
   onClearProfileSctionReply: () => void;
   hideAIAssistant?: boolean;
 }

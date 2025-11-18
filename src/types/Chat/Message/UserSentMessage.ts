@@ -1,12 +1,8 @@
-import {
-  Compliment,
-  ComplimentedOnAsset,
-  ComplimentPovRaw,
-  ComplimentSections,
-} from '@types';
+import { Compliment } from '@types';
 import type { Media } from '../Content';
 import type { MessageBase } from './MessageBase';
 import type { Reaction } from '../MessageMeta';
+import { SectionType } from '@api/v1';
 
 interface MediaMessage extends MessageBase {
   content: Media[];
@@ -111,47 +107,82 @@ interface ProfileSectionReplyMessage extends MessageBase {
   type: 'profileSectionReply';
   senderId: number;
   content: string;
-  meta: {
-    section: ComplimentSections;
-    complimentedOnAsset: ComplimentedOnAsset;
+  meta: ProfileSectionReplyMeta;
+  reactions: Reaction[];
+}
+
+interface ProfileSectionReplyMeta {
+  section: SectionType;
+  complimentedOnAsset: {
+    id: number;
+    url?: string;
+    thumbnail_url?: string;
+    content_type?: string;
     meta?: {
-      povMemes?: ComplimentPovRaw;
-      photoDump?: {
-        id?: number;
-        url: string;
-        thumbnailUrl?: string;
-      };
-      prompts?: {
-        prompt: string;
-        bio: string;
-      };
-      watchlist?: {
-        id?: number;
-        url: string;
-        name?: string;
-      };
-      artists?: {
-        id?: number;
-        url: string;
-        name?: string;
-      };
-      ugcMemes?: {
-        id?: number;
-        url: string;
-        thumbnailUrl?: string;
-        contentType?: string;
-      };
-      userMemeInsights?: {
-        insightText: string;
-        highlightWords: string[];
-        pattern: string;
-        graphic: string;
-        gradient: string[];
-        id: number;
-        isMothersDayInsight?: boolean;
-        promptId?: number;
-      };
+      prompt: string;
+      bio: string;
     };
+  };
+  meta?: ProfileSectionMeta;
+}
+
+interface ProfileSectionMeta {
+  povMemes?: {
+    card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+    compatible_tags?: {
+      tags: string[];
+      header: string;
+    };
+    common_insights?: {
+      id: number;
+      url?: string;
+      thumbnail_url?: string;
+      prompt: string;
+      content_type?: string;
+    };
+    schmooze_predicts?: {
+      id: number;
+      url?: string;
+      thumbnail_url?: string;
+      prompt: string;
+      prompt_header: string;
+      content_type?: string;
+    };
+  };
+  photoDump?: {
+    id?: number;
+    url: string;
+    thumbnailUrl?: string;
+  };
+  prompts?: {
+    prompt: string;
+    bio: string;
+  };
+  watchlist?: {
+    id?: number;
+    url: string;
+    name?: string;
+  };
+  artists?: {
+    id?: number;
+    url: string;
+    name?: string;
+  };
+  ugcMemes?: {
+    id?: number;
+    url: string;
+    thumbnailUrl?: string;
+    contentType?: string;
+  };
+  userMemeInsights?: {
+    insightText: string;
+    highlightWords: string[];
+    pattern: string;
+    graphic: string;
+    gradient: string[];
+    id: number;
+    isMothersDayInsight?: boolean;
+    promptId?: number;
   };
 }
 
@@ -180,4 +211,6 @@ export type {
   POVReplyMessage,
   CsQueryInitiationMessage,
   ProfileSectionReplyMessage,
+  ProfileSectionReplyMeta,
+  ProfileSectionMeta,
 };

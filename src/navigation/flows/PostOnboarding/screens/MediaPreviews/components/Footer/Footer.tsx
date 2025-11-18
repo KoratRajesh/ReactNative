@@ -40,10 +40,15 @@ const Footer = ({
             <Show when={showSendMessage}>
               <PrimaryButton
                 borderWidth={0}
-                icon={<SendIcon color={colors.common.white} />}
                 iconPosition="right"
                 label="Send message"
                 size="md"
+                icon={
+                  <SendIcon
+                    color={colors.common.white}
+                    fillColor={colors.common.transparent}
+                  />
+                }
                 onPress={onTapSendReply}
               />
             </Show>

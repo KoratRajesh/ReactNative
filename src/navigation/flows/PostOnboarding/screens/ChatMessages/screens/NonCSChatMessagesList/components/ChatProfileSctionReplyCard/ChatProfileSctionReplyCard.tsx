@@ -4,6 +4,7 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 
 // const REPLY_CHAR_LIMIT: number =
 //   Constants.expoConfig?.extra?.chatMessageReplyTextLimit;
@@ -17,38 +18,48 @@ export const textMap = {
   USER_MEME_INSIGHTS: 'Schmooze personality',
 };
 
-const ChatProfileSctionReplyCard = ({ onClear, section, mediaUrl }: Props) => {
+const ChatProfileSctionReplyCard = ({
+  onClear,
+  section,
+  mediaUrl,
+  graphic,
+  pattern,
+  gradient,
+}: Props) => {
   const title = `${textMap[section]}`;
-
   return (
     <View style={styles.wrapper}>
-      <View style={styles.contentWrapper}>
-        <View style={styles.textContentWrapper}>
-          <StyledText style={styles.textMessage} variant="b2-m">
-            {title}
-          </StyledText>
-        </View>
-        <FastImage
-          resizeMode="cover"
-          source={{ uri: mediaUrl ?? '' }}
-          style={styles.media}
-        />
-        {/* <Show when={!!mediaData}>
-          <Show
-            when={!isGif}
-            fallback={
-              <View style={styles.media}>
-                <GiphyMediaView
-                  autoPlay
-                  media={{ id: gifId! }}
-                  renditionType={GiphyRendition.FixedWidthSmall}
-                  style={styles.gif}
-                />
-              </View>
-            }
-          >
-          </Show>
-        </Show> */}
+      <View style={styles.textContentWrapper}>
+        <StyledText style={styles.textMessage} variant="b2-m">
+          {title}
+        </StyledText>
+        {section === 'PROMPTS' ? (
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/quoteBlue.webp')}
+            style={styles.promptIcon}
+          />
+        ) : section === 'USER_MEME_INSIGHTS' ? (
+          <View style={styles.specificType}>
+            <LinearGradient colors={gradient} style={styles.bgWrap} />
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: pattern }}
+              style={styles.bgWrap}
+            />
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: graphic }}
+              style={styles.insight}
+            />
+          </View>
+        ) : (
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: mediaUrl ?? '' }}
+            style={styles.media}
+          />
+        )}
       </View>
       <Pressable onPress={onClear}>
         <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />

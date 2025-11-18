@@ -26,7 +26,7 @@ const ReplySection = ({
   const handleReplyPress = useContext(ReplyOnSectionContext);
   const onPressCompliment = () => {
     if (onPress) onPress();
-    handleReplyPress(section, meta);
+    if (meta) handleReplyPress(meta);
   };
 
   const wrapeprStyles: ViewStyle = {
