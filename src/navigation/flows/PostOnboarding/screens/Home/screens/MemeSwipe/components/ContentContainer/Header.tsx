@@ -116,10 +116,12 @@ const Header = React.memo(
         const unsubscribe = query.onSnapshot(
           (snapshot) => {
             if (!snapshot.exists()) {
+              setHeaderData(null);
               return;
             }
             const data = snapshot.data() as HeaderDataPropsRaw;
             if (!data) {
+              setHeaderData(null);
               return;
             }
             const result = convertKeysToCamel(data) as HeaderDataProps;
@@ -151,7 +153,6 @@ const Header = React.memo(
         freeProductModalRef.current?.present();
       }
     }, []);
-    console.log('>>headerData', headerData, userData?.userId); //TOOD  amir remove this
     const onPressBoostProfileWidget = useCallback(() => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.ProfileBoostWidget,
