@@ -61,12 +61,6 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 24,
   },
-  'h3-r': {
-    fontSize: 17,
-    fontFamily: GTMaruFont.Regular,
-    letterSpacing: 0,
-    lineHeight: 24,
-  },
   'h3-i': {
     fontSize: 17,
     fontFamily: GTMaruFont.ItalicBold,
@@ -88,6 +82,12 @@ const textVariants = {
   'h4-i': {
     fontSize: 14,
     fontFamily: GTMaruFont.ItalicBold,
+    letterSpacing: 0,
+    lineHeight: 20,
+  },
+  'h4-r': {
+    fontSize: 14,
+    fontFamily: GTMaruFont.Regular,
     letterSpacing: 0,
     lineHeight: 20,
   },

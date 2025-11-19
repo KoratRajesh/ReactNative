@@ -168,7 +168,7 @@ const SchmoozedYouSheet = ({
                 />
               </Animated.View>
             </AnimatedRings>
-            <StyledText style={styles.infoText} variant="b-ultra">
+            <StyledText style={styles.infoText} variant="b1-m">
               {metaText ??
                 `You ${
                   action === 'poke'

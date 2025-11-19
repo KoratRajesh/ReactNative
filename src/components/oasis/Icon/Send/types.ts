@@ -9,6 +9,7 @@ export interface Props extends BaseProps {
 export interface IconPathsProps {
   color?: ColorValue;
   fillColor?: ColorValue;
+  strokeWidth?: number;
 }
 
 export type AnimatedIconPathsProps = Omit<IconPathsProps, 'color'>;

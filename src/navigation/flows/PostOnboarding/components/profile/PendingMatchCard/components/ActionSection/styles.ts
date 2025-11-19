@@ -5,7 +5,7 @@ import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 const chipBg = '#DAF5F9';
 const chipText = '#0C6267';
 const styles = StyleSheet.create({
-  balance: { color: chipText },
+  balance: { color: chipText, top: -1 },
   button: { borderRadius: borderRadii.full },
   buttonIcon: {
     aspectRatio: 1 / 1,

@@ -95,7 +95,7 @@ const BingeListField = ({
   }, [data]);
 
   return (
-    <View style={{ gap: 1.5 }}>
+    <View style={{ gap: showReplyButton ? 0 : 1.5 }}>
       <View
         style={[
           styles.contentWrapper,

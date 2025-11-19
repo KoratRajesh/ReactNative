@@ -1,4 +1,4 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
     aspectRatio: 80 / 110,
     borderColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii.md,
-    borderWidth: borderWidths.thicker,
+    borderWidth: 4,
     height: 110,
   },
   avatarWrap: {
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     height: 120,
     position: 'absolute',
   },
-  avatarWrapper: { flexDirection: 'row', gap: 10 },
+  avatarWrapper: { flexDirection: 'row', gap: 4 },
   card: {
     alignContent: 'center',
     alignItems: 'center',
@@ -40,9 +40,15 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   iconWrap: {
+    alignItems: 'center',
     aspectRatio: 1,
+    borderColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.full,
+    borderWidth: 3,
     bottom: -8,
     height: dimensions[13],
+    justifyContent: 'center',
+    overflow: 'hidden',
     position: 'absolute',
   },
   insightText: {
@@ -58,6 +64,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: Dimensions.get('screen').width,
   },
+  matchIcon: {
+    aspectRatio: 1,
+    height: dimensions[13],
+  },
   matchTypeInfo: {
     flex: 1,
     gap: 12,
@@ -70,8 +80,7 @@ const styles = StyleSheet.create({
   matchTypeInfoCard: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii.md,
-    height: 210,
+    borderRadius: borderRadii.lg,
     marginHorizontal: dimensions[5],
     marginTop: dimensions[17.5],
     overflow: 'hidden',
@@ -100,7 +109,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[3],
     justifyContent: 'center',
-    marginTop: 48,
+    marginTop: 40,
     paddingHorizontal: 12,
     width: '100%',
   },
@@ -112,7 +121,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 12,
   },
-  timeHrInfo: { color: colors.typography.vampireBlack, textAlign: 'center' },
+  timeHrInfo: { color: colors.typography.onyx, textAlign: 'center' },
   timeInfo: { color: colors.typography.onyx },
   timeLeftInfo: {
     alignItems: 'center',
@@ -126,8 +135,8 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   wrapper: {
-    height: 270,
     marginBottom: dimensions[5],
+    marginTop: dimensions[2],
   },
   youConnect: {
     textAlign: 'center',

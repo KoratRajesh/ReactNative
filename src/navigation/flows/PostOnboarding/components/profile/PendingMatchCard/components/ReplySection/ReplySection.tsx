@@ -34,7 +34,7 @@ const ReplySection = ({
     borderBottomLeftRadius: borderRadius,
     borderBottomRightRadius: borderRadius,
   };
-  const title = `Reply on ${textMap[section]}`;
+  const title = `Reply to ${textMap[section]}`;
 
   return (
     <Pressable
@@ -50,6 +50,7 @@ const ReplySection = ({
             color={colors.primary.yaleBlue}
             fillColor={colors.common.transparent}
             size={16}
+            strokeWidth={2}
           />
         </Pressable>
       </View>

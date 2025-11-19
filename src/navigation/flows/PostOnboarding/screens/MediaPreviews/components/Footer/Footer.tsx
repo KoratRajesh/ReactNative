@@ -1,4 +1,10 @@
-import { ArrowIcon, PrimaryButton, SendIcon, Show } from '@components';
+import {
+  ArrowIcon,
+  PrimaryButton,
+  SendIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
@@ -40,14 +46,21 @@ const Footer = ({
             <Show when={showSendMessage}>
               <PrimaryButton
                 borderWidth={0}
-                iconPosition="right"
-                label="Send message"
+                label=""
                 size="md"
-                icon={
-                  <SendIcon
-                    color={colors.common.white}
-                    fillColor={colors.common.transparent}
-                  />
+                customChild={
+                  <View style={styles.sendMessage}>
+                    <StyledText style={styles.sendMessageText}>
+                      Send message
+                    </StyledText>
+                    <View style={styles.sendIcon}>
+                      <SendIcon
+                        color={colors.common.white}
+                        fillColor={colors.common.transparent}
+                        strokeWidth={2}
+                      />
+                    </View>
+                  </View>
                 }
                 onPress={onTapSendReply}
               />

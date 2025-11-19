@@ -96,6 +96,7 @@ const InputBox = ({
   const [profileSectionReplyInfo, setProfileSectionReplyInfo] =
     useState(profileSectionReply);
   useEffect(() => {
+    textInputRef.current?.focus();
     setProfileSectionReplyInfo(profileSectionReply);
   }, [profileSectionReply]);
 

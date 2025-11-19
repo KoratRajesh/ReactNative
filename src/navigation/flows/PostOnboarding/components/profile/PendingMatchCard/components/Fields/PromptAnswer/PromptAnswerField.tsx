@@ -68,7 +68,7 @@ const PromptAnswerField = ({
 
   return (
     <View>
-      <View style={{ gap: 1.5, zIndex: 1 }}>
+      <View style={{ gap: showReplyButton ? 0 : 1.5, zIndex: 1 }}>
         <View
           style={[
             styles.innerWrapper,

@@ -61,7 +61,6 @@ const Message = ({
   readReceiptOption,
   showTimerHeader = false,
   hoursLeft = 0,
-  isEmptyChat = false,
   ...props
 }: Props) => {
   switch (data.type) {
@@ -154,7 +153,7 @@ const Message = ({
       }
     case 'matchCompatibility':
       return (
-        <View style={isEmptyChat ? styles.povWrap : {}}>
+        <View>
           <ChatHeaderCard
             hoursLeft={hoursLeft}
             humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}

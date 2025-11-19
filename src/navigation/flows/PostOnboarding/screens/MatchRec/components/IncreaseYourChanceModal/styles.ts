@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   bgWrapper: {
@@ -10,24 +10,22 @@ const styles = StyleSheet.create({
   bottomButton: {
     alignItems: 'center',
     alignSelf: 'center',
-    gap: dimensions[2],
     justifyContent: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 8,
     width: '100%',
   },
   gradient: {
     ...StyleSheet.absoluteFillObject,
   },
   infoView: {
-    gap: dimensions[5],
+    gap: dimensions[6],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    gap: dimensions[4],
     paddingTop: dimensions[5],
   },
   isTheOne: {
@@ -45,10 +43,19 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   nudgeIcon: {
-    alignSelf: 'center',
     aspectRatio: 1,
-    bottom: -10,
+    height: 35,
+  },
+  nudgeIconWrap: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.thicker,
+    bottom: -6,
     height: 30,
+    justifyContent: 'center',
+    overflow: 'hidden',
     position: 'absolute',
     right: 0,
   },

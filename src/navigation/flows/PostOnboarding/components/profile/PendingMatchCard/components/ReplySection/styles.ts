@@ -25,11 +25,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   wrapper: {
-    borderBottomWidth: borderWidths.normal,
     borderColor: colors.divider.dividerBlueDiv,
-    borderLeftWidth: borderWidths.normal,
-    borderRightWidth: borderWidths.normal,
-    borderTopWidth: 0,
+    borderWidth: borderWidths.normal,
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
   },

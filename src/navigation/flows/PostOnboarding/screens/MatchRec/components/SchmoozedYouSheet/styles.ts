@@ -7,10 +7,10 @@ const TEXT = '#0C6267';
 const styles = StyleSheet.create({
   badge: {
     borderRadius: borderRadii.full,
-    bottom: -75,
-    height: 124,
+    bottom: -57,
+    height: 100,
     position: 'absolute',
-    width: 124,
+    width: 100,
   },
   balanceText: { color: TEXT },
   body: { gap: dimensions[3] },
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 107 / 114,
     borderColor: colors.background.tidalGreen,
-    borderRadius: dimensions[6],
-    borderWidth: dimensions[2],
+    borderRadius: dimensions[7],
+    borderWidth: dimensions[1],
     height: 228,
   },
   infoText: {
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   supervibeWrap: {
-    gap: dimensions[5],
+    gap: dimensions[4],
     marginTop: 'auto',
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],

@@ -105,9 +105,10 @@ const PricingItem = ({
       : groupType === 'SUPERLIKE'
       ? nudgeData.Superlike.count
       : nudgeData.Poke.count;
-  const matchInfoTitle = `You got ${
+
+  const matchInfoTitle = `You’ve got ${
     totalMatch > 1 ? `${totalMatch} matches` : 'a match'
-  } because of ${
+  } from ${
     groupType === 'COMPLIMENT'
       ? 'Compliment'
       : groupType === 'SUPERLIKE'

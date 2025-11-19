@@ -17,26 +17,30 @@ const IncreaseYourChanceModal = ({
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
       <View style={styles.innerWrapper}>
-        <View style={{ alignSelf: 'center' }}>
-          <FastImage
-            resizeMode="cover"
-            source={{ uri: uri }}
-            style={styles.profileImage}
-          />
-          <FastImage
-            resizeMode="contain"
-            style={styles.nudgeIcon}
-            source={
-              type === 'Supervibe'
-                ? require('@assets/images/chat-list-screen/suopervibe-s.webp')
-                : require('@assets/images/chat-list-screen/compliment-s.webp')
-            }
-          />
-        </View>
-        <View style={styles.leftBalance}>
-          <StyledText style={{ color: colors.greenShades.gShadesGreen_3 }}>
-            {`${count} Left`}
-          </StyledText>
+        <View style={{ gap: 20 }}>
+          <View style={{ alignSelf: 'center' }}>
+            <FastImage
+              resizeMode="cover"
+              source={{ uri: uri }}
+              style={styles.profileImage}
+            />
+            <View style={styles.nudgeIconWrap}>
+              <FastImage
+                resizeMode="contain"
+                style={styles.nudgeIcon}
+                source={
+                  type === 'Supervibe'
+                    ? require('@assets/images/chat-list-screen/suopervibe-s.webp')
+                    : require('@assets/images/chat-list-screen/compliment-s.webp')
+                }
+              />
+            </View>
+          </View>
+          <View style={styles.leftBalance}>
+            <StyledText style={{ color: colors.greenShades.gShadesGreen_3 }}>
+              {`${count} Left`}
+            </StyledText>
+          </View>
         </View>
         <View style={styles.infoView}>
           <Show

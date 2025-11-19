@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     aspectRatio: 1,
     bottom: -3,
-    height: dimensions[4],
+    height: dimensions[4.5],
     position: 'absolute',
     right: -3,
   },

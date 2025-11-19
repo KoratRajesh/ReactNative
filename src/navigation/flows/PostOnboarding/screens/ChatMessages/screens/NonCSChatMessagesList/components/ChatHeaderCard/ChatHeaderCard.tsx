@@ -16,6 +16,7 @@ import LottieView from 'lottie-react-native';
 import { PovCardsPreview } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
 import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { colors } from '@foundation';
 
 const ChatHeaderCard = ({
   humorScore,
@@ -139,9 +140,17 @@ const ChatHeaderCard = ({
 
   return (
     <>
-      <View style={styles.wrapper}>
+      <View
+        style={[
+          styles.wrapper,
+          { height: showTimerInfo ? 270 : badgeSource ? 240 : 270 },
+        ]}
+      >
         <View
-          style={[styles.matchTypeInfoCard, showTimerInfo && { height: 222 }]}
+          style={[
+            styles.matchTypeInfoCard,
+            { height: showTimerInfo ? 222 : badgeSource ? 180 : 210 },
+          ]}
         >
           {badgeSource ? (
             <View style={styles.matchTypeInfo}>
@@ -183,11 +192,13 @@ const ChatHeaderCard = ({
             />
           </View>
           <Show when={badgeSource !== undefined}>
-            <FastImage
-              resizeMode="contain"
-              source={badgeSource}
-              style={styles.iconWrap}
-            />
+            <View style={styles.iconWrap}>
+              <FastImage
+                resizeMode="contain"
+                source={badgeSource}
+                style={styles.matchIcon}
+              />
+            </View>
           </Show>
         </View>
       </View>
@@ -224,7 +235,7 @@ const ChatHeaderCard = ({
 const TimeLeftInfo = ({ hoursLeft }: { hoursLeft: number }) => {
   return (
     <View style={styles.timeLeftInfo}>
-      <TimerIcon />
+      <TimerIcon color={colors.typography.onyx} />
       <StyledText style={styles.timeHrInfo} variant="c1-m">
         {`Only ${hoursLeft} ${hoursLeft > 1 ? 'Hrs' : 'Hr'} left!`}
       </StyledText>
@@ -272,7 +283,7 @@ const POVCarouselCard = ({
     []
   );
 
-  const carouselWidth = useMemo(() => Dimensions.get('screen').width - 40, []);
+  const carouselWidth = useMemo(() => Dimensions.get('screen').width - 64, []);
 
   return (
     <View style={styles.card}>
