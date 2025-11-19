@@ -61,6 +61,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 24,
   },
+  'h3-r': {
+    fontSize: 17,
+    fontFamily: GTMaruFont.Regular,
+    letterSpacing: 0,
+    lineHeight: 24,
+  },
   'h3-i': {
     fontSize: 17,
     fontFamily: GTMaruFont.ItalicBold,
