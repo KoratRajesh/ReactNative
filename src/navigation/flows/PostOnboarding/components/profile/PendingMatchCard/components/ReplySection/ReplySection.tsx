@@ -5,6 +5,7 @@ import type { Props } from './types';
 import styles from './styles';
 import { useContext } from 'react';
 import { ReplyOnSectionContext } from '../CardContent/CardContent';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 export const textMap = {
   POV_MEMES: 'memes',
@@ -25,6 +26,13 @@ const ReplySection = ({
 }: Props) => {
   const handleReplyPress = useContext(ReplyOnSectionContext);
   const onPressCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchCard,
+      eventName: 'Reply CTA',
+      properties: {
+        source: section,
+      },
+    });
     if (onPress) onPress();
     if (meta) handleReplyPress(meta);
   };

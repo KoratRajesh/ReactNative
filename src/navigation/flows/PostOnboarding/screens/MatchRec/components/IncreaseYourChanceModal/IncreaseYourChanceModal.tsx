@@ -4,6 +4,8 @@ import { PrimaryButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const IncreaseYourChanceModal = ({
   count,
@@ -13,6 +15,38 @@ const IncreaseYourChanceModal = ({
   onPressIncreaseChanceSend,
   onPressSchmoozeAnyway,
 }: Props) => {
+  const callClickedEvent = (
+    option: 'Supervibe' | 'Compliment' | 'Schmooze'
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.GratificationNudge,
+      eventName: 'Clicked',
+      properties: {
+        option,
+        gratification_type: type,
+      },
+    });
+  };
+  const onTapIncreaseChanceSend = () => {
+    callClickedEvent(type);
+    onPressIncreaseChanceSend();
+  };
+
+  const onTapSchmoozeAnyway = () => {
+    callClickedEvent('Schmooze');
+    onPressSchmoozeAnyway();
+  };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.GratificationNudge,
+      eventName: 'Appeared',
+      properties: {
+        gratification_type: type,
+      },
+    });
+  }, [type]);
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
@@ -84,11 +118,11 @@ const IncreaseYourChanceModal = ({
           <View style={{ gap: 8 }}>
             <PrimaryButton
               label={`Send ${type}`}
-              onPress={onPressIncreaseChanceSend}
+              onPress={onTapIncreaseChanceSend}
             />
             <Pressable
               style={styles.bottomButton}
-              onPress={onPressSchmoozeAnyway}
+              onPress={onTapSchmoozeAnyway}
             >
               <StyledText
                 style={{ color: colors.primary.yaleBlue }}

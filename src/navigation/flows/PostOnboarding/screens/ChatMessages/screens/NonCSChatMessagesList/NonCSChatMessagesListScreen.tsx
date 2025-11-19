@@ -1231,16 +1231,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     showSecondReadReceiptNudge,
   ]);
 
+  const allowed = {
+    POKE: 'poke',
+    SUPERLIKE: 'superlike',
+    COMPLIMENT: 'compliment',
+    SHORTCUT: 'shortcut',
+  } as const;
+  const gratification_type =
+    data &&
+    'u1MatchActionType' in data &&
+    data.u1MatchActionType &&
+    data.u1MatchActionType in allowed
+      ? allowed[data.u1MatchActionType as keyof typeof allowed]
+      : null;
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
       eventName: 'Chatroom Opened',
       properties: {
         chatRoomId,
-        is_poke: data?.u1MatchActionType == 'POKE',
+        is_poke: gratification_type == 'poke',
+        gratification_visible: gratification_type !== null,
+        gratification_type,
       },
     });
-  }, [chatRoomId, data?.u1MatchActionType]);
+  }, [chatRoomId, gratification_type]);
 
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],

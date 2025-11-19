@@ -61,6 +61,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 
 const PricingScreen = ({ navigation, route }: Props) => {
+  const { data: nudgeData } = useFetchMatchTypeChats();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -218,6 +219,21 @@ const PricingScreen = ({ navigation, route }: Props) => {
     select: (data) => ({ pauseStatus: data.pauseStatus, gender: data.gender }),
   });
 
+  const groupTypeChatCount = useMemo(() => {
+    const groupType = selectedPlans[index]?.productDetails?.groupType;
+    if (!groupType) return 0;
+    const safeKeys = {
+      COMPLIMENT: 'Compliment',
+      SUPERLIKE: 'Superlike',
+      POKE: 'Poke',
+    } as const;
+    const mappedKey = safeKeys[groupType as keyof typeof safeKeys];
+    if (!mappedKey) return 0;
+    const group = nudgeData?.[mappedKey];
+    if (!group) return 0;
+    return group.count ?? 0;
+  }, [index, selectedPlans, nudgeData]);
+
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
       AnalyticsManager.logEvent({
@@ -228,14 +244,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
               ...properties,
               source: route.params.source,
               price: selectedPlans[index]?.productDetails?.price ?? 0,
+              gratification_visible: groupTypeChatCount > 0,
+              match_count: groupTypeChatCount,
             }
           : {
               source: route.params.source,
               price: selectedPlans[index]?.productDetails?.price ?? 0,
+              gratification_visible: groupTypeChatCount > 0,
+              match_count: groupTypeChatCount,
             },
       });
     },
-    [index, route.params.source, selectedPlans]
+    [index, route.params.source, selectedPlans, groupTypeChatCount]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -248,6 +268,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        gratification_visible: groupTypeChatCount > 0,
+        match_count: groupTypeChatCount,
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
@@ -263,6 +285,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       index,
       purchaseProducts,
       route.params.source,
+      groupTypeChatCount,
     ]
   );
 
@@ -450,6 +473,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         source: route.params.source,
         price: selectedPlans[index]?.productDetails?.price ?? 0,
+        gratification_visible: groupTypeChatCount > 0,
+        match_count: groupTypeChatCount,
       },
     });
     openSuccessModal();
@@ -464,6 +489,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     selectedPlans,
     sendEvents,
     stopLoading,
+    groupTypeChatCount,
   ]);
 
   const onSuccessAnimationFinish = () => {
@@ -534,10 +560,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         const screen =
           purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
         calledOpenEven.current = true;
-        logPurchaseScreenEvents('Opened', {
-          screen,
-          ...(isShortcut && { option: shortcutScreenOptions }),
-        });
+        setTimeout(() => {
+          logPurchaseScreenEvents('Opened', {
+            screen,
+            ...(isShortcut && { option: shortcutScreenOptions }),
+          });
+        }, 300);
       }
     },
     [
@@ -756,8 +784,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       });
     }
   };
-
-  const { data: nudgeData } = useFetchMatchTypeChats();
 
   return (
     <ScreenFrame

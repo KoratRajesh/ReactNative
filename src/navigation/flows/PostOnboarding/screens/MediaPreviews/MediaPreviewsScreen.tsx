@@ -302,6 +302,13 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     (index: number) => {
       const meta = getMetaData(index);
       if (onPressSendReply && meta) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Preview,
+          eventName: 'Send message CTA',
+          properties: {
+            source: meta.section,
+          },
+        });
         onPressSendReply(meta);
       }
       onTapClose();
