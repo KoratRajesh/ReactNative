@@ -212,6 +212,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   community_handle_name?: string;
   obfuscated_refferrer_id?: string;
   onboarding_completed_at?: string;
+  profile_created_at?: string;
 }
 
 interface SeedRaw {
