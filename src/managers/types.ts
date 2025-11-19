@@ -355,4 +355,6 @@ export enum EventEnum {
   //temprory debugging events
   API_CALL = 'API CALL',
   MEMES_IN_CACHE = 'MEMES IN CACHE',
+  MatchCard = 'Match Card',
+  GratificationNudge = 'Gratification Nudge',
 }

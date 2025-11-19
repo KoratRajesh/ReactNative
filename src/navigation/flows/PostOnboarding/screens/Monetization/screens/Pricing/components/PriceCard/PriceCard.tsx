@@ -23,6 +23,8 @@ const PriceCard = ({
   }, [type]);
 
   const isPremiumDiscount = flow === 'premium-discount';
+  const isPricingFlow = flow === 'pricing';
+
   const { label, validityCount } = generatePlanLabelInfoForFlow(
     plan,
     isConsumable,
@@ -126,6 +128,10 @@ const PriceCard = ({
     }
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
+
+  const matchChances = useMemo(() => {
+    return plan.lastPurchasedText ?? undefined;
+  }, [plan.lastPurchasedText]);
 
   const discountedInfo = useMemo(
     () =>
@@ -244,16 +250,20 @@ const PriceCard = ({
           style={[
             styles.discountWrapper,
             bottomBorderStyles,
-            discountedInfo === '' && emptyDiscount,
+            isPricingFlow
+              ? matchChances === undefined && emptyDiscount
+              : discountedInfo === '' && emptyDiscount,
           ]}
         >
           <StyledText
             variant="c1-m"
             style={{
-              color: isSelected ? colors.common.white : colors.common.black,
+              color: isSelected
+                ? colors.background.tidalGreen
+                : colors.typography.onyx,
             }}
           >
-            {discountedInfo}
+            {isPricingFlow ? matchChances : discountedInfo}
           </StyledText>
           {offerTextComponent}
         </View>

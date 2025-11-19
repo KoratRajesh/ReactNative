@@ -30,6 +30,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { SectionType } from '@api/v1';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -141,6 +142,7 @@ type PostOnboardingFlowStackParamList = {
     showDeletedModal?: () => void;
     chatIdeaCallback?: () => void;
     otherUserPronoun?: string;
+    onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
   };
   MatchFeedback: {
     userId: number;
@@ -263,6 +265,8 @@ type PostOnboardingFlowStackParamList = {
     profileID?: number;
     userProfile?: MatchProfile;
     isPokeProfile?: boolean;
+    showSendMessage?: boolean;
+    onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   PokeCompliment: {

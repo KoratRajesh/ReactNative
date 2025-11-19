@@ -62,6 +62,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       _aiHelperCallback,
       readReceiptOption,
       showReceiptNudgeOnLastMsg = false,
+      showTimerHeader = false,
+      hoursLeft = 0,
+      isEmptyChat = false,
     },
     listRef
   ) => {
@@ -263,8 +266,10 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             highlightIndex={highlightIndex}
+            hoursLeft={hoursLeft}
             index={index}
             isDeleted={isDeleted}
+            isEmptyChat={isEmptyChat}
             isReadReceiptEnabled={isReadReceiptEnabled}
             item={item}
             lastMyMessageId={lastMyMessageId}
@@ -277,6 +282,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             selfId={selfId}
             showAiPickupline={showAiPickupline}
             showReceiptNudgeOnLastMsg={showReceiptNudgeOnLastMsg}
+            showTimerHeader={showTimerHeader}
             usermatchType={usermatchType}
             onClickAppAction={onClickAppAction}
             onPressReply={onPressReply}
@@ -288,7 +294,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         avatarUrl,
         chatRoomId,
         highlightIndex,
+        hoursLeft,
         isDeleted,
+        isEmptyChat,
         isReadReceiptEnabled,
         lastMyMessageId,
         lastReadTime,
@@ -302,6 +310,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         selfId,
         showAiPickupline,
         showReceiptNudgeOnLastMsg,
+        showTimerHeader,
         usermatchType,
       ]
     );
@@ -497,11 +506,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     avatarUrl={avatarUrl}
                     chatRoomId={chatRoomId}
                     data={lastMessage!}
+                    hoursLeft={hoursLeft}
                     isDeletedChatroom={isDeleted ?? false}
+                    isEmptyChat={isEmptyChat}
                     otherUserName={otherUserName ?? ''}
                     readReceiptOption={readReceiptOption}
                     rematchInfo={rematchInfo}
                     selfUserId={selfId}
+                    showTimerHeader={showTimerHeader}
                     usermatchType={usermatchType}
                     onReportProfile={openReportSheets}
                   />
@@ -590,6 +602,9 @@ const MessageItem = React.memo(
     openReportSheets,
     openPickupLineSheet,
     showReceiptNudgeOnLastMsg,
+    showTimerHeader = false,
+    isEmptyChat,
+    hoursLeft = 0,
   }: MessageItemProps) => {
     const markedSeenRef = useRef(false);
     const hasOtherUserSentMessage = useRef(false);
@@ -751,11 +766,14 @@ const MessageItem = React.memo(
             _aiHelperCallback={_aiHelperCallback}
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
+            hoursLeft={hoursLeft}
             isDeletedChatroom={isDeleted}
+            isEmptyChat={isEmptyChat}
             otherUserName={otherUserName ?? ''}
             readReceiptOption={readReceiptOption}
             rematchInfo={rematchInfo}
             selfUserId={selfId}
+            showTimerHeader={showTimerHeader}
             usermatchType={usermatchType}
             data={{
               type: 'dateStamp',
@@ -771,11 +789,14 @@ const MessageItem = React.memo(
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             data={jsonMessage}
+            hoursLeft={hoursLeft}
             isDeletedChatroom={isDeleted}
+            isEmptyChat={isEmptyChat}
             otherUserName={otherUserName ?? ''}
             readReceiptOption={readReceiptOption}
             rematchInfo={rematchInfo}
             selfUserId={selfId}
+            showTimerHeader={showTimerHeader}
             usermatchType={usermatchType}
             onClickAppAction={onClickAppAction}
             onPressReply={pressReply}
@@ -858,11 +879,14 @@ const MessageItem = React.memo(
           avatarUrl={avatarUrl}
           chatRoomId={chatRoomId}
           data={jsonMessage}
+          hoursLeft={hoursLeft}
           isDeletedChatroom={isDeleted}
+          isEmptyChat={isEmptyChat}
           otherUserName={otherUserName ?? ''}
           readReceiptOption={readReceiptOption}
           rematchInfo={rematchInfo}
           selfUserId={selfId}
+          showTimerHeader={showTimerHeader}
           usermatchType={usermatchType}
           onClickAppAction={onClickAppAction}
           onPressReply={pressReply}

@@ -12,3 +12,5 @@ export { default as TermsOfUseModal } from './TermsOfUseModal';
 export { default as PopularChip } from './PopularChip';
 export { default as PaymentSuccessInfoModal } from './PaymentSuccessInfoModal';
 export { default as RocketPackageUpsell } from './RocketPackageUpsell';
+export { default as SaveChip } from './SaveChip';
+export { default as YouGotMatchInfoCard } from './YouGotMatchInfoCard';

@@ -1,3 +1,4 @@
+import { JSX } from 'react';
 import Animated from 'react-native-reanimated';
 
 export interface Props {
@@ -13,7 +14,8 @@ export interface Props {
   matchType?: 'pending' | 'schmooze';
   likeSectionButton?: (id: number) => JSX.Element;
   onPressPhoto?: (index: number) => void;
-  isPokeProfile?:boolean
+  isPokeProfile?: boolean;
+  showReplyButton?: boolean;
 }
 
 export type PaginationProps = {

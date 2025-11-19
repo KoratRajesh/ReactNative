@@ -20,6 +20,8 @@ const UgcMemes = ({
   onTapClose,
   showCompliment,
   onTapCompliment,
+  showSendMessage,
+  onTapSendReply,
 }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
@@ -138,10 +140,12 @@ const UgcMemes = ({
       <Footer
         currentIndex={selectedIndex}
         showCompliment={showCompliment}
+        showSendMessage={showSendMessage}
         totalItem={memeList.length}
         onTapBackward={onTapBackward}
         onTapCompliment={onClickcompliment}
         onTapForward={onTapForward}
+        onTapSendReply={() => onTapSendReply?.(selectedIndex)}
       />
     </View>
   );

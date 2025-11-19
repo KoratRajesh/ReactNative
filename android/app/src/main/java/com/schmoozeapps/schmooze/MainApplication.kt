@@ -12,6 +12,7 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.google.firebase.messaging.FirebaseMessaging
+import com.livekit.reactnative.LiveKitReactNative
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
 import com.webengage.WebengageBridge;
@@ -46,6 +47,7 @@ class MainApplication : Application(), ReactApplication {
         get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
 
     override fun onCreate() {
+        LiveKitReactNative.setup(this)
         super.onCreate()
 //        Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE) //this is deplricated
         Embrace.getInstance().start(this)

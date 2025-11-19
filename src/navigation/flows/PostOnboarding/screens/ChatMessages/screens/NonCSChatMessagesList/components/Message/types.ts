@@ -27,6 +27,9 @@ interface Props {
   enableNewLongPressUi?: boolean;
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
   readReceiptOption?: ReadReceiptOption;
+  showTimerHeader?: boolean;
+  hoursLeft?: number;
+  isEmptyChat?: boolean;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

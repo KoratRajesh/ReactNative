@@ -88,6 +88,7 @@ const SendIcon = ({
   color,
   fillColor = colors.semantics.aquaGreen,
   size = dimensions[4],
+  strokeWidth,
 }: Props) => {
   return (
     <View style={{ aspectRatio: 24 / 24, height: size }}>
@@ -96,7 +97,11 @@ const SendIcon = ({
           fallback={<AnimatedIconPaths fillColor={fillColor} />}
           when={!!color}
         >
-          <IconPaths color={color} fillColor={fillColor} />
+          <IconPaths
+            color={color}
+            fillColor={fillColor}
+            strokeWidth={strokeWidth}
+          />
         </Show>
       </Svg>
     </View>
@@ -106,6 +111,7 @@ const SendIcon = ({
 const IconPaths = ({
   color = colors.typography.vampireBlack,
   fillColor = colors.semantics.aquaGreen,
+  strokeWidth = 1.6,
 }: IconPathsProps) => {
   return (
     <>
@@ -113,7 +119,7 @@ const IconPaths = ({
         d="m5.983 12.142-3.417-7.64C2.04 3.326 3.28 2.14 4.431 2.716l17.688 8.843a1.029 1.029 0 0 1-.016 1.848l-17.646 8.44c-1.162.555-2.38-.652-1.834-1.818l3.354-7.174a.857.857 0 0 0 .006-.713Z"
         fill={fillColor}
         stroke={color}
-        strokeWidth={1.6}
+        strokeWidth={strokeWidth}
       />
       <Path
         d="M15 13.3a.8.8 0 0 0 0-1.6v1.6Zm-9 0h9v-1.6H6v1.6Z"

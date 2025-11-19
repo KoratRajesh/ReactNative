@@ -4,6 +4,7 @@ import type {
   MediaMessage,
   MemeDropMessage,
   POVReplyMessage,
+  ProfileSectionReplyMessage,
   ReplyMediaMessage,
   ReplyTextMessage,
   TextMessage,
@@ -40,6 +41,7 @@ interface MatchChatRoom extends ChatRoomBase, MatchChatRoomAttributes {
     | TextMessage
     | ReplyTextMessage
     | POVReplyMessage
+    | ProfileSectionReplyMessage
     | null;
 
   /**

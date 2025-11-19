@@ -154,6 +154,11 @@ const IsTheOneModal = lazy(() =>
     default: module.IsTheOneModal,
   }))
 );
+const IncreaseYourChanceModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.IncreaseYourChanceModal,
+  }))
+);
 
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
@@ -1017,6 +1022,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsFreeComModalVisible(true);
   }, [logEvent]);
 
+  const [increaseYourChanceModal, setIncreaseYourChanceModal] = useState(false);
+  const shownIncreaseYourChanceModal = useRef(false);
+  const showIncreaseYourChance =
+    !shownIncreaseYourChanceModal.current &&
+    (superLikeCount > 0 || complimentCount > 0);
+
+  const openIcreaseChanceModal = useCallback(() => {
+    //Event
+    shownIncreaseYourChanceModal.current = true;
+    setIncreaseYourChanceModal(true);
+  }, []);
+
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (show2XBlocker) {
@@ -1032,6 +1049,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
+      if (showIncreaseYourChance) {
+        openIcreaseChanceModal();
+        return;
+      }
       checkShortcutNudgeLogic(type);
       if (config.matchRecCount < 2) {
         initMutation.mutate({
@@ -1224,6 +1245,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       navigateToShortcutNextProfile,
       callSchmoozeEvent,
       callSupervibeEvent,
+      showIncreaseYourChance,
+      openIcreaseChanceModal,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -1263,6 +1286,51 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     () => setIsFreeComModalVisible(false),
     []
   );
+
+  const onDismissIcreaseChanceModal = useCallback(() => {
+    //Event
+    setIncreaseYourChanceModal(false);
+  }, []);
+
+  const onPressIncreaseChanceSchmooze = useCallback(() => {
+    // logEvent(EventEnum.FreeComplimentNudge, 'Clicked Schmooze anyway');
+    setIncreaseYourChanceModal(false);
+    setTimeout(() => {
+      reactToMatch('schmooze');
+    }, 100);
+  }, [reactToMatch]);
+
+  const onPressIncreaseChanceSend = useCallback(() => {
+    //Event
+    setIncreaseYourChanceModal(false);
+    if (superLikeCount > 0) {
+      setTimeout(() => {
+        reactToMatch('superlike');
+      }, 100);
+    } else {
+      navigation.navigate('Compliment', {
+        startTime: Math.max(
+          screenStartTimeRef.current - totalBackgroundTime,
+          0
+        ),
+        index: 0,
+        section: 'PHOTO_DUMP',
+        flow: 'normal',
+        nudgePrompted,
+        profileID: profileId,
+        userProfile: shortcutProfile,
+        fromAICompliment: false,
+      });
+    }
+  }, [
+    navigation,
+    nudgePrompted,
+    profileId,
+    reactToMatch,
+    shortcutProfile,
+    superLikeCount,
+    totalBackgroundTime,
+  ]);
 
   const onDismissFreeComplimentModal = useCallback(() => {
     logEvent(EventEnum.FreeComplimentNudge, 'Dismissed');
@@ -1948,6 +2016,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ) : null}
         </View>
         <ModalProvider
+          complimentCount={complimentCount}
+          increaseYourChance={increaseYourChanceModal}
           invoiceTitle={invoiceTitle}
           isFreeComModalVisible={isFreeComModalVisible}
           isFreeComplimentAvailable={isFreeComplimentAvailable}
@@ -1957,10 +2027,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isTheOne={isTheOne}
           localMatchData={localMatchData}
           selfProfilePhoto={selfProfilePhoto}
+          superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
           type={type}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
+          onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
           onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
@@ -1968,6 +2040,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressCompliment={onPressCompliment}
           onPressFreeCompliment={onPressFreeCompliment}
           onPressGetTwoXProfiles={onPressGetTwoXProfiles}
+          onPressIncreaseChanceSchmooze={onPressIncreaseChanceSchmooze}
+          onPressIncreaseChanceSend={onPressIncreaseChanceSend}
           onPressSchmoozeAnyway={onPressSchmoozeAnyway}
           onPressSendSupervibe={onPressIsTheOneSupervibe}
           onPressSupervibe={onPressSupervibe}
@@ -2058,7 +2132,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <SchmoozedYouSheet
             action={action}
             forShortcut={shortcutProfile !== undefined}
-            metaText={`It's their turn now!`}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined || !!pokeProfile}
@@ -2288,9 +2361,16 @@ const ModalProvider = React.memo(
     onDismissInvoiceModal,
     twoXMemeProfile,
     isTheOne,
+    increaseYourChance,
     onPressSendSupervibe,
     onDismissIsTheOneModal,
-  }: {
+    onDismissIcreaseChanceModal,
+    onPressIncreaseChanceSchmooze,
+    onPressIncreaseChanceSend,
+    complimentCount,
+    superLikeCount,
+  }: // increaseChanceType,
+  {
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
     isGet2xModalVisible: boolean;
@@ -2313,8 +2393,15 @@ const ModalProvider = React.memo(
     onDismissInvoiceModal: () => void;
     twoXMemeProfile: MatchProfile | undefined;
     isTheOne: boolean;
+    increaseYourChance: boolean;
     onPressSendSupervibe: () => void;
     onDismissIsTheOneModal: () => void;
+    onDismissIcreaseChanceModal: () => void;
+    onPressIncreaseChanceSchmooze: () => void;
+    onPressIncreaseChanceSend: () => void;
+    complimentCount: number;
+    superLikeCount: number;
+    // increaseChanceType: 'Supervibe' | 'Compliment';
   }) => {
     return (
       <>
@@ -2406,6 +2493,25 @@ const ModalProvider = React.memo(
               }
               onDismiss={onDismissIsTheOneModal}
               onPressSendSupervibe={onPressSendSupervibe}
+            />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={increaseYourChance}
+        >
+          <Suspense fallback={<View />}>
+            <IncreaseYourChanceModal
+              count={superLikeCount > 0 ? superLikeCount : complimentCount}
+              type={superLikeCount > 0 ? 'Supervibe' : 'Compliment'}
+              uri={
+                localMatchData?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
+              }
+              onDismiss={onDismissIcreaseChanceModal}
+              onPressIncreaseChanceSend={onPressIncreaseChanceSend}
+              onPressSchmoozeAnyway={onPressIncreaseChanceSchmooze}
             />
           </Suspense>
         </Modal>

@@ -24,7 +24,9 @@ const sendMessage = async ({
   isRetry,
 }: SendMessageAPIPayload) => {
   const contentType =
-    message.type === 'povReply'
+    message.type === 'profileSectionReply'
+      ? 'text'
+      : message.type === 'povReply'
       ? typeof message.content === 'string'
         ? 'text'
         : 'media'

@@ -31,7 +31,7 @@ import { View, Animated as RNAnimated } from 'react-native';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TapLikeInfoView from '../TapLikeInfoView';
 import LikeThumbButton from '../LikeThumbButton';
 import { Prompt } from '@types';
@@ -323,6 +323,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
             isVerified={otherUserProfile.isProfileVerified}
             name={otherUserProfile.firstName}
             pronouns={otherUserProfile.pronouns}
+            showActiveStatus={false}
           />
         </ProfilePicTile>
       </PaddedWrapper>
@@ -377,6 +378,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
+              showActiveStatus={false}
             />
           </ProfilePicTile>
         </PaddedWrapper>

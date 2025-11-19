@@ -28,7 +28,8 @@ import FastImage from '@d11/react-native-fast-image';
 import GiftMessage from '../GiftMessage';
 import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
-import POVCard from '../POVCard';
+// import POVCard from '../POVCard';
+import { ChatHeaderCard } from '..';
 import { QueryKeyGenerator } from '@utils';
 import { Show, StyledText } from '@components';
 import Toast from 'react-native-toast-message';
@@ -58,6 +59,8 @@ const Message = ({
   enableNewLongPressUi,
   _aiHelperCallback,
   readReceiptOption,
+  showTimerHeader = false,
+  hoursLeft = 0,
   ...props
 }: Props) => {
   switch (data.type) {
@@ -71,6 +74,7 @@ const Message = ({
     case 'textReply':
     case 'aiGift':
     case 'clickableLink':
+    case 'profileSectionReply':
     case 'povReply':
       return (
         <UserSentMessageWithGesture
@@ -150,13 +154,15 @@ const Message = ({
     case 'matchCompatibility':
       return (
         <View>
-          <POVCard
+          <ChatHeaderCard
+            hoursLeft={hoursLeft}
             humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
             matchID={0}
             matchName={otherUserName}
             matchProfilePhoto={avatarUrl}
             povDetails={data.meta.matchCompatibilityCard.pov}
             screen="chat"
+            showTimerInfo={showTimerHeader}
             usermatchType={usermatchType}
             variant="blue"
             version={data.meta.matchCompatibilityCard.version}

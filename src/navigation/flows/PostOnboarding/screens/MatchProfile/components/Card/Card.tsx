@@ -25,15 +25,23 @@ import type { CardWithDataProps, Props } from './types';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
-import { JSX, useCallback, useMemo, useState } from 'react';
+import { JSX, useCallback, useContext, useMemo, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
+import { SectionType } from '@api/v1';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
-const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
+const Card = ({
+  userId,
+  paddingBottom,
+  showRematch = false,
+}: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
   // useScreenCapture();
@@ -53,12 +61,20 @@ const Card = ({ userId, paddingBottom }: CardWithDataProps) => {
         </View>
       }
     >
-      <CardContent paddingBottom={paddingBottom} userData={data!} />
+      <CardContent
+        paddingBottom={paddingBottom}
+        showRematch={showRematch}
+        userData={data!}
+      />
     </Show>
   );
 };
 
-const CardContent = ({ userData, paddingBottom }: Props) => {
+const CardContent = ({
+  userData,
+  paddingBottom,
+  showRematch = false,
+}: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
@@ -138,6 +154,57 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
       setContentHeight(e.nativeEvent.layout.height);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleReplyPress = useContext(ReplyOnSectionContext);
+  const onPressSendReply = (meta: ProfileSectionReplyMeta) => {
+    handleReplyPress(meta);
+  };
+
+  const openPreviewScreen = (index: number, field: SectionType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preview,
+      eventName: 'Section clicked',
+      properties: {
+        section: field,
+        from: 'SY',
+      },
+    });
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: userData,
+      index,
+      matchType: 'schmooze',
+      startTime: 0,
+      showSendMessage: !showRematch,
+      onPressSendReply: onPressSendReply,
+    });
+  };
+
+  const onTapPovCard = (index: number) => {
+    openPreviewScreen(index, 'POV_MEMES');
+  };
+
+  const onTapMusicList = (index: number) => {
+    openPreviewScreen(index, 'ARTISTS');
+  };
+  const onTapBingelist = (index: number) => {
+    openPreviewScreen(index, 'WATCHLIST');
+  };
+
+  const onTapInsights = (index: number) => {
+    openPreviewScreen(index, 'USER_MEME_INSIGHTS');
+  };
+
+  const onTapPhotos = (index: number) => {
+    openPreviewScreen(index, 'PHOTO_DUMP');
+  };
+
+  const onTapUgcMemes = (index: number) => {
+    openPreviewScreen(index, 'UGC_MEMES');
+  };
+
+  /*
   const openPreviewScreen = useCallback(() => {
     const index = 0,
       field = 'POV_MEMES';
@@ -166,6 +233,8 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
       userProfile: undefined,
     });
   }, [navigation, otherUserProfile.userId, userData]);
+  */
+
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -173,6 +242,7 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
           compliment={null}
           isSuperLiked={false}
           name={otherUserProfile.firstName}
+          showReplyButton={!showRematch}
           variant="blue"
           mediaDetails={{
             url: otherUserProfile.userMedia[0].photoUrl ?? '',
@@ -181,6 +251,7 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
           showUGCBadge={
             otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
           }
+          onPressPhoto={() => onTapPhotos(0)}
         >
           {/* give dummy values later */}
           <BasicUserDetails
@@ -211,14 +282,17 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
             compliment={null}
             isSuperLiked={false}
             name={otherUserProfile.firstName}
+            showReplyButton={!showRematch}
             variant="blue"
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+              photoId: otherUserProfile.userMedia[0].userMediaId,
             }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }
+            onPressPhoto={() => onTapPhotos(0)}
           >
             {/* give dummy values later */}
             <BasicUserDetails
@@ -241,9 +315,10 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
+              showReplyButton={!showRematch}
               variant={variant}
               version={matchCompatibility.version}
-              onTapPreview={openPreviewScreen}
+              onTapPreview={onTapPovCard}
             />
           </View>
         </Show>
@@ -266,13 +341,14 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
             <PhotoDumpField
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              showReplyButton={!showRematch}
               variant="blue"
               data={otherUserProfile.userMedia.slice(1).map((item) => ({
                 contentBlurhash: item.contentBlurhash,
                 photoUrl: item.photoUrl,
                 photoId: item.userMediaId,
               }))}
-              onPressPhoto={onPressPhoto}
+              onPressPhoto={(index) => onTapPhotos(index + 1)}
             />
           </PaddedWrapper>
         </Show>
@@ -289,7 +365,9 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
             <PersonalityInsightsField
               data={otherUserProfile.userMemeInsights}
               matchType={'schmooze'}
+              showReplyButton={!showRematch}
               variant={variant}
+              onTapPreview={onTapInsights}
             />
           </PaddedWrapper>
         ) : null}
@@ -302,10 +380,12 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
               flow="match"
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              showReplyButton={!showRematch}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
               }
+              onTapPreview={onTapUgcMemes}
             />
           </PaddedWrapper>
         </Show>
@@ -319,6 +399,7 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
               nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
+              showReplyButton={!showRematch}
               variant={variant}
             />
           </PaddedWrapper>
@@ -329,7 +410,9 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
             <BingeListField
               data={otherUserProfile.watchlist}
               ownerName={otherUserProfile.firstName}
+              showReplyButton={!showRematch}
               variant="blue"
+              onTapPreview={onTapBingelist}
             />
           </PaddedWrapper>
         </Show>
@@ -340,7 +423,9 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
             <MusicListField
               data={otherUserProfile.artists}
               ownerName={otherUserProfile.firstName}
+              showReplyButton={!showRematch}
               variant={variant}
+              onTapPreview={onTapMusicList}
             />
           </PaddedWrapper>
         </Show>
@@ -351,6 +436,7 @@ const CardContent = ({ userData, paddingBottom }: Props) => {
               answer={otherUserProfile.bioPromptResponses[1].response}
               index={1}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
+              showReplyButton={!showRematch}
               variant={variant}
             />
           </PaddedWrapper>
