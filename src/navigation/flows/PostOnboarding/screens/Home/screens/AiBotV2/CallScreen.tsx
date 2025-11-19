@@ -225,7 +225,7 @@ const CallScreenContent = () => {
         //   play(connectedSound);
         // });
       } else if (prop.status === 'disconnected') {
-        play(disconnectedSound);
+        isConnectedAtleastOnceRef.current && play(disconnectedSound);
       }
     },
     [play]
