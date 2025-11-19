@@ -86,3 +86,9 @@ export const FEEDBACK_BOTTOM_SHEET_DATA = [
 ];
 export const CALL_ENDED_FEEDBACK_TOAST_EVENT =
   'CALL_ENDED_FEEDBACK_TOAST_EVENT';
+
+export const LISTNING_LOTTIE =
+  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/listening.json';
+export const SPEAKING_LOTTIE =
+  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/speaking.json';
+export const RECENTLY_CALLED_KEY = 'RECENTLY_CALLED';

@@ -1,29 +1,20 @@
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetRef,
-  CrossIcon,
   Show,
   StyledText,
-  Tooltip,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchInitData,
-  useInitDataMutation,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { SinglePrompt } from './components';
 import { Prompt } from '@types';
 import { FieldRef } from '../types';
@@ -49,13 +40,13 @@ const PromptsField = (props, ref) => {
   const [localPrompt, setLocalPrompt] = useState<Prompt>();
   const [index, setIndex] = useState(0);
 
-  const { data: userConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-  const { mutate } = useInitDataMutation();
-  const [showTooltip, setShowTooltip] = useState(
-    (userConfig?.showPromptsTooltip ?? 0) < 2
-  );
+  // const { data: userConfig } = useFetchInitData({
+  //   select: (data) => data.userAppConfig,
+  // });
+  // const { mutate } = useInitDataMutation();
+  // const [showTooltip, setShowTooltip] = useState(
+  //   (userConfig?.showPromptsTooltip ?? 0) < 2
+  // );
 
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {},
@@ -153,10 +144,10 @@ const PromptsField = (props, ref) => {
     });
   };
 
-  const closeTooltip = () => {
-    setShowTooltip(false);
-    mutate({ showPromptsTooltip: 2 });
-  };
+  // const closeTooltip = () => {
+  //   setShowTooltip(false);
+  //   mutate({ showPromptsTooltip: 2 });
+  // };
 
   const closeMenuAndOpenPromptTypeSheet = () => {
     menuSheetRef.current?.dismiss();
@@ -202,9 +193,9 @@ const PromptsField = (props, ref) => {
 
   const onPromtSave = (isDataSave: boolean) => {
     if (isDataSave) {
-      if ((userConfig?.showPromptsTooltip ?? 0) < 2) {
-        closeTooltip();
-      }
+      // if ((userConfig?.showPromptsTooltip ?? 0) < 2) {
+      // closeTooltip();
+      // }
     } else {
       if (!localPrompt?.prompt) {
         addPromptSheetRef.current?.present();
@@ -212,19 +203,19 @@ const PromptsField = (props, ref) => {
     }
   };
 
-  useEffect(() => {
-    if ((userConfig?.showPromptsTooltip ?? 0) < 2) {
-      mutate({ showPromptsTooltip: (userConfig?.showPromptsTooltip ?? 0) + 1 });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // useEffect(() => {
+  //   if ((userConfig?.showPromptsTooltip ?? 0) < 2) {
+  //     mutate({ showPromptsTooltip: (userConfig?.showPromptsTooltip ?? 0) + 1 });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   useImperativeHandle(ref, () => ({ onAddField: onPressPickPrompt }));
   return (
     <>
       <View style={styles.wrapper}>
         <View>
-          <Show when={showTooltip}>
+          {/* <Show when={showTooltip}>
             <Tooltip
               headingWrapExtraStyle={styles.toolTipHeadingWrap}
               innerWrapExtraStyle={styles.toolTipInnerWrap}
@@ -241,7 +232,7 @@ const PromptsField = (props, ref) => {
                 </Pressable>
               }
             />
-          </Show>
+          </Show> */}
           <View style={styles.headerWrapper}>
             <StyledText style={styles.titleText} variant="h3">
               {title}

@@ -545,4 +545,90 @@ export const styles = StyleSheet.create({
   menuTextDanger: {
     color: colors.semantics.cinnamonRed,
   },
+
+  // CallScreen styles
+  callScreenGradientContainer: {
+    flex: 1,
+  },
+  callScreenHeaderContainer: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: dimensions[3],
+  },
+  callScreenHeaderText: {
+    color: colors.common.white,
+  },
+  callScreenCallTimerText: {
+    color: colors.divider.dividerBlueDiv,
+    marginTop: dimensions[2.5],
+  },
+  callScreenLottieContainer: {
+    alignSelf: 'center',
+    width: WINDOW_WIDTH * 0.85,
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  callScreenLottieView: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+  },
+  callScreenPersonaImage: {
+    width: 108,
+    height: 108,
+    borderRadius: borderRadii.full,
+  },
+  callScreenSubtitleText: {
+    color: colors.common.white,
+  },
+  callScreenSubtitleContainer: {
+    backgroundColor: colors.typography.vampireBlack,
+    padding: dimensions[4],
+    borderRadius: borderRadii.md,
+    marginTop: dimensions[5],
+    marginHorizontal: dimensions[4],
+  },
+  callScreenBottomContainer: {
+    paddingHorizontal: dimensions[4],
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  callScreenStatusText: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  callScreenControlsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: dimensions[11],
+    paddingHorizontal: dimensions[4],
+  },
+  callScreenMicButton: {
+    padding: dimensions[4],
+    borderRadius: borderRadii.full,
+    backgroundColor: colors.background.iconGreyBackground,
+  },
+  callScreenNoInternetText: {
+    color: colors.semantics.cinnamonRedRed_1,
+    textAlign: 'center',
+  },
+  callScreenInterruptButton: {
+    borderRadius: borderRadii.md,
+    backgroundColor: colors.background.iconGreyBackground,
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[2],
+  },
+  callScreenInterruptButtonText: {
+    color: colors.background.tidalGreen,
+  },
+  callScreenEndCallButton: {
+    padding: dimensions[4],
+    borderRadius: borderRadii.full,
+    backgroundColor: colors.background.iconGreyBackground,
+  },
 });

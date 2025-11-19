@@ -4,6 +4,8 @@ export type Props = {
 };
 
 export type ChEmptySectionEnum =
+  | 'shortcut'
+  | 'ai_for_profile'
   | 'compliments'
   | 'supervibes'
   | 'verify yourself'
@@ -17,6 +19,10 @@ export type ChCommonEmptyProps = {
 
 export type ChComplimentNudgeProps = {
   onPressUpgrade: (from: 'button' | 'graphic') => void;
+};
+
+export type ChShortcutNudgeProps = {
+  onPressShortcut: () => void;
 };
 
 export type ChEditProfileNudgeProps = {

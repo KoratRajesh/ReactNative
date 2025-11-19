@@ -12,6 +12,7 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.google.firebase.messaging.FirebaseMessaging
+import com.livekit.reactnative.LiveKitReactNative
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
 import com.webengage.WebengageBridge;
@@ -45,6 +46,7 @@ class MainApplication : Application(), ReactApplication {
         get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
 
     override fun onCreate() {
+        LiveKitReactNative.setup(this)
         super.onCreate()
 //        Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE) //this is deplricated
         Embrace.getInstance().start(this)
@@ -66,7 +68,15 @@ class MainApplication : Application(), ReactApplication {
             // Load the native entry point for the new architecture
             DefaultNewArchitectureEntryPoint.load()
         }
-        ApplicationLifecycleDispatcher.onApplicationCreate(this)
+        try {
+            ApplicationLifecycleDispatcher.onApplicationCreate(this)
+        } catch (e: IllegalStateException) {
+            // DevLauncher may already be initialized by ReactNativeHostWrapper
+            // This is safe to ignore
+            if (e.message?.contains("DevelopmentClientController was initialized") != true) {
+                throw e
+            }
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

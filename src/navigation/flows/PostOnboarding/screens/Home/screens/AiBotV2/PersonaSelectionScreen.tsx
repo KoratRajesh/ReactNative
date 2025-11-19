@@ -1,4 +1,5 @@
-import { Persona } from '@api/v1/ai-bot/types';
+import * as Haptics from 'expo-haptics';
+
 import {
   ActiveTagIcon,
   ChatIcon,
@@ -6,24 +7,7 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
-import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
 import { AnalyticsManager, EventEnum } from '@managers';
-import firestore from '@react-native-firebase/firestore';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { BlurView } from 'expo-blur';
-import * as Haptics from 'expo-haptics';
-import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   Animated,
   Dimensions,
@@ -36,10 +20,30 @@ import {
   View,
 } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
 import { Path, Svg } from 'react-native-svg';
-import { LoaderModal } from '../../components';
-import { styles } from './styles';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { colors, dimensions } from '@foundation';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+
 import { AIBotV2StackParamList } from './types';
+import { BlurView } from 'expo-blur';
+import FastImage from '@d11/react-native-fast-image';
+import { LoaderModal } from '../../components';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Persona } from '@api/v1/ai-bot/types';
+import { RECENTLY_CALLED_KEY } from './constants';
+import firestore from '@react-native-firebase/firestore';
+import { primitiveStorage } from '@storage';
+import { styles } from './styles';
+import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import { useUserDetailsQuery } from '@hooks';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -202,12 +206,46 @@ const PersonaSelectionScreen = () => {
     );
     return currentChatroom?.last_message_details;
   }, [allChatrooms, personaScreenData, selectedAgentIndex]);
+  const [isRecentlyCalled, setIsRecentlyCalled] = useState<number>(0);
+
+  const updateIsRecentlyCalled = useCallback(() => {
+    const voiceAgentId =
+      personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails?.voiceAgentId;
+    if (voiceAgentId) {
+      const recentlyCalled = primitiveStorage.getNumber(
+        RECENTLY_CALLED_KEY + '_' + voiceAgentId
+      );
+      setIsRecentlyCalled(recentlyCalled ?? 0);
+    } else {
+      setIsRecentlyCalled(0);
+    }
+  }, [personaScreenData, selectedAgentIndex]);
+
+  useEffect(() => {
+    updateIsRecentlyCalled();
+  }, [updateIsRecentlyCalled]);
+
+  useFocusEffect(
+    useCallback(() => {
+      updateIsRecentlyCalled();
+    }, [updateIsRecentlyCalled])
+  );
   const renderItem = ({ item, index }: { item: Persona; index: number }) => {
     return (
       <Pressable
         key={index.toString()}
         style={styles.carouselItemPressable}
-        onPress={handleChatting}
+        onPress={() => {
+          handleChatting(index);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIBotV2,
+            eventName: 'Persona Card Clicked',
+            properties: {
+              persona_id: item.personaId,
+              type: 'card',
+            },
+          });
+        }}
       >
         <View style={styles.carouselItemInner}>
           <View style={styles.personaImageBorder}>
@@ -230,53 +268,66 @@ const PersonaSelectionScreen = () => {
             />
           </View>
         </View>
-        {!!currentLastMessage &&
-          !!pendingSeenUser &&
-          index === selectedAgentIndex && (
-            <View
-              style={[
-                styles.lastMessageBadge,
-                {
-                  backgroundColor:
-                    Platform.OS === 'ios'
-                      ? colors.common.whiteLight
-                      : colors.common.whiteLightAndroid,
-                },
-              ]}
-            >
-              {Platform.OS === 'ios' && (
-                <BlurView
-                  blurReductionFactor={10}
-                  experimentalBlurMethod="dimezisBlurView"
-                  intensity={10}
-                  style={styles.blurViewStyle}
-                />
-              )}
-              {currentLastMessage.created_at >
-                pendingSeenUser?.last_read_time &&
-              currentLastMessage?.sender === 0 ? (
-                <View style={styles.newMessageContainer}>
-                  <View style={styles.newMessageContentRow}>
-                    <FastImage
-                      source={require('@images/chat-screen/chat-icon-blue.webp')}
-                      style={styles.chatIconBlue}
-                    />
-                    <StyledText
-                      numberOfLines={1}
-                      style={styles.newMessageText}
-                      variant="b2-m"
-                    >
-                      {' '}
-                      {currentLastMessage?.content?.text ?? ''}
-                    </StyledText>
-                  </View>
-                  <View style={styles.replyButtonBadge}>
-                    <StyledText style={styles.replyButtonText} variant="c1-m">
-                      Reply
-                    </StyledText>
-                  </View>
+        {!!(
+          (!!currentLastMessage &&
+            !!pendingSeenUser &&
+            index === selectedAgentIndex) ||
+          (isRecentlyCalled && index === selectedAgentIndex)
+        ) && (
+          <View
+            style={[
+              styles.lastMessageBadge,
+              {
+                backgroundColor:
+                  Platform.OS === 'ios'
+                    ? colors.common.whiteLight
+                    : colors.common.whiteLightAndroid,
+              },
+            ]}
+          >
+            {Platform.OS === 'ios' && (
+              <BlurView
+                blurReductionFactor={10}
+                experimentalBlurMethod="dimezisBlurView"
+                intensity={10}
+                style={styles.blurViewStyle}
+              />
+            )}
+            {currentLastMessage?.created_at > pendingSeenUser?.last_read_time &&
+            currentLastMessage?.sender === 0 ? (
+              <View style={styles.newMessageContainer}>
+                <View style={styles.newMessageContentRow}>
+                  <FastImage
+                    source={require('@images/chat-screen/chat-icon-blue.webp')}
+                    style={styles.chatIconBlue}
+                  />
+                  <StyledText
+                    numberOfLines={1}
+                    style={styles.newMessageText}
+                    variant="b2-m"
+                  >
+                    {' '}
+                    {currentLastMessage?.content?.text ?? ''}
+                  </StyledText>
                 </View>
-              ) : (
+                <View style={styles.replyButtonBadge}>
+                  <StyledText style={styles.replyButtonText} variant="c1-m">
+                    Reply
+                  </StyledText>
+                </View>
+              </View>
+            ) : isRecentlyCalled >
+              (currentLastMessage?.createdAt ||
+                currentLastMessage?.created_at) ? (
+              <>
+                <ChatIcon color={colors.common.white} />
+                <StyledText style={styles.recentlyTalkedText} variant="b2-m">
+                  {' '}
+                  Recently called
+                </StyledText>
+              </>
+            ) : (
+              !!currentLastMessage && (
                 <>
                   <ChatIcon color={colors.common.white} />
                   <StyledText style={styles.recentlyTalkedText} variant="b2-m">
@@ -284,24 +335,32 @@ const PersonaSelectionScreen = () => {
                     Recently talked
                   </StyledText>
                 </>
-              )}
-            </View>
-          )}
+              )
+            )}
+          </View>
+        )}
       </Pressable>
     );
   };
-  const handleChatting = useCallback(() => {
-    navigation.navigate('ChatScreen', {
-      chatroomId: '',
-      selectedAgentIndex: selectedAgentIndex,
-    });
-  }, [navigation, selectedAgentIndex]);
+  const handleChatting = useCallback(
+    (index?: number) => {
+      if (!!index && index >= 0 && index !== selectedAgentIndex) {
+        carouselRef.current?.scrollTo({ index, animated: true });
+        return;
+      }
+      navigation.navigate('ChatScreen', {
+        chatroomId: '',
+        selectedAgentIndex: selectedAgentIndex,
+      });
+    },
+    [navigation, selectedAgentIndex]
+  );
   const handleCalling = useCallback(() => {
+    handleChatting();
     navigation.navigate('CallScreen', {
-      chatroomId: '',
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [navigation, selectedAgentIndex]);
+  }, [handleChatting, navigation, selectedAgentIndex]);
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }
@@ -441,24 +500,26 @@ const PersonaSelectionScreen = () => {
               onPress={handleChatting}
             />
             {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
-              ?.voiceEnabled && (
-              <>
-                <View style={styles.callButtonSpacer} />
-                <PrimaryButton
-                  borderWidth={1.2}
-                  label={'Call'}
-                  size="mdStreach"
-                  variant={'aquaGreen'}
-                  icon={
-                    <Image
-                      source={require('@images/invite-crush/call.webp')}
-                      style={styles.callIcon}
-                    />
-                  }
-                  onPress={handleCalling}
-                />
-              </>
-            )}
+              ?.voiceEnabled &&
+              !!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
+                ?.voiceAgentId && (
+                <>
+                  <View style={styles.callButtonSpacer} />
+                  <PrimaryButton
+                    borderWidth={1.2}
+                    label={'Call'}
+                    size="mdStreach"
+                    variant={'aquaGreen'}
+                    icon={
+                      <Image
+                        source={require('@images/invite-crush/call.webp')}
+                        style={styles.callIcon}
+                      />
+                    }
+                    onPress={handleCalling}
+                  />
+                </>
+              )}
           </View>
         </View>
       </View>
