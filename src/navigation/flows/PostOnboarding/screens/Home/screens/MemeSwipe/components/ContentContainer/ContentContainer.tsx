@@ -167,7 +167,7 @@ const ContentContainer = ({
   const isCreatedAfterNov18 = (profileCreatedAt: string): boolean => {
     const createdTimestamp = Date.parse(profileCreatedAt);
     if (isNaN(createdTimestamp)) return false;
-    const NOV_18_2025_UTC = Date.UTC(2025, 11, 18);
+    const NOV_18_2025_UTC = Date.UTC(2025, 10, 18);
     return createdTimestamp > NOV_18_2025_UTC;
   };
 
