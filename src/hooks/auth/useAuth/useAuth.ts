@@ -23,6 +23,7 @@ import { create } from 'zustand';
 import { queryClient } from '@providers';
 import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import LottieStorage from 'native/LottieStorage';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -55,6 +56,8 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
     } catch (e) {
       primitiveStorage.clearAll();
       primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
@@ -65,6 +68,8 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
     }
   },
   restoreData: async (fetched) => {
@@ -84,6 +89,8 @@ const useAuth = create<Auth>((set, get) => ({
         refreshTimerId: null,
         meta: { isOnboardingComplete: null },
       });
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
       return;
     }
     if (!authToken) {
@@ -146,6 +153,8 @@ const useAuth = create<Auth>((set, get) => ({
         if (!auth().currentUser) return;
         await auth().signOut();
         await GoogleSignin.signOut();
+        const hasSaved = await LottieStorage.hasSavedLottie();
+        if (hasSaved) await LottieStorage.clearLottie();
         return;
       }
 
@@ -225,6 +234,8 @@ const useAuth = create<Auth>((set, get) => ({
               primitiveStorage.clearAll();
               primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
               set({ token: null, meta: { isOnboardingComplete: null } });
+              const hasSaved = await LottieStorage.hasSavedLottie();
+              if (hasSaved) await LottieStorage.clearLottie();
             }
           }
         }
@@ -235,6 +246,8 @@ const useAuth = create<Auth>((set, get) => ({
           primitiveStorage.clearAll();
           primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
           set({ token: null, meta: { isOnboardingComplete: null } });
+          const hasSaved = await LottieStorage.hasSavedLottie();
+          if (hasSaved) await LottieStorage.clearLottie();
         }
       }
     }
@@ -282,6 +295,8 @@ const useAuth = create<Auth>((set, get) => ({
         if (!auth().currentUser) return;
         await auth().signOut();
         await GoogleSignin.signOut();
+        const hasSaved = await LottieStorage.hasSavedLottie();
+        if (hasSaved) await LottieStorage.clearLottie();
         return;
       }
     }
@@ -386,6 +401,8 @@ const useAuth = create<Auth>((set, get) => ({
         await auth().signOut();
         getDeviceKey();
         await GoogleSignin.signOut();
+        const hasSaved = await LottieStorage.hasSavedLottie();
+        if (hasSaved) await LottieStorage.clearLottie();
         return;
       }
     }
@@ -436,6 +453,8 @@ const useAuth = create<Auth>((set, get) => ({
         if (!auth().currentUser) return;
         await auth().signOut();
         await GoogleSignin.signOut();
+        const hasSaved = await LottieStorage.hasSavedLottie();
+        if (hasSaved) await LottieStorage.clearLottie();
         return;
       }
     }
@@ -542,6 +561,8 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
     } catch (e) {
       primitiveStorage.clearAll();
       primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
@@ -552,6 +573,8 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
     }
   },
   deleteAccount: async (reason, realm, moreText) => {
@@ -599,6 +622,8 @@ const useAuth = create<Auth>((set, get) => ({
         type: 'successToast',
         text1: `Your account has been deleted`,
       });
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
     } else {
       await GoogleSignin.signOut();
       await auth().signOut();
@@ -618,6 +643,8 @@ const useAuth = create<Auth>((set, get) => ({
         type: 'successToast',
         text1: `Your account has been deleted`,
       });
+      const hasSaved = await LottieStorage.hasSavedLottie();
+      if (hasSaved) await LottieStorage.clearLottie();
     }
   },
   refreshAuthToken: async ({ oldAuthToken }) => {

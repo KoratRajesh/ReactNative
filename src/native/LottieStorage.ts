@@ -3,48 +3,19 @@ import { NativeModules, Platform } from 'react-native';
 interface LottieStorageModuleInterface {
   saveLottie(lottieJson: string): Promise<string>;
   hasSavedLottie(): Promise<boolean>;
+  clearLottie(): Promise<boolean>;
 }
 
 const { LottieStorageModule } = NativeModules;
 
 /**
- * Native module for saving and managing Lottie JSON files on the native side.
- * This allows saving custom Lottie animations that will be used in the splash screen.
+ * Native module for saving and managing Lottie JSON files.
  */
-class LottieStorage {
-  /**
-   * Save a Lottie JSON string to native local storage.
-   * The saved file will be used by the splash screen on next app launch.
-   *
-   * @param lottieJson - The JSON string of the Lottie animation
-   * @returns Promise that resolves with the file path where the Lottie was saved
-   * @throws Error if the save operation fails
-   *
-   * @example
-   * ```typescript
-   * const lottieJson = JSON.stringify({
-   *   v: "5.5.7",
-   *   fr: 30,
-   *   ip: 0,
-   *   op: 60,
-   *   // ... rest of Lottie JSON
-   * });
-   *
-   * try {
-   *   const filePath = await LottieStorage.saveLottie(lottieJson);
-   *   console.log('Lottie saved to:', filePath);
-   * } catch (error) {
-   *   console.error('Failed to save Lottie:', error);
-   * }
-   * ```
-   */
+class LottieStorage implements LottieStorageModuleInterface {
   async saveLottie(lottieJson: string): Promise<string> {
     if (!LottieStorageModule) {
-      throw new Error(
-        'LottieStorageModule is not available. Make sure the native module is properly linked.'
-      );
+      throw new Error('LottieStorageModule not linked.');
     }
-
     if (Platform.OS === 'android') {
       return LottieStorageModule.saveLottie(lottieJson);
     } else if (Platform.OS === 'ios') {
@@ -55,25 +26,18 @@ class LottieStorage {
   }
 
   /**
-   * Check if a saved Lottie file exists in native local storage.
+   * Delete the stored Lottie file from native storage.
    *
-   * @returns Promise that resolves to true if a saved Lottie file exists, false otherwise
+   * @returns true if deleted, false if not found
    *
    * @example
-   * ```typescript
-   * const hasSaved = await LottieStorage.hasSavedLottie();
-   * if (hasSaved) {
-   *   console.log('A custom Lottie animation is saved');
-   * } else {
-   *   console.log('No custom Lottie animation found, will use default');
-   * }
+   * ```ts
+   * const deleted = await LottieStorage.clearLottie();
+   * console.log('Deleted:', deleted);
    * ```
    */
   async hasSavedLottie(): Promise<boolean> {
-    if (!LottieStorageModule) {
-      return false;
-    }
-
+    if (!LottieStorageModule) return false;
     if (Platform.OS === 'android') {
       return LottieStorageModule.hasSavedLottie();
     } else if (Platform.OS === 'ios') {
@@ -81,6 +45,16 @@ class LottieStorage {
     } else {
       return false;
     }
+  }
+
+  async clearLottie(): Promise<boolean> {
+    if (!LottieStorageModule) {
+      throw new Error('LottieStorageModule not linked.');
+    }
+    if (typeof LottieStorageModule.clearLottie !== 'function') {
+      throw new Error('clearLottie() not implemented in native module.');
+    }
+    return LottieStorageModule.clearLottie();
   }
 }
 

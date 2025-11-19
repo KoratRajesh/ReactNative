@@ -45,39 +45,12 @@ class SplashActivity : AppCompatActivity() {
                overridePendingTransition(0, 0)
            }
        }, MAX_SPLASH_DURATION)
-        
+
         val lottieAnimationView: LottieAnimationView = findViewById(R.id.lottie_splash)
-        
-        // Check if there's a saved Lottie file, otherwise use default
-        val savedLottiePath = LottieStorageModule.getSavedLottiePath(this)
-        if (savedLottiePath != null) {
-            try {
-                // Load from saved file
-                val file = File(savedLottiePath)
-                val jsonString = file.readText(charset = Charsets.UTF_8)
-                LottieCompositionFactory.fromJsonString(jsonString, "saved_lottie")
-                    .addListener {
-                        if (it != null) {
-                            lottieAnimationView.setComposition(it)
-                            lottieAnimationView.repeatCount = 0
-                            lottieAnimationView.playAnimation()
-                        } else {
-                            // Fallback to default if saved file is invalid
-                            loadDefaultAnimation(lottieAnimationView)
-                        }
-                    }
-                    .addFailureListener { e ->
-                        Log.e("SplashActivity", "Error loading saved Lottie file", e)
-                        // Fallback to default on error
-                        loadDefaultAnimation(lottieAnimationView)
-                    }
-            } catch (e: Exception) {
-                Log.e("SplashActivity", "Error reading saved Lottie file", e)
-                // Fallback to default on error
-                loadDefaultAnimation(lottieAnimationView)
-            }
+        val savedPath = LottieStorageModule.getSavedLottiePath(this)
+        if (savedPath != null && File(savedPath).exists()) {
+            loadDynamicAnimation(lottieAnimationView, savedPath)
         } else {
-            // Load the default Lottie animation from assets
             loadDefaultAnimation(lottieAnimationView)
         }
         
@@ -103,7 +76,31 @@ class SplashActivity : AppCompatActivity() {
         isReactReady = true
         checkIfReadyToFinish()
     }
-    
+
+    private fun loadDynamicAnimation(view: LottieAnimationView, path: String) {
+        val file = File(path)
+        if (!file.exists()) {
+            loadDefaultAnimation(view)
+            return
+        }
+        try {
+            val jsonString = file.inputStream().bufferedReader().use { it.readText() }
+            LottieCompositionFactory.fromJsonString(jsonString, "dynamic_lottie")
+                .addListener { composition ->
+                    view.setComposition(composition)
+                    view.repeatCount = 0
+                    view.playAnimation()
+                }
+                .addFailureListener { e ->
+                    Log.e("SplashActivity", "Failed to parse dynamic Lottie", e)
+                    loadDefaultAnimation(view)
+                }
+        } catch (e: Exception) {
+            Log.e("SplashActivity", "Error reading dynamic Lottie", e)
+            loadDefaultAnimation(view)
+        }
+    }
+
     private fun loadDefaultAnimation(lottieAnimationView: LottieAnimationView) {
         lottieAnimationView.setAnimation("lottieSplashScreen.json")
         lottieAnimationView.repeatCount = 0 // Play once
@@ -117,8 +114,9 @@ class SplashActivity : AppCompatActivity() {
             overridePendingTransition(0, 0)
         }
     }
-    
+
     override fun onDestroy() {
+        findViewById<LottieAnimationView?>(R.id.lottie_splash)?.cancelAnimation()
         super.onDestroy()
         timeoutHandler.removeCallbacksAndMessages(null)
         splashInstance = null

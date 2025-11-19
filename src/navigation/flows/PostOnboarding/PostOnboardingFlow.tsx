@@ -198,6 +198,9 @@ import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { OneDayOffer } from './screens/Monetization/components';
+import introLottie from '@lottie/common/premium-splash.json';
+import LottieStorage from 'native/LottieStorage';
+
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -752,6 +755,31 @@ const PostOnboardingFlow = () => {
     // checkForSubscriptionOfferEligibility,
   } = useFetchAvailableItems();
   const client = useQueryClient();
+
+  const checkDynamicLottieLogic = useCallback(async () => {
+    if (!availableItems) return;
+    const { hasPremium } = availableItems;
+    const hasSaved = await LottieStorage.hasSavedLottie();
+    // Premium user → ensure Lottie is saved
+    if (hasPremium) {
+      console.log('====>> hasPremium ==> ', hasPremium);
+      console.log('====>> hasSaved ==> ', hasSaved);
+      if (!hasSaved) {
+        console.log('====>> saveLottie ');
+        LottieStorage.saveLottie(JSON.stringify(introLottie));
+      }
+      return;
+    }
+    // Non-premium → ensure Lottie is removed
+    if (hasSaved) {
+      console.log('====>> noPremium hasSaved==> ', hasSaved);
+      await LottieStorage.clearLottie();
+    }
+  }, [availableItems]);
+
+  useEffect(() => {
+    checkDynamicLottieLogic();
+  }, [checkDynamicLottieLogic]);
 
   const camalize = function camalize(str: string) {
     return str
