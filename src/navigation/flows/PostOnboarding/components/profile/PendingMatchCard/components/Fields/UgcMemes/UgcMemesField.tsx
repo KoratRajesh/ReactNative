@@ -206,7 +206,7 @@ const UgcMemesField = ({
 
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
     if (!data?.length) return undefined;
-    const meme = data[0];
+    const meme = data[currentIndex];
     return {
       complimentedOnAsset: {
         id: meme?.ugcMemeId ?? 0,
@@ -222,7 +222,7 @@ const UgcMemesField = ({
         },
       },
     };
-  }, [data]);
+  }, [currentIndex, data]);
 
   return (
     <View style={{ gap: showReplyButton ? 0 : 1.5 }}>

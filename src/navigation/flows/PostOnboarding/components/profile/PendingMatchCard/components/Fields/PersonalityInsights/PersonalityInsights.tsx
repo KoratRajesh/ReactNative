@@ -85,7 +85,7 @@ const PersonalityInsightsField = ({
 
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
     if (!data?.length) return undefined;
-    const insight = data[0];
+    const insight = data[currentIndex];
     return {
       complimentedOnAsset: {
         id: insight.id,
@@ -103,7 +103,7 @@ const PersonalityInsightsField = ({
         },
       },
     };
-  }, [data]);
+  }, [currentIndex, data]);
 
   return (
     <View style={{ gap: showReplyButton ? 0 : 1.5 }}>

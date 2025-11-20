@@ -1024,15 +1024,29 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const [increaseYourChanceModal, setIncreaseYourChanceModal] = useState(false);
   const shownIncreaseYourChanceModal = useRef(false);
-  const showIncreaseYourChance =
-    !shownIncreaseYourChanceModal.current &&
-    (superLikeCount > 0 || complimentCount > 0);
+  const todayDate = new Date().toISOString().split('T')[0];
+  const showIncreaseYourChance = useMemo(() => {
+    const shownDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.MatchIncreaseChanceModalDate
+    );
+    const isNewDay = todayDate !== shownDate;
+    return (
+      !shownIncreaseYourChanceModal.current &&
+      isNewDay &&
+      (superLikeCount > 0 || complimentCount > 0)
+    );
+  }, [todayDate, superLikeCount, complimentCount]);
 
   const openIcreaseChanceModal = useCallback(() => {
-    //Event
-    shownIncreaseYourChanceModal.current = true;
-    setIncreaseYourChanceModal(true);
-  }, []);
+    if (showIncreaseYourChance) {
+      shownIncreaseYourChanceModal.current = true;
+      setIncreaseYourChanceModal(true);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.MatchIncreaseChanceModalDate,
+        todayDate
+      );
+    }
+  }, [showIncreaseYourChance, todayDate]);
 
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
