@@ -25,10 +25,12 @@ const styles = StyleSheet.create({
     height: dimensions[12],
     justifyContent: 'center',
     left: 0,
+    overflow: 'hidden',
     paddingTop: 2,
     position: 'absolute',
     right: 0,
   },
+  bgGradient: StyleSheet.absoluteFillObject,
   boostIcon1: {
     aspectRatio: 1,
     borderColor: colors.greenShades.gShadesGreen_10,
@@ -59,6 +61,7 @@ const styles = StyleSheet.create({
     left: 4,
     transform: [{ rotate: `-90deg` }],
   },
+  chipPremiumIcon: { gap: dimensions[2] },
   chipText: {
     color: colors.greenShades.gShadesGreen_9,
     textAlign: 'center',
@@ -149,6 +152,7 @@ const styles = StyleSheet.create({
   scrollWrapper: {
     gap: dimensions[2],
   },
+  tidalGreen: { color: colors.background.tidalGreen },
   title: {
     color: colors.typography.vampireBlack,
     paddingLeft: dimensions[5],
