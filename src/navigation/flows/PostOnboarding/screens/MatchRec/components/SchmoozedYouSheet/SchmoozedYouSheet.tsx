@@ -163,7 +163,7 @@ const SchmoozedYouSheet = ({
                       ? require('@images/match-recommendation-screen/green-complimented.webp')
                       : action == 'poke'
                       ? require('@images/match-recommendation-screen/pokedBadge.webp')
-                      : require('@images/match-recommendation-screen/pokedBadge.webp')
+                      : require('@images/match-recommendation-screen/schmoozeBadge.webp')
                   }
                 />
               </Animated.View>
@@ -205,7 +205,7 @@ const SchmoozedYouSheet = ({
             <View style={styles.supervibeBalance}>
               <StyledText style={styles.balanceText} variant="b2-m">{`${
                 action === 'compliment'
-                  ? availableItems?.itemsAvailable.compliment
+                  ? (availableItems?.itemsAvailable.compliment ?? 0) - 1
                   : availableItems?.itemsAvailable.superlike
               } ${
                 action === 'compliment' ? 'Compliment' : 'Supervibe'
