@@ -4,7 +4,6 @@ import AnimatedLottieView from 'lottie-react-native';
 import type { MetaInfoProps, Props } from './types';
 import { Dimensions, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
-import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 
 import Animated, {
@@ -14,6 +13,7 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 import { PurchasableGroupTypes } from '@types';
+import styles from './styles';
 
 const ICON_MAP = {
   BOOST_PROFILE: require('@images/common/boost.webp'),
@@ -205,6 +205,7 @@ const PaymentSuccessModal = ({
                   label={buttonTitle ?? 'Continue'}
                   size="lg"
                   variant="white"
+                  onPress={onPressFooterButton}
                 />
               </View>
             </View>

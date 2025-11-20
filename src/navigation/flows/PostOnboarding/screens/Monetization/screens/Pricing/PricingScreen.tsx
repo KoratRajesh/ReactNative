@@ -26,6 +26,7 @@ import {
   PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessModal,
+  PaymentSuccessWithInfoModal,
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
@@ -190,6 +191,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
     () => setSuccessModalVisivle(false),
+    []
+  );
+
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
 
@@ -448,9 +460,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSuccess = useCallback(() => {
     stopLoading();
-    if (
-      selectedPlans[index]?.productDetails?.groupType === 'SHORTCUT_PROFILE'
-    ) {
+    const currentGroupType = selectedPlans[index]?.productDetails?.groupType;
+    if (currentGroupType === 'SHORTCUT_PROFILE') {
       refetchProfiles();
     }
     const { validityCount, validityType } = getMetricsFromLabel(
@@ -464,7 +475,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties: {
         validityCount,
         validityType,
-        groupType: selectedPlans[index]?.productDetails?.groupType,
+        groupType: currentGroupType,
         product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
         base_plan_identifier:
           selectedPlans[index]?.productDetails?.basePlanIdentifier,
@@ -477,13 +488,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
         match_count: groupTypeChatCount,
       },
     });
-    openSuccessModal();
+    if (currentGroupType === 'SUBSCRIPTION') {
+      openWithInfoSuccessModal();
+    } else {
+      openSuccessModal();
+    }
   }, [
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
     index,
     openSuccessModal,
+    openWithInfoSuccessModal,
     refetchProfiles,
     route.params.source,
     selectedPlans,
@@ -496,6 +512,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
     closeSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
+    }, 200);
+  };
+
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
+    setTimeout(() => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
     }, 200);
   };
 
@@ -992,6 +1017,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
         <PaymentSuccessModal
           ref={successLottieRef}
           onAnimationFinish={onSuccessAnimationFinish}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
+      >
+        <PaymentSuccessWithInfoModal
+          groupType={currentGroupType ?? ''}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
       {/* loader modal */}
