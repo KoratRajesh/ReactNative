@@ -91,4 +91,5 @@ export enum MetaInfoStorageKeys {
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
   MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
   MatchIncreaseChanceModalDate = 'meta.MatchIncreaseChanceModalDate',
+  DynamicLottieSaveType = 'meta.DynamicLottieSaveType',
 }

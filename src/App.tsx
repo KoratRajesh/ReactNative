@@ -20,6 +20,7 @@ import { Show } from '@components';
 import { Navigator } from '@navigation';
 import crashlytics from '@react-native-firebase/crashlytics';
 import LottieStorage from 'native/LottieStorage';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 // import growthbook from '@api/utils/GrowthBook';
 
@@ -91,10 +92,13 @@ const App = () => {
 export default React.memo(App);
 
 const HomePageLoadingView = () => {
+  const lottieType =
+    primitiveStorage.getString(MetaInfoStorageKeys.DynamicLottieSaveType) ?? '';
   const [hasSaved, setHasSaved] = useState<boolean>(false);
   useEffect(() => {
     LottieStorage.hasSavedLottie().then(setHasSaved);
   }, []);
+  const showPremiumSplash = hasSaved && lottieType === 'premium';
   return (
     <SafeAreaView
       style={{
@@ -110,7 +114,7 @@ const HomePageLoadingView = () => {
         loop={false}
         progress={100}
         source={
-          hasSaved
+          showPremiumSplash
             ? require('@lottie/common/premium-splash.json')
             : require('@lottie/common/splash-lottie.json')
         }

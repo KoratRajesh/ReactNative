@@ -760,19 +760,20 @@ const PostOnboardingFlow = () => {
     if (!availableItems) return;
     const { hasPremium } = availableItems;
     const hasSaved = await LottieStorage.hasSavedLottie();
+    console.log('=> hasPremium =>', hasPremium, '=> hasSaved =>', hasSaved);
     // Premium user → ensure Lottie is saved
     if (hasPremium) {
-      console.log('====>> hasPremium ==> ', hasPremium);
-      console.log('====>> hasSaved ==> ', hasSaved);
       if (!hasSaved) {
-        console.log('====>> saveLottie ');
         LottieStorage.saveLottie(JSON.stringify(introLottie));
+        primitiveStorage.set(
+          MetaInfoStorageKeys.DynamicLottieSaveType,
+          'premium'
+        );
       }
       return;
     }
     // Non-premium → ensure Lottie is removed
     if (hasSaved) {
-      console.log('====>> noPremium hasSaved==> ', hasSaved);
       await LottieStorage.clearLottie();
     }
   }, [availableItems]);
