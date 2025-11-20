@@ -1025,16 +1025,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [increaseYourChanceModal, setIncreaseYourChanceModal] = useState(false);
   const shownIncreaseYourChanceModal = useRef(false);
   const todayDate = new Date().toISOString().split('T')[0];
+
   const showIncreaseYourChance = useMemo(() => {
     const shownDate = primitiveStorage.getString(
       MetaInfoStorageKeys.MatchIncreaseChanceModalDate
     );
     const isNewDay = todayDate !== shownDate;
-    return (
-      !shownIncreaseYourChanceModal.current &&
-      isNewDay &&
-      (superLikeCount > 0 || complimentCount > 0)
-    );
+    return isNewDay && (superLikeCount > 0 || complimentCount > 0);
   }, [todayDate, superLikeCount, complimentCount]);
 
   const openIcreaseChanceModal = useCallback(() => {
@@ -1063,7 +1060,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
-      if (showIncreaseYourChance) {
+      if (
+        type === 'schmooze' &&
+        showIncreaseYourChance &&
+        !shownIncreaseYourChanceModal.current
+      ) {
         openIcreaseChanceModal();
         return;
       }
@@ -1092,7 +1093,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
         shortcutProfile === undefined &&
-        type === 'schmooze'
+        type === 'schmooze' &&
+        !shownIncreaseYourChanceModal.current
       ) {
         const isPopularEligible =
           !isMatchRecNudgeShown &&
