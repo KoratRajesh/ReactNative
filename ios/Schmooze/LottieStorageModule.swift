@@ -88,5 +88,30 @@ extension LottieStorageModule {
             resolve(exists)
         }
     }
+
+    /**
+     * Clear saved Lottie
+     */
+    @objc
+    func clearLottie(_ resolve: @escaping RCTPromiseResolveBlock,
+                     rejecter reject: @escaping RCTPromiseRejectBlock) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let fileURL = LottieStorageModule.getLottieFilePath()
+                if FileManager.default.fileExists(atPath: fileURL.path) {
+                    try FileManager.default.removeItem(at: fileURL)
+                    print("LottieStorageModule: Lottie file removed")
+                    resolve(true)
+                } else {
+                    print("LottieStorageModule: No Lottie file found to delete")
+                    resolve(false)
+                }
+            } catch {
+                print("LottieStorageModule: Delete error → \(error.localizedDescription)")
+                reject("DELETE_ERROR", "Failed to delete Lottie JSON: \(error.localizedDescription)", error)
+            }
+        }
+    }
+
 }
 

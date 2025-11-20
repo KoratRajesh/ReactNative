@@ -54,7 +54,13 @@ class LottieStorage implements LottieStorageModuleInterface {
     if (typeof LottieStorageModule.clearLottie !== 'function') {
       throw new Error('clearLottie() not implemented in native module.');
     }
-    return LottieStorageModule.clearLottie();
+    if (Platform.OS === 'android') {
+      return LottieStorageModule.clearLottie();
+    } else if (Platform.OS === 'ios') {
+      return LottieStorageModule.clearLottie();
+    } else {
+      return false;
+    }
   }
 }
 
