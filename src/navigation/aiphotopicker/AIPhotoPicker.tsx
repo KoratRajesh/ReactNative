@@ -21,6 +21,7 @@ import {
   CrossIcon,
   ExitIcon,
   ForwardIcon,
+  LockIcon,
   OutlinedText,
   RefreshIcon,
   StyledText,
@@ -1304,9 +1305,10 @@ const LoadingView = React.memo(
         />
       </View>
       <View style={styles.privacyContainer}>
-        <FastImage
-          source={require('@assets/images/aiphotopicker/Lock.png')}
-          style={styles.privacyIcon}
+        <LockIcon
+          color={colors.primary.blueShadesBlue_4}
+          size={12}
+          strokeWidth={2}
         />
         <StyledText style={styles.privacyText} variant="b2-m">
           Your photos stay secure on your device

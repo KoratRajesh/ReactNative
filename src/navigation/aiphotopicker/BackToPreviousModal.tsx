@@ -7,9 +7,7 @@ import {
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import React from 'react';
-import { StyledText } from '@components';
-import CameraIcon from '@components/oasis/Icon/Camera';
-import GalleryIcon from '@components/oasis/Icon/Gallery';
+import { CameraIcon, GalleryIcon, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 type Props = {
   title?: string;

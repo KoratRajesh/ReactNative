@@ -17,10 +17,12 @@ import {
   BotIcon,
   BottomModal,
   BottomModalRef,
+  CameraIcon,
   CrossIcon,
   DeleteIcon,
   DisableIcon,
   Divider,
+  GalleryIcon,
   OutlinedText,
   PrimaryButton,
   ReloadIcon,
@@ -46,8 +48,6 @@ import { navigate } from '@navigation/NavigationService';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import CameraIcon from '@components/oasis/Icon/Camera';
-import GalleryIcon from '@components/oasis/Icon/Gallery';
 import {
   LoaderModal,
   PaymentSuccessInfoModal,
