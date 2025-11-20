@@ -21,7 +21,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { FreeProductModal } from '.';
 import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
@@ -56,7 +56,7 @@ const Header = React.memo(
     const aiProductModalRef = useRef<BottomSheetRef>(null);
     const { data: userData } = useUserDetailsQuery({});
     const [headerData, setHeaderData] = useState<HeaderDataProps | null>(null);
-    const [progress, setProgress] = useState<number>(0);
+    const [progress, setProgress] = useState<number>(6);
     useEffect(() => {
       setProgress((prev) => {
         if (!headerData?.progressMeta?.current) {
@@ -219,10 +219,9 @@ const Header = React.memo(
     }
     const { title, subtitle, images, imageIcon, progressMeta, action } =
       headerData;
-
     return (
       <>
-        <TouchableOpacity
+        <Pressable
           disabled={!action?.type}
           style={{
             backgroundColor: colors.primary.blueShadesBlue_11,
@@ -237,7 +236,7 @@ const Header = React.memo(
           }}
           onPress={() => handleAction(action)}
         >
-          {!!progressMeta?.current && (
+          {!!progressMeta && progressMeta.current >= 0 && (
             <View
               style={{
                 position: 'absolute',
@@ -262,7 +261,7 @@ const Header = React.memo(
             }}
           >
             <StyledText
-              style={{ color: colors.typography.blueDivText }}
+              style={{ color: colors.typography.blueDivText, letterSpacing: 1 }}
               variant="b2-m"
             >
               {title}
@@ -296,6 +295,9 @@ const Header = React.memo(
                       width: dimensions[10],
                       height: dimensions[10],
                       borderRadius: 20,
+                      borderWidth: index < images.length - 1 ? 2 : 0,
+                      borderColor: colors.primary.blueShadesBlue_11,
+                      zIndex: index * -1,
                       marginLeft: index ? -dimensions[5] : 0,
                     }}
                   />
@@ -316,7 +318,7 @@ const Header = React.memo(
               />
             )}
           </View>
-        </TouchableOpacity>
+        </Pressable>
         <BottomSheet
           ref={freeProductModalRef}
           disableBottomPadding
@@ -338,6 +340,12 @@ const Header = React.memo(
           ref={firstProfileBottomSheetRef}
           disableBottomPadding
           backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
+          handleIndicatorStyle={{
+            backgroundColor: colors.divider.dividerBlueDiv,
+            height: dimensions[1.5],
+            marginBottom: dimensions[1],
+            width: dimensions[11],
+          }}
         >
           <FirstProfileModal
             handleAction={handleAction}

@@ -77,4 +77,4 @@ const Icon = () => {
   );
 };
 
-export default HeaderProfileButton;
+export default React.memo(HeaderProfileButton);
