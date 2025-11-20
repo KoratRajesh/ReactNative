@@ -10,7 +10,7 @@ export type Props = {
   groupType: PurchasableGroupTypes | '';
   balance?: number;
   footerButtonTitle?: string;
-  onPressFooterButton?: () => void;
+  onPressFooterButton: () => void;
 };
 
 export type MetaInfoProps = {
