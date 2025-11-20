@@ -15,18 +15,14 @@ class SplashViewController: UIViewController {
     private func setupAnimation() {
         // Check if there's a saved Lottie file, otherwise use default
         let animation: LottieAnimation?
-        
         if let savedLottiePath = LottieStorageModule.getSavedLottiePath(),
-           let jsonData = try? Data(contentsOf: URL(fileURLWithPath: savedLottiePath)),
-           let jsonString = String(data: jsonData, encoding: .utf8) {
-            // Load from saved file
-            animation = try? LottieAnimation.from(json: jsonString)
+          let jsonData = try? Data(contentsOf: URL(fileURLWithPath: savedLottiePath)) {
+            animation = try? LottieAnimation.from(data: jsonData)
             print("Loaded saved Lottie animation from: \(savedLottiePath)")
         } else {
             // Load the default Lottie animation from bundle
             animation = LottieAnimation.named("lottieSplashScreenIos")
         }
-        
         guard let animation = animation else {
             print("Error: Failed to load Lottie animation")
             transitionToMainApp()
