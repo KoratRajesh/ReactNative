@@ -1,6 +1,5 @@
 import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import React from 'react';
@@ -11,6 +10,7 @@ import {
   Media,
   ProgressMetaCamelCase,
 } from './types';
+import styles, { getProgressBarFillStyle } from './styles';
 
 const FirstProfileModal = React.memo(
   ({
@@ -28,7 +28,7 @@ const FirstProfileModal = React.memo(
     ) => {
       if (media) {
         return (
-          <View style={{ width: 60, height: 80 }}>
+          <View style={styles.mediaContainer}>
             <MediaPlayer media={media} />
           </View>
         );
@@ -39,60 +39,30 @@ const FirstProfileModal = React.memo(
         imageRight
       ) {
         return (
-          <View
-            style={{
-              padding: dimensions[2],
-              borderRadius: borderRadii.full,
-              backgroundColor: colors.background.white,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
+          <View style={styles.progressHeaderContainer}>
             <FastImage
               source={{ uri: imageLeft }}
-              style={{ width: 32, height: 32 }}
+              style={styles.progressImage}
             />
-            <View
-              style={{
-                marginVertical: dimensions[2],
-                height: 6,
-                borderRadius: borderRadii.sm,
-                overflow: 'hidden',
-                flex: 1,
-                backgroundColor: colors.divider.dividerWhiteDiv,
-                marginHorizontal: dimensions[2],
-              }}
-            >
-              <View
-                style={{
-                  width: progressMeta.current + '%',
-                  height: '100%',
-                  backgroundColor: colors.primary.yaleBlue,
-                  borderRadius: borderRadii.sm,
-                }}
-              />
+            <View style={styles.progressBarWrapper}>
+              <View style={getProgressBarFillStyle(progressMeta.current)} />
             </View>
             <FastImage
               source={{ uri: imageRight }}
-              style={{ width: 32, height: 32 }}
+              style={styles.progressImage}
             />
           </View>
         );
       } else if (imageLeft && imageRight) {
         return (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={styles.twoImageContainer}>
             <FastImage
               source={{ uri: imageLeft }}
-              style={{ width: 48, height: 48, borderRadius: 24 }}
+              style={styles.twoImageLeft}
             />
             <FastImage
               source={{ uri: imageRight }}
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
-                marginLeft: -dimensions[2],
-              }}
+              style={styles.twoImageRight}
             />
           </View>
         );
@@ -111,34 +81,24 @@ const FirstProfileModal = React.memo(
         end={[0, 1]}
         locations={[0, 1]}
         start={[0, 0]}
-        style={{
-          paddingHorizontal: dimensions[5],
-          paddingBottom: dimensions[8],
-        }}
+        style={styles.linearGradient}
       >
         {renderHeader(imageLeft, imageRight, media, progressMeta)}
-        <View style={{ marginTop: dimensions[5] }}>
+        <View style={styles.contentContainer}>
           {!!title && (
-            <StyledText style={{ flexShrink: 1 }} variant="h3">
+            <StyledText style={styles.modalTitle} variant="h3">
               {title}
             </StyledText>
           )}
           {!!subtitle && (
-            <StyledText
-              variant="b1-m"
-              style={{
-                color: colors.typography.onyx,
-                marginTop: dimensions[1],
-                flexShrink: 1,
-              }}
-            >
+            <StyledText style={styles.modalSubtitle} variant="b1-m">
               {subtitle}
             </StyledText>
           )}
         </View>
         {!!cta?.text && (
           <StyledText
-            style={{ color: colors.primary.yaleBlue, marginTop: dimensions[5] }}
+            style={styles.ctaText}
             variant="b1-m"
             onPress={() => handleAction(cta.action)}
           >
@@ -152,10 +112,7 @@ const FirstProfileModal = React.memo(
 export const MediaPlayer = React.memo(({ media }: { media: Media }) => {
   if (media.type === 'IMAGE') {
     return (
-      <FastImage
-        source={{ uri: media.url }}
-        style={{ width: '100%', height: '100%' }}
-      />
+      <FastImage source={{ uri: media.url }} style={styles.mediaPlayerImage} />
     );
   } else if (media.type === 'LOTTIE') {
     return (
@@ -165,7 +122,7 @@ export const MediaPlayer = React.memo(({ media }: { media: Media }) => {
         loop
         resizeMode="contain"
         source={{ uri: media.url }}
-        style={{ flex: 1 }}
+        style={styles.lottieView}
       />
     );
   } else {
