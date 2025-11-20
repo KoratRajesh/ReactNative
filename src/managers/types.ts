@@ -262,6 +262,7 @@ export enum EventEnum {
   WemetIfYouMeet = 'We Met - If you meet Prompt',
   AIChat = 'AI Chat',
   AIChatScreen = 'AI Chat Screen',
+  AIBotV2 = 'AI Bot V2',
   AIGiftOption = 'AI Gift Option',
   AIGiftOptionBottomSheet = 'AI Gift Option Bottom Sheet',
   DatingCoachPopUp = 'Dating Coach Pop Up',
@@ -350,4 +351,9 @@ export enum EventEnum {
   //Rocket
   RocketPackage = 'Rocket Package',
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
+
+  //temprory debugging events
+  API_CALL = 'API CALL',
+  MEMES_IN_CACHE = 'MEMES IN CACHE',
+  KEYBOARD_VISIBILITY = 'keyboard visibility',
 }

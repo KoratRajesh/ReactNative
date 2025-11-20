@@ -7,6 +7,7 @@ import { animatedIconPropAdapter } from '@utils';
 import Show from '../../Show';
 
 import type { AnimatedIconPathProps, IconPathProps, Props } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -109,4 +110,4 @@ const AnimatedIconPath = ({
   );
 };
 
-export default BookmarkIcon;
+export default React.memo(BookmarkIcon);

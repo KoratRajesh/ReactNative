@@ -4,6 +4,7 @@ import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const NotificationIcon = ({ size = dimensions[4] }: Props) => {
   return (
@@ -47,4 +48,4 @@ const IconPath = () => {
   );
 };
 
-export default NotificationIcon;
+export default React.memo(NotificationIcon);

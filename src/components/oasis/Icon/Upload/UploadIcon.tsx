@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedG = Animated.createAnimatedComponent(G);
 
@@ -140,4 +141,4 @@ const AnimatedIconG = () => {
   );
 };
 
-export default UploadIcon;
+export default React.memo(UploadIcon);

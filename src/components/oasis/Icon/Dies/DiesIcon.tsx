@@ -9,6 +9,7 @@ import Svg, {
 } from 'react-native-svg';
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 
 const DiesIcon = ({ color = colors.primary.yaleBlue }: Props) => (
   <Svg fill="none" height={18} viewBox="0 0 25 18" width={25}>
@@ -118,4 +119,4 @@ const DiesIcon = ({ color = colors.primary.yaleBlue }: Props) => (
     </Defs>
   </Svg>
 );
-export default DiesIcon;
+export default React.memo(DiesIcon);

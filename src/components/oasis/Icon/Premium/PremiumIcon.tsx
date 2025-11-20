@@ -1,6 +1,7 @@
 import { Props } from '../types';
 import { colors } from '@foundation';
 import Svg, { Defs, G, Path } from 'react-native-svg';
+import React from 'react';
 
 const PremiumIcon = ({
   color = colors.common.white,
@@ -24,4 +25,4 @@ const PremiumIcon = ({
     <Defs />
   </Svg>
 );
-export default PremiumIcon;
+export default React.memo(PremiumIcon);

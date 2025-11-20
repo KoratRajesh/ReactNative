@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 
 const LockIcon = ({
   strokeWidth = 1.6,
@@ -24,4 +25,4 @@ const LockIcon = ({
     />
   </Svg>
 );
-export default LockIcon;
+export default React.memo(LockIcon);

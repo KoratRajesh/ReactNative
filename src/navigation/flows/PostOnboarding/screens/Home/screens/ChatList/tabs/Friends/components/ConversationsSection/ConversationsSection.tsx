@@ -1,23 +1,23 @@
+import { ForwardIcon, Show, StyledText, TextButton } from '@components';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Dimensions, Pressable, View } from 'react-native';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
-import { Dimensions, Pressable, View } from 'react-native';
-import { ForwardIcon, Show, StyledText, TextButton } from '@components';
-import { ReactNode, useEffect, useState } from 'react';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 
+import { dimensions } from '@foundation';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import ErrorFallback from '../ErrorFallback';
 import InviteFriendsCard from '../InviteFriendsCard';
 import MiniInviteCard from '../MiniInviteCard';
-import type { Props } from './types';
-import { dimensions } from '@foundation';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
-import { useUpdateLastReadTimeMutation } from '@hooks';
+import type { Props } from './types';
 
 const screenHeight = Dimensions.get('screen').height;
 
@@ -77,6 +77,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
+  const seenMutationtimeout = useRef<number | null>(null);
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
     const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
@@ -105,12 +106,18 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
       const hasDivider = index !== maxChatrooms - 1;
       const isMessageSentBySelf = lastMessage?.senderId === userId;
-
       const navigateToChatScreen = () => {
-        lastReadMutate({
-          chatRoomId: chatRoomDetails.chatRoomId,
-          isCustomerSupport: false,
-        });
+        if (seenMutationtimeout.current) {
+          clearTimeout(seenMutationtimeout.current);
+        }
+        seenMutationtimeout.current = setTimeout(
+          () =>
+            lastReadMutate({
+              chatRoomId: chatRoomDetails.chatRoomId,
+              isCustomerSupport: false,
+            }),
+          500
+        );
         navigation.navigate('ChatMessages', {
           screen: 'NonCSChatMessagesList',
           params: {

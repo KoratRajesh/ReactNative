@@ -7,6 +7,7 @@ import { dimensions } from '@foundation';
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
@@ -34,10 +35,28 @@ const KeyboardAdjustableFrame = ({ children, style, extraPadding }: Props) => {
       keyboardHideListener.remove();
     };
   }, []);
-
   const { bottom } = useSafeAreaInsets();
   const noKeyboardBottomOffset = Math.max(MIN_BOTTOM_PADDING, bottom);
-
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.KEYBOARD_VISIBILITY,
+      eventName: 'Keyboard Show',
+      properties: {
+        keyboard_height: keyboardHeight,
+        extraPadding,
+        isEmojiKeyboard,
+        metadata: isEmojiKeyboard
+          ? keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
+          : height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING,
+      },
+    });
+  }, [
+    extraPadding,
+    height.value,
+    isEmojiKeyboard,
+    keyboardHeight,
+    noKeyboardBottomOffset,
+  ]);
   const wrapperStyle = useAnimatedStyle(() => {
     return {
       flex: 1,

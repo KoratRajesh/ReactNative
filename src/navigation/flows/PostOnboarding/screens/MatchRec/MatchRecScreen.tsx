@@ -55,6 +55,7 @@ import type {
 } from '@types';
 
 import type { MatchWidget, Props } from './types';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
@@ -89,7 +90,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { getPronoun } from '@utils/utility';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EVENT_NAME } from '@api/utils';
@@ -401,9 +402,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Memes Exhaustion',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [log2xProfileEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    log2xProfileEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
   //
 
   const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
@@ -548,9 +555,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onBoostPaymentSuccess,
         source: 'Boost Upsell Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [navigation, onBoostPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    navigation,
+    onBoostPaymentSuccess,
+  ]);
 
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowSupervibe,
@@ -917,6 +929,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [initAppConfigMutation, logEvent, shortcutNudgeCount, todayDateString]);
 
+  const { storeProfileView, isNudgeEligible, markNudgeShown } =
+    useMatchRecEligibleNudgeTrigger();
   const hasRunRef = useRef(false);
   useEffect(() => {
     if (hasRunRef.current) return;
@@ -928,11 +942,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutNudgeDate !== todayDateString;
 
     if (shouldShowNudge) {
+      setMatchRecNudgeShown(true);
+      markNudgeShown(
+        'SHORTCUT_IMPRESS_NUDGE',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
       onOpenShortcutModal();
       hasRunRef.current = true;
     }
   }, [
     isNotHaveCompSupervibe,
+    localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
     onOpenShortcutModal,
     shortcutNudgeCount,
     shortcutNudgeDate,
@@ -957,9 +978,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Shortcut Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [logEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    logEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
 
   const onPressSendSupervibe = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
@@ -972,10 +999,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Shortcut Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
     closeShortcutModal();
-  }, [logEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    logEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
 
   const callSchmoozeEvent = useCallback(() => {
     logEvent(EventEnum.MatchRecCard, 'Schmooze Sent');
@@ -1035,16 +1068,39 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         shortcutProfile === undefined &&
         type === 'schmooze'
       ) {
+        const isPopularEligible =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'POPULAR_PROFILE',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
+        const isFreeCompEligible =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'FREE_COMPLIMENT',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
         const isPopularProfile =
           localMatchData?.otherUserProfile?.popularProfileMeta
             ?.isPopularProfile ?? false;
-        if (isPopularProfile && !nudgePrompted) {
+        if (isPopularEligible && isPopularProfile && !nudgePrompted) {
+          setMatchRecNudgeShown(true);
+          markNudgeShown(
+            'POPULAR_PROFILE',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
           openPopularModal(false);
           return;
         } else if (
           isFreeComplimentAvailable &&
-          timeSpent > TIME_SPENT_THRESHOLD
+          timeSpent > TIME_SPENT_THRESHOLD &&
+          isFreeCompEligible
         ) {
+          setMatchRecNudgeShown(true);
+          markNudgeShown(
+            'FREE_COMPLIMENT',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
           openFreeCompModal();
           return;
         }
@@ -1167,6 +1223,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutProfile,
       localComplimentMeta?.nudgeShown,
       mutate,
+      isNudgeEligible,
+      markNudgeShown,
       shouldNudgeToVerify,
       nudgePrompted,
       shouldBoostNudge,
@@ -1364,6 +1422,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             groupType: 'SUPERLIKE',
             flow: 'EXHAUSTION',
             source: 'Supervibe Exhaustion',
+            otherUserId: localMatchData?.otherUserProfile.userId,
           },
         });
       }
@@ -1371,6 +1430,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [
     action,
     hasOffers,
+    localMatchData?.otherUserProfile.userId,
     isOffersFlowEnabled,
     navigation,
     show2XBlocker,
@@ -1389,8 +1449,24 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const hasId = localComplimentMeta?.nudgeMatchIds.has(
       localMatchData?.otherUserProfile.userId ?? -1
     );
-
-    if (showComplimentNudge && shouldNudge && !hasId && !isPopularProfile) {
+    const isEligible =
+      !isMatchRecNudgeShown &&
+      isNudgeEligible(
+        'COMPLIMENT_OPPORTUNITY',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
+    if (
+      isEligible &&
+      showComplimentNudge &&
+      shouldNudge &&
+      !hasId &&
+      !isPopularProfile
+    ) {
+      setMatchRecNudgeShown(true);
+      markNudgeShown(
+        'COMPLIMENT_OPPORTUNITY',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
       complimentNudgeRef.current?.present();
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
@@ -1402,10 +1478,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       );
     }
-  }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
-
-  const { updateProfileView, canShowNudge, markNudgeShown } =
-    useAiComplimentNudgeSheet();
+  }, [
+    isNudgeEligible,
+    localComplimentMeta?.nudgeMatchIds,
+    localComplimentMeta?.showComplimentNudge,
+    localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta?.shouldNudge,
+    localMatchData?.otherUserProfile?.popularProfileMeta?.isPopularProfile,
+    localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
+    queryClient,
+  ]);
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
 
   const onTapUseAiCompliment = () => {
@@ -1423,17 +1505,34 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   const onCloseComplimentScreen = useCallback(() => {
-    if (localMatchData?.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge(localMatchData?.otherUserProfile.userId);
+    if (
+      route.params.type === 'pending' &&
+      localMatchData?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (initData?.isAiComplimentEnabled ?? false)
+    ) {
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible(
+          'AI_COMPLIMENT',
+          localMatchData?.otherUserProfile.userId
+        );
       if (showModal) {
-        markNudgeShown();
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'AI_COMPLIMENT',
+          localMatchData?.otherUserProfile.userId
+        );
         aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
-    canShowNudge,
+    isNudgeEligible,
+    route.params.type,
     localMatchData?.otherUserProfile.gender,
     localMatchData?.otherUserProfile.userId,
+    userDetails?.gender,
+    initData?.isAiComplimentEnabled,
     markNudgeShown,
   ]);
 
@@ -1557,11 +1656,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       const showPopularModal = route.params?.showPopularModal ?? false;
       popularClickLogicRef.current = true;
       if (showPopularModal) {
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'POPULAR_PROFILE',
+          localMatchData?.otherUserProfile.userId ?? -1
+        );
         openPopularModal(true);
       }
     }
   }, [
     localMatchData,
+    markNudgeShown,
     openPopularModal,
     route.params?.showPopularModal,
     shortcutProfile,
@@ -1578,10 +1683,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Shortcut Nudge',
+          otherUserId: localMatchData?.otherUserProfile.userId,
         },
       });
     }
-  }, [navigation, onPaymentSuccess, reactToMatch, superLikeCount]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    navigation,
+    onPaymentSuccess,
+    reactToMatch,
+    superLikeCount,
+  ]);
 
   const onDismissIsTheOneModal = useCallback(() => {
     setIsTheOne(false);
@@ -1607,6 +1719,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       openShortcutQuickActionRef.current = true;
       if (quickAction === 'is-the-one') {
         setIsTheOne(true);
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'IS_THE_ONE',
+          localMatchData?.otherUserProfile.userId ?? -1
+        );
       } else if (quickAction === 'ai-compliment') {
         setTimeout(() => {
           navigation.navigate('Compliment', {
@@ -1635,6 +1752,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [
     localMatchData,
+    markNudgeShown,
     navigation,
     nudgePrompted,
     onPaymentSuccess,
@@ -1676,7 +1794,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const userId = localMatchData?.otherUserProfile?.userId;
     if (!callViewProfile.current && userId) {
       callViewProfile.current = true;
-      updateProfileView(userId);
+      storeProfileView(userId);
+      setMatchRecNudgeShown(false);
       viewProfileMutate({
         payload: {
           flow_name:
@@ -1698,12 +1817,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     profileId,
     route.params.type,
     shortcutProfile,
-    updateProfileView,
+    storeProfileView,
     viewProfileMutate,
   ]);
 
   useFocusEffect(() => {
-    handleComplimentNudge();
+    setTimeout(() => {
+      handleComplimentNudge();
+    }, 1000);
   });
 
   useEffect(() => {

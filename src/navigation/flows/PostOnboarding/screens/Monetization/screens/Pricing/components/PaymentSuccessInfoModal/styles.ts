@@ -15,6 +15,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: 1,
   },
+  bottomInfoWrap: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.matchRecCard,
+    borderRadius: borderRadii.xs,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginTop: dimensions[6],
+    padding: dimensions[2],
+  },
   closeButton: {
     alignSelf: 'flex-end',
     position: 'absolute',
@@ -35,9 +45,13 @@ const styles = StyleSheet.create({
     height: dimensions[20],
     marginRight: 6,
   },
+  infoIcon: {
+    alignSelf: 'flex-start',
+    transform: [{ scaleY: -1 }],
+  },
   infoText: {
-    color: colors.typography.vampireBlack,
-    textAlign: 'center',
+    color: colors.greenShades.gShadesGreen_3,
+    flex: 1,
   },
   infoWrap: { alignItems: 'center', gap: dimensions[6] },
   innerWrapper: {

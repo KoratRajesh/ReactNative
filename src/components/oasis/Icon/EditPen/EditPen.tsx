@@ -1,5 +1,6 @@
 import { Props } from '../types';
 import { colors } from '@foundation';
+import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 const EditPen = ({ color = colors.primary.yaleBlue }: Props) => (
   <Svg fill="none" height={20} viewBox="0 0 20 20" width={20}>
@@ -25,4 +26,4 @@ const EditPen = ({ color = colors.primary.yaleBlue }: Props) => (
     />
   </Svg>
 );
-export default EditPen;
+export default React.memo(EditPen);

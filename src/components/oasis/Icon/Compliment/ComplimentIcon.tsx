@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { dimensions } from '@foundation';
 import type { Props } from '../types';
+import React from 'react';
 
 const ComplimentIcon = ({ size = dimensions[4] }: Props) => {
   return (
@@ -29,4 +30,4 @@ const ComplimentIcon = ({ size = dimensions[4] }: Props) => {
   );
 };
 
-export default ComplimentIcon;
+export default React.memo(ComplimentIcon);

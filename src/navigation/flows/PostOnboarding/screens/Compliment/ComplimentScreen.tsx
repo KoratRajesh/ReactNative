@@ -1,3 +1,5 @@
+import { StackActions } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
@@ -7,54 +9,54 @@ import {
   Platform,
   View,
 } from 'react-native';
-import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import ComplimentSection from './components/Compliment';
+import { colors } from '@foundation';
 import {
   ComplimentItemData,
   LocalComplimentData,
+  ShortcutProfilesQueryData,
   useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useFetchSingleFlowProducts,
+  useInitDataMutation,
+  useLocalComplimentData,
+  useMatchFeedbackNudge,
   usePendingMatches,
   useReactToMatchMutation,
-  useFetchInitData,
-  useLocalComplimentData,
-  useFetchOfferLimits,
-  useMatchFeedbackNudge,
-  useInitDataMutation,
   useUserDetailsQuery,
-  ShortcutProfilesQueryData,
-  useFetchSingleFlowProducts,
   useWidgetEventsMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import ComplimentSection from './components/Compliment';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
-import { RenderedCompliment } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
+import { RenderedCompliment } from './components';
 
+import { SectionType } from '@api/v1';
 import { Compliment, OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import { Props } from './types';
-import { SectionType } from '@api/v1';
 
-import styles from './styles';
-import { SchmoozedYouSheet } from '../MatchRec/components';
-import { ReactToMatchData } from '@api/v1/matches/types';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import remoteConfig from '@react-native-firebase/remote-config';
 import { EVENT_NAME } from '@api/utils';
+import { ReactToMatchData } from '@api/v1/matches/types';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { useQueryClient } from '@providers';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { QueryKeyGenerator } from '@utils';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { SchmoozedYouSheet } from '../MatchRec/components';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
+import styles from './styles';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -172,6 +174,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               groupType: 'COMPLIMENT',
               flow: 'EXHAUSTION',
               source: 'Compliment Exhaustion',
+              otherUserId: localMatch?.otherUserProfile.userId,
             },
           });
         }
@@ -442,6 +445,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -454,13 +458,25 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setIsInvoiceModalVisible(true);
       } else {
         const isEligible = checkForSubscriptionOfferEligibility();
+        const canShowComplimentDropOffer =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'DROP_OFF_OFFER_COMPLIMENT',
+            localMatch?.otherUserProfile.userId ?? -1
+          );
         if (
+          canShowComplimentDropOffer &&
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
           isIosSubscriptionOffersEnabled &&
           isEligible
         ) {
+          setMatchRecNudgeShown(true);
+          markNudgeShown(
+            'DROP_OFF_OFFER_COMPLIMENT',
+            localMatch?.otherUserProfile.userId ?? -1
+          );
           setTimeout(() => {
             Keyboard.dismiss();
           }, 500);
@@ -491,11 +507,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
     [
       checkForSubscriptionOfferEligibility,
+      isNudgeEligible,
       offerLimits?.availableTriggerLimits?.premiumOffers,
       offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
       isIosSubscriptionOffersEnabled,
+      markNudgeShown,
       queryClient,
       navigation,
       onOfferPaymentSuccess,
@@ -544,6 +562,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             forAiCompliment:
               localMatch?.otherUserProfile?.gender === 'Female' &&
               userDetails?.gender === 'Male',
+            otherUserId: localMatch?.otherUserProfile.userId,
           },
         });
       } else {
@@ -583,6 +602,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       availableItems,
       eligible_for_ai_compliment,
       localMatch?.otherUserProfile?.gender,
+      localMatch?.otherUserProfile.userId,
       logComplementEvents,
       navigation,
       onPaymentSuccess,
@@ -620,6 +640,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male',
+          otherUserId: localMatch?.otherUserProfile.userId,
         },
       });
     }

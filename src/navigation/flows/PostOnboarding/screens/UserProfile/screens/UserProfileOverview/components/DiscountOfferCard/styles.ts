@@ -25,11 +25,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     margin: 4,
+    overflow: 'hidden',
   },
   premiumLogo: {
     alignSelf: 'center',
     height: 24,
     width: 32,
+  },
+  scrim: {
+    backgroundColor: colors.common.black,
+    opacity: 0.5,
+    ...StyleSheet.absoluteFillObject,
   },
   title: {
     color: colors.common.white,

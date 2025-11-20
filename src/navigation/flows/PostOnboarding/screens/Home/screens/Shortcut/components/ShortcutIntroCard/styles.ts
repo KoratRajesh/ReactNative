@@ -4,9 +4,14 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   cardFrame: { borderWidth: 0 },
   headerImage: {
-    // aspectRatio: 359 / 340,
-    height: '48%',
+    aspectRatio: 359 / 324,
+    position: 'absolute',
     width: '100%',
+  },
+  icon: {
+    aspectRatio: 1,
+    height: dimensions[20],
+    marginBottom: 10,
   },
   infoText: {
     color: colors.background.white,
@@ -14,9 +19,11 @@ const styles = StyleSheet.create({
   },
   infoWrap: {
     alignItems: 'center',
-    gap: 20,
+    bottom: dimensions[5],
+    gap: dimensions[5],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
+    position: 'absolute',
   },
   introducingText: {
     color: colors.greenShades.greenDull1,

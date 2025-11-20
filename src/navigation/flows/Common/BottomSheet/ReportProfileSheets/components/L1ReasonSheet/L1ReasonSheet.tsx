@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Fragment, useMemo } from 'react';
+import React, { Fragment, useMemo } from 'react';
 
 import { Divider, Show, StyledText } from '@components';
 import { useFetchReportReasons } from '@hooks';
@@ -39,4 +39,4 @@ const L1ReasonSheet = ({ flow, onPress }: Props) => {
   );
 };
 
-export default L1ReasonSheet;
+export default React.memo(L1ReasonSheet);

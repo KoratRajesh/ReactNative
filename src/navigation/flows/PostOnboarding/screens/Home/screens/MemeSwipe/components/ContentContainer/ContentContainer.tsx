@@ -171,6 +171,72 @@ const ContentContainer = ({
   ]);
   //Finish free compliment card logic
 
+  //AI Companion Intro Card card logic
+  const isCreatedAfterNov18 = (profileCreatedAt: string): boolean => {
+    const createdTimestamp = Date.parse(profileCreatedAt);
+    if (isNaN(createdTimestamp)) return false;
+    const NOV_18_2025_UTC = Date.UTC(2025, 11, 18);
+    return createdTimestamp > NOV_18_2025_UTC;
+  };
+
+  const { mutate: initMutation } = useInitDataMutation();
+  const addAICompanionIntroCard = useCallback(() => {
+    const isAfter18th = isCreatedAfterNov18(user?.profileCreatedAt ?? '');
+    const daysMoreThanTwo =
+      (configData?.userAppConfig.activityDateSet.length ?? 0) > 2;
+    const activityDaysCondition = !isAfter18th || daysMoreThanTwo;
+    if (
+      user &&
+      dataList.length > 0 &&
+      configData &&
+      !configData.userAppConfig.aiCompanionIntroCardShown &&
+      activityDaysCondition
+    ) {
+      const aiCompanionIntroCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'ai_companion_intro_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      queryClient.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'ai_companion_intro_card'
+          );
+          const insertAt = 4;
+          const safeIndex = Math.min(insertAt, updatedList.length);
+          return {
+            ...oldData,
+            list: [
+              ...updatedList.slice(0, safeIndex),
+              aiCompanionIntroCard,
+              ...updatedList.slice(safeIndex),
+            ],
+          };
+        }
+      );
+      setTimeout(() => {
+        initMutation({ aiCompanionIntroCardShown: true });
+      }, 1000);
+    }
+  }, [configData, dataList.length, initMutation, queryClient, user]);
+
+  useEffect(() => {
+    addAICompanionIntroCard();
+  }, [addAICompanionIntroCard]);
+
   const backgroundTime = useRef(new Date());
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -417,6 +483,8 @@ const ContentContainer = ({
         //
       } else if (bucket === 'boost_intro_card') {
         //
+      } else if (bucket === 'ai_companion_intro_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -459,7 +527,8 @@ const ContentContainer = ({
           args.data.bucket === 'shortcut_intro_card' ||
           args.data.bucket === 'expand_match_filter_card' ||
           args.data.bucket === 'poke_intro_card' ||
-          args.data.bucket === 'boost_intro_card'
+          args.data.bucket === 'boost_intro_card' ||
+          args.data.bucket === 'ai_companion_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

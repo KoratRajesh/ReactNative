@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const ShareIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
@@ -58,4 +59,4 @@ const AnimatedIconPaths = () => {
   );
 };
 
-export default ShareIcon;
+export default React.memo(ShareIcon);

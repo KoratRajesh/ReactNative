@@ -2,6 +2,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { ColorValue } from 'react-native';
 import { colors } from '@foundation';
+import React from 'react';
 
 const RefreshIcon = ({
   color = colors.common.white,
@@ -30,4 +31,4 @@ const RefreshIcon = ({
   );
 };
 
-export default RefreshIcon;
+export default React.memo(RefreshIcon);

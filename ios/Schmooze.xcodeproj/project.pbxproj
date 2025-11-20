@@ -168,7 +168,6 @@
 				F9DEFB2EFFEA15C1BFC8B7CF /* [CP] Copy Pods Resources */,
 				420831B7AB932C49BB0870A8 /* [CP-User] [RNFB] Core Configuration */,
 				1CCBDA1E206E65B0C03FE8D5 /* [CP-User] [RNFB] Crashlytics Configuration */,
-				1456B3A2CB614B99937162BD /* Upload Debug Symbols to Embrace */,
 			);
 			buildRules = (
 			);
@@ -245,20 +244,6 @@
 			shellPath = /bin/sh;
 			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n# The project root by default is one level up from the ios directory\nexport PROJECT_ROOT=\"$PROJECT_DIR\"/..\n\nif [[ \"$CONFIGURATION\" = *Debug* ]]; then\n  export SKIP_BUNDLING=1\nfi\nif [[ -z \"$ENTRY_FILE\" ]]; then\n  # Set the entry JS file using the bundler's entry resolution.\n  export ENTRY_FILE=\"$(\"$NODE_BINARY\" -e \"require('expo/scripts/resolveAppEntry')\" \"$PROJECT_ROOT\" ios absolute | tail -n 1)\"\nfi\n\nif [[ -z \"$CLI_PATH\" ]]; then\n  # Use Expo CLI\n  export CLI_PATH=\"$(\"$NODE_BINARY\" --print \"require.resolve('@expo/cli', { paths: [require.resolve('expo/package.json')] })\")\"\nfi\nif [[ -z \"$BUNDLE_COMMAND\" ]]; then\n  # Default Expo CLI command for bundling\n  export BUNDLE_COMMAND=\"export:embed\"\nfi\n\n# Source .xcode.env.updates if it exists to allow\n# SKIP_BUNDLING to be unset if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.updates\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.updates\"\nfi\n# Source local changes to allow overrides\n# if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\nmkdir -p \"$CONFIGURATION_BUILD_DIR/embrace-assets\"\nexport SOURCEMAP_FILE=\"$CONFIGURATION_BUILD_DIR/embrace-assets/main.jsbundle.map\";\n`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`\n\n";
 		};
-		1456B3A2CB614B99937162BD /* Upload Debug Symbols to Embrace */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "Upload Debug Symbols to Embrace";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "REACT_NATIVE_MAP_PATH=\"$CONFIGURATION_BUILD_DIR/embrace-assets/main.jsbundle.map\" EMBRACE_ID=9TV2M EMBRACE_TOKEN=9eabe91e6a2d4e95803a1974e1c506f8 \"${PODS_ROOT}/EmbraceIO/run.sh\"";
-		};
 		1CCBDA1E206E65B0C03FE8D5 /* [CP-User] [RNFB] Crashlytics Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -281,25 +266,6 @@
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Schmooze/Pods-Schmooze-frameworks.sh",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/AdjustSignature/AdjustSigSdk.framework/AdjustSigSdk",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCaptureService/EmbraceCaptureService.framework/EmbraceCaptureService",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCommonInternal/EmbraceCommonInternal.framework/EmbraceCommonInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceConfigInternal/EmbraceConfigInternal.framework/EmbraceConfigInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceConfiguration/EmbraceConfiguration.framework/EmbraceConfiguration",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCore/EmbraceCore.framework/EmbraceCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCoreDataInternal/EmbraceCoreDataInternal.framework/EmbraceCoreDataInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceCrash/EmbraceCrash.framework/EmbraceCrash",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceIO/EmbraceIO.framework/EmbraceIO",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceOTelInternal/EmbraceOTelInternal.framework/EmbraceOTelInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceObjCUtilsInternal/EmbraceObjCUtilsInternal.framework/EmbraceObjCUtilsInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceSemantics/EmbraceSemantics.framework/EmbraceSemantics",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceStorageInternal/EmbraceStorageInternal.framework/EmbraceStorageInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/EmbraceUploadInternal/EmbraceUploadInternal.framework/EmbraceUploadInternal",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/GRDB/GRDB.framework/GRDB",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashCore/KSCrashCore.framework/KSCrashCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashRecording/KSCrashRecording.framework/KSCrashRecording",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/KSCrashRecordingCore/KSCrashRecordingCore.framework/KSCrashRecordingCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetryApi/OpenTelemetryApi.framework/OpenTelemetryApi",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetrySdk/OpenTelemetrySdk.framework/OpenTelemetrySdk",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/Giphy/GiphyUISDK.framework/GiphyUISDK",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Core/WebEngage.framework/WebEngage",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Location/WELocation.framework/WELocation",
@@ -308,25 +274,6 @@
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AdjustSigSdk.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCaptureService.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCommonInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceConfigInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceConfiguration.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCoreDataInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceCrash.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceIO.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceOTelInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceObjCUtilsInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceSemantics.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceStorageInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/EmbraceUploadInternal.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GRDB.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashRecording.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/KSCrashRecordingCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetryApi.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetrySdk.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GiphyUISDK.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WebEngage.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WELocation.framework",
@@ -424,6 +371,14 @@
 				"${PODS_CONFIGURATION_BUILD_DIR}/GoogleDataTransport/GoogleDataTransport_Privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/GoogleSignIn/GoogleSignIn.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/GoogleUtilities/GoogleUtilities_Privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashCore.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashDemangleFilter.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashFilters.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashInstallations.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashRecording.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashRecordingCore.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashReportingCore.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/KSCrash/KSCrashSinks.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/MCEmojiPicker/MCEmojiPicker.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/PromisesObjC/FBLPromises_Privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/PromisesSwift/Promises_Privacy.bundle",
@@ -480,6 +435,14 @@
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleDataTransport_Privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleSignIn.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleUtilities_Privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashCore.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashDemangleFilter.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashFilters.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashInstallations.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashRecording.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashRecordingCore.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashReportingCore.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/KSCrashSinks.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/MCEmojiPicker.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/FBLPromises_Privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Promises_Privacy.bundle",
@@ -668,10 +631,7 @@
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -737,10 +697,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

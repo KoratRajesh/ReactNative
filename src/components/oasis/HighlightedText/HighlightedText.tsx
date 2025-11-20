@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
-import type { Props } from './types';
-import StyledText from '../StyledText';
 import { colors } from '@foundation';
+import { useMemo } from 'react';
+import StyledText from '../StyledText';
+import type { Props } from './types';
 
 const HighlightedText = ({
   text,
@@ -24,8 +24,7 @@ const HighlightedText = ({
       ? `\\b(${coloredWords.join('|')})\\b` // whole word match
       : `(${coloredWords.join('|')})`; // partial match existing
     const regex = new RegExp(regexString, 'gi');
-    const parts = text.split(regex);
-
+    const parts = text?.split(regex) || [];
     // Create a Set for faster lookup
     const coloredWordsSet = new Set(
       coloredWords.map((word) => word?.toLowerCase())

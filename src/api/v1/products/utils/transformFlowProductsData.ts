@@ -37,6 +37,9 @@ export const transformFlowDetailItems = (
         bgUrl: item.template_details?.other_meta?.bg_url,
         headerUrl: item.template_details?.other_meta?.header_url,
         highlightedWords: item.template_details?.other_meta?.highlighted_words,
+        productAssetUrl: item.template_details?.other_meta?.product_asset_url,
+        offerDetailsText: item.template_details?.other_meta?.offer_details_text,
+        offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
       },
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({
@@ -95,7 +98,8 @@ export const transformFlowDetailItems = (
 const transformFlowProducts = (
   data: FetchFlowProductsRawResponse['data']
 ): FetchFlowProductsResponse => {
-  const { premium_offer_bubble_meta } = data?.profile_landing_config ?? {};
+  const { premium_offer_bubble_meta, boost_1_day_offer_bubble_meta } =
+    data?.profile_landing_config ?? {};
   const transformedData: FetchFlowProductsResponse = {
     isIosSubscriptionOffersEnabled:
       data.is_ios_subscription_offers_enabled ?? false,
@@ -106,6 +110,17 @@ const transformFlowProducts = (
             discountPercentage: premium_offer_bubble_meta.discount_percentage,
             offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
             offerType: premium_offer_bubble_meta.offer_type,
+            bgUrl: premium_offer_bubble_meta?.bg_url,
+          }
+        : undefined,
+      boost1DayOfferBubbleMeta: boost_1_day_offer_bubble_meta
+        ? {
+            show: boost_1_day_offer_bubble_meta.show,
+            offerExpiresAt: boost_1_day_offer_bubble_meta.offer_expires_at,
+            bgUrl: boost_1_day_offer_bubble_meta.bg_url,
+            ctaTextL1: boost_1_day_offer_bubble_meta.cta_text_l1,
+            flow: boost_1_day_offer_bubble_meta.flow,
+            price: boost_1_day_offer_bubble_meta.price,
           }
         : undefined,
     },

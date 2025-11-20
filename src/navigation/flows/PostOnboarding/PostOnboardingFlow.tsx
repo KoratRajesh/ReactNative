@@ -128,6 +128,7 @@ import {
   useInterventionFirebaseListener,
   useInterventionQueue,
   useToPokeProfiles,
+  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -196,6 +197,7 @@ import ShortcutDropOff from './screens/Home/screens/Shortcut/components/Shortcut
 import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
+import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -446,6 +448,10 @@ const PostOnboardingFlow = () => {
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
   });
+
+  //
+  const [oneDayOfferModalVisible, setOneDayOfferModalVisible] = useState(false);
+  //
   const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
     useState(false);
   const [shortcutDropOffData, setShortcutDropOffData] = useState<
@@ -477,6 +483,50 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
     ],
   });
+
+  const [dayOfferData, setDayOfferData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const { refetch: refetchProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+    enabled: false,
+  });
+  const showDayOfferModal = useCallback(
+    async (interventionData: Intervention) => {
+      const other_meta = interventionData.modal_meta.other_meta;
+      if (other_meta) {
+        refetchProducts();
+        const {
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        } = other_meta;
+        const screenDetails = transformFlowProducts({
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        });
+        const abExperiment =
+          flow_details?.[ProductFlow.JustForYouOffer]?.[0]?.ab_experiment;
+
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.PremiumOfferScreen,
+          eventName: 'Offer Triggered',
+          properties: {
+            screen_ab_exp_variant: abExperiment?.ab_exp_variant ?? '',
+            screen_ab_exp_name: abExperiment?.ab_exp_name ?? '',
+            screen_ab_platform: abExperiment?.ab_platform ?? '',
+            source: ProductFlow.JustForYouOffer,
+          },
+        });
+        setDayOfferData(screenDetails);
+        setTimeout(() => setOneDayOfferModalVisible(true), 100);
+      } else {
+        processNextIntervention();
+      }
+    },
+    [processNextIntervention, refetchProducts]
+  );
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -1480,8 +1530,28 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'SINGLES_DAY_OFFER' &&
+          interventionData.subtype === 'TRIGGERED'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showSinglesDayOffer: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'BOOST_1_DAY_OFFER' &&
+          interventionData.subtype === 'DAY_10_ACTIVITY'
+        ) {
+          showDayOfferModal(interventionData);
           consumeCurrentIntervention();
         } else if (interventionData.type === 'TWO_X_MEMES') {
           if (interventionData.subtype === 'ACTIVATED') {
@@ -1525,6 +1595,7 @@ const PostOnboardingFlow = () => {
       shortcutActivity,
       shortcutDropOoffOffer,
       showBehaviourScoreToast,
+      showDayOfferModal,
       snapchatMutate,
       user?.gender,
     ]
@@ -2196,6 +2267,7 @@ const PostOnboardingFlow = () => {
     },
     [availableItems, processNextIntervention]
   );
+
   const calculateShowToast = useCallback(() => {
     const lastRouteName = primitiveStorage.getString(
       MetaInfoStorageKeys.LastRouteName
@@ -2881,6 +2953,7 @@ const PostOnboardingFlow = () => {
       let isMatchUnread = false;
       let isFriendUnread = false;
       let isArchiveUnread = false;
+      let isBooUnread = false;
 
       for (const chatroom of chatrooms) {
         const lastMessageDetails = chatroom.lastMessageDetails;
@@ -2908,6 +2981,9 @@ const PostOnboardingFlow = () => {
             isFriendUnread = true;
           } else {
             isMatchUnread = true;
+            if (lastMessageDetails?.senderId === 18868) {
+              isBooUnread = true;
+            }
           }
         }
       }
@@ -2916,6 +2992,7 @@ const PostOnboardingFlow = () => {
           isArchiveUnread,
           isFriendUnread,
           isMatchUnread,
+          isBooUnread,
         };
       });
     },
@@ -2931,6 +3008,7 @@ const PostOnboardingFlow = () => {
     let isMatchUnread = false;
     let isFriendUnread = false;
     let isArchiveUnread = false;
+    let isBooUnread = false;
 
     for (const chatroom of chatrooms) {
       const lastMessageDetails = chatroom.lastMessageDetails;
@@ -2958,6 +3036,9 @@ const PostOnboardingFlow = () => {
           isFriendUnread = true;
         } else {
           isMatchUnread = true;
+          if (lastMessageDetails?.senderId === 18868) {
+            isBooUnread = true;
+          }
         }
       }
     }
@@ -2966,6 +3047,7 @@ const PostOnboardingFlow = () => {
         isArchiveUnread,
         isFriendUnread,
         isMatchUnread,
+        isBooUnread,
       };
     });
     messageObject.addListener(realmCallback);
@@ -3066,7 +3148,7 @@ const PostOnboardingFlow = () => {
   }, [handlePendingPurchases]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     const yayPressed = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.YayPressedRecently
     );
@@ -3410,10 +3492,6 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  //Shortcut Logic Start
-
-  //Shortcut Logic End
-
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
@@ -3493,6 +3571,39 @@ const PostOnboardingFlow = () => {
             data={externalChatroomData.modalMeta}
             onDismiss={() => {
               onPressDismissExternalModal();
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={oneDayOfferModalVisible}
+        >
+          <OneDayOffer
+            screenDetails={dayOfferData}
+            source="Profile Landing Page"
+            onPaymentSuccess={(type, label, didBuyAnything) => {
+              setOneDayOfferModalVisible(false);
+              processNextIntervention();
+              if (didBuyAnything) {
+                if (type === 'BOOST_PROFILE_1_DAY') {
+                  navigation.navigate('UserProfile', {
+                    screen: 'UserProfileOverview',
+                    params: {
+                      showBoostPurchaseSuccess: true,
+                    },
+                  });
+                } else {
+                  setInvoiceGroupType(type);
+                  setInvoiceTitle(label);
+                  setIsInvoiceModalVisible(true);
+                }
+              }
+            }}
+            onTapClose={() => {
+              setOneDayOfferModalVisible(false);
+              processNextIntervention();
             }}
           />
         </Modal>

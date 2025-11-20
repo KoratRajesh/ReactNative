@@ -41,6 +41,7 @@ export type ComboOfferFlowSourceName =
   | 'Purchase Page-Upsell Nudge';
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
+export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =
   | 'CANDLE'
@@ -62,7 +63,8 @@ export type NormalPurchasableGroupTypes =
   | 'POKE'
   | 'BOOST_PROFILE'
   | 'REMATCH'
-  | 'CMB__SCP_BSP';
+  | 'CMB__SCP_BSP'
+  | 'BOOST_PROFILE_1_DAY';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

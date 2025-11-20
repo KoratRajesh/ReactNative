@@ -3,6 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const UnMuteIcon = ({
   color,
@@ -40,4 +41,4 @@ const IconPath = ({
   );
 };
 
-export default UnMuteIcon;
+export default React.memo(UnMuteIcon);

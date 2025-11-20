@@ -2,35 +2,6 @@ import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
-  ActivateReadReceiptsModal,
-  AIAssistantResponseBottomSheet,
-  CoachBottomSheet,
-  DateSafetyModal,
-  DeletedBottomMenuSheetContent,
-  InputBox,
-  InstagramFollowContainer,
-  MessageList,
-  PickupLineBottomSheetWrapper,
-  ReadReceiptContainer,
-  ReadReceiptGuide,
-  SchmoozeSafetyBox,
-  TextInputBottomSheet,
-  UnavailableReadReceiptInfo,
-  UnmatchBottomSheetContent,
-  WeMetGuide,
-} from './components';
-import {
-  Alert,
-  BackHandler,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Platform,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -46,24 +17,6 @@ import {
   TimerIcon,
   TopNavIconButton,
 } from '@components';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { Message as ChatMessage, ChatRoomUser } from '@types';
-import {
-  KeyboardAdjustableFrame,
-  MessagesPageHeader,
-  TapToRevealSheet,
-} from '../../components';
-import {
-  MetFeedbackSheet,
-  NotMetSheet,
-  PauseAccountSheet,
-  ReportProfileSheets,
-  WeMetQuestionSheet,
-} from '@navigation/flows/Common';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   borderRadii,
   borderWidths,
@@ -72,8 +25,8 @@ import {
   dimensions,
 } from '@foundation';
 import {
-  useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
+  useAIChatAssistantMessagesQuery,
   useAppAssets,
   useArchiveChatRoomMutation,
   useAskAssistantMutation,
@@ -90,6 +43,20 @@ import {
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  ReportProfileSheets,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { Message as ChatMessage, ChatRoomUser } from '@types';
 import React, {
   useCallback,
   useEffect,
@@ -97,37 +64,72 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+  TapToRevealSheet,
+} from '../../components';
+import {
+  ActivateReadReceiptsModal,
+  AIAssistantResponseBottomSheet,
+  AskAIChatNudge,
+  CoachBottomSheet,
+  DateSafetyModal,
+  DeletedBottomMenuSheetContent,
+  InputBox,
+  InstagramFollowContainer,
+  MessageList,
+  PickupLineBottomSheetWrapper,
+  ReadReceiptContainer,
+  ReadReceiptGuide,
+  SchmoozeSafetyBox,
+  TextInputBottomSheet,
+  UnavailableReadReceiptInfo,
+  UnmatchBottomSheetContent,
+  WeMetGuide,
+} from './components';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
-import { BottomMenuSheetContent } from './components';
-import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from '@d11/react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { PreferenceTypes } from '../../../Preferences/types';
-import type { Props } from './types';
-import { StackActions } from '@react-navigation/native';
-import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
-import Toast from 'react-native-toast-message';
-import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
-import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NewGenieView } from './components/Genie';
+import firestore from '@react-native-firebase/firestore';
+import { StackActions } from '@react-navigation/native';
+import AnimatedLottieView from 'lottie-react-native';
+import { FlatList } from 'react-native-gesture-handler';
 import PagerView, {
   PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
-import AnimatedLottieView from 'lottie-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import { PreferenceTypes } from '../../../Preferences/types';
+import CouponDetails from '../../components/Swiggy/CouponDetails';
+import { BottomMenuSheetContent } from './components';
+import { NewGenieView } from './components/Genie';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import { useBothUserDetails } from './hooks';
+import styles from './styles';
+import type { Props } from './types';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import {
   LONG_PRESS_LOTTIE_URI,
   SHOW_COPILOT_VIEW_KEY,
   USER_CAME_COUNT,
 } from './components/Genie/constants';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import { ReadReceiptOption } from './components/Message/types';
+import { ActionType } from './components/Genie/types';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
@@ -192,7 +194,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       return true;
     },
   });
-  const newGenieViewRef = useRef<{ getMessages: () => unknown }>(null);
+  const newGenieViewRef = useRef<{
+    getMessages: () => unknown;
+    onActionSelected: (type: ActionType) => void;
+  }>(null);
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
 
@@ -446,11 +451,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       { merge: true }
     );
   }, [chatRoomId, selfUserId]);
+  const seenMutationtimeout = useRef<number | null>(null);
   const navigateToPrevScreen = useCallback(() => {
-    lastReadMutate({
-      chatRoomId: chatRoomId,
-      isCustomerSupport: false,
-    });
+    if (seenMutationtimeout.current) {
+      clearTimeout(seenMutationtimeout.current);
+    }
+    seenMutationtimeout.current = setTimeout(() => {
+      lastReadMutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
+    }, 500);
     markSeenPickupLineNudge();
     if (route.params.fromSchmoozedYou) {
       navigation.navigate('Home', { screen: 'SchmoozedYou' });
@@ -528,9 +539,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const listRef = useRef<FlatList<ChatMessage> | null>(null);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
-  };
+  }, []);
 
   const onPressArchive = useCallback(
     (from?: 'Bottom Sheet' | 'Top bar') => {
@@ -1404,6 +1415,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     msLeft,
   ]);
 
+  const showGineeAi = useMemo(() => {
+    const isDeleted =
+      (data?.isClosed || (data?.invisibleToUserIds?.length ?? 0) > 0) ?? false;
+    return data?.lastMessageDetails === null && !isDeleted;
+  }, [
+    data?.invisibleToUserIds?.length,
+    data?.isClosed,
+    data?.lastMessageDetails,
+  ]);
+
   const _openPickupLineSheet = useCallback(() => {
     Keyboard.dismiss();
     pickupLineBottomSheetRef.current?.present();
@@ -1613,6 +1634,77 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
+              <Show when={otherUserData?.userId === 18868}>
+                <InstagramFollowContainer />
+              </Show>
+              <Show
+                fallback={
+                  <StyledText
+                    style={{
+                      alignSelf: 'center',
+                      backgroundColor: colors.background.arcticBlue,
+                      width: '100%',
+                      paddingTop: 12,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {!isDeleted
+                      ? ''
+                      : `${otherUserData?.firstName} left the chat`}
+                  </StyledText>
+                }
+                when={
+                  !isDeleted &&
+                  otherUserData?.userId !== 18868 &&
+                  !(data?.isInputDisabled ?? false)
+                }
+              >
+                <Show
+                  fallback={
+                    <SuspiciousActivityPrompt
+                      onClickIgnore={onClickIgnore}
+                      onClickReport={onReportCatfish}
+                    />
+                  }
+                  when={
+                    !(
+                      (selfUserData &&
+                        (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                          false)) ??
+                      false
+                    )
+                  }
+                >
+                  <View style={{ marginBottom: 4 }}>
+                    <Show
+                      when={
+                        showReadReceiptContainer || showSecondReadReceiptNudge
+                      }
+                    >
+                      <ReadReceiptContainer
+                        onPressCrossIcon={onPressReadReceiptCross}
+                        onPressGetReadReceipt={onPressGetReadReceipt}
+                      />
+                    </Show>
+                    <Show
+                      when={
+                        !showReadReceiptContainer && !showSecondReadReceiptNudge
+                      }
+                    >
+                      <SchmoozeSafetyBox
+                        navigateToCsChatroom={navigateToCsChatroom}
+                      />
+                    </Show>
+                    <InputBox
+                      chatRoomId={chatRoomId}
+                      prefilledInput={prefilledInput}
+                      scrollToBottom={scrollToBottom}
+                      selfUserId={selfUserId}
+                      onPressChatAssistant={onPressChatAssistant}
+                    />
+                  </View>
+                </Show>
+              </Show>
             </KeyboardAdjustableFrame>
           ) : (
             <PagerView
@@ -1710,8 +1802,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                           navigateToCsChatroom={navigateToCsChatroom}
                         />
                       </Show>
+                      <Show when={showGineeAi}>
+                        <AskAIChatNudge
+                          pronoun={getPossessivePronoun()}
+                          onPressSuggetion={(type: ActionType) => {
+                            newGenieViewRef.current?.onActionSelected(type);
+                            pagerRef.current?.setPage(1);
+                          }}
+                        />
+                      </Show>
                       <InputBox
                         chatRoomId={chatRoomId}
+                        hideAIAssistant={showGineeAi}
                         prefilledInput={prefilledInput}
                         scrollToBottom={scrollToBottom}
                         selfUserId={selfUserId}

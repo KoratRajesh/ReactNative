@@ -1,25 +1,25 @@
-import { InputBox, MessageList } from './components';
 import { ScreenFrame, Show } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { dimensions } from '@foundation';
 import {
   useAppAssets,
+  useCSChatRoomIdQuery,
   useCreateTicketLocalCache,
   useCsChatRoomDetailsQuery,
-  useCSChatRoomIdQuery,
+  useUpdateLastReadTimeMutation,
 } from '@hooks';
-import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
-import { dimensions } from '@foundation';
-import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useUpdateLastReadTimeMutation } from '@hooks';
-import { useEffect, useMemo } from 'react';
 import {
   KeyboardAdjustableFrame,
   MessagesPageHeader,
 } from '../../../ChatMessages/components';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { InputBox, MessageList } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -30,13 +30,19 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
 
   const { mutate } = useUpdateLastReadTimeMutation();
-
+  const seenMutationtimeout = useRef<number | null>(null);
   const navigateToPrevScreen = () => {
-    if (chatRoomId)
-      mutate({
-        chatRoomId: chatRoomId,
-        isCustomerSupport: true,
-      });
+    if (chatRoomId) {
+      if (seenMutationtimeout.current) {
+        clearTimeout(seenMutationtimeout.current);
+      }
+      seenMutationtimeout.current = setTimeout(() => {
+        mutate({
+          chatRoomId: chatRoomId,
+          isCustomerSupport: true,
+        });
+      }, 500);
+    }
 
     if (navigation.canGoBack()) {
       navigation.goBack();
