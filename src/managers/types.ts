@@ -357,4 +357,5 @@ export enum EventEnum {
   MEMES_IN_CACHE = 'MEMES IN CACHE',
   MatchCard = 'Match Card',
   GratificationNudge = 'Gratification Nudge',
+  KEYBOARD_VISIBILITY = 'keyboard visibility',
 }
