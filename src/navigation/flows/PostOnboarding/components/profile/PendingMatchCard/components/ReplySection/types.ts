@@ -9,4 +9,5 @@ export type Props = {
   meta?: ProfileSectionReplyMeta;
   bgColor?: ColorValue;
   onPress?: () => void;
+  currentIndex?: number;
 };

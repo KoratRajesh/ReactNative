@@ -9,7 +9,7 @@ import { dimensions } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 import { ReplyButtonView } from '../..';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const PhotoDumpField = ({
   data,
@@ -59,9 +59,15 @@ const PhotoDumpField = ({
     }
   };
 
+  const onIndexChange = (index: number) => {
+    setCurrentIndex(index);
+    if (onSnapToIndex) onSnapToIndex(index);
+  };
+
+  const [currentIndex, setCurrentIndex] = useState(0);
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
     if (!photos?.length) return undefined;
-    const { uri, photoId } = photos[0];
+    const { uri, photoId } = photos[currentIndex];
     return {
       complimentedOnAsset: {
         id: photoId ?? 0,
@@ -75,7 +81,7 @@ const PhotoDumpField = ({
         },
       },
     };
-  }, [photos]);
+  }, [currentIndex, photos]);
 
   return (
     <View>
@@ -92,7 +98,7 @@ const PhotoDumpField = ({
           modalTitle={modalTitle}
           showComplimentSection={showComplimentSection || showReplyButton}
           onPressPhoto={onPressPhoto}
-          onSnapToIndex={onSnapToIndex}
+          onSnapToIndex={onIndexChange}
         />
       </View>
       <Show
