@@ -36,7 +36,12 @@ import {
   useCameraPermission,
 } from 'react-native-vision-camera';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StorageKeys, asyncStorage } from '@storage';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
@@ -298,7 +303,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
   );
 
   const [imagePath, setImagePath] = useState('');
-  const showConfirmationModal = showConfirmation && askConfirmation;
+  const useAiPhotoPicker =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+  const showConfirmationModal =
+    showConfirmation && askConfirmation && !useAiPhotoPicker;
   return (
     <View
       style={[

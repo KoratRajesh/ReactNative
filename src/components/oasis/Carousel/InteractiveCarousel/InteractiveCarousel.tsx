@@ -54,7 +54,7 @@ const InteractiveCarousel = ({
   const showAiPhotoNudge =
     aiProfileAssistantAvailable &&
     !isAiProfileLifetime &&
-    data.length > 3 &&
+    data.length > 2 &&
     (userData?.userMedia ?? []).length < 4;
 
   const allPhotos = showAiPhotoNudge
