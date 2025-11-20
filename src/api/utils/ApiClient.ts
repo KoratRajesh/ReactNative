@@ -6,12 +6,12 @@ import { NetworkError, NetworkErrorHandler } from '@utils';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
 
-import Constants from 'expo-constants';
+import { rotateRefreshToken } from '@api';
+import remoteConfig from '@react-native-firebase/remote-config';
 import CryptoJS from 'crypto-js';
+import Constants from 'expo-constants';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { rotateRefreshToken } from '@api';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
@@ -311,7 +311,6 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
-    apiOrigin = 'https://vhagar.schmooze.tech';
     apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>

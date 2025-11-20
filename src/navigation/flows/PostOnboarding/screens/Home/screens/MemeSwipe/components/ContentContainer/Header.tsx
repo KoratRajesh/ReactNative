@@ -5,7 +5,7 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useToPokeProfiles, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import remoteConfig from '@react-native-firebase/remote-config';
@@ -32,6 +32,7 @@ import ShortcutWidget from '../ShortcutWidget';
 import AiProductModal from './AiProductModal';
 import FirstProfileModal from './FirstProfileModal';
 import { getSnapShotQuery } from './firestore';
+import styles, { getImageStyle } from './styles';
 import {
   Action,
   AiProductCopilotModalData,
@@ -126,6 +127,16 @@ const Header = React.memo(
             }
             const result = convertKeysToCamel(data) as HeaderDataProps;
             setHeaderData(result);
+
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MemeScreenWidget,
+              eventName: 'change',
+              properties: {
+                widget_title: result.title,
+                user_state_widget_bucket: result.type,
+                ...result,
+              },
+            });
           },
           (error) => {
             Logger.error({ error });
@@ -217,34 +228,28 @@ const Header = React.memo(
         );
       }
     }
-    const { title, subtitle, images, imageIcon, progressMeta, action } =
+    const { title, subtitle, images, imageIcon, progressMeta, action, type } =
       headerData;
     return (
       <>
         <Pressable
           disabled={!action?.type}
-          style={{
-            backgroundColor: colors.primary.blueShadesBlue_11,
-            borderRadius: borderRadii.md,
-            padding: dimensions[2],
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderWidth: 1,
-            borderColor: colors.divider.dividerBlueDiv,
-            overflow: 'hidden',
+          style={styles.pressable}
+          onPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MemeScreenWidget,
+              eventName: 'clicked',
+              properties: {
+                widget_title: title,
+                user_state_widget_bucket: type,
+                ...headerData,
+              },
+            });
+            handleAction(action);
           }}
-          onPress={() => handleAction(action)}
         >
           {!!progressMeta && progressMeta.current >= 0 && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-              }}
-            >
+            <View style={styles.progressBarContainer}>
               <ProgressBar
                 backgroundColor={colors.divider.dividerWhiteDiv}
                 progress={progress}
@@ -252,77 +257,36 @@ const Header = React.memo(
               />
             </View>
           )}
-          <View
-            style={{
-              justifyContent: 'space-between',
-              flex: 1,
-              alignItems: 'flex-start',
-              marginRight: dimensions[2],
-            }}
-          >
-            <StyledText
-              style={{ color: colors.typography.blueDivText, letterSpacing: 1 }}
-              variant="b2-m"
-            >
+          <View style={styles.contentView}>
+            <StyledText style={styles.titleText} variant="b2-m">
               {title}
             </StyledText>
-            <StyledText
-              variant="b2-m"
-              style={{
-                color: colors.primary.blueShadesBlue_1,
-                flexShrink: 1,
-                marginTop: dimensions[1],
-              }}
-            >
+            <StyledText style={styles.subtitleText} variant="b2-m">
               {subtitle}
             </StyledText>
           </View>
           <View>
             {!!images.length && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: dimensions[2],
-                }}
-              >
+              <View style={styles.imagesContainer}>
                 {images.map((image, index) => (
                   <FastImage
                     key={image + index.toString()}
                     resizeMode="cover"
                     source={{ uri: image || '' }}
-                    style={{
-                      width: dimensions[10],
-                      height: dimensions[10],
-                      borderRadius: 20,
-                      borderWidth: index < images.length - 1 ? 2 : 0,
-                      borderColor: colors.primary.blueShadesBlue_11,
-                      zIndex: index * -1,
-                      marginLeft: index ? -dimensions[5] : 0,
-                    }}
+                    style={getImageStyle(index, images.length)}
                   />
                 ))}
               </View>
             )}
             {!!imageIcon && (
-              <FastImage
-                source={{ uri: imageIcon }}
-                style={{
-                  width: dimensions[5],
-                  height: dimensions[5],
-                  borderRadius: 10,
-                  position: 'absolute',
-                  alignSelf: 'center',
-                  bottom: -dimensions[2.5],
-                }}
-              />
+              <FastImage source={{ uri: imageIcon }} style={styles.imageIcon} />
             )}
           </View>
         </Pressable>
         <BottomSheet
           ref={freeProductModalRef}
           disableBottomPadding
-          backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
+          backgroundStyle={styles.bottomSheetBackground}
         >
           <FreeProductModal
             data={(headerData.action?.data as FreeProductModalData) || null}
@@ -339,13 +303,8 @@ const Header = React.memo(
         <BottomSheet
           ref={firstProfileBottomSheetRef}
           disableBottomPadding
-          backgroundStyle={{ backgroundColor: colors.background.lightBlue }}
-          handleIndicatorStyle={{
-            backgroundColor: colors.divider.dividerBlueDiv,
-            height: dimensions[1.5],
-            marginBottom: dimensions[1],
-            width: dimensions[11],
-          }}
+          backgroundStyle={styles.bottomSheetBackground}
+          handleIndicatorStyle={styles.handleIndicator}
         >
           <FirstProfileModal
             handleAction={handleAction}
