@@ -1,4 +1,7 @@
+import { ReadIcon, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Dimensions, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   AskCupidMenuOption,
@@ -8,20 +11,17 @@ import {
   ReplyMenuOption,
   ReportMenuOption,
 } from './components';
-import { Dimensions, Pressable, View } from 'react-native';
-import { ReadIcon, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
 
-import { BubbleContent } from '../../components';
-import Clipboard from '@react-native-clipboard/clipboard';
-import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
 import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
-import type { Reaction } from '@types';
-import styles from './styles';
-import { useCallback, useMemo } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import Clipboard from '@react-native-clipboard/clipboard';
+import type { Reaction } from '@types';
+import { useCallback, useMemo } from 'react';
+import { BubbleContent } from '../../components';
+import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
 import { AIHelperCallbackEnum } from './components/ReportMenuOption/types';
+import styles from './styles';
+import type { Props } from './types';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data = { userId: -1, isVerified: false } } = useUserDetailsQuery({
@@ -57,7 +57,12 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           ? screenHeight * 0.3
           : screenHeight * 0.8
         : coordinates.pageY,
-    left: coordinates.pageX,
+    left:
+      height > screenHeight * 0.75
+        ? isSentBySelf
+          ? undefined
+          : 0
+        : coordinates.pageX,
   };
 
   console.log('pageY', coordinates.pageY);
