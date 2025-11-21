@@ -65,7 +65,7 @@ const ContentContainer = ({
   });
   const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
-    if (!data) return [];
+    if (!data || !data.list) return [];
     return data.list;
   }, [data]);
   const queryClient = useQueryClient();
@@ -103,7 +103,7 @@ const ContentContainer = ({
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
-          if (!oldData) return oldData;
+          if (!oldData || !oldData.list) return oldData;
           const updatedList = oldData.list.filter(
             (item) => item.bucket !== 'free_compliment_card'
           );
@@ -160,11 +160,11 @@ const ContentContainer = ({
   const addAICompanionIntroCard = useCallback(() => {
     const isAfter18th = isCreatedAfterNov18(user?.profileCreatedAt ?? '');
     const daysMoreThanTwo =
-      (configData?.userAppConfig.activityDateSet.length ?? 0) > 2;
+      (configData?.userAppConfig?.activityDateSet?.length ?? 0) > 2;
     const activityDaysCondition = !isAfter18th || daysMoreThanTwo;
     if (
       user &&
-      dataList.length > 0 &&
+      dataList?.length > 0 &&
       configData &&
       !configData.userAppConfig.aiCompanionIntroCardShown &&
       activityDaysCondition
@@ -188,12 +188,12 @@ const ContentContainer = ({
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
-          if (!oldData) return oldData;
+          if (!oldData || !oldData.list) return oldData;
           const updatedList = oldData.list.filter(
             (item) => item.bucket !== 'ai_companion_intro_card'
           );
           const insertAt = 4;
-          const safeIndex = Math.min(insertAt, updatedList.length);
+          const safeIndex = Math.min(insertAt, updatedList?.length ?? 0);
           return {
             ...oldData,
             list: [
@@ -208,7 +208,7 @@ const ContentContainer = ({
         initMutation({ aiCompanionIntroCardShown: true });
       }, 1000);
     }
-  }, [configData, dataList.length, initMutation, queryClient, user]);
+  }, [configData, dataList?.length, initMutation, queryClient, user]);
 
   useEffect(() => {
     addAICompanionIntroCard();
@@ -225,13 +225,16 @@ const ContentContainer = ({
     );
 
     const parent = 'meme-swipe';
-    if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
+    if (pendingMatches && (pendingMatches.pendingMatchList?.length ?? 0) > 0) {
       if (!config?.matchFUEShown) {
         navigation.navigate('MatchFUE');
       } else {
         navigation.navigate('MatchSuggestion', { type: 'pending', parent });
       }
-    } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
+    } else if (
+      pendingMatches &&
+      (pendingMatches.schmoozedYouList?.length ?? 0) > 0
+    ) {
       if (!config?.matchFUEShown) {
         navigation.navigate('MatchFUE');
       } else {
@@ -271,7 +274,7 @@ const ContentContainer = ({
   const isFocused = useIsFocused();
   useEffect(() => {
     const userDidScreenshot = () => {
-      if (!data?.list || data.list.length == 0 || !isFocused) return;
+      if (!data?.list || data.list?.length == 0 || !isFocused) return;
 
       screenshotMutate({
         memeId: data?.list[0]?.id,
@@ -466,7 +469,7 @@ const ContentContainer = ({
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: SwipeableContentQueryData) => {
-          if (!oldData) return oldData;
+          if (!oldData || !oldData.list) return oldData;
           const updatedList = oldData.list.filter(
             (item) => item.bucket !== bucket
           );
