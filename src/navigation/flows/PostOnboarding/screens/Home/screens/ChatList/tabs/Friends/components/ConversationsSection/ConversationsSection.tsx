@@ -99,6 +99,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           case 'mediaReply':
           case 'text':
           case 'textReply':
+          case 'profileSectionReply':
           case 'povReply':
             lastMessage = chatRoomDetails.lastMessageDetails;
         }

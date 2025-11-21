@@ -10,3 +10,4 @@ export { default as TwoxProfilesActivatedModal } from './TwoxProfilesActivatedMo
 export { default as ShortcutNudgeModal } from './ShortcutNudgeModal';
 export { default as SchmoozedYouWithBoostModal } from './SchmoozedYouWithBoostModal';
 export { default as IsTheOneModal } from './IsTheOneModal';
+export { default as IncreaseYourChanceModal } from './IncreaseYourChanceModal';

@@ -44,6 +44,11 @@ const parseContent = (
         media: [],
         text: message.content,
       };
+    case 'profileSectionReply':
+      return {
+        text: message.content,
+        media: [],
+      };
     case 'povReply':
       return {
         text: typeof message.content === 'string' ? message.content : null,

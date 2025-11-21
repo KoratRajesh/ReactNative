@@ -565,17 +565,37 @@ const SubscriptionBalanceNudges = ({
     setVisibleCards(fullyVisible);
   }).current;
 
+  const titleChip = hasPremium ? `YOU’RE A PREMIUM MEMBER` : `BALANCE`;
+  const chipIcon = hasPremium
+    ? require('@images/user-profile/PIP_crown.webp')
+    : require('@images/phone-number-screen/doge.webp');
+
   return (
     <View style={styles.wrapper}>
       <Show when={purchasedAnyItems}>
         <View style={styles.purchasedInfoWrap}>
-          <View style={styles.balanceTitleWrap}>
+          <View
+            style={[
+              styles.balanceTitleWrap,
+              hasPremium && styles.chipPremiumIcon,
+            ]}
+          >
+            <Show when={hasPremium}>
+              <LinearGradient
+                colors={['#0C6267', '#05252C']}
+                style={styles.bgGradient}
+              />
+            </Show>
             <FastImage
               resizeMode="contain"
-              source={require('@images/phone-number-screen/doge.webp')}
+              source={chipIcon}
               style={styles.doge}
             />
-            <StyledText style={styles.balanceTitle}>BALANCE</StyledText>
+            <StyledText
+              style={[styles.balanceTitle, hasPremium && styles.tidalGreen]}
+            >
+              {titleChip}
+            </StyledText>
           </View>
           <View style={styles.purchasedBalanceInfoWrap}>
             <ScrollView

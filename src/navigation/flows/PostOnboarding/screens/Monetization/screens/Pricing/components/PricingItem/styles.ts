@@ -14,8 +14,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   innerWrapper: {
-    gap: dimensions[1],
-    paddingTop: dimensions[4],
+    gap: dimensions[2],
+    paddingTop: dimensions[3],
   },
   inviteWrapper: {
     alignContent: 'center',
@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingTop: dimensions[3],
   },
+  saveWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',

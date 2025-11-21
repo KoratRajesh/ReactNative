@@ -244,6 +244,8 @@ const QueryKeyGenerator = {
   ProfileBoost: () => ['profile', 'boost'],
   OneDayOffer: () => ['one', 'day', 'offer'],
   SessionLevelInfo: () => ['session', 'level', 'info'],
+  MatchTypeBasedChats: () => ['match', 'type', 'based', 'chats'],
+  OtherUserReplyOnProfile: () => ['other', 'user', 'reply', 'profile'],
 } as const;
 
 export default QueryKeyGenerator;

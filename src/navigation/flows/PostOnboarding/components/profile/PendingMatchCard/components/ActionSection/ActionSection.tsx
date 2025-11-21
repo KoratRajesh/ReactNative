@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-
+import { useFetchAvailableItems } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 
 import { Show, StyledText, TrapezoidButton } from '@components';
@@ -19,6 +19,9 @@ const ActionSection = ({
   matchType,
   show2xBlocker = false,
 }: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalSupervibes = availableItems?.itemsAvailable.superlike ?? 0;
+
   const isAMatchRec = variant == 'green' && matchType === 'pending';
   const borderColor =
     variant == 'green'
@@ -65,6 +68,13 @@ const ActionSection = ({
               source={require('@images/match-recommendation-screen/super.webp')}
               style={{ width: 92, aspectRatio: 1 }}
             />
+            <Show when={totalSupervibes > 0}>
+              <View style={styles.supervibeBalance}>
+                <StyledText style={styles.balance} variant="b2-m">
+                  {`${totalSupervibes} left`}
+                </StyledText>
+              </View>
+            </Show>
           </Pressable>
         </Show>
         <Show
