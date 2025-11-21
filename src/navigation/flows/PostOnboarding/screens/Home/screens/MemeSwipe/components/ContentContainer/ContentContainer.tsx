@@ -164,14 +164,27 @@ const ContentContainer = ({
   //Finish free compliment card logic
 
   //AI Companion Intro Card card logic
+  const isCreatedAfterNov18 = (profileCreatedAt: string): boolean => {
+    const createdTimestamp = Date.parse(profileCreatedAt);
+    if (isNaN(createdTimestamp)) return false;
+    const NOV_18_2025_UTC = Date.UTC(2025, 10, 18);
+    return createdTimestamp > NOV_18_2025_UTC;
+  };
+
   const { mutate: initMutation } = useInitDataMutation();
   const addAICompanionIntroCard = useCallback(() => {
+    const isAfter18th = isCreatedAfterNov18(user?.profileCreatedAt ?? '');
+    const daysMoreThanTwo =
+      (configData?.userAppConfig.activityDateSet.length ?? 0) > 2;
+    const activityDaysCondition = !isAfter18th || daysMoreThanTwo;
     if (
+      user &&
       dataList.length > 0 &&
       configData &&
-      !configData.userAppConfig.aiCompanionIntroCardShown
+      !configData.userAppConfig.aiCompanionIntroCardShown &&
+      activityDaysCondition
     ) {
-      const boostProfileIntroCard: MemeSwipeableItem = {
+      const aiCompanionIntroCard: MemeSwipeableItem = {
         id: -16,
         hasAudio: false,
         meta: '',
@@ -194,9 +207,15 @@ const ContentContainer = ({
           const updatedList = oldData.list.filter(
             (item) => item.bucket !== 'ai_companion_intro_card'
           );
+          const insertAt = 4;
+          const safeIndex = Math.min(insertAt, updatedList.length);
           return {
             ...oldData,
-            list: [boostProfileIntroCard, ...updatedList],
+            list: [
+              ...updatedList.slice(0, safeIndex),
+              aiCompanionIntroCard,
+              ...updatedList.slice(safeIndex),
+            ],
           };
         }
       );
@@ -204,7 +223,7 @@ const ContentContainer = ({
         initMutation({ aiCompanionIntroCardShown: true });
       }, 1000);
     }
-  }, [configData, dataList.length, initMutation, queryClient]);
+  }, [configData, dataList.length, initMutation, queryClient, user]);
 
   useEffect(() => {
     addAICompanionIntroCard();

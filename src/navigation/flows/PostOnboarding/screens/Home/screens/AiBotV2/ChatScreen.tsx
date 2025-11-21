@@ -563,7 +563,7 @@ const ChatScreen = () => {
             selectedAgent={selectedAgent}
             suggestionList={suggestionList}
             isCallingEnabled={
-              selectedAgent?.voiceAgentDetails?.voiceEnabled ||
+              !!selectedAgent?.voiceAgentDetails?.voiceEnabled &&
               !!selectedAgent?.voiceAgentDetails?.voiceAgentId
             }
           />
