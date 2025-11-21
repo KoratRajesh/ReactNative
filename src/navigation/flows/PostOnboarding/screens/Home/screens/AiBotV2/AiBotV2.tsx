@@ -4,6 +4,7 @@ import CallScreen from './CallScreen';
 import ChatScreen from './ChatScreen';
 import PersonaSelectionScreen from './PersonaSelectionScreen';
 import SelectedMessage from './SelectedMessage';
+import TestCallPageWrapper from './TestCallPage';
 import type { AIBotV2StackParamList } from './types';
 const AIBotV2Stack = createNativeStackNavigator<AIBotV2StackParamList>();
 
@@ -27,6 +28,10 @@ const AIBotFlow = () => {
           animation: 'none',
           contentStyle: { backgroundColor: 'transparent' },
         }}
+      />
+      <AIBotV2Stack.Screen
+        component={TestCallPageWrapper}
+        name="TestCallPage"
       />
     </AIBotV2Stack.Navigator>
   );

@@ -4,6 +4,7 @@ import React
 import ReactAppDependencyProvider
 import WebEngage
 import UserNotifications
+import livekit_react_native
 // import AppsFlyerLib
 
 @UIApplicationMain
@@ -19,7 +20,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
  
-
+      LivekitReactNative.setup()
         let delegate = ReactNativeDelegate()
         let factory = ExpoReactNativeFactory(delegate: delegate)
         delegate.dependencyProvider = RCTAppDependencyProvider()

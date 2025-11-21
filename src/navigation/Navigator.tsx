@@ -1,16 +1,9 @@
 import {
-  BlockersFlow,
-  LoginFlow,
-  OnboardingFlow,
-  PostOnboardingFlow,
-} from './flows';
-import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   Show,
 } from '@components';
-import { StorageKeys, primitiveStorage } from '@storage';
 import {
   useAuth,
   useNoAuthForceUpdateVersion,
@@ -18,11 +11,18 @@ import {
   useSignInStatus,
   useUpdateUserOnboardedStatus,
 } from '@hooks';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  BlockersFlow,
+  LoginFlow,
+  OnboardingFlow,
+  PostOnboardingFlow,
+} from './flows';
 
-import { ForceUpdateIntervention } from './flows/PostOnboarding/interventions';
-import GlobalBlocker from './flows/Common/GlobalBlocker';
 import Toast from 'react-native-toast-message';
+import GlobalBlocker from './flows/Common/GlobalBlocker';
+import { ForceUpdateIntervention } from './flows/PostOnboarding/interventions';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();

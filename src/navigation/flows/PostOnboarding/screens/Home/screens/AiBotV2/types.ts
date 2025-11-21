@@ -29,4 +29,5 @@ export type AIBotV2StackParamList = {
   CallScreen: {
     selectedAgentIndex: number;
   };
+  TestCallPage: undefined;
 };
