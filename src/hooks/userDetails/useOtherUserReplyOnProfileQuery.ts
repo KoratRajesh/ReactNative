@@ -30,10 +30,9 @@ const useOtherUserReplyOnProfileQuery = <T = QueryData>({
   const replyOnProfileQuery = useQuery({
     queryKey: QueryKeyGenerator.OtherUserReplyOnProfile(),
     queryFn: async () => {
-      if (!authToken) {
+      if (!authToken || !userId) {
         throw new Error('User not authenticated!');
       }
-      if (!userId) return false;
       const data = await getProfileReplyEnableForChat({
         authToken,
         userId,
