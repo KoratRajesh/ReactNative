@@ -40,7 +40,6 @@ import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 const Card = ({
   userId,
   paddingBottom,
-  showRematch = false,
   showReplyButton = false,
 }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -64,7 +63,6 @@ const Card = ({
     >
       <CardContent
         paddingBottom={paddingBottom}
-        showRematch={showRematch}
         showReplyButton={showReplyButton}
         userData={data!}
       />
@@ -75,7 +73,6 @@ const Card = ({
 const CardContent = ({
   userData,
   paddingBottom,
-  showRematch = false,
   showReplyButton = false,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -179,7 +176,7 @@ const CardContent = ({
       index,
       matchType: 'schmooze',
       startTime: 0,
-      showSendMessage: !showRematch,
+      showSendMessage: showReplyButton,
       onPressSendReply: onPressSendReply,
     });
   };
