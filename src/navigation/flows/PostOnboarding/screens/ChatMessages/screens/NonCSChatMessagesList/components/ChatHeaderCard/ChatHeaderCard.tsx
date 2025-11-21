@@ -9,7 +9,7 @@ import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import FastImage, { Source } from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
+import { useOtherUserReplyOnProfileQuery, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { POVCardInfoProps, Props } from './types';
 import LottieView from 'lottie-react-native';
@@ -27,13 +27,16 @@ const ChatHeaderCard = ({
   matchName,
   hoursLeft = 0,
   showTimerInfo,
+  otherUserId,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-
+  const { data: replyOnProfileEnable } = useOtherUserReplyOnProfileQuery({
+    userId: otherUserId,
+  });
   const badgeSource: Source | undefined = useMemo(() => {
     switch (usermatchType) {
       case 'COMPLIMENT':
@@ -213,7 +216,6 @@ const ChatHeaderCard = ({
         }}
       >
         <PovCardsPreview
-          showReplyButton
           humorScore={humorScore}
           matchName=""
           matchProfilePhoto={matchProfilePhoto}
@@ -221,6 +223,7 @@ const ChatHeaderCard = ({
           povDetails={povDetails}
           selectedIndex={currentIndex}
           showComplimentSection={false}
+          showReplyButton={replyOnProfileEnable}
           variant="blue"
           version={version}
           onClose={closePreview}

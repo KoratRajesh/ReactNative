@@ -36,4 +36,5 @@ export interface Props {
   showTimerHeader?: boolean;
   hoursLeft?: number;
   isEmptyChat?: boolean;
+  otherUserId?: number;
 }

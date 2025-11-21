@@ -30,6 +30,7 @@ interface Props {
   showTimerHeader?: boolean;
   hoursLeft?: number;
   isEmptyChat?: boolean;
+  otherUserId?: number;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

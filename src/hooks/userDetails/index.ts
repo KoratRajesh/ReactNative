@@ -52,5 +52,6 @@ export { default as useUnderageSaveEmailPostLogin } from './useUnderageSaveEmail
 export { default as useAIPromptCache } from './useAIPromptCache';
 export { default as useSendSwiggyValentineRewardsMessage } from './useSendSwiggyValentineRewardsMessage';
 export { default as useNotifyOnLimitsRenewal } from './useNotifyOnLimitsRenewal';
+export { default as useOtherUserReplyOnProfileQuery } from './useOtherUserReplyOnProfileQuery';
 
 export * from './useAIPromptCache';

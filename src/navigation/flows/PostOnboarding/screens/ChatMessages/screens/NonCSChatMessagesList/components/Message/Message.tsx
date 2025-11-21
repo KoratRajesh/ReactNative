@@ -61,6 +61,7 @@ const Message = ({
   readReceiptOption,
   showTimerHeader = false,
   hoursLeft = 0,
+  otherUserId,
   ...props
 }: Props) => {
   switch (data.type) {
@@ -160,6 +161,7 @@ const Message = ({
             matchID={0}
             matchName={otherUserName}
             matchProfilePhoto={avatarUrl}
+            otherUserId={otherUserId}
             povDetails={data.meta.matchCompatibilityCard.pov}
             screen="chat"
             showTimerInfo={showTimerHeader}

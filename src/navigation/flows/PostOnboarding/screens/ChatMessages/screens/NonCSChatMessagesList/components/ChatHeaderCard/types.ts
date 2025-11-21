@@ -17,6 +17,7 @@ export type Props = {
   usermatchType?: MatchActionType;
   showTimerInfo?: boolean;
   hoursLeft?: number;
+  otherUserId?: number;
 };
 
 export type POVCardInfoProps = {
