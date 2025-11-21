@@ -149,9 +149,6 @@ const AddPromtAnswer = ({
 
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
-    if (!isOnboarding) {
-      primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
-    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
@@ -163,6 +160,9 @@ const AddPromtAnswer = ({
       },
     });
     if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
+      if (!isOnboarding) {
+        primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+      }
       await getUserPromptFeedback({
         prompt: selectedPrompt,
         response: answer,
