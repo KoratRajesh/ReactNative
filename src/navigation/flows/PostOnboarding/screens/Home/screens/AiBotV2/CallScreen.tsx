@@ -225,7 +225,7 @@ const CallScreenContent = () => {
         //   play(connectedSound);
         // });
       } else if (prop.status === 'disconnected') {
-        play(disconnectedSound);
+        isConnectedAtleastOnceRef.current && play(disconnectedSound);
       }
     },
     [play]
@@ -308,9 +308,13 @@ const CallScreenContent = () => {
 
     const requestMicrophonePermission = async () => {
       try {
-        const { status: existingStatus } = await Audio.getPermissionsAsync();
-
-        const finalStatus = existingStatus;
+        const { status: existingStatus, canAskAgain } =
+          await Audio.getPermissionsAsync();
+        let finalStatus = existingStatus;
+        if (finalStatus !== 'granted' && canAskAgain) {
+          const requestedStatus = await Audio.requestPermissionsAsync();
+          finalStatus = requestedStatus.status;
+        }
         if (finalStatus === 'granted') {
           sessionStarted = true;
           await conversation.startSession({
