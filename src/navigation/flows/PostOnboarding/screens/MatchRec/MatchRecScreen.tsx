@@ -1027,23 +1027,70 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const todayDate = new Date().toISOString().split('T')[0];
 
   const showIncreaseYourChance = useMemo(() => {
-    const shownDate = primitiveStorage.getString(
-      MetaInfoStorageKeys.MatchIncreaseChanceModalDate
+    const raw = primitiveStorage.getString(
+      MetaInfoStorageKeys.MatchIncreaseChanceMeta
     );
-    const isNewDay = todayDate !== shownDate;
-    return isNewDay && (superLikeCount > 0 || complimentCount > 0);
+    let lastShownDate: string | null = null;
+    let weekId: string | null = null;
+    let weeklyCount = 0;
+    if (raw) {
+      try {
+        const {
+          lastShownDate: date,
+          weekId: week,
+          weeklyCount: count,
+        } = JSON.parse(raw) ?? {};
+        lastShownDate = typeof date === 'string' ? date : null;
+        weekId = typeof week === 'string' ? week : null;
+        weeklyCount = typeof count === 'number' && count >= 0 ? count : 0;
+      } catch {
+        // ignore corrupted JSON and fall back to defaults
+      }
+    }
+    const now = new Date();
+    const currentWeekId = `${now.getFullYear()}-${getWeekNumber(now)}`;
+    const effectiveWeeklyCount = weekId !== currentWeekId ? 0 : weeklyCount;
+    const eligibleForContent = superLikeCount > 0 || complimentCount > 0;
+    return (
+      lastShownDate !== todayDate &&
+      effectiveWeeklyCount < 2 &&
+      eligibleForContent
+    );
   }, [todayDate, superLikeCount, complimentCount]);
+
+  const saveIncreaseChanceMeta = () => {
+    const now = new Date();
+    const weekId = `${now.getFullYear()}-${getWeekNumber(now)}`;
+    let meta;
+    try {
+      meta = JSON.parse(
+        primitiveStorage.getString(
+          MetaInfoStorageKeys.MatchIncreaseChanceMeta
+        ) || '{}'
+      );
+    } catch {
+      meta = {};
+    }
+    const prevWeek = meta?.weekId ?? '';
+    const prevCount = meta?.weeklyCount ?? 0;
+    const payload = {
+      lastShownDate: now.toISOString().split('T')[0],
+      weekId,
+      weeklyCount: prevWeek === weekId ? prevCount + 1 : 1,
+    };
+    primitiveStorage.set(
+      MetaInfoStorageKeys.MatchIncreaseChanceMeta,
+      JSON.stringify(payload)
+    );
+  };
 
   const openIcreaseChanceModal = useCallback(() => {
     if (showIncreaseYourChance) {
       shownIncreaseYourChanceModal.current = true;
       setIncreaseYourChanceModal(true);
-      primitiveStorage.set(
-        MetaInfoStorageKeys.MatchIncreaseChanceModalDate,
-        todayDate
-      );
+      saveIncreaseChanceMeta();
     }
-  }, [showIncreaseYourChance, todayDate]);
+  }, [showIncreaseYourChance]);
 
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
@@ -2548,4 +2595,10 @@ export const getDedupedPendingMatches = (
         !seen.has(m.otherUserProfile.userId) &&
         seen.add(m.otherUserProfile.userId)
     );
+};
+
+const getWeekNumber = (date: Date) => {
+  const firstDay = new Date(date.getFullYear(), 0, 1);
+  const pastDays = Math.floor((date.getTime() - firstDay.getTime()) / 86400000);
+  return Math.ceil((pastDays + firstDay.getDay() + 1) / 7);
 };
