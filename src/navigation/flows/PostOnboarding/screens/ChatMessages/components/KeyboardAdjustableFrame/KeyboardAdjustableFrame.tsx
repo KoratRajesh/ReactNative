@@ -36,21 +36,24 @@ const KeyboardAdjustableFrameIos = ({
 
   useEffect(() => {
     const keyboardShowListener = Keyboard.addListener(
-      'keyboardDidShow',
+      'keyboardWillShow',
       (event) => {
         const { height: keyboardHeight } = event.endCoordinates;
         setKeyboardHeight(keyboardHeight);
         animatedKeyboardHeight.value = withTiming(keyboardHeight, {
-          duration: ANIMATION_DURATION,
+          duration: event.duration || ANIMATION_DURATION,
         });
       }
     );
-    const keyboardHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardHeight(0);
-      animatedKeyboardHeight.value = withTiming(0, {
-        duration: ANIMATION_DURATION,
-      });
-    });
+    const keyboardHideListener = Keyboard.addListener(
+      'keyboardWillHide',
+      (event) => {
+        setKeyboardHeight(0);
+        animatedKeyboardHeight.value = withTiming(0, {
+          duration: event.duration || ANIMATION_DURATION,
+        });
+      }
+    );
     return () => {
       keyboardShowListener.remove();
       keyboardHideListener.remove();
