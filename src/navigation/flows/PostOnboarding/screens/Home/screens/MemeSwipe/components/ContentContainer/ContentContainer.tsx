@@ -248,7 +248,7 @@ const ContentContainer = ({
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
+      if (dataList?.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
 

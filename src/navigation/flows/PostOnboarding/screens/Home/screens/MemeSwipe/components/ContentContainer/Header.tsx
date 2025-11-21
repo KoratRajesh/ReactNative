@@ -266,7 +266,7 @@ const Header = React.memo(
             </StyledText>
           </View>
           <View>
-            {!!images.length && (
+            {!!images?.length && (
               <View style={styles.imagesContainer}>
                 {images.map((image, index) => (
                   <FastImage
