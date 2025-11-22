@@ -20,7 +20,6 @@ import {
   ComplimentScreen,
   CustomerSupportScreen,
   DeleteScreen,
-  DiscountModalScreen,
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
@@ -238,11 +237,6 @@ const screenConfig = [
   {
     name: 'Home',
     component: HomeScreen,
-  },
-  {
-    name: 'PremiumDiscount',
-    component: DiscountModalScreen,
-    options: { presentation: 'transparentModal', animation: 'fade' },
   },
   {
     name: 'Monetization',

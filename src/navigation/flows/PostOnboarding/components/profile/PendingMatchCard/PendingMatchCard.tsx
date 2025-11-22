@@ -28,7 +28,7 @@ import {
   View,
 } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import { PurchasableGroupTypes } from '@types';
 import type { PendingMatchRef, Props } from './types';
 import Reanimated, {
   useAnimatedStyle,
@@ -220,19 +220,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       forShortcut,
     ]);
 
-    const onOfferPaymentSuccess = useCallback(
-      (
-        type: PurchasableGroupTypes | '',
-        label: string,
-        didBuyAnything: boolean
-      ) => {
-        if (didBuyAnything) {
-          setType(type);
-          setInvoiceTitle(label);
-        }
-      },
-      []
-    );
+    // const onOfferPaymentSuccess = useCallback(
+    //   (
+    //     type: PurchasableGroupTypes | '',
+    //     label: string,
+    //     didBuyAnything: boolean
+    //   ) => {
+    //     if (didBuyAnything) {
+    //       setType(type);
+    //       setInvoiceTitle(label);
+    //     }
+    //   },
+    //   []
+    // );
 
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =
       useMatchRecEligibleNudgeTrigger();
@@ -267,13 +267,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               data.otherUserProfile.userId
             );
             setTimeout(() => {
-              navigate('PremiumDiscount', {
-                groupType: 'SUPERLIKE',
-                fromScreen: OfferVisibleOn.MATCH_REC,
-                matchId: data.otherUserProfile.userId,
-                onSuccess: onOfferPaymentSuccess,
-                source: 'Subscription Offer Bottom Sheet (Supervibe drop off)',
-              });
+              // navigate('PremiumDiscount', {
+              //   groupType: 'SUPERLIKE',
+              //   fromScreen: OfferVisibleOn.MATCH_REC,
+              //   matchId: data.otherUserProfile.userId,
+              //   onSuccess: onOfferPaymentSuccess,
+              //   source: 'Subscription Offer Bottom Sheet (Supervibe drop off)',
+              // });
             }, 1000);
           }
         }
@@ -284,10 +284,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         isIosSubscriptionOffersEnabled,
         isNudgeEligible,
         markNudgeShown,
-        navigate,
+        // navigate,
         offerLimits?.availableTriggerLimits?.premiumOffers,
         offerLimits?.idsRef,
-        onOfferPaymentSuccess,
+        // onOfferPaymentSuccess,
         purchasedItemsDetails?.hasPremium,
       ]
     );

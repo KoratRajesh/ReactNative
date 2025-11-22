@@ -39,7 +39,7 @@ import { RenderedCompliment } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
-import { Compliment, OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import { Compliment, PurchasableGroupTypes } from '@types';
 import { Props } from './types';
 import { SectionType } from '@api/v1';
 
@@ -423,20 +423,20 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const onOfferPaymentSuccess = useCallback(
-    (
-      type: PurchasableGroupTypes | '',
-      label: string,
-      didBuyAnything: boolean
-    ) => {
-      if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
-      }
-    },
-    []
-  );
+  // const onOfferPaymentSuccess = useCallback(
+  //   (
+  //     type: PurchasableGroupTypes | '',
+  //     label: string,
+  //     didBuyAnything: boolean
+  //   ) => {
+  //     if (didBuyAnything) {
+  //       setType(type);
+  //       setInvoiceTitle(label);
+  //       setIsInvoiceModalVisible(true);
+  //     }
+  //   },
+  //   []
+  // );
 
   const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
   const onPaymentSuccess = useCallback(
@@ -474,13 +474,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             Keyboard.dismiss();
           }, 500);
           setTimeout(() => {
-            navigation.navigate('PremiumDiscount', {
-              groupType: 'COMPLIMENT',
-              fromScreen: OfferVisibleOn.MATCH_REC,
-              matchId: localMatch?.otherUserProfile.userId ?? -1,
-              onSuccess: onOfferPaymentSuccess,
-              source: 'Subscription Offer Bottom Sheet (Compliment drop off)',
-            });
+            // navigation.navigate('PremiumDiscount', {
+            //   groupType: 'COMPLIMENT',
+            //   fromScreen: OfferVisibleOn.MATCH_REC,
+            //   matchId: localMatch?.otherUserProfile.userId ?? -1,
+            //   onSuccess: onOfferPaymentSuccess,
+            //   source: 'Subscription Offer Bottom Sheet (Compliment drop off)',
+            // });
           }, 1000);
           queryClient.setQueryData<LocalComplimentData>(
             QueryKeyGenerator.LocalComplimentData(),
@@ -508,8 +508,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       isIosSubscriptionOffersEnabled,
       markNudgeShown,
       queryClient,
-      navigation,
-      onOfferPaymentSuccess,
+      // navigation,
+      // onOfferPaymentSuccess,
       route.params.section,
     ]
   );

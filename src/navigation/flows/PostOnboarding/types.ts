@@ -18,8 +18,6 @@ import type {
   Intervention,
   MatchActionType,
   Message,
-  OfferVisibleOn,
-  PremiumDiscountFlowSourceName,
   PurchasableGroupTypes,
 } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
@@ -231,13 +229,6 @@ type PostOnboardingFlowStackParamList = {
   };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
-  PremiumDiscount: {
-    groupType: PurchasableGroupTypes;
-    fromScreen: OfferVisibleOn;
-    matchId: number;
-    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
-    source?: PremiumDiscountFlowSourceName;
-  };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;

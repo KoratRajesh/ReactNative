@@ -29,9 +29,6 @@ export type ExhaustionFlowSourceName =
   | 'Supervibe Exhaustion';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
-export type PremiumDiscountFlowSourceName =
-  | 'Subscription Offer Bottom Sheet (Supervibe drop off)'
-  | 'Subscription Offer Bottom Sheet (Compliment drop off)';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ComboOfferFlowSourceName =

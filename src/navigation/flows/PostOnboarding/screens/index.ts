@@ -33,7 +33,6 @@ export { default as UserProfileScreen } from './UserProfile';
 export { default as UnderageScreen } from './UnderageScreen';
 export { default as CameraCaptureScreen } from './CameraCapture';
 
-export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
 export { default as PreferencesScreen } from './Preferences';
