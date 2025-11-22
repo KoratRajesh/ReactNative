@@ -7,3 +7,4 @@ export { default as ComplimentSection } from './ComplimentSection';
 export { default as NudgeFillPrompt } from './NudgeFillPrompt';
 export { default as FreeComplimentSheet } from './FreeComplimentSheet';
 export { default as AiComplimentNudgeSheet } from './AiComplimentNudgeSheet';
+export { default as ReplyButtonView } from './ReplySection';

@@ -11,6 +11,8 @@ import {
   ArrowIcon,
   CrossIcon,
   MuteIcon,
+  PrimaryButton,
+  SendIcon,
   Show,
   StyledText,
   UnMuteIcon,
@@ -48,6 +50,8 @@ const PovCardsPreview = ({
   showComplimentSection,
   onTapCompliment,
   selectedIndex,
+  showReplyButton = false,
+  onTapReply,
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -263,6 +267,11 @@ const PovCardsPreview = ({
     if (onSnapToItem) onSnapToItem(index);
   };
 
+  const onTapSendReply = () => {
+    if (onTapReply) onTapReply(currentIndex);
+    onClose();
+  };
+
   return (
     <View style={styles.wrapper}>
       <LinearGradient
@@ -303,7 +312,11 @@ const PovCardsPreview = ({
           />
         </View>
       </View>
-      <Show when={showComplimentSection || listToRender.length > 1}>
+      <Show
+        when={
+          showComplimentSection || showReplyButton || listToRender.length > 1
+        }
+      >
         <View style={styles.footerView}>
           <Pressable
             style={[
@@ -320,7 +333,33 @@ const PovCardsPreview = ({
               size={dimensions[4]}
             />
           </Pressable>
-          <Show when={showComplimentSection}>
+          <Show
+            when={showComplimentSection}
+            fallback={
+              <Show when={showReplyButton}>
+                <PrimaryButton
+                  borderWidth={0}
+                  label=""
+                  size="md"
+                  customChild={
+                    <View style={styles.sendMessage}>
+                      <StyledText style={styles.sendMessageText}>
+                        Send message
+                      </StyledText>
+                      <View style={styles.sendIcon}>
+                        <SendIcon
+                          color={colors.common.white}
+                          fillColor={colors.common.transparent}
+                          strokeWidth={2}
+                        />
+                      </View>
+                    </View>
+                  }
+                  onPress={onTapSendReply}
+                />
+              </Show>
+            }
+          >
             <Pressable
               style={styles.complimentWrap}
               onPress={onPressCompliment}

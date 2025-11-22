@@ -150,6 +150,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  sendIcon: { top: 1 },
+  sendMessage: {
+    alignItems: 'center',
+    bottom: 2,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  sendMessageText: { color: colors.common.white },
   videoView: { flex: 1 },
 });
 

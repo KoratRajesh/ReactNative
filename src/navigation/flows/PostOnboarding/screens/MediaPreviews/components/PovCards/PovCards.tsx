@@ -12,6 +12,7 @@ import {
   CrossIcon,
   MuteIcon,
   PrimaryButton,
+  SendIcon,
   Show,
   StyledText,
   UnMuteIcon,
@@ -52,6 +53,8 @@ const PovCards = memo(
     showCompliment,
     onTapClose,
     onTapCompliment,
+    showSendMessage = false,
+    onTapSendReply,
   }: Props) => {
     const { top } = useSafeAreaInsets();
     const wrapperStyle = useMemo(
@@ -342,7 +345,9 @@ const PovCards = memo(
             </PagerView>
           </View>
         </View>
-        <Show when={showCompliment || listToRender.length > 1}>
+        <Show
+          when={showCompliment || showSendMessage || listToRender.length > 1}
+        >
           <View style={styles.footerView}>
             <Pressable
               style={[
@@ -359,7 +364,21 @@ const PovCards = memo(
                 size={dimensions[4]}
               />
             </Pressable>
-            <Show when={showCompliment}>
+            <Show
+              when={showCompliment}
+              fallback={
+                <Show when={showSendMessage}>
+                  <PrimaryButton
+                    borderWidth={0}
+                    icon={<SendIcon color={colors.common.white} />}
+                    iconPosition="right"
+                    label="Send message"
+                    size="md"
+                    onPress={() => onTapSendReply?.(currentIndex)}
+                  />
+                </Show>
+              }
+            >
               <PrimaryButton
                 borderWidth={0}
                 label="Compliment"

@@ -1,3 +1,4 @@
+import { MatchActionType } from '@types';
 import type { ReactNode } from 'react';
 
 export interface Props {
@@ -6,4 +7,5 @@ export interface Props {
   rightButton?: ReactNode;
   onBackPress: () => void;
   onProfilePress?: () => void;
+  matchtype?: MatchActionType;
 }

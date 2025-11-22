@@ -5,9 +5,10 @@ export function useSound({ enabled = true }: { enabled: boolean }) {
   const soundRef = useRef<Audio.Sound | null>(null);
   const currentSourceRef = useRef<number | null>(null);
   const isPlayingRef = useRef(false);
+  const isMountedRef = useRef(false);
 
   const play = async (source: number) => {
-    if (!enabled) {
+    if (!enabled || !isMountedRef.current) {
       return;
     }
     // If the same source is already playing, don't restart it
@@ -59,8 +60,12 @@ export function useSound({ enabled = true }: { enabled: boolean }) {
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
-      unload();
+      isMountedRef.current = false;
+      setTimeout(() => {
+        unload();
+      }, 1000);
     };
   }, []);
 

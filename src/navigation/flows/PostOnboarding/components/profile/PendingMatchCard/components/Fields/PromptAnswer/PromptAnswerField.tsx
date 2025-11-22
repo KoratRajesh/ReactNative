@@ -10,6 +10,9 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 import NudgeFillPrompt from '../../NudgeFillPrompt';
+import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { useMemo } from 'react';
 // yo
 const PromptAnswerField = ({
   answer,
@@ -23,6 +26,7 @@ const PromptAnswerField = ({
   showPromtNudge = false,
   likeSectionButton,
   isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -43,14 +47,35 @@ const PromptAnswerField = ({
   const showComplimentSection =
     variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    return {
+      complimentedOnAsset: {
+        id: index,
+        meta: {
+          bio: answer,
+          prompt,
+        },
+      },
+      section: 'PROMPTS',
+      meta: {
+        prompts: {
+          bio: answer,
+          prompt,
+        },
+      },
+    };
+  }, [answer, index, prompt]);
+
   return (
     <View>
-      <View style={{ gap: 1.5, zIndex: 1 }}>
+      <View style={{ gap: showReplyButton ? 0 : 1.5, zIndex: 1 }}>
         <View
           style={[
             styles.innerWrapper,
             backgroundStyles,
-            !showComplimentSection ? bottomBorderStyles : null,
+            !(showComplimentSection || showReplyButton)
+              ? bottomBorderStyles
+              : null,
           ]}
         >
           <FastImage
@@ -69,7 +94,19 @@ const PromptAnswerField = ({
             <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
           </Show>
         </View>
-        <Show when={showComplimentSection}>
+        <Show
+          when={showComplimentSection}
+          fallback={
+            <Show when={showReplyButton}>
+              <ReplyButtonView
+                borderRadius={16}
+                meta={metaData}
+                section="PROMPTS"
+                variant={variant}
+              />
+            </Show>
+          }
+        >
           <ComplimentSection
             borderRadius={16}
             meta={{ index }}
