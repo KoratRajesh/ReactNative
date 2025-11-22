@@ -1,15 +1,14 @@
 import { Dimensions, View } from 'react-native';
 import { InteractiveCarousel, Show, StyledText } from '@components';
+import { useMemo, useState } from 'react';
 
-import styles from './styles';
-
-import type { Props } from './types';
-import { dimensions } from '@foundation';
 // import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
-import { ReplyButtonView } from '../..';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { useMemo, useState } from 'react';
+import type { Props } from './types';
+import { ReplyButtonView } from '../..';
+import { dimensions } from '@foundation';
+import styles from './styles';
 
 const PhotoDumpField = ({
   data,

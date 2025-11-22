@@ -1,5 +1,5 @@
-import { JSX } from 'react';
 import Animated from 'react-native-reanimated';
+import { JSX } from 'react';
 
 export interface Props {
   data: {

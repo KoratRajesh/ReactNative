@@ -117,8 +117,10 @@ import { FlatList } from 'react-native-gesture-handler';
 import { NewGenieView } from './components/Genie';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { PreferenceTypes } from '../../../Preferences/types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import type { Props } from './types';
 import { ReadReceiptOption } from './components/Message/types';
+import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
 import { StackActions } from '@react-navigation/native';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import Toast from 'react-native-toast-message';
@@ -127,8 +129,7 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.
