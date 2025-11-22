@@ -246,7 +246,7 @@ const MediaBottomSheet = ({
     const finalHeight = originalHeight * scale;
     return [
       Dimensions.get('screen').height - finalHeight - 116,
-      Dimensions.get('screen').height - 116,
+      Dimensions.get('screen').height - 156,
     ];
   }, [freestyleCrop]);
 
