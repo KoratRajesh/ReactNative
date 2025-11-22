@@ -17,6 +17,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useHideRematchMutation,
+  useOtherUserReplyOnProfileQuery,
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
@@ -82,6 +83,9 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.lastMessage,
     route.params.usermatchType,
   ]);
+  const { data: replyOnProfileEnable } = useOtherUserReplyOnProfileQuery({
+    userId: matchId,
+  });
 
   const { mutate: dismissChatroom } = useHideRematchMutation();
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
@@ -224,6 +228,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     [navigateBack, onPressSendReply]
   );
 
+  const showReplyButton = useMemo(() => {
+    return !showRematch && replyOnProfileEnable;
+  }, [replyOnProfileEnable, showRematch]);
+
   return (
     <ChatRoomIdProvider chatRoomId={matchChatRoomId}>
       <BottomSheetProvider>
@@ -233,6 +241,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
             <ReplyOnSectionContext.Provider value={handleReplyPress}>
               <Card
                 showRematch={showRematch}
+                showReplyButton={showReplyButton}
                 userId={matchId}
                 paddingBottom={
                   typeof chatIdeaCallback === 'function' ? 112 : undefined

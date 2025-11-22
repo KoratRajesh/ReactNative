@@ -61,13 +61,16 @@ const PhotoDumpField = ({
 
   const onIndexChange = (index: number) => {
     setCurrentIndex(index);
-    if (onSnapToIndex) onSnapToIndex(index);
+    if (photos.length > index) {
+      if (onSnapToIndex) onSnapToIndex(index);
+    }
   };
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
-    if (!photos?.length) return undefined;
-    const { uri, photoId } = photos[currentIndex];
+    if (photos.length === 0) return undefined;
+    const itemIndex = photos.length > currentIndex ? currentIndex : 0;
+    const { uri, photoId } = photos[itemIndex];
     return {
       complimentedOnAsset: {
         id: photoId ?? 0,

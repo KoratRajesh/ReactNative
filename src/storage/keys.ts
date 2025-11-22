@@ -92,4 +92,5 @@ export enum MetaInfoStorageKeys {
   MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
   MatchIncreaseChanceModalDate = 'meta.MatchIncreaseChanceModalDate',
   DynamicLottieSaveType = 'meta.DynamicLottieSaveType',
+  MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
 }

@@ -1667,6 +1667,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   lastMessage={lastMessage}
                   lastReadTime={otherUserData?.lastReadTime ?? 0}
                   openPickupLineSheet={_openPickupLineSheet}
+                  otherUserId={otherUserData?.userId}
                   otherUserName={otherUserData?.firstName ?? ''}
                   readReceiptOption={readReceiptOption}
                   rematchInfo={rematchInfo}
@@ -1780,6 +1781,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     lastMessage={lastMessage}
                     lastReadTime={otherUserData?.lastReadTime ?? 0}
                     openPickupLineSheet={_openPickupLineSheet}
+                    otherUserId={otherUserData?.userId}
                     otherUserName={otherUserData?.firstName ?? ''}
                     readReceiptOption={readReceiptOption}
                     rematchInfo={rematchInfo}

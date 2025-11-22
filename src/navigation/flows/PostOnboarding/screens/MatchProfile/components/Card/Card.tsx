@@ -40,7 +40,7 @@ import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 const Card = ({
   userId,
   paddingBottom,
-  showRematch = false,
+  showReplyButton = false,
 }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
@@ -63,7 +63,7 @@ const Card = ({
     >
       <CardContent
         paddingBottom={paddingBottom}
-        showRematch={showRematch}
+        showReplyButton={showReplyButton}
         userData={data!}
       />
     </Show>
@@ -73,7 +73,7 @@ const Card = ({
 const CardContent = ({
   userData,
   paddingBottom,
-  showRematch = false,
+  showReplyButton = false,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
@@ -176,7 +176,7 @@ const CardContent = ({
       index,
       matchType: 'schmooze',
       startTime: 0,
-      showSendMessage: !showRematch,
+      showSendMessage: showReplyButton,
       onPressSendReply: onPressSendReply,
     });
   };
@@ -242,7 +242,7 @@ const CardContent = ({
           compliment={null}
           isSuperLiked={false}
           name={otherUserProfile.firstName}
-          showReplyButton={!showRematch}
+          showReplyButton={showReplyButton}
           variant="blue"
           mediaDetails={{
             url: otherUserProfile.userMedia[0].photoUrl ?? '',
@@ -282,7 +282,7 @@ const CardContent = ({
             compliment={null}
             isSuperLiked={false}
             name={otherUserProfile.firstName}
-            showReplyButton={!showRematch}
+            showReplyButton={showReplyButton}
             variant="blue"
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
@@ -315,7 +315,7 @@ const CardContent = ({
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant={variant}
               version={matchCompatibility.version}
               onTapPreview={onTapPovCard}
@@ -341,7 +341,7 @@ const CardContent = ({
             <PhotoDumpField
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant="blue"
               data={otherUserProfile.userMedia.slice(1).map((item) => ({
                 contentBlurhash: item.contentBlurhash,
@@ -365,7 +365,7 @@ const CardContent = ({
             <PersonalityInsightsField
               data={otherUserProfile.userMemeInsights}
               matchType={'schmooze'}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant={variant}
               onTapPreview={onTapInsights}
             />
@@ -380,7 +380,7 @@ const CardContent = ({
               flow="match"
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
@@ -399,7 +399,7 @@ const CardContent = ({
               nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant={variant}
             />
           </PaddedWrapper>
@@ -410,7 +410,7 @@ const CardContent = ({
             <BingeListField
               data={otherUserProfile.watchlist}
               ownerName={otherUserProfile.firstName}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant="blue"
               onTapPreview={onTapBingelist}
             />
@@ -423,7 +423,7 @@ const CardContent = ({
             <MusicListField
               data={otherUserProfile.artists}
               ownerName={otherUserProfile.firstName}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant={variant}
               onTapPreview={onTapMusicList}
             />
@@ -436,7 +436,7 @@ const CardContent = ({
               answer={otherUserProfile.bioPromptResponses[1].response}
               index={1}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
-              showReplyButton={!showRematch}
+              showReplyButton={showReplyButton}
               variant={variant}
             />
           </PaddedWrapper>

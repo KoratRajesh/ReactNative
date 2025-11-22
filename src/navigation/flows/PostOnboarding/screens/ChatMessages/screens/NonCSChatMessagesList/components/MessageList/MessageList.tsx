@@ -65,6 +65,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       showTimerHeader = false,
       hoursLeft = 0,
       isEmptyChat = false,
+      otherUserId,
     },
     listRef
   ) => {
@@ -276,6 +277,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             lastReadTime={lastReadTime}
             openPickupLineSheet={openPickupLineSheet}
             openReportSheets={openReportSheets}
+            otherUserId={otherUserId}
             otherUserName={otherUserName}
             readReceiptOption={readReceiptOption}
             rematchInfo={rematchInfo}
@@ -312,6 +314,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         showReceiptNudgeOnLastMsg,
         showTimerHeader,
         usermatchType,
+        otherUserId,
       ]
     );
     const keyExtractor = useCallback((item) => {
@@ -509,6 +512,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     hoursLeft={hoursLeft}
                     isDeletedChatroom={isDeleted ?? false}
                     isEmptyChat={isEmptyChat}
+                    otherUserId={otherUserId}
                     otherUserName={otherUserName ?? ''}
                     readReceiptOption={readReceiptOption}
                     rematchInfo={rematchInfo}
@@ -605,6 +609,7 @@ const MessageItem = React.memo(
     showTimerHeader = false,
     isEmptyChat,
     hoursLeft = 0,
+    otherUserId,
   }: MessageItemProps) => {
     const markedSeenRef = useRef(false);
     const hasOtherUserSentMessage = useRef(false);
@@ -769,6 +774,7 @@ const MessageItem = React.memo(
             hoursLeft={hoursLeft}
             isDeletedChatroom={isDeleted}
             isEmptyChat={isEmptyChat}
+            otherUserId={otherUserId}
             otherUserName={otherUserName ?? ''}
             readReceiptOption={readReceiptOption}
             rematchInfo={rematchInfo}
@@ -792,6 +798,7 @@ const MessageItem = React.memo(
             hoursLeft={hoursLeft}
             isDeletedChatroom={isDeleted}
             isEmptyChat={isEmptyChat}
+            otherUserId={otherUserId}
             otherUserName={otherUserName ?? ''}
             readReceiptOption={readReceiptOption}
             rematchInfo={rematchInfo}
@@ -882,6 +889,7 @@ const MessageItem = React.memo(
           hoursLeft={hoursLeft}
           isDeletedChatroom={isDeleted}
           isEmptyChat={isEmptyChat}
+          otherUserId={otherUserId}
           otherUserName={otherUserName ?? ''}
           readReceiptOption={readReceiptOption}
           rematchInfo={rematchInfo}
