@@ -118,3 +118,9 @@ export { default as ProfileBoostIcon } from './ProfileBoostIcon';
 
 export { default as PlusWithBgIcon } from './PlusWithBg';
 export * from './utils';
+
+export { default as RatingStar1Icon } from './RatingStar1Icon';
+export { default as RatingStar2Icon } from './RatingStar2Icon';
+export { default as RatingStar3Icon } from './RatingStar3Icon';
+export { default as RatingStar4Icon } from './RatingStar4Icon';
+export { default as RatingStar5Icon } from './RatingStar5Icon';
