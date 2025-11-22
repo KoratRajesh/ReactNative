@@ -76,6 +76,8 @@ const ChatRoomTile = ({
           ? sanitizeText(lastMessageDetails.content)
           : getMediaTypeLabel(lastMessageDetails.content[0].type);
 
+      case 'profileSectionReply':
+        return sanitizeText(lastMessageDetails.content);
       default:
         return 'Start your chat :)';
     }

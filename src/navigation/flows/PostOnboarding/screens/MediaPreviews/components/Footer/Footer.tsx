@@ -1,4 +1,10 @@
-import { ArrowIcon, PrimaryButton, Show } from '@components';
+import {
+  ArrowIcon,
+  PrimaryButton,
+  SendIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
@@ -9,13 +15,15 @@ import styles from './styles';
 const Footer = ({
   onTapBackward,
   onTapCompliment,
+  onTapSendReply,
   onTapForward,
   showCompliment,
   currentIndex,
   totalItem,
+  showSendMessage = false,
 }: Props) => {
   return (
-    <Show when={showCompliment || totalItem > 1}>
+    <Show when={showCompliment || showSendMessage || totalItem > 1}>
       <View style={styles.footerView}>
         <Pressable
           style={[
@@ -32,7 +40,33 @@ const Footer = ({
             size={dimensions[4]}
           />
         </Pressable>
-        <Show when={showCompliment}>
+        <Show
+          when={showCompliment}
+          fallback={
+            <Show when={showSendMessage}>
+              <PrimaryButton
+                borderWidth={0}
+                label=""
+                size="md"
+                customChild={
+                  <View style={styles.sendMessage}>
+                    <StyledText style={styles.sendMessageText}>
+                      Send message
+                    </StyledText>
+                    <View style={styles.sendIcon}>
+                      <SendIcon
+                        color={colors.common.white}
+                        fillColor={colors.common.transparent}
+                        strokeWidth={2}
+                      />
+                    </View>
+                  </View>
+                }
+                onPress={onTapSendReply}
+              />
+            </Show>
+          }
+        >
           <PrimaryButton
             borderWidth={0}
             label="Compliment"

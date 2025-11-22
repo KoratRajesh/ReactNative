@@ -1,6 +1,7 @@
 import { PurchasableGroupTypes } from '@types';
 import { SelectedPlan } from '../../types';
 import { ProductDetails, TemplateDetails } from '@api/v1/products/types';
+import { MatchTypeChatsModel } from '@hooks/chatData/useChatListQuery/utils/useFetchMatchTypeChats';
 
 export type Props = {
   templateDetails: TemplateDetails;
@@ -16,4 +17,5 @@ export type Props = {
   onPressNudgeCard: (nudge: PurchasableGroupTypes) => void;
   onNudgeAppeared: (nudge: PurchasableGroupTypes) => void;
   isScreenSelected: boolean;
+  nudgeData: MatchTypeChatsModel;
 };

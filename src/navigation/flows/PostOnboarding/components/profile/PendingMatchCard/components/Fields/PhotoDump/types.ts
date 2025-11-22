@@ -1,4 +1,5 @@
 import Animated from 'react-native-reanimated';
+import { JSX } from 'react';
 
 export interface Props {
   data: {
@@ -16,6 +17,7 @@ export interface Props {
   isPokeProfile?: boolean;
   onAddPhotosQuickly?: () => void;
   otherUserName: string;
+  showReplyButton?: boolean;
 }
 
 export type PaginationProps = {

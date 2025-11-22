@@ -514,6 +514,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     ]
   );
 
+  const onPressSwipeMemes = () => {
+    primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+    primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
+    navigation.dispatch(StackActions.popToTop());
+  };
+
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
       const nudgePrompted = route.params.nudgePrompted ?? false;
@@ -580,7 +586,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           compliments.push(compliment);
           Keyboard.dismiss();
           successSheetRef.current?.present();
-          if (userProfile === undefined) {
+          let count =
+            primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
+          primitiveStorage.set(MetaInfoStorageKeys.MatchRecCount, count + 1);
+          count =
+            primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
+          if (userProfile === undefined && count > 2) {
             setTimeout(() => {
               primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
               primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
@@ -880,13 +891,19 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         onDismiss={onDismissSuccessModal}
       >
         <SchmoozedYouSheet
+          action="compliment"
           forShortcut={userProfile !== undefined}
-          metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
           showClose={userProfile !== undefined}
           userId={localMatch.otherUserProfile.userId}
           navigateToShortcutNextProfile={
             userProfile ? navigateToShortcutNextProfile : undefined
+          }
+          navigateToSwipeMemes={
+            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0) <= 2
+              ? onPressSwipeMemes
+              : undefined
           }
           photoUrl={
             localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''

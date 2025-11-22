@@ -33,6 +33,8 @@ const getRawMetaType = (
       return 'reply';
     case 'povReply':
       return 'pov_reply';
+    case 'profileSectionReply':
+      return 'profile_section_reply';
     default:
       return;
   }

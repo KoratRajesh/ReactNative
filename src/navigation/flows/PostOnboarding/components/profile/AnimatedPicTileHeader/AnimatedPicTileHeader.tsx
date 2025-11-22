@@ -38,8 +38,8 @@ const AnimatedPicTileHeader = ({
     if (pokeNote) {
       const minHeight = 50;
       const charCount = pokeNote.length;
-      const lines = Math.ceil(charCount / charPerLine);
-      return Math.max(minHeight, 28 + lines * 12);
+      const lines = Math.ceil(charCount / (charPerLine * 1.5));
+      return Math.max(minHeight, 28 + lines * 20);
     }
     if (!isComplimented || !compliment?.message) return 0;
     const charCount = compliment.message.length;

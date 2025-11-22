@@ -98,4 +98,5 @@ export enum MetaInfoStorageKeys {
   UsedAiPhotoPicker = 'meta.UsedAiPhotoPicker',
   UpdateImageData = 'meta.UpdateImageData',
   AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
+  MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
 }

@@ -47,6 +47,7 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -57,6 +58,9 @@ export const ComplimentSectionContext =
   createContext<(section: SectionType, meta?: { index?: number }) => void>(
     dummyHandlePress
   );
+export const ReplyOnSectionContext = createContext<
+  (meta: ProfileSectionReplyMeta) => void
+>((meta) => console.log(meta));
 const CardContent = ({
   data,
   matchType,

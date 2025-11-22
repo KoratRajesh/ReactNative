@@ -1,12 +1,14 @@
 import { Dimensions, View } from 'react-native';
 import { InteractiveCarousel, Show, StyledText } from '@components';
+import { useMemo, useState } from 'react';
 
-import styles from './styles';
-
-import type { Props } from './types';
-import { dimensions } from '@foundation';
 // import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import type { Props } from './types';
+import { ReplyButtonView } from '../..';
+import { dimensions } from '@foundation';
+import styles from './styles';
 
 const PhotoDumpField = ({
   data,
@@ -19,6 +21,7 @@ const PhotoDumpField = ({
   isPokeProfile,
   onAddPhotosQuickly,
   otherUserName,
+  showReplyButton = false,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -56,6 +59,31 @@ const PhotoDumpField = ({
       // });
     }
   };
+
+  const onIndexChange = (index: number) => {
+    setCurrentIndex(index);
+    if (onSnapToIndex) onSnapToIndex(index);
+  };
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (!photos?.length) return undefined;
+    const { uri, photoId } = photos[currentIndex];
+    return {
+      complimentedOnAsset: {
+        id: photoId ?? 0,
+        url: uri ?? '',
+      },
+      section: 'PHOTO_DUMP',
+      meta: {
+        photoDump: {
+          id: photoId ?? 0,
+          url: uri ?? '',
+        },
+      },
+    };
+  }, [currentIndex, photos]);
+
   return (
     <View>
       <View style={styles.contentWrapper}>
@@ -70,13 +98,25 @@ const PhotoDumpField = ({
           likeSectionButton={likeSectionButton}
           modalTitle={modalTitle}
           otherUserName={otherUserName}
-          showComplimentSection={showComplimentSection}
+          showComplimentSection={showComplimentSection || showReplyButton}
           onAddPhotosQuickly={onAddPhotosQuickly}
           onPressPhoto={onPressPhoto}
-          onSnapToIndex={onSnapToIndex}
+          onSnapToIndex={onIndexChange}
         />
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={12}
+              meta={metaData}
+              section="PHOTO_DUMP"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={12}
           section="PHOTO_DUMP"

@@ -6,6 +6,9 @@ export type Props = {
   onTapClose: () => void;
   showCompliment: boolean;
   onTapCompliment: (index: number) => void;
+  showSendMessage?: boolean;
+  onTapSendReply?: (index: number) => void;
+
   //   onClose: () => void;
   //   variant: 'blue' | 'green'; // decides whether to show blue or green variant
   //   matchName: string; // name of the match
