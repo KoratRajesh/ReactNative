@@ -9,9 +9,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   aiPlanInfoWrap: {
-    gap: dimensions[6],
+    gap: dimensions[5],
     paddingBottom: 40,
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[1],
   },
   borderGradient: {
     ...StyleSheet.absoluteFillObject,
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     lineHeight: dimensions[6],
   },
-  sepratorWrap: { gap: dimensions[3], paddingHorizontal: dimensions[5] },
+  sepratorWrap: { gap: dimensions[2], paddingHorizontal: dimensions[5] },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',

@@ -17,10 +17,12 @@ import {
   BotIcon,
   BottomModal,
   BottomModalRef,
+  CameraIcon,
   CrossIcon,
   DeleteIcon,
   DisableIcon,
   Divider,
+  GalleryIcon,
   OutlinedText,
   PrimaryButton,
   ReloadIcon,
@@ -34,7 +36,12 @@ import {
   useCameraPermission,
 } from 'react-native-vision-camera';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StorageKeys, asyncStorage } from '@storage';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
@@ -46,8 +53,6 @@ import { navigate } from '@navigation/NavigationService';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import CameraIcon from '@components/oasis/Icon/Camera';
-import GalleryIcon from '@components/oasis/Icon/Gallery';
 import {
   LoaderModal,
   PaymentSuccessInfoModal,
@@ -298,7 +303,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
   );
 
   const [imagePath, setImagePath] = useState('');
-  const showConfirmationModal = showConfirmation && askConfirmation;
+  const useAiPhotoPicker =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+  const showConfirmationModal =
+    showConfirmation && askConfirmation && !useAiPhotoPicker;
   return (
     <View
       style={[

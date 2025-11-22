@@ -53,8 +53,13 @@ type SelectedGalleryMediaItem = GalleryMediaItem & {
   translateY?: number;
   scale?: number;
 };
-const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
-const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
+// const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+// const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
+const ORIGINAL_WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+const ORIGINAL_HEIGHT = (ORIGINAL_WIDTH * 4) / 3;
+const SCALE = (ORIGINAL_HEIGHT - 42) / ORIGINAL_HEIGHT;
+const WIDTH = ORIGINAL_WIDTH * SCALE;
+const HEIGHT = ORIGINAL_HEIGHT * SCALE;
 
 const MediaPicker = () => {
   const route = useRoute();
@@ -219,32 +224,45 @@ const MediaPicker = () => {
 
   const memoChild = useMemo(
     () => (
-      <CropperComponent
-        key={selectedItem?.id || 'no-item'} // Force re-render when switching images
-        gridColor={colors.common.white}
-        height={HEIGHT}
-        initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
-        initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
-        initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
-        maxScale={10000}
-        scaleRef={scaleRef}
-        translationXRef={translationXRef}
-        translationYRef={translationYRef}
-        viewShotRef={viewShotRef}
-        width={WIDTH}
-        image={{
-          height: selectedItem
-            ? selectedItem.height
-            : placeholderItem?.height ?? 1,
-          width: selectedItem
-            ? selectedItem.width
-            : placeholderItem?.width ?? 1,
-          uri: selectedItem ? selectedItem.uri : placeholderItem?.uri ?? '',
-        }}
-        onCropped={(data) => {
-          onCropped(data);
-        }}
-      />
+      <View style={{ width: '100%', alignItems: 'center' }}>
+        <CropperComponent
+          key={selectedItem?.id || 'no-item'} // Force re-render when switching images
+          gridColor={colors.common.white}
+          height={HEIGHT}
+          initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
+          initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
+          initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
+          maxScale={10000}
+          scaleRef={scaleRef}
+          translationXRef={translationXRef}
+          translationYRef={translationYRef}
+          viewShotRef={viewShotRef}
+          width={WIDTH}
+          image={{
+            height: selectedItem
+              ? selectedItem.height
+              : placeholderItem?.height ?? 1,
+            width: selectedItem
+              ? selectedItem.width
+              : placeholderItem?.width ?? 1,
+            uri: selectedItem ? selectedItem.uri : placeholderItem?.uri ?? '',
+          }}
+          onCropped={(data) => {
+            onCropped(data);
+          }}
+        />
+        <StyledText
+          variant="b2-m"
+          style={{
+            textAlign: 'center',
+            height: 42,
+            paddingTop: 12,
+            color: colors.typography.tDisabled,
+          }}
+        >
+          Zoom in or out to adjust photo
+        </StyledText>
+      </View>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

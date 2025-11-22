@@ -12,11 +12,13 @@ import {
 } from 'react-native';
 import {
   BackWithShaftIcon,
-  BaseButton,
   BottomModal,
   BottomModalRef,
   DeleteIcon,
+  GalleryIcon,
+  LockIcon,
   OutlinedText,
+  PrimaryButton,
   RefreshIcon,
   StyledText,
   TopNavIconButton,
@@ -150,7 +152,6 @@ const FullGalleryAccess = () => {
       navigate('ScanPhotos', {
         maxLimit,
         referenceImage: referenceImage,
-        
       });
     }
   }, [maxLimit, referenceImage]);
@@ -177,16 +178,10 @@ const FullGalleryAccess = () => {
   }, [requestGalleryPermission]);
   const fullGalleryAccessButton = useMemo(() => {
     return (
-      <BaseButton
+      <PrimaryButton
+        icon={<GalleryIcon color={colors.common.white} />}
         label="Allow full access"
-        size="lg"
-        style={{ width: Dimensions.get('window').width * 0.7 }}
-        icon={
-          <Image
-            source={require('@images/aiphotopicker/gallery-blank.png')}
-            style={{ width: dimensions[4], height: dimensions[4] }}
-          />
-        }
+        style={{ width: Dimensions.get('screen').width - 72 }}
         onPress={requestFullGalleryAccess}
       />
     );
@@ -323,9 +318,10 @@ const FullGalleryAccess = () => {
             justifyContent: 'center',
           }}
         >
-          <Image
-            source={require('@assets/images/aiphotopicker/Lock.png')}
-            style={{ width: dimensions[4], height: dimensions[4] }}
+          <LockIcon
+            color={colors.typography.blueDisabled_2}
+            size={16}
+            strokeWidth={2}
           />
           <StyledText
             variant="b1-m"
@@ -354,8 +350,9 @@ const FullGalleryAccess = () => {
           }}
         >
           <DeleteIcon
-            color={colors.primary.yaleBlue}
-            size={dimensions[5]}
+            color={colors.typography.blueDisabled_2}
+            fillColor={colors.common.transparent}
+            size={18}
             strokeWidth={2}
           />
           <StyledText
@@ -396,7 +393,7 @@ const FullGalleryAccess = () => {
         <BackToPreviousModal2
           primaryCtaLabel="Reselect sample photo"
           secondaryCtaLabel="Pick photos manually"
-          tertiaryCtaLabel="Exit ADD QUICKLY"
+          tertiaryCtaLabel="Exit"
           title="Are you sure you want to leave this page?"
           primaryCtaIcon={
             <View

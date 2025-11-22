@@ -556,11 +556,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const completion = userDetails?.profileCompletionPercentage ?? 0;
     const totalPhotos = userDetails?.userMedia?.length ?? 0;
     if (totalPhotos > 5 || completion > 80) return false;
-    const otherUser = localMatchData?.otherUserProfile;
-    if (!otherUser) return false;
-
-    const hasEnoughMedia = (otherUser.userMedia?.length ?? 0) > 3;
-    const hasBioResponses = (otherUser.bioPromptResponses?.length ?? 0) > 0;
+    const hasEnoughMedia =
+      (localMatchData?.otherUserProfile?.userMedia?.length ?? 0) > 3;
+    const hasBioResponses =
+      (localMatchData?.otherUserProfile?.bioPromptResponses?.length ?? 0) > 0;
     return hasEnoughMedia && hasBioResponses;
   }, [
     queryClient,
@@ -577,15 +576,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const eventDate = primitiveStorage.getString(
       MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate
     );
-    const isNewDay = todayDate !== eventDate;
-    if (isNewDay) {
-      primitiveStorage.set(
-        MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate,
-        todayDate
-      );
-    }
-    return isNewDay;
+    return todayDate !== eventDate;
   }, [isEligibleForAiProfileNudge]);
+
+  const openSchmoozedYouWithAIProfilModal = useCallback(() => {
+    schmoozedYouWithAIProfileRef.current?.present();
+    const todayDate = new Date().toISOString().split('T')[0];
+    primitiveStorage.set(
+      MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate,
+      todayDate
+    );
+  }, []);
 
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
@@ -1304,7 +1305,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               if (shouldBoostNudge && type === 'schmooze') {
                 schmoozedYouWithBoostRef.current?.present();
               } else if (shouldAiProfileNudge && type === 'schmooze') {
-                schmoozedYouWithAIProfileRef.current?.present();
+                openSchmoozedYouWithAIProfilModal();
               } else {
                 schmoozedYouRef.current?.present();
               }
@@ -1404,6 +1405,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       navigateToShortcutNextProfile,
       callSchmoozeEvent,
       callSupervibeEvent,
+      openSchmoozedYouWithAIProfilModal,
       showIncreaseYourChance,
       openIcreaseChanceModal,
     ]

@@ -240,12 +240,13 @@ const MediaBottomSheet = ({
     if (freestyleCrop) {
       return [Dimensions.get('screen').height - 116];
     }
-
+    const originalWidth = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+    const originalHeight = (originalWidth * 4) / 3;
+    const scale = (originalHeight + 32) / originalHeight;
+    const finalHeight = originalHeight * scale;
     return [
-      Dimensions.get('screen').height -
-        ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
-        116,
-      Dimensions.get('screen').height - 116,
+      Dimensions.get('screen').height - finalHeight - 116,
+      Dimensions.get('screen').height - 156,
     ];
   }, [freestyleCrop]);
 

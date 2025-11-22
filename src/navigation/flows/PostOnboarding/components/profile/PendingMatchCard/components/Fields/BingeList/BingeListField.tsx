@@ -100,7 +100,7 @@ const BingeListField = ({
         style={[
           styles.contentWrapper,
           backgroundStyles,
-          !(showComplimentSection || showReplyButton) || !showReplyButton
+          !(showComplimentSection || showReplyButton)
             ? bottomBorderStyles
             : null,
         ]}
