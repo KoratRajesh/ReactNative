@@ -246,6 +246,7 @@ const QueryKeyGenerator = {
   SessionLevelInfo: () => ['session', 'level', 'info'],
   MatchTypeBasedChats: () => ['match', 'type', 'based', 'chats'],
   OtherUserReplyOnProfile: () => ['other', 'user', 'reply', 'profile'],
+  DeeplinkInfo: () => ['deeplink', 'info'],
 } as const;
 
 export default QueryKeyGenerator;
