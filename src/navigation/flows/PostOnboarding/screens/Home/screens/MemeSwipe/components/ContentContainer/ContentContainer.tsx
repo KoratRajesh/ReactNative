@@ -62,6 +62,7 @@ const ContentContainer = ({
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const { data: pendingMatchData } = usePendingMatches({
     select: (data) => data.pendingMatchList,
+    enabled: false,
   });
   const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {

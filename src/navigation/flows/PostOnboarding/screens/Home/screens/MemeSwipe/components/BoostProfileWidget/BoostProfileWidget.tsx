@@ -1,17 +1,16 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Pressable, View } from 'react-native';
-import { useEffect, useMemo, useRef } from 'react';
 import {
   useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
-  usePendingMatches,
   useProfileBoostQuery,
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect, useMemo, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 
 const BoostProfileWidget = ({
@@ -19,10 +18,6 @@ const BoostProfileWidget = ({
 }: {
   onPressBoostProfileWidget: () => void;
 }) => {
-  const { data: widgetDetails } = usePendingMatches({
-    select: (data) => data.matchWidget,
-  });
-
   const { data: userDetails } = useUserDetailsQuery({});
   const isFemale = userDetails?.gender === 'Female';
   const ref = useRef(false);
@@ -54,7 +49,6 @@ const BoostProfileWidget = ({
   const isNotVisible =
     (lastPage?.remainingSwipeCount ?? 0) > 0 ||
     isProfileBoostActive ||
-    widgetDetails?.showWidget ||
     isFemale ||
     (isShortcutAvailable && !isShortcutPurchased);
 
