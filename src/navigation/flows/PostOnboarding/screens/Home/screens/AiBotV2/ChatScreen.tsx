@@ -177,7 +177,7 @@ const ChatScreen = () => {
       });
     }
     prevMessagesLength.current = currentLength;
-  }, [lastMessageDetails, messageData.length, selfId]);
+  }, [messageData.length]);
   const readTimeUpdateTimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -344,7 +344,6 @@ const ChatScreen = () => {
         index < messageData.length &&
         !isBotMessage &&
         !getIsOnSameDay(item.createdAt, messageData[index + 1]?.createdAt ?? 0);
-      console.log('isNewDay', isNewDay);
       const onLongPress = (
         event: GestureResponderEvent,
         layout: {
@@ -391,7 +390,10 @@ const ChatScreen = () => {
           </View>
         );
       }
-      if (isLastMessage) {
+      if (
+        isLastMessage &&
+        messageData.length - prevMessagesLength.current === 1
+      ) {
         messageComponent = <AnimatedView>{messageComponent}</AnimatedView>;
       }
       return messageComponent;
