@@ -166,6 +166,16 @@ const getHandleNameSuggestions = async ({ authToken }) => {
   return response.data;
 };
 
+const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
+  const { data } = await fetcher<{ data: { is_eligible: boolean } }>(
+    `${PATH_PREFIX}/${userId}/reply-on-profile`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return data.is_eligible;
+};
+
 export {
   getOtherUserProfile,
   getUserProfile,
@@ -177,4 +187,5 @@ export {
   checkHandleAvailable,
   submitHandleName,
   getHandleNameSuggestions,
+  getProfileReplyEnableForChat,
 };

@@ -6,6 +6,9 @@ import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import ComplimentSection from '../../ComplimentSection';
 import { colors, dimensions } from '@foundation';
+import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { useMemo } from 'react';
 
 const BingeListField = ({
   data,
@@ -15,7 +18,8 @@ const BingeListField = ({
   onAddItem,
   likeSectionButton,
   onTapPreview,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const interestList = data.map((artist) => ({
@@ -59,7 +63,8 @@ const BingeListField = ({
     );
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const placeholders = Array(4).fill({});
   const renderEmptyCards = ({ index }) => {
@@ -79,13 +84,25 @@ const BingeListField = ({
     );
   };
 
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (!data?.length) return undefined;
+    const { externalId: id, thumbnailUrl, name } = data[0];
+    return {
+      complimentedOnAsset: { id, url: thumbnailUrl },
+      section: 'WATCHLIST',
+      meta: { watchlist: { id, url: thumbnailUrl, name } },
+    };
+  }, [data]);
+
   return (
-    <View style={{ gap: 1.5 }}>
+    <View style={{ gap: showReplyButton ? 0 : 1.5 }}>
       <View
         style={[
           styles.contentWrapper,
           backgroundStyles,
-          !showComplimentSection ? bottomBorderStyles : null,
+          !(showComplimentSection || showReplyButton)
+            ? bottomBorderStyles
+            : null,
         ]}
       >
         <View style={styles.headerWrap}>
@@ -118,7 +135,19 @@ const BingeListField = ({
           />
         </Show>
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={16}
+              meta={metaData}
+              section={'WATCHLIST'}
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={16}
           section="WATCHLIST"

@@ -22,6 +22,8 @@ const Playlist = ({
   onTapClose,
   showCompliment,
   onTapCompliment,
+  showSendMessage,
+  onTapSendReply,
 }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
@@ -111,10 +113,12 @@ const Playlist = ({
       <Footer
         currentIndex={selectedIndex}
         showCompliment={showCompliment}
+        showSendMessage={showSendMessage}
         totalItem={playlist.length}
         onTapBackward={onTapBackward}
         onTapCompliment={onClickcompliment}
         onTapForward={onTapForward}
+        onTapSendReply={() => onTapSendReply?.(selectedIndex)}
       />
     </View>
   );

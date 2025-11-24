@@ -442,7 +442,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           showClose
           action="poke"
           forShortcut={false}
-          metaText={`It's their turn now!`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
           navigateToShortcutNextProfile={navigateToPokeNextProfile}
           userId={localMatch.otherUserProfile.userId}

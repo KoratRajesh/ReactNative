@@ -2,7 +2,10 @@ import { AskAQuestionRaw, IceBreakerRaw, ReactionRaw } from '../MessageMeta';
 
 import { MatchUserActionsRaw } from '@api/v3/matches/types';
 import { MediaRaw } from '../Content';
-import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
+import {
+  GenieMessageModelRaw,
+  ProfileSectionReplyMetaRaw,
+} from '@api/v1/chat/send/types';
 
 interface MessageBaseRaw {
   /** @description Epoch timestamp at which the message was sent by the user. */
@@ -206,6 +209,17 @@ interface MatchUserActionMessageRaw extends MessageBaseRaw {
     match_user_actions: MatchUserActionsRaw;
   };
 }
+interface ProfileSectionReplyRaw extends MessageBaseRaw {
+  type: 'profile_section_reply';
+  meta: {
+    profile_section_reply: ProfileSectionReplyMetaRaw;
+    reactions?: ReactionRaw[];
+  };
+  content: {
+    text: string | null;
+    media: MediaRaw[];
+  };
+}
 
 interface AIGiftMessageRaw extends MessageBaseRaw {
   type: 'ai_gift';
@@ -268,6 +282,7 @@ type MessageRaw =
   | LinkActionMessageRaw
   | POVReplyMessageRaw
   | CsQueryInitiationMessageRaw
-  | GenieMessageModelRaw;
+  | GenieMessageModelRaw
+  | ProfileSectionReplyRaw;
 
 export type { MessageRaw };

@@ -1793,6 +1793,9 @@ const PostOnboardingFlow = () => {
     }
   }, [config, user, initMutate, navigation]);
 
+  // const { normalChats } = useFetchMatchTypeChats({});
+  // console.log(normalChats);
+
   useEffect(() => {
     const snapshot = firestore()
       .collection('user-profiles')

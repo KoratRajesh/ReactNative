@@ -14,6 +14,7 @@ export {
   AIGiftMessage,
   AIGiftNudge,
   POVReplyMessage,
+  ProfileSectionReplyMessage,
 } from './UserSentMessage';
 
 export * from './DBMessage';

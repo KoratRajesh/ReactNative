@@ -246,7 +246,9 @@ const MatchTypeInfoCard = ({
       ? 'Supervibe made you connect. It’s a match!'
       : usermatchType === 'COMPLIMENT'
       ? `Compliment has worked its magic 🪄 It's a match with ${matchName}!`
-      : usermatchType==='POKE' ? 'Poke made you connect. It’s a match!' : '';
+      : usermatchType === 'POKE'
+      ? 'Poke made you connect. It’s a match!'
+      : '';
   return (
     <View style={styles.matchTypeInfoCard}>
       <View

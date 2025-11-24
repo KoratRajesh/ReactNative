@@ -323,6 +323,7 @@ export type ProductDetailsRaw = {
   offer_type: string;
   available_on: string;
   ab_experiment?: AbExperimentRaw;
+  last_purchased_text?: string;
 };
 
 export type AbExperimentRaw = {

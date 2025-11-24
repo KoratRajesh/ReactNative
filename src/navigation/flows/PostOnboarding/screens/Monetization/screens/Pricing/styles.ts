@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.monoVariants.chillGrey_2,
     borderTopWidth: 1.2,
     gap: 12,
-    paddingBottom: dimensions[8],
+    paddingBottom: dimensions[4],
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[3],
   },

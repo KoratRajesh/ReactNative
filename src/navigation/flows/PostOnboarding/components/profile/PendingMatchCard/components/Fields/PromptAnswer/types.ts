@@ -1,3 +1,5 @@
+import { JSX } from 'react';
+
 export interface Props {
   prompt: string;
   answer: string;
@@ -9,5 +11,6 @@ export interface Props {
   nudgeMessage?: string;
   nudgeHighlightedWords?: string[];
   likeSectionButton?: JSX.Element;
-  isPokeProfile?:boolean
+  isPokeProfile?: boolean;
+  showReplyButton?: boolean;
 }

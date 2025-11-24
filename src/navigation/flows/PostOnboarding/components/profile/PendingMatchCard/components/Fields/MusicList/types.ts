@@ -1,4 +1,5 @@
 import type { Artist } from '@types';
+import { JSX } from 'react';
 
 export interface Props {
   data: Artist[];
@@ -9,5 +10,6 @@ export interface Props {
   onAddItem?: () => void;
   likeSectionButton?: JSX.Element;
   onTapPreview?: (index: number) => void;
-  isPokeProfile?:boolean
+  isPokeProfile?: boolean;
+  showReplyButton?: boolean;
 }

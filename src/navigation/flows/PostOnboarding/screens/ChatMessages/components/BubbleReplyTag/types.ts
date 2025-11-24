@@ -2,6 +2,7 @@ import type {
   MatchUserActionMessage,
   MediaMessage,
   POVReplyMessage,
+  ProfileSectionReplyMessage,
   TextMessage,
 } from '@types';
 
@@ -12,7 +13,8 @@ export interface Props {
     | TextMessage
     | MediaMessage
     | MatchUserActionMessage
-    | POVReplyMessage;
+    | POVReplyMessage
+    | ProfileSectionReplyMessage;
   parentMessageType: string;
   onPressReply: () => void;
   onPressPOVReply: () => void;

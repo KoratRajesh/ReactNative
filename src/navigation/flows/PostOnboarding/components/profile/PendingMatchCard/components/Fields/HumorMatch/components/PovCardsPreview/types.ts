@@ -11,6 +11,8 @@ export type Props = {
   matchType?: 'pending' | 'schmooze'; // type of the match
   onSnapToItem?: (index: number) => void; // callback function which returns the index to which the card is snapped
   showComplimentSection: boolean;
+  showReplyButton?: boolean;
+  onTapReply?: (index: number) => void;
   onTapCompliment: (index: number) => void;
   selectedIndex: number;
 };
