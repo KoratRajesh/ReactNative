@@ -18,6 +18,7 @@ import type {
   Intervention,
   MatchActionType,
   Message,
+  DropoffOffersFlowSourceName,
   PurchasableGroupTypes,
 } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
@@ -230,6 +231,12 @@ type PostOnboardingFlowStackParamList = {
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 
+  DropoffOffers: {
+    groupType: PurchasableGroupTypes;
+    matchId: number;
+    source?: DropoffOffersFlowSourceName;
+    showSurpeise: boolean;
+  };
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;

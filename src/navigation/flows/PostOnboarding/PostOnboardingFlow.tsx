@@ -20,6 +20,7 @@ import {
   ComplimentScreen,
   CustomerSupportScreen,
   DeleteScreen,
+  DropoffOffersScreen,
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
@@ -237,6 +238,11 @@ const screenConfig = [
   {
     name: 'Home',
     component: HomeScreen,
+  },
+  {
+    name: 'DropoffOffers',
+    component: DropoffOffersScreen,
+    options: { presentation: 'transparentModal', animation: 'fade' },
   },
   {
     name: 'Monetization',
@@ -469,7 +475,7 @@ const PostOnboardingFlow = () => {
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
       ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.PurchaseDropOffFlow,
+      ProductFlow.PurchaseDropOffFlow, //TODO:==> update this
       ProductFlow.PurchaseFlow,
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
