@@ -3020,6 +3020,11 @@ const PostOnboardingFlow = () => {
         );
         const lastReadTime = chatroomUser?.lastReadTime ?? 0;
 
+        const createdAt = chatroom?.createdOn ?? 0;
+        const expireAfter = chatroom?.expireAfter;
+        const expiryAt = expireAfter ?? createdAt + constants.MS_IN_TWO_DAYS;
+        const msLeft = expiryAt - Date.now();
+
         if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
           continue;
 
@@ -3029,7 +3034,8 @@ const PostOnboardingFlow = () => {
             lastMessageDetails.senderId !== user?.userId) ||
             lastReadTime === 0) &&
           !chatroom.isClosed &&
-          chatroom.invisibleToUserIds?.length === 0
+          chatroom.invisibleToUserIds?.length === 0 &&
+          msLeft > 0
         ) {
           if (archivedList?.includes(user?.userId ?? 0)) {
             isArchiveUnread = true;

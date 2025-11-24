@@ -442,6 +442,7 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
         resultAvailableSemaphore.signal()
         
         // Update progress tracker
+
         progressTracker?.incrementProcessed(success: result.success)
         
         // Emit progress if needed

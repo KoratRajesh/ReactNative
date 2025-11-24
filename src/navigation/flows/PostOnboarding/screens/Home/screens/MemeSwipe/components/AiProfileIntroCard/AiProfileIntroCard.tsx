@@ -1,14 +1,15 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, View } from 'react-native';
 import { PrimaryButton, StyledText } from '@components';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useRef } from 'react';
+
 import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationProp } from '../../types';
-import { useNavigation } from '@react-navigation/native';
 import styles from './styles';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
 
 const duration = 3000;
 
@@ -20,7 +21,7 @@ const AiProfileIntroCard = ({ isFirstCard }: Props) => {
   const title = 'Improve your bio & photo with Schmooze AI';
   const aiText =
     userDetails?.gender === 'Male'
-      ? 'GET 3X MORE PROFILE VIEW'
+      ? 'GET 3X MORE PROFILE VIEWS'
       : 'GET 3X BETTER MATCHES';
 
   const onPaymentSuccess = useCallback(

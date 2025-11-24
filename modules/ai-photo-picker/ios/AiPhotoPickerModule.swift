@@ -54,6 +54,10 @@ public class AiPhotoPickerModule: Module {
     AsyncFunction("clearObjectBoxDatabase") {
         mobileFaceNet.clearObjectBoxDatabase()
     }
+    Function("downloadModel") {  (forceDownload: Bool) -> Void in
+      // mobileFaceNet.downloadModel()
+      return 
+    }
 
   }
 }

@@ -1,30 +1,14 @@
-import { CallIcon, MikeIcon, MikeOff, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
-import { colors, dimensions } from '@foundation';
-import { useAIBotV2Personas } from '@hooks';
-import { useSound } from '@hooks/useSound';
-import { AnalyticsManager, EventEnum } from '@managers';
-import NetInfo from '@react-native-community/netinfo';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { primitiveStorage } from '@storage';
-import { Audio } from 'expo-av';
-import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   AppState,
   AppStateStatus,
   Linking,
+  Modal,
   Platform,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TwoLineStreamingText } from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CALL_ENDED_FEEDBACK_TOAST_EVENT,
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
@@ -32,8 +16,33 @@ import {
   RECENTLY_CALLED_KEY,
   SPEAKING_LOTTIE,
 } from './constants';
-import { styles } from './styles';
+import { CallIcon, MikeIcon, MikeOff, StyledText } from '@components';
+import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useEndAIBotCallMutation,
+  useStartAIBotCallMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
 import { AIBotV2StackParamList } from './types';
+import AnimatedLottieView from 'lottie-react-native';
+import { Audio } from 'expo-av';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import { LinearGradient } from 'expo-linear-gradient';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import NetInfo from '@react-native-community/netinfo';
+import { TwoLineStreamingText } from './components';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSound } from '@hooks/useSound';
+
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -99,6 +108,18 @@ const CallScreenContent = () => {
   const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
+  const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
+    useState(false);
+
+  // const [language, setLanguage] = useState<string | null>(null);
+  const { data: userData } = useUserDetailsQuery({});
+  const { mutate: startCallMutation } = useStartAIBotCallMutation({});
+  const { mutate: endCallMutation } = useEndAIBotCallMutation({});
+
   const fullMessageRef = useRef('');
   const chunkIndexRef = useRef(0);
   const isDisplayingChunksRef = useRef(false);
@@ -157,16 +178,34 @@ const CallScreenContent = () => {
     displayChunk(0);
   }, []);
 
-  const onConnect = useCallback((props: { conversationId: string }) => {
-    console.log('>>Connected to conversation:', props.conversationId);
-    setIsMicMuted(false);
-  }, []);
+  const onConnect = useCallback(
+    (props: { conversationId: string }) => {
+      console.log('>>Connected to conversation:', props.conversationId);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.CallConversationId,
+        props.conversationId
+      );
+      startCallMutation({
+        conversation_id: props.conversationId,
+        persona_id: selectedAgent?.personaId ?? 0,
+      });
+
+      setIsMicMuted(false);
+    },
+    [selectedAgent?.personaId, startCallMutation]
+  );
 
   const onDisconnect = useCallback(() => {
     console.log('>>Disconnected from conversation');
     sessionStarted = false;
+    endCallMutation({
+      conversation_id:
+        primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ??
+        '',
+      persona_id: selectedAgent?.personaId ?? 0,
+    });
     setIsMicMuted(false);
-  }, []);
+  }, [endCallMutation, selectedAgent?.personaId]);
   const onMessage = useCallback(
     (props: { message: string; source: 'user' | 'ai' }) => {
       if (props.source === 'ai') {
@@ -317,8 +356,17 @@ const CallScreenContent = () => {
         }
         if (finalStatus === 'granted') {
           sessionStarted = true;
+          // if (!language) {
+          //   setIsLanguageSelectionModalVisible(true);
+          //   sessionStarted = false;
+          //   return;
+          // }
           await conversation.startSession({
             agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+            userId: userData?.userId?.toString() ?? '',
+            // dynamicVariables: {
+            // language: language,
+            // },
           });
           AnalyticsManager.logEvent({
             eventType: EventEnum.AIBotV2,
@@ -378,6 +426,7 @@ const CallScreenContent = () => {
         requestMicrophonePermission();
       } else {
         sessionStarted = false;
+        console.log('>>Disconnecting call in requestMicrophonePermission');
         conversation.endSession();
       }
     }, 1000);
@@ -386,8 +435,14 @@ const CallScreenContent = () => {
         clearTimeout(sessionStartedRef.current);
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isInternetReachable]);
+  }, [
+    conversation,
+    isInternetReachable,
+    navigation,
+    selectedAgent?.personaId,
+    selectedAgent.voiceAgentDetails?.voiceAgentId,
+    userData?.userId,
+  ]);
 
   useEffect(() => {
     const prevAppState = prevAppStateRef.current;
@@ -395,22 +450,76 @@ const CallScreenContent = () => {
       prevAppState !== 'active' && appState === 'active';
 
     if (isTransitioningToActive) {
+      if (backgroundTimeoutRef.current) {
+        clearTimeout(backgroundTimeoutRef.current);
+        backgroundTimeoutRef.current = null;
+      }
       conversation.setMicMuted(false);
-      conversation.startSession({
-        agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-      });
+      if (!sessionStarted) {
+        // if (!language) {
+        //   setIsLanguageSelectionModalVisible(true);
+        //   return;
+        // }
+        conversation.startSession({
+          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+          userId: userData?.userId?.toString() ?? '',
+          // dynamicVariables: {
+          // language: language,
+          // },
+        });
+      }
     } else if (appState !== 'active') {
       conversation.setMicMuted(true);
-      conversation.endSession();
+      // conversation.endSession();
+      conversation.sendUserMessage('stop talking');
+      // Start 30-second timeout to stop agent and disconnect if user doesn't come back
+      backgroundTimeoutRef.current = setTimeout(() => {
+        // Stop the agent from talking
+        conversation.sendUserMessage('stop talking');
+        // Disconnect the call
+        console.log('>>Disconnecting call in timeout');
+        endCallMutation({
+          conversation_id:
+            primitiveStorage.getString(
+              MetaInfoStorageKeys.CallConversationId
+            ) ?? '',
+          persona_id: selectedAgent?.personaId ?? 0,
+        });
+        conversation.endSession();
+
+        conversation.startSession({
+          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+          userId: userData?.userId?.toString() ?? '',
+          dynamicVariables: {
+            // language: language ?? '',
+          },
+        });
+
+        backgroundTimeoutRef.current = null;
+      }, 30000); //
     }
 
     prevAppStateRef.current = appState;
-  }, [appState, conversation, selectedAgent?.voiceAgentDetails?.voiceAgentId]);
+    return () => {
+      if (backgroundTimeoutRef.current) {
+        clearTimeout(backgroundTimeoutRef.current);
+        backgroundTimeoutRef.current = null;
+      }
+    };
+  }, [
+    appState,
+    conversation,
+    endCallMutation,
+    selectedAgent?.personaId,
+    selectedAgent?.voiceAgentDetails?.voiceAgentId,
+    userData?.userId,
+  ]);
   const handleCleanupBeforeRemove = useCallback(async () => {
     try {
       if (subtitleTimeoutRef.current) {
         clearTimeout(subtitleTimeoutRef.current);
       }
+      console.log('>>Disconnecting call in handleCleanupBeforeRemove');
       conversation.endSession();
       if (isConnectedAtleastOnceRef.current) {
         EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
@@ -632,6 +741,15 @@ const CallScreenContent = () => {
           </TouchableOpacity>
         </View>
       </View>
+      <Modal transparent visible={isLanguageSelectionModalVisible}>
+        <LanguageSelectionModal
+          onSelectLanguage={(language) => {
+            // setLanguage(language);
+            console.log('=> language =>', language);
+            setIsLanguageSelectionModalVisible(false);
+          }}
+        />
+      </Modal>
     </LinearGradient>
   );
 };

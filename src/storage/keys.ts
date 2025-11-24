@@ -99,4 +99,5 @@ export enum MetaInfoStorageKeys {
   UpdateImageData = 'meta.UpdateImageData',
   AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
   MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
+  CallConversationId = 'meta.CallConversationId',
 }
