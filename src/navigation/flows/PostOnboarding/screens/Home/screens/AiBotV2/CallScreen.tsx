@@ -3,13 +3,13 @@ import FastImage from '@d11/react-native-fast-image';
 import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
 import { colors, dimensions } from '@foundation';
 import { useAIBotV2Personas } from '@hooks';
-import { useSound } from '@hooks/useSound';
+// import { useSound } from '@hooks/useSound';
 import { AnalyticsManager, EventEnum } from '@managers';
 import NetInfo from '@react-native-community/netinfo';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { primitiveStorage } from '@storage';
-import { Audio } from 'expo-av';
+// import { Audio } from 'expo-av';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -110,7 +110,7 @@ const CallScreenContent = () => {
   const selectedAgent = personaScreenData[selectedAgentIndex];
   const hasShownAlert = useRef(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
-  const { play, stop } = useSound({ enabled: isInternetReachable });
+  // const { play, stop } = useSound({ enabled: isInternetReachable });
   const handleAgentMessage = useCallback((fullText: string) => {
     if (subtitleTimeoutRef.current) {
       clearTimeout(subtitleTimeoutRef.current);
@@ -219,16 +219,16 @@ const CallScreenContent = () => {
       status: 'disconnected' | 'connecting' | 'connected' | 'disconnecting';
     }) => {
       if (prop.status === 'connecting') {
-        play(ringingSound);
+        // play(ringingSound);
       } else if (prop.status === 'connected') {
         // stop().then(() => {
         //   play(connectedSound);
         // });
       } else if (prop.status === 'disconnected') {
-        isConnectedAtleastOnceRef.current && play(disconnectedSound);
+        // isConnectedAtleastOnceRef.current && play(disconnectedSound);
       }
     },
-    [play]
+    []
   );
 
   const onCanSendFeedbackChange = useCallback(
@@ -278,9 +278,9 @@ const CallScreenContent = () => {
   useEffect(() => {
     if (conversation.status === 'connected') {
       if (!isConnectedSoundPlayedRef.current) {
-        stop().then(() => {
-          play(connectedSound);
-        });
+        // stop().then(() => {
+        //   play(connectedSound);
+        // });
         isConnectedSoundPlayedRef.current = true;
         AnalyticsManager.logEvent({
           eventType: EventEnum.AIBotV2,
@@ -294,10 +294,8 @@ const CallScreenContent = () => {
     }
   }, [
     conversation.status,
-    play,
     selectedAgent?.personaId,
     selectedAgent.voiceAgentDetails?.voiceAgentId,
-    stop,
   ]);
 
   useEffect(() => {
@@ -308,32 +306,21 @@ const CallScreenContent = () => {
 
     const requestMicrophonePermission = async () => {
       try {
-        const { status: existingStatus, canAskAgain } =
-          await Audio.getPermissionsAsync();
-        let finalStatus = existingStatus;
-        if (finalStatus !== 'granted' && canAskAgain) {
-          const requestedStatus = await Audio.requestPermissionsAsync();
-          finalStatus = requestedStatus.status;
-        }
-        if (finalStatus === 'granted') {
-          sessionStarted = true;
-          await conversation.startSession({
-            agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-          });
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.AIBotV2,
-            eventName: 'Microphone permission granted',
-            properties: {
-              persona_id: selectedAgent?.personaId ?? '',
-              voice_agent_id:
-                selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
-            },
-          });
-        } else {
-          if (!hasShownAlert.current) {
-            hasShownAlert.current = true;
-            showPermissionDeniedAlert();
-          }
+        sessionStarted = true;
+        await conversation.startSession({
+          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+        });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIBotV2,
+          eventName: 'Microphone permission granted',
+          properties: {
+            persona_id: selectedAgent?.personaId ?? '',
+            voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+          },
+        });
+        if (!hasShownAlert.current) {
+          hasShownAlert.current = true;
+          showPermissionDeniedAlert();
         }
       } catch (error) {
         console.error('Error requesting microphone permission:', error);
@@ -343,6 +330,7 @@ const CallScreenContent = () => {
     };
 
     const showPermissionDeniedAlert = () => {
+      return;
       Alert.alert(
         'Microphone access required',
         'You must enable microphone access in your settings for voice recognition features',
@@ -421,7 +409,7 @@ const CallScreenContent = () => {
           Date.now()
         );
       }
-      stop();
+      // stop();
       AnalyticsManager.logEvent({
         eventType: EventEnum.AIBotV2,
         eventName: 'Disconnect Call',
@@ -439,7 +427,7 @@ const CallScreenContent = () => {
     }
   }, [
     conversation,
-    stop,
+    // stop,
     selectedAgent?.personaId,
     selectedAgent.voiceAgentDetails?.voiceAgentId,
   ]);

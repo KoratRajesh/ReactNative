@@ -49,9 +49,15 @@ pod 'WebEngage'
 
   
 
-  pod 'simdjson', path: File.join(File.dirname(`node --print "require.resolve('@nozbe/simdjson/package.json')"`)), :modular_headers => true 
+  pod 'simdjson', path: '../node_modules/@nozbe/simdjson', :modular_headers => true 
 
   post_install do |installer|
+    system("chmod -R u+w Pods/RCT-Folly")
+    Dir.glob("Pods/RCT-Folly/folly/Portability.h").each do |file|
+      text = File.read(file)
+      new_contents = text.gsub('#define FOLLY_HAS_COROUTINES 1', '#define FOLLY_HAS_COROUTINES 0')
+      File.open(file, "w") { |file| file.puts new_contents }
+    end
     react_native_post_install(
       installer,
       config[:reactNativePath],
