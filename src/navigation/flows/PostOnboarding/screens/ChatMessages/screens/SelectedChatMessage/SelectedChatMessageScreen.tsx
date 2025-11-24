@@ -56,7 +56,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const menuDebounceRef = useRef<ReturnType<typeof setTimeout>>(null);
   const [menuOpacity, setMenuOpacity] = useState<number>(0);
   const [menuHeight, setMenuHeight] = useState<number>(0);
-  const screenHeight = Dimensions.get('screen').height;
+  const screenHeight = Dimensions.get('window').height;
   const isSentBySelf = message.senderId === data.userId;
   const senderName = isSentBySelf ? '' : otherUserName;
   const { top, bottom } = useSafeAreaInsets();
