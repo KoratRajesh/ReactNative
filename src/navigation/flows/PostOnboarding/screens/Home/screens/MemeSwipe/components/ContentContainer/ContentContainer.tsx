@@ -60,10 +60,11 @@ const ContentContainer = ({
   const checkedForStoragePendingMatch = useRef(false);
   const { mutateAsync } = useInitDataMutation();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const { data: pendingMatchData } = usePendingMatches({
-    select: (data) => data.pendingMatchList,
-    enabled: false,
-  });
+  const { data: pendingMatchData, refetch: refetchPendingMatchData } =
+    usePendingMatches({
+      select: (data) => data.pendingMatchList,
+      enabled: false,
+    });
   const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
     if (!data || !data.list) return [];
@@ -252,7 +253,6 @@ const ContentContainer = ({
       if (dataList?.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
-
       if (
         getCanFetchMoreMatches(
           MemeSwipeCountManager.swipeCount + 1,
@@ -263,10 +263,7 @@ const ContentContainer = ({
           eventType: EventEnum.MemeFeed,
           eventName: 'Match Condition Hit',
         });
-        queryClient.invalidateQueries({
-          exact: true,
-          queryKey: QueryKeyGenerator.PendingMatches(),
-        });
+        refetchPendingMatchData();
       }
 
       MemeSwipeCountManager.increment();
