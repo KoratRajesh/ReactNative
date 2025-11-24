@@ -1,13 +1,13 @@
-import { Suspense, useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, Pressable } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { Show, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
+import React, { Suspense, useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Pressable } from 'react-native';
 
 import styles from './styles';
 
-import type { Props } from './types';
 import { dimensions } from '@foundation';
+import type { Props } from './types';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const anim = useRef(new Animated.Value(1));
@@ -77,4 +77,4 @@ const Icon = () => {
   );
 };
 
-export default HeaderProfileButton;
+export default React.memo(HeaderProfileButton);

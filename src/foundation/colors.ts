@@ -36,6 +36,7 @@ const colors = {
     modalBackground: '#000000B3',
     greyish: '#C0D8E7',
     lightGreyish: '#D8ECF8',
+    lightBlue: '#DEEEFE',
     greenOpaque: '#EBFFAF14',
     iconGreyBackground: '#C9E6FA1F',
   },

@@ -30,6 +30,7 @@ import {
   useSendPoke,
   useUserDetailsQuery,
   useViewProfileMutation,
+  useWidgetEventsMutation,
 } from '@hooks';
 import {
   BackWithShaftIcon,
@@ -52,6 +53,7 @@ import type {
   MatchReaction,
   PurchasableGroupTypes,
 } from '@types';
+
 import type { MatchWidget, Props } from './types';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -91,6 +93,7 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { EVENT_NAME } from '@api/utils';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -433,6 +436,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+  const { mutate: widgetEventsMutations } = useWidgetEventsMutation({});
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -440,6 +444,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         nextAppState === 'background'
       ) {
         backgroundStartTime.current = Date.now();
+        if (isNormalMatchRecRef.current) {
+          widgetEventsMutations({
+            eventName: EVENT_NAME.PROFILE_RECOMMENDATION_DROPOFF,
+          });
+        }
       }
       if (
         appState.current === 'background' &&
@@ -460,7 +469,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, [totalBackgroundTime]);
+  }, [totalBackgroundTime, widgetEventsMutations]);
 
   const shouldNudgeToVerify = useMemo(() => {
     return (
@@ -1793,7 +1802,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     route.params?.showPopularModal,
     shortcutProfile,
   ]);
-
+  const isNormalMatchRecRef = useRef(false);
   const onPressSuperlikeFromShortcut = useCallback(() => {
     if (superLikeCount > 0) {
       reactToMatch('superlike');
@@ -1899,6 +1908,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     } else if (matchProfileData) {
       logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
+      isNormalMatchRecRef.current = true;
     }
   }, [
     matchProfileData,
