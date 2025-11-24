@@ -63,7 +63,9 @@ const ContentContainer = ({
   const { data: pendingMatchData, refetch: refetchPendingMatchData } =
     usePendingMatches({
       select: (data) => data.pendingMatchList,
-      enabled: false,
+      enabled: Boolean(
+        primitiveStorage.getString(MetaInfoStorageKeys.MatchRecData)
+      ),
     });
   const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
