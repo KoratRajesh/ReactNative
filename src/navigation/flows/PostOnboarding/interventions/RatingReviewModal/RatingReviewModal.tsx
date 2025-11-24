@@ -76,12 +76,12 @@ const RatingReviewModal = ({
   });
 
   const onRateSchmooze = () => {
-    console.log('===>');
     Linking.openURL(
       Platform.OS === 'ios'
-        ? 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
+        ? 'https://apps.apple.com/app/id1551217274?action=write-review'
         : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'
     );
+    onDismiss();
   };
 
   const onSubmit = () => {
