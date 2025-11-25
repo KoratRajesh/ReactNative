@@ -298,15 +298,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   //   [index, route.params.otherUserId, selectedPlans]
   // );
 
-  const currentUserId = localMatchData?.otherUserProfile?.userId ?? 0;
-  const { reportDropOff, setUserMeta, isEligible } =
+  const currentUserId = localMatchData?.otherUserProfile?.userId;
+  const { reportProfileVisited, reportDropOff, isEligible } =
     useAbandonedCartOffers(currentUserId);
 
   useEffect(() => {
     if (currentUserId) {
-      setUserMeta({ userId: currentUserId });
+      reportProfileVisited(currentUserId);
     }
-  }, [setUserMeta, currentUserId]);
+  }, [reportProfileVisited, currentUserId]);
 
   const openDropOffOffers = useCallback(() => {
     navigation.navigate('DropoffOffers', {
@@ -317,29 +317,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [navigation]);
 
-  const openDropOff = useRef(false);
-  useEffect(() => {
-    console.log('=====>>!!!');
-    if (openDropOff.current) return;
-    openDropOff.current = true;
-    openDropOffOffers();
-  }, [openDropOffOffers]);
-
   const userDropOff = useCallback(
     (type: PurchasableGroupTypes | '') => {
       console.log('=====>>', type);
       if (type !== '') {
-        reportDropOff(type, {
+        reportDropOff('SUPERLIKE', { flow: 'u1_profile_rec' });
+        const { eligible, reason } = isEligible('SUPERLIKE', {
           flow: 'u1_profile_rec',
-          action: 'opened_only',
-          profileId: currentUserId,
         });
-        const eligible = isEligible('SUPERLIKE');
-        console.log('=====>>>>@@@@', eligible);
-        // if (eligible) openDropOffOffers();
+        console.log('=====>>>', reason);
+        if (eligible) {
+          openDropOffOffers();
+        }
       }
     },
-    [currentUserId, isEligible, reportDropOff]
+    [isEligible, openDropOffOffers, reportDropOff]
   );
 
   const onPaymentSuccess = useCallback(
