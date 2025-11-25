@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -16,7 +18,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { HighlightedText, PrimaryButton, StyledText } from '@components';
+import { HighlightedText, PrimaryButton, Show, StyledText } from '@components';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
@@ -25,6 +27,7 @@ import {
 import { colors } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useAppAssets,
   useFetchSingleFlowProducts,
   useOfferLimitMutation,
   usePurchaseDropOffMutation,
@@ -52,7 +55,7 @@ import styles from './styles';
 import { PurchasableGroupTypes } from '@types';
 
 const DropoffOffersScreen = ({ navigation, route }: Props) => {
-  //TODO:==> update this
+  const { groupType, matchId, showSurpeise, source } = route.params;
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowCompliment,
   });
@@ -76,11 +79,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts?.abExperiment]);
 
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
-
   const firstTimeRef = useRef(true);
-
-  // Reference to the success animation
-  // const successLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the error animation
   const errorLottieRef = useRef<AnimatedLottieView>(null);
@@ -108,32 +107,37 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  // const closeSuccessModal = useCallback(
-  //   () => setSuccessModalVisivle(false),
-  //   []
-  // );
-  console.log(successModalVisivle);
   const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
     useState(false);
-  // const openSuccessWithInfoModal = useCallback(
-  //   () => setSuccessWithInfoModalVisible(true),
-  //   []
-  // );
-  const closeSuccessWithInfoModal = useCallback(
-    () => setSuccessWithInfoModalVisible(false),
-    []
-  );
-
   const onPressSuccessModalActionButton = () => {
-    closeSuccessWithInfoModal();
+    setSuccessWithInfoModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
     }, 200);
   };
+
+  const hapticFire = useRef(false);
+  useEffect(() => {
+    if (hapticFire.current) return;
+    hapticFire.current = true;
+    setTimeout(() => {
+      if (Platform.OS === 'ios') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } else {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      }
+    }, 100);
+  }, []);
+
+  useEffect(() => {
+    if (showSurpeise) {
+      setTimeout(() => {
+        surpriseRef.current?.play();
+      }, 800);
+    }
+  }, [showSurpeise]);
 
   const baseplans = useMemo(() => {
     return purchaseProducts?.productDetails ?? [];
@@ -145,13 +149,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         setSelectedBasePlan(baseplan);
         const { label } = generatePlanLabelInfoForFlow(
           baseplan,
-          route.params.groupType !== 'SUBSCRIPTION',
-          route.params.groupType
+          groupType !== 'SUBSCRIPTION',
+          groupType
         );
         setButtonLabel(label);
       }
     },
-    [route.params.groupType]
+    [groupType]
   );
 
   const handleInitialSelection = useCallback(() => {
@@ -176,13 +180,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const markOfferLimit = useCallback(async () => {
-    if (route.params.matchId > 0) {
+    if (matchId > 0) {
       await markOfferAsReadMutation({
         offer_group_name: 'PREMIUM_OFFERS',
-        matchId: route.params.matchId,
+        matchId: matchId,
       });
     }
-  }, [markOfferAsReadMutation, route.params.matchId]);
+  }, [markOfferAsReadMutation, matchId]);
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -192,36 +196,44 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         properties: properties
           ? {
               ...properties,
-              source: route.params.source,
+              source: source,
               price: selectedBasePlan?.price ?? 0,
             }
           : {
-              source: route.params.source,
+              source: source,
               price: selectedBasePlan?.price ?? 0,
             },
       });
     },
-    [route.params.source, selectedBasePlan?.price]
+    [source, selectedBasePlan?.price]
   );
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
+      const commonProps = {
+        screen,
+        source: source,
+        // offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        // gratification_visible: groupTypeChatCount > 0,
+        // match_count: groupTypeChatCount,
+        price: selectedBasePlan?.price ?? 0,
+      };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PremiumOfferScreen,
         eventName,
-        properties: properties
-          ? {
-              source: route.params.source,
-              price: selectedBasePlan?.price ?? 0,
-              ...properties,
-            }
-          : {
-              price: selectedBasePlan?.price ?? 0,
-              source: route.params.source,
-            },
+        properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [route.params.source, selectedBasePlan?.price]
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      selectedBasePlan?.price,
+      source,
+    ]
   );
 
   // const onClickPlan = useCallback(
@@ -394,17 +406,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     },
     [debouncedDropOff, logErrorEvents, stopLoading]
   );
-  // const onSuccessAnimationFinish = () => {
-  //   closeSuccessModal();
-  //   navigateToPrevScreen();
-  // };
 
   const onSuccess = useCallback(async () => {
     purchasedRef.current = true;
-
     stopLoading();
-    openSuccessModal();
-  }, [openSuccessModal, stopLoading]);
+    setSuccessWithInfoModalVisible(true);
+  }, [stopLoading]);
 
   useEffect(() => {
     if (purchaseProducts) {
@@ -512,24 +519,28 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     handleInitialSelection();
   }, [handleInitialSelection]);
 
-  // const mappedGroupType =
-  //   route.params.groupType === 'SUPERLIKE' ? 'SUPERVIBE' : 'COMPLIMENT';
-  // const LABELS: Record<string, string> = {
-  //   COMPLIMENT: 'Compliment',
-  //   SUPERLIKE: 'Supervibe',
-  //   SUPERVIBE: 'Supervibe',
-  // };
-  // const getLabel = (groupType: string) => LABELS[groupType] ?? groupType;
-  // const screenTypeInfo = selectedBasePlan?.items.find(
-  //   (item) => item.name === mappedGroupType
-  // );
-  // const label = getLabel(route.params.groupType);
-
-  const highlightedWords = ['Supervibes', 'Compliment'];
+  const highlightedWords = [];
   const title =
-    route.params.groupType === 'SUPERLIKE'
-      ? `Get Supervibes and send one to her!`
-      : 'Send a Compliment to make an impression';
+    groupType === 'SUPERLIKE'
+      ? `LIMITED OFFER: Get it now or miss out! `
+      : groupType === 'POKE'
+      ? 'Low prices ⬇️ High match chances ⬆️'
+      : groupType === 'SHORTCUT_PROFILE'
+      ? 'Grab this offer to see more profiles instantly'
+      : groupType === 'TWO_X_MEMES'
+      ? 'We made it easier to see more profiles'
+      : 'We want you to impress her!';
+
+  const lottieAnimation =
+    groupType === 'SUPERLIKE'
+      ? require('@lottie/common/supervibe-drop-off.json')
+      : groupType === 'POKE'
+      ? require('@lottie/common/poke-drop-off.json')
+      : groupType === 'SHORTCUT_PROFILE'
+      ? require('@lottie/common/shortcut-drop-off.json')
+      : groupType === 'TWO_X_MEMES'
+      ? require('@lottie/common/twoX-meme-drop-off.json')
+      : require('@lottie/common/compliment-drop-off.json');
 
   const surpriseAnimationFinishRef = useRef(false);
   const onTapOutside = () => {
@@ -544,22 +555,51 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
   const flip = useSharedValue(0); // 0 = front, 1 = back
   const duration = 600;
-
   // If flag is false => immediately show back card
   useEffect(() => {
-    if (!route.params.showSurpeise) {
+    if (!showSurpeise) {
       surpriseAnimationFinishRef.current = true;
-      flip.value = 1; // instantly show Card 2
-    }
-  }, [flip, route.params.showSurpeise]);
-
-  const flipCard = () => {
-    flip.value = withTiming(flip.value === 0 ? 1 : 0, { duration });
-    setTimeout(() => {
+      flip.value = 1;
       introLottieRef.current?.play();
-      surpriseAnimationFinishRef.current = true;
-    }, 600);
+    }
+  }, [flip, showSurpeise]);
+
+  const onAnimationFinish = () => {
+    setTimeout(() => {
+      flip.value = withTiming(flip.value === 0 ? 1 : 0, { duration });
+      setTimeout(() => {
+        console.log('=====>>>!!!!');
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy); //ios me medium
+        introLottieRef.current?.play();
+        surpriseAnimationFinishRef.current = true;
+      }, 600);
+    }, 750);
   };
+
+  const backPointer = useDerivedValue(() =>
+    flip.value === 1 ? 'auto' : 'none'
+  );
+  const frontPointer = useDerivedValue(() =>
+    flip.value === 0 ? 'auto' : 'none'
+  );
+  const frontStyle = useAnimatedStyle(() => {
+    const rotateY = interpolate(flip.value, [0, 1], [0, -180]);
+    const opacity = interpolate(flip.value, [0, 0.5, 1], [1, 0, 0]);
+    return {
+      transform: [{ rotateY: `${rotateY}deg` }],
+      opacity,
+      pointerEvents: frontPointer.value,
+    };
+  });
+  const backStyle = useAnimatedStyle(() => {
+    const rotateY = interpolate(flip.value, [0, 1], [-180, -360]);
+    const opacity = interpolate(flip.value, [0, 0.5, 1], [0, 0, 1]);
+    return {
+      transform: [{ rotateY: `${rotateY}deg` }],
+      opacity,
+      pointerEvents: backPointer.value,
+    };
+  });
 
   const onPressCard = (plan: ProductDetails) => {
     if (loading) return;
@@ -598,124 +638,196 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     );
   });
 
-  const onAnimationFinish = () => {
-    flipCard();
+  const { data: lotties } = useAppAssets({
+    select: (data) => ({
+      blueShimmer: data.lotties['blue-shimmer'],
+    }),
+  });
+
+  const [shimmerCount, setShimmerCount] = useState(0);
+  const onFinishButtonShimmer = () => {
+    console.log('=======>>>>');
+    if (shimmerCount < 2) {
+      setShimmerCount(shimmerCount + 1);
+    }
   };
-  const backPointer = useDerivedValue(() =>
-    flip.value === 1 ? 'auto' : 'none'
+
+  const blueShimmerRef = useRef<AnimatedLottieView>(null);
+  // const { data } = useUserDetailsQuery();
+  const imageUrl =
+    'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_bc7c595d-765a-4d3d-9e91-65c7fec6d2df.jpg';
+  // (data && data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '') ?? '';
+
+  const onPressBuyButton = () => {};
+
+  //FLIP LOGIC
+  //1.POKE -- PER WEEK 1
+  //2.SHORTCUT -- PER WEEK 1
+  //=======================//
+  //DO-D10 (A/B Testing)
+  //1.POKE -- WHATEVER PLAN IS SHOW ONCE IN WEEK
+  //2.SHORTCUT -- WHATEVER PLAN IS SHOW ONCE IN WEEK
+  //=======================//
+  //KEEP IN MIND
+  //1. NEVER SHOW TWICE IN A DAY
+  //HEIGH DYNAMIC BASED ON PLAN UI 1/MILTI
+
+  const singlePlanView = (
+    <Animated.View style={[styles.singlePlanWrapper, backStyle]}>
+      <LinearGradient
+        colors={['#000000', '#0A273D']}
+        style={styles.singlePlanGradient}
+      />
+      <View style={styles.raysWrap}>
+        <FastImage
+          resizeMode="cover"
+          source={require('@images/common/rays-veritcally.webp')}
+          style={styles.raysImageWrap}
+        />
+      </View>
+      <View style={styles.userPicWithPrice}>
+        <FastImage
+          style={styles.profileImage}
+          source={{
+            uri: imageUrl,
+          }}
+        />
+        <View style={styles.singlePlanTag}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/common/single-plan-ticket.webp')}
+            style={styles.singlePlanTicket}
+          />
+          <StyledText style={styles.justText} variant="h3">
+            JUST
+          </StyledText>
+          <StyledText style={styles.justPrice} variant="h3">
+            ₹29
+          </StyledText>
+        </View>
+      </View>
+      <HighlightedText
+        color={colors.background.tidalGreen}
+        colorVariant="b-ultra"
+        coloredWords={['Compliment']}
+        normalColor={colors.typography.tDisabled}
+        style={styles.infoText}
+        text={'Get 1 Compliment and be seen first by <Aashi>!'}
+        variant="b-ultra"
+      />
+      <View style={styles.singlePlanBottom}>
+        <PrimaryButton
+          label={'Get 1 Compliment for ₹29'}
+          variant="white"
+          onPress={onPressBuyButton}
+        />
+        <AnimatedLottieView
+          ref={blueShimmerRef}
+          // autoPlay={shimmerCount === 0}
+          resizeMode="cover"
+          source={{ uri: lotties?.blueShimmer ?? '' }}
+          speed={0.3}
+          style={styles.shimmarlottie}
+          onAnimationFinish={onFinishButtonShimmer}
+        />
+      </View>
+      <View style={styles.specialOfferTag}>
+        <StyledText style={styles.specialOfferText} variant="c1-m">
+          SPECIAL OFFER FOR YOU!
+        </StyledText>
+      </View>
+    </Animated.View>
   );
 
-  const frontPointer = useDerivedValue(() =>
-    flip.value === 0 ? 'auto' : 'none'
-  );
-
-  const frontStyle = useAnimatedStyle(() => {
-    const rotateY = interpolate(flip.value, [0, 1], [0, 180]);
-    const opacity = interpolate(flip.value, [0, 0.5, 1], [1, 0, 0]);
-    return {
-      transform: [{ rotateY: `${rotateY}deg` }],
-      opacity,
-      pointerEvents: frontPointer.value, // 👈 IMPORTANT
-    };
-  });
-
-  const backStyle = useAnimatedStyle(() => {
-    const rotateY = interpolate(flip.value, [0, 1], [180, 360]);
-    const opacity = interpolate(flip.value, [0, 0.5, 1], [0, 0, 1]);
-
-    return {
-      transform: [{ rotateY: `${rotateY}deg` }],
-      opacity,
-      pointerEvents: backPointer.value, // 👈 IMPORTANT
-    };
-  });
-
-  // const frontStyle = useAnimatedStyle(() => {
-  //   const rotateY = interpolate(flip.value, [0, 1], [0, 180]);
-  //   const opacity = interpolate(flip.value, [0, 0.5, 1], [1, 0, 0]);
-  //   return {
-  //     transform: [{ rotateY: `${rotateY}deg` }],
-  //     opacity,
-  //   };
-  // });
-
-  // const backStyle = useAnimatedStyle(() => {
-  //   const rotateY = interpolate(flip.value, [0, 1], [180, 360]);
-  //   const opacity = interpolate(flip.value, [0, 0.5, 1], [0, 0, 1]);
-  //   return {
-  //     transform: [{ rotateY: `${rotateY}deg` }],
-  //     opacity,
-  //   };
-  // });
+  const showSinglePlan = true;
+  useEffect(() => {
+    blueShimmerRef.current?.play();
+  }, []);
 
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgOverelay} onPress={onTapOutside} />
-      <Animated.View style={[styles.innerWrapper, backStyle]}>
-        <View style={styles.headerView}>
-          <FastImage
-            resizeMode="cover"
-            source={require('@assets/images/common/tmp1.webp')}
-            style={styles.headerBgImage}
-          />
-          <AnimatedLottieView
-            ref={introLottieRef}
-            autoPlay={false}
-            cacheComposition={false}
-            loop={false}
-            source={require('@lottie/Onboarding/sparkles.json')}
-            style={styles.introLottie}
-          />
-          <FastImage
-            resizeMode="cover"
-            source={require('@assets/images/common/tmp2.webp')}
-            style={styles.headerBgImage}
-          />
-          <FastImage
-            resizeMode="contain"
-            source={require('@assets/images/common/tmp3.webp')}
-            style={styles.offImage}
-          />
-        </View>
-        <View style={styles.bottomWrapper}>
-          <HighlightedText
-            exactMatch
-            color={colors.primary.blueShadesBlue_4}
-            coloredWords={highlightedWords}
-            style={styles.text}
-            text={title}
-          />
-          <View style={styles.plansWrap}>{renderedProducts}</View>
-          <View style={styles.buttonWrapper}>
-            <PrimaryButton
-              isDisabled={loading || selectedBasePlan?.isDisabled}
-              isLoading={loading}
-              label={buttonLabel}
-              onPress={onPressPurchase}
+      <Show fallback={singlePlanView} when={showSinglePlan}>
+        <Animated.View style={[styles.innerWrapper, backStyle]}>
+          <View style={styles.headerView}>
+            <LinearGradient
+              colors={['#5595C0', '#9AC4E0', '#C9E6FA']}
+              style={styles.gradient}
+            />
+            <FastImage
+              resizeMode="cover"
+              source={require('@assets/images/common/tmp2.webp')}
+              style={styles.headerBgImage}
+            />
+            <View style={styles.unlockAnimationWrap}>
+              <AnimatedLottieView
+                ref={introLottieRef}
+                autoPlay={false}
+                cacheComposition={false}
+                loop={false}
+                source={lottieAnimation}
+                speed={1.2}
+                style={[
+                  styles.introLottie,
+                  groupType === 'COMPLIMENT' && { left: 0 - 20 },
+                ]}
+              />
+            </View>
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/common/tmp3.webp')}
+              style={styles.offImage}
             />
           </View>
-        </View>
-      </Animated.View>
+          <View style={styles.bottomWrapper}>
+            <HighlightedText
+              exactMatch
+              color={colors.primary.blueShadesBlue_4}
+              colorVariant="b1-m"
+              coloredWords={highlightedWords}
+              normalColor={colors.typography.onyx}
+              style={styles.text}
+              text={title}
+              variant="b1-m"
+            />
+            <View style={styles.plansWrap}>{renderedProducts}</View>
+            <View style={styles.buttonWrapper}>
+              <PrimaryButton
+                isDisabled={loading || selectedBasePlan?.isDisabled}
+                isLoading={loading}
+                label={buttonLabel}
+                onPress={onPressPurchase}
+              />
+            </View>
+          </View>
+        </Animated.View>
+      </Show>
       {route.params.showSurpeise ? (
-        <Animated.View style={[styles.card1Wrap, frontStyle]}>
+        <Animated.View
+          style={[
+            styles.card1Wrap,
+            frontStyle,
+            !showSinglePlan && { height: 380 },
+          ]}
+        >
+          <LinearGradient
+            colors={['#86C6F1', '#A9D2E6', '#E5FFCE']}
+            style={styles.gradient}
+          />
           <FastImage
             resizeMode="cover"
-            source={require('@assets/images/common/tmp1.webp')}
+            source={require('@assets/images/common/gift-pattern.webp')}
             style={styles.headerBgImage}
           />
           <AnimatedLottieView
             ref={surpriseRef}
-            autoPlay
+            autoPlay={false}
             cacheComposition={false}
             loop={false}
-            source={require('@lottie/meme-preference-results/analysing.json')}
-            style={styles.introLottie}
+            source={require('@lottie/common/gift_flip.json')}
+            speed={2}
+            style={styles.giftLottie}
             onAnimationFinish={onAnimationFinish}
-          />
-          <FastImage
-            resizeMode="cover"
-            source={require('@assets/images/common/tmp2.webp')}
-            style={styles.headerBgImage}
           />
         </Animated.View>
       ) : null}
@@ -749,7 +861,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           setErrorMessage(undefined);
         }}
       />
-
       {/* success modal */}
       <Modal
         statusBarTranslucent
@@ -762,17 +873,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
-      {/* <Modal
-        transparent
-        animationType="fade"
-        visible={successModalVisivle}
-        onShow={() => successLottieRef.current?.play()}
-      >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
-        />
-      </Modal> */}
       {/* loader modal */}
       <Modal
         statusBarTranslucent

@@ -91,4 +91,6 @@ export enum MetaInfoStorageKeys {
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
   MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
   MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
+  //
+  AbandonedCartOffersMeta = 'meta.AbandonedCartOffersMeta',
 }

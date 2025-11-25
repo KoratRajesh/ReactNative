@@ -36,7 +36,7 @@ export enum ProductFlow {
   SexualWellnessAiGift = 'sexual_wellness_ai_gift',
   ExhaustionFlowSupervibe = 'exhaustion_supervibe',
   ExhaustionFlowCompliment = 'exhaustion_compliment',
-  PurchaseDropOffFlow = 'purchase_drop_off_flow',
+  PurchaseDropOffFlow = 'purchase_drop_off_flow', //TODO:==> update this
   WelcomeOffer = 'welcome_offer',
   WeekendOffer = 'weekend_offer',
   SinglesDayOffer = 'singles_day_offer',

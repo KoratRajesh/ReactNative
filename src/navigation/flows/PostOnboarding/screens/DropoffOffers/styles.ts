@@ -1,12 +1,23 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  GTMaruFont,
+} from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  answerButtonWrap: {
+    color: colors.primary.yaleBlue,
+    fontFamily: GTMaruFont.Italic,
+  },
   bgOverelay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.black + convertBase100ToHex(80),
   },
+  bgWrapper: StyleSheet.absoluteFillObject,
   blueText: {
     color: colors.primary.blueShadesBlue_3,
     textAlign: 'center',
@@ -15,7 +26,7 @@ const styles = StyleSheet.create({
     gap: dimensions[6],
   },
   buttonWrapper: {
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[4],
   },
   card1Wrap: {
     alignSelf: 'center',
@@ -29,24 +40,51 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  dashButtonWrap: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii['xs'],
+    borderWidth: borderWidths['normal'],
+    bottom: 12,
+    flexDirection: 'row',
+    gap: 8,
+    left: 12,
+    overflow: 'hidden',
+    paddingVertical: 14,
+    position: 'absolute',
+    right: 12,
+    width: '100%',
+  },
+  giftLottie: {
+    ...StyleSheet.absoluteFillObject,
+    margin: dimensions[3],
+  },
+  gradient: StyleSheet.absoluteFillObject,
   headerBgImage: StyleSheet.absoluteFillObject,
   headerView: {
     height: 194,
     width: '100%',
   },
+  infoText: {
+    textAlign: 'center',
+  },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    gap: dimensions[10],
-    height: 500,
+    gap: dimensions[11],
     overflow: 'hidden',
     paddingBottom: dimensions[5],
   },
   introLottie: StyleSheet.absoluteFillObject,
+  justPrice: {
+    color: colors.background.tidalGreen,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  justText: { color: colors.common.white, lineHeight: 20, textAlign: 'center' },
   offImage: {
     alignSelf: 'center',
     aspectRatio: 100 / 78,
-    bottom: -50,
+    bottom: -54,
     height: 100,
     position: 'absolute',
   },
@@ -74,21 +112,107 @@ const styles = StyleSheet.create({
   planInfoTop: {
     gap: 2,
   },
+  planTicket: {
+    height: 52,
+    width: 82,
+  },
   plansWrap: {
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[4],
     width: '100%',
   },
+  plusIconWrap: { paddingLeft: 8 },
   priceCardOriginalPrice: {
     color: colors.typography.onyx,
     textAlign: 'center',
     textDecorationLine: 'line-through',
   },
+  profileImage: {
+    aspectRatio: 1,
+    borderColor: colors.primary.blueShadesBlue_0,
+    borderRadius: borderRadii.md,
+    borderWidth: 1.2,
+    height: 120,
+    transform: [{ rotate: '-10deg' }],
+  },
+  raysImageWrap: {
+    bottom: 50,
+    left: 0,
+    opacity: 0.3,
+    overflow: 'hidden',
+    position: 'absolute',
+    right: 0,
+    top: -60,
+  },
+  raysWrap: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  shimmarlottie: {
+    height: 52,
+    position: 'absolute',
+    width: '100%',
+  },
+  singlePlanBottom: {
+    borderRadius: borderRadii.md,
+    overflow: 'hidden',
+  },
+  singlePlanGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.lg,
+  },
+  singlePlanGradientBg: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.lg,
+  },
+  singlePlanInside: {
+    borderRadius: borderRadii.lg,
+    gap: dimensions[5],
+    marginHorizontal: dimensions[5],
+    paddingTop: 66,
+    padding: dimensions[5],
+  },
+  singlePlanTag: {
+    bottom: -20,
+    gap: 2,
+    height: 80,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 0,
+    width: 104,
+  },
+  singlePlanTicket: StyleSheet.absoluteFillObject,
+  singlePlanWrapper: {
+    gap: dimensions[5],
+    justifyContent: 'flex-end',
+    paddingTop: dimensions[10],
+    padding: dimensions[5],
+  },
+  specialOfferTag: {
+    alignSelf: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.full,
+    borderWidth: 0.8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    position: 'absolute',
+    top: -10,
+  },
+  specialOfferText: { color: colors.greenShades.greenDull2, letterSpacing: 1 },
   text: {
-    paddingBottom: dimensions[1],
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[4],
     textAlign: 'center',
+  },
+  unlockAnimationWrap: {
+    flex: 1,
+    marginTop: dimensions[3],
+  },
+  userPicWithPrice: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    height: 140,
+    marginBottom: 12,
+    width: 186,
   },
   vempireText: {
     color: colors.typography.vampireBlack,

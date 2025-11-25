@@ -91,6 +91,7 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAbandonedCartOffers } from '../DropoffOffers/hooks/useAbandonedCartOffers';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -276,12 +277,78 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const pokeProfile = route.params.pokeProfile;
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
+  // //DROPOFF REASON REQIRED FOR LOGIC ??
+  // const purchaseDropOffLogic = useCallback(
+  //   ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
+  //     // isCarouselSwipeable
+  //     const drop_off_type = fromClose
+  //       ? 1
+  //       : errorCode === 'E_USER_CANCELLED'
+  //       ? 2
+  //       : 3;
+  //     const { productDetails: planDetails } = selectedPlans[index];
+  //     if (planDetails) {
+  //       const otherUserId = route.params.otherUserId;
+  //       const type = planDetails.groupType;
+  //       // if (otherUserId) {
+  //       //   dropOffPayload.other_user_id = otherUserId;
+  //       // }
+  //     }
+  //   },
+  //   [index, route.params.otherUserId, selectedPlans]
+  // );
+
+  const currentUserId = localMatchData?.otherUserProfile?.userId ?? 0;
+  const { reportDropOff, setUserMeta, isEligible } =
+    useAbandonedCartOffers(currentUserId);
+
+  useEffect(() => {
+    if (currentUserId) {
+      setUserMeta({ userId: currentUserId });
+    }
+  }, [setUserMeta, currentUserId]);
+
+  const openDropOffOffers = useCallback(() => {
+    navigation.navigate('DropoffOffers', {
+      groupType: 'COMPLIMENT',
+      matchId: -1,
+      source: 'Supervibe',
+      showSurpeise: true,
+    });
+  }, [navigation]);
+
+  const openDropOff = useRef(false);
+  useEffect(() => {
+    console.log('=====>>!!!');
+    if (openDropOff.current) return;
+    openDropOff.current = true;
+    openDropOffOffers();
+  }, [openDropOffOffers]);
+
+  const userDropOff = useCallback(
+    (type: PurchasableGroupTypes | '') => {
+      console.log('=====>>', type);
+      if (type !== '') {
+        reportDropOff(type, {
+          flow: 'u1_profile_rec',
+          action: 'opened_only',
+          profileId: currentUserId,
+        });
+        const eligible = isEligible('SUPERLIKE');
+        console.log('=====>>>>@@@@', eligible);
+        // if (eligible) openDropOffOffers();
+      }
+    },
+    [currentUserId, isEligible, reportDropOff]
+  );
+
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
       label: string,
       didBuyAnything: boolean
     ) => {
+      console.log('=====>>!!!!', type);
       if (didBuyAnything) {
         setType(type);
         setInvoiceTitle(label);
@@ -290,9 +357,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
         });
+      } else {
+        userDropOff(type);
       }
     },
-    [queryClient]
+    [queryClient, userDropOff]
   );
 
   const [isGet2xModalVisible, setIsGet2xModalVisible] = useState(false);
@@ -397,6 +466,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPressGetTwoXProfiles = useCallback(() => {
     log2xProfileEvent('Clicked Buy CTA on Paywall BS');
     setIsGet2xModalVisible(false);
+    console.log('====> OPEN PAYMENT 1');
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
@@ -544,6 +614,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         type: '2x_memes_activation',
       },
     });
+    console.log('====> OPEN PAYMENT 2');
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
@@ -967,6 +1038,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       action: 'Compliment',
     });
     closeShortcutModal();
+    console.log('====> OPEN PAYMENT 3');
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
@@ -988,6 +1060,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
       action: 'Supervibe',
     });
+    console.log('====> OPEN PAYMENT 4');
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
@@ -1798,6 +1871,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (superLikeCount > 0) {
       reactToMatch('superlike');
     } else {
+      console.log('====> OPEN PAYMENT 5');
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {

@@ -197,6 +197,9 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
   }, [setInitialData]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
+  const userDropOff = (type: PurchasableGroupTypes | '') => {
+    console.log('=====>>', type);
+  };
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -207,6 +210,8 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
         setType(type);
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
+      } else {
+        userDropOff(type);
       }
     },
     []
