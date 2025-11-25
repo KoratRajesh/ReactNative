@@ -20,12 +20,18 @@ const MessageShimmer = () => {
         </View>
         <View style={styles.botShimmerBubble}>
           <ShimmerPlaceholder
-            shimmerColors={[colors.background.shimmerInnerBackground2]}
             style={styles.shimmerLine}
+            shimmerColors={[
+              colors.background.shimmerInnerBackground2,
+              colors.background.shimmerInnerBackground2,
+            ]}
           />
           <ShimmerPlaceholder
-            shimmerColors={[colors.background.shimmerInnerBackground2]}
             style={[styles.shimmerLine, styles.shimmerLineShort]}
+            shimmerColors={[
+              colors.background.shimmerInnerBackground2,
+              colors.background.shimmerInnerBackground2,
+            ]}
           />
         </View>
       </View>
@@ -40,12 +46,18 @@ const MessageShimmer = () => {
         </View>
         <View style={styles.userShimmerBubble}>
           <ShimmerPlaceholder
-            shimmerColors={[colors.background.shimmerInnerBackground]}
             style={styles.shimmerLine}
+            shimmerColors={[
+              colors.background.shimmerInnerBackground,
+              colors.background.shimmerInnerBackground,
+            ]}
           />
           <ShimmerPlaceholder
-            shimmerColors={[colors.background.shimmerInnerBackground]}
             style={[styles.shimmerLine, styles.shimmerLineShort]}
+            shimmerColors={[
+              colors.background.shimmerInnerBackground,
+              colors.background.shimmerInnerBackground,
+            ]}
           />
         </View>
       </View>
