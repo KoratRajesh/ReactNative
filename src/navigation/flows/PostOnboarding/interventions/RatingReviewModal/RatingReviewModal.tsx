@@ -139,19 +139,23 @@ const RatingReviewModal = ({
         new Date().toString()
       );
     }
-    InAppReview.RequestInAppReview()
-      .then(() => {
-        setTimeout(() => {
-          onDismiss();
-        }, 1000);
-      })
-      .catch((error) => {
-        setShowRateSchmooze(true);
-        //we continue our app flow.
-        // we have some error could happen while lanuching InAppReview,
-        // Check table for errors and code number that can return in catch.
-        console.log(error);
-      });
+    if (InAppReview.isAvailable()) {
+      InAppReview.RequestInAppReview()
+        .then(() => {
+          setTimeout(() => {
+            onDismiss();
+          }, 1000);
+        })
+        .catch((error) => {
+          setShowRateSchmooze(true);
+          //we continue our app flow.
+          // we have some error could happen while lanuching InAppReview,
+          // Check table for errors and code number that can return in catch.
+          console.log(error);
+        });
+    } else {
+      setShowRateSchmooze(true);
+    }
   };
 
   const [rating, setRating] = useState(0);
