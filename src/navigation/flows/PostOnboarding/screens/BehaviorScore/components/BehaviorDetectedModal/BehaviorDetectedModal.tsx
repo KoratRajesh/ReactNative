@@ -26,7 +26,7 @@ import FastImage, { Source } from '@d11/react-native-fast-image';
 import GradientProgressRing from '../GradientProgressRing';
 import Svg, { LinearGradient, Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
-import { ReactVideoSource } from 'react-native-video';
+// import { ReactVideoSource } from 'react-native-video';
 
 type BehaviorDetectedModalProps = {
   onDismiss?: () => void;
@@ -38,7 +38,7 @@ type BehaviorDetectedModalProps = {
 };
 type Media = {
   type: string;
-  source: Source | ReactVideoSource | { uri: string };
+  source: Source | any | { uri: string }; // ReactVideoSource
 };
 type Action = {
   title: string;
@@ -202,7 +202,7 @@ const MediaPlayer = ({ media }: { media: Media }) => {
     );
   } else if (media.type === 'video') {
     return (
-      <VideoContent
+      {/* <VideoContent
         muted
         repeat
         paused={false}
@@ -218,7 +218,8 @@ const MediaPlayer = ({ media }: { media: Media }) => {
           const calculatedHeight = screenWidth / videoAspectRatio;
           setVideoHeight(calculatedHeight);
         }}
-      />
+      /> */}
+      {null}
     );
   } else if (media.type === 'lottie') {
     return (

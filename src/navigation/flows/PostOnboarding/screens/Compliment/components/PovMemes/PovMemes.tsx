@@ -10,7 +10,7 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
-import { ResizeMode } from 'react-native-video';
+// import { ResizeMode } from 'react-native-video';
 
 import {
   MuteIcon,
@@ -230,14 +230,15 @@ const Memes = ({ povMemes, index }: Props) => {
                   />
                 </Show>
               </Animated.View>
-              <VideoContent
+              {/* <VideoContent
                 repeat
                 muted={isMuted}
                 paused={!shouldPlay}
                 resizeMode={ResizeMode.CONTAIN}
                 source={{ uri: item.contentUrl }}
                 style={{ height: '100%' }}
-              />
+              /> */}
+              {null}
             </>
           </Show>
         </View>

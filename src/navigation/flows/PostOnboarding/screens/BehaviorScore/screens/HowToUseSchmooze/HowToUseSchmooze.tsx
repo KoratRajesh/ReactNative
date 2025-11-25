@@ -15,7 +15,7 @@ import { colors, dimensions } from '@foundation';
 import AnimatedLottieView from 'lottie-react-native';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useMemo, useRef, useState } from 'react';
-import { ResizeMode, VideoRef } from 'react-native-video';
+// import { ResizeMode, VideoRef } from 'react-native-video';
 
 const HowToUseSchmooze = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -23,7 +23,7 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       matchWithGenders: data.matchWithGenders,
@@ -83,7 +83,7 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
             </View>
           </Show>
           <View style={styles.videoWrap}>
-            <VideoContent
+            {/* <VideoContent
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
@@ -95,7 +95,8 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
                 setLoading(false);
                 setShowReplay(false);
               }}
-            />
+            /> */}
+            {null}
             <Show when={showReplay}>
               <View style={styles.replayButton}>
                 <TopNavIconButton

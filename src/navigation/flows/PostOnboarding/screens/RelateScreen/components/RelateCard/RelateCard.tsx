@@ -10,7 +10,7 @@ import AvatarList from '../AvatarList';
 import PlatformSection from '../PlatformSection';
 import { useState } from 'react';
 import { Blurhash } from 'react-native-blurhash';
-import { ResizeMode } from 'react-native-video';
+// import { ResizeMode } from 'react-native-video';
 
 const RelateCard = ({ memeInfo, onSharePress }: Props) => {
   const [shouldPlay, setShouldPlay] = useState(false);
@@ -51,13 +51,14 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
                   }}
                 />
               </Animated.View>
-              <VideoContent
+              {/* <VideoContent
                 repeat
                 paused={!shouldPlay}
                 resizeMode={ResizeMode.CONTAIN}
                 source={{ uri: memeInfo.uri }}
                 style={styles.image}
-              />
+              /> */}
+              {null}
             </>
           }
         >

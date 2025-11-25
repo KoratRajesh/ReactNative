@@ -14,12 +14,12 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  OnLoadData,
-  OnProgressData,
-  ResizeMode,
-  VideoRef,
-} from 'react-native-video';
+// import {
+//   OnLoadData,
+//   OnProgressData,
+//   ResizeMode,
+//   VideoRef,
+// } from 'react-native-video';
 import { colors, dimensions, gradients } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
@@ -51,7 +51,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
 
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0.05);
 
@@ -108,11 +108,11 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const onVideoEnd = () => {
     onSubmit();
   };
-  const onLoadVideo = (data: OnLoadData) => {
+  const onLoadVideo = (data: any) => { // OnLoadData
     setDuration(data.duration);
     setLoading(false);
   };
-  const onPlaybackStatusUpdate = (status: OnProgressData) => {
+  const onPlaybackStatusUpdate = (status: any) => { // OnProgressData
     if (duration > 0 && status.currentTime > 0) {
       const currentProgress = status.currentTime / duration;
       setProgress(currentProgress);
@@ -142,7 +142,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
             </View>
           </Show>
           <View style={styles.videoWrap}>
-            <VideoContent
+            {/* <VideoContent
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
@@ -152,7 +152,8 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               onLoad={onLoadVideo}
               onLoadStart={() => setLoading(true)}
               onProgress={onPlaybackStatusUpdate}
-            />
+            /> */}
+            {null}
           </View>
         </View>
         <View style={[styles.bottomWrap, wrapperStyle]}>

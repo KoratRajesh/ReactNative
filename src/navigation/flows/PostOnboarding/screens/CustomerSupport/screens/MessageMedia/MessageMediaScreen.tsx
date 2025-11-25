@@ -1,4 +1,4 @@
-import { ResizeMode, Video, VideoRef } from 'react-native-video';
+// import { ResizeMode, Video, VideoRef } from 'react-native-video';
 import {
   CrossIcon,
   MuteIcon,
@@ -34,7 +34,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
   console.log('media', media);
 
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
 
   const pauseVideo = async () => {
     if (videoRef.current) {
@@ -88,7 +88,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             />
           }
         >
-          <Video
+          {/* <Video
             ref={videoRef}
             repeat
             muted={isMuted}
@@ -97,7 +97,8 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             resizeMode={ResizeMode.CONTAIN}
             source={{ uri: media.url }}
             style={styles.image}
-          />
+          /> */}
+          {null}
         </Show>
       </View>
       {media.caption ? (

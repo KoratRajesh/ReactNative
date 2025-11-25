@@ -1,5 +1,5 @@
 import { ViewStyle } from 'react-native';
-import { VideoProperties } from 'react-native-video';
+// import { VideoProperties } from 'react-native-video';
 
 export type CustomProps = {
   videoStyles?: ViewStyle;
@@ -10,4 +10,4 @@ export type RNVideoRef = {
   onPlay: () => void;
   onPause: () => void;
 };
-export type Props = CustomProps & Omit<VideoProperties, 'style'>;
+export type Props = CustomProps & any; // Omit<VideoProperties, 'style'>;

@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import Video from 'react-native-video';
+// import Video from 'react-native-video';
 
 import { Props, RNVideoRef } from './types';
 import Show from '../Show';
@@ -75,7 +75,7 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
             />
           </View>
         </Show>
-        <Video
+        {/* <Video
           {...props}
           muted={isMuted}
           paused={isPaused || !isFocused}
@@ -90,7 +90,8 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
           onAudioBecomingNoisy={onAudioBecomingNoisy}
           onLoad={() => setLoading(false)}
           onLoadStart={() => setLoading(true)}
-        />
+        /> */}
+        {null}
       </>
     );
   }

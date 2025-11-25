@@ -30,7 +30,7 @@ import { HeartDivider } from '@navigation/flows/PostOnboarding/components/profil
 import { LinearGradient } from 'expo-linear-gradient';
 import Pagination from '@components/oasis/Carousel/Pagination';
 import { Props } from './types';
-import { ResizeMode } from 'react-native-video';
+// import { ResizeMode } from 'react-native-video';
 import { View } from 'react-native';
 import { convertBase100ToHex } from '@utils';
 import { useReplyDetailsDispatcher } from '../../providers';
@@ -241,7 +241,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 />
               }
             >
-              <VideoContent
+              {/*               {/* <VideoContent
                 repeat
                 muted={isMuted}
                 paused={index !== currentIndex || !play}
@@ -255,7 +255,8 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                   marginBottom: 70,
                   marginHorizontal: 20,
                 }}
-              />
+              /> */}
+              {null}
             </Show>
             <Show when={isVideo}>
               <Pressable

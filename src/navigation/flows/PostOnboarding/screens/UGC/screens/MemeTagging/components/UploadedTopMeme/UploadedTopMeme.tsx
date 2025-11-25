@@ -1,4 +1,4 @@
-import { VideoRef } from 'react-native-video';
+// import { VideoRef } from 'react-native-video';
 import { useRef, useState } from 'react';
 import { View, Image, Pressable, StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -14,7 +14,7 @@ const UploadedTopMeme = ({ imageUrl, contentBlurhash, mediaType }: Props) => {
   const isVideo = mediaType === 'video';
   const isFocused = useIsFocused();
   const rnvideoRef = useRef<RNVideoRef>(null);
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
   const navigation = useNavigation<MemeTaggingNavigationProp>();
 
   const onPress = () => {

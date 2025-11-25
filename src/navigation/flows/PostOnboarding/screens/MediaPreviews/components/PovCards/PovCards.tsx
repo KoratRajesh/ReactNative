@@ -21,7 +21,7 @@ import {
 import PagerView, {
   PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
-import { ResizeMode, VideoRef } from 'react-native-video';
+// import { ResizeMode, VideoRef } from 'react-native-video';
 import { colors, dimensions } from '@foundation';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import useVideoPlayQuery, {
@@ -70,7 +70,7 @@ const PovCards = memo(
     const [isPlaying, setIsPlaying] = useState(true);
     const [loading, setLoading] = useState(false);
     const playValueHolder = useMemo(() => new Animated.Value(0), []);
-    const videoRef = useRef<VideoRef>(null);
+    const videoRef = useRef<any>(null); // VideoRef
 
     const listToRender = useMemo(() => {
       const modifiedList = [...povDetails];
@@ -227,7 +227,7 @@ const PovCards = memo(
                   )}
                   {isVideo ? (
                     <Pressable style={styles.videoView} onPress={handleOnPress}>
-                      <VideoContent
+                      {/* <VideoContent
                         ref={videoRef}
                         repeat
                         muted={isMuted}
@@ -235,7 +235,8 @@ const PovCards = memo(
                         source={{ uri: povItem.contentUrl }}
                         onLoad={onVideoLoad}
                         onLoadStart={onVideoLoadStart}
-                      />
+                      /> */}
+                      {null}
 
                       <AnimatedPressable
                         style={[

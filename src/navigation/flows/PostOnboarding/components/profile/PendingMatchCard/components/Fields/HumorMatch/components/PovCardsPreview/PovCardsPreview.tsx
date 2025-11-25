@@ -35,7 +35,7 @@ import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, VideoRef } from 'react-native-video';
+// import { ResizeMode, VideoRef } from 'react-native-video';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const BG_COLORS = ['#194649', '#13233B'];
@@ -65,7 +65,7 @@ const PovCardsPreview = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const [loading, setLoading] = useState(false);
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -200,7 +200,7 @@ const PovCardsPreview = ({
                 }
               >
                 <Pressable style={styles.videoView} onPress={handleOnPress}>
-                  <VideoContent
+                  {/* <VideoContent
                     ref={videoRef}
                     repeat
                     muted={isMuted}
@@ -209,7 +209,8 @@ const PovCardsPreview = ({
                     source={{ uri: povItem.contentUrl }}
                     onLoad={() => setLoading(false)}
                     onLoadStart={() => setLoading(true)}
-                  />
+                  /> */}
+                  {null}
 
                   <AnimatedPressable
                     style={[styles.pressablePlay, { opacity: playValueHolder }]}

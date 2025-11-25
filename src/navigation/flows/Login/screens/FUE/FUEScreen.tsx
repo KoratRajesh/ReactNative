@@ -10,7 +10,7 @@ import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import FastImage from '@d11/react-native-fast-image';
-import { ResizeMode, VideoRef } from 'react-native-video';
+// import { ResizeMode, VideoRef } from 'react-native-video';
 import type { Props } from './types';
 import { dimensions, gradients } from '@foundation';
 import styles from './styles';
@@ -29,7 +29,7 @@ const OVERLAY = [
 ];
 
 const FUEScreen = ({ navigation }: Props) => {
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
@@ -68,7 +68,7 @@ const FUEScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame colors={gradients.primaryBlack} screenName="Landing Page">
       <View style={styles.wrapper}>
-        <VideoContent
+        {/* <VideoContent
           ref={videoRef}
           muted
           repeat
@@ -76,7 +76,8 @@ const FUEScreen = ({ navigation }: Props) => {
           resizeMode={ResizeMode.COVER}
           source={require('@assets/videos/intro-vibing.mp4')}
           style={styles.videoView}
-        />
+        /> */}
+        {null}
         <View style={[styles.infoWrapper, wrapperStyles]}>
           <LinearGradient
             colors={OVERLAY}

@@ -1,4 +1,4 @@
-import { VideoRef } from 'react-native-video';
+// import { VideoRef } from 'react-native-video';
 import { useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -9,7 +9,7 @@ import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
 
 const TopMeme = () => {
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
   const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { data } = useMemeTaggingData({});

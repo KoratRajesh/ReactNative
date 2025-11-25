@@ -6,10 +6,10 @@ import { useVideoPlayQuery } from '@hooks';
 import { forwardRef, useRef, useState } from 'react';
 import { Show, VideoContent } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
-import { OnProgressData, ResizeMode, VideoRef } from 'react-native-video';
+// import { OnProgressData, ResizeMode, VideoRef } from 'react-native-video';
 import { useIsFocused } from '@react-navigation/native';
 
-const CardContent = forwardRef<VideoRef, Props>(
+const CardContent = forwardRef<any, Props>( // VideoRef
   (
     {
       contentUrl,
@@ -29,7 +29,7 @@ const CardContent = forwardRef<VideoRef, Props>(
 
     const pd = useRef(0);
     const isFocused = useIsFocused();
-    const onPlaybackStatusUpdate = (status: OnProgressData) => {
+    const onPlaybackStatusUpdate = (status: any) => { // OnProgressData
       if (status.currentTime > 0) {
         pd.current = pd.current + 100;
         setTotalPlayBackTime(pd.current / 1000);
@@ -37,18 +37,19 @@ const CardContent = forwardRef<VideoRef, Props>(
     };
 
     const renderedContent = isVideo ? (
-      <VideoContent
-        ref={videoRef}
-        repeat
-        muted={isMuted}
-        paused={!isFocused || !playVideo || !shouldPlayVideo || !isFirst}
-        progressUpdateInterval={100}
-        resizeMode={ResizeMode.CONTAIN}
-        source={{ uri: contentUrl }}
-        onLoad={() => setLoading(false)}
-        onLoadStart={() => setLoading(true)}
-        onProgress={onPlaybackStatusUpdate}
-      />
+      // <VideoContent
+      //   ref={videoRef}
+      //   repeat
+      //   muted={isMuted}
+      //   paused={!isFocused || !playVideo || !shouldPlayVideo || !isFirst}
+      //   progressUpdateInterval={100}
+      //   resizeMode={ResizeMode.CONTAIN}
+      //   source={{ uri: contentUrl }}
+      //   onLoad={() => setLoading(false)}
+      //   onLoadStart={() => setLoading(true)}
+      //   onProgress={onPlaybackStatusUpdate}
+      // />
+      null
     ) : (
       <FastImage
         resizeMode="contain"

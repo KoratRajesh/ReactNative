@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ResizeMode, Video } from 'react-native-video';
+// import { ResizeMode, Video } from 'react-native-video';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
@@ -43,17 +43,19 @@ const VideoModalSection = () => {
             style={styles.playIcon}
           />
         </View>
-        <Video muted paused source={{ uri: syd_vid }} style={styles.video} />
+        {/* <Video muted paused source={{ uri: syd_vid }} style={styles.video} /> */}
+        {null}
       </Pressable>
       <BottomModal ref={bottomModalRef}>
         <View style={styles.modalWrapper}>
-          <Video
+          {/* <Video
             muted={false}
             paused={!isPlaying}
             resizeMode={ResizeMode.COVER}
             source={{ uri: syd_vid }}
             style={styles.modalVideo}
-          />
+          /> */}
+          {null}
           <Pressable style={styles.modalPlayIcon} onPress={togglePlay}>
             <Show
               fallback={<PauseIcon color={colors.common.white} />}

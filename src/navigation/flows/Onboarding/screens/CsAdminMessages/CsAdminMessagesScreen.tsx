@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppAssets } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
-import { ResizeMode, Video } from 'react-native-video';
+// import { ResizeMode, Video } from 'react-native-video';
 import { useCallback } from 'react';
 import { Media } from '@types';
 import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
@@ -82,13 +82,14 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
             }
           >
             <View style={{}}>
-              <Video
+              {/* <Video
                 muted
                 paused
                 resizeMode={ResizeMode.COVER}
                 source={{ uri: item.url }}
                 style={styles.messageMedia}
-              />
+              /> */}
+              {null}
               <View style={styles.playIconWrapper}>
                 <FastImage
                   resizeMode="contain"

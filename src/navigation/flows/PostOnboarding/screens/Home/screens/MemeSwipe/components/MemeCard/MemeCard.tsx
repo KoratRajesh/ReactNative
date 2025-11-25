@@ -27,7 +27,7 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import ReAnimated from 'react-native-reanimated';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoRef } from 'react-native-video';
+// import { VideoRef } from 'react-native-video';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { styles } from './styles';
 import { useCardOffset } from '../../providers';
@@ -60,7 +60,7 @@ const MemeCard = ({
   onRelatePress,
 }: Props) => {
   const isVideo = data.type === 'video';
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<any>(null); // VideoRef
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
