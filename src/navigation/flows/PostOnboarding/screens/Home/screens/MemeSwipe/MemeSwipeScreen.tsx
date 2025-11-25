@@ -66,6 +66,11 @@ import styles from './styles';
 import { useOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PreferenceTypes } from '../../../Preferences/types';
+import useDeeplinkDataQuery, {
+  DeeplinkQueryData,
+  DeeplinkScreenNames,
+} from '@hooks/useDeeplinkData';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -263,6 +268,53 @@ const MemeSwipeScreen = () => {
       flowName: ProductFlow.RenewalOffer,
       interventionKey: 'showRenewalOffer',
     });
+
+  const shortcutTabVisible = useShortcutTabVisible();
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  const handleDeeplinkNavigation = useCallback(
+    (tabName: DeeplinkScreenNames) => {
+      if (tabName === 'sy') {
+        navigation.navigate('SchmoozedYou');
+      } else if (tabName === 'shortcut' && shortcutTabVisible) {
+        navigation.navigate('Shortcut');
+      } else if (tabName === 'chat') {
+        navigation.navigate('ChatList');
+      } else if (tabName === 'profileEdit') {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {},
+        });
+      } else if (tabName === 'ai') {
+        navigation.navigate('AIBot');
+      } else if (tabName === 'matchPref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MATCH_PREFERENCE,
+        });
+      } else if (tabName === 'memePref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MEME_PREFERENCE,
+        });
+      }
+      client.setQueryData(
+        QueryKeyGenerator.DeeplinkInfo(),
+        (data: DeeplinkQueryData) => {
+          return {
+            ...data,
+            navigated: true,
+          };
+        }
+      );
+    },
+    [client, navigation, shortcutTabVisible]
+  );
+
+  useEffect(() => {
+    const deeplinkNavigated = deeplinkData?.navigated ?? false;
+    const tabName = deeplinkData?.screen;
+    if (!deeplinkNavigated && tabName) {
+      handleDeeplinkNavigation(tabName);
+    }
+  }, [deeplinkData?.navigated, deeplinkData?.screen, handleDeeplinkNavigation]);
 
   useEffect(() => {
     if (interventionData?.showSinglesDayOffer) {
@@ -679,7 +731,6 @@ const MemeSwipeScreen = () => {
   }, [addBehaviorScoreCard]);
 
   //Shortcut Tab Introduction
-  const shortcutTabVisible = useShortcutTabVisible();
   const { memeSwipeCountAfterShortcut } = useShortcutTooltipNudge();
 
   const [showShortcutIntroduction, setShowShortcutIntroduction] =

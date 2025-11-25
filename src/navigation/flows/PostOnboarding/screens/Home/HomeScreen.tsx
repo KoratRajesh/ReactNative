@@ -15,7 +15,6 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
-  useDeeplinkDataQuery,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -69,7 +68,6 @@ import { Modal } from 'react-native';
 import { MemePersonalityInsights } from '..';
 import { PreferenceTypes } from '../Preferences/types';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -522,58 +520,6 @@ const HomeScreen = ({ navigation }: Props) => {
   };
 
   const shortcutTabVisible = useShortcutTabVisible();
-  const { data: deeplinkData } = useDeeplinkDataQuery();
-  const handleDeeplinkNavigation = useCallback(
-    (tabName: DeeplinkScreenNames) => {
-      if (tabName === 'sy') {
-        navigation.navigate('SchmoozedYou');
-      } else if (tabName === 'shortcut') {
-        if (shortcutTabVisible) navigation.navigate('Shortcut');
-      } else if (tabName === 'chat') {
-        navigation.navigate('ChatList');
-      } else if (tabName === 'profileEdit') {
-        navigation.navigate('UserProfile', {
-          screen: 'UserProfileEdit',
-          params: {},
-        });
-      } else if (tabName === 'ai') {
-        navigation.navigate('AIBot');
-      } else if (tabName === 'matchPref') {
-        navigation.navigate('Preferences', {
-          preference: PreferenceTypes.MATCH_PREFERENCE,
-        });
-      } else if (tabName === 'memePref') {
-        navigation.navigate('Preferences', {
-          preference: PreferenceTypes.MEME_PREFERENCE,
-        });
-      }
-      client.setQueryData(
-        QueryKeyGenerator.DeeplinkInfo(),
-        (data: DeeplinkQueryData) => {
-          return {
-            ...data,
-            navigated: true,
-          };
-        }
-      );
-    },
-    [client, navigation, shortcutTabVisible]
-  );
-
-  useEffect(() => {
-    const deeplinkNavigated = deeplinkData?.navigated ?? false;
-    const tabName = deeplinkData?.screen;
-    if (!deeplinkNavigated && tabName) {
-      handleDeeplinkNavigation(tabName);
-    }
-  }, [
-    client,
-    deeplinkData?.navigated,
-    deeplinkData?.screen,
-    handleDeeplinkNavigation,
-    navigation,
-  ]);
-
   return (
     <>
       <BottomSheetProvider>
