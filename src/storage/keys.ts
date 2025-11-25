@@ -14,6 +14,9 @@ export enum StorageKeys {
   AuthTokenExpiryTime = 'AuthTokenExpiryTime',
   RotateRefreshToken = 'RotateRefreshToken',
   RefreshTokenExpiryTime = 'RefreshTokenExpiryTime',
+  CachedReferenceImagePath = 'CachedReferenceImagePath',
+  UserViewedAiPhotoPickerSelectPhotoScreen = 'UserViewedAiPhotoPickerSelectPhotoScreen',
+  UserPoseChallengeLogUrl = 'UserPoseChallengeLogUrl',
   UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY = 'UpdatePrefrencesOnServerPayload',
   AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
 }
@@ -90,5 +93,11 @@ export enum MetaInfoStorageKeys {
   isEligibleForShortcut = 'meta.isEligibleForShortcut',
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
   MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
+  AddImageUsingAI = 'meta.AddImageUsingAI',
+  UsedMakeItBetterPrompt = 'meta.UsedMakeItBetterPrompt',
+  UsedAiPhotoPicker = 'meta.UsedAiPhotoPicker',
+  UpdateImageData = 'meta.UpdateImageData',
+  AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
   MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
+  CallConversationId = 'meta.CallConversationId',
 }

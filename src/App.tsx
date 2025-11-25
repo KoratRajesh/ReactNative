@@ -69,6 +69,7 @@ const App = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitComplete, userData?.userId]);
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
       <StatusBar

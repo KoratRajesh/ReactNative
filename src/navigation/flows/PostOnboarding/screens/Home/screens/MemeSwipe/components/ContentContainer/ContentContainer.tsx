@@ -463,6 +463,10 @@ const ContentContainer = ({
         //
       } else if (bucket === 'boost_intro_card') {
         //
+      } else if (bucket === 'ai_for_profile_card') {
+        initData({
+          aiForProfileIntroCardShown: true,
+        });
       } else if (bucket === 'ai_companion_intro_card') {
         //
       }
@@ -480,7 +484,7 @@ const ContentContainer = ({
         }
       );
     },
-    [queryClient]
+    [initData, queryClient]
   );
 
   const swipeHandler = useCallback(
@@ -508,6 +512,7 @@ const ContentContainer = ({
           args.data.bucket === 'expand_match_filter_card' ||
           args.data.bucket === 'poke_intro_card' ||
           args.data.bucket === 'boost_intro_card' ||
+          args.data.bucket === 'ai_for_profile_card' ||
           args.data.bucket === 'ai_companion_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);

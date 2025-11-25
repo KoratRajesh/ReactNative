@@ -133,48 +133,52 @@ const InstagramLikeImageCropper = (props: Props) => {
     offsetX = (-offsetX / width) * x2 * clampedScale; // px
     offsetY = (-offsetY / height) * y2 * clampedScale; // px
     if (image.uri === '') return;
-    const result = await manipulateAsync(image.uri, [
-      {
-        crop: {
-          height: y2,
-          width: x2,
-          originX: offsetX,
-          originY: offsetY,
+    try {
+      const result = await manipulateAsync(image.uri, [
+        {
+          crop: {
+            height: y2,
+            width: x2,
+            originX: offsetX,
+            originY: offsetY,
+          },
         },
-      },
-    ]);
-    // const url = await ImageEditor.cropImage(image.uri, {
-    //   size: {
-    //     width: x2,
-    //     height: y2,
-    //   },
-    //   offset: {
-    //     x: offsetX,
-    //     y: offsetY,
-    //   },
-    // });
+      ]);
+      // const url = await ImageEditor.cropImage(image.uri, {
+      //   size: {
+      //     width: x2,
+      //     height: y2,
+      //   },
+      //   offset: {
+      //     x: offsetX,
+      //     y: offsetY,
+      //   },
+      // });
 
-    // const croppedUri = await viewShotRef.current?.capture();
-    const res = {
-      originalUri: image.uri,
-      croppedUri: result.uri,
-      translateX: 0,
-      translateY: 0,
-      scale: 1,
-    };
-    if (translationXRef) {
-      translationXRef.current = translation.x.value;
-      res['translateX'] = translation.x.value;
+      // const croppedUri = await viewShotRef.current?.capture();
+      const res = {
+        originalUri: image.uri,
+        croppedUri: result.uri,
+        translateX: 0,
+        translateY: 0,
+        scale: 1,
+      };
+      if (translationXRef) {
+        translationXRef.current = translation.x.value;
+        res['translateX'] = translation.x.value;
+      }
+      if (translationYRef) {
+        translationYRef.current = translation.y.value;
+        res['translateY'] = translation.y.value;
+      }
+      if (scaleRef) {
+        scaleRef.current = translation.scale.value;
+        res['scale'] = translation.scale.value;
+      }
+      onCropped && onCropped(res);
+    } catch (error) {
+      console.error('Error cropping image:', error);
     }
-    if (translationYRef) {
-      translationYRef.current = translation.y.value;
-      res['translateY'] = translation.y.value;
-    }
-    if (scaleRef) {
-      scaleRef.current = translation.scale.value;
-      res['scale'] = translation.scale.value;
-    }
-    onCropped && onCropped(res);
   };
 
   const panGestureHandler = useAnimatedGestureHandler({

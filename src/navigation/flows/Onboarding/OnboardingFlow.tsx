@@ -49,6 +49,7 @@ import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 import { FinishOnboardingProvider } from './providers';
 import NetInfo from '@react-native-community/netinfo';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
@@ -396,6 +397,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               options={{
                 gestureEnabled: false,
               }}
+            />
+            <OnboardingFlowStack.Screen
+              component={AiPhotoPickerInstructions}
+              name="AiPhotoPickerInstructions"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

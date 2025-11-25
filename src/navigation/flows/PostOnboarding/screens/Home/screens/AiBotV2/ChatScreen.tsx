@@ -6,6 +6,32 @@ import {
   Persona,
 } from '@api/v1/ai-bot/types';
 import {
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  FlatList,
+  GestureResponderEvent,
+  Image,
+  ImageBackground,
+  Keyboard,
+  LayoutAnimation,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AnimatedView,
+  ChatGestureDetector,
+  KeyboardAdjustableFrame,
+  TimeTag,
+} from '../../../ChatMessages/components';
+import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
@@ -19,20 +45,15 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
+  CallFeedbackModal,
+  FeedbackBottomSheet,
+  ThinkingLottie,
+} from './components';
+import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useAIBotV2SendMutations,
-  useCreateaiBotV2ChatroomMutation,
-  usePaginatedAIBotQuery,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   useCallback,
   useEffect,
@@ -40,44 +61,30 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  FlatList,
-  GestureResponderEvent,
-  Image,
-  ImageBackground,
-  Keyboard,
-  LayoutAnimation,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
-import {
-  AnimatedView,
-  ChatGestureDetector,
-  KeyboardAdjustableFrame,
-  TimeTag,
-} from '../../../ChatMessages/components';
-import { FeedbackBottomSheet, ThinkingLottie } from './components';
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useCreateaiBotV2ChatroomMutation,
+  usePaginatedAIBotQuery,
+  useSendAIBotCallFeedbackMutation,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import FastImage from '@d11/react-native-fast-image';
-import firestore from '@react-native-firebase/firestore';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { getIsOnSameDay } from '@utils';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import Toast from 'react-native-toast-message';
 import { categorizeTimeDifference } from './utils';
+import firestore from '@react-native-firebase/firestore';
+import { getIsOnSameDay } from '@utils';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 if (
@@ -115,6 +122,20 @@ const ChatScreen = () => {
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
   const suggestionList = selectedAgent?.messageSuggestions ?? [];
+
+  const [callFeedbackModalVisible, setCallFeedbackModalVisible] =
+    useState(false);
+
+  const { mutate: sendCallFeedbackMutation } = useSendAIBotCallFeedbackMutation(
+    {
+      onSuccess: () => {
+        Toast.show({
+          type: 'successToast',
+          text1: 'Feedback submitted!',
+        });
+      },
+    }
+  );
 
   useEffect(() => {
     if (selectedAgent?.personaId) {
@@ -223,38 +244,39 @@ const ChatScreen = () => {
           chatroom_id: chatroomId ?? '',
         },
       });
-      Toast.show({
-        type: 'feedbackToast',
-        text1: 'Voice chat ended',
-        text2: 'How was the experience?',
-        props: {
-          onDislikePress: () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.AIBotV2,
-              eventName: 'Voice Chat Feedback Nudge Clicked',
-              properties: {
-                persona_id: selectedAgent?.personaId ?? '',
-                chatroom_id: chatroomId ?? '',
-                option: 'dislike',
-              },
-            });
-            feedbackBottomSheetRef.current?.present();
-            Toast.hide();
-          },
-          onLikePress: () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.AIBotV2,
-              eventName: 'Voice Chat Feedback Nudge Clicked',
-              properties: {
-                persona_id: selectedAgent?.personaId ?? '',
-                chatroom_id: chatroomId ?? '',
-                option: 'like',
-              },
-            });
-            Toast.hide();
-          },
-        },
-      });
+      setCallFeedbackModalVisible(true);
+      // Toast.show({
+      //   type: 'feedbackToast',
+      //   text1: 'Voice chat ended',
+      //   text2: 'How was the experience?',
+      //   props: {
+      //     onDislikePress: () => {
+      //       AnalyticsManager.logEvent({
+      //         eventType: EventEnum.AIBotV2,
+      //         eventName: 'Voice Chat Feedback Nudge Clicked',
+      //         properties: {
+      //           persona_id: selectedAgent?.personaId ?? '',
+      //           chatroom_id: chatroomId ?? '',
+      //           option: 'dislike',
+      //         },
+      //       });
+      //       feedbackBottomSheetRef.current?.present();
+      //       Toast.hide();
+      //     },
+      //     onLikePress: () => {
+      //       AnalyticsManager.logEvent({
+      //         eventType: EventEnum.AIBotV2,
+      //         eventName: 'Voice Chat Feedback Nudge Clicked',
+      //         properties: {
+      //           persona_id: selectedAgent?.personaId ?? '',
+      //           chatroom_id: chatroomId ?? '',
+      //           option: 'like',
+      //         },
+      //       });
+      //       Toast.hide();
+      //     },
+      //   },
+      // });
     });
     return () => {
       if (typeof listener === 'string') {
@@ -270,6 +292,15 @@ const ChatScreen = () => {
           piAccuracyFeedbackSheetRef.current?.present();
         }, 1000);
       } else {
+        sendCallFeedbackMutation({
+          conversation_id:
+            primitiveStorage.getString(
+              MetaInfoStorageKeys.CallConversationId
+            ) ?? '',
+          persona_id: selectedAgent?.personaId ?? 0,
+          feedback_type: 'dislike',
+          feedback_reasons: feedbacks,
+        });
         Toast.show({
           type: 'successToast',
           text1: `Feedback submitted!`,
@@ -287,7 +318,7 @@ const ChatScreen = () => {
       }
       feedbackBottomSheetRef.current?.dismiss();
     },
-    [chatroomId, selectedAgent?.personaId]
+    [chatroomId, selectedAgent?.personaId, sendCallFeedbackMutation]
   );
   const submitCustomFeedback = useCallback(
     (feedback: string) => {
@@ -296,6 +327,15 @@ const ChatScreen = () => {
         type: 'successToast',
         text1: `Feedback submitted!`,
         text2: 'Thanks for helping us improve',
+      });
+      sendCallFeedbackMutation({
+        conversation_id:
+          primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ??
+          '',
+        persona_id: selectedAgent?.personaId ?? 0,
+        feedback_type: 'dislike',
+        feedback_text: feedback,
+        feedback_reasons: ['Other'],
       });
       AnalyticsManager.logEvent({
         eventType: EventEnum.AIBotV2,
@@ -307,7 +347,7 @@ const ChatScreen = () => {
         },
       });
     },
-    [chatroomId, selectedAgent?.personaId]
+    [chatroomId, selectedAgent?.personaId, sendCallFeedbackMutation]
   );
   const onSwipe = useCallback((message: AIBotV2Message) => {
     setParentMessage(message);
@@ -612,6 +652,36 @@ const ChatScreen = () => {
           }}
         />
       </BottomSheet>
+      <Modal transparent visible={callFeedbackModalVisible}>
+        <CallFeedbackModal
+          agentProfilePhoto={selectedAgent?.personaImage ?? ''}
+          onDismiss={() => {
+            setCallFeedbackModalVisible(false);
+          }}
+          onSubmit={({ like }) => {
+            setCallFeedbackModalVisible(false);
+            if (like) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.AIBotV2,
+                eventName: 'Voice Chat Feedback Submitted',
+                properties: {
+                  persona_id: selectedAgent?.personaId ?? '',
+                },
+              });
+              sendCallFeedbackMutation({
+                conversation_id:
+                  primitiveStorage.getString(
+                    MetaInfoStorageKeys.CallConversationId
+                  ) ?? '',
+                persona_id: selectedAgent?.personaId ?? 0,
+                feedback_type: like ? 'like' : 'dislike',
+              });
+            } else {
+              feedbackBottomSheetRef.current?.present();
+            }
+          }}
+        />
+      </Modal>
     </View>
   );
 };

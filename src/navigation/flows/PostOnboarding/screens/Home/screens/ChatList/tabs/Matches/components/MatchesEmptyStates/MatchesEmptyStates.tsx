@@ -13,6 +13,7 @@ import {
 } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
+  ChAIForProfileNudgeProps,
   ChCommonEmptyProps,
   ChComplimentNudgeProps,
   ChEditProfileNudgeProps,
@@ -25,8 +26,8 @@ import {
 import { ChatRoom, PurchasableGroupTypes } from '@types';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useAiProfileFeatureStatus,
   useChatUnreadQuery,
   useFetchAvailableItems,
   useIsMemeExhausted,
@@ -34,6 +35,7 @@ import {
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
@@ -63,6 +65,11 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const isProfileVerified = useMemo(() => {
     return userData?.isProfileVerified ?? false;
   }, [userData?.isProfileVerified]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const isEligibleForAIForProfile = useMemo(() => {
+    return aiProfileAssistantAvailable && !isAiProfileLifetime;
+  }, [aiProfileAssistantAvailable, isAiProfileLifetime]);
 
   const isFemale = useMemo(() => {
     return userData?.gender === 'Female';
@@ -121,6 +128,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     } else {
       if (isEligibleForShortcut) cards.push('shortcut');
       if (!hasPremium && !hasCompliments) cards.push('compliments');
+      if (isEligibleForAIForProfile) cards.push('ai_for_profile');
       if (!hasPremium && !hasSuperlike) cards.push('supervibes');
       if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
@@ -131,6 +139,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     hasCompliments,
     hasPremium,
     hasSuperlike,
+    isEligibleForAIForProfile,
     isEligibleForShortcut,
     isFemale,
     isProfileComplete,
@@ -218,6 +227,21 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     });
   };
 
+  const onPressAIForProfile = () => {
+    logActionEvent('Get AI for profile', {
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
+    navigation.navigate('Monetization', {
+      screen: 'AIPlansScreen',
+      params: {
+        groupType: 'AI_PROFILE_ASSISTANT',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Chats Tab',
+      },
+    });
+  };
+
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
     return item === 'compliments' ? (
       <ComplimentsNudgeView
@@ -241,6 +265,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       />
     ) : item === 'shortcut' ? (
       <ShortcutNudgeView onPressShortcut={onPressShortcut} />
+    ) : item === 'ai_for_profile' ? (
+      <AIForProfileNudgeView onPressAIForProfile={onPressAIForProfile} />
     ) : (
       <View />
     );
@@ -333,9 +359,14 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
               autoPlayInterval={5000}
               data={nudgeCards}
               enabled={nudgeCards.length > 1}
-              height={300}
+              height={320}
               renderItem={renderInfoCardItem}
-              width={Dimensions.get('screen').width - 40}
+              width={Dimensions.get('screen').width}
+              containerStyle={{
+                alignContent: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               onProgressChange={onProgressChange}
             />
             {nudgeCards?.length > 1 && (
@@ -542,7 +573,7 @@ const EditProfileNudgeView = ({
           />
           <FastImage
             resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/completion-empty.webp')}
+            source={require('@images/schmoozed-you-matches-screen/edit-profile-empty.webp')}
             style={styles.nudgeImage}
           />
           <Pressable
@@ -646,10 +677,47 @@ const ShortcutNudgeView = ({ onPressShortcut }: ChShortcutNudgeProps) => {
         <View>
           <FastImage
             resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/empty-shortcut.webp')}
+            source={require('@images/schmoozed-you-matches-screen/shortcut-empty.webp')}
             style={styles.nudgeImage}
           />
           <Pressable style={styles.overlayButton} onPress={onPressShortcut} />
+        </View>
+      }
+    />
+  );
+};
+
+const AIForProfileNudgeView = ({
+  onPressAIForProfile,
+}: ChAIForProfileNudgeProps) => {
+  const { data: gender } = useUserDetailsQuery({
+    select: (data) => data.gender,
+  });
+  const isMale = gender === 'Male';
+  const imageSource = isMale
+    ? require('@images/schmoozed-you-matches-screen/ai_for_profile_empty_men.webp')
+    : require('@images/schmoozed-you-matches-screen/ai_for_profile_empty_women.webp');
+  return (
+    <CommonEmptyCard
+      title="Users with great profile get 5x more matches"
+      button={
+        <PrimaryButton
+          label="Get AI for profile"
+          size="md"
+          onPress={onPressAIForProfile}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={imageSource}
+            style={styles.nudgeImage}
+          />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={onPressAIForProfile}
+          />
         </View>
       }
     />
@@ -808,7 +876,6 @@ const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
       <View style={styles.emptyCardInside}>
         <View
           style={{
-            flex: 1,
             justifyContent: 'center',
           }}
         >

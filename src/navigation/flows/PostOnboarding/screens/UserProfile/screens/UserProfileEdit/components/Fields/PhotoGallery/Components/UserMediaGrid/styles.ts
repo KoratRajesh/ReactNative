@@ -1,24 +1,55 @@
 import { MARGIN } from '@components/shared/SortableList/config';
-import { borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  GTMaruFont,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  aiPickerTetx: {
+    color: colors.background.tidalGreen,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 10,
+    letterSpacing: 1,
+    lineHeight: 14,
+  },
+  aiPickerWrap: {
+    alignItems: 'center',
+    borderBottomLeftRadius: borderRadii.sm,
+    borderBottomRightRadius: borderRadii.sm,
+    bottom: 0,
+    height: dimensions[9],
+    left: 0,
+    overflow: 'hidden',
+    paddingTop: dimensions[4.5],
+    position: 'absolute',
+    right: 0,
+  },
   card: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     borderStyle: 'solid',
     flex: 1,
     justifyContent: 'center',
-    margin: MARGIN,
   },
+  cardBgWrap: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.sm,
+    flex: 1,
+  },
+  cardWrap: { flex: 1, margin: MARGIN },
   crossButton: {
     position: 'absolute',
     right: -3,
     top: -4,
   },
+  gradientBg: StyleSheet.absoluteFillObject,
   image: {
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
+    borderRadius: dimensions[3] - 1,
     flex: 1,
   },
   loader: { aspectRatio: 1, height: dimensions[10] },

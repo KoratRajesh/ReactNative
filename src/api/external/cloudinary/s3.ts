@@ -52,6 +52,7 @@ const uploadImageToS3 = async ({
   const isPhotoLibraryPath = filePath.includes('ph://');
 
   const isAssetLibraryPath = filePath.includes('assets-library://');
+  const isContentPath = filePath.includes('content://');
 
   if (isPhotoLibraryPath) {
     const result = await manipulateAsync(filePath, [], {
@@ -62,6 +63,14 @@ const uploadImageToS3 = async ({
   }
 
   if (isAssetLibraryPath) {
+    const result = await manipulateAsync(filePath, [], {
+      format: SaveFormat.JPEG,
+    });
+    filePath = result.uri;
+    fileType = 'jpeg';
+  }
+
+  if (isContentPath) {
     const result = await manipulateAsync(filePath, [], {
       format: SaveFormat.JPEG,
     });

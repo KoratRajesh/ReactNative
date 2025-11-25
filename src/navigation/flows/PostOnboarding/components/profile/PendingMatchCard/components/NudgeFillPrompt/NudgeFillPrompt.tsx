@@ -11,7 +11,7 @@ import type { Props } from './types';
 import styles from './styles';
 import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import { useMemo, useRef } from 'react';
-import { useUserDetailsQuery } from '@hooks';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import { BioPromtType } from '@navigation/flows/Onboarding/screens/AddPrompts/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
@@ -44,6 +44,7 @@ const NudgeFillPrompt = ({
       properties: {
         action: 'plus_button',
         type: 'u1_match_rec_prompt',
+        is_ai_tag_visible: true,
       },
     });
     addPromptSheetRef.current?.present();
@@ -63,6 +64,14 @@ const NudgeFillPrompt = ({
     borderBottomRightRadius: borderRadius,
   };
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     addPromptSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
@@ -71,6 +80,9 @@ const NudgeFillPrompt = ({
       properties: {
         option: type,
         from: 'u1_match_rec',
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        //"option : Write with AI
       },
     });
     setTimeout(() => {
@@ -116,6 +128,7 @@ const NudgeFillPrompt = ({
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
+          showAiMode
           showAddBio={isBioAdded}
           onSelect={selectPromtTypeCloseSheet}
         />

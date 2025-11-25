@@ -25,6 +25,7 @@ export type AvailableItemRaw = {
     ai_message: number;
     poke: number;
     boost_profile: number;
+    ai_profile_assistant?: number;
     boost_profile_1_day: number;
   };
   items_available?: {
@@ -45,6 +46,7 @@ export type AvailableItemRaw = {
     rose: number;
     poke: number;
     boost_profile: number;
+    ai_profile_assistant?: number;
     boost_profile_1_day: number;
   };
   premium_details?: {
@@ -59,6 +61,11 @@ export type AvailableItemRaw = {
     renewal_date: string;
     items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
+  combos?: {
+    validity_type: string;
+    validity_count: number;
+    group_type: PurchasableGroupTypes;
+  }[];
 };
 
 export type AvailableItems = {
@@ -115,6 +122,11 @@ export type AvailableItems = {
     items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
+  combos?: {
+    validityType: string;
+    validityCount: number;
+    groupType: PurchasableGroupTypes;
+  }[];
 };
 
 export type CancelSubscriptionPayload = BaseFetchPayload & {
@@ -229,6 +241,8 @@ export type FetchFlowProductsRawResponse = {
   success: boolean;
   data: {
     is_ios_subscription_offers_enabled: boolean;
+    free_bio_assistant_available?: boolean;
+    ai_profile_assistant_available?: boolean;
     profile_landing_config?: ProfileLandingConfigRaw;
     flow_details: {
       [key: string]: FlowScreenProductsResponseRaw[] | null;

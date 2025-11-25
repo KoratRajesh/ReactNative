@@ -1,11 +1,11 @@
 import { LinkIcon, Show, StyledText } from '@components';
-import { Linking, Pressable, View } from 'react-native';
-import { styles } from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Linking, Pressable, View } from 'react-native';
+import { styles } from './styles';
+import { Props } from './types';
 
 const gradientColors = ['#FFFFFF', '#F3F8FC', '#E6F0F9', '#F3F8FC', '#FFFFFF'];
 const INSTAGRAM_PLATFORM_ID = 1;
