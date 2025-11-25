@@ -41,7 +41,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { primitiveStorage } from '@storage';
 import { BlurView } from 'expo-blur';
 import { RECENTLY_CALLED_KEY } from './constants';
-import { styles } from './styles';
+import { CAROUSEL_HEIGHT, styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 
 // Type definition for AI Companion chatroom
@@ -468,12 +468,16 @@ const PersonaSelectionScreen = () => {
             pagingEnabled
             snapEnabled
             data={personaScreenData}
-            height={360}
+            height={CAROUSEL_HEIGHT}
             loop={false}
             mode="parallax"
             renderItem={renderItem}
             style={styles.carouselStyle}
             width={window.width * 0.9}
+            containerStyle={{
+              maxHeight: window.height * 0.45,
+              height: CAROUSEL_HEIGHT,
+            }}
             modeConfig={{
               parallaxScrollingScale: 0.95,
               parallaxScrollingOffset: 60,
