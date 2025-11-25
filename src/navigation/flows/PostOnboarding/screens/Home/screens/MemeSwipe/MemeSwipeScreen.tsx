@@ -26,7 +26,6 @@ import {
 import {
   InterventionQueryData,
   LocalIntervention,
-  useDeeplinkDataQuery,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -67,8 +66,6 @@ import styles from './styles';
 import { useOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DeeplinkQueryData } from '@hooks/useDeeplinkData';
-import { PreferenceTypes } from '../../../Preferences/types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -266,47 +263,6 @@ const MemeSwipeScreen = () => {
       flowName: ProductFlow.RenewalOffer,
       interventionKey: 'showRenewalOffer',
     });
-
-  const { data: deeplinkData } = useDeeplinkDataQuery();
-  useEffect(() => {
-    const deeplinkNavigated = deeplinkData?.navigated ?? false;
-    const tabName = deeplinkData?.screen;
-    if (!deeplinkNavigated && tabName) {
-      if (tabName === 'sy') {
-        navigation.navigate('SchmoozedYou');
-      } else if (tabName === 'shortcut') {
-        navigation.navigate('Shortcut');
-      } else if (tabName === 'chat') {
-        navigation.navigate('ChatList');
-      } else if (tabName === 'profile_edit') {
-        navigation.navigate('UserProfile', {
-          screen: 'UserProfileEdit',
-          params: {},
-        });
-      } else if (tabName === 'ai') {
-        navigation.navigate('AIBot');
-      } else if (tabName === 'match_pref') {
-        navigation.navigate('Preferences', {
-          preference: PreferenceTypes.MATCH_PREFERENCE,
-          scrollToPauseAccount: true,
-        });
-      } else if (tabName === 'meme_pref') {
-        navigation.navigate('Preferences', {
-          preference: PreferenceTypes.MEME_PREFERENCE,
-          scrollToPauseAccount: true,
-        });
-      }
-      client.setQueryData(
-        QueryKeyGenerator.DeeplinkInfo(),
-        (data: DeeplinkQueryData) => {
-          return {
-            ...data,
-            navigated: true,
-          };
-        }
-      );
-    }
-  }, [client, deeplinkData?.navigated, deeplinkData?.screen, navigation]);
 
   useEffect(() => {
     if (interventionData?.showSinglesDayOffer) {

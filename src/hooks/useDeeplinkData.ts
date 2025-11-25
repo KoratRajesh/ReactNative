@@ -13,9 +13,9 @@ export const DeeplinkScreenNames = {
   CHAT: 'chat',
   SHORTCUT: 'shortcut',
   AI: 'ai',
-  PROFILE_EDIT: 'profile_edit',
-  MATCH_PREF: 'match_pref',
-  MEME_PREF: 'meme_pref',
+  PROFILE_EDIT: 'profileEdit',
+  MATCH_PREF: 'matchPref',
+  MEME_PREF: 'memePref',
 } as const;
 
 export type DeeplinkScreenNames =
