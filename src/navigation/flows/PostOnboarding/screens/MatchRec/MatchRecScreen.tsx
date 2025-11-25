@@ -52,9 +52,9 @@ import {
   useSendPoke,
   useUserDetailsQuery,
   useViewProfileMutation,
+  useWidgetEventsMutation,
 } from '@hooks';
 import type { MatchWidget, Props } from './types';
-import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
@@ -71,8 +71,10 @@ import ReportProfileSheets, {
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { EVENT_NAME } from '@api/utils';
 import FastImage from '@d11/react-native-fast-image';
 import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -80,6 +82,7 @@ import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
+import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
@@ -92,7 +95,6 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -442,6 +444,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+  const { mutate: widgetEventsMutations } = useWidgetEventsMutation({});
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -449,6 +452,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         nextAppState === 'background'
       ) {
         backgroundStartTime.current = Date.now();
+        if (isNormalMatchRecRef.current) {
+          widgetEventsMutations({
+            eventName: EVENT_NAME.PROFILE_RECOMMENDATION_DROPOFF,
+          });
+        }
       }
       if (
         appState.current === 'background' &&
@@ -469,7 +477,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, [totalBackgroundTime]);
+  }, [totalBackgroundTime, widgetEventsMutations]);
 
   const shouldNudgeToVerify = useMemo(() => {
     return (
@@ -1906,7 +1914,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     route.params?.showPopularModal,
     shortcutProfile,
   ]);
-
+  const isNormalMatchRecRef = useRef(false);
   const onPressSuperlikeFromShortcut = useCallback(() => {
     if (superLikeCount > 0) {
       reactToMatch('superlike');
@@ -2012,6 +2020,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     } else if (matchProfileData) {
       logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
+      isNormalMatchRecRef.current = true;
     }
   }, [
     matchProfileData,
