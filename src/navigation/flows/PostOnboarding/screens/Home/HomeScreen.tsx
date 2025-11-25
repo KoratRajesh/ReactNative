@@ -15,6 +15,7 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
+  useDeeplinkDataQuery,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -68,6 +69,7 @@ import { Modal } from 'react-native';
 import { MemePersonalityInsights } from '..';
 import { PreferenceTypes } from '../Preferences/types';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
 const tabBarOptions: BottomTabNavigationOptions = {
@@ -520,6 +522,128 @@ const HomeScreen = ({ navigation }: Props) => {
   };
 
   const shortcutTabVisible = useShortcutTabVisible();
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+
+  const navigateToHomeTab = useCallback(
+    (screenName: string) => {
+      const tabMapping: Record<string, { screen: string; index: number }> = {
+        meme: { screen: 'MemeSwipe', index: 0 },
+        sy: {
+          screen: 'SchmoozedYou',
+          index: shortcutTabVisible ? 2 : 1,
+        },
+        shortcut: { screen: 'Shortcut', index: 1 },
+        chat: {
+          screen: 'ChatList',
+          index: shortcutTabVisible ? 4 : 4,
+        },
+        ai: {
+          screen: 'AIBot',
+          index: shortcutTabVisible ? 3 : 2,
+        },
+        insights: {
+          screen: 'Insights',
+          index: 3, // Only exists when shortcutTabVisible is false
+        },
+      };
+      const tabInfo = tabMapping[screenName];
+      if (!tabInfo) return;
+      // Build complete tab routes based on shortcutTabVisible
+      const allTabRoutes = shortcutTabVisible
+        ? [
+            { name: 'MemeSwipe' },
+            { name: 'Shortcut' },
+            { name: 'SchmoozedYou' },
+            { name: 'AIBot' },
+            { name: 'ChatList' },
+          ]
+        : [
+            { name: 'MemeSwipe' },
+            { name: 'SchmoozedYou' },
+            { name: 'AIBot' },
+            { name: 'Insights' },
+            { name: 'ChatList' },
+          ];
+      // Special case: 'meme' resets to home without tab state
+      if (screenName === 'meme') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home' }],
+        });
+      } else {
+        // For other tabs, reset with proper tab state
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Home',
+              state: {
+                index: tabInfo.index,
+                routes: allTabRoutes,
+              },
+            },
+          ],
+        });
+      }
+    },
+    [navigation, shortcutTabVisible]
+  );
+
+  const handleDeeplinkNavigation = useCallback(
+    (tabName: DeeplinkScreenNames) => {
+      if (
+        ['meme', 'sy', 'shortcut', 'chat', 'ai', 'insights'].includes(tabName)
+      ) {
+        // Skip shortcut if not visible, skip insights if shortcut is visible
+        if (tabName === 'shortcut' && !shortcutTabVisible) {
+          return;
+        }
+        if (tabName === 'insights' && shortcutTabVisible) {
+          return;
+        }
+        navigateToHomeTab(tabName);
+      } else if (tabName === 'profileEdit') {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {},
+        });
+      } else if (tabName === 'matchPref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MATCH_PREFERENCE,
+        });
+      } else if (tabName === 'memePref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MEME_PREFERENCE,
+        });
+      }
+      // Mark deeplink as navigated
+      client.setQueryData(
+        QueryKeyGenerator.DeeplinkInfo(),
+        (data: DeeplinkQueryData) => {
+          return {
+            ...data,
+            navigated: true,
+          };
+        }
+      );
+    },
+    [client, navigation, navigateToHomeTab, shortcutTabVisible]
+  );
+
+  useEffect(() => {
+    const deeplinkNavigated = deeplinkData?.navigated ?? false;
+    const tabName = deeplinkData?.screen;
+    if (!deeplinkNavigated && tabName) {
+      handleDeeplinkNavigation(tabName);
+    }
+  }, [
+    client,
+    deeplinkData?.navigated,
+    deeplinkData?.screen,
+    handleDeeplinkNavigation,
+    navigation,
+  ]);
+
   return (
     <>
       <BottomSheetProvider>

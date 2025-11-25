@@ -13,6 +13,7 @@ export const DeeplinkScreenNames = {
   CHAT: 'chat',
   SHORTCUT: 'shortcut',
   AI: 'ai',
+  INSIGHTS: 'insights',
   PROFILE_EDIT: 'profileEdit',
   MATCH_PREF: 'matchPref',
   MEME_PREF: 'memePref',
