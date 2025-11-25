@@ -7,7 +7,17 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Animated,
   Dimensions,
@@ -20,30 +30,19 @@ import {
   View,
 } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
 import { Path, Svg } from 'react-native-svg';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { colors, dimensions } from '@foundation';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
-import { AIBotV2StackParamList } from './types';
-import { BlurView } from 'expo-blur';
-import FastImage from '@d11/react-native-fast-image';
-import { LoaderModal } from '../../components';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Persona } from '@api/v1/ai-bot/types';
-import { RECENTLY_CALLED_KEY } from './constants';
-import firestore from '@react-native-firebase/firestore';
-import { primitiveStorage } from '@storage';
-import { styles } from './styles';
-import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
+import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import firestore from '@react-native-firebase/firestore';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { primitiveStorage } from '@storage';
+import { BlurView } from 'expo-blur';
+import { RECENTLY_CALLED_KEY } from './constants';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -362,7 +361,7 @@ const PersonaSelectionScreen = () => {
     });
   }, [handleChatting, navigation, selectedAgentIndex]);
   if (isLoadingPersonas) {
-    return <LoaderModal />;
+    return null;
   }
   return (
     <View style={styles.personaScreenContainer}>

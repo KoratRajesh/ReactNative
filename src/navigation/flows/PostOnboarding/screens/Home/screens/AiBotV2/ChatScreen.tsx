@@ -12,7 +12,6 @@ import {
   ChatIcon,
   CrossIcon,
   InfoIcon,
-  LoadingModal,
   PrimaryButton,
   Show,
   StyledText,
@@ -43,7 +42,6 @@ import React, {
 import {
   ActivityIndicator,
   Animated,
-  Dimensions,
   FlatList,
   GestureResponderEvent,
   Image,
@@ -64,7 +62,11 @@ import {
   KeyboardAdjustableFrame,
   TimeTag,
 } from '../../../ChatMessages/components';
-import { FeedbackBottomSheet, ThinkingLottie } from './components';
+import {
+  FeedbackBottomSheet,
+  MessageShimmer,
+  ThinkingLottie,
+} from './components';
 
 import FastImage from '@d11/react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
@@ -79,7 +81,6 @@ import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
 
-const WINDOW_HEIGHT = Dimensions.get('window').height;
 if (
   Platform.OS === 'android' &&
   UIManager.setLayoutAnimationEnabledExperimental
@@ -460,9 +461,6 @@ const ChatScreen = () => {
       keyboardWillShowListener.remove();
     };
   }, []);
-  if (isLoading) {
-    return <LoadingModal />;
-  }
   return (
     <View style={styles.container}>
       <View
@@ -539,50 +537,73 @@ const ChatScreen = () => {
           source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
           style={styles.backgroundImage}
         >
-          {!!isFetchingNextPage && (
-            <View style={styles.loadMoreContainer}>
-              <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
-            </View>
-          )}
-          <FlatList<AIBotV2Message>
-            ref={flatListRef}
-            inverted
-            removeClippedSubviews
-            ListFooterComponent={ListHeaderComponent}
-            data={messageData}
-            initialNumToRender={20}
-            keyExtractor={keyExtractor}
-            maxToRenderPerBatch={20}
-            renderItem={renderItem}
-            showsVerticalScrollIndicator={false}
-            updateCellsBatchingPeriod={50}
-            windowSize={10}
-            ListHeaderComponent={
-              <Show
-                when={
-                  !!lastMessageDetails && lastMessageDetails?.sender == selfId
-                }
-              >
-                <ThinkingLottie />
-              </Show>
-            }
-            contentContainerStyle={
-              messageData.length === 0
-                ? {
-                    flex: 1,
-                    justifyContent: 'center',
-                    paddingTop: WINDOW_HEIGHT / 8,
+          {isLoading ? (
+            <>
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+            </>
+          ) : (
+            <>
+              {!!isFetchingNextPage && (
+                <View style={styles.loadMoreContainer}>
+                  <ActivityIndicator
+                    color={colors.primary.yaleBlue}
+                    size="small"
+                  />
+                </View>
+              )}
+              {!messageData.length ? (
+                <View
+                  style={{
+                    flex: 1 / 1.2,
+                    alignItems: 'center',
+                    justifyContent: 'space-around',
+                  }}
+                >
+                  <ListHeaderComponent />
+                </View>
+              ) : (
+                <FlatList<AIBotV2Message>
+                  ref={flatListRef}
+                  inverted
+                  removeClippedSubviews
+                  ListFooterComponent={ListHeaderComponent}
+                  data={messageData}
+                  initialNumToRender={20}
+                  keyExtractor={keyExtractor}
+                  maxToRenderPerBatch={20}
+                  renderItem={renderItem}
+                  showsVerticalScrollIndicator={false}
+                  updateCellsBatchingPeriod={50}
+                  windowSize={10}
+                  ListHeaderComponent={
+                    <Show
+                      when={
+                        !!lastMessageDetails &&
+                        lastMessageDetails?.sender == selfId
+                      }
+                    >
+                      <ThinkingLottie />
+                    </Show>
                   }
-                : {
+                  contentContainerStyle={{
                     paddingTop: dimensions[35],
-                  }
-            }
-            onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.5}
-          />
+                  }}
+                  onEndReached={handleLoadMore}
+                  onEndReachedThreshold={0.5}
+                />
+              )}
+            </>
+          )}
           <FooterComponent
             chatroomId={chatroomId ?? ''}
             handleCalling={handleCalling}
+            isLoading={isLoading}
             parentMessage={parentMessage}
             removeParentMessage={removeParentMessage}
             selectedAgent={selectedAgent}
@@ -630,6 +651,7 @@ const FooterComponent = React.memo(
     parentMessage,
     removeParentMessage,
     handleCalling,
+    isLoading,
   }: {
     suggestionList: string[];
     isCallingEnabled: boolean;
@@ -638,6 +660,7 @@ const FooterComponent = React.memo(
     parentMessage: AIBotV2Message | null;
     removeParentMessage: () => void;
     handleCalling: () => void;
+    isLoading: boolean;
   }) => {
     const { mutate: sendMessageMutation } = useAIBotV2SendMutations({});
     const { data: userData } = useUserDetailsQuery({});
@@ -938,6 +961,7 @@ const FooterComponent = React.memo(
               return (
                 <TouchableOpacity
                   key={index.toString() + suggestion}
+                  disabled={isLoading}
                   style={styles.suggestionChip}
                   onPress={() => {
                     sendTextMessage(suggestion);
@@ -950,6 +974,7 @@ const FooterComponent = React.memo(
               );
             })}
             <TouchableOpacity
+              disabled={isLoading}
               style={styles.suggestionChipActive}
               onPress={handleStartChatting}
             >
@@ -974,6 +999,7 @@ const FooterComponent = React.memo(
             <PrimaryButton
               borderWidth={1.2}
               icon={<ChatIcon />}
+              isDisabled={isLoading}
               label={'Ask anything'}
               size={'lgStreach'}
               textColor={colors.typography.tDisabled}
@@ -997,6 +1023,7 @@ const FooterComponent = React.memo(
                 <View style={styles.buttonSpacer} />
                 <PrimaryButton
                   borderWidth={0}
+                  isDisabled={isLoading}
                   label={'Call'}
                   size={'lgStreach'}
                   variant={'aquaGreen'}

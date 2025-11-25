@@ -1,5 +1,5 @@
 import { dimensions } from '@foundation';
-import { AI_THINKING_LOTTIE } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import { AI_PERSONA_THINKING_LOTTIE } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
@@ -18,9 +18,8 @@ const ThinkingLottie = React.memo(() => {
     <Animated.View style={{ opacity: opacity }}>
       <AnimatedLottieView
         autoPlay
-        renderMode="HARDWARE"
-        resizeMode="cover"
-        source={{ uri: AI_THINKING_LOTTIE }}
+        resizeMode="contain"
+        source={{ uri: AI_PERSONA_THINKING_LOTTIE }}
         style={styles.lottieContainer}
       />
     </Animated.View>
@@ -31,8 +30,9 @@ export default ThinkingLottie;
 
 const styles = StyleSheet.create({
   lottieContainer: {
-    height: 68 * 1.02,
+    height: 44,
     marginBottom: dimensions[3],
-    width: 176 * 1.02,
+    marginLeft: dimensions[4],
+    width: 91,
   },
 });
