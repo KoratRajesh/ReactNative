@@ -78,3 +78,20 @@ export const getPronoun = (gender?: Gender) => {
     ? 'him'
     : 'them';
 };
+
+function snakeToCamel(str: string): string {
+  return str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+}
+
+export function convertKeysToCamel<T>(obj: T): unknown {
+  if (Array.isArray(obj)) {
+    return obj.map(convertKeysToCamel);
+  } else if (obj !== null && typeof obj === 'object') {
+    return Object.entries(obj).reduce((acc, [key, value]) => {
+      const camelKey = snakeToCamel(key);
+      acc[camelKey] = convertKeysToCamel(value);
+      return acc;
+    }, {} as Record<string, unknown>);
+  }
+  return obj;
+}
