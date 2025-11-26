@@ -1,4 +1,24 @@
 import {
+  CallIcon,
+  InfoIcon,
+  MikeIcon,
+  MikeOff,
+  StyledText,
+  WarningIcon,
+} from '@components';
+import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
+import { colors, dimensions } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useEndAIBotCallMutation,
+  useStartAIBotCallMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
   Alert,
   AppState,
   AppStateStatus,
@@ -8,7 +28,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CALL_ENDED_FEEDBACK_TOAST_EVENT,
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
@@ -16,32 +35,20 @@ import {
   RECENTLY_CALLED_KEY,
   SPEAKING_LOTTIE,
 } from './constants';
-import { CallIcon, MikeIcon, MikeOff, StyledText } from '@components';
-import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { colors, dimensions } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useEndAIBotCallMutation,
-  useStartAIBotCallMutation,
-  useUserDetailsQuery,
-} from '@hooks';
 
-import { AIBotV2StackParamList } from './types';
-import AnimatedLottieView from 'lottie-react-native';
-import { Audio } from 'expo-av';
-import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
-import LanguageSelectionModal from './components/LanguageSelectionModal';
-import { LinearGradient } from 'expo-linear-gradient';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import NetInfo from '@react-native-community/netinfo';
-import { TwoLineStreamingText } from './components';
-import { styles } from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSound } from '@hooks/useSound';
+import NetInfo from '@react-native-community/netinfo';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Audio } from 'expo-av';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { EventRegister } from 'react-native-event-listeners';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CallTimeEnded, TwoLineStreamingText } from './components';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
@@ -111,7 +118,7 @@ const CallScreenContent = () => {
   const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
-
+  const [isCallLimitExausted, setIsCallLimitExausted] = useState(false);
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
 
@@ -131,7 +138,9 @@ const CallScreenContent = () => {
   const selectedAgent = personaScreenData[selectedAgentIndex];
   const hasShownAlert = useRef(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
-  const { play, stop } = useSound({ enabled: isInternetReachable });
+  const { play, stop } = useSound({
+    enabled: isInternetReachable && !isCallLimitExausted,
+  });
   const handleAgentMessage = useCallback((fullText: string) => {
     if (subtitleTimeoutRef.current) {
       clearTimeout(subtitleTimeoutRef.current);
@@ -295,6 +304,14 @@ const CallScreenContent = () => {
     },
   });
   useEffect(() => {
+    if (isCallLimitExausted) {
+      conversation.setMicMuted(true);
+      setIsMicMuted(true);
+      conversation.sendUserMessage('stop talking');
+      setSubtitle('');
+    }
+  }, [conversation, isCallLimitExausted]);
+  useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       setAppState(state);
     });
@@ -355,6 +372,9 @@ const CallScreenContent = () => {
           finalStatus = requestedStatus.status;
         }
         if (finalStatus === 'granted') {
+          if (isCallLimitExausted) {
+            return;
+          }
           sessionStarted = true;
           // if (!language) {
           //   setIsLanguageSelectionModalVisible(true);
@@ -437,6 +457,7 @@ const CallScreenContent = () => {
     };
   }, [
     conversation,
+    isCallLimitExausted,
     isInternetReachable,
     navigation,
     selectedAgent?.personaId,
@@ -455,17 +476,10 @@ const CallScreenContent = () => {
         backgroundTimeoutRef.current = null;
       }
       conversation.setMicMuted(false);
-      if (!sessionStarted) {
-        // if (!language) {
-        //   setIsLanguageSelectionModalVisible(true);
-        //   return;
-        // }
+      if (!sessionStarted && !isCallLimitExausted) {
         conversation.startSession({
           agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
           userId: userData?.userId?.toString() ?? '',
-          // dynamicVariables: {
-          // language: language,
-          // },
         });
       }
     } else if (appState !== 'active') {
@@ -510,6 +524,7 @@ const CallScreenContent = () => {
     appState,
     conversation,
     endCallMutation,
+    isCallLimitExausted,
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
     userData?.userId,
@@ -579,6 +594,9 @@ const CallScreenContent = () => {
   );
   const getCallStatusText = useCallback(
     (status: 'disconnected' | 'connecting' | 'connected' | 'disconnecting') => {
+      if (isCallLimitExausted) {
+        return '';
+      }
       if (status === 'connected' && isMicMuted) {
         return 'Mic is off';
       }
@@ -598,7 +616,7 @@ const CallScreenContent = () => {
           return '';
       }
     },
-    [conversation.isSpeaking, isMicMuted]
+    [conversation.isSpeaking, isMicMuted, isCallLimitExausted]
   );
   const isTogglingMic = useRef(false);
   const toggleMicrophone = useCallback(async () => {
@@ -622,6 +640,51 @@ const CallScreenContent = () => {
       isConnectedAtleastOnceRef.current = true;
     }
   }, [conversation.status]);
+
+  const getMicIcon = useCallback(() => {
+    if (isMicMuted && isCallLimitExausted) {
+      return (
+        <TouchableOpacity
+          disabled
+          hitSlop={32}
+          style={styles.callScreenMicButton}
+        >
+          <MikeIcon color={colors.typography.onyx} size={dimensions[6]} />
+        </TouchableOpacity>
+      );
+    } else if (isMicMuted) {
+      return (
+        <TouchableOpacity
+          hitSlop={32}
+          style={styles.callScreenMicButton}
+          onPress={toggleMicrophone}
+        >
+          <MikeOff
+            color={colors.semantics.cinnamonRedRed_1}
+            size={dimensions[6]}
+          />
+        </TouchableOpacity>
+      );
+    } else {
+      return (
+        <TouchableOpacity
+          disabled={conversation.status !== 'connected'}
+          hitSlop={32}
+          style={styles.callScreenMicButton}
+          onPress={toggleMicrophone}
+        >
+          <MikeIcon
+            size={dimensions[6]}
+            color={
+              conversation.status === 'connected'
+                ? colors.common.white
+                : colors.typography.onyx
+            }
+          />
+        </TouchableOpacity>
+      );
+    }
+  }, [conversation.status, isCallLimitExausted, isMicMuted, toggleMicrophone]);
   return (
     <LinearGradient
       colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
@@ -634,9 +697,14 @@ const CallScreenContent = () => {
           {selectedAgent.personalityDetails.personaType} {' - '}{' '}
           {selectedAgent.personaName}
         </StyledText>
-        {conversation.status === 'connected' && (
+        {conversation.status === 'connected' && !isCallLimitExausted && (
           <CallTimer callStatus={conversation.status} />
         )}
+        {isCallLimitExausted ? (
+          <StyledText style={styles.callScreenCallTimerText}>
+            on hold
+          </StyledText>
+        ) : null}
       </View>
       <View style={styles.callScreenLottieContainer}>
         <AnimatedLottieView
@@ -644,7 +712,11 @@ const CallScreenContent = () => {
           loop
           style={styles.callScreenLottieView}
           source={{
-            uri: conversation.isSpeaking ? SPEAKING_LOTTIE : LISTNING_LOTTIE,
+            uri: isCallLimitExausted
+              ? ''
+              : conversation.isSpeaking
+              ? SPEAKING_LOTTIE
+              : LISTNING_LOTTIE,
           }}
         />
         <FastImage
@@ -652,13 +724,48 @@ const CallScreenContent = () => {
           style={styles.callScreenPersonaImage}
         />
       </View>
-      {!!subtitle.length && (
-        <TwoLineStreamingText
-          containerStyle={styles.callScreenSubtitleContainer}
-          delay={200}
-          subtitle={subtitle}
-          textStyle={styles.callScreenSubtitleText}
+      {isCallLimitExausted ? (
+        <CallTimeEnded
+          buttonLabel="Extend the call"
+          infoText=" Call will resume after recharge"
+          title={'Free limit exhausted. Buy more mins to keep talking.'}
+          icon={
+            <WarningIcon
+              color={colors.semantics.cinnamonRedRed_1}
+              size={dimensions[6]}
+            />
+          }
+          infoIcon={
+            <InfoIcon
+              color={colors.typography.blueDisabled_2}
+              size={dimensions[4]}
+            />
+          }
+          onExtendCall={() => {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType: 'AI_CALL_SECOND',
+                isSwipeable: false,
+                onSuccess: () => {
+                  setIsMicMuted(false);
+                  conversation.setMicMuted(false);
+                  setIsCallLimitExausted(false);
+                },
+                source: 'call screen',
+              },
+            });
+          }}
         />
+      ) : (
+        !!subtitle.length && (
+          <TwoLineStreamingText
+            containerStyle={styles.callScreenSubtitleContainer}
+            delay={200}
+            subtitle={subtitle}
+            textStyle={styles.callScreenSubtitleText}
+          />
+        )
       )}
       <View style={getBottomContainerStyle()}>
         {
@@ -667,35 +774,8 @@ const CallScreenContent = () => {
           </StyledText>
         }
         <View style={styles.callScreenControlsRow}>
-          {isMicMuted ? (
-            <TouchableOpacity
-              hitSlop={32}
-              style={styles.callScreenMicButton}
-              onPress={toggleMicrophone}
-            >
-              <MikeOff
-                color={colors.semantics.cinnamonRedRed_1}
-                size={dimensions[6]}
-              />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              disabled={conversation.status !== 'connected'}
-              hitSlop={32}
-              style={styles.callScreenMicButton}
-              onPress={toggleMicrophone}
-            >
-              <MikeIcon
-                size={dimensions[6]}
-                color={
-                  conversation.status === 'connected'
-                    ? colors.common.white
-                    : colors.typography.onyx
-                }
-              />
-            </TouchableOpacity>
-          )}
-          {!isInternetReachable ? (
+          {getMicIcon()}
+          {!isInternetReachable && !isCallLimitExausted ? (
             <StyledText
               style={styles.callScreenNoInternetText}
               variant={'b2-m'}
@@ -703,7 +783,8 @@ const CallScreenContent = () => {
               No internet
             </StyledText>
           ) : (
-            !!conversation.isSpeaking && (
+            !!conversation.isSpeaking &&
+            !isCallLimitExausted && (
               <TouchableOpacity
                 style={styles.callScreenInterruptButton}
                 onPress={() => {

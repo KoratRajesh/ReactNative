@@ -1,18 +1,18 @@
-import { View } from 'react-native';
 import { Show, StyledText } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
-import { useEffect, useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import PriceCard from '../PriceCard';
-import type { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
+import { colors, dimensions, gradients } from '@foundation';
 import { useFetchInitData, useShortcutConfigInfo } from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useMemo } from 'react';
+import { View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PriceCard from '../PriceCard';
 import RocketPackageUpsell from '../RocketPackageUpsell';
 import SaveChip from '../SaveChip';
 import YouGotMatchInfoCard from '../YouGotMatchInfoCard';
+import styles from './styles';
+import type { Props } from './types';
 
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
@@ -32,6 +32,7 @@ const PricingItem = ({
   isScreenSelected,
   nudgeData,
 }: Props) => {
+  console.log('>>template', templateDetails);
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
   });
@@ -198,31 +199,63 @@ const PricingItem = ({
 
   return (
     <>
-      <LinearGradient
-        colors={gradientColors}
-        style={[styles.header, wrapperStyles]}
-        onLayout={(event) => {
-          setHeight(event.nativeEvent.layout.height);
-        }}
-      >
-        <View
-          style={[
-            styles.premiumImage,
-            {
-              backgroundColor: colors.common.transparent,
-            },
-          ]}
+      {templateDetails.templateId === 'AI_COMPANION_TEMPLATE' ? (
+        <LinearGradient
+          colors={gradientColors}
+          style={[styles.header, wrapperStyles]}
+          onLayout={(event) => {
+            setHeight(event.nativeEvent.layout.height);
+          }}
         >
-          <FastImage
-            resizeMode="contain"
-            style={{ flex: 1, borderRadius: 16 }}
-            source={{
-              uri: selectedplanHeaderImage,
-              cache: 'immutable',
-            }}
-          />
-        </View>
-      </LinearGradient>
+          <View
+            style={[
+              styles.premiumImage,
+              {
+                backgroundColor: colors.common.transparent,
+              },
+            ]}
+          >
+            {/* todo amir complete this */}
+            <FastImage
+              resizeMode="contain"
+              style={{ flex: 1, borderRadius: 16 }}
+              source={{
+                uri: selectedplanHeaderImage,
+                cache: 'immutable',
+              }}
+            />
+            <StyledText style={{ textAlign: 'center' }} variant="h4">
+              {templateDetails.otherMeta?.itemDescriptionText}
+            </StyledText>
+          </View>
+        </LinearGradient>
+      ) : (
+        <LinearGradient
+          colors={gradientColors}
+          style={[styles.header, wrapperStyles]}
+          onLayout={(event) => {
+            setHeight(event.nativeEvent.layout.height);
+          }}
+        >
+          <View
+            style={[
+              styles.premiumImage,
+              {
+                backgroundColor: colors.common.transparent,
+              },
+            ]}
+          >
+            <FastImage
+              resizeMode="contain"
+              style={{ flex: 1, borderRadius: 16 }}
+              source={{
+                uri: selectedplanHeaderImage,
+                cache: 'immutable',
+              }}
+            />
+          </View>
+        </LinearGradient>
+      )}
       <View>
         <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
           <View style={styles.innerWrapper}>

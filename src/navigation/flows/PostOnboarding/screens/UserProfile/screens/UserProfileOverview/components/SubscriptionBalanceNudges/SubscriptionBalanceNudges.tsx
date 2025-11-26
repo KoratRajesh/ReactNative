@@ -1,25 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Dimensions,
-  FlatList,
-  Pressable,
-  StyleProp,
-  View,
-  ViewStyle,
-  ViewToken,
-} from 'react-native';
 import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
-import {
-  NudgeCardProps,
-  ProductChipProps,
-  Props,
-  PurchasableChipProps,
-} from './types';
-import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
 import { colors, constants, dimensions } from '@foundation';
-import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
@@ -29,14 +11,32 @@ import {
   useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Dimensions,
+  FlatList,
+  Pressable,
+  StyleProp,
+  View,
+  ViewStyle,
+  ViewToken,
+} from 'react-native';
+import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
+import {
+  NudgeCardProps,
+  ProductChipProps,
+  Props,
+  PurchasableChipProps,
+} from './types';
 
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { NavigationProp } from '../../types';
-import { PurchasableGroupTypes } from '@types';
-import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ScrollView } from 'react-native-gesture-handler';
+import { NavigationProp } from '../../types';
+import styles from './styles';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -310,6 +310,7 @@ const ICON_MAP = {
   AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
+  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //
@@ -323,7 +324,7 @@ const SubscriptionBalanceNudges = ({
   const { data: initData } = useFetchInitData();
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
-
+  console.log('availableItems', availableItems);
   const hasPremium = useMemo(() => {
     return availableItems?.hasPremium ?? false;
   }, [availableItems?.hasPremium]);
@@ -517,7 +518,6 @@ const SubscriptionBalanceNudges = ({
   const chipsData = useMemo(() => {
     if (!availableItems) return [];
     const itemsAvailable = availableItems.itemsAvailable;
-
     const chips: PurchasedInfoItem[] = [
       {
         id: 0,
@@ -600,6 +600,19 @@ const SubscriptionBalanceNudges = ({
         isVisible: itemsAvailable.boostProfile1Day > 0,
       },
     ];
+    if (itemsAvailable.aiCallSecond > 0) {
+      chips.push({
+        id: 10,
+        groupType: 'AI_CALL_SECOND',
+        suffix:
+          Math.floor(itemsAvailable.aiCallSecond / 60) === 1
+            ? 'mins left'
+            : `min left`,
+        count: Math.floor(itemsAvailable.aiCallSecond / 60),
+        source: ICON_MAP['AI_CALL_SECOND'],
+        isVisible: itemsAvailable.aiCallSecond > 0,
+      });
+    }
     return chips;
   }, [availableItems, hasPremium, isAiProfileLifetime]);
 

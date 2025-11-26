@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import React from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 export const CropIcon = React.memo(
   ({ height = 16, width = 16 }: { height: number; width: number }) => {
@@ -148,3 +148,30 @@ export const ActiveTagIcon = ({ size = 10 }) => {
     </Svg>
   );
 };
+
+export const WarningIcon = React.memo(
+  ({
+    size = dimensions[6],
+    color = colors.common.white,
+  }: {
+    size?: number;
+    color?: string;
+  }) => {
+    return (
+      <Svg fill="none" height={size} viewBox="0 0 24 24" width={size}>
+        <Path
+          d="M10.9245 3.11885C7.12894 9.14273 4.7877 13.4248 1.715 19.7027C1.25221 20.6482 1.94404 21.7499 2.99675 21.7499H21.2444C22.3088 21.7499 23.0002 20.6257 22.5163 19.6777C19.2559 13.2894 16.9235 9.048 13.3316 3.13907C12.785 2.23999 11.4854 2.22866 10.9245 3.11885Z"
+          stroke={color}
+          strokeWidth="1.6"
+        />
+        <Path
+          d="M12.2715 13.95C12.2715 13.95 12.2715 10.0583 12.2715 9.14996"
+          stroke={color}
+          strokeLinecap="round"
+          strokeWidth="1.6"
+        />
+        <Ellipse cx="12.2719" cy="17.3999" fill={color} rx="1.35" ry="1.35" />
+      </Svg>
+    );
+  }
+);

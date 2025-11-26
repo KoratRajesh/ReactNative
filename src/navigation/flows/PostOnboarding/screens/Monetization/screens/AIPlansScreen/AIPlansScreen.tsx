@@ -1,4 +1,4 @@
-import AnimatedLottieView from 'lottie-react-native';
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import {
   CrossIcon,
   OutlinedText,
@@ -8,6 +8,14 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useFocusEffect } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import { convertBase100ToHex, debounce } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -18,24 +26,15 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Props, SelectedPlan } from './types';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { getProducts } from 'react-native-iap';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PurchasableGroupTypes } from '@types';
-import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import {
   getMetricsFromLabel,
   getSelectedPlanIdsForFlow,
   getUniqueSkusForFlow,
 } from '../../utils';
-import { convertBase100ToHex, debounce } from '@utils';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   LoaderModal,
   Pagination,
@@ -44,9 +43,10 @@ import {
   PaymentSuccessModal,
   TermsOfUseModal,
 } from '../Pricing/components';
-import { getProducts } from 'react-native-iap';
 import { useSendAdEvents } from '../Pricing/hooks';
 import { PricingItem } from './components';
+import styles from './styles';
+import { Props, SelectedPlan } from './types';
 
 const AIPlansScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -545,7 +545,6 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const setHeight = useCallback((height: number) => {
     setBulletYOffset(height);
   }, []);
-
   return (
     <ScreenFrame
       colors={['#C8E9FF', colors.common.white]}
