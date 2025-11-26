@@ -1,4 +1,3 @@
-import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
   Chatroom,
@@ -6,23 +5,27 @@ import {
   NotificationItem,
 } from '@db/realm';
 import { DevCycleProvider, QueryProvider } from '@providers';
+import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 
-import App from './src/App';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { PortalProvider } from '@gorhom/portal';
 import { RealmProvider } from '@realm/react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StrictMode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import App from './src/App';
 // import { documentDirectory } from 'expo-file-system';
-import { enableScreens } from 'react-native-screens';
-import { getDeviceKey } from '@utils';
-import messaging from '@react-native-firebase/messaging';
-import { registerRootComponent } from 'expo';
 import { toastConfig } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import messaging from '@react-native-firebase/messaging';
+import { getDeviceKey } from '@utils';
+import { registerRootComponent } from 'expo';
 import { withIAPContext } from 'react-native-iap';
+import { enableScreens } from 'react-native-screens';
 
+FastImage.clearMemoryCache();
+FastImage.clearDiskCache();
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
 if (!__DEV__) {
@@ -34,6 +37,7 @@ if (!__DEV__) {
   console.trace = () => {};
   console.dir = () => {};
 }
+
 const onMessageReceived = async () => {
   //
 };

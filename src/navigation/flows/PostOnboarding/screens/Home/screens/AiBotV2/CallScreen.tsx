@@ -217,6 +217,7 @@ const CallScreenContent = () => {
   }, [endCallMutation, selectedAgent?.personaId]);
   const onMessage = useCallback(
     (props: { message: string; source: 'user' | 'ai' }) => {
+      // const previousContext = primitiveStorage.getString(Media);
       if (props.source === 'ai') {
         // Handle agent response for progressive subtitles
         handleAgentMessage(props.message);
@@ -685,6 +686,19 @@ const CallScreenContent = () => {
       );
     }
   }, [conversation.status, isCallLimitExausted, isMicMuted, toggleMicrophone]);
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        setIsCallLimitExausted(false);
+        setIsMicMuted(false);
+        conversation.setMicMuted(false);
+      } else {
+        navigation.goBack();
+      }
+    },
+    [conversation, navigation]
+  );
+
   return (
     <LinearGradient
       colors={CALL_SCREEN_LINEAR_GRADIENT_PROPS.colors}
@@ -743,15 +757,11 @@ const CallScreenContent = () => {
           }
           onExtendCall={() => {
             navigation.navigate('Monetization', {
-              screen: 'Pricing',
+              screen: 'AICallTemplateScreen',
               params: {
                 groupType: 'AI_CALL_SECOND',
                 isSwipeable: false,
-                onSuccess: () => {
-                  setIsMicMuted(false);
-                  conversation.setMicMuted(false);
-                  setIsCallLimitExausted(false);
-                },
+                onSuccess: onSuccessAIPlans,
                 source: 'call screen',
               },
             });

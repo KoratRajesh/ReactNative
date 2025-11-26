@@ -199,63 +199,31 @@ const PricingItem = ({
 
   return (
     <>
-      {templateDetails.templateId === 'AI_COMPANION_TEMPLATE' ? (
-        <LinearGradient
-          colors={gradientColors}
-          style={[styles.header, wrapperStyles]}
-          onLayout={(event) => {
-            setHeight(event.nativeEvent.layout.height);
-          }}
+      <LinearGradient
+        colors={gradientColors}
+        style={[styles.header, wrapperStyles]}
+        onLayout={(event) => {
+          setHeight(event.nativeEvent.layout.height);
+        }}
+      >
+        <View
+          style={[
+            styles.premiumImage,
+            {
+              backgroundColor: colors.common.transparent,
+            },
+          ]}
         >
-          <View
-            style={[
-              styles.premiumImage,
-              {
-                backgroundColor: colors.common.transparent,
-              },
-            ]}
-          >
-            {/* todo amir complete this */}
-            <FastImage
-              resizeMode="contain"
-              style={{ flex: 1, borderRadius: 16 }}
-              source={{
-                uri: selectedplanHeaderImage,
-                cache: 'immutable',
-              }}
-            />
-            <StyledText style={{ textAlign: 'center' }} variant="h4">
-              {templateDetails.otherMeta?.itemDescriptionText}
-            </StyledText>
-          </View>
-        </LinearGradient>
-      ) : (
-        <LinearGradient
-          colors={gradientColors}
-          style={[styles.header, wrapperStyles]}
-          onLayout={(event) => {
-            setHeight(event.nativeEvent.layout.height);
-          }}
-        >
-          <View
-            style={[
-              styles.premiumImage,
-              {
-                backgroundColor: colors.common.transparent,
-              },
-            ]}
-          >
-            <FastImage
-              resizeMode="contain"
-              style={{ flex: 1, borderRadius: 16 }}
-              source={{
-                uri: selectedplanHeaderImage,
-                cache: 'immutable',
-              }}
-            />
-          </View>
-        </LinearGradient>
-      )}
+          <FastImage
+            resizeMode="contain"
+            style={{ flex: 1, borderRadius: 16 }}
+            source={{
+              uri: selectedplanHeaderImage,
+              cache: 'immutable',
+            }}
+          />
+        </View>
+      </LinearGradient>
       <View>
         <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
           <View style={styles.innerWrapper}>

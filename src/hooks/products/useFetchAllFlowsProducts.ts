@@ -45,7 +45,7 @@ export enum ProductFlow {
   ComboOffer = 'combo_offer',
   AiForProfile = 'ai_for_profile',
   JustForYouOffer = 'just_for_you_offer',
-  AICallSecond = 'ai_call_second',
+  AICallSecond = 'ai_companion',
 }
 export enum ProductScreenName {
   PURCHASE_FLOW__SUBSCRIPTION = 'PURCHASE_FLOW__SUBSCRIPTION',

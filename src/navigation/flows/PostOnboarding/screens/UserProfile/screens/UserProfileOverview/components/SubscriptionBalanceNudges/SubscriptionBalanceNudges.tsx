@@ -617,7 +617,8 @@ const SubscriptionBalanceNudges = ({
   }, [availableItems, hasPremium, isAiProfileLifetime]);
 
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
-    if (groupType === 'AI_PROFILE_ASSISTANT') return;
+    if (groupType === 'AI_PROFILE_ASSISTANT' || groupType === 'AI_CALL_SECOND')
+      return;
     if (groupType === 'SHORTCUT_PROFILE' && !isShortcutAvailable) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,

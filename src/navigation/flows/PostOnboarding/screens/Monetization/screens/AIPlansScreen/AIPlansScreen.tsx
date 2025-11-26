@@ -48,7 +48,7 @@ import { PricingItem } from './components';
 import styles from './styles';
 import { Props, SelectedPlan } from './types';
 
-const AIPlansScreen = ({ navigation, route }: Props) => {
+const AICallTemplate = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -695,4 +695,4 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     </ScreenFrame>
   );
 };
-export default AIPlansScreen;
+export default AICallTemplate;
