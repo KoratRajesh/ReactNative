@@ -139,7 +139,7 @@ import {
   primitiveStorage,
 } from '@storage';
 
-import { useQueryClient } from '@providers';
+import { queryClient, useQueryClient } from '@providers';
 import {
   NotificationHandler,
   QueryKeyGenerator,
@@ -158,7 +158,10 @@ import {
   useUpdateSchmoozedYouMatches,
 } from './utils';
 
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import {
+  AvailableItems,
+  FetchFlowProductsResponse,
+} from '@api/v1/products/types';
 import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
@@ -1190,6 +1193,25 @@ const PostOnboardingFlow = () => {
         'type' in interventionData &&
         'subtype' in interventionData
       ) {
+        if (interventionData.type === 'AI_COMPANION') {
+          const itemsAvailable =
+            interventionData.modal_meta.other_meta?.items_available;
+          if (itemsAvailable && itemsAvailable >= 0) {
+            queryClient.setQueryData(
+              QueryKeyGenerator.AvailableItems(),
+              (prev: AvailableItems) => {
+                return {
+                  ...prev,
+                  itemsAvailable: {
+                    ...prev.itemsAvailable,
+                    aiCallSecond: itemsAvailable,
+                  },
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+        }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);

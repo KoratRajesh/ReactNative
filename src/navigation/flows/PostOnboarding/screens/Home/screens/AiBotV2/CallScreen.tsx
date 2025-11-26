@@ -742,7 +742,7 @@ const CallScreenContent = () => {
         <CallTimeEnded
           buttonLabel="Extend the call"
           infoText=" Call will resume after recharge"
-          title={'Free limit exhausted. Buy more mins to keep talking.'}
+          title={'Your talk-time is over. Buy more mins to keep talking.'}
           icon={
             <WarningIcon
               color={colors.semantics.cinnamonRedRed_1}
