@@ -173,16 +173,18 @@ const HomeScreen = ({ navigation }: Props) => {
   const { userRegion, locationPromptMeta } = useLocation();
 
   const onPressBack = (shouldDismiss: boolean) => {
-    if (shouldDismiss) {
-      processNextIntervention();
-      ratingReviewRef.current?.dismiss();
-    }
     setTimeout(
       () => {
         textReviewRef.current?.dismiss();
       },
-      shouldDismiss ? 500 : 0
+      shouldDismiss ? 100 : 0
     );
+    if (shouldDismiss) {
+      setTimeout(() => {
+        ratingReviewRef.current?.dismiss();
+      }, 500);
+      processNextIntervention();
+    }
   };
 
   const { data: categorySeeds = [], isSuccess } = useMemeSeedsQueryV2({

@@ -32,6 +32,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 import { Linking } from 'react-native';
+import Toast from 'react-native-toast-message';
+
+// Stable animation configs to avoid reduceMotion warning
+const OPACITY_ANIMATION_CONFIG = { duration: 250 };
+const TRANSLATE_Y_ANIMATION_CONFIG = { duration: 300 };
 
 const RatingReviewModal = ({
   onDismiss,
@@ -102,11 +107,15 @@ const RatingReviewModal = ({
         reason: selectedReason,
         status: 'NO',
       });
+      Toast.show({
+        type: 'successToast',
+        text1: 'Feedback received! we’re on it.',
+      });
       onDismiss();
     }
   };
 
-  const onPressYes = () => {
+  const onPressYes = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AppReview,
       eventName: 'Like button pressed',
@@ -139,32 +148,47 @@ const RatingReviewModal = ({
         new Date().toString()
       );
     }
-    if (InAppReview.isAvailable()) {
-      InAppReview.RequestInAppReview()
-        .then(() => {
+    // Check if in-app review is available
+    const isAvailable = InAppReview.isAvailable();
+    if (isAvailable) {
+      try {
+        // Attempt to show in-app review
+        const isOpen = await InAppReview.RequestInAppReview();
+        // If successful, dismiss after a short delay
+        if (isOpen) {
           setTimeout(() => {
             onDismiss();
           }, 1000);
-        })
-        .catch((error) => {
+        } else {
           setShowRateSchmooze(true);
-          //we continue our app flow.
-          // we have some error could happen while lanuching InAppReview,
-          // Check table for errors and code number that can return in catch.
-          console.log(error);
-        });
+        }
+      } catch (error) {
+        // If in-app review fails, show fallback
+        console.log('InAppReview error:', error);
+        setShowRateSchmooze(true);
+      }
     } else {
+      // If in-app review is not available (debug build, unsupported device, etc.)
+      console.log('InAppReview not available, showing fallback');
       setShowRateSchmooze(true);
     }
   };
 
   const [rating, setRating] = useState(0);
   const opacity = useSharedValue(0);
+  const translateY = useSharedValue(10);
+
   useEffect(() => {
-    opacity.value = withTiming(showMoreOptions ? 1 : 0, {
-      duration: 250,
-    });
-  }, [opacity, showMoreOptions]);
+    opacity.value = withTiming(
+      showMoreOptions ? 1 : 0,
+      OPACITY_ANIMATION_CONFIG
+    );
+    translateY.value = withTiming(
+      showMoreOptions ? 0 : 10,
+      TRANSLATE_Y_ANIMATION_CONFIG
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showMoreOptions]);
 
   const renderStar = (index: number, IconComponent: StarIconComponent) => {
     const isSelected = rating >= index;
@@ -187,16 +211,16 @@ const RatingReviewModal = ({
     );
   };
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [
-      {
-        translateY: withTiming(showMoreOptions ? 0 : 10, {
-          duration: 300,
-        }),
-      },
-    ],
-  }));
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: opacity.value,
+      transform: [
+        {
+          translateY: translateY.value,
+        },
+      ],
+    };
+  });
 
   return (
     <View>
