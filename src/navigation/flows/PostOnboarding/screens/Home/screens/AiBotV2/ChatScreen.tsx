@@ -14,6 +14,7 @@ import {
   CrossIcon,
   InfoIcon,
   LoadingModal,
+  MenuHorizontalIcon,
   PrimaryButton,
   Show,
   StyledText,
@@ -98,6 +99,7 @@ if (
 
 const ChatScreen = () => {
   const { data: userData } = useUserDetailsQuery({});
+  const { menuModalVisible, setMenuModalVisible } = useState(false);
   const { data: availableItems } = useFetchAvailableItems();
   const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
@@ -683,6 +685,18 @@ const ChatScreen = () => {
             )}
           </StyledText>
         </View>
+        <TouchableOpacity
+          hitSlop={24}
+          style={{ transform: [{ rotate: '90deg' }] }}
+          onPress={() => {
+            setMenuModalVisible(true);
+          }}
+        >
+          <MenuHorizontalIcon
+            color={colors.primary.yaleBlue}
+            size={dimensions[5]}
+          />
+        </TouchableOpacity>
       </View>
       {renderCallTime()}
       <KeyboardAdjustableFrame style={{ flex: 1 }}>
@@ -797,6 +811,9 @@ const ChatScreen = () => {
             }
           }}
         />
+      </Modal>
+      <Modal transparent visible={menuModalVisible}>
+        {/* TODO amir handle this */}
       </Modal>
     </View>
   );
