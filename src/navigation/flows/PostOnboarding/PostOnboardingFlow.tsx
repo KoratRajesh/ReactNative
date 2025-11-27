@@ -1195,7 +1195,10 @@ const PostOnboardingFlow = () => {
       ) {
         if (interventionData.type === 'AI_COMPANION') {
           const itemsAvailable =
-            interventionData.modal_meta.other_meta?.items_available;
+            Math.max(
+              interventionData.modal_meta.other_meta?.seconds_available ?? 0,
+              0
+            ) ?? 0;
           if (itemsAvailable && itemsAvailable >= 0) {
             queryClient.setQueryData(
               QueryKeyGenerator.AvailableItems(),

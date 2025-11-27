@@ -249,10 +249,6 @@ const CallScreenContent = () => {
     const durationInSeconds = Math.floor(duration / 1000);
     const remainingDurationInSeconds =
       initialAvailableCallDurationInSecondsRef.current - durationInSeconds;
-    console.log(
-      '>>remainingDurationInSeconds',
-      Math.max(remainingDurationInSeconds, 0)
-    );
     queryClient.setQueryData(
       QueryKeyGenerator.AvailableItems(),
       (oldData: AvailableItemsQueryData) => {
@@ -1001,7 +997,21 @@ const CallScreenContent = () => {
           <TouchableOpacity
             hitSlop={32}
             style={styles.callScreenEndCallButton}
-            onPress={navigation.goBack}
+            onPress={() => {
+              if (isCallLimitExausted) {
+                navigation.navigate('Monetization', {
+                  screen: 'AICallTemplateScreen',
+                  params: {
+                    groupType: 'AI_CALL_SECOND',
+                    isSwipeable: false,
+                    onSuccess: onSuccessAIPlans,
+                    source: 'Ongoing Call',
+                  },
+                });
+                return;
+              }
+              navigation.goBack();
+            }}
           >
             <CallIcon
               color={colors.semantics.cinnamonRedRed_1}

@@ -575,8 +575,9 @@ const ChatScreen = () => {
   const renderCallTime = useCallback(() => {
     const availableCallDuration =
       availableItems?.itemsAvailable.aiCallSecond ?? 0;
-    const availableCallDurationInminutes = Math.floor(
-      availableCallDuration / 60
+    const availableCallDurationInminutes = Math.max(
+      Math.floor(availableCallDuration / 60),
+      0
     );
     if (availableCallDurationInminutes <= 0) {
       return (

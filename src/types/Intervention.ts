@@ -60,5 +60,6 @@ export interface ModalMeta {
       [key: string]: FlowScreenProductsResponseRaw[] | null;
     };
     price?: number;
+    seconds_available?: number;
   };
 }
