@@ -6,4 +6,5 @@ export type Props = {
   flattenedIndex: number;
   rowIndex: number;
   isLocked?: boolean;
+  shouldApplyMargin?: boolean;
 };

@@ -22,6 +22,7 @@ import {
 } from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
+import { MatchRaw } from '@api/v3/matches/types';
 import { transformAvailableItemsData } from '../products/utils';
 import { transformSingleMatch } from '@api/v3/matches/utils';
 
@@ -144,6 +145,17 @@ const updateSyFilters = async ({
   );
 };
 
+const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
+  const response = await fetcher<{
+    data: {
+      sy_matches: MatchRaw[];
+    };
+  }>(`${PATH_PREFIX}/schmoozed-you/nls?query_text=${searchTerm}`, {
+    method: 'GET',
+  });
+  return response.data.sy_matches.map((match) => transformSingleMatch(match));
+};
+
 const getShouldShowMatchFeedback = async ({
   authToken,
   otherUserId,
@@ -202,4 +214,5 @@ export {
   getShouldShowMatchFeedback,
   sendMatchFeedback,
   boostProfile,
+  getAISearchResults,
 };

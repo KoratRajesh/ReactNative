@@ -7,6 +7,7 @@ import {
   OutlinedText,
   PreferenceIcon,
   ScreenFrame,
+  SearchIcon,
   Show,
   StyledText,
   TopNavIconButton,
@@ -948,6 +949,42 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <PauseModeContent />
           </Show>
         </View>
+        <Show when={hasMatches}>
+          <Pressable
+            style={{
+              position: 'absolute',
+              bottom: dimensions[4],
+              right: dimensions[4],
+              backgroundColor: colors.background.arcticBlue,
+              alignContent: 'center',
+              justifyContent: 'center',
+              borderTopLeftRadius: 12,
+              borderBottomLeftRadius: 12,
+              paddingHorizontal: 12,
+              paddingVertical: 12,
+            }}
+            onPress={() => {
+              navigation.navigate('AISchmoozedYouSearch');
+            }}
+          >
+            <View
+              style={{
+                height: 52,
+                width: 52,
+                borderTopLeftRadius: 12,
+                borderBottomLeftRadius: 12,
+                borderTopRightRadius: 12,
+                borderBottomRightRadius: 12,
+                padding: 12,
+                backgroundColor: '#0D3B5C',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <SearchIcon color={colors.common.white} />
+            </View>
+          </Pressable>
+        </Show>
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />

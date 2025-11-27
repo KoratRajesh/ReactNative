@@ -19,6 +19,7 @@ import {
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 
+import { AISearchResultsQueryData } from './useSchmoozedYouAISearch';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import { MetaInfoStorageKeys } from '@storage';
@@ -167,6 +168,18 @@ const useReactToMatchMutation = ({
     });
   };
 
+  const updateSchmoozedYouAISearchData = (matchId: number) => {
+    queryClient.setQueryData<AISearchResultsQueryData>(
+      QueryKeyGenerator.AISearchResults(
+        primitiveStorage.getString(MetaInfoStorageKeys.AISearchTerm) ?? ''
+      ),
+      (data) => {
+        if (!data) return data;
+        return data.filter((item) => item.otherUserProfile.userId !== matchId);
+      }
+    );
+  };
+
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -270,7 +283,7 @@ const useReactToMatchMutation = ({
         updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId, variables.isVerified);
-
+        updateSchmoozedYouAISearchData(variables.matchId);
         // Store the first schmoozed you match id in the user config
         if (
           !userConfig?.firstSchmoozedYou.matchId &&

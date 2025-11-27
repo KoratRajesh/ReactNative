@@ -246,6 +246,12 @@ const QueryKeyGenerator = {
   SessionLevelInfo: () => ['session', 'level', 'info'],
   MatchTypeBasedChats: () => ['match', 'type', 'based', 'chats'],
   OtherUserReplyOnProfile: () => ['other', 'user', 'reply', 'profile'],
+  AISearchResults: (searchTerm: string) => [
+    'ai',
+    'search',
+    'results',
+    searchTerm,
+  ],
 } as const;
 
 export default QueryKeyGenerator;

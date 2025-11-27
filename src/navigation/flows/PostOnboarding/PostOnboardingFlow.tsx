@@ -210,6 +210,7 @@ import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 import { OneDayOffer } from './screens/Monetization/components';
 import RNFetchBlob from 'rn-fetch-blob';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import AISearchScreen from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -442,6 +443,10 @@ const screenConfig = [
       animationDuration: 300,
       gestureEnabled: false,
     },
+  },
+  {
+    name: 'AISchmoozedYouSearch',
+    component: AISearchScreen,
   },
 ] as const;
 

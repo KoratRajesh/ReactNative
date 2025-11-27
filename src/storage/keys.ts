@@ -41,6 +41,7 @@ export enum UserInfoStorageKeys {
 }
 
 export enum MetaInfoStorageKeys {
+  AISearchTerm = 'meta.aiSearchTerm',
   CSChatRoomId = 'meta.csChatRoomId',
   LatestReactionOnMatchRec = 'meta.latestReactionOnMatchRec',
   MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',

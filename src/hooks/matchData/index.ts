@@ -20,7 +20,7 @@ export { default as useGetAIComplimentQuery } from './useGetAIComplimentQuery';
 export { default as usePaginatedShortcutMatchQuery } from './usePaginatedShortcutMatchQuery';
 export { default as useShortcutNotifyMe } from './useShortcutNotifyMe';
 export { default as useAIPokeComplimentQuery } from './useAIPokeComplimentQuery';
-
+export { default as useSchmoozedYouAISearch } from './useSchmoozedYouAISearch';
 export { default as useBoostProfileMutation } from './useBoostProfileMutation';
 export { default as useProfileBoostQuery } from './useProfileBoostQuery';
 
