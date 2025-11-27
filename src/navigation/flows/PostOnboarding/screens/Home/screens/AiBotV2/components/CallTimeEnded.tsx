@@ -1,5 +1,7 @@
 import { PrimaryButton, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { CallTimeEndedProps } from './types';
 
@@ -10,7 +12,19 @@ const CallTimeEnded = ({
   onExtendCall,
   buttonLabel,
   icon,
+  personaId,
 }: CallTimeEndedProps) => {
+  useEffect(() => {
+    if (personaId) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotLimitExhaustion,
+        eventName: 'Card Appeared',
+        properties: {
+          persona_id: personaId,
+        },
+      });
+    }
+  }, [personaId]);
   return (
     <View
       style={{
@@ -55,4 +69,4 @@ const CallTimeEnded = ({
   );
 };
 
-export default CallTimeEnded;
+export default React.memo(CallTimeEnded);

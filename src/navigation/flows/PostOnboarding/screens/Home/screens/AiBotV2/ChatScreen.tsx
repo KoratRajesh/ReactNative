@@ -577,7 +577,17 @@ const ChatScreen = () => {
         </View>
         <Pressable
           style={{ flexDirection: 'row', alignItems: 'center' }}
-          onPress={handleCalling}
+          onPress={() => {
+            handleCalling();
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.AIBotV2,
+              eventName: 'Chat Screen Get on a Call CTA',
+              properties: {
+                persona_id: selectedAgent?.personaId ?? 0,
+                agent_id: selectedAgent?.voiceAgentDetails?.voiceAgentId ?? '',
+              },
+            });
+          }}
         >
           <StyledText
             style={{ color: colors.background.tidalGreen }}
@@ -594,7 +604,12 @@ const ChatScreen = () => {
         </Pressable>
       </View>
     );
-  }, [availableItems?.itemsAvailable.aiCallSecond, handleCalling]);
+  }, [
+    availableItems?.itemsAvailable.aiCallSecond,
+    handleCalling,
+    selectedAgent?.personaId,
+    selectedAgent?.voiceAgentDetails?.voiceAgentId,
+  ]);
   if (isLoading) {
     return <LoadingModal />;
   }
@@ -1192,7 +1207,9 @@ const FooterComponent = React.memo(
                     handleCalling();
                     AnalyticsManager.logEvent({
                       eventType: EventEnum.AIBotV2,
-                      eventName: 'Chat Screen Quick Action Button',
+                      eventName: havePreviousContext
+                        ? 'Call Continued'
+                        : 'Chat Screen Quick Action Button',
                       properties: {
                         persona_id: selectedAgent?.personaId ?? '',
                         chatroom_id: chatroomId ?? '',

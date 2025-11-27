@@ -890,6 +890,7 @@ const CallScreenContent = () => {
         <CallTimeEnded
           buttonLabel="Extend the call"
           infoText=" Call will resume after recharge"
+          personaId={selectedAgent?.personaId ?? 0}
           title={'Your talk-time is over. Buy more mins to keep talking.'}
           icon={
             <WarningIcon
@@ -904,6 +905,14 @@ const CallScreenContent = () => {
             />
           }
           onExtendCall={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.AIBotLimitExhaustion,
+              eventName: 'CTA Clicked',
+              properties: {
+                persona_id: selectedAgent?.personaId ?? 0,
+                cta: 'extend_call',
+              },
+            });
             navigation.navigate('Monetization', {
               screen: 'AICallTemplateScreen',
               params: {

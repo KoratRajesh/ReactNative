@@ -7,5 +7,6 @@ type CallTimeEndedProps = {
   buttonLabel: string;
   infoText: string;
   infoIcon: React.ReactNode;
+  personaId: number;
 };
 export { CallTimeEndedProps };
