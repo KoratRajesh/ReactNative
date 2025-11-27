@@ -6,11 +6,17 @@ import {
   StyledText,
   WarningIcon,
 } from '@components';
-import { ElevenLabsProvider, useConversation } from '@elevenlabs/react-native';
+import {
+  ConversationConfig,
+  ElevenLabsProvider,
+  useConversation,
+} from '@elevenlabs/react-native';
 import { colors, dimensions } from '@foundation';
 import {
+  AvailableItemsQueryData,
   useAIBotV2Personas,
   useEndAIBotCallMutation,
+  useFetchAvailableItems,
   useStartAIBotCallMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -38,8 +44,10 @@ import {
 
 import FastImage from '@d11/react-native-fast-image';
 import { useSound } from '@hooks/useSound';
+import { queryClient } from '@providers';
 import NetInfo from '@react-native-community/netinfo';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { QueryKeyGenerator } from '@utils';
 import { Audio } from 'expo-av';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -112,13 +120,21 @@ const CallScreenContent = () => {
   const prevAppStateRef = useRef<AppStateStatus>('active');
   const isConnectedAtleastOnceRef = useRef(false);
   const [subtitle, setSubtitle] = useState('');
+  const startTime = useRef<number>(0);
+  const initialAvailableCallDurationInSecondsRef = useRef<number>(0);
   const subtitleTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
   const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
-  const [isCallLimitExausted, setIsCallLimitExausted] = useState(false);
+  const { data: availbaleItems } = useFetchAvailableItems({});
+  const availableCallDuration =
+    availbaleItems?.itemsAvailable.aiCallSecond ?? 0;
+  const availableCallDurationInminutes = Math.floor(availableCallDuration / 60);
+  const [isCallLimitExausted, setIsCallLimitExausted] = useState(
+    availableCallDurationInminutes <= 0
+  );
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
 
@@ -189,7 +205,8 @@ const CallScreenContent = () => {
 
   const onConnect = useCallback(
     (props: { conversationId: string }) => {
-      console.log('>>Connected to conversation:', props.conversationId);
+      startTime.current = Date.now();
+      initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
       primitiveStorage.set(
         MetaInfoStorageKeys.CallConversationId,
         props.conversationId
@@ -201,11 +218,32 @@ const CallScreenContent = () => {
 
       setIsMicMuted(false);
     },
-    [selectedAgent?.personaId, startCallMutation]
+    [availableCallDuration, selectedAgent?.personaId, startCallMutation]
   );
-
+  const checkAndUpdateRemainingTime = useCallback(() => {
+    if (startTime.current === 0) {
+      return;
+    }
+    const endTime = Date.now();
+    const duration = endTime - startTime.current;
+    const durationInSeconds = Math.floor(duration / 1000);
+    const remainingDurationInSeconds =
+      initialAvailableCallDurationInSecondsRef.current - durationInSeconds;
+    queryClient.setQueryData(
+      QueryKeyGenerator.AvailableItems(),
+      (oldData: AvailableItemsQueryData) => {
+        return {
+          ...oldData,
+          itemsAvailable: {
+            ...oldData.itemsAvailable,
+            aiCallSecond: Math.max(remainingDurationInSeconds, 0),
+          },
+        };
+      }
+    );
+  }, []);
   const onDisconnect = useCallback(() => {
-    console.log('>>Disconnected from conversation');
+    checkAndUpdateRemainingTime();
     sessionStarted = false;
     endCallMutation({
       conversation_id:
@@ -214,9 +252,37 @@ const CallScreenContent = () => {
       persona_id: selectedAgent?.personaId ?? 0,
     });
     setIsMicMuted(false);
-  }, [endCallMutation, selectedAgent?.personaId]);
+  }, [endCallMutation, selectedAgent?.personaId, checkAndUpdateRemainingTime]);
+
   const onMessage = useCallback(
     (props: { message: string; source: 'user' | 'ai' }) => {
+      checkAndUpdateRemainingTime();
+      const newMessage = {
+        role: props.source === 'user' ? 'user' : 'agent',
+        message: props.message,
+        timestamp: new Date(),
+      };
+      const storedConversation = primitiveStorage.getString(
+        MetaInfoStorageKeys.PreviousConversationKey +
+          `_${selectedAgent?.personaId}`
+      );
+      if (storedConversation) {
+        const parsedConversation = JSON.parse(storedConversation);
+        parsedConversation.push(newMessage);
+        // Keep only the last 10 messages
+        const last10Messages = parsedConversation.slice(-50);
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PreviousConversationKey +
+            `_${selectedAgent?.personaId}`,
+          JSON.stringify(last10Messages)
+        );
+      } else {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PreviousConversationKey +
+            `_${selectedAgent?.personaId}`,
+          JSON.stringify([newMessage])
+        );
+      }
       // const previousContext = primitiveStorage.getString(Media);
       if (props.source === 'ai') {
         // Handle agent response for progressive subtitles
@@ -229,7 +295,7 @@ const CallScreenContent = () => {
         isDisplayingChunksRef.current = false;
       }
     },
-    [handleAgentMessage]
+    [checkAndUpdateRemainingTime, handleAgentMessage, selectedAgent?.personaId]
   );
 
   const onError = useCallback((message: string, context?: unknown) => {
@@ -300,16 +366,29 @@ const CallScreenContent = () => {
     onStatusChange,
     onCanSendFeedbackChange,
     onUnhandledClientToolCall,
-    onAgentChatResponsePart: (props) => {
-      console.log('>>onAgentChatResponsePart', props);
-    },
   });
+
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => {
+    if (conversation.status === 'connected') {
+      intervalRef.current = setInterval(() => {
+        checkAndUpdateRemainingTime();
+      }, 1000 * 30);
+      return () => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
+      };
+    }
+  }, [checkAndUpdateRemainingTime, conversation.status]);
   useEffect(() => {
     if (isCallLimitExausted) {
       conversation.setMicMuted(true);
       setIsMicMuted(true);
       conversation.sendUserMessage('stop talking');
       setSubtitle('');
+      conversation.endSession();
     }
   }, [conversation, isCallLimitExausted]);
   useEffect(() => {
@@ -357,6 +436,46 @@ const CallScreenContent = () => {
     stop,
   ]);
 
+  const getContext = useCallback(() => {
+    let structuredPrompt = '';
+    const previousConversation = primitiveStorage.getString(
+      MetaInfoStorageKeys.PreviousConversationKey +
+        `_${selectedAgent?.personaId}`
+    );
+    if (previousConversation) {
+      const parsedConversation = JSON.parse(previousConversation);
+      if (Array.isArray(parsedConversation) && parsedConversation.length > 0) {
+        structuredPrompt = `
+        You are having a conversation with a user. You are to continue the conversation based on the previous conversation.\n
+        Previous conversation:\n${parsedConversation
+          .map(
+            (message: { role: string; message: string; timestamp: Date }) => {
+              const roleLabel = message.role === 'user' ? 'User' : 'Agent';
+              return `${roleLabel}: ${message.message}`;
+            }
+          )
+          .join('\n')}`;
+      }
+    }
+    return structuredPrompt;
+  }, [selectedAgent?.personaId]);
+  const isSentPreviousContextPromptRef = useRef(false);
+  useEffect(() => {
+    if (
+      conversation.status === 'connected' &&
+      !isSentPreviousContextPromptRef.current
+    ) {
+      isSentPreviousContextPromptRef.current = true;
+      const context = getContext();
+      if (context) {
+        setTimeout(() => {
+          conversation.sendUserMessage(
+            'just respond on the previous context and continue with previous conversation'
+          );
+        }, 2000);
+      }
+    }
+  }, [getContext, conversation]);
   useEffect(() => {
     if (sessionStarted) {
       console.log('>>Session already started, skipping');
@@ -382,13 +501,18 @@ const CallScreenContent = () => {
           //   sessionStarted = false;
           //   return;
           // }
-          await conversation.startSession({
+
+          const otherOptions = {
+            dynamicVariables: {
+              previous_context: getContext(),
+            },
+          } as ConversationConfig;
+          const options = {
             agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
             userId: userData?.userId?.toString() ?? '',
-            // dynamicVariables: {
-            // language: language,
-            // },
-          });
+            ...otherOptions,
+          } as ConversationConfig;
+          await conversation.startSession(options);
           AnalyticsManager.logEvent({
             eventType: EventEnum.AIBotV2,
             eventName: 'Microphone permission granted',
@@ -458,6 +582,7 @@ const CallScreenContent = () => {
     };
   }, [
     conversation,
+    getContext,
     isCallLimitExausted,
     isInternetReachable,
     navigation,
@@ -478,10 +603,18 @@ const CallScreenContent = () => {
       }
       conversation.setMicMuted(false);
       if (!sessionStarted && !isCallLimitExausted) {
-        conversation.startSession({
+        const otherOptions = {
+          dynamicVariables: {
+            previous_context: getContext(),
+          },
+        } as ConversationConfig;
+        const options = {
           agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
           userId: userData?.userId?.toString() ?? '',
-        });
+          ...otherOptions,
+        } as ConversationConfig;
+        sessionStarted = true;
+        conversation.startSession(options);
       }
     } else if (appState !== 'active') {
       conversation.setMicMuted(true);
@@ -502,15 +635,8 @@ const CallScreenContent = () => {
         });
         conversation.endSession();
 
-        conversation.startSession({
-          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-          userId: userData?.userId?.toString() ?? '',
-          dynamicVariables: {
-            // language: language ?? '',
-          },
-        });
-
         backgroundTimeoutRef.current = null;
+        sessionStarted = false;
       }, 30000); //
     }
 
@@ -525,6 +651,7 @@ const CallScreenContent = () => {
     appState,
     conversation,
     endCallMutation,
+    getContext,
     isCallLimitExausted,
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
@@ -538,6 +665,10 @@ const CallScreenContent = () => {
       console.log('>>Disconnecting call in handleCleanupBeforeRemove');
       conversation.endSession();
       if (isConnectedAtleastOnceRef.current) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LastAiCallDuration,
+          (Date.now() - startTime.current) / 1000
+        );
         EventRegister.emit(CALL_ENDED_FEEDBACK_TOAST_EVENT);
         primitiveStorage.set(
           RECENTLY_CALLED_KEY +
@@ -692,11 +823,28 @@ const CallScreenContent = () => {
         setIsCallLimitExausted(false);
         setIsMicMuted(false);
         conversation.setMicMuted(false);
+        const otherOptions = {
+          dynamicVariables: {
+            previous_context: getContext(),
+          },
+        } as ConversationConfig;
+        const options = {
+          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+          userId: userData?.userId?.toString() ?? '',
+          ...otherOptions,
+        } as ConversationConfig;
+        conversation.startSession(options);
       } else {
         navigation.goBack();
       }
     },
-    [conversation, navigation]
+    [
+      conversation,
+      getContext,
+      navigation,
+      selectedAgent?.voiceAgentDetails?.voiceAgentId,
+      userData?.userId,
+    ]
   );
 
   return (

@@ -6,6 +6,45 @@ import {
   Persona,
 } from '@api/v1/ai-bot/types';
 import {
+  ArrowIcon,
+  BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
+  ChatIcon,
+  CrossIcon,
+  InfoIcon,
+  LoadingModal,
+  PrimaryButton,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import {
+  LeftAngleTriangle2,
+  RightAngleTriangle,
+} from '@components/shapes/Triangle/Triangle';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
+import {
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useCreateaiBotV2ChatroomMutation,
+  useFetchAvailableItems,
+  usePaginatedAIBotQuery,
+  useSendAIBotCallFeedbackMutation,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
   ActivityIndicator,
   Animated,
   Dimensions,
@@ -24,7 +63,6 @@ import {
   UIManager,
   View,
 } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedView,
   ChatGestureDetector,
@@ -32,59 +70,23 @@ import {
   TimeTag,
 } from '../../../ChatMessages/components';
 import {
-  BackWithShaftIcon,
-  BottomSheet,
-  BottomSheetRef,
-  ChatIcon,
-  CrossIcon,
-  InfoIcon,
-  LoadingModal,
-  PrimaryButton,
-  Show,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import {
   CallFeedbackModal,
   FeedbackBottomSheet,
   ThinkingLottie,
 } from './components';
-import {
-  LeftAngleTriangle2,
-  RightAngleTriangle,
-} from '@components/shapes/Triangle/Triangle';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useAIBotV2SendMutations,
-  useCreateaiBotV2ChatroomMutation,
-  usePaginatedAIBotQuery,
-  useSendAIBotCallFeedbackMutation,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
 
-import { AIBotV2StackParamList } from './types';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
-import { EventRegister } from 'react-native-event-listeners';
 import FastImage from '@d11/react-native-fast-image';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import Toast from 'react-native-toast-message';
-import { categorizeTimeDifference } from './utils';
 import firestore from '@react-native-firebase/firestore';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { getIsOnSameDay } from '@utils';
-import { styles } from './styles';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
+import { categorizeTimeDifference } from './utils';
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 if (
@@ -96,6 +98,7 @@ if (
 
 const ChatScreen = () => {
   const { data: userData } = useUserDetailsQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
   const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
   const [parentMessage, setParentMessage] = useState<AIBotV2Message | null>(
@@ -479,11 +482,43 @@ const ChatScreen = () => {
     setParentMessage(null);
   }, []);
   const flatListRef = useRef<FlatList<AIBotV2Message>>(null);
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('CallScreen', {
+          selectedAgentIndex: selectedAgentIndex,
+        });
+      }
+    },
+    [navigation, selectedAgentIndex]
+  );
   const handleCalling = useCallback(() => {
+    const availableCallDuration =
+      availableItems?.itemsAvailable.aiCallSecond ?? 0;
+    const availableCallDurationInminutes = Math.floor(
+      availableCallDuration / 60
+    );
+    if (availableCallDurationInminutes <= 0) {
+      navigation.navigate('Monetization', {
+        screen: 'AICallTemplateScreen',
+        params: {
+          groupType: 'AI_CALL_SECOND',
+          isSwipeable: false,
+          onSuccess: onSuccessAIPlans,
+          source: 'call screen',
+        },
+      });
+      return;
+    }
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [navigation, selectedAgentIndex]);
+  }, [
+    availableItems?.itemsAvailable.aiCallSecond,
+    navigation,
+    onSuccessAIPlans,
+    selectedAgentIndex,
+  ]);
   useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -498,6 +533,68 @@ const ChatScreen = () => {
       keyboardWillShowListener.remove();
     };
   }, []);
+  const renderCallTime = useCallback(() => {
+    const availableCallDuration =
+      availableItems?.itemsAvailable.aiCallSecond ?? 0;
+    const availableCallDurationInminutes = Math.floor(
+      availableCallDuration / 60
+    );
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          backgroundColor: colors.typography.vampireBlack,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingVertical: dimensions[2],
+          paddingHorizontal: dimensions[5],
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <FastImage
+            source={require('@images/call_with_gradient.webp')}
+            style={{
+              width: dimensions[4],
+              height: dimensions[4],
+              marginRight: dimensions[2],
+            }}
+          />
+          <StyledText style={{ color: colors.typography.typoWhite }}>
+            {availableCallDurationInminutes}{' '}
+            <StyledText
+              style={{ color: colors.typography.typoWhite }}
+              variant="b2-m"
+            >
+              {availableCallDurationInminutes > 1 ? 'mins left' : 'min left'}
+            </StyledText>
+          </StyledText>
+        </View>
+        <Pressable
+          style={{ flexDirection: 'row', alignItems: 'center' }}
+          onPress={handleCalling}
+        >
+          <StyledText
+            style={{ color: colors.background.tidalGreen }}
+            variant="b2-m"
+          >
+            Get on a call
+          </StyledText>
+          <View style={{ width: dimensions[1] }} />
+          <ArrowIcon
+            color={colors.background.tidalGreen}
+            size={dimensions[2.5]}
+            strokeWidth={3}
+          />
+        </Pressable>
+      </View>
+    );
+  }, [availableItems?.itemsAvailable.aiCallSecond, handleCalling]);
   if (isLoading) {
     return <LoadingModal />;
   }
@@ -572,6 +669,7 @@ const ChatScreen = () => {
           </StyledText>
         </View>
       </View>
+      {renderCallTime()}
       <KeyboardAdjustableFrame style={{ flex: 1 }}>
         <ImageBackground
           source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
@@ -655,6 +753,9 @@ const ChatScreen = () => {
       <Modal transparent visible={callFeedbackModalVisible}>
         <CallFeedbackModal
           agentProfilePhoto={selectedAgent?.personaImage ?? ''}
+          remainingCallDuration={Math.floor(
+            (availableItems?.itemsAvailable.aiCallSecond ?? 0) / 60
+          )}
           onDismiss={() => {
             setCallFeedbackModalVisible(false);
           }}
@@ -986,6 +1087,19 @@ const FooterComponent = React.memo(
         setStartChatting(true);
       }
     }, [parentMessage?.content?.text, setStartChatting]);
+    const havePreviousContext = useMemo(() => {
+      const context = primitiveStorage.getString(
+        MetaInfoStorageKeys.PreviousConversationKey +
+          `_${selectedAgent?.personaId}`
+      );
+      if (context) {
+        const jsonContext = JSON.parse(context);
+        if (jsonContext.length > 0) {
+          return true;
+        }
+      }
+      return false;
+    }, [selectedAgent?.personaId]);
     return (
       <Animated.View
         style={[
@@ -1065,7 +1179,7 @@ const FooterComponent = React.memo(
                 <View style={styles.buttonSpacer} />
                 <PrimaryButton
                   borderWidth={0}
-                  label={'Call'}
+                  label={havePreviousContext ? 'Resume call' : 'Call'}
                   size={'lgStreach'}
                   variant={'aquaGreen'}
                   icon={
