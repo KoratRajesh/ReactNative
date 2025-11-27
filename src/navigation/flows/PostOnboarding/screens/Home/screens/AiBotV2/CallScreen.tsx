@@ -136,14 +136,14 @@ const CallScreenContent = () => {
   const availableCallDuration =
     availbaleItems?.itemsAvailable.aiCallSecond ?? 0;
   const [isCallLimitExausted, setIsCallLimitExausted] = useState(
-    availableCallDuration <= 0
+    availableCallDuration <= 1
   );
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
 
   useEffect(() => {
     // Check if limit is exhausted based on seconds, not minutes
-    const newIsCallLimitExhausted = availableCallDuration <= 0;
+    const newIsCallLimitExhausted = availableCallDuration <= 1;
     setIsCallLimitExausted((prev) => {
       if (prev !== newIsCallLimitExhausted) {
         return newIsCallLimitExhausted;
@@ -219,27 +219,6 @@ const CallScreenContent = () => {
     chunkIndexRef.current = 0;
     displayChunk(0);
   }, []);
-
-  const onConnect = useCallback(
-    (props: { conversationId: string }) => {
-      startTime.current = Date.now();
-      initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
-      // Reset refs for new call
-      hasHandledLimitExhaustionRef.current = false;
-      hasCalledEndCallMutationRef.current = false;
-      primitiveStorage.set(
-        MetaInfoStorageKeys.CallConversationId,
-        props.conversationId
-      );
-      startCallMutation({
-        conversation_id: props.conversationId,
-        persona_id: selectedAgent?.personaId ?? 0,
-      });
-
-      setIsMicMuted(false);
-    },
-    [availableCallDuration, selectedAgent?.personaId, startCallMutation]
-  );
   const checkAndUpdateRemainingTime = useCallback(() => {
     if (startTime.current === 0 || hasHandledLimitExhaustionRef.current) {
       return;
@@ -262,6 +241,35 @@ const CallScreenContent = () => {
       }
     );
   }, []);
+  const onConnect = useCallback(
+    (props: { conversationId: string }) => {
+      startTime.current = Date.now();
+
+      initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
+      setTimeout(() => {
+        checkAndUpdateRemainingTime();
+      }, Math.max(initialAvailableCallDurationInSecondsRef.current - 1, 0) * 1000);
+      // Reset refs for new call
+      hasHandledLimitExhaustionRef.current = false;
+      hasCalledEndCallMutationRef.current = false;
+      primitiveStorage.set(
+        MetaInfoStorageKeys.CallConversationId,
+        props.conversationId
+      );
+      startCallMutation({
+        conversation_id: props.conversationId,
+        persona_id: selectedAgent?.personaId ?? 0,
+      });
+
+      setIsMicMuted(false);
+    },
+    [
+      availableCallDuration,
+      checkAndUpdateRemainingTime,
+      selectedAgent?.personaId,
+      startCallMutation,
+    ]
+  );
   const onDisconnect = useCallback(() => {
     // Prevent duplicate calls to endCallMutation
     if (hasCalledEndCallMutationRef.current) {
@@ -395,28 +403,10 @@ const CallScreenContent = () => {
     onUnhandledClientToolCall,
   });
 
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => {
-    if (conversation.status === 'connected') {
-      intervalRef.current = setInterval(() => {
-        checkAndUpdateRemainingTime();
-      }, 1000 * 30);
-      return () => {
-        if (intervalRef.current) {
-          clearInterval(intervalRef.current);
-          intervalRef.current = null;
-        }
-      };
-    }
-  }, [checkAndUpdateRemainingTime, conversation.status]);
   useEffect(() => {
     if (isCallLimitExausted && !hasHandledLimitExhaustionRef.current) {
       hasHandledLimitExhaustionRef.current = true;
       // Clear the interval to stop checking remaining time
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
       conversation.setMicMuted(true);
       setIsMicMuted(true);
       conversation.sendUserMessage('stop talking');
