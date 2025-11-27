@@ -32,6 +32,7 @@ export const isValidDeeplinkScreen = (
 export type QueryData = {
   screen: DeeplinkScreenNames;
   url: string;
+  personaId?: number;
   navigated: boolean;
 };
 interface Options<TData>

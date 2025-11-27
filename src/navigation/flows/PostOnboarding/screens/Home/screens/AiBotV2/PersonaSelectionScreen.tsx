@@ -43,7 +43,10 @@ import firestore from '@react-native-firebase/firestore';
 import { primitiveStorage } from '@storage';
 import { styles } from './styles';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
-import { useUserDetailsQuery } from '@hooks';
+import { useDeeplinkDataQuery, useUserDetailsQuery } from '@hooks';
+import { QueryKeyGenerator } from '@utils';
+import { DeeplinkQueryData } from '@hooks/useDeeplinkData';
+import { useQueryClient } from '@providers';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -355,6 +358,47 @@ const PersonaSelectionScreen = () => {
     },
     [navigation, selectedAgentIndex]
   );
+
+  const client = useQueryClient();
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  useEffect(() => {
+    const personaId = deeplinkData?.personaId;
+    if (personaId && personaScreenData.length > 0 && !isLoadingPersonas) {
+      const index = personaScreenData.findIndex(
+        (p) => p.personaId == personaId
+      );
+      if (index !== -1) {
+        navigation.navigate('ChatScreen', {
+          chatroomId: '',
+          selectedAgentIndex: index,
+        });
+        setTimeout(() => {
+          setSelectedAgentIndex(index);
+          setDisplayTextIndex(index);
+          textOpacityAnim.setValue(1);
+          carouselRef.current?.scrollTo({ index, animated: false });
+          client.setQueryData(
+            QueryKeyGenerator.DeeplinkInfo(),
+            (data: DeeplinkQueryData) => {
+              return {
+                ...data,
+                personaId: undefined,
+              };
+            }
+          );
+        }, 500);
+      }
+    }
+  }, [
+    client,
+    deeplinkData?.personaId,
+    handleChatting,
+    isLoadingPersonas,
+    navigation,
+    personaScreenData,
+    textOpacityAnim,
+  ]);
+
   const handleCalling = useCallback(() => {
     handleChatting();
     navigation.navigate('CallScreen', {
