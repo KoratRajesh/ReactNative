@@ -346,6 +346,7 @@ const SubscriptionBalanceNudges = ({
       'poke',
       'boostProfile',
       'boostProfile1Day',
+      'aiCallSecond',
     ];
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
   }, [availableItems, isAiProfileLifetime]);
@@ -615,7 +616,7 @@ const SubscriptionBalanceNudges = ({
     }
     return chips;
   }, [availableItems, hasPremium, isAiProfileLifetime]);
-
+  console.log('>>chipsData', chipsData);
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
     if (groupType === 'AI_PROFILE_ASSISTANT' || groupType === 'AI_CALL_SECOND')
       return;

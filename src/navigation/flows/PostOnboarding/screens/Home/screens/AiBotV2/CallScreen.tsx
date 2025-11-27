@@ -53,6 +53,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PaymentSuccessInfoModal from '../../../Monetization/screens/Pricing/components/PaymentSuccessInfoModal/PaymentSuccessInfoModal';
 import { CallTimeEnded, TwoLineStreamingText } from './components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import { styles } from './styles';
@@ -115,6 +116,7 @@ const CallTimer = React.memo(
 CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
+  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [appState, setAppState] = useState<AppStateStatus>('active');
   const prevAppStateRef = useRef<AppStateStatus>('active');
@@ -128,16 +130,31 @@ const CallScreenContent = () => {
   const backgroundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
+  const hasHandledLimitExhaustionRef = useRef(false);
+  const hasCalledEndCallMutationRef = useRef(false);
   const { data: availbaleItems } = useFetchAvailableItems({});
   const availableCallDuration =
     availbaleItems?.itemsAvailable.aiCallSecond ?? 0;
-  const availableCallDurationInminutes = Math.floor(availableCallDuration / 60);
   const [isCallLimitExausted, setIsCallLimitExausted] = useState(
-    availableCallDurationInminutes <= 0
+    availableCallDuration <= 0
   );
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
 
+  useEffect(() => {
+    // Check if limit is exhausted based on seconds, not minutes
+    const newIsCallLimitExhausted = availableCallDuration <= 0;
+    setIsCallLimitExausted((prev) => {
+      if (prev !== newIsCallLimitExhausted) {
+        return newIsCallLimitExhausted;
+      }
+      return prev;
+    });
+  }, [availableCallDuration]);
+
+  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
+    null
+  );
   // const [language, setLanguage] = useState<string | null>(null);
   const { data: userData } = useUserDetailsQuery({});
   const { mutate: startCallMutation } = useStartAIBotCallMutation({});
@@ -207,6 +224,9 @@ const CallScreenContent = () => {
     (props: { conversationId: string }) => {
       startTime.current = Date.now();
       initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
+      // Reset refs for new call
+      hasHandledLimitExhaustionRef.current = false;
+      hasCalledEndCallMutationRef.current = false;
       primitiveStorage.set(
         MetaInfoStorageKeys.CallConversationId,
         props.conversationId
@@ -221,7 +241,7 @@ const CallScreenContent = () => {
     [availableCallDuration, selectedAgent?.personaId, startCallMutation]
   );
   const checkAndUpdateRemainingTime = useCallback(() => {
-    if (startTime.current === 0) {
+    if (startTime.current === 0 || hasHandledLimitExhaustionRef.current) {
       return;
     }
     const endTime = Date.now();
@@ -229,6 +249,10 @@ const CallScreenContent = () => {
     const durationInSeconds = Math.floor(duration / 1000);
     const remainingDurationInSeconds =
       initialAvailableCallDurationInSecondsRef.current - durationInSeconds;
+    console.log(
+      '>>remainingDurationInSeconds',
+      Math.max(remainingDurationInSeconds, 0)
+    );
     queryClient.setQueryData(
       QueryKeyGenerator.AvailableItems(),
       (oldData: AvailableItemsQueryData) => {
@@ -243,14 +267,21 @@ const CallScreenContent = () => {
     );
   }, []);
   const onDisconnect = useCallback(() => {
+    // Prevent duplicate calls to endCallMutation
+    if (hasCalledEndCallMutationRef.current) {
+      return;
+    }
+    hasCalledEndCallMutationRef.current = true;
     checkAndUpdateRemainingTime();
     sessionStarted = false;
-    endCallMutation({
-      conversation_id:
-        primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ??
-        '',
-      persona_id: selectedAgent?.personaId ?? 0,
-    });
+    const conversationId =
+      primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ?? '';
+    if (conversationId) {
+      endCallMutation({
+        conversation_id: conversationId,
+        persona_id: selectedAgent?.personaId ?? 0,
+      });
+    }
     setIsMicMuted(false);
   }, [endCallMutation, selectedAgent?.personaId, checkAndUpdateRemainingTime]);
 
@@ -383,7 +414,13 @@ const CallScreenContent = () => {
     }
   }, [checkAndUpdateRemainingTime, conversation.status]);
   useEffect(() => {
-    if (isCallLimitExausted) {
+    if (isCallLimitExausted && !hasHandledLimitExhaustionRef.current) {
+      hasHandledLimitExhaustionRef.current = true;
+      // Clear the interval to stop checking remaining time
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
       conversation.setMicMuted(true);
       setIsMicMuted(true);
       conversation.sendUserMessage('stop talking');
@@ -820,31 +857,15 @@ const CallScreenContent = () => {
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        setIsCallLimitExausted(false);
-        setIsMicMuted(false);
-        conversation.setMicMuted(false);
-        const otherOptions = {
-          dynamicVariables: {
-            previous_context: getContext(),
-          },
-        } as ConversationConfig;
-        const options = {
-          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-          userId: userData?.userId?.toString() ?? '',
-          ...otherOptions,
-        } as ConversationConfig;
-        conversation.startSession(options);
+        setTimeout(() => {
+          setPaymentSuccessLabel(label);
+          setIsPaymentSuccessVisible(true);
+        }, 1000);
       } else {
         navigation.goBack();
       }
     },
-    [
-      conversation,
-      getContext,
-      navigation,
-      selectedAgent?.voiceAgentDetails?.voiceAgentId,
-      userData?.userId,
-    ]
+    [navigation]
   );
 
   return (
@@ -919,7 +940,7 @@ const CallScreenContent = () => {
                 groupType: 'AI_CALL_SECOND',
                 isSwipeable: false,
                 onSuccess: onSuccessAIPlans,
-                source: 'call screen',
+                source: 'Ongoing Call',
               },
             });
           }}
@@ -995,6 +1016,40 @@ const CallScreenContent = () => {
             // setLanguage(language);
             console.log('=> language =>', language);
             setIsLanguageSelectionModalVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={'AI_CALL_SECOND'}
+          message={`Have a great conversation with your favourite AI companion.`}
+          title={
+            paymentSuccessLabel ||
+            `You recharged for ${Math.floor(
+              availableCallDuration / 60
+            )} minutes`
+          }
+          onClose={() => {
+            setIsCallLimitExausted(false);
+            setIsMicMuted(false);
+            conversation.setMicMuted(false);
+            const otherOptions = {
+              dynamicVariables: {
+                previous_context: getContext(),
+              },
+            } as ConversationConfig;
+            const options = {
+              agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+              userId: userData?.userId?.toString() ?? '',
+              ...otherOptions,
+            } as ConversationConfig;
+            conversation.startSession(options);
+            setIsPaymentSuccessVisible(false);
           }}
         />
       </Modal>

@@ -83,6 +83,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
@@ -97,6 +98,7 @@ if (
 }
 
 const ChatScreen = () => {
+  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const { data: userData } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
   const selfId = userData?.userId;
@@ -125,6 +127,9 @@ const ChatScreen = () => {
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
   const suggestionList = selectedAgent?.messageSuggestions ?? [];
+  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
+    null
+  );
 
   const [callFeedbackModalVisible, setCallFeedbackModalVisible] =
     useState(false);
@@ -227,16 +232,40 @@ const ChatScreen = () => {
   }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
   useEffect(() => {
     if (chatroomId && selectedAgent?.personaId) {
+      let havePreviousContext = false;
+      const context = primitiveStorage.getString(
+        MetaInfoStorageKeys.PreviousConversationKey +
+          `_${selectedAgent?.personaId}`
+      );
+      if (context) {
+        const jsonContext = JSON.parse(context);
+        if (jsonContext.length > 0) {
+          havePreviousContext = true;
+        }
+      }
+      havePreviousContext = false;
       AnalyticsManager.logEvent({
         eventType: EventEnum.AIChat,
         eventName: 'Chat Screen Opened',
         properties: {
           chatroom_id: chatroomId ?? '',
           persona_id: selectedAgent?.personaId ?? '',
+          remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
+          balance_unit: 'seconds',
+          options:
+            availableItems?.itemsAvailable.aiCallSecond === 0
+              ? 'get on a call'
+              : havePreviousContext
+              ? 'resume call'
+              : 'call',
         },
       });
     }
-  }, [chatroomId, selectedAgent?.personaId]);
+  }, [
+    availableItems?.itemsAvailable.aiCallSecond,
+    chatroomId,
+    selectedAgent?.personaId,
+  ]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
       AnalyticsManager.logEvent({
@@ -245,6 +274,12 @@ const ChatScreen = () => {
         properties: {
           persona_id: selectedAgent?.personaId ?? '',
           chatroom_id: chatroomId ?? '',
+          remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
+          call_duration:
+            primitiveStorage.getString(
+              MetaInfoStorageKeys.LastAiCallDuration
+            ) ?? 0,
+          balance_unit: 'seconds',
         },
       });
       setCallFeedbackModalVisible(true);
@@ -286,7 +321,11 @@ const ChatScreen = () => {
         EventRegister.rm(listener);
       }
     };
-  }, [chatroomId, selectedAgent?.personaId]);
+  }, [
+    availableItems?.itemsAvailable.aiCallSecond,
+    chatroomId,
+    selectedAgent?.personaId,
+  ]);
 
   const handleSubmitFeedback = useCallback(
     (feedbacks: string[]) => {
@@ -505,7 +544,7 @@ const ChatScreen = () => {
           groupType: 'AI_CALL_SECOND',
           isSwipeable: false,
           onSuccess: onSuccessAIPlans,
-          source: 'call screen',
+          source: 'AI Bot Chat Screen',
         },
       });
       return;
@@ -539,74 +578,139 @@ const ChatScreen = () => {
     const availableCallDurationInminutes = Math.floor(
       availableCallDuration / 60
     );
-    return (
-      <View
-        style={{
-          flexDirection: 'row',
-          backgroundColor: colors.typography.vampireBlack,
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingVertical: dimensions[2],
-          paddingHorizontal: dimensions[5],
-        }}
-      >
+    if (availableCallDurationInminutes <= 0) {
+      return (
+        <View
+          style={{
+            flexDirection: 'row',
+            backgroundColor: colors.typography.vampireBlack,
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: dimensions[2],
+            paddingHorizontal: dimensions[5],
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <FastImage
+              source={require('@images/call_with_gradient.webp')}
+              style={{
+                width: dimensions[4],
+                height: dimensions[4],
+                marginRight: dimensions[2],
+              }}
+            />
+            <StyledText style={{ color: colors.typography.typoWhite }}>
+              {availableCallDurationInminutes}{' '}
+              <StyledText
+                style={{ color: colors.typography.typoWhite }}
+                variant="b2-m"
+              >
+                {availableCallDurationInminutes > 1 ? 'mins left' : 'min left'}
+              </StyledText>
+            </StyledText>
+          </View>
+          <Pressable
+            style={{ flexDirection: 'row', alignItems: 'center' }}
+            onPress={() => {
+              handleCalling();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.AIBotV2,
+                eventName: 'Chat Screen Get on a Call CTA',
+                properties: {
+                  persona_id: selectedAgent?.personaId ?? 0,
+                  agent_id:
+                    selectedAgent?.voiceAgentDetails?.voiceAgentId ?? '',
+                },
+              });
+            }}
+          >
+            <StyledText
+              style={{ color: colors.background.tidalGreen }}
+              variant="b2-m"
+            >
+              Get on a call
+            </StyledText>
+            <View style={{ width: dimensions[1] }} />
+            <ArrowIcon
+              color={colors.background.tidalGreen}
+              size={dimensions[2.5]}
+              strokeWidth={3}
+            />
+          </Pressable>
+        </View>
+      );
+    } else {
+      return (
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            paddingVertical: dimensions[2],
+            paddingHorizontal: dimensions[5],
+            backgroundColor: colors.background.white,
+            borderWidth: 1.2,
+            borderColor: colors.divider.dividerWhiteDiv,
           }}
         >
-          <FastImage
-            source={require('@images/call_with_gradient.webp')}
+          <Pressable
             style={{
-              width: dimensions[4],
-              height: dimensions[4],
-              marginRight: dimensions[2],
+              flexDirection: 'row',
+              alignItems: 'center',
+              flex: 1,
+              justifyContent: 'center',
             }}
-          />
-          <StyledText style={{ color: colors.typography.typoWhite }}>
-            {availableCallDurationInminutes}{' '}
-            <StyledText
-              style={{ color: colors.typography.typoWhite }}
-              variant="b2-m"
-            >
-              {availableCallDurationInminutes > 1 ? 'mins left' : 'min left'}
-            </StyledText>
-          </StyledText>
-        </View>
-        <Pressable
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-          onPress={() => {
-            handleCalling();
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.AIBotV2,
-              eventName: 'Chat Screen Get on a Call CTA',
-              properties: {
-                persona_id: selectedAgent?.personaId ?? 0,
-                agent_id: selectedAgent?.voiceAgentDetails?.voiceAgentId ?? '',
-              },
-            });
-          }}
-        >
-          <StyledText
-            style={{ color: colors.background.tidalGreen }}
-            variant="b2-m"
+            onPress={() => {
+              navigation.navigate('Monetization', {
+                screen: 'AICallTemplateScreen',
+                params: {
+                  groupType: 'AI_CALL_SECOND',
+                  isSwipeable: false,
+                  onSuccess: (
+                    type: string,
+                    label: string,
+                    didBuyAnything?: boolean
+                  ) => {
+                    if (didBuyAnything) {
+                      setPaymentSuccessLabel(label);
+                      setIsPaymentSuccessVisible(true);
+                    }
+                  },
+                  source: 'AI Bot Chat Screen',
+                },
+              });
+            }}
           >
-            Get on a call
-          </StyledText>
-          <View style={{ width: dimensions[1] }} />
-          <ArrowIcon
-            color={colors.background.tidalGreen}
-            size={dimensions[2.5]}
-            strokeWidth={3}
-          />
-        </Pressable>
-      </View>
-    );
+            <FastImage
+              source={require('@images/call_with_gradient.webp')}
+              style={{
+                width: dimensions[4],
+                height: dimensions[4],
+                marginRight: dimensions[2],
+              }}
+            />
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
+              {availableCallDurationInminutes}{' '}
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="b2-m"
+              >
+                {availableCallDurationInminutes > 1 ? 'mins left' : 'min left'}
+              </StyledText>
+            </StyledText>
+          </Pressable>
+        </View>
+      );
+    }
   }, [
     availableItems?.itemsAvailable.aiCallSecond,
     handleCalling,
+    navigation,
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
   ]);
@@ -745,6 +849,26 @@ const ChatScreen = () => {
           />
         </ImageBackground>
       </KeyboardAdjustableFrame>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={'AI_CALL_SECOND'}
+          message={`Have a great conversation with your favourite AI companion.`}
+          title={
+            paymentSuccessLabel ||
+            `You recharged for ${Math.floor(
+              availableItems?.itemsAvailable.aiCallSecond ?? 0 / 60
+            )} minutes`
+          }
+          onClose={() => {
+            setIsPaymentSuccessVisible(false);
+          }}
+        />
+      </Modal>
       <BottomSheet ref={feedbackBottomSheetRef}>
         <FeedbackBottomSheet onSubmitFeedback={handleSubmitFeedback} />
       </BottomSheet>
@@ -1213,7 +1337,7 @@ const FooterComponent = React.memo(
                       properties: {
                         persona_id: selectedAgent?.personaId ?? '',
                         chatroom_id: chatroomId ?? '',
-                        type: 'call',
+                        type: havePreviousContext ? 'resume_call' : 'call',
                       },
                     });
                   }}

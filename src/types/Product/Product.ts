@@ -51,8 +51,9 @@ export type AiPurchaseFlowSourceName =
   | 'Photo Selection BS'
   | 'Add Prompts'
   | 'Update Profile Nudge'
-  | 'Empty Chats Tab';
-
+  | 'Empty Chats Tab'
+  | 'AI Bot Chat Screen'
+  | 'Ongoing Call';
 export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =

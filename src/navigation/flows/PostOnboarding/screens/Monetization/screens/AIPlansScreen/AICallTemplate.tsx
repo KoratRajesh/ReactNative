@@ -535,7 +535,6 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const setHeight = useCallback((height: number) => {
     setBulletYOffset(height);
   }, []);
-  console.log('>>product', purchaseProducts.length);
   return (
     <ScreenFrame
       colors={['#C8E9FF', colors.common.white]}

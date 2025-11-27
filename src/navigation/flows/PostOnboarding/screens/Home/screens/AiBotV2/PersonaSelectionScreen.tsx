@@ -7,21 +7,10 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  Image,
-  LayoutAnimation,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import { Path, Svg } from 'react-native-svg';
 import React, {
   useCallback,
   useEffect,
@@ -29,21 +18,34 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { colors, dimensions } from '@foundation';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {
+  Animated,
+  Dimensions,
+  Image,
+  LayoutAnimation,
+  Modal,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Path, Svg } from 'react-native-svg';
 
-import { AIBotV2StackParamList } from './types';
-import { BlurView } from 'expo-blur';
-import FastImage from '@d11/react-native-fast-image';
-import { LoaderModal } from '../../components';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Persona } from '@api/v1/ai-bot/types';
-import { RECENTLY_CALLED_KEY } from './constants';
-import firestore from '@react-native-firebase/firestore';
-import { primitiveStorage } from '@storage';
-import { styles } from './styles';
+import FastImage from '@d11/react-native-fast-image';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
-import { useUserDetailsQuery } from '@hooks';
+import firestore from '@react-native-firebase/firestore';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { primitiveStorage } from '@storage';
+import { BlurView } from 'expo-blur';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import { LoaderModal } from '../../components';
+import { RECENTLY_CALLED_KEY } from './constants';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -85,7 +87,12 @@ const PersonaSelectionScreen = () => {
   const [allChatrooms, setAllChatrooms] = useState<AICompanionChatroom[]>([]);
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
-
+  const { data: availableItems } = useFetchAvailableItems({});
+  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
+    null
+  );
+  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] =
+    useState<boolean>(false);
   // Fetch and listen to all chatrooms
   useEffect(() => {
     if (!userData?.userId || personaScreenData.length === 0) {
@@ -356,11 +363,42 @@ const PersonaSelectionScreen = () => {
     [navigation, selectedAgentIndex]
   );
   const handleCalling = useCallback(() => {
+    const availableCallDuration =
+      availableItems?.itemsAvailable.aiCallSecond ?? 0;
+    const availableCallDurationInminutes = Math.floor(
+      availableCallDuration / 60
+    );
+    if (availableCallDurationInminutes <= 0) {
+      navigation.navigate('Monetization', {
+        screen: 'AICallTemplateScreen',
+        params: {
+          groupType: 'AI_CALL_SECOND',
+          isSwipeable: false,
+          onSuccess: (
+            type: string,
+            label: string,
+            didBuyAnything?: boolean
+          ) => {
+            if (didBuyAnything) {
+              setPaymentSuccessLabel(label);
+              setIsPaymentSuccessVisible(true);
+            }
+          },
+          source: 'AI Bot Chat Screen',
+        },
+      });
+      return;
+    }
     handleChatting();
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [handleChatting, navigation, selectedAgentIndex]);
+  }, [
+    availableItems?.itemsAvailable.aiCallSecond,
+    handleChatting,
+    navigation,
+    selectedAgentIndex,
+  ]);
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }
@@ -523,6 +561,30 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
       </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={'AI_CALL_SECOND'}
+          message={`Have a great conversation with your favourite AI companion.`}
+          title={
+            paymentSuccessLabel ||
+            `You recharged for ${Math.floor(
+              availableItems?.itemsAvailable.aiCallSecond ?? 0 / 60
+            )} minutes`
+          }
+          onClose={() => {
+            setIsPaymentSuccessVisible(false);
+            handleChatting();
+            navigation.navigate('CallScreen', {
+              selectedAgentIndex: selectedAgentIndex,
+            });
+          }}
+        />
+      </Modal>
     </View>
   );
 };
