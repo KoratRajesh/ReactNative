@@ -45,6 +45,7 @@ import {
   useChatListQuery,
   useDeeplinkDataQuery,
   useAiProfileFeatureStatus,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -530,7 +531,8 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const { isAiProfileLifetime, aiProfileAssistantAvailable } =
+    useAiProfileFeatureStatus();
 
   const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =
@@ -639,6 +641,10 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const shortcutTabVisible = useShortcutTabVisible();
   const { data: deeplinkData } = useDeeplinkDataQuery();
+  const { data: availableItems } = useFetchAvailableItems();
+  const hasPremium = useMemo(() => {
+    return availableItems?.hasPremium ?? false;
+  }, [availableItems?.hasPremium]);
 
   const navigateToHomeTab = useCallback(
     (screenName: string) => {
@@ -715,7 +721,10 @@ const HomeScreen = ({ navigation }: Props) => {
           return;
         }
         if (tabName === 'insights' && shortcutTabVisible) {
-          return;
+          navigation.navigate('MemePersonalityInsights', {
+            screen: 'PersonalityInsightsHome',
+            params: {},
+          });
         }
         navigateToHomeTab(tabName);
       } else if (tabName === 'profileEdit') {
@@ -731,6 +740,38 @@ const HomeScreen = ({ navigation }: Props) => {
         navigation.navigate('Preferences', {
           preference: PreferenceTypes.MEME_PREFERENCE,
         });
+      } else if (tabName === 'premium' && !hasPremium) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'SUBSCRIPTION',
+            isSwipeable: true,
+            source: 'Deeplink',
+          },
+        });
+      } else if (
+        tabName === 'aiforprofile' &&
+        aiProfileAssistantAvailable &&
+        !isAiProfileLifetime
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: 'Deeplink',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+      } else if (tabName === 'boost' && userInfo?.gender === 'Male') {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'BOOST_PROFILE',
+            isSwipeable: false,
+            source: 'Deeplink',
+          },
+        });
       }
       // Mark deeplink as navigated
       client.setQueryData(
@@ -743,7 +784,17 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     },
-    [client, navigation, navigateToHomeTab, shortcutTabVisible]
+    [
+      hasPremium,
+      aiProfileAssistantAvailable,
+      isAiProfileLifetime,
+      userInfo?.gender,
+      client,
+      shortcutTabVisible,
+      navigateToHomeTab,
+      navigation,
+      onSuccessAIPlans,
+    ]
   );
 
   useEffect(() => {

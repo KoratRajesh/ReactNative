@@ -21,7 +21,8 @@ export type PurchaseFlowSourceName =
   | 'Boost Profile Meme Intro Card'
   | 'Profile Boost Ended Modal'
   | 'Boost Upsell Nudge'
-  | 'Feed Screen Widget';
+  | 'Feed Screen Widget'
+  | 'Deeplink';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ExhaustionFlowSourceName =
@@ -50,7 +51,8 @@ export type AiPurchaseFlowSourceName =
   | 'Photo Selection BS'
   | 'Add Prompts'
   | 'Update Profile Nudge'
-  | 'Empty Chats Tab';
+  | 'Empty Chats Tab'
+  | 'Deeplink';
 
 export type OneDayOfferSourceName = 'Profile Landing Page';
 

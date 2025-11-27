@@ -17,6 +17,9 @@ export const DeeplinkScreenNames = {
   PROFILE_EDIT: 'profileEdit',
   MATCH_PREF: 'matchPref',
   MEME_PREF: 'memePref',
+  PREMIUM: 'premium',
+  AI_FOR_PROFILE: 'aiforprofile',
+  BOOST: 'boost',
 } as const;
 
 export type DeeplinkScreenNames =
