@@ -1,19 +1,26 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import {
   ArrowIcon,
+  BotIcon,
   Divider,
   HighlightedText,
   IconButton,
   PlusIcon,
+  PrimaryButton,
   Show,
   StyledText,
 } from '@components';
 import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
-import { HeaderProps, ProfileCompletionInfo } from './types';
+import {
+  HeaderProps,
+  ProfileCompletionInfo,
+  ProfileCompletionInfoKey,
+} from './types';
 import { useMemo } from 'react';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import FastImage from '@d11/react-native-fast-image';
@@ -39,12 +46,13 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     const fields: ProfileCompletionInfo[] = [];
 
     const addProfileField = (
+      fieldKey: ProfileCompletionInfoKey,
       title: string,
       type: 'ADD' | 'VERIFY',
       name: string,
       info = ''
     ) => {
-      fields.push({ title, type, name, info });
+      fields.push({ fieldKey, title, type, name, info });
     };
 
     if (profile) {
@@ -62,11 +70,12 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
       } = profile;
 
       if (!datingIntentions?.length) {
-        addProfileField('Dating goal', 'ADD', 'DatingGoal');
+        addProfileField('dating_goal', 'Dating goal', 'ADD', 'DatingGoal');
       }
 
       if (userMedia && userMedia.length < 4) {
         addProfileField(
+          'upload_photos',
           'Upload photos',
           'ADD',
           'Gallery',
@@ -81,23 +90,34 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
       ];
 
       if (!verificationStates.includes(verificationState)) {
-        addProfileField('Verify photo', 'VERIFY', 'Verification');
+        addProfileField(
+          'verify_photo',
+          'Verify photo',
+          'VERIFY',
+          'Verification'
+        );
       }
 
       if (!(work?.length || school?.length)) {
-        addProfileField('Add work / college', 'ADD', 'Work/College');
+        addProfileField(
+          'work_college',
+          'Add work / college',
+          'ADD',
+          'Work/College'
+        );
       }
 
       if (!hometown?.length) {
-        addProfileField('Hometown', 'ADD', 'Hometown');
+        addProfileField('hometown', 'Hometown', 'ADD', 'Hometown');
       }
 
       if (!languages?.length) {
-        addProfileField('Languages', 'ADD', 'Languages', `0 of 1`);
+        addProfileField('languages', 'Languages', 'ADD', 'Languages', `0 of 1`);
       }
 
       if (bioPromptResponses?.length < 2) {
         addProfileField(
+          'about_you',
           'About you',
           'ADD',
           'Prompts',
@@ -118,6 +138,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
       if (filledFields.length < 2) {
         addProfileField(
+          'more_about_you',
           'More about me',
           'ADD',
           'More',
@@ -127,6 +148,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
       if ((watchlist?.length ?? 0) < 3) {
         addProfileField(
+          'bingelist',
           'Binge list',
           'ADD',
           'Bingelist',
@@ -136,6 +158,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
       if ((artists?.length ?? 0) < 3) {
         addProfileField(
+          'playlist',
           'Playlist',
           'ADD',
           'Playlist',
@@ -146,6 +169,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
     return fields;
   }, [profile]);
+  const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+  const list = aiProfileAssistantAvailable
+    ? ['upload_photos', 'about_you']
+    : ['about_you'];
 
   return (
     <View style={styles.wrapper}>
@@ -156,55 +183,131 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
           showButton={!!profile?.userMedia}
         />
         <ScrollView bounces={false}>
-          {profileFields.map((item, index) => {
-            return (
-              <Pressable
-                key={item.title}
-                onPress={() => onPressField(item.name)}
-              >
-                <View style={styles.rowWrapper}>
-                  <FastImage
-                    resizeMode="contain"
-                    source={assetMapping[item.title]}
-                    style={styles.leadingIcon}
-                  />
-                  <View style={styles.infoWrapper}>
-                    <StyledText
-                      style={{ color: colors.typography.vampireBlack }}
-                    >
-                      {item.title}
-                    </StyledText>
-                    <Show when={!!item.info}>
-                      <StyledText
-                        variant="b2"
-                        style={{
-                          color: colors.typography.onyx,
-                        }}
-                      >
-                        {item.info}
-                      </StyledText>
-                    </Show>
-                  </View>
-                  <View style={{ flex: 1 }} />
-                  <IconButton
-                    size="md"
-                    icon={
-                      item.type === 'ADD' ? (
-                        <PlusIcon color={colors.common.white} size={12} />
-                      ) : (
-                        <ArrowIcon color={colors.common.white} size={12} />
-                      )
-                    }
-                    onPress={() => onPressField(item.name)}
-                  />
-                </View>
-                <Show when={index !== profileFields.length - 1}>
-                  <Divider color={colors.divider.dividerWhiteDiv} />
-                </Show>
-              </Pressable>
+          {(() => {
+            const aiImproveFields = profileFields.filter((item) =>
+              list.includes(item.fieldKey)
             );
-          })}
+            const otherFields = profileFields.filter(
+              (item) => !list.includes(item.fieldKey)
+            );
+            return (
+              <>
+                {/* AI Improvement section only if any of those fields exist */}
+                <Show when={aiImproveFields.length > 0}>
+                  <ImproveWithSchmoozeAi
+                    fields={aiImproveFields}
+                    onPressField={onPressField}
+                  />
+                </Show>
+                {/* Rest of the profile completion fields */}
+                {otherFields.map((item, index) => (
+                  <Pressable
+                    key={item.title}
+                    onPress={() => onPressField(item.name)}
+                  >
+                    <View style={styles.rowWrapper}>
+                      <FastImage
+                        resizeMode="contain"
+                        source={assetMapping[item.title]}
+                        style={styles.leadingIcon}
+                      />
+                      <View style={styles.infoWrapper}>
+                        <StyledText
+                          style={{ color: colors.typography.vampireBlack }}
+                        >
+                          {item.title}
+                        </StyledText>
+                        <Show when={!!item.info}>
+                          <StyledText
+                            variant="b2"
+                            style={{
+                              color: colors.typography.onyx,
+                            }}
+                          >
+                            {item.info}
+                          </StyledText>
+                        </Show>
+                      </View>
+                      <IconButton
+                        size="md"
+                        icon={
+                          item.type === 'ADD' ? (
+                            <PlusIcon color={colors.common.white} size={12} />
+                          ) : (
+                            <ArrowIcon color={colors.common.white} size={12} />
+                          )
+                        }
+                        onPress={() => onPressField(item.name)}
+                      />
+                    </View>
+                    <Show when={index !== otherFields.length - 1}>
+                      <Divider color={colors.divider.dividerWhiteDiv} />
+                    </Show>
+                  </Pressable>
+                ))}
+              </>
+            );
+          })()}
         </ScrollView>
+      </View>
+    </View>
+  );
+};
+
+const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
+  return (
+    <View style={styles.improveWithAiWrap}>
+      <View style={styles.improveWithAiTopView}>
+        <LinearGradient colors={['#03253A', '#093B5D']} style={styles.bgWrap} />
+        <StyledText style={styles.improveWithaiTetx} variant="b2">
+          IMPROVE WITH SCHMOOZE AI
+        </StyledText>
+      </View>
+      <View style={styles.improveWithAiListWrap}>
+        <LinearGradient
+          colors={['#E5EEC8', '#C7DC84']}
+          style={styles.gradientBg}
+        />
+        <View style={styles.improveWithAiList}>
+          {fields.map((item, index) => (
+            <Pressable
+              key={item.fieldKey}
+              onPress={() => onPressField(item.name)}
+            >
+              <View style={styles.rowWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={assetMapping[item.title]}
+                  style={styles.leadingIcon}
+                />
+                <View style={styles.infoWrapper}>
+                  <StyledText style={{ color: colors.typography.vampireBlack }}>
+                    {item.title}
+                  </StyledText>
+                  <Show when={!!item.info}>
+                    <StyledText
+                      style={{ color: colors.typography.onyx }}
+                      variant="b2"
+                    >
+                      {item.info}
+                    </StyledText>
+                  </Show>
+                </View>
+                <PrimaryButton
+                  borderWidth={0}
+                  icon={<BotIcon size={13} />}
+                  label={'Add'}
+                  size="sm"
+                  style={{ paddingHorizontal: 6 }}
+                  onPress={() => onPressField(item.name)}
+                />
+              </View>
+              <Show when={index !== fields.length - 1}>
+                <Divider color={colors.divider.dividerGreenDiv} />
+              </Show>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -212,12 +315,11 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
 export default CompleteProfileModal;
 
-// eslint-disable-next-line react/boolean-prop-naming
 const Header = ({ showButton, gender }: HeaderProps) => {
   const copies = {
     Male: {
       message: `Complete your profile and get more likes than usual`,
-      highlightedWords: ['get more likes than ususal'],
+      highlightedWords: ['get more likes than usual'],
     },
     Female: {
       message: `Complete your profile so the perfect match doesn’t slip away`,

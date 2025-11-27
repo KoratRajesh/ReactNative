@@ -93,6 +93,8 @@ const PhotoUploadScreen = ({
     useOnboardingStepsCompletion();
   const { data: configData } = useFetchInitData({});
 
+  // const { data: availableItems } = useFetchAvailableItems({});
+
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       name: data.fullFirstName,
@@ -101,6 +103,8 @@ const PhotoUploadScreen = ({
       humanFaceReviewState: data.humanFaceReviewState,
       gender: data.gender,
       dob: data.dob,
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
     }),
   });
   useEffect(() => {
@@ -430,6 +434,56 @@ const PhotoUploadScreen = ({
       updatePhotoFromPicker,
     ]
   );
+
+  /*const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
+
+    const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+
+  const aiPhotoPress = useCallback(async () => {
+    optionsBottomSheetRef.current?.dismiss();
+    if (isAiProfileLifetime) {
+      if (
+        userData?.poseChallengeLog.url &&
+        userData?.poseChallengeLog.url.length > 0 &&
+        userData?.verificationState === 'VERIFIED'
+      ) {
+        const cachedReferencePhoto = await getCachedReferencePhoto();
+        navigate('ScanPhotos', {
+          referenceImage: cachedReferencePhoto,
+          maxLimit: 6 - (selectedPhotos.size ?? 0),
+          openMediaPicker: openMediaPicker,
+          isOnboarding: true,
+        });
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - (selectedPhotos.size ?? 0),
+          openMediaPicker: openMediaPicker,
+          isOnboarding: true,
+        });
+      }
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Profile Landing Page',
+          onSuccess: onSuccess,
+        },
+      });
+    }
+  }, [
+    isAiProfileLifetime,
+    openMediaPicker,
+    selectedPhotos.size,
+    userData?.poseChallengeLog.url,
+    userData?.verificationState,
+  ]);*/
 
   const galleryPress = useCallback(async () => {
     if (configData?.isCustomMediaPickerEnabled) {
@@ -784,6 +838,10 @@ const PhotoUploadScreen = ({
     onPressPlusButton();
   };
 
+  const handlePlusButtonPress = () => {
+    optionsBottomSheetRef.current?.present();
+  };
+
   const photoRenderer = () => {
     if (selectedPhotos.size === 0) {
       return (
@@ -800,7 +858,7 @@ const PhotoUploadScreen = ({
         isLoading={isLoading || isRearranging}
         selectedPhotos={selectedPhotos}
         updatePhoto={onPressEditButton}
-        onPressPlusBotton={onPressPlusButton}
+        onPressPlusBotton={handlePlusButtonPress}
         onShuffleImages={debouncedShuffle}
       />
     );
@@ -836,9 +894,9 @@ const PhotoUploadScreen = ({
               </StyledText>
             </View>
             {photoRenderer()}
-            <Show when={selectedPhotos.size === 0}>
-              <UseAIInfoView />
-            </Show>
+            {/* <Show when={selectedPhotos.size === 0}>
+              <UseAIInfoView aiPhotoPress={aiPhotoPress} />
+            </Show> */}
           </ScrollView>
           <Show when={selectedPhotos.size > 0}>
             <CheckOutTips onPress={onPressTips} />
@@ -859,6 +917,8 @@ const PhotoUploadScreen = ({
         </View>
         <BottomSheet ref={optionsBottomSheetRef}>
           <UploadingOptionsModal
+            showAiPhotoOption={false}
+            // onAiPhotoPress={aiPhotoPress}
             onCameraPress={cameraPress}
             onGalleryPress={galleryPress}
           />
@@ -939,12 +999,9 @@ const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
   );
 };
 
-//TODO: Amir use this when AI thing is merge
-const UseAIInfoView = () => {
-  return null;
-  /*
+/*const UseAIInfoView = ({ aiPhotoPress }: { aiPhotoPress: () => void }) => {
   return (
-    <View
+    <TouchableOpacity
       style={{
         marginTop: dimensions[2],
         gap: dimensions[2],
@@ -954,19 +1011,21 @@ const UseAIInfoView = () => {
         paddingVertical: dimensions[3],
         backgroundColor: colors.common.white,
         flexDirection: 'row',
+        alignItems: 'center',
       }}
+      onPress={aiPhotoPress}
     >
       <FastImage
         source={require('@assets/images/photo-picker/ai-picker.webp')}
         style={{ height: dimensions[5], aspectRatio: 1 }}
       />
       <StyledText style={{ flex: 1 }}>
-        Use AI to choose photos quickly
+        Use AI to pick your photos quickly
       </StyledText>
       <ArrowIcon color={colors.primary.yaleBlue} size={18} strokeWidth={2.4} />
-    </View>
-  );*/
-};
+    </TouchableOpacity>
+  );
+};*/
 
 const PhotoRenderLarge = ({
   name,

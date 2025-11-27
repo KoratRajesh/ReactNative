@@ -28,6 +28,7 @@ const metaData = {
   AI_MESSAGE: 'Ai message',
   POKE: 'Poke',
   CMB__SCP_BSP: 'Rocket package',
+  AI_PROFILE_ASSISTANT: 'AI for profile',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

@@ -1,4 +1,9 @@
-import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
+import {
+  AIPromptCacheData,
+  useAiProfileFeatureStatus,
+  useAIPromptFeedback,
+  useUserDetailsQuery,
+} from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
@@ -38,7 +43,8 @@ const AddBio = ({
   initialAnswer,
   onTipsClick,
   showFeedbackButton = false,
-  isOnboarding,
+  isOnboarding = false,
+  openAiPurchase,
 }: AnswerFormProps) => {
   const selectedPrompt = 'Bio';
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
@@ -157,25 +163,54 @@ const AddBio = ({
     debouncedAnswerSetter(text);
   };
 
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
-      properties: { prompt: selectedPrompt, response: bioText },
+      properties: {
+        prompt: selectedPrompt,
+        response: bioText,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
-    getUserPromptFeedback({
-      prompt: selectedPrompt,
-      response: bioText,
-    });
-  }, [bioText, getUserPromptFeedback, selectedPrompt]);
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
+      if (!isOnboarding) {
+        primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+      }
+      getUserPromptFeedback({
+        prompt: selectedPrompt,
+        response: bioText,
+      });
+    } else {
+      if (openAiPurchase) openAiPurchase();
+    }
+  }, [
+    aiProfileAssistantAvailable,
+    bioText,
+    getUserPromptFeedback,
+    isAiProfileLifetime,
+    isOnboarding,
+    openAiPurchase,
+    userData?.verificationState,
+  ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
   useEffect(() => {
-    let timeout1: NodeJS.Timeout;
-    let timeout2: NodeJS.Timeout;
+    let timeout1: ReturnType<typeof setTimeout>;
+    let timeout2: ReturnType<typeof setTimeout>;
     const bioTipsShown =
       primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
     if (initialAnswer) {
@@ -239,20 +274,22 @@ const AddBio = ({
               onChangeText={handleTextChange}
             />
           </View>
-          <View>
-            <AiFeedbackContainer
-              ref={aiFeedbackContainerRef}
-              aiFeedback={aiFeedback}
-              getFeedback={getFeedback}
-              isFeedbackLoading={isFeedbackLoading}
-              isOnboarding={isOnboarding}
-              prompt={selectedPrompt}
-              response={bioText}
-              showFeedbackButton={showFeedbackButton}
-              uiState={uiState}
-              onPressUseThis={onPressUseThis}
-            />
-          </View>
+          <Show when={!isOnboarding}>
+            <View>
+              <AiFeedbackContainer
+                ref={aiFeedbackContainerRef}
+                aiFeedback={aiFeedback}
+                getFeedback={getFeedback}
+                isFeedbackLoading={isFeedbackLoading}
+                isOnboarding={isOnboarding}
+                prompt={selectedPrompt}
+                response={bioText}
+                showFeedbackButton={showFeedbackButton}
+                uiState={uiState}
+                onPressUseThis={onPressUseThis}
+              />
+            </View>
+          </Show>
         </View>
         {!isKeyboardVisible && uiState.isAiPromptVisible ? (
           <View style={styles.aiInfoText}>

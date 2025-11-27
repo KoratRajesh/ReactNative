@@ -36,6 +36,7 @@ import {
   useState,
 } from 'react';
 import {
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useToggleDatingIntentions,
   useUserDetailsQuery,
@@ -276,10 +277,21 @@ const Card = forwardRef<EditCardRef, Props>(
 
       currentRef.current?.onAddField();
     };
+
+    const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+    const isShowUploadPhotos =
+      aiProfileAssistantAvailable && user && (user?.userMedia?.length ?? 0) < 4;
+    const isAddPrompt = user && (user?.bioPromptResponses?.length ?? 0) < 2;
+
     const onPressFreeCompliments = () => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.CompleteProfilePrompt,
         eventName: 'Appeared',
+        properties: {
+          is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
+          ai_photo_picker_cta_visible: isShowUploadPhotos,
+          ai_prompt_cta_visible: isAddPrompt,
+        },
       });
       setShowProfileCompleteModal(true);
     };
@@ -315,6 +327,9 @@ const Card = forwardRef<EditCardRef, Props>(
         eventName: 'Selected Option',
         properties: {
           option: field,
+          is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
+          ai_photo_picker_cta_visible: isShowUploadPhotos,
+          ai_prompt_cta_visible: isAddPrompt,
         },
       });
       switch (field) {

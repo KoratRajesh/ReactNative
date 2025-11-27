@@ -25,6 +25,10 @@ export type ChShortcutNudgeProps = {
   onPressShortcut: () => void;
 };
 
+export type ChAIForProfileNudgeProps = {
+  onPressAIForProfile: () => void;
+};
+
 export type ChEditProfileNudgeProps = {
   onPressEditProfile: (from: 'button' | 'graphic') => void;
   imageUrl: string;

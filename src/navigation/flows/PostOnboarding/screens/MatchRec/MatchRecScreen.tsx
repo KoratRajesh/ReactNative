@@ -11,28 +11,6 @@ import {
   View,
 } from 'react-native';
 import {
-  InterventionQueryData,
-  LocalComplimentData,
-  LocalIntervention,
-  PendingMatchQueryData,
-  ShortcutProfilesQueryData,
-  useBlockUserMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  useInitDataMutation,
-  useInterventionQueue,
-  useLocalComplimentData,
-  useMatchFeedbackNudge,
-  useMemeSwipeEditProfileHandler,
-  usePendingMatches,
-  useReactToMatchMutation,
-  useSendPoke,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-  useWidgetEventsMutation,
-} from '@hooks';
-import {
   BackWithShaftIcon,
   BottomModal,
   BottomModalRef,
@@ -53,9 +31,30 @@ import type {
   MatchReaction,
   PurchasableGroupTypes,
 } from '@types';
-
+import {
+  InterventionQueryData,
+  LocalComplimentData,
+  LocalIntervention,
+  PendingMatchQueryData,
+  ShortcutProfilesQueryData,
+  useAiProfileFeatureStatus,
+  useBlockUserMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useInitDataMutation,
+  useInterventionQueue,
+  useLocalComplimentData,
+  useMatchFeedbackNudge,
+  useMemeSwipeEditProfileHandler,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useSendPoke,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+  useWidgetEventsMutation,
+} from '@hooks';
 import type { MatchWidget, Props } from './types';
-import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   Suspense,
@@ -72,8 +71,10 @@ import ReportProfileSheets, {
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { EVENT_NAME } from '@api/utils';
 import FastImage from '@d11/react-native-fast-image';
 import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -81,6 +82,7 @@ import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
+import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
@@ -93,7 +95,6 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EVENT_NAME } from '@api/utils';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -129,6 +130,12 @@ const VerifiedBottomSheet = lazy(() =>
 const SchmoozedYouSheet = lazy(() =>
   import('./components').then((module) => ({
     default: module.SchmoozedYouSheet,
+  }))
+);
+
+const SchmoozedYouWithAIProfileModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.SchmoozedYouWithAIProfileModal,
   }))
 );
 
@@ -251,6 +258,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
   const schmoozedYouWithBoostRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouWithAIProfileRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -544,6 +552,88 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
     [navigation]
   );
+
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const isEligibleForAiProfileNudge = useMemo(() => {
+    const matchRecIds =
+      queryClient.getQueryData<SessionLevelInfo>(
+        QueryKeyGenerator.SessionLevelInfo()
+      )?.matchRecIds ?? [];
+    if (matchRecIds.length < 2) return false;
+    if (shouldBoostNudge || isAiProfileLifetime) return false;
+    const completion = userDetails?.profileCompletionPercentage ?? 0;
+    const totalPhotos = userDetails?.userMedia?.length ?? 0;
+    if (totalPhotos > 5 || completion > 80) return false;
+    const hasEnoughMedia =
+      (localMatchData?.otherUserProfile?.userMedia?.length ?? 0) > 3;
+    const hasBioResponses =
+      (localMatchData?.otherUserProfile?.bioPromptResponses?.length ?? 0) > 0;
+    return hasEnoughMedia && hasBioResponses;
+  }, [
+    queryClient,
+    shouldBoostNudge,
+    isAiProfileLifetime,
+    userDetails?.profileCompletionPercentage,
+    userDetails?.userMedia?.length,
+    localMatchData?.otherUserProfile,
+  ]);
+
+  const shouldAiProfileNudge = useMemo(() => {
+    if (!isEligibleForAiProfileNudge) return false;
+    const todayDate = new Date().toISOString().split('T')[0];
+    const eventDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate
+    );
+    return todayDate !== eventDate;
+  }, [isEligibleForAiProfileNudge]);
+
+  const openSchmoozedYouWithAIProfilModal = useCallback(() => {
+    schmoozedYouWithAIProfileRef.current?.present();
+    const todayDate = new Date().toISOString().split('T')[0];
+    primitiveStorage.set(
+      MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate,
+      todayDate
+    );
+  }, []);
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        setTimeout(() => {
+          navigation.replace('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              openCompletetionModal: true,
+            },
+          });
+        }, 300);
+      }
+    },
+    [navigation]
+  );
+
+  const onPressImproveProfile = useCallback(() => {
+    if (isAiProfileLifetime) {
+      setTimeout(() => {
+        navigation.replace('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            openCompletetionModal: true,
+          },
+        });
+      }, 300);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigation, onSuccessAIPlans]);
 
   const onPressBoost = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -1211,7 +1301,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 0;
               if (
                 matchRecCount > 2 &&
-                !(shouldBoostNudge && type === 'schmooze')
+                !(
+                  (shouldBoostNudge || shouldAiProfileNudge) &&
+                  type === 'schmooze'
+                )
               ) {
                 setTimeout(() => {
                   updateInitData();
@@ -1219,6 +1312,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               }
               if (shouldBoostNudge && type === 'schmooze') {
                 schmoozedYouWithBoostRef.current?.present();
+              } else if (shouldAiProfileNudge && type === 'schmooze') {
+                openSchmoozedYouWithAIProfilModal();
               } else {
                 schmoozedYouRef.current?.present();
               }
@@ -1312,11 +1407,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shouldNudgeToVerify,
       nudgePrompted,
       shouldBoostNudge,
+      shouldAiProfileNudge,
       updateInitData,
       findShortcutProfileIndex,
       navigateToShortcutNextProfile,
       callSchmoozeEvent,
       callSupervibeEvent,
+      openSchmoozedYouWithAIProfilModal,
       showIncreaseYourChance,
       openIcreaseChanceModal,
     ]
@@ -1757,6 +1854,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       todayDateString
     );
   }, []);
+
+  useEffect(() => {
+    const userId = localMatchData?.otherUserProfile.userId;
+    if (userId) {
+      const key = QueryKeyGenerator.SessionLevelInfo();
+      const existingData = queryClient.getQueryData<SessionLevelInfo>(key);
+      const currentIds = existingData?.matchRecIds ?? [];
+      if (currentIds.includes(userId)) return;
+      const updatedData: SessionLevelInfo = {
+        isCloseDayOffer: existingData?.isCloseDayOffer ?? false,
+        matchRecIds: [...currentIds, userId],
+      };
+      queryClient.setQueryData(key, updatedData);
+    }
+  }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
   const logOpendEvent = useCallback(
     (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
@@ -2245,6 +2357,34 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             }
             onClose={updateInitData}
             onPressBoost={onPressBoost}
+          />
+        </Suspense>
+      </BottomSheet>
+      <BottomSheet
+        ref={schmoozedYouWithAIProfileRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+      >
+        <Suspense fallback={<View />}>
+          <SchmoozedYouWithAIProfileModal
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
+            photoUrl={selfProfilePhoto}
+            totalPhotos={
+              localMatchData?.otherUserProfile?.userMedia?.length ?? 0
+            }
+            totalPrompts={
+              localMatchData?.otherUserProfile?.bioPromptResponses?.length ?? 0
+            }
+            userId={
+              localMatchData ? localMatchData.otherUserProfile.userId : -1
+            }
+            onClose={updateInitData}
+            onPressImproveProfile={onPressImproveProfile}
           />
         </Suspense>
       </BottomSheet>

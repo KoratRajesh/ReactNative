@@ -479,7 +479,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
         validityType,
         groupType: route.params.groupType,
         product_sku_id: plan?.productSkuId,
-        base_pkan_identifier: plan?.basePlanIdentifier,
+        base_plan_identifier: plan?.basePlanIdentifier,
         price: plan?.price ?? 0,
       });
     },
@@ -499,7 +499,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
       product_sku_id: productSkuId,
-      base_pkan_identifier: basePlanIdentifier,
+      base_plan_identifier: basePlanIdentifier,
     });
     if (route.params.groupType === 'SUBSCRIPTION') {
       const offerIdentifier = selectedBasePlan?.offerIdentifier;

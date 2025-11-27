@@ -97,40 +97,39 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-
-import { BlockUserMeta } from '@api/v1/users/block/types';
-import FastImage from '@d11/react-native-fast-image';
-import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
-import firestore from '@react-native-firebase/firestore';
-import { StackActions } from '@react-navigation/native';
-import AnimatedLottieView from 'lottie-react-native';
-import { FlatList } from 'react-native-gesture-handler';
 import PagerView, {
   PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { PreferenceTypes } from '../../../Preferences/types';
-import CouponDetails from '../../components/Swiggy/CouponDetails';
-import { BottomMenuSheetContent } from './components';
-import { NewGenieView } from './components/Genie';
-import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
-import { useBothUserDetails } from './hooks';
-import styles from './styles';
-import { type Props } from './types';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import {
   LONG_PRESS_LOTTIE_URI,
   SHOW_COPILOT_VIEW_KEY,
   USER_CAME_COUNT,
 } from './components/Genie/constants';
-import { ReadReceiptOption } from './components/Message/types';
+import { AIHelperCallbackEnum } from '../SelectedChatMessage/components/ReportMenuOption/types';
 import { ActionType } from './components/Genie/types';
+import AnimatedLottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BlockUserMeta } from '@api/v1/users/block/types';
+import { BottomMenuSheetContent } from './components';
+import CouponDetails from '../../components/Swiggy/CouponDetails';
+import FastImage from '@d11/react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { NewGenieView } from './components/Genie';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import { PreferenceTypes } from '../../../Preferences/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import type { Props } from './types';
+import { ReadReceiptOption } from './components/Message/types';
 import { ReplyOnSectionContext } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { StackActions } from '@react-navigation/native';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useBothUserDetails } from './hooks';
+import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 // TODO: Handle case of archived/deleted chatrooms.

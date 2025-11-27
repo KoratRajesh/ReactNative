@@ -12,4 +12,5 @@ export { default as useFetchAllFlowsProducts } from './useFetchAllFlowsProducts'
 export { default as useFetchSingleFlowProducts } from './useFetchSingleFlowProducts';
 export { default as useResetRenewalOffer } from './useResetRenewalOffer';
 export { default as usePurchaseDropOffMutation } from './usePurchaseDropOffMutation';
+export { default as useAiProfileFeatureStatus } from './useAiProfileFeatureStatus';
 export { default as useFetchOneDayOffer } from './useFetchOneDayOffer';

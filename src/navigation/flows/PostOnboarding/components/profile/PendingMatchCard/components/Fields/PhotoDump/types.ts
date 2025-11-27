@@ -1,5 +1,5 @@
-import { JSX } from 'react';
 import Animated from 'react-native-reanimated';
+import { JSX } from 'react';
 
 export interface Props {
   data: {
@@ -15,6 +15,8 @@ export interface Props {
   likeSectionButton?: (id: number) => JSX.Element;
   onPressPhoto?: (index: number) => void;
   isPokeProfile?: boolean;
+  onAddPhotosQuickly?: () => void;
+  otherUserName: string;
   showReplyButton?: boolean;
 }
 

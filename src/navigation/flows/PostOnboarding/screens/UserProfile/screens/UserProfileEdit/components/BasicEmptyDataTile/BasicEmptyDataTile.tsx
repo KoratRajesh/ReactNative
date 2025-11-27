@@ -5,9 +5,9 @@ import styles from './styles';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
 
-const BasicEmptyDataTile = ({ title, onPress, imageSource }: Props) => {
+const BasicEmptyDataTile = ({ title, onPress, imageSource, style }: Props) => {
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
+    <Pressable style={[style, styles.wrapper]} onPress={onPress}>
       <View style={styles.header}>
         <FastImage
           resizeMode="contain"

@@ -32,6 +32,7 @@ const colors = {
     tidalGreen: '#EBFFAF',
     green: '#0E393C',
     blueDisabled: '#D6E5EF',
+    lightBlack: '#00000099',
     iconBackgorundPrimary: '#083858',
     modalBackground: '#000000B3',
     greyish: '#C0D8E7',

@@ -1,14 +1,14 @@
+import { BottomModalRef, Props } from './types';
+import { Modal, Pressable, View } from 'react-native';
 import React, {
   forwardRef,
   useCallback,
   useImperativeHandle,
   useState,
 } from 'react';
-import { Modal, Pressable, View } from 'react-native';
 
-import styles from './styles';
-import { BottomModalRef, Props } from './types';
 import { colors } from '@foundation';
+import styles from './styles';
 
 const BottomModal = forwardRef<BottomModalRef, Props>(
   (

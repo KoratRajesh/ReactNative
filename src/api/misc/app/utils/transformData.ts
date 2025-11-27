@@ -284,6 +284,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      aiForProfileIntroCardShown:
+        rawData.user_app_config.aiForProfileIntroCardShown ?? false,
       aiCompanionIntroCardShown:
         rawData.user_app_config.aiCompanionIntroCardShown ?? false,
       boostProfileIntroCardShown:

@@ -1,12 +1,6 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  forwardRef,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { View } from 'react-native';
-import {
+  BotIcon,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -14,19 +8,33 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { SinglePrompt } from './components';
-import { Prompt } from '@types';
-import { FieldRef } from '../types';
+import { Pressable, View } from 'react-native';
+import {
+  forwardRef,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  useAiProfileFeatureStatus,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
 import AddPromptSheetContent from './components/AddPromptSheetContent';
-import MenuSheetContent from './components/MenuSheetContent/MenuSheetContent';
-import { useNavigation } from '@react-navigation/native';
-import { EditProfileNavigationProp } from '../../../types';
-import { BioPromtType } from './components/AddPromptSheetContent/types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import Toast from 'react-native-toast-message';
-import { styles } from './styles';
 import { BasicEmptyDataTile } from '../../BasicEmptyDataTile';
+import { BioPromtType } from './components/AddPromptSheetContent/types';
+import { EditProfileNavigationProp } from '../../../types';
+import { FieldRef } from '../types';
+import { LinearGradient } from 'expo-linear-gradient';
+import MenuSheetContent from './components/MenuSheetContent/MenuSheetContent';
+import { Prompt } from '@types';
+import { SinglePrompt } from './components';
+import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
+import { styles } from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const MAX_PROMPTS = 2;
 const title = 'Written prompts';
@@ -34,6 +42,7 @@ const subTitle =
   "Drop truth bombs, get faster matches. Write something they'd swipe right for ;)";
 
 const PromptsField = (props, ref) => {
+  const showAiMode = true;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation<EditProfileNavigationProp>();
@@ -59,6 +68,15 @@ const PromptsField = (props, ref) => {
   });
 
   const onPressPickPrompt = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Add Prompt',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        is_ai_tag_visible: showAiMode,
+      },
+    });
     setLocalPrompt({ prompt: '', response: '' });
     setIndex(totalPrompts);
     addPromptSheetRef.current?.present();
@@ -110,12 +128,23 @@ const PromptsField = (props, ref) => {
     );
   });
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
       eventName: 'Option selected',
       properties: {
         option: type,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        //"option : Write with AI
       },
     });
     addPromptSheetRef.current?.dismiss();
@@ -211,6 +240,7 @@ const PromptsField = (props, ref) => {
   // }, []);
 
   useImperativeHandle(ref, () => ({ onAddField: onPressPickPrompt }));
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -244,15 +274,41 @@ const PromptsField = (props, ref) => {
         </View>
         {renderPrompts}
         <Show when={totalPrompts < MAX_PROMPTS}>
-          <BasicEmptyDataTile
-            imageSource={require('@assets/images/common/moreAboutMe.webp')}
-            title={'Pick a prompt & answer'}
-            onPress={onPressPickPrompt}
-          />
+          <View>
+            <Show when={showAiMode}>
+              <Pressable
+                style={styles.aiPickerWrap}
+                onPress={onPressPickPrompt}
+              >
+                <LinearGradient
+                  colors={['#03253A', '#093B5D']}
+                  style={styles.gradientBg}
+                />
+                <View style={{ flexDirection: 'row', gap: 4 }}>
+                  <BotIcon color={colors.background.tidalGreen} size={12} />
+                  <StyledText style={styles.aiPickerTetx}>
+                    WRITE WITH AI
+                  </StyledText>
+                </View>
+              </Pressable>
+            </Show>
+            <View style={{ marginBottom: 22 }}>
+              <BasicEmptyDataTile
+                imageSource={require('@assets/images/common/moreAboutMe.webp')}
+                title={'Pick a prompt & answer'}
+                style={{
+                  borderWidth: 1.2,
+                  borderColor: colors.divider.dividerWhiteDiv,
+                }}
+                onPress={onPressPickPrompt}
+              />
+            </View>
+          </View>
         </Show>
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
+          showAiMode
           showAddBio={isBioAdded}
           onSelect={selectPromtTypeCloseSheet}
         />
