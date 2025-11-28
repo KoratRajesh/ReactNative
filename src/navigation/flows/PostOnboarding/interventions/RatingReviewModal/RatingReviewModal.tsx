@@ -158,7 +158,7 @@ const RatingReviewModal = ({
         if (isOpen) {
           setTimeout(() => {
             onDismiss();
-          }, 1000);
+          }, 700);
         } else {
           setShowRateSchmooze(true);
         }
