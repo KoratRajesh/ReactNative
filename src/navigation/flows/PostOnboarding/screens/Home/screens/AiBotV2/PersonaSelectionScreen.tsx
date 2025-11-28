@@ -153,6 +153,7 @@ const PersonaSelectionScreen = () => {
     );
   }, [displayTextIndex]);
   useEffect(() => {
+    if (isChangeByDeeplink.current) return;
     setTimeout(() => {
       carouselRef.current?.scrollTo({ index: 2, animated: true });
     }, 1000);
@@ -360,6 +361,7 @@ const PersonaSelectionScreen = () => {
   );
 
   const client = useQueryClient();
+  const isChangeByDeeplink = useRef(false);
   const { data: deeplinkData } = useDeeplinkDataQuery();
   useEffect(() => {
     const personaId = deeplinkData?.personaId;
@@ -368,25 +370,29 @@ const PersonaSelectionScreen = () => {
         (p) => p.personaId == personaId
       );
       if (index !== -1) {
-        navigation.navigate('ChatScreen', {
-          chatroomId: '',
-          selectedAgentIndex: index,
-        });
+        isChangeByDeeplink.current = true;
         setTimeout(() => {
           setSelectedAgentIndex(index);
           setDisplayTextIndex(index);
           textOpacityAnim.setValue(1);
           carouselRef.current?.scrollTo({ index, animated: false });
-          client.setQueryData(
-            QueryKeyGenerator.DeeplinkInfo(),
-            (data: DeeplinkQueryData) => {
-              return {
-                ...data,
-                personaId: undefined,
-              };
-            }
-          );
-        }, 500);
+          setTimeout(() => {
+            navigation.navigate('ChatScreen', {
+              chatroomId: '',
+              selectedAgentIndex: index,
+            });
+          }, 100);
+        }, 300);
+        // Clear the deeplink data
+        client.setQueryData(
+          QueryKeyGenerator.DeeplinkInfo(),
+          (data: DeeplinkQueryData) => {
+            return {
+              ...data,
+              personaId: undefined,
+            };
+          }
+        );
       }
     }
   }, [

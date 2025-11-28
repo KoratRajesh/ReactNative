@@ -711,35 +711,55 @@ const HomeScreen = ({ navigation }: Props) => {
     [navigation, shortcutTabVisible]
   );
 
+  const markDeeplinkNavigated = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.DeeplinkInfo(),
+      (data: DeeplinkQueryData) => {
+        return {
+          ...data,
+          navigated: true,
+        };
+      }
+    );
+  }, [client]);
+
   const handleDeeplinkNavigation = useCallback(
     (tabName: DeeplinkScreenNames) => {
       if (
         ['meme', 'sy', 'shortcut', 'chat', 'ai', 'insights'].includes(tabName)
       ) {
-        // Skip shortcut if not visible, skip insights if shortcut is visible
+        // Skip shortcut if not visible
         if (tabName === 'shortcut' && !shortcutTabVisible) {
+          markDeeplinkNavigated();
           return;
         }
+        // Navigate to insights screen if shortcut is visible (insights tab doesn't exist in this case)
         if (tabName === 'insights' && shortcutTabVisible) {
           navigation.navigate('MemePersonalityInsights', {
             screen: 'PersonalityInsightsHome',
             params: {},
           });
+          markDeeplinkNavigated();
+          return;
         }
         navigateToHomeTab(tabName);
+        markDeeplinkNavigated();
       } else if (tabName === 'profileEdit') {
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',
           params: {},
         });
+        markDeeplinkNavigated();
       } else if (tabName === 'matchPref') {
         navigation.navigate('Preferences', {
           preference: PreferenceTypes.MATCH_PREFERENCE,
         });
+        markDeeplinkNavigated();
       } else if (tabName === 'memePref') {
         navigation.navigate('Preferences', {
           preference: PreferenceTypes.MEME_PREFERENCE,
         });
+        markDeeplinkNavigated();
       } else if (tabName === 'premium' && !hasPremium) {
         navigation.navigate('Monetization', {
           screen: 'Pricing',
@@ -749,6 +769,7 @@ const HomeScreen = ({ navigation }: Props) => {
             source: 'Deeplink',
           },
         });
+        markDeeplinkNavigated();
       } else if (
         tabName === 'aiforprofile' &&
         aiProfileAssistantAvailable &&
@@ -763,6 +784,7 @@ const HomeScreen = ({ navigation }: Props) => {
             onSuccess: onSuccessAIPlans,
           },
         });
+        markDeeplinkNavigated();
       } else if (tabName === 'boost' && userInfo?.gender === 'Male') {
         navigation.navigate('Monetization', {
           screen: 'Pricing',
@@ -772,24 +794,15 @@ const HomeScreen = ({ navigation }: Props) => {
             source: 'Deeplink',
           },
         });
+        markDeeplinkNavigated();
       }
-      // Mark deeplink as navigated
-      client.setQueryData(
-        QueryKeyGenerator.DeeplinkInfo(),
-        (data: DeeplinkQueryData) => {
-          return {
-            ...data,
-            navigated: true,
-          };
-        }
-      );
     },
     [
       hasPremium,
       aiProfileAssistantAvailable,
       isAiProfileLifetime,
       userInfo?.gender,
-      client,
+      markDeeplinkNavigated,
       shortcutTabVisible,
       navigateToHomeTab,
       navigation,
