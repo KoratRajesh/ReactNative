@@ -1029,9 +1029,16 @@ const CallScreenContent = () => {
           message={`Have a great conversation with your favourite AI companion.`}
           title={
             paymentSuccessLabel ||
-            `You recharged for ${Math.floor(
-              availableCallDuration / 60
-            )} minutes`
+            (() => {
+              const minutes = Math.floor(availableCallDuration / 60);
+              const seconds = availableCallDuration % 60;
+              const formattedTime = `${String(minutes).padStart(
+                2,
+                '0'
+              )}:${String(seconds).padStart(2, '0')}`;
+              const minText = minutes > 1 ? 'mins' : 'min';
+              return `You recharged for ${formattedTime} ${minText}`;
+            })()
           }
           onClose={() => {
             setIsCallLimitExausted(false);

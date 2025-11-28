@@ -130,6 +130,8 @@ const ChatScreen = () => {
   const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
     null
   );
+  const availableCallDuration =
+    availableItems?.itemsAvailable?.aiCallSecond ?? 0;
 
   const [callFeedbackModalVisible, setCallFeedbackModalVisible] =
     useState(false);
@@ -532,12 +534,7 @@ const ChatScreen = () => {
     [navigation, selectedAgentIndex]
   );
   const handleCalling = useCallback(() => {
-    const availableCallDuration =
-      availableItems?.itemsAvailable.aiCallSecond ?? 0;
-    const availableCallDurationInminutes = Math.floor(
-      availableCallDuration / 60
-    );
-    if (availableCallDurationInminutes <= 0) {
+    if (availableCallDuration <= 0) {
       navigation.navigate('Monetization', {
         screen: 'AICallTemplateScreen',
         params: {
@@ -552,12 +549,7 @@ const ChatScreen = () => {
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [
-    availableItems?.itemsAvailable.aiCallSecond,
-    navigation,
-    onSuccessAIPlans,
-    selectedAgentIndex,
-  ]);
+  }, [availableCallDuration, navigation, onSuccessAIPlans, selectedAgentIndex]);
   useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -575,11 +567,13 @@ const ChatScreen = () => {
   const renderCallTime = useCallback(() => {
     const availableCallDuration =
       availableItems?.itemsAvailable.aiCallSecond ?? 0;
-    const availableCallDurationInminutes = Math.max(
-      Math.floor(availableCallDuration / 60),
-      0
-    );
-    if (availableCallDurationInminutes <= 0) {
+    const minutes = Math.floor(availableCallDuration / 60);
+    const seconds = availableCallDuration % 60;
+    const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
+      seconds
+    ).padStart(2, '0')}`;
+    const minText = minutes > 1 ? 'mins' : 'min';
+    if (availableCallDuration <= 0) {
       return (
         <View
           style={{
@@ -607,12 +601,12 @@ const ChatScreen = () => {
               }}
             />
             <StyledText style={{ color: colors.typography.typoWhite }}>
-              {availableCallDurationInminutes}{' '}
+              {formattedTime}{' '}
               <StyledText
                 style={{ color: colors.typography.typoWhite }}
                 variant="b2-m"
               >
-                {availableCallDurationInminutes > 1 ? 'mins left' : 'min left'}
+                {minText} left
               </StyledText>
             </StyledText>
           </View>
@@ -696,12 +690,12 @@ const ChatScreen = () => {
               }}
             />
             <StyledText style={{ color: colors.primary.yaleBlue }}>
-              {availableCallDurationInminutes}{' '}
+              {formattedTime}{' '}
               <StyledText
                 style={{ color: colors.primary.yaleBlue }}
                 variant="b2-m"
               >
-                {availableCallDurationInminutes > 1 ? 'mins left' : 'min left'}
+                {minText} left
               </StyledText>
             </StyledText>
           </Pressable>
@@ -861,9 +855,16 @@ const ChatScreen = () => {
           message={`Have a great conversation with your favourite AI companion.`}
           title={
             paymentSuccessLabel ||
-            `You recharged for ${Math.floor(
-              availableItems?.itemsAvailable.aiCallSecond ?? 0 / 60
-            )} minutes`
+            (() => {
+              const minutes = Math.floor(availableCallDuration / 60);
+              const seconds = availableCallDuration % 60;
+              const formattedTime = `${String(minutes).padStart(
+                2,
+                '0'
+              )}:${String(seconds).padStart(2, '0')}`;
+              const minText = minutes > 1 ? 'mins' : 'min';
+              return `You recharged for ${formattedTime} ${minText}`;
+            })()
           }
           onClose={() => {
             setIsPaymentSuccessVisible(false);
@@ -893,9 +894,9 @@ const ChatScreen = () => {
       <Modal transparent visible={callFeedbackModalVisible}>
         <CallFeedbackModal
           agentProfilePhoto={selectedAgent?.personaImage ?? ''}
-          remainingCallDuration={Math.floor(
-            (availableItems?.itemsAvailable.aiCallSecond ?? 0) / 60
-          )}
+          remainingCallDuration={
+            availableItems?.itemsAvailable?.aiCallSecond ?? 0
+          }
           onDismiss={() => {
             setCallFeedbackModalVisible(false);
           }}

@@ -88,6 +88,8 @@ const PersonaSelectionScreen = () => {
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
   const { data: availableItems } = useFetchAvailableItems({});
+  const availableCallDuration =
+    availableItems?.itemsAvailable?.aiCallSecond ?? 0;
   const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
     null
   );
@@ -363,12 +365,7 @@ const PersonaSelectionScreen = () => {
     [navigation, selectedAgentIndex]
   );
   const handleCalling = useCallback(() => {
-    const availableCallDuration =
-      availableItems?.itemsAvailable.aiCallSecond ?? 0;
-    const availableCallDurationInminutes = Math.floor(
-      availableCallDuration / 60
-    );
-    if (availableCallDurationInminutes <= 0) {
+    if (availableCallDuration <= 0) {
       navigation.navigate('Monetization', {
         screen: 'AICallTemplateScreen',
         params: {
@@ -393,12 +390,7 @@ const PersonaSelectionScreen = () => {
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [
-    availableItems?.itemsAvailable.aiCallSecond,
-    handleChatting,
-    navigation,
-    selectedAgentIndex,
-  ]);
+  }, [availableCallDuration, handleChatting, navigation, selectedAgentIndex]);
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }
@@ -572,9 +564,16 @@ const PersonaSelectionScreen = () => {
           message={`Have a great conversation with your favourite AI companion.`}
           title={
             paymentSuccessLabel ||
-            `You recharged for ${Math.floor(
-              availableItems?.itemsAvailable.aiCallSecond ?? 0 / 60
-            )} minutes`
+            (() => {
+              const minutes = Math.floor(availableCallDuration / 60);
+              const seconds = availableCallDuration % 60;
+              const formattedTime = `${String(minutes).padStart(
+                2,
+                '0'
+              )}:${String(seconds).padStart(2, '0')}`;
+              const minText = minutes > 1 ? 'mins' : 'min';
+              return `You recharged for ${formattedTime} ${minText}`;
+            })()
           }
           onClose={() => {
             setIsPaymentSuccessVisible(false);

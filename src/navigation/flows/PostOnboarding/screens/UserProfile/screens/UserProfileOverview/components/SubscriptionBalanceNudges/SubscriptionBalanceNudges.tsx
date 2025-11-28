@@ -601,14 +601,17 @@ const SubscriptionBalanceNudges = ({
       },
     ];
     if (itemsAvailable.aiCallSecond > 0) {
+      const minutes = Math.floor(itemsAvailable.aiCallSecond / 60);
+      const seconds = itemsAvailable.aiCallSecond % 60;
+      const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
+        seconds
+      ).padStart(2, '0')}`;
+      const minText = minutes > 1 ? 'mins' : 'min';
       chips.push({
         id: 10,
         groupType: 'AI_CALL_SECOND',
-        suffix:
-          Math.floor(itemsAvailable.aiCallSecond / 60) === 1
-            ? 'mins left'
-            : `min left`,
-        count: Math.floor(itemsAvailable.aiCallSecond / 60),
+        suffix: `${minText} left`,
+        count: formattedTime,
         source: ICON_MAP['AI_CALL_SECOND'],
         isVisible: itemsAvailable.aiCallSecond > 0,
       });
@@ -873,7 +876,7 @@ const ProductChip = ({ label, conunt, onPress, source }: ProductChipProps) => {
         style={{ aspectRatio: 1, height: 16 }}
       />
       <StyledText style={{ color: colors.primary.yaleBlue }} variant="b-ultra">
-        {conunt === 99999 ? '∞' : conunt}
+        {typeof conunt === 'string' ? conunt : conunt === 99999 ? '∞' : conunt}
       </StyledText>
       <StyledText style={{ color: colors.typography.onyx }} variant="b2">
         {label}

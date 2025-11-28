@@ -33,6 +33,13 @@ const CallFeedbackModal = ({
     }
   };
 
+  const minutes = Math.floor(remainingCallDuration / 60);
+  const seconds = remainingCallDuration % 60;
+  const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
+    seconds
+  ).padStart(2, '0')}`;
+  const minText = minutes > 1 ? 'mins' : 'min';
+
   return (
     <Pressable style={styles.wrapper} onPress={onDismiss}>
       <View style={styles.container}>
@@ -76,8 +83,9 @@ const CallFeedbackModal = ({
             }}
           />
           <StyledText style={{ color: colors.typography.onyx }} variant="b1">
-            <StyledText variant="b2-m"> {remainingCallDuration} </StyledText>
-            mins left
+            <StyledText variant="b2-m">
+              {formattedTime} {minText} left
+            </StyledText>
           </StyledText>
         </View>
         <View
