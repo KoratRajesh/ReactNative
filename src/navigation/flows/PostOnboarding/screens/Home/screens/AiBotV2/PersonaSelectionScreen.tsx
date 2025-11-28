@@ -43,7 +43,10 @@ import firestore from '@react-native-firebase/firestore';
 import { primitiveStorage } from '@storage';
 import { styles } from './styles';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
-import { useUserDetailsQuery } from '@hooks';
+import { useDeeplinkDataQuery, useUserDetailsQuery } from '@hooks';
+import { QueryKeyGenerator } from '@utils';
+import { DeeplinkQueryData } from '@hooks/useDeeplinkData';
+import { useQueryClient } from '@providers';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -150,6 +153,7 @@ const PersonaSelectionScreen = () => {
     );
   }, [displayTextIndex]);
   useEffect(() => {
+    if (isChangeByDeeplink.current) return;
     setTimeout(() => {
       carouselRef.current?.scrollTo({ index: 2, animated: true });
     }, 1000);
@@ -355,6 +359,52 @@ const PersonaSelectionScreen = () => {
     },
     [navigation, selectedAgentIndex]
   );
+
+  const client = useQueryClient();
+  const isChangeByDeeplink = useRef(false);
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  useEffect(() => {
+    const personaId = deeplinkData?.personaId;
+    if (personaId && personaScreenData.length > 0 && !isLoadingPersonas) {
+      const index = personaScreenData.findIndex(
+        (p) => p.personaId == personaId
+      );
+      if (index !== -1) {
+        isChangeByDeeplink.current = true;
+        setTimeout(() => {
+          setSelectedAgentIndex(index);
+          setDisplayTextIndex(index);
+          textOpacityAnim.setValue(1);
+          carouselRef.current?.scrollTo({ index, animated: false });
+          setTimeout(() => {
+            navigation.navigate('ChatScreen', {
+              chatroomId: '',
+              selectedAgentIndex: index,
+            });
+          }, 100);
+        }, 300);
+        // Clear the deeplink data
+        client.setQueryData(
+          QueryKeyGenerator.DeeplinkInfo(),
+          (data: DeeplinkQueryData) => {
+            return {
+              ...data,
+              personaId: undefined,
+            };
+          }
+        );
+      }
+    }
+  }, [
+    client,
+    deeplinkData?.personaId,
+    handleChatting,
+    isLoadingPersonas,
+    navigation,
+    personaScreenData,
+    textOpacityAnim,
+  ]);
+
   const handleCalling = useCallback(() => {
     handleChatting();
     navigation.navigate('CallScreen', {

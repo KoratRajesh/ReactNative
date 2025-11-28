@@ -43,7 +43,9 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
+  useDeeplinkDataQuery,
   useAiProfileFeatureStatus,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -70,6 +72,7 @@ import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
 import { colors } from '@foundation';
 import { navigate } from '@navigation/NavigationService';
 import { useIsFocused } from '@react-navigation/native';
@@ -530,7 +533,8 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const { isAiProfileLifetime, aiProfileAssistantAvailable } =
+    useAiProfileFeatureStatus();
 
   const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =
@@ -638,6 +642,190 @@ const HomeScreen = ({ navigation }: Props) => {
   };
 
   const shortcutTabVisible = useShortcutTabVisible();
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  const { data: availableItems } = useFetchAvailableItems();
+  const hasPremium = useMemo(() => {
+    return availableItems?.hasPremium ?? false;
+  }, [availableItems?.hasPremium]);
+
+  const navigateToHomeTab = useCallback(
+    (screenName: string) => {
+      const tabMapping: Record<string, { screen: string; index: number }> = {
+        meme: { screen: 'MemeSwipe', index: 0 },
+        sy: {
+          screen: 'SchmoozedYou',
+          index: shortcutTabVisible ? 2 : 1,
+        },
+        shortcut: { screen: 'Shortcut', index: 1 },
+        chat: {
+          screen: 'ChatList',
+          index: shortcutTabVisible ? 4 : 4,
+        },
+        ai: {
+          screen: 'AIBot',
+          index: shortcutTabVisible ? 3 : 2,
+        },
+        insights: {
+          screen: 'Insights',
+          index: 3, // Only exists when shortcutTabVisible is false
+        },
+      };
+      const tabInfo = tabMapping[screenName];
+      if (!tabInfo) return;
+      // Build complete tab routes based on shortcutTabVisible
+      const allTabRoutes = shortcutTabVisible
+        ? [
+            { name: 'MemeSwipe' },
+            { name: 'Shortcut' },
+            { name: 'SchmoozedYou' },
+            { name: 'AIBot' },
+            { name: 'ChatList' },
+          ]
+        : [
+            { name: 'MemeSwipe' },
+            { name: 'SchmoozedYou' },
+            { name: 'AIBot' },
+            { name: 'Insights' },
+            { name: 'ChatList' },
+          ];
+      // Special case: 'meme' resets to home without tab state
+      if (screenName === 'meme') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home' }],
+        });
+      } else {
+        // For other tabs, reset with proper tab state
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Home',
+              state: {
+                index: tabInfo.index,
+                routes: allTabRoutes,
+              },
+            },
+          ],
+        });
+      }
+    },
+    [navigation, shortcutTabVisible]
+  );
+
+  const markDeeplinkNavigated = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.DeeplinkInfo(),
+      (data: DeeplinkQueryData) => {
+        return {
+          ...data,
+          navigated: true,
+        };
+      }
+    );
+  }, [client]);
+
+  const handleDeeplinkNavigation = useCallback(
+    (tabName: DeeplinkScreenNames) => {
+      if (
+        ['meme', 'sy', 'shortcut', 'chat', 'ai', 'insights'].includes(tabName)
+      ) {
+        // Skip shortcut if not visible
+        if (tabName === 'shortcut' && !shortcutTabVisible) {
+          markDeeplinkNavigated();
+          return;
+        }
+        // Navigate to insights screen if shortcut is visible (insights tab doesn't exist in this case)
+        if (tabName === 'insights' && shortcutTabVisible) {
+          navigation.navigate('MemePersonalityInsights', {
+            screen: 'PersonalityInsightsHome',
+            params: {},
+          });
+          markDeeplinkNavigated();
+          return;
+        }
+        navigateToHomeTab(tabName);
+        markDeeplinkNavigated();
+      } else if (tabName === 'profileEdit') {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {},
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'matchPref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MATCH_PREFERENCE,
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'memePref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MEME_PREFERENCE,
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'premium' && !hasPremium) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'SUBSCRIPTION',
+            isSwipeable: true,
+            source: 'Deeplink',
+          },
+        });
+        markDeeplinkNavigated();
+      } else if (
+        tabName === 'aiforprofile' &&
+        aiProfileAssistantAvailable &&
+        !isAiProfileLifetime
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: 'Deeplink',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'boost' && userInfo?.gender === 'Male') {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'BOOST_PROFILE',
+            isSwipeable: false,
+            source: 'Deeplink',
+          },
+        });
+        markDeeplinkNavigated();
+      }
+    },
+    [
+      hasPremium,
+      aiProfileAssistantAvailable,
+      isAiProfileLifetime,
+      userInfo?.gender,
+      markDeeplinkNavigated,
+      shortcutTabVisible,
+      navigateToHomeTab,
+      navigation,
+      onSuccessAIPlans,
+    ]
+  );
+
+  useEffect(() => {
+    const deeplinkNavigated = deeplinkData?.navigated ?? false;
+    const tabName = deeplinkData?.screen;
+    if (!deeplinkNavigated && tabName) {
+      handleDeeplinkNavigation(tabName);
+    }
+  }, [
+    client,
+    deeplinkData?.navigated,
+    deeplinkData?.screen,
+    handleDeeplinkNavigation,
+    navigation,
+  ]);
+
   return (
     <>
       <BottomSheetProvider>
