@@ -285,6 +285,10 @@ type PostOnboardingFlowStackParamList = {
     isOnboarding?: boolean;
     onNoPhotoFound?: () => void;
   };
+  AISchmoozedYouSearchHistory: {
+    onSearchWithHistory: (history: string) => void;
+    onDeleteHistory: (history: string) => void;
+  };
 };
 
 type ChatroomInterventionData = {

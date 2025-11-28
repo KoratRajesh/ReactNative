@@ -35,6 +35,7 @@ import {
   NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
+  PokeComplimentScreen,
   ProfileVerificationScreen,
   ReactToMatchScreen,
   RejectedPhotoBlocker,
@@ -45,7 +46,6 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
-  PokeComplimentScreen,
 } from './screens';
 
 import {
@@ -99,16 +99,21 @@ import {
 } from './components';
 
 import {
+  LocalIntervention,
   // MemeInsightData,
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useCurrentIntervention,
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
+  useInterventionFirebaseListener,
+  useInterventionQueue,
   useNotificationChannelQuery,
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
@@ -119,17 +124,12 @@ import {
   useSendSnapchatEventMutation,
   useSessionStartMutation,
   useShortcutTooltipNudge,
+  useToPokeProfiles,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
   type InterventionQueryData,
-  LocalIntervention,
-  useCurrentIntervention,
-  useInterventionFirebaseListener,
-  useInterventionQueue,
-  useToPokeProfiles,
-  useFetchSingleFlowProducts,
 } from '@hooks';
 
 import {
@@ -158,19 +158,25 @@ import {
   useUpdateSchmoozedYouMatches,
 } from './utils';
 
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
+import { constants } from '@foundation';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FullGalleryAccess } from '@navigation/aiphotopicker';
+import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
@@ -190,27 +196,25 @@ import {
   BehaviorScoreToastProvider,
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
+import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
-import { constants } from '@foundation';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
-import { transformFlowProducts } from '@api/v1/products/utils';
-import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
-import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
-import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
 
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
-import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
-import { OneDayOffer } from './screens/Monetization/components';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import RNFetchBlob from 'rn-fetch-blob';
-import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
-import AISearchScreen from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
+import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
+
+import {
+  AISearchScreen,
+  SearchHistoryScreen,
+} from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
+import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -447,6 +451,15 @@ const screenConfig = [
   {
     name: 'AISchmoozedYouSearch',
     component: AISearchScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'AISchmoozedYouSearchHistory',
+    component: SearchHistoryScreen,
   },
 ] as const;
 

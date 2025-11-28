@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -7,49 +6,12 @@ import {
   OutlinedText,
   PreferenceIcon,
   ScreenFrame,
-  SearchIcon,
   Show,
   StyledText,
   TopNavIconButton,
+  Triangle,
 } from '@components';
-import {
-  EmptyDatingGoals,
-  EmptyFilterData,
-  EmptyHometown,
-  EmptyReligiousBelief,
-  FilterList,
-  FirstMatchTip,
-  MatchItem,
-  MatchLoadingFallback,
-  MoreMatchesSheet,
-  NoSchmoozedYouMatchesLayer,
-  PauseModeContent,
-} from './components';
-import {
-  IncognitoModalProvider,
-  IncognitoModalSetterContext,
-  IncognitoModalValueContext,
-} from './providers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { PokedYou, ToPoke } from './components/PokeSection';
-import React, {
-  JSX,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -66,25 +28,74 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import AnimatedLottieView from 'lottie-react-native';
+import React, {
+  JSX,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  EmptyDatingGoals,
+  EmptyFilterData,
+  EmptyHometown,
+  EmptyReligiousBelief,
+  FilterList,
+  FirstMatchTip,
+  MatchItem,
+  MatchLoadingFallback,
+  MoreMatchesSheet,
+  NoSchmoozedYouMatchesLayer,
+  PauseModeContent,
+} from './components';
+import { PokedYou, ToPoke } from './components/PokeSection';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
 
-import FastImage from '@d11/react-native-fast-image';
-import { HeaderProfileButton } from '../../components';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
+import FastImage from '@d11/react-native-fast-image';
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
+import { HeaderProfileButton } from '../../components';
 import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Props } from './types';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const [showSearchNudge, setShowSearchNudge] = useState(false);
+  useEffect(() => {
+    const searchKey = primitiveStorage.getString(
+      MetaInfoStorageKeys.SchmoozeYouSearchKey
+    );
+    if (!searchKey) {
+      setShowSearchNudge(true);
+    }
+  }, []);
   const { data: pokeProfilesData } = useToPokeProfiles();
   const { data: initData } = useFetchInitData();
   const { mutate: initMutate } = useInitDataMutation();
@@ -960,8 +971,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               justifyContent: 'center',
               borderTopLeftRadius: 12,
               borderBottomLeftRadius: 12,
-              paddingHorizontal: 12,
-              paddingVertical: 12,
+              padding: dimensions[1.5],
+              alignSelf: 'flex-end',
             }}
             onPress={() => {
               navigation.navigate('AISchmoozedYouSearch');
@@ -975,14 +986,132 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 borderBottomLeftRadius: 12,
                 borderTopRightRadius: 12,
                 borderBottomRightRadius: 12,
-                padding: 12,
-                backgroundColor: '#0D3B5C',
+                padding: dimensions[4],
+                backgroundColor: colors.primary.blueShadesBlue_1,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <SearchIcon color={colors.common.white} />
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition
+                loop={false}
+                resizeMode="cover"
+                source={require('@lottie/common/ai-search-icon.json')}
+                style={{ width: dimensions[10], height: dimensions[10] }}
+              />
             </View>
+          </Pressable>
+        </Show>
+        <Show when={hasMatches ? showSearchNudge : false}>
+          <Pressable
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+            }}
+            onPress={() => {
+              setShowSearchNudge(false);
+              primitiveStorage.set(
+                MetaInfoStorageKeys.SchmoozeYouSearchKey,
+                'true'
+              );
+            }}
+          >
+            <LinearGradient
+              end={{ x: 0, y: 1 }}
+              locations={[0, 0.5, 0.7519, 1]}
+              start={{ x: 0, y: 0 }}
+              colors={[
+                'rgba(102, 102, 102, 0)',
+                'rgba(0, 0, 0, 0.48)',
+                'rgba(0, 0, 0, 0.72)',
+                'rgba(0, 0, 0, 0.8)',
+              ]}
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: 0,
+              }}
+            >
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: dimensions[4],
+                  right: 0,
+                }}
+              >
+                <View
+                  style={{
+                    backgroundColor: colors.greenShades.gShadesGreen_10,
+                    borderRadius: borderRadii.sm,
+                    paddingHorizontal: dimensions[3],
+                    paddingVertical: dimensions[2],
+                    marginRight: dimensions[4],
+                  }}
+                >
+                  <StyledText variant="b2-m">
+                    Search all your matches instantly
+                  </StyledText>
+                </View>
+                <View
+                  style={{ alignSelf: 'flex-end', marginRight: dimensions[9] }}
+                >
+                  <Triangle
+                    color={colors.background.white}
+                    position="down"
+                    size={dimensions[1.5]}
+                  />
+                </View>
+                <Pressable
+                  style={{
+                    backgroundColor: colors.background.arcticBlue,
+                    alignContent: 'center',
+                    justifyContent: 'center',
+                    borderTopLeftRadius: 12,
+                    borderBottomLeftRadius: 12,
+                    padding: dimensions[1.5],
+                    alignSelf: 'flex-end',
+                    paddingRight: dimensions[5],
+                  }}
+                  onPress={() => {
+                    primitiveStorage.set(
+                      MetaInfoStorageKeys.SchmoozeYouSearchKey,
+                      'true'
+                    );
+                    navigation.navigate('AISchmoozedYouSearch');
+                  }}
+                >
+                  <View
+                    style={{
+                      height: 52,
+                      width: 52,
+                      borderTopLeftRadius: 12,
+                      borderBottomLeftRadius: 12,
+                      borderTopRightRadius: 12,
+                      borderBottomRightRadius: 12,
+                      padding: dimensions[4],
+                      backgroundColor: colors.primary.blueShadesBlue_1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <AnimatedLottieView
+                      autoPlay
+                      cacheComposition
+                      loop={false}
+                      resizeMode="cover"
+                      source={require('@lottie/common/ai-search-icon.json')}
+                      style={{ width: dimensions[10], height: dimensions[10] }}
+                    />
+                  </View>
+                </Pressable>
+              </View>
+            </LinearGradient>
           </Pressable>
         </Show>
       </ScreenFrame>

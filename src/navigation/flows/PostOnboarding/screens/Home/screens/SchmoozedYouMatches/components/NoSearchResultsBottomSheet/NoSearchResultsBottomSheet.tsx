@@ -1,8 +1,8 @@
 import { BellIcon, StyledText } from '@components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { View } from 'react-native';
 import { colors } from '@foundation';
+import { View } from 'react-native';
 
 const NoSearchResultsBottomSheet = ({ searchTerm }: { searchTerm: string }) => {
   return (
@@ -24,13 +24,16 @@ const NoSearchResultsBottomSheet = ({ searchTerm }: { searchTerm: string }) => {
         }}
       />
       <StyledText
+        variant="h3"
         style={{
           textAlign: 'center',
         }}
       >{`"${searchTerm}"`}</StyledText>
       <StyledText
+        variant="b2-m"
         style={{
           textAlign: 'center',
+          color: colors.typography.onyx,
         }}
       >
         No results found for your search.
@@ -48,8 +51,10 @@ const NoSearchResultsBottomSheet = ({ searchTerm }: { searchTerm: string }) => {
       >
         <BellIcon color={colors.primary.blueShadesBlue_1} size={24} />
         <StyledText
+          variant="b1-m"
           style={{
             flex: 1,
+            color: colors.primary.blueShadesBlue_1,
           }}
         >
           Your preference is saved. We will notify once we find someone.
