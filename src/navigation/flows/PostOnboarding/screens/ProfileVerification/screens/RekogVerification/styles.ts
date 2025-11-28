@@ -1,5 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { StyleSheet, Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const width = Dimensions.get('window').width;
 const cameraWidth = width / 2;
@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     width: cameraWidth,
   },
   fallbackView: {
+    backgroundColor: colors.background.white,
     flex: 1,
   },
   header: {

@@ -207,7 +207,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         validityType,
         groupType: 'SUBSCRIPTION',
         product_sku_id: plan.productSkuId,
-        base_pkan_identifier: plan.basePlanIdentifier,
+        base_plan_identifier: plan.basePlanIdentifier,
         price: plan?.price ?? 0,
       });
     },
@@ -409,7 +409,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
       product_sku_id: productSkuId,
-      base_pkan_identifier: basePlanIdentifier,
+      base_plan_identifier: basePlanIdentifier,
     });
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const isOffer = selectedBasePlan?.isOffer;

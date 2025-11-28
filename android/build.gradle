@@ -1,6 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
+  ext.objectboxVersion = "4.3.0"
   repositories {
     google()
     mavenCentral()
@@ -15,7 +16,8 @@ buildscript {
     classpath('com.facebook.react:react-native-gradle-plugin')
     classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
     classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.9'
-    
+    classpath("io.objectbox:objectbox-gradle-plugin:$objectboxVersion")
+
   }
 }
 

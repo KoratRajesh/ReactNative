@@ -61,6 +61,11 @@ const transformAvailableItemsData = (
         name: i.name,
       })),
     },
+    combos: rawData.combos?.map((i) => ({
+      groupType: i.group_type,
+      validityCount: i.validity_count,
+      validityType: i.validity_type,
+    })),
     hasPremium: rawData.premium_details ? true : false,
   };
   return transformedData;

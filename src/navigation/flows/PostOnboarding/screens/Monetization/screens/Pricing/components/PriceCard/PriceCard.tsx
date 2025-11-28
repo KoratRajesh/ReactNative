@@ -17,6 +17,7 @@ const PriceCard = ({
   offerTextComponent,
   discountPercentage,
   isOfferActive,
+  discountText,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -68,6 +69,7 @@ const PriceCard = ({
   }, [validityCount]);
 
   const discountToRender = useMemo(() => {
+    if (discountText) return discountText;
     if (isOfferActive && flow != 'offer') {
       return `${plan.discountPercentage}% OFF`;
     }
@@ -76,7 +78,7 @@ const PriceCard = ({
           flow === 'offer' ? ' OFF' : ''
         }`
       : '';
-  }, [plan.discountPercentage, flow, isOfferActive]);
+  }, [discountText, isOfferActive, flow, plan.discountPercentage]);
 
   const priceToRender = useMemo(() => {
     if (!plan.pricePerUnit) return `${plan.price}`;

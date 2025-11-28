@@ -1,0 +1,75 @@
+apply plugin: 'com.android.library'
+apply plugin: "io.objectbox"
+apply plugin: "com.facebook.react"
+group = 'schmooze.modules.aiphotopicker'
+version = '0.7.2'
+
+def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useExpoPublishing()
+
+// If you want to use the managed Android SDK versions from expo-modules-core, set this to true.
+// The Android SDK versions will be bumped from time to time in SDK releases and may introduce breaking changes in your module code.
+// Most of the time, you may like to manage the Android SDK versions yourself.
+def useManagedAndroidSdkVersions = false
+if (useManagedAndroidSdkVersions) {
+  useDefaultAndroidSdkVersions()
+} else {
+  buildscript {
+    // Simple helper that allows the root project to override versions declared by this library.
+    ext.safeExtGet = { prop, fallback ->
+      rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+    }
+  }
+  project.android {
+    compileSdkVersion safeExtGet("compileSdkVersion", 34)
+    defaultConfig {
+      minSdkVersion safeExtGet("minSdkVersion", 21)
+      targetSdkVersion safeExtGet("targetSdkVersion", 34)
+    }
+  }
+}
+
+android {
+  namespace "schmooze.modules.aiphotopicker"
+  defaultConfig {
+    versionCode 1
+    versionName "0.7.2"
+  }
+  ext.objectboxVersion = "4.3.0"
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation 'com.google.mlkit:vision-common:17.3.0'
+    implementation platform('com.google.firebase:firebase-bom:33.5.1')
+    implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
+    implementation 'com.google.firebase:firebase-ml-modeldownloader'
+    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
+    implementation 'org.tensorflow:tensorflow-lite-gpu:2.16.1'
+    implementation "org.tensorflow:tensorflow-lite-gpu-api:2.16.1"
+    
+    // ObjectBox dependencies
+    implementation "io.objectbox:objectbox-android:${objectboxVersion}"
+    implementation "io.objectbox:objectbox-kotlin:${objectboxVersion}"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

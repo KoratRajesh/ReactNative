@@ -410,9 +410,14 @@ const NoSchmoozedYouMatchesLayer = () => {
               autoPlayInterval={5000}
               data={nudgeCards}
               enabled={nudgeCards.length > 1}
-              height={300}
+              height={320}
               renderItem={renderInfoCardItem}
-              width={Dimensions.get('screen').width - 40}
+              width={Dimensions.get('screen').width}
+              containerStyle={{
+                alignContent: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               onProgressChange={onProgressChange}
             />
             {nudgeCards?.length > 1 && (
@@ -534,7 +539,7 @@ const EditProfileNudgeView = ({
           />
           <FastImage
             resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/completion-empty.webp')}
+            source={require('@images/schmoozed-you-matches-screen/edit-profile-empty.webp')}
             style={styles.nudgeImage}
           />
           <Pressable
@@ -609,7 +614,7 @@ const NoShortcutCard = ({
         <View>
           <FastImage
             resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/empty-shortcut.webp')}
+            source={require('@images/schmoozed-you-matches-screen/shortcut-empty.webp')}
             style={styles.nudgeImage}
           />
           <Pressable style={styles.overlayButton} onPress={onPressShortcut} />
@@ -690,7 +695,7 @@ const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
       <View style={styles.emptyCardInside}>
         <View
           style={{
-            flex: 1,
+            // flex: 1,
             justifyContent: 'center',
           }}
         >

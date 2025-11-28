@@ -351,7 +351,18 @@ export enum EventEnum {
   //Rocket
   RocketPackage = 'Rocket Package',
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
+  //AI Photo Picker
+  AIPhotoPicker = 'AI Photo Picker',
+  LessPhotosNudge = 'Less Photos Nudge',
+  AIPhotoPickerFeedback = 'AI Photo Picker Feedback',
+  UploadSamplePhoto = 'Upload Sample Photo',
+  SamplePhotoError = 'Sample Photo Error',
+  ProfileRatingModal = 'Profile Rating Modal',
+  PickingYourPhotos = 'Picking your Photos',
+  SelectFromGallery = 'Select from Gallery',
 
+  //widgets meme screen
+  MemeScreenWidget = 'Meme Screen Widget',
   //temprory debugging events
   API_CALL = 'API CALL',
   MEMES_IN_CACHE = 'MEMES IN CACHE',

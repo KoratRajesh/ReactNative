@@ -1,4 +1,5 @@
 import {
+  AiPurchaseFlowSourceName,
   ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
   PurchasableGroupTypes,
@@ -42,6 +43,12 @@ type MonetizationFlowStackParamList = {
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
     source?: ComboOfferFlowSourceName;
+  };
+  AIPlansScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: AiPurchaseFlowSourceName;
   };
 };
 

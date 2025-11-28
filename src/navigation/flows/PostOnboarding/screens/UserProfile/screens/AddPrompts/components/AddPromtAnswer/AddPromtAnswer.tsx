@@ -1,9 +1,14 @@
-import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
+import {
+  AIPromptCacheData,
+  useAiProfileFeatureStatus,
+  useAIPromptFeedback,
+  useUserDetailsQuery,
+} from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { InfoIcon, StyledText } from '@components';
+import { InfoIcon, Show, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -15,6 +20,7 @@ import TextArea from '../TextArea';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -25,6 +31,8 @@ const AddPromtAnswer = ({
   isLoading,
   initialAnswer,
   showFeedbackButton = false,
+  openAiPurchase,
+  isOnboarding = false,
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
   const [aiFeedback, setAiFeedback] = useState('');
@@ -130,18 +138,48 @@ const AddPromtAnswer = ({
     debouncedAnswerSetter(text);
   };
 
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Get ai feedback',
-      properties: { prompt: selectedPrompt, response: answer },
+      properties: {
+        prompt: selectedPrompt,
+        response: answer,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
-    await getUserPromptFeedback({
-      prompt: selectedPrompt,
-      response: answer,
-    });
-  }, [answer, getUserPromptFeedback, selectedPrompt]);
+    if (isAiProfileLifetime || !aiProfileAssistantAvailable) {
+      if (!isOnboarding) {
+        primitiveStorage.set(MetaInfoStorageKeys.UsedMakeItBetterPrompt, true);
+      }
+      await getUserPromptFeedback({
+        prompt: selectedPrompt,
+        response: answer,
+      });
+    } else {
+      if (openAiPurchase) openAiPurchase();
+    }
+  }, [
+    aiProfileAssistantAvailable,
+    answer,
+    getUserPromptFeedback,
+    isAiProfileLifetime,
+    isOnboarding,
+    openAiPurchase,
+    selectedPrompt,
+    userData?.verificationState,
+  ]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
   const isBelowTen = answer.trim().length < 10;
@@ -188,20 +226,21 @@ const AddPromtAnswer = ({
             onChangeText={handleTextChange}
           />
         </View>
-
-        <View>
-          <AiFeedbackContainer
-            ref={aiFeedbackContainerRef}
-            aiFeedback={aiFeedback}
-            getFeedback={getFeedback}
-            isFeedbackLoading={isFeedbackLoading}
-            prompt={selectedPrompt}
-            response={answer}
-            showFeedbackButton={showFeedbackButton}
-            uiState={uiState}
-            onPressUseThis={onPressUseThis}
-          />
-        </View>
+        <Show when={!isOnboarding}>
+          <View>
+            <AiFeedbackContainer
+              ref={aiFeedbackContainerRef}
+              aiFeedback={aiFeedback}
+              getFeedback={getFeedback}
+              isFeedbackLoading={isFeedbackLoading}
+              prompt={selectedPrompt}
+              response={answer}
+              showFeedbackButton={showFeedbackButton}
+              uiState={uiState}
+              onPressUseThis={onPressUseThis}
+            />
+          </View>
+        </Show>
       </View>
       {!isKeyboardVisible && uiState.isAiPromptVisible ? (
         <View style={styles.aiInfoText}>

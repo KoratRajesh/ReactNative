@@ -9,6 +9,7 @@ const MagicWand = ({
   strokeWidth = 1.6,
   backgroundColor = colors.primary.yaleBlue,
   showBackground = false,
+  size = 20,
 }) => {
   if (showBackground) {
     return (
@@ -39,7 +40,7 @@ const MagicWand = ({
     );
   }
   return (
-    <Svg fill="none" height={20} viewBox="0 0 20 20" width={20}>
+    <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
       <Path
         d="M2.114 17.112l.75.767a1.25 1.25 0 001.78.008L14.964 7.52a1.25 1.25 0 00-.003-1.766l-.734-.734a1.25 1.25 0 00-1.768 0L2.124 15.354a1.25 1.25 0 00-.01 1.758z"
         stroke={strokeColor}

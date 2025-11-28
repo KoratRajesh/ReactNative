@@ -12,6 +12,7 @@ import {
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
+import { setNavigationRef } from './NavigationService';
 
 import { AnalyticsManager } from '@managers';
 import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
@@ -19,7 +20,12 @@ import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
-import { addDeepLinkListener, removeDeepLinkListener, type DeepLinkData } from '@utils/deepLinkingUtils';
+import {
+  addDeepLinkListener,
+  removeDeepLinkListener,
+  getDataFromDeeplink,
+} from '@utils/deepLinkingUtils';
+import { EventRegister } from 'react-native-event-listeners';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -59,6 +65,12 @@ const DeepLinking = ({ children }: Props) => {
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+
+  // Set the navigation reference for global navigation
+  useEffect(() => {
+    setNavigationRef(navigationRefVal);
+  }, [navigationRefVal]);
+
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);
@@ -160,10 +172,9 @@ const DeepLinking = ({ children }: Props) => {
     };
   }, [queryClient]);
 
-  // saperate useeffect hook for Deep linking event listener 
+  // saperate useeffect hook for Deep linking event listener
   useEffect(() => {
     const deepLinkListener = addDeepLinkListener((data: DeepLinkData) => {
-      
       if (data?.type === 'chat' && data?.chatRoomId) {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
@@ -173,16 +184,16 @@ const DeepLinking = ({ children }: Props) => {
             params: {
               chatRoomId: data.chatRoomId,
               lastMessage: data.lastMessage || null,
-              selectedTab: data.selectedTab
+              selectedTab: data.selectedTab,
             },
           });
         }
-      }else if(data?.type === 'GenieSettings'){
+      } else if (data?.type === 'GenieSettings') {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (navigation as any).navigate('GenieSettings', {
-            chatRoomId: data.chatRoomId
+            chatRoomId: data.chatRoomId,
           });
         }
       }
@@ -194,7 +205,113 @@ const DeepLinking = ({ children }: Props) => {
       }
     };
   }, []);
-
+  const handleDeepLink = useCallback((result, componentId: string) => {
+    if (!result || !result['type'] || !result.name) {
+      return;
+    }
+    console.log('DeepLinking.tsx', result, componentId);
+    const navigation = navigationRef.current;
+    const { name, data } = result; //eslint-disable-line @typescript-eslint/no-unused-vars
+    if (
+      name?.toLowerCase() == 'howtouseschmooze' ||
+      name?.toLowerCase() == 'howtoschmooze'
+    ) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('BehaviorScore', {
+        screen: 'HowToUseSchmooze',
+        params: {
+          ...data,
+        },
+      });
+    } else if (name?.toLowerCase() === 'userprofileedit') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          openCompletetionModal: data.openCompletetionModal ?? false,
+          params: {
+            ...data,
+          },
+        },
+      });
+    } else if (name?.toLowerCase() === 'verificationtodos') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('ProfileVerification', {
+        screen: 'VerificationTodos',
+        params: {
+          ...data,
+        },
+      });
+    } else if (name?.toLowerCase() === 'chatrooms') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('ChatList', {
+        param: {
+          ...data,
+        },
+      });
+    } else if (name?.toLowerCase() === 'chats') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: data.chatRoomId,
+          lastMessage: data.lastMessage || null,
+          selectedTab: data.selectedTab,
+          ...data,
+        },
+      });
+    } else if (name?.toLowerCase() === 'schmoozedyou') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('Home', {
+        screen: 'SchmoozedYou',
+        params: {
+          ...data,
+        },
+      });
+    } else if (name?.toLowerCase() === 'insights') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('MemePersonalityInsights', {
+        screen: 'PersonalityInsightsHome',
+        params: { ...data },
+      });
+    } else if (name?.toLowerCase() === 'shortcut') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('Home', {
+        screen: 'Shortcut',
+      });
+    } else if (name?.toLowerCase() === 'matchprofile') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('MatchProfile', {
+        screen: 'MatchProfile',
+        params: { ...data },
+      });
+    } else if (name?.toLowerCase() === 'pricing') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (navigation as any).navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'ALL',
+          isSwipeable: true,
+          ...data,
+        },
+      });
+    }
+  }, []);
+  //for backend driven deeplinks
+  useEffect(() => {
+    EventRegister.addEventListener(
+      'deeplink',
+      ({ url, componentId }: { url: string; componentId: string }) => {
+        const result = getDataFromDeeplink(url);
+        if (result['type'] == 'deeplink') {
+          handleDeepLink(result, componentId);
+        }
+      }
+    );
+    return () => {
+      EventRegister.removeAllListeners();
+    };
+  }, [handleDeepLink]);
   return (
     <NavigationContainer
       ref={navigationRefVal}
@@ -202,6 +319,11 @@ const DeepLinking = ({ children }: Props) => {
       onReady={onReady}
       onStateChange={onStateChange}
     >
+      {/* <TouchableOpacity style={{height:200,width:200,backgroundColor:'red'}}
+      onPress={()=>EventRegister.emit('deeplink',{url:'schmooze://pricing?filter="all"&showFilterNudge=true',componentId:'MatchProfile'})}
+      >
+        <StyledText>Go to</StyledText>
+      </TouchableOpacity>  */}
       <EmbraceNavigationTracker
         ref={navigationRef}
 
