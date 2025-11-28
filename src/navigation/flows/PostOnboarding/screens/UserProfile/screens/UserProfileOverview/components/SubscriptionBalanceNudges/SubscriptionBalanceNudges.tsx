@@ -324,7 +324,6 @@ const SubscriptionBalanceNudges = ({
   const { data: initData } = useFetchInitData();
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
-  console.log('availableItems', availableItems);
   const hasPremium = useMemo(() => {
     return availableItems?.hasPremium ?? false;
   }, [availableItems?.hasPremium]);
@@ -616,7 +615,6 @@ const SubscriptionBalanceNudges = ({
     }
     return chips;
   }, [availableItems, hasPremium, isAiProfileLifetime]);
-  console.log('>>chipsData', chipsData);
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
     if (groupType === 'AI_PROFILE_ASSISTANT' || groupType === 'AI_CALL_SECOND')
       return;

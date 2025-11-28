@@ -32,7 +32,6 @@ const PricingItem = ({
   isScreenSelected,
   nudgeData,
 }: Props) => {
-  console.log('>>template', templateDetails);
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
   });

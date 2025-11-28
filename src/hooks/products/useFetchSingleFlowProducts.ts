@@ -39,7 +39,6 @@ const useFetchSingleFlowProducts = <T = QueryData>(
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      console.log('useFetchSingleFlowProducts');
       const data = await fetchFlowProducts({
         flowNames: [flowName],
       });

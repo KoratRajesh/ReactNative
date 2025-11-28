@@ -241,11 +241,13 @@ const CallScreenContent = () => {
       }
     );
   }, []);
+  const isSentPreviousContextPromptRef = useRef(false);
   const onConnect = useCallback(
     (props: { conversationId: string }) => {
       startTime.current = Date.now();
 
       initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
+      isSentPreviousContextPromptRef.current = false;
       setTimeout(() => {
         checkAndUpdateRemainingTime();
       }, Math.max(initialAvailableCallDurationInSecondsRef.current - 1, 0) * 1000);
@@ -304,12 +306,11 @@ const CallScreenContent = () => {
       if (storedConversation) {
         const parsedConversation = JSON.parse(storedConversation);
         parsedConversation.push(newMessage);
-        // Keep only the last 10 messages
-        const last10Messages = parsedConversation.slice(-50);
+        const last50Messages = parsedConversation.slice(-50);
         primitiveStorage.set(
           MetaInfoStorageKeys.PreviousConversationKey +
             `_${selectedAgent?.personaId}`,
-          JSON.stringify(last10Messages)
+          JSON.stringify(last50Messages)
         );
       } else {
         primitiveStorage.set(
@@ -406,7 +407,6 @@ const CallScreenContent = () => {
   useEffect(() => {
     if (isCallLimitExausted && !hasHandledLimitExhaustionRef.current) {
       hasHandledLimitExhaustionRef.current = true;
-      // Clear the interval to stop checking remaining time
       conversation.setMicMuted(true);
       setIsMicMuted(true);
       conversation.sendUserMessage('stop talking');
@@ -482,7 +482,6 @@ const CallScreenContent = () => {
     }
     return structuredPrompt;
   }, [selectedAgent?.personaId]);
-  const isSentPreviousContextPromptRef = useRef(false);
   useEffect(() => {
     if (
       conversation.status === 'connected' &&
