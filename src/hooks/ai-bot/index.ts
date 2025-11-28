@@ -8,3 +8,6 @@ export { default as useAIPromptFeedback } from './useAIPromptFeedback';
 export { default as useAIPromptsQuery } from './useAIPromptsQuery';
 export { default as useCreateaiBotV2ChatroomMutation } from './useCreateAIBotV2ChatroomMutation';
 export { default as usePaginatedAIBotQuery } from './usePaginatedAIBotQuery';
+export { default as useStartAIBotCallMutation } from './useStartAIBotCallMutation';
+export { default as useEndAIBotCallMutation } from './useEndAIBotCallMutation';
+export { default as useSendAIBotCallFeedbackMutation } from './useSendAIBotCallFeedbackMutation';

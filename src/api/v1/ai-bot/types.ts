@@ -109,3 +109,20 @@ export type AIBotV2MessageRaw = {
   sender: number;
 };
 export type AIBotV2Message = CamelCasedPropertiesDeep<AIBotV2MessageRaw>;
+
+export type StartAIBotCallPayload = {
+  persona_id: number;
+  conversation_id: string;
+};
+export type EndAIBotCallPayload = {
+  conversation_id: string;
+  persona_id: number;
+};
+
+export type SendAIBotCallFeedbackPayload = {
+  conversation_id: string;
+  persona_id: number;
+  feedback_type: 'like' | 'dislike';
+  feedback_text?: string;
+  feedback_reasons?: string[];
+};

@@ -11,4 +11,5 @@ export type Props = {
   offerTextComponent?: React.ReactNode;
   discountPercentage?: number;
   isOfferActive?: boolean;
+  discountText?: string;
 };

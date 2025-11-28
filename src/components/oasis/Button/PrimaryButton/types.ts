@@ -25,6 +25,7 @@ interface Props extends AccessibilityProps {
   progressDuration?: number;
   onTick?: (remaining: number) => void;
   onTimerEnd?: () => void;
+  style?: ViewStyle;
   wrapperStyle?: StyleProp<ViewStyle>;
 }
 

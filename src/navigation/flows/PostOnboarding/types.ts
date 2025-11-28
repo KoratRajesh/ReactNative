@@ -84,6 +84,7 @@ const PostOnboardingFlowRoutes = [
   'Preferences',
   'MemePersonalityInsights',
   'MediaPreviews',
+  'AiPhotoPickerInstructions',
 ] as const;
 
 type ShareableItem = {
@@ -267,12 +268,20 @@ type PostOnboardingFlowStackParamList = {
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
+  AiPhotoPickerInstructions: undefined;
   PokeCompliment: {
     section: SectionType;
     index: number;
     memes?: MatchUgcMemes[];
     userProfile: MatchProfile;
     onClose?: () => void;
+  };
+  ScanPhotos: {
+    referenceImage: string;
+    maxLimit: number;
+    openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+    isOnboarding?: boolean;
+    onNoPhotoFound?: () => void;
   };
 };
 

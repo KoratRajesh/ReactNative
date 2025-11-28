@@ -4,10 +4,30 @@ import {
   borderWidths,
   colors,
   dimensions,
+  GTMaruFont,
   newColors,
 } from '@foundation';
 
 const styles = StyleSheet.create({
+  aiPickerTetx: {
+    color: colors.background.tidalGreen,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 10,
+    letterSpacing: 1,
+    lineHeight: 14,
+  },
+  aiPickerWrap: {
+    alignItems: 'center',
+    borderBottomLeftRadius: borderRadii.lg,
+    borderBottomRightRadius: borderRadii.lg,
+    bottom: 0,
+    height: dimensions[9],
+    left: 0,
+    overflow: 'hidden',
+    paddingTop: dimensions[4.5],
+    position: 'absolute',
+    right: 0,
+  },
   cardContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -45,6 +65,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[4],
   },
+  gradientBg: StyleSheet.absoluteFillObject,
   image: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,

@@ -31,6 +31,17 @@ export type ComboOfferFlowSourceName =
   | 'Purchase Page-Upsell Nudge';
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
+export type AiPurchaseFlowSourceName =
+  | 'Profile Landing Page'
+  | 'Edit profile'
+  | 'AI for profile intro card'
+  | 'Matchrec Success Nudge'
+  | 'My Profile Nudge'
+  | 'Photo Selection BS'
+  | 'Add Prompts'
+  | 'Update Profile Nudge'
+  | 'Empty Chats Tab';
+
 export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =
@@ -54,6 +65,7 @@ export type NormalPurchasableGroupTypes =
   | 'BOOST_PROFILE'
   | 'REMATCH'
   | 'CMB__SCP_BSP'
+  | 'AI_PROFILE_ASSISTANT'
   | 'BOOST_PROFILE_1_DAY';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
