@@ -1,4 +1,25 @@
+import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  PrimaryButton,
+  ScreenFrame,
+  ShareIcon,
+  Show,
+  StyledText,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchInitData,
+  useFetchMatchTypeChats,
+  useFetchSingleFlowProducts,
+  usePurchaseDropOffMutation,
+  useShortcutConfigInfo,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -9,16 +30,9 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import {
-  BottomSheet,
-  BottomSheetRef,
-  PrimaryButton,
-  ScreenFrame,
-  ShareIcon,
-  Show,
-  StyledText,
-} from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
 import {
   Header,
   LoaderModal,
@@ -30,36 +44,22 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
-import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import type { Props, SelectedPlan } from './types';
-import { QueryKeyGenerator, convertBase100ToHex, debounce } from '@utils';
-import { colors, dimensions } from '@foundation';
-import { getMetricsFromLabel, getSelectedPlanIdsForFlow } from '../../utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useFetchInitData,
-  useFetchMatchTypeChats,
-  useFetchSingleFlowProducts,
-  usePurchaseDropOffMutation,
-  useShortcutConfigInfo,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { PauseInfoModal } from '@navigation/flows/Common';
-import PricingItem from './components/PricingItem';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { PurchasableGroupTypes } from '@types';
-import { Timer } from '../OffersScreen/OffersScreen';
-import { getProducts } from 'react-native-iap';
-import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
-import remoteConfig from '@react-native-firebase/remote-config';
-import styles from './styles';
-import { useFocusEffect } from '@react-navigation/native';
+import { PauseInfoModal } from '@navigation/flows/Common';
 import { useQueryClient } from '@providers';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useFocusEffect } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import AnimatedLottieView from 'lottie-react-native';
+import { getProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
+import { Timer } from '../OffersScreen/OffersScreen';
+import PricingItem from './components/PricingItem';
 import { useSendAdEvents } from './hooks';
+import styles from './styles';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { data: nudgeData } = useFetchMatchTypeChats();
@@ -809,7 +809,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       });
     }
   };
-
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}

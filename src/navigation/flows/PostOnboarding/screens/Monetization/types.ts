@@ -50,6 +50,12 @@ type MonetizationFlowStackParamList = {
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
     source?: AiPurchaseFlowSourceName;
   };
+  AICallTemplateScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: AiPurchaseFlowSourceName;
+  };
 };
 
 export { MonetizationFlowRoutes };

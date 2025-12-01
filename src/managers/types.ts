@@ -369,4 +369,6 @@ export enum EventEnum {
   MatchCard = 'Match Card',
   GratificationNudge = 'Gratification Nudge',
   KEYBOARD_VISIBILITY = 'keyboard visibility',
+
+  AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
 }
