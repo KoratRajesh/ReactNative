@@ -17,15 +17,12 @@ import Toast from 'react-native-toast-message';
 import App from './src/App';
 // import { documentDirectory } from 'expo-file-system';
 import { toastConfig } from '@components';
-import FastImage from '@d11/react-native-fast-image';
 import messaging from '@react-native-firebase/messaging';
 import { getDeviceKey } from '@utils';
 import { registerRootComponent } from 'expo';
 import { withIAPContext } from 'react-native-iap';
 import { enableScreens } from 'react-native-screens';
 
-FastImage.clearMemoryCache();
-FastImage.clearDiskCache();
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
 if (!__DEV__) {
