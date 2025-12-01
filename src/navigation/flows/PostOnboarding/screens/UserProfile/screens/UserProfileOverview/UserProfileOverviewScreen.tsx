@@ -375,7 +375,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (shouldDismiss) {
       setTimeout(() => {
         ratingReviewRef.current?.dismiss();
-      }, 500);
+      }, 1000);
     }
   }, []);
 
