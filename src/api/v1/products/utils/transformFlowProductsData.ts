@@ -35,6 +35,8 @@ export const transformFlowDetailItems = (
           item.template_details?.other_meta?.offer_expiry_position,
         body: item.template_details?.other_meta?.body,
         bgUrl: item.template_details?.other_meta?.bg_url,
+        heroLottie: item.template_details?.other_meta?.hero_lottie,
+        offerSticker: item.template_details?.other_meta?.offer_sticker,
         headerUrl: item.template_details?.other_meta?.header_url,
         highlightedWords: item.template_details?.other_meta?.highlighted_words,
         productAssetUrl: item.template_details?.other_meta?.product_asset_url,

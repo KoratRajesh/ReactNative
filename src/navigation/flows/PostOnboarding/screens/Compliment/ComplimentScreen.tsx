@@ -26,6 +26,7 @@ import {
   useLocalComplimentData,
   useMatchFeedbackNudge,
   usePendingMatches,
+  usePurchaseDropOffMutation,
   useReactToMatchMutation,
   useUserDetailsQuery,
   useWidgetEventsMutation,
@@ -54,6 +55,7 @@ import { QueryKeyGenerator } from '@utils';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import styles from './styles';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const { mutateAsync: mutateWidgetEvents } = useWidgetEventsMutation({});
@@ -77,6 +79,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
+  const complimentScreenStartTime = useRef<number>(Date.now());
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
   });
@@ -102,23 +105,79 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   //   return products?.data.isIosSubscriptionOffersEnabled ?? false;
   // }, [products?.data.isIosSubscriptionOffersEnabled]);
 
-  // const openDropOffOffers = useCallback(() => {
-  //   navigation.navigate('DropoffOffers', {
-  //     groupType: 'COMPLIMENT',
-  //     matchId: -1,
-  //     source: 'Supervibe',
-  //     showSurpeise: true,
-  //   });
-  // }, [navigation]);
-
   const hasOffers = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
     return flowDetails.length > 0;
   }, [products?.data?.flowDetails]);
 
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  const { data: matchList } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const localMatch = useMemo(() => {
+    if (userProfile) {
+      return userProfile;
+    } else if (profileID) {
+      const twoXMemePendingMatchs =
+        queryClient.getQueryData<TwoXMemeMatchQueryData>(
+          QueryKeyGenerator.TwoXMemePendingMatches()
+        );
+      const list = twoXMemePendingMatchs?.pendingMatchList ?? [];
+      const selectedProfile = list.find((user) => {
+        return user?.otherUserProfile?.userId === profileID;
+      });
+      return selectedProfile;
+    } else if (matchList && matchList.length > 0) {
+      return matchList[0];
+    }
+    return null;
+  }, [matchList, userProfile, profileID, queryClient]);
+
+  const isOpenPurchaseScreen = useRef(false);
+  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
+  const callPurchaseDropOffAPI = useCallback(() => {
+    const time_spent_ms = Math.floor(
+      Math.max(
+        Date.now() - complimentScreenStartTime.current - totalBackgroundTime,
+        0
+      ) / 1000
+    );
+    // const nudgePrompted = route.params.nudgePrompted ?? false;
+    const other_user_id = localMatch?.otherUserProfile.userId;
+    const dropOffPayload: PurchaseDropOffPayload = {
+      drop_off_type: 4,
+      flow_name: null,
+      product_details: {
+        base_plan_identifier: null,
+        is_offer: null,
+        offer_identifier: null,
+        price: null,
+        product_group_type: null,
+        product_sku_id: null,
+        product_type: null,
+        validity_type: null,
+      },
+      screen_name: null,
+      source_name: 'Profilerec Compliments', // nudgePrompted ? 'Popular profile' : 'Profilerec Compliments',
+      time_spent_ms,
+    };
+    if (other_user_id) dropOffPayload.other_user_id = other_user_id;
+    markPurchaseDropoff({ payload: dropOffPayload });
+  }, [
+    localMatch?.otherUserProfile.userId,
+    markPurchaseDropoff,
+    // route.params.nudgePrompted,
+    totalBackgroundTime,
+  ]);
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (!isOpenPurchaseScreen.current) {
+        callPurchaseDropOffAPI();
+      }
       if (e.data.action.type === 'GO_BACK') {
         route.params?.onClose?.();
       }
@@ -127,11 +186,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       }
     });
     return unsubscribe;
-  }, [mutateWidgetEvents, navigation, route.params]);
+  }, [callPurchaseDropOffAPI, mutateWidgetEvents, navigation, route.params]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
-  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -174,6 +232,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           },
         });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
+          isOpenPurchaseScreen.current = true;
           navigation.navigate('Monetization', {
             screen: 'ExhaustionOffers',
             params: {
@@ -202,10 +261,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();
-  const { data: matchList } = usePendingMatches({
-    select: (data) => data.pendingMatchList,
-    notifyOnChangeProps: ['data'],
-  });
   const normalizedWordSimilarity = (str1: string, str2: string): number => {
     const normalize = (str: string) =>
       str
@@ -232,24 +287,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
     return Math.round((intersection.size / union.size) * 100) / 100;
   };
-  const localMatch = useMemo(() => {
-    if (userProfile) {
-      return userProfile;
-    } else if (profileID) {
-      const twoXMemePendingMatchs =
-        queryClient.getQueryData<TwoXMemeMatchQueryData>(
-          QueryKeyGenerator.TwoXMemePendingMatches()
-        );
-      const list = twoXMemePendingMatchs?.pendingMatchList ?? [];
-      const selectedProfile = list.find((user) => {
-        return user?.otherUserProfile?.userId === profileID;
-      });
-      return selectedProfile;
-    } else if (matchList && matchList.length > 0) {
-      return matchList[0];
-    }
-    return null;
-  }, [matchList, userProfile, profileID, queryClient]);
 
   const eligible_for_ai_compliment = useMemo(
     () =>
@@ -436,26 +473,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  // const onOfferPaymentSuccess = useCallback(
-  //   (
-  //     type: PurchasableGroupTypes | '',
-  //     label: string,
-  //     didBuyAnything: boolean
-  //   ) => {
-  //     if (didBuyAnything) {
-  //       setType(type);
-  //       setInvoiceTitle(label);
-  //       setIsInvoiceModalVisible(true);
-  //     }
-  //   },
-  //   []
-  // );
-
-  // const { isNudgeEligible, markNudgeShown } = useMatchRecEligibleNudgeTrigger();
-  const userDropOff = (type: PurchasableGroupTypes | '') => {
-    console.log('=====>>', type);
-  };
-
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -467,7 +484,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
       } else {
-        userDropOff(type);
+        // userDropOff(type);
         // const isEligible = checkForSubscriptionOfferEligibility();
         // const canShowComplimentDropOffer =
         //   !isMatchRecNudgeShown &&
@@ -554,6 +571,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             eligible_for_ai_compliment: eligible_for_ai_compliment,
           }
         );
+        isOpenPurchaseScreen.current = true;
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
@@ -639,6 +657,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         screen_ab_platform: 'Firebase',
         eligible_for_ai_compliment: eligible_for_ai_compliment,
       });
+      isOpenPurchaseScreen.current = true;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {

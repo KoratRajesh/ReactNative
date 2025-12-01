@@ -12,7 +12,6 @@ import {
   AppState,
   AppStateStatus,
   Keyboard,
-  Linking,
   Modal,
   Platform,
   Pressable,
@@ -28,8 +27,7 @@ import { colors } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAppAssets,
-  useFetchSingleFlowProducts,
-  useOfferLimitMutation,
+  useInterventionQueue,
   usePurchaseDropOffMutation,
 } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
@@ -44,7 +42,7 @@ import {
   getMetricsFromLabel,
   getUniqueSkusForFlow,
 } from '../Monetization/utils';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
+import { usePurchaseHandler } from '../Monetization/hooks';
 import {
   LoaderModal,
   PaymentErrorModal,
@@ -55,30 +53,64 @@ import styles from './styles';
 import { PurchasableGroupTypes } from '@types';
 
 const DropoffOffersScreen = ({ navigation, route }: Props) => {
-  const { groupType, matchId, showSurpeise, source } = route.params;
-  const { data: products } = useFetchSingleFlowProducts({
-    flowName: ProductFlow.ExhaustionFlowCompliment,
-  });
-  const { offerSignatures } = useOfferUtils({
-    flowName: ProductFlow.ExhaustionFlowCompliment,
-  });
-
-  const isIosSubscriptionOffersEnabled = useMemo(() => {
-    if (Platform.OS === 'android') return true;
-    return products?.data.isIosSubscriptionOffersEnabled ?? false;
-  }, [products?.data.isIosSubscriptionOffersEnabled]);
+  const { dropoffType, showSurpeise, screenDetails } = route.params;
+  const dropoffConfig: Record<
+    string,
+    { flow: string; group: PurchasableGroupTypes }
+  > = {
+    superlike: {
+      flow: ProductFlow.SuperlikePurchaseDropOffOffer,
+      group: 'SUPERLIKE',
+    },
+    shortcut_profile: {
+      flow: ProductFlow.ShortcutDropOffFlow,
+      group: 'SHORTCUT_PROFILE',
+    },
+    compliment: {
+      flow: ProductFlow.ComplimentPurchaseDropOffOffer,
+      group: 'COMPLIMENT',
+    },
+    two_x_memes: {
+      flow: ProductFlow.TwoXMemesPurchaseDropOffOffer,
+      group: 'TWO_X_MEMES',
+    },
+    poke: { flow: ProductFlow.PokePurchaseDropOffOffer, group: 'POKE' },
+  };
+  const config = dropoffConfig[dropoffType] || {
+    flow: ProductFlow.ComplimentPurchaseDropOffOffer,
+    group: 'COMPLIMENT',
+  };
+  const flowName = config.flow;
+  const groupType = config.group;
 
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
-    const flowDetails =
-      products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
+    const flowDetails = screenDetails?.flowDetails?.[flowName] ?? [];
     return flowDetails[0] ?? null;
-  }, [products]);
+  }, [flowName, screenDetails?.flowDetails]);
+
+  const headerText: string = useMemo(() => {
+    return purchaseProducts.templateDetails.headerText ?? '';
+  }, [purchaseProducts.templateDetails.headerText]);
+  const headerBgUrl = purchaseProducts?.templateDetails?.otherMeta?.bgUrl ?? '';
+  const heroLottie =
+    purchaseProducts?.templateDetails?.otherMeta?.heroLottie ?? '';
+  const offerSticker =
+    purchaseProducts?.templateDetails?.otherMeta?.offerSticker ?? '';
+
+  const baseplans = useMemo(() => {
+    return purchaseProducts?.productDetails ?? [];
+  }, [purchaseProducts?.productDetails]);
+
+  // const isIosSubscriptionOffersEnabled = useMemo(() => {
+  //   if (Platform.OS === 'android') return true;
+  //   return screenDetails?.isIosSubscriptionOffersEnabled ?? false;
+  // }, [screenDetails?.isIosSubscriptionOffersEnabled]);
 
   const abExperiment = useMemo(() => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
-  const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
+  // const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
   const firstTimeRef = useRef(true);
 
   // Reference to the error animation
@@ -109,14 +141,23 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
   const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
     useState(false);
+
+  const { processNextIntervention } = useInterventionQueue();
   const onPressSuccessModalActionButton = () => {
     setSuccessWithInfoModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
         navigation.goBack();
+        processNextIntervention();
       }
     }, 200);
   };
+
+  // Payment Success Popup V2 :
+  // "offer_type : abandon_cart / d10_offer
+  // source : supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
+  // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card "
+  // screen_ab_exp_variant //screen_ab_product_variant
 
   const hapticFire = useRef(false);
   useEffect(() => {
@@ -139,24 +180,17 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [showSurpeise]);
 
-  const baseplans = useMemo(() => {
-    return purchaseProducts?.productDetails ?? [];
-  }, [purchaseProducts?.productDetails]);
-
-  const handlePopularBasePlan = useCallback(
-    (baseplan: ProductDetails) => {
-      if (baseplan.isPopular) {
-        setSelectedBasePlan(baseplan);
-        const { label } = generatePlanLabelInfoForFlow(
-          baseplan,
-          groupType !== 'SUBSCRIPTION',
-          groupType
-        );
-        setButtonLabel(label);
-      }
-    },
-    [groupType]
-  );
+  const handlePopularBasePlan = useCallback((baseplan: ProductDetails) => {
+    if (baseplan.isPopular) {
+      setSelectedBasePlan(baseplan);
+      const { label } = generatePlanLabelInfoForFlow(
+        baseplan,
+        baseplan.groupType !== 'SUBSCRIPTION',
+        baseplan.groupType
+      );
+      setButtonLabel(label);
+    }
+  }, []);
 
   const handleInitialSelection = useCallback(() => {
     if (baseplans.length > 0) {
@@ -176,17 +210,18 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       //   );
       // }
       navigation.goBack();
+      processNextIntervention();
     }
-  }, [navigation]);
+  }, [navigation, processNextIntervention]);
 
-  const markOfferLimit = useCallback(async () => {
-    if (matchId > 0) {
-      await markOfferAsReadMutation({
-        offer_group_name: 'PREMIUM_OFFERS',
-        matchId: matchId,
-      });
-    }
-  }, [markOfferAsReadMutation, matchId]);
+  // const markOfferLimit = useCallback(async () => {
+  //   if (matchId > 0) {
+  //     await markOfferAsReadMutation({
+  //       offer_group_name: 'PREMIUM_OFFERS',
+  //       matchId: matchId,
+  //     });
+  //   }
+  // }, [markOfferAsReadMutation, matchId]);
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -196,23 +231,23 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         properties: properties
           ? {
               ...properties,
-              source: source,
+              // source: source,
               price: selectedBasePlan?.price ?? 0,
             }
           : {
-              source: source,
+              // source: source,
               price: selectedBasePlan?.price ?? 0,
             },
       });
     },
-    [source, selectedBasePlan?.price]
+    [selectedBasePlan?.price]
   );
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
       const commonProps = {
         screen,
-        source: source,
+        // source: source,
         // offerType,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
@@ -221,8 +256,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         // match_count: groupTypeChatCount,
         price: selectedBasePlan?.price ?? 0,
       };
+      //sourse name: purchase dropoff offer
       AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
+        eventType: EventEnum.DropOffOfferScreen,
         eventName,
         properties: { ...commonProps, ...(properties ?? {}) },
       });
@@ -232,26 +268,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       selectedBasePlan?.price,
-      source,
+      // source,
     ]
   );
-
-  // const onClickPlan = useCallback(
-  //   (plan: ProductDetails, label: string) => {
-  //     const { validityCount, validityType } = getMetricsFromLabel(label);
-  //     setSelectedBasePlan(plan);
-  //     setButtonLabel(label);
-  //     logPurchaseScreenEvents('Option Selected', {
-  //       validityCount,
-  //       validityType,
-  //       groupType: 'SUBSCRIPTION',
-  //       product_sku_id: plan.productSkuId,
-  //       base_pkan_identifier: plan.basePlanIdentifier,
-  //       price: plan?.price ?? 0,
-  //     });
-  //   },
-  //   [logPurchaseScreenEvents]
-  // );
 
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
@@ -310,7 +329,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           : 0;
       const planDetails = selectedBasePlan;
       if (planDetails) {
-        const otherUserId = route.params.matchId;
+        // const otherUserId = route.params.matchId;
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
           flow_name: ProductFlow.PurchaseDropOffFlow,
@@ -325,12 +344,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             validity_type: planDetails.validityType,
           },
           screen_name: purchaseProducts?.screenName ?? '',
-          source_name: route.params.source ?? '',
+          source_name: '',
           time_spent_ms,
         };
-        if (otherUserId) {
-          dropOffPayload.other_user_id = otherUserId;
-        }
+        // if (otherUserId) {
+        //   dropOffPayload.other_user_id = otherUserId;
+        // }
         if (!isPaymentInPending.current) {
           markPurchaseDropoff({ payload: dropOffPayload });
         }
@@ -339,8 +358,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     [
       markPurchaseDropoff,
       purchaseProducts?.screenName,
-      route.params.matchId,
-      route.params.source,
       selectedBasePlan,
       totalBackgroundTime,
     ]
@@ -420,7 +437,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts]);
 
-  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
+  const { initiatePurchase } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
       skuId: selectedBasePlan?.productSkuId ?? '',
@@ -428,8 +445,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     },
     'offer',
     onSuccess,
-    onError,
-    route.params.source
+    onError
   );
 
   const onPressPurchase = useCallback(() => {
@@ -437,7 +453,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
     const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
-    const offerIdentifier = selectedBasePlan?.offerIdentifier;
+    // const offerIdentifier = selectedBasePlan?.offerIdentifier;
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedBasePlan?.groupType ?? '',
@@ -445,40 +461,45 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: basePlanIdentifier,
+      //   "offer_type : abandon_cart / d10_offer
+      // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
+      // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
+      // visible_options (visible options)
+      // selected_option (selected option)"
+      // screen_ab_exp_variant //screen_ab_product_variant
     });
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      const isOffer = selectedBasePlan?.isOffer;
-      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-        const offerCode = selectedBasePlan?.offerCode;
-        const offerType = selectedBasePlan?.offerType;
-
-        if (offerType === 'CUSTOM_CODE' && offerCode) {
-          Linking.openURL(
-            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
-          );
-        } else if (
-          offerType === 'PROMOTIONAL' &&
-          offerIdentifier &&
-          offerSignatures
-        ) {
-          const iosOfferDetails = offerSignatures[offerIdentifier];
-          startLoading();
-          initiateSubscription(
-            productSkuId,
-            basePlanIdentifier,
-            offerIdentifier,
-            iosOfferDetails
-          );
-        }
-      } else {
-        startLoading();
-        initiateSubscription(
-          productSkuId,
-          basePlanIdentifier,
-          offerIdentifier,
-          undefined
-        );
-      }
+      // const isOffer = selectedBasePlan?.isOffer;
+      // if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+      //   const offerCode = selectedBasePlan?.offerCode;
+      //   const offerType = selectedBasePlan?.offerType;
+      //   if (offerType === 'CUSTOM_CODE' && offerCode) {
+      //     Linking.openURL(
+      //       `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+      //     );
+      //   } else if (
+      //     offerType === 'PROMOTIONAL' &&
+      //     offerIdentifier &&
+      //     offerSignatures
+      //   ) {
+      //     const iosOfferDetails = offerSignatures[offerIdentifier];
+      //     startLoading();
+      //     initiateSubscription(
+      //       productSkuId,
+      //       basePlanIdentifier,
+      //       offerIdentifier,
+      //       iosOfferDetails
+      //     );
+      //   }
+      // } else {
+      //   startLoading();
+      //   initiateSubscription(
+      //     productSkuId,
+      //     basePlanIdentifier,
+      //     offerIdentifier,
+      //     undefined
+      //   );
+      // }
     } else {
       startLoading();
       initiatePurchase(productSkuId);
@@ -486,68 +507,103 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   }, [
     buttonLabel,
     selectedBasePlan?.groupType,
-    selectedBasePlan?.offerCode,
     selectedBasePlan?.type,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
-    selectedBasePlan?.offerIdentifier,
-    selectedBasePlan?.isOffer,
-    selectedBasePlan?.offerType,
     logPurchaseScreenEvents,
     startLoading,
     initiatePurchase,
-    offerSignatures,
-    isIosSubscriptionOffersEnabled,
-    initiateSubscription,
   ]);
 
-  useEffect(() => {
-    if (firstTimeRef.current) {
-      markOfferLimit();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PremiumOfferScreen,
-        eventName: 'Screen Opened',
-        properties: {
-          source: route.params.source,
-        },
-      });
-      firstTimeRef.current = false;
-    }
-  }, [markOfferLimit, route.params.source]);
+  // useEffect(() => {
+  //   if (firstTimeRef.current) {
+  //     markOfferLimit();
+  //     AnalyticsManager.logEvent({
+  //       eventType: EventEnum.DropOffOfferScreen,
+  //       eventName: 'Screen Opened',
+  //       properties: {
+  //         source: route.params.source,
+  //       },
+  //     });
+  //     firstTimeRef.current = false;
+  //   }
+  // }, [markOfferLimit, route.params.source]);
+
+  useEffect(
+    () => {
+      if (firstTimeRef.current) {
+        // AnalyticsManager.logEvent({
+        //   eventType: EventEnum.DropOffOffer,
+        //   eventName: 'Offer Triggered',
+        //   properties: {
+        // screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        // screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        // screen_ab_platform: abExperiment?.abPlatform ?? '',
+        // source: flowName,
+        // options: shortcutPlanOptions,
+        //   "offer_type : abandon_cart / d10_offer
+        // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
+        // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
+        // option (visible options)"
+        // screen_ab_exp_variant //screen_ab_product_variant
+        //   },
+        // });
+        firstTimeRef.current = false;
+      }
+    },
+    [
+      // abExperiment?.abExpName,
+      // abExperiment?.abExpVariant,
+      // abExperiment?.abPlatform,
+      // flowName,
+      // shortcutPlanOptions,
+    ]
+  );
 
   useEffect(() => {
     handleInitialSelection();
   }, [handleInitialSelection]);
 
   const highlightedWords = [];
-  const title =
-    groupType === 'SUPERLIKE'
-      ? `LIMITED OFFER: Get it now or miss out! `
-      : groupType === 'POKE'
-      ? 'Low prices ⬇️ High match chances ⬆️'
-      : groupType === 'SHORTCUT_PROFILE'
-      ? 'Grab this offer to see more profiles instantly'
-      : groupType === 'TWO_X_MEMES'
-      ? 'We made it easier to see more profiles'
-      : 'We want you to impress her!';
+  // const title =
+  //   groupType === 'SUPERLIKE'
+  //     ? `LIMITED OFFER: Get it now or miss out! `
+  //     : groupType === 'POKE'
+  //     ? 'Low prices ⬇️ High match chances ⬆️'
+  //     : groupType === 'SHORTCUT_PROFILE'
+  //     ? 'Grab this offer to see more profiles instantly'
+  //     : groupType === 'TWO_X_MEMES'
+  //     ? 'We made it easier to see more profiles'
+  //     : 'We want you to impress her!';
 
-  const lottieAnimation =
-    groupType === 'SUPERLIKE'
-      ? require('@lottie/common/supervibe-drop-off.json')
-      : groupType === 'POKE'
-      ? require('@lottie/common/poke-drop-off.json')
-      : groupType === 'SHORTCUT_PROFILE'
-      ? require('@lottie/common/shortcut-drop-off.json')
-      : groupType === 'TWO_X_MEMES'
-      ? require('@lottie/common/twoX-meme-drop-off.json')
-      : require('@lottie/common/compliment-drop-off.json');
+  // const lottieAnimation =
+  //   groupType === 'SUPERLIKE'
+  //     ? require('@lottie/common/supervibe-drop-off.json')
+  //     : groupType === 'POKE'
+  //     ? require('@lottie/common/poke-drop-off.json')
+  //     : groupType === 'SHORTCUT_PROFILE'
+  //     ? require('@lottie/common/shortcut-drop-off.json')
+  //     : groupType === 'TWO_X_MEMES'
+  //     ? require('@lottie/common/twoX-meme-drop-off.json')
+  //     : require('@lottie/common/compliment-drop-off.json');
 
   const surpriseAnimationFinishRef = useRef(false);
   const onTapOutside = () => {
     if (!surpriseAnimationFinishRef.current) return;
     navigateToPrevScreen();
   };
-  const currentGroupType: PurchasableGroupTypes = 'COMPLIMENT';
+  const currentGroupType: PurchasableGroupTypes =
+    dropoffType === 'compliment'
+      ? 'COMPLIMENT'
+      : dropoffType === 'superlike'
+      ? 'SUPERLIKE'
+      : dropoffType === 'poke'
+      ? 'POKE'
+      : dropoffType === 'shortcut_profile'
+      ? 'SHORTCUT_PROFILE'
+      : dropoffType === 'two_x_memes'
+      ? 'TWO_X_MEMES'
+      : 'COMPLIMENT';
 
   const validateCount = (count: string) => {
     return count === 'inf' ? '\u221E' : count;
@@ -568,7 +624,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       flip.value = withTiming(flip.value === 0 ? 1 : 0, { duration });
       setTimeout(() => {
-        console.log('=====>>>!!!!');
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy); //ios me medium
         introLottieRef.current?.play();
         surpriseAnimationFinishRef.current = true;
@@ -601,10 +656,27 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     };
   });
 
+  // const onClickPlan = useCallback(
+  //   (plan: ProductDetails, label: string) => {
+  //     const { validityCount, validityType } = getMetricsFromLabel(label);
+  //     setSelectedBasePlan(plan);
+  //     setButtonLabel(label);
+  //     logPurchaseScreenEvents('Option Selected', {
+  //       validityCount,
+  //       validityType,
+  //       groupType: 'SUBSCRIPTION',
+  //       product_sku_id: plan.productSkuId,
+  //       base_pkan_identifier: plan.basePlanIdentifier,
+  //       price: plan?.price ?? 0,
+  //     });
+  //   },
+  //   [logPurchaseScreenEvents]
+  // );
+
   const onPressCard = (plan: ProductDetails) => {
     if (loading) return;
     AnalyticsManager.logEvent({
-      eventType: EventEnum.PremiumOfferScreen,
+      eventType: EventEnum.DropOffOfferScreen,
       eventName: 'Option Selected',
       properties: {
         option: plan.validityType,
@@ -615,12 +687,18 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
         product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
         price: plan?.price ?? 0,
+        // "offer_type : abandon_cart / d10_offer
+        // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
+        // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
+        // visible_options (visible options)
+        // selected_option (selected option)"
+        // screen_ab_exp_variant //screen_ab_product_variant
       },
     });
     setSelectedBasePlan(plan);
   };
 
-  const renderedProducts = purchaseProducts?.productDetails?.map((plan) => {
+  const renderedProducts = baseplans?.map((plan) => {
     return (
       <PriceInfoCard
         key={plan.basePlanIdentifier}
@@ -646,7 +724,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
   const [shimmerCount, setShimmerCount] = useState(0);
   const onFinishButtonShimmer = () => {
-    console.log('=======>>>>');
     if (shimmerCount < 2) {
       setShimmerCount(shimmerCount + 1);
     }
@@ -659,18 +736,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   // (data && data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '') ?? '';
 
   const onPressBuyButton = () => {};
-
-  //FLIP LOGIC
-  //1.POKE -- PER WEEK 1
-  //2.SHORTCUT -- PER WEEK 1
-  //=======================//
-  //DO-D10 (A/B Testing)
-  //1.POKE -- WHATEVER PLAN IS SHOW ONCE IN WEEK
-  //2.SHORTCUT -- WHATEVER PLAN IS SHOW ONCE IN WEEK
-  //=======================//
-  //KEEP IN MIND
-  //1. NEVER SHOW TWICE IN A DAY
-  //HEIGH DYNAMIC BASED ON PLAN UI 1/MILTI
 
   const singlePlanView = (
     <Animated.View style={[styles.singlePlanWrapper, backStyle]}>
@@ -739,7 +804,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     </Animated.View>
   );
 
-  const showSinglePlan = true;
   useEffect(() => {
     blueShimmerRef.current?.play();
   }, []);
@@ -747,7 +811,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgOverelay} onPress={onTapOutside} />
-      <Show fallback={singlePlanView} when={showSinglePlan}>
+      <Show fallback={singlePlanView} when={baseplans.length < 2}>
         <Animated.View style={[styles.innerWrapper, backStyle]}>
           <View style={styles.headerView}>
             <LinearGradient
@@ -756,7 +820,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             />
             <FastImage
               resizeMode="cover"
-              source={require('@assets/images/common/tmp2.webp')}
+              source={{ uri: headerBgUrl }}
               style={styles.headerBgImage}
             />
             <View style={styles.unlockAnimationWrap}>
@@ -765,7 +829,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
                 autoPlay={false}
                 cacheComposition={false}
                 loop={false}
-                source={lottieAnimation}
+                source={{ uri: heroLottie }}
                 speed={1.2}
                 style={[
                   styles.introLottie,
@@ -775,7 +839,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             </View>
             <FastImage
               resizeMode="contain"
-              source={require('@assets/images/common/tmp3.webp')}
+              source={{ uri: offerSticker }}
               style={styles.offImage}
             />
           </View>
@@ -787,7 +851,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
               coloredWords={highlightedWords}
               normalColor={colors.typography.onyx}
               style={styles.text}
-              text={title}
+              text={headerText}
               variant="b1-m"
             />
             <View style={styles.plansWrap}>{renderedProducts}</View>
@@ -807,7 +871,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           style={[
             styles.card1Wrap,
             frontStyle,
-            !showSinglePlan && { height: 380 },
+            baseplans.length > 1 && { height: 380 },
           ]}
         >
           <LinearGradient
@@ -869,7 +933,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         visible={successWithInfoModalVisible}
       >
         <PaymentSuccessWithInfoModal
-          groupType={currentGroupType ?? ''}
+          groupType={currentGroupType}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>

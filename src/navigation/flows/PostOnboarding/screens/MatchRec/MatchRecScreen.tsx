@@ -95,7 +95,6 @@ import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAbandonedCartOffers } from '../DropoffOffers/hooks/useAbandonedCartOffers';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -309,41 +308,41 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   //   [index, route.params.otherUserId, selectedPlans]
   // );
 
-  const currentUserId = localMatchData?.otherUserProfile?.userId;
-  const { reportProfileVisited, reportDropOff, isEligible } =
-    useAbandonedCartOffers(currentUserId);
+  // const currentUserId = localMatchData?.otherUserProfile?.userId;
+  // const { reportProfileVisited, reportDropOff, isEligible } =
+  //   useAbandonedCartOffers();
 
-  useEffect(() => {
-    if (currentUserId) {
-      reportProfileVisited(currentUserId);
-    }
-  }, [reportProfileVisited, currentUserId]);
+  // useEffect(() => {
+  //   if (currentUserId) {
+  //     reportProfileVisited(currentUserId);
+  //   }
+  // }, [reportProfileVisited, currentUserId]);
 
-  const openDropOffOffers = useCallback(() => {
-    navigation.navigate('DropoffOffers', {
-      groupType: 'COMPLIMENT',
-      matchId: -1,
-      source: 'Supervibe',
-      showSurpeise: true,
-    });
-  }, [navigation]);
+  // const openDropOffOffers = useCallback(() => {
+  //   navigation.navigate('DropoffOffers', {
+  //     groupType: 'COMPLIMENT',
+  //     matchId: -1,
+  //     source: 'Supervibe',
+  //     showSurpeise: true,
+  //   });
+  // }, [navigation]);
 
-  const userDropOff = useCallback(
-    (type: PurchasableGroupTypes | '') => {
-      console.log('=====>>', type);
-      if (type !== '') {
-        reportDropOff('SUPERLIKE', { flow: 'u1_profile_rec' });
-        const { eligible, reason } = isEligible('SUPERLIKE', {
-          flow: 'u1_profile_rec',
-        });
-        console.log('=====>>>', reason);
-        if (eligible) {
-          openDropOffOffers();
-        }
-      }
-    },
-    [isEligible, openDropOffOffers, reportDropOff]
-  );
+  // const userDropOff = useCallback(
+  //   (type: PurchasableGroupTypes | '') => {
+  //     console.log('=====>> matchrec', type);
+  //     if (type !== '') {
+  //       reportDropOff('SUPERLIKE', { flow: 'u1_profile_rec' });
+  //       const { eligible, reason } = isEligible('SUPERLIKE', {
+  //         flow: 'u1_profile_rec',
+  //       });
+  //       console.log('=====>>> matchrec', reason);
+  //       if (eligible) {
+  //         openDropOffOffers();
+  //       }
+  //     }
+  //   },
+  //   [isEligible, openDropOffOffers, reportDropOff]
+  // );
 
   const onPaymentSuccess = useCallback(
     (
@@ -351,7 +350,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       label: string,
       didBuyAnything: boolean
     ) => {
-      console.log('=====>>!!!!', type);
+      console.log('=====>>!!!! matchrec', type);
       if (didBuyAnything) {
         setType(type);
         setInvoiceTitle(label);
@@ -361,10 +360,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           queryKey: QueryKeyGenerator.SwipeableMemes(),
         });
       } else {
-        userDropOff(type);
+        // userDropOff(type);
       }
     },
-    [queryClient, userDropOff]
+    [queryClient]
   );
 
   const [isGet2xModalVisible, setIsGet2xModalVisible] = useState(false);

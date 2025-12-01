@@ -897,6 +897,50 @@ const PostOnboardingFlow = () => {
       );
     }, 8000);
   }, [client]);
+
+  const showDropoffOfferTrigger = useCallback(
+    async (interventionData: Intervention) => {
+      console.log(
+        '====> interventionData ==> ',
+        JSON.stringify(interventionData)
+      );
+      const dropoffType = interventionData.subtype;
+      const other_meta = interventionData.modal_meta.other_meta;
+      if (other_meta) {
+        if (
+          dropoffType === 'superlike' ||
+          dropoffType === 'shortcut_profile' ||
+          dropoffType === 'compliment' ||
+          dropoffType === 'two_x_memes' ||
+          dropoffType === 'poke'
+        ) {
+          const flow_details = other_meta?.flow_details;
+          // const showModal = interventionData.modal_meta?.show_modal ?? false;
+          const is_ios_subscription_offers_enabled =
+            other_meta?.is_ios_subscription_offers_enabled;
+          const profile_landing_config = other_meta?.profile_landing_config;
+          const ai_profile_assistant_available =
+            other_meta?.ai_profile_assistant_available;
+          const free_bio_assistant_available =
+            other_meta?.free_bio_assistant_available;
+          const screenDetails = transformFlowProducts({
+            flow_details,
+            is_ios_subscription_offers_enabled,
+            profile_landing_config,
+            ai_profile_assistant_available,
+            free_bio_assistant_available,
+          });
+          navigation.navigate('DropoffOffers', {
+            screenDetails,
+            dropoffType,
+            showSurpeise: true,
+          });
+        }
+      }
+    },
+    [navigation]
+  );
+
   const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
       const oldScore =
@@ -1604,6 +1648,9 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
+        } else if (interventionData.type === 'PURCHASE_DROP_OFF_OFFER') {
+          showDropoffOfferTrigger(interventionData);
+          consumeCurrentIntervention();
         } else if (
           interventionData.type === 'BOOST_1_DAY_OFFER' &&
           interventionData.subtype === 'DAY_10_ACTIVITY'
@@ -1652,6 +1699,7 @@ const PostOnboardingFlow = () => {
       shortcutActivity,
       shortcutDropOoffOffer,
       showBehaviourScoreToast,
+      showDropoffOfferTrigger,
       showDayOfferModal,
       snapchatMutate,
       user?.gender,

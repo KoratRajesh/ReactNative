@@ -18,7 +18,6 @@ import type {
   Intervention,
   MatchActionType,
   Message,
-  DropoffOffersFlowSourceName,
   PurchasableGroupTypes,
 } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
@@ -30,6 +29,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { SectionType } from '@api/v1';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -233,10 +233,14 @@ type PostOnboardingFlowStackParamList = {
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 
   DropoffOffers: {
-    groupType: PurchasableGroupTypes;
-    matchId: number;
-    source?: DropoffOffersFlowSourceName;
+    dropoffType:
+      | 'shortcut_profile'
+      | 'superlike'
+      | 'compliment'
+      | 'two_x_memes'
+      | 'poke';
     showSurpeise: boolean;
+    screenDetails?: FetchFlowProductsResponse;
   };
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;

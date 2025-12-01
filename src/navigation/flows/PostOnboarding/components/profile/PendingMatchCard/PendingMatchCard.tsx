@@ -69,7 +69,6 @@ import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
-import { useAbandonedCartOffers } from '@navigation/flows/PostOnboarding/screens/DropoffOffers/hooks/useAbandonedCartOffers';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -109,26 +108,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
-    // const { data: offerLimits } = useFetchOfferLimits();
-    //TODO:==> update this
-    // const { data: dropoffProducts } = useFetchSingleFlowProducts({
-    //   flowName: ProductFlow.PurchaseDropOffFlow,
-    // });
-    // const isIosSubscriptionOffersEnabled = useMemo(() => {
-    //   if (Platform.OS === 'android') return true;
-    //   return dropoffProducts?.data.isIosSubscriptionOffersEnabled ?? false;
-    // }, [dropoffProducts?.data.isIosSubscriptionOffersEnabled]);
-
     const { data: purchasedItemsDetails } = useFetchAvailableItems();
-    //TODO:==> update this
-    // const checkForSubscriptionOfferEligibility = useCallback(() => {
-    //   const flowDetails =
-    //     dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
-    //     [];
-    //   return flowDetails.some(
-    //     (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
-    //   );
-    // }, [dropoffProducts?.data?.flowDetails]);
 
     const { data: syCacheData } = useSchmoozedYouCache({
       select: (data) => ({
@@ -219,54 +199,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       forShortcut,
     ]);
 
-    // const onOfferPaymentSuccess = useCallback(
-    //   (
-    //     type: PurchasableGroupTypes | '',
-    //     label: string,
-    //     didBuyAnything: boolean
-    //   ) => {
-    //     if (didBuyAnything) {
-    //       setType(type);
-    //       setInvoiceTitle(label);
-    //     }
-    //   },
-    //   []
-    // );
-
-    const currentUserId = data?.otherUserProfile?.userId ?? 0;
-    const { reportDropOff, setUserMeta, isEligible } =
-      useAbandonedCartOffers(currentUserId);
-    useEffect(() => {
-      if (currentUserId) {
-        setUserMeta({ userId: currentUserId });
-      }
-    }, [setUserMeta, currentUserId]);
-
-    const openDropOffOffers = useCallback(() => {
-      navigate('DropoffOffers', {
-        groupType: 'COMPLIMENT',
-        matchId: -1,
-        source: 'Supervibe',
-        showSurpeise: true,
-      });
-    }, [navigate]);
-
-    const userDropOff = useCallback(
-      (type: PurchasableGroupTypes | '') => {
-        console.log('=====>>', type);
-        if (type !== '') {
-          reportDropOff(type, {
-            flow: 'u1_profile_rec',
-            action: 'opened_only',
-            profileId: currentUserId,
-          });
-          const eligible = isEligible(type);
-          if (eligible) openDropOffOffers();
-        }
-      },
-      [currentUserId, isEligible, openDropOffOffers, reportDropOff]
-    );
-
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =
       useMatchRecEligibleNudgeTrigger();
     const onPaymentSuccess = useCallback(
@@ -275,45 +207,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         label: string,
         didBuyAnything: boolean
       ) => {
-        console.log('=====>>>>@@@@');
         if (didBuyAnything) {
           setType(type);
           setInvoiceTitle(label);
-        } else {
-          userDropOff(type);
-          // const isEligible = checkForSubscriptionOfferEligibility();
-          // const canShowSupervibeDropOffer =
-          //   !isMatchRecNudgeShown &&
-          //   isNudgeEligible(
-          //     'DROP_OFF_OFFER_SUPERVIBE',
-          //     data.otherUserProfile.userId
-          //   );
-          // if (
-          //   canShowSupervibeDropOffer &&
-          //   (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-          //   !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
-          //   !purchasedItemsDetails?.hasPremium &&
-          //   isIosSubscriptionOffersEnabled &&
-          //   isEligible
-          // ) {
-          //   setMatchRecNudgeShown(true);
-          //   markNudgeShown(
-          //     'DROP_OFF_OFFER_SUPERVIBE',
-          //     data.otherUserProfile.userId
-          //   );
-          //   setTimeout(() => {
-          //     // navigate('PremiumDiscount', {
-          //     //   groupType: 'SUPERLIKE',
-          //     //   fromScreen: OfferVisibleOn.MATCH_REC,
-          //     //   matchId: data.otherUserProfile.userId,
-          //     //   onSuccess: onOfferPaymentSuccess,
-          //     //   source: 'Subscription Offer Bottom Sheet (Supervibe drop off)',
-          //     // });
-          //   }, 1000);
-          // }
         }
       },
-      [userDropOff]
+      []
     );
 
     const floatingButtonOpacity = useSharedValue(1);
