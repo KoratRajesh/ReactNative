@@ -126,7 +126,7 @@ const ChatScreen = () => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const suggestionList = selectedAgent?.messageSuggestions ?? [];
+  const suggestionList = []; //removed suggestion list as asked by asif selectedAgent?.messageSuggestions ?? [];
   const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
     null
   );
