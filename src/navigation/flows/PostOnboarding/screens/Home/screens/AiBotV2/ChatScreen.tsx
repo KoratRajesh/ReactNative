@@ -247,7 +247,7 @@ const ChatScreen = () => {
       }
       havePreviousContext = false;
       AnalyticsManager.logEvent({
-        eventType: EventEnum.AIChat,
+        eventType: EventEnum.AIBotV2,
         eventName: 'Chat Screen Opened',
         properties: {
           chatroom_id: chatroomId ?? '',
@@ -1250,7 +1250,7 @@ const FooterComponent = React.memo(
             textInputRef.current?.clear();
           }, 500);
           AnalyticsManager.logEvent({
-            eventType: EventEnum.AIChat,
+            eventType: EventEnum.AIBotV2,
             eventName: 'Message Sent',
             properties: {
               chatroom_id: chatroomId ?? '',
