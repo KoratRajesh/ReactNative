@@ -71,6 +71,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
       eventType: EventEnum.AIBotV2,
       eventName: 'Report Message',
       properties: {
+        //bot_language: selected language for the bot"
         message_id: message.messageId,
         message_type: message.type,
         is_bot_message: !isSentBySelf,

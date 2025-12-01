@@ -73,6 +73,9 @@ const TabBar = ({ navigation, state }: Props) => {
             is_boost_active:
               (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
           }),
+          ...(route.name === 'AIBot' && {
+            type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+          }),
         },
       });
       if (isShortcutTab && !hideNewTag) {
@@ -83,13 +86,6 @@ const TabBar = ({ navigation, state }: Props) => {
       }
       if (route.name === 'AIBot') {
         const type = data?.chatroomDetails.chatroomType ?? '';
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.AIChat,
-          eventName: 'Tab Clicked',
-          properties: {
-            type_of_chat: type,
-          },
-        });
         if (type === 'cupid') {
           if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
             navigation.navigate('AIBot', {
