@@ -113,7 +113,9 @@ const SearchHistoryScreen = () => {
                       borderBottomColor: colors.divider.dividerWhiteDiv,
                     }}
                   >
-                    <StyledText variant="b1-m">{history}</StyledText>
+                    <StyledText style={{ flexShrink: 1 }} variant="b1-m">
+                      {history}
+                    </StyledText>
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >

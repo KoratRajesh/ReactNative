@@ -1,6 +1,5 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import {
-  AiSearchIcon,
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
@@ -12,7 +11,6 @@ import {
   Show,
   StyledText,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
 import {
   borderRadii,
   borderWidths,
@@ -38,14 +36,14 @@ import React, {
 } from 'react';
 import {
   FlatList,
-  Keyboard,
-  Platform,
+  ImageBackground,
   Pressable,
   StyleSheet,
   View,
 } from 'react-native';
 import { TextInput } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
 
@@ -54,7 +52,7 @@ const AISearchScreen = ({ navigation }) => {
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [showSearchbar, setShowSearchbar] = useState(true);
+  const [initialSearchView, setInitialSearchView] = useState(true);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     return (
       JSON.parse(
@@ -155,7 +153,7 @@ const AISearchScreen = ({ navigation }) => {
       setIsSearching(false);
     },
     onSuccess: (data) => {
-      if (data?.length === 0 || !data) {
+      if (data?.sy_matches?.length === 0 || !data?.sy_matches) {
         noSearchResultsBottomSheetRef.current?.present();
       }
       setIsSearching(false);
@@ -171,10 +169,11 @@ const AISearchScreen = ({ navigation }) => {
   const handleSubmit = () => {
     primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
     setIsSearching(true);
-    setTimeout(() => {
-      setIsSearching(false);
-      setShowSearchbar(false);
-    }, 3000);
+    setInitialSearchView(false);
+    // setTimeout(() => {
+    //   setIsSearching(false);
+    //   setShowSearchbar(false);
+    // }, 3000);
     saveSearchHistory(searchTerm);
   };
   const saveSearchHistory = useCallback(
@@ -248,153 +247,166 @@ const AISearchScreen = ({ navigation }) => {
     },
     [feedbackMutation, searchId]
   );
+  console.log('>>inititalSearchView', initialSearchView);
   return (
     <ScreenFrame>
-      <View
-        style={{
-          flex: 1,
-          paddingVertical: dimensions[4],
-          marginTop: 40,
-          paddingHorizontal: dimensions[4],
-          gap: 12,
-        }}
+      <ImageBackground
+        resizeMode="contain"
+        style={{ flex: 1 }}
+        source={
+          isSearching || !initialSearchView
+            ? undefined
+            : require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')
+        }
       >
-        <View style={styles.headerWrapper}>
-          <Pressable
-            onPress={() => {
-              navigation.goBack();
-            }}
-          >
-            <CrossIcon color={colors.primary.yaleBlue} size={20} />
-          </Pressable>
-
-          <View style={styles.headingWrapper}>
-            <OutlinedText variant="h3">
-              {(aiSearchResults?.length ?? 0) === 0 ? 'AI Search' : 'Results'}
-            </OutlinedText>
-          </View>
+        <KeyboardAdjustableFrame style={{ flex: 1 }}>
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: dimensions[4],
+              flex: 1,
+              paddingVertical: dimensions[4],
+              marginTop: 40,
+              paddingHorizontal: dimensions[4],
+              gap: 12,
             }}
           >
-            {(aiSearchResults?.length ?? 0) > 0 && !showSearchbar && (
-              <Pressable hitSlop={16} onPress={() => setShowSearchbar(true)}>
-                <AiSearchIcon />
-              </Pressable>
-            )}
-            {isSearchHistoryAvailable ? (
+            <View style={styles.headerWrapper}>
               <Pressable
-                hitSlop={16}
                 onPress={() => {
-                  navigation.navigate('AISchmoozedYouSearchHistory', {
-                    onSearchWithHistory: (history: string) => {
-                      setSearchTerm(history);
-                      setShowSearchbar(true);
-                    },
-                    onDeleteHistory: () => {
-                      // History will be refreshed by the focus event listener when navigating back
-                    },
-                  });
+                  console.log('>>pressed', initialSearchView);
+                  if (initialSearchView) {
+                    navigation.goBack();
+                    return;
+                  }
+                  setIsSearching(false);
+                  setSearchTerm('');
+                  setTimeout(() => {
+                    setInitialSearchView(true);
+                  }, 1000);
                 }}
               >
-                <SearchHistoryIcon />
+                <CrossIcon color={colors.primary.yaleBlue} size={20} />
               </Pressable>
-            ) : null}
-          </View>
-        </View>
-        <Show
-          when={isSearching}
-          fallback={
-            <Show
-              when={(aiSearchResults?.length ?? 0) > 0}
-              fallback={
-                <View
-                  style={{
-                    flex: 1,
-                  }}
-                >
-                  <StyledText
-                    variant="b-ultra"
-                    style={{
-                      color: colors.typography.blueDisabled_2,
-                      textAlign: 'center',
-                      marginTop: dimensions[10],
-                    }}
-                  >
-                    Search all {data?.totalCounts.totalSyMatchesCount} matches
-                  </StyledText>
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')}
-                    style={{
-                      width: '100%',
-                      flex: 1,
-                    }}
-                  />
-                </View>
-              }
-            >
+
+              <View style={styles.headingWrapper}>
+                <OutlinedText variant="h3">
+                  {initialSearchView ? 'AI Search' : 'Results'}
+                </OutlinedText>
+              </View>
               <View
                 style={{
-                  marginBottom: bottom,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: dimensions[4],
                 }}
               >
-                <StyledText>Matches based on search</StyledText>
-                <FlatList
-                  ListFooterComponent={renderFooter()}
-                  data={aiSearchResults}
-                  numColumns={2}
-                  renderItem={renderItem}
-                  showsVerticalScrollIndicator={false}
-                  keyExtractor={(item) =>
-                    item.otherUserProfile.userId.toString()
-                  }
-                />
+                {isSearchHistoryAvailable ? (
+                  <Pressable
+                    hitSlop={16}
+                    onPress={() => {
+                      navigation.navigate('AISchmoozedYouSearchHistory', {
+                        onSearchWithHistory: (history: string) => {
+                          setSearchTerm(history);
+                        },
+                        onDeleteHistory: () => {
+                          // History will be refreshed by the focus event listener when navigating back
+                        },
+                      });
+                    }}
+                  >
+                    <SearchHistoryIcon />
+                  </Pressable>
+                ) : null}
               </View>
+            </View>
+            <Show
+              when={isSearching}
+              fallback={
+                <Show
+                  fallback={
+                    <View
+                      style={{
+                        flex: 1,
+                      }}
+                    >
+                      <StyledText
+                        variant="b-ultra"
+                        style={{
+                          color: colors.typography.blueDisabled_2,
+                          textAlign: 'center',
+                          marginTop: dimensions[10],
+                        }}
+                      >
+                        Search all {data?.totalCounts.totalSyMatchesCount}{' '}
+                        matches
+                      </StyledText>
+                    </View>
+                  }
+                  when={
+                    !initialSearchView && (aiSearchResults?.length ?? 0) > 0
+                  }
+                >
+                  <View
+                    style={{
+                      marginBottom: bottom,
+                    }}
+                  >
+                    <FlatList
+                      ListFooterComponent={renderFooter()}
+                      data={aiSearchResults}
+                      numColumns={2}
+                      renderItem={renderItem}
+                      showsVerticalScrollIndicator={false}
+                      ListHeaderComponent={
+                        <StyledText
+                          style={{
+                            marginLeft: dimensions[3],
+                            marginBottom: dimensions[2],
+                          }}
+                        >
+                          Search result for{' '}
+                          <StyledText
+                            variant="b1-m"
+                            style={{
+                              color: colors.primary.yaleBlue,
+                            }}
+                          >
+                            &quot;{searchTerm}&quot;
+                          </StyledText>
+                        </StyledText>
+                      }
+                      keyExtractor={(item) =>
+                        item.otherUserProfile.userId.toString()
+                      }
+                    />
+                  </View>
+                </Show>
+              }
+            >
+              <LottieView
+                autoPlay
+                loop
+                source={require('@lottie/common/ai-search-anim.json')}
+                style={{
+                  position: 'absolute',
+                  top: dimensions[10],
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                }}
+              />
             </Show>
-          }
-        >
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')}
-            style={{
-              width: '100%',
-              flex: 1,
-            }}
-          />
-          <LottieView
-            autoPlay
-            loop
-            source={require('@lottie/common/ai-search-anim.json')}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-            }}
-          />
-        </Show>
-      </View>
-      <Show when={(aiSearchResults?.length ?? 0) === 0 || showSearchbar}>
-        <View
-          style={{
-            paddingHorizontal: dimensions[4],
-            paddingBottom: dimensions[4],
-          }}
-        >
-          <SearchBar
-            searchTerm={searchTerm}
-            onChangeText={handleSearch}
-            onSubmit={handleSubmit}
-          />
-        </View>
-      </Show>
+          </View>
+          <Show when={initialSearchView}>
+            <SearchBar
+              searchTerm={searchTerm}
+              onChangeText={handleSearch}
+              onSubmit={handleSubmit}
+            />
+          </Show>
+        </KeyboardAdjustableFrame>
+      </ImageBackground>
       <BottomSheet ref={noSearchResultsBottomSheetRef}>
-        <NoSearchResultsBottomSheet searchTerm={'something'} />
+        <NoSearchResultsBottomSheet searchTerm={searchTerm} />
       </BottomSheet>
       <BottomSheet ref={piAccuracyFeedbackSheetRef}>
         <PIAccuracyFeedbackSheet
@@ -438,6 +450,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thick,
     gap: dimensions[2],
+    marginBottom: dimensions[2],
+    marginHorizontal: dimensions[2],
     paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[2],
     paddingTop: dimensions[2],
@@ -453,32 +467,6 @@ const SearchBar = React.memo<{
 }>(({ searchTerm, onChangeText, onSubmit }) => {
   const inputRef = useRef<TextInput>(null);
   const [inputHeight, setInputHeight] = useState(56);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-
-  useEffect(() => {
-    const keyboardEventName =
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const keyboardHideEventName =
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const keyboardShowListener = Keyboard.addListener(
-      keyboardEventName,
-      (event) => {
-        setKeyboardHeight(event.endCoordinates.height);
-      }
-    );
-    const keyboardHideListener = Keyboard.addListener(
-      keyboardHideEventName,
-      () => {
-        setKeyboardHeight(0);
-      }
-    );
-
-    return () => {
-      keyboardShowListener.remove();
-      keyboardHideListener.remove();
-    };
-  }, []);
 
   const handleContentSizeChange = useCallback(
     (event: { nativeEvent: { contentSize: { height: number } } }) => {
@@ -489,16 +477,8 @@ const SearchBar = React.memo<{
     },
     [inputHeight]
   );
-
   return (
-    <View
-      style={[
-        styles.searchBarWrapper,
-        {
-          bottom: keyboardHeight,
-        },
-      ]}
-    >
+    <View style={styles.searchBarWrapper}>
       <TextInput
         ref={inputRef}
         autoFocus
@@ -534,7 +514,10 @@ const SearchBar = React.memo<{
               }
             />
           }
-          onPress={onSubmit}
+          onPress={() => {
+            inputRef.current?.blur();
+            onSubmit();
+          }}
         />
       </View>
     </View>
