@@ -41,12 +41,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import { TextInput } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
-
 const AISearchScreen = ({ navigation }) => {
   const { mutate: feedbackMutation } = useSubmitAiSearchFeedbackMutation({});
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -244,6 +245,11 @@ const AISearchScreen = ({ navigation }) => {
           feedback_text: feedback,
         },
       });
+      Toast.show({
+        type: 'successToast',
+        text1: `Feedback submitted!`,
+        text2: 'Thanks for helping us improve',
+      });
     },
     [feedbackMutation, searchId]
   );
@@ -305,6 +311,7 @@ const AISearchScreen = ({ navigation }) => {
                       navigation.navigate('AISchmoozedYouSearchHistory', {
                         onSearchWithHistory: (history: string) => {
                           setSearchTerm(history);
+                          EventRegister.emit('open_keyboard');
                         },
                         onDeleteHistory: () => {
                           // History will be refreshed by the focus event listener when navigating back
@@ -466,7 +473,16 @@ const SearchBar = React.memo<{
 }>(({ searchTerm, onChangeText, onSubmit }) => {
   const inputRef = useRef<TextInput>(null);
   const [inputHeight, setInputHeight] = useState(56);
-
+  useEffect(() => {
+    EventRegister.addEventListener('open_keyboard', () => {
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 1000);
+    });
+    return () => {
+      EventRegister.removeEventListener('open_keyboard');
+    };
+  }, []);
   const handleContentSizeChange = useCallback(
     (event: { nativeEvent: { contentSize: { height: number } } }) => {
       const height = event.nativeEvent.contentSize.height;

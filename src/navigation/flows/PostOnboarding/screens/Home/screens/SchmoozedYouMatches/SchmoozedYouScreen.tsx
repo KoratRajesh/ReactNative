@@ -960,7 +960,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <PauseModeContent />
           </Show>
         </View>
-        <Show when={hasMatches}>
+        <Show when={hasMatches ? user?.gender === 'Female' : false}>
           <Pressable
             style={{
               position: 'absolute',
@@ -1034,7 +1034,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       <Modal
         transparent
         animationType="fade"
-        visible={hasMatches ? showSearchNudge : false}
+        visible={
+          hasMatches ? showSearchNudge && user?.gender === 'Female' : false
+        }
       >
         <Pressable
           style={{

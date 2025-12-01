@@ -70,7 +70,9 @@ const SearchHistoryScreen = () => {
         <View style={{ width: dimensions[2] }} />
         <OutlinedText variant="h2-pro">Search History</OutlinedText>
       </View>
-      <View style={{ gap: dimensions[4], padding: dimensions[4] }}>
+      <ScrollView
+        contentContainerStyle={{ gap: dimensions[4], padding: dimensions[4] }}
+      >
         <View
           style={{
             flexDirection: 'row',
@@ -113,11 +115,19 @@ const SearchHistoryScreen = () => {
                       borderBottomColor: colors.divider.dividerWhiteDiv,
                     }}
                   >
-                    <StyledText style={{ flexShrink: 1 }} variant="b1-m">
+                    <StyledText
+                      numberOfLines={2}
+                      style={{ flexShrink: 1 }}
+                      variant="b1-m"
+                    >
                       {history}
                     </StyledText>
                     <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        marginLeft: dimensions[4],
+                      }}
                     >
                       <Pressable
                         hitSlop={16}
@@ -166,7 +176,7 @@ const SearchHistoryScreen = () => {
             </ScrollView>
           </View>
         )}
-      </View>
+      </ScrollView>
     </ScreenFrame>
   );
 };

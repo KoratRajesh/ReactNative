@@ -24,6 +24,7 @@ const NoSearchResultsBottomSheet = ({ searchTerm }: { searchTerm: string }) => {
         }}
       />
       <StyledText
+        numberOfLines={4}
         variant="h3"
         style={{
           textAlign: 'center',
