@@ -54,8 +54,10 @@ const BoostProfileWidget = ({
     ? data.pages[data.pages.length - 1]
     : undefined;
 
+  const isIsnsightVisible =
+    !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0;
   const isNotVisible =
-    (lastPage?.remainingSwipeCount ?? 0) > 0 ||
+    !isIsnsightVisible ||
     isProfileBoostActive ||
     widgetDetails?.showWidget ||
     (isShortcutAvailable && !isShortcutPurchased);
