@@ -8,7 +8,11 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchSingleFlowProducts,
+  usePurchaseDropOffMutation,
+} from '@hooks';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFocusEffect } from '@react-navigation/native';
@@ -69,6 +73,9 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const { refetch: refetchAvailableItems } = useFetchAvailableItems({
+    enabled: false,
+  });
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -94,6 +101,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     closeSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
+      refetchAvailableItems();
     }, 200);
   };
 
