@@ -117,7 +117,7 @@ const PaymentSuccessInfoModal = ({
         ]}
       >
         <Pressable style={styles.closeButton} onPress={onClose}>
-          <CrossIcon color={colors.typography.onyx} size={24} />
+          <CrossIcon color={colors.primary.yaleBlue} size={24} />
         </Pressable>
         <View style={styles.infoWrap}>
           <View style={styles.topInfoWrap}>

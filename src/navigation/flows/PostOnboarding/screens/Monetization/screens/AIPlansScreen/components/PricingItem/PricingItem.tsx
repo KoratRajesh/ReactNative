@@ -2,14 +2,14 @@ import {
   TemplateDetails,
   TemplateProductsDetails,
 } from '@api/v1/products/types';
-import { Show, StyledText } from '@components';
+import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useMemo } from 'react';
 import { Dimensions, ImageBackground, View } from 'react-native';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import { PopularChip, PriceCard } from '../../../Pricing/components';
+import { PriceCard } from '../../../Pricing/components';
 import styles from './styles';
 import type { Props } from './types';
 const PricingItem = ({
@@ -45,11 +45,6 @@ const PricingItem = ({
             );
           }}
         />
-        <Show when={item.isPopular}>
-          <View style={styles.popularWrapper}>
-            <PopularChip />
-          </View>
-        </Show>
       </View>
     );
   });
@@ -115,6 +110,7 @@ const PricingItem = ({
               color: colors.background.white,
               position: 'absolute',
               bottom: dimensions[5],
+              marginHorizontal: dimensions[4],
             }}
           >
             {templateDetails?.otherMeta?.itemDescriptionText}

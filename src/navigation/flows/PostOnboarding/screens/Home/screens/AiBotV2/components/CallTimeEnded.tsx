@@ -62,6 +62,7 @@ const CallTimeEnded = ({
           style={{ color: colors.typography.blueDisabled_2 }}
           variant="c1-m"
         >
+          {' '}
           {infoText}
         </StyledText>
       </View>

@@ -127,7 +127,6 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const purchaseProducts = useMemo(() => {
     return products?.data?.flowDetails?.[ProductFlow.AICallSecond] ?? [];
   }, [products?.data?.flowDetails]);
-  console.log('>>purchaseProducts', purchaseProducts);
   const [currentGroupType, setCurrentGroupType] =
     useState<PurchasableGroupTypes>();
 

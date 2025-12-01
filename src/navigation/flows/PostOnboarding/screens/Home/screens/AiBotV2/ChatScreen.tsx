@@ -331,7 +331,7 @@ const ChatScreen = () => {
 
   const handleSubmitFeedback = useCallback(
     (feedbacks: string[]) => {
-      if (feedbacks.length === 1 && feedbacks[0] === 'Other') {
+      if (feedbacks.includes('Other')) {
         setTimeout(() => {
           piAccuracyFeedbackSheetRef.current?.present();
         }, 1000);

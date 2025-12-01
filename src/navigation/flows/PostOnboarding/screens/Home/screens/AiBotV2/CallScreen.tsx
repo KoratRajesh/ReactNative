@@ -1,5 +1,6 @@
 import {
   CallIcon,
+  HoldFilledIcon,
   InfoIcon,
   MikeIcon,
   MikeOff,
@@ -116,6 +117,7 @@ const CallTimer = React.memo(
 CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
+  const purchasedProductRef = useRef<boolean>(false);
   const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [appState, setAppState] = useState<AppStateStatus>('active');
@@ -142,6 +144,9 @@ const CallScreenContent = () => {
     useState(false);
 
   useEffect(() => {
+    if (purchasedProductRef.current) {
+      return;
+    }
     // Check if limit is exhausted based on seconds, not minutes
     const newIsCallLimitExhausted = availableCallDuration <= 1;
     setIsCallLimitExausted((prev) => {
@@ -891,6 +896,11 @@ const CallScreenContent = () => {
           source={{ uri: selectedAgent.personaImage }}
           style={styles.callScreenPersonaImage}
         />
+        {!!isCallLimitExausted && (
+          <View style={{ marginTop: -dimensions[4] }}>
+            <HoldFilledIcon />
+          </View>
+        )}
       </View>
       {isCallLimitExausted ? (
         <CallTimeEnded
@@ -907,7 +917,7 @@ const CallScreenContent = () => {
           infoIcon={
             <InfoIcon
               color={colors.typography.blueDisabled_2}
-              size={dimensions[4]}
+              size={dimensions[3]}
             />
           }
           onExtendCall={() => {
@@ -919,6 +929,7 @@ const CallScreenContent = () => {
                 cta: 'extend_call',
               },
             });
+            purchasedProductRef.current = true;
             navigation.navigate('Monetization', {
               screen: 'AICallTemplateScreen',
               params: {
@@ -1055,6 +1066,7 @@ const CallScreenContent = () => {
               ...otherOptions,
             } as ConversationConfig;
             conversation.startSession(options);
+            purchasedProductRef.current = false;
             setIsPaymentSuccessVisible(false);
           }}
         />

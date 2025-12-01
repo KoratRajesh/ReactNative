@@ -26,11 +26,13 @@ const CallFeedbackModal = ({
 
   const onStarPress = (index: number) => {
     setSelectedStars(index + 1);
-    if (index + 1 > 3) {
-      onSubmit({ like: true });
-    } else {
-      onSubmit({ like: false });
-    }
+    setTimeout(() => {
+      if (index + 1 > 3) {
+        onSubmit({ like: true });
+      } else {
+        onSubmit({ like: false });
+      }
+    }, 200);
   };
 
   const minutes = Math.floor(remainingCallDuration / 60);
@@ -80,11 +82,21 @@ const CallFeedbackModal = ({
               width: dimensions[4],
               height: dimensions[4],
               marginTop: 1,
+              marginRight: dimensions[1],
             }}
           />
           <StyledText style={{ color: colors.typography.onyx }} variant="b1">
-            <StyledText variant="b2-m">
-              {formattedTime} {minText} left
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b2-m"
+            >
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="b2-m"
+              >
+                {formattedTime}
+              </StyledText>
+              {minText} left
             </StyledText>
           </StyledText>
         </View>
