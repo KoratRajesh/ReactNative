@@ -260,6 +260,9 @@ const ChatScreen = () => {
               : havePreviousContext
               ? 'resume call'
               : 'call',
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+          screen_ab_platform: 'Growthbook',
         },
       });
     }
@@ -267,6 +270,7 @@ const ChatScreen = () => {
     availableItems?.itemsAvailable.aiCallSecond,
     chatroomId,
     selectedAgent?.personaId,
+    selectedAgent.hasFreeCallSeconds,
   ]);
   useEffect(() => {
     const listener = EventRegister.on(CALL_ENDED_FEEDBACK_TOAST_EVENT, () => {
@@ -274,6 +278,9 @@ const ChatScreen = () => {
         eventType: EventEnum.AIBotV2,
         eventName: 'Voice Chat Feedback Nudge Appeared',
         properties: {
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+          screen_ab_platform: 'Growthbook',
           persona_id: selectedAgent?.personaId ?? '',
           chatroom_id: chatroomId ?? '',
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
@@ -326,6 +333,7 @@ const ChatScreen = () => {
   }, [
     availableItems?.itemsAvailable.aiCallSecond,
     chatroomId,
+    selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
   ]);
 
@@ -357,12 +365,20 @@ const ChatScreen = () => {
             persona_id: selectedAgent?.personaId ?? '',
             chatroom_id: chatroomId ?? '',
             reasons: feedbacks,
+            screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+            screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+            screen_ab_platform: 'Growthbook',
           },
         });
       }
       feedbackBottomSheetRef.current?.dismiss();
     },
-    [chatroomId, selectedAgent?.personaId, sendCallFeedbackMutation]
+    [
+      chatroomId,
+      selectedAgent.hasFreeCallSeconds,
+      selectedAgent?.personaId,
+      sendCallFeedbackMutation,
+    ]
   );
   const submitCustomFeedback = useCallback(
     (feedback: string) => {
@@ -388,10 +404,18 @@ const ChatScreen = () => {
           persona_id: selectedAgent?.personaId ?? '',
           chatroom_id: chatroomId ?? '',
           reasons: feedback,
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+          screen_ab_platform: 'Growthbook',
         },
       });
     },
-    [chatroomId, selectedAgent?.personaId, sendCallFeedbackMutation]
+    [
+      chatroomId,
+      selectedAgent.hasFreeCallSeconds,
+      selectedAgent?.personaId,
+      sendCallFeedbackMutation,
+    ]
   );
   const onSwipe = useCallback((message: AIBotV2Message) => {
     setParentMessage(message);
@@ -417,9 +441,16 @@ const ChatScreen = () => {
         reply: onSwipe,
         chatroomId: chatroomId || undefined,
         personaId: selectedAgent?.personaId,
+        abVariant: selectedAgent?.hasFreeCallSeconds ? 'A' : 'B',
       });
     },
-    [chatroomId, navigation, onSwipe, selectedAgent?.personaId]
+    [
+      chatroomId,
+      navigation,
+      onSwipe,
+      selectedAgent?.hasFreeCallSeconds,
+      selectedAgent?.personaId,
+    ]
   );
   const renderItem = useCallback(
     ({ item, index }: { item: AIBotV2Message; index: number }) => {
@@ -621,6 +652,11 @@ const ChatScreen = () => {
                   persona_id: selectedAgent?.personaId ?? 0,
                   agent_id:
                     selectedAgent?.voiceAgentDetails?.voiceAgentId ?? '',
+                  screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+                  screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                    ? 'A'
+                    : 'B',
+                  screen_ab_platform: 'Growthbook',
                 },
               });
             }}
@@ -706,6 +742,7 @@ const ChatScreen = () => {
     availableItems?.itemsAvailable.aiCallSecond,
     handleCalling,
     navigation,
+    selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
   ]);
@@ -908,6 +945,11 @@ const ChatScreen = () => {
                 eventName: 'Voice Chat Feedback Submitted',
                 properties: {
                   persona_id: selectedAgent?.personaId ?? '',
+                  screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+                  screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                    ? 'A'
+                    : 'B',
+                  screen_ab_platform: 'Growthbook',
                 },
               });
               sendCallFeedbackMutation({
@@ -1007,6 +1049,11 @@ const FooterComponent = React.memo(
               is_bot_message: !message.sender,
               persona_id: selectedAgent?.personaId,
               text: message?.content?.text || '',
+              screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+              screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                ? 'A'
+                : 'B',
+              screen_ab_platform: 'Growthbook',
             },
           });
         }
@@ -1014,7 +1061,7 @@ const FooterComponent = React.memo(
       return () => {
         EventRegister.removeEventListener(listner as string);
       };
-    }, [selectedAgent?.personaId]);
+    }, [selectedAgent.hasFreeCallSeconds, selectedAgent?.personaId]);
     useEffect(() => {
       const showEvent =
         Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -1209,6 +1256,11 @@ const FooterComponent = React.memo(
               chatroom_id: chatroomId ?? '',
               persona_id: selectedAgent?.personaId ?? '',
               message: messagePayload,
+              screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+              screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                ? 'A'
+                : 'B',
+              screen_ab_platform: 'Growthbook',
             },
           });
           removeParentMessage();
@@ -1219,6 +1271,7 @@ const FooterComponent = React.memo(
         chatroomId,
         getMessagePayload,
         removeParentMessage,
+        selectedAgent.hasFreeCallSeconds,
         selectedAgent?.personaId,
         sendMessageMutation,
       ]
@@ -1311,6 +1364,11 @@ const FooterComponent = React.memo(
                     persona_id: selectedAgent?.personaId ?? '',
                     chatroom_id: chatroomId ?? '',
                     type: 'chat',
+                    screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+                    screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                      ? 'A'
+                      : 'B',
+                    screen_ab_platform: 'Growthbook',
                   },
                 });
               }}
@@ -1340,6 +1398,12 @@ const FooterComponent = React.memo(
                         persona_id: selectedAgent?.personaId ?? '',
                         chatroom_id: chatroomId ?? '',
                         type: havePreviousContext ? 'resume_call' : 'call',
+                        screen_ab_exp_name:
+                          'ai_companion_monetisation_experiment',
+                        screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                          ? 'A'
+                          : 'B',
+                        screen_ab_platform: 'Growthbook',
                       },
                     });
                   }}
@@ -1453,6 +1517,11 @@ const FooterComponent = React.memo(
                           persona_id: selectedAgent?.personaId ?? '',
                           chatroom_id: chatroomId ?? '',
                           type: 'call',
+                          screen_ab_exp_name:
+                            'ai_companion_monetisation_experiment',
+                          screen_ab_exp_variant:
+                            selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+                          screen_ab_platform: 'Growthbook',
                         },
                       });
                     }}

@@ -459,6 +459,9 @@ const CallScreenContent = () => {
           properties: {
             persona_id: selectedAgent?.personaId ?? '',
             voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+            screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+            screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+            screen_ab_platform: 'Growthbook',
           },
         });
       }
@@ -466,6 +469,7 @@ const CallScreenContent = () => {
   }, [
     conversation.status,
     play,
+    selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
     selectedAgent.voiceAgentDetails?.voiceAgentId,
     stop,
@@ -554,6 +558,11 @@ const CallScreenContent = () => {
               persona_id: selectedAgent?.personaId ?? '',
               voice_agent_id:
                 selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+              screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+              screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                ? 'A'
+                : 'B',
+              screen_ab_platform: 'Growthbook',
             },
           });
         } else {
@@ -620,6 +629,7 @@ const CallScreenContent = () => {
     isCallLimitExausted,
     isInternetReachable,
     navigation,
+    selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
     selectedAgent.voiceAgentDetails?.voiceAgentId,
     userData?.userId,
@@ -718,6 +728,9 @@ const CallScreenContent = () => {
         properties: {
           persona_id: selectedAgent?.personaId ?? '',
           voice_agent_id: selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
+          screen_ab_platform: 'Growthbook',
         },
       });
     } catch (error) {
@@ -732,6 +745,7 @@ const CallScreenContent = () => {
     stop,
     selectedAgent?.personaId,
     selectedAgent.voiceAgentDetails?.voiceAgentId,
+    selectedAgent.hasFreeCallSeconds,
   ]);
   useEffect(() => {
     const unsubscribe = navigation.addListener(
@@ -934,6 +948,11 @@ const CallScreenContent = () => {
               properties: {
                 persona_id: selectedAgent?.personaId ?? 0,
                 cta: 'extend_call',
+                screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+                screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                  ? 'A'
+                  : 'B',
+                screen_ab_platform: 'Growthbook',
               },
             });
             purchasedProductRef.current = true;
@@ -988,6 +1007,12 @@ const CallScreenContent = () => {
                       persona_id: selectedAgent?.personaId ?? '',
                       voice_agent_id:
                         selectedAgent.voiceAgentDetails?.voiceAgentId ?? '',
+                      screen_ab_exp_name:
+                        'ai_companion_monetisation_experiment',
+                      screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds
+                        ? 'A'
+                        : 'B',
+                      screen_ab_platform: 'Growthbook',
                     },
                   });
                 }}

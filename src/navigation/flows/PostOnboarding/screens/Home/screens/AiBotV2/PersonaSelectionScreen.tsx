@@ -252,6 +252,12 @@ const PersonaSelectionScreen = () => {
             properties: {
               persona_id: item.personaId,
               type: 'card',
+              screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+              screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
+                ?.hasFreeCallSeconds
+                ? 'A'
+                : 'B',
+              screen_ab_platform: 'Growthbook',
             },
           });
         }}
@@ -419,6 +425,14 @@ const PersonaSelectionScreen = () => {
                         eventName: 'Select Persona',
                         properties: {
                           persona_id: data.personaId,
+                          screen_ab_exp_name:
+                            'ai_companion_monetisation_experiment',
+                          screen_ab_exp_variant: personaScreenData?.[
+                            selectedAgentIndex
+                          ]?.hasFreeCallSeconds
+                            ? 'A'
+                            : 'B',
+                          screen_ab_platform: 'Growthbook',
                         },
                       });
                     }}
