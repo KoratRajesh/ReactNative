@@ -37,9 +37,14 @@ import { Persona } from '@api/v1/ai-bot/types';
 import FastImage from '@d11/react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import useDeeplinkDataQuery, {
+  DeeplinkQueryData,
+} from '@hooks/useDeeplinkData';
+import { useQueryClient } from '@providers';
 import firestore from '@react-native-firebase/firestore';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { primitiveStorage } from '@storage';
+import { QueryKeyGenerator } from '@utils';
 import { BlurView } from 'expo-blur';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../../components';
@@ -159,6 +164,7 @@ const PersonaSelectionScreen = () => {
     );
   }, [displayTextIndex]);
   useEffect(() => {
+    if (isChangeByDeeplink.current) return;
     setTimeout(() => {
       carouselRef.current?.scrollTo({ index: 2, animated: true });
     }, 1000);
@@ -370,6 +376,52 @@ const PersonaSelectionScreen = () => {
     },
     [navigation, selectedAgentIndex]
   );
+
+  const client = useQueryClient();
+  const isChangeByDeeplink = useRef(false);
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  useEffect(() => {
+    const personaId = deeplinkData?.personaId;
+    if (personaId && personaScreenData.length > 0 && !isLoadingPersonas) {
+      const index = personaScreenData.findIndex(
+        (p) => p.personaId == personaId
+      );
+      if (index !== -1) {
+        isChangeByDeeplink.current = true;
+        setTimeout(() => {
+          setSelectedAgentIndex(index);
+          setDisplayTextIndex(index);
+          textOpacityAnim.setValue(1);
+          carouselRef.current?.scrollTo({ index, animated: false });
+          setTimeout(() => {
+            navigation.navigate('ChatScreen', {
+              chatroomId: '',
+              selectedAgentIndex: index,
+            });
+          }, 100);
+        }, 300);
+        // Clear the deeplink data
+        client.setQueryData(
+          QueryKeyGenerator.DeeplinkInfo(),
+          (data: DeeplinkQueryData) => {
+            return {
+              ...data,
+              personaId: undefined,
+            };
+          }
+        );
+      }
+    }
+  }, [
+    client,
+    deeplinkData?.personaId,
+    handleChatting,
+    isLoadingPersonas,
+    navigation,
+    personaScreenData,
+    textOpacityAnim,
+  ]);
+
   const handleCalling = useCallback(() => {
     if (availableCallDuration <= 0) {
       navigation.navigate('Monetization', {

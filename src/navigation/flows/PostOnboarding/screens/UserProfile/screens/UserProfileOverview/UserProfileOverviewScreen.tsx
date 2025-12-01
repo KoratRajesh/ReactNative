@@ -366,15 +366,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onPressBack = useCallback((shouldDismiss: boolean) => {
-    if (shouldDismiss) {
-      ratingReviewRef.current?.dismiss();
-    }
     setTimeout(
       () => {
         textReviewRef.current?.dismiss();
       },
-      shouldDismiss ? 500 : 0
+      shouldDismiss ? 100 : 0
     );
+    if (shouldDismiss) {
+      setTimeout(() => {
+        ratingReviewRef.current?.dismiss();
+      }, 1000);
+    }
   }, []);
 
   const onPressRate = useCallback(() => {

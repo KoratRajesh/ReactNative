@@ -1155,19 +1155,6 @@ const PostOnboardingFlow = () => {
               );
             }
             break;
-          case 'SHOW_RATING_REVIEW_INTERVENTION':
-            {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRatingReviewIntervention: true,
-                  };
-                }
-              );
-            }
-            break;
           case 'SHOW_PAUSE_MODE_INTERVENTION':
             {
               client.setQueryData(
@@ -1649,6 +1636,20 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
         } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
           shortcutDropOoffOffer(interventionData);
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'RATING_PROMPT' &&
+          interventionData.subtype === 'RATING_PROMPT'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRatingReviewIntervention: true,
+              };
+            }
+          );
           consumeCurrentIntervention();
         } else {
           consumeCurrentIntervention();
@@ -2771,11 +2772,6 @@ const PostOnboardingFlow = () => {
               is_local: true,
             } as LocalIntervention);
             break;
-          case 'RATING':
-            addIntervention({
-              type: 'SHOW_RATING_REVIEW_INTERVENTION',
-              is_local: true,
-            } as LocalIntervention);
         }
       } else if (message.data['type']) {
         const type = message.data['type'];
