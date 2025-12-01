@@ -247,13 +247,20 @@ const CallScreenContent = () => {
     );
   }, []);
   const isSentPreviousContextPromptRef = useRef(false);
+  const connectionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const onConnect = useCallback(
     (props: { conversationId: string }) => {
+      if (connectionTimeoutRef.current) {
+        clearTimeout(connectionTimeoutRef.current);
+        connectionTimeoutRef.current = null;
+      }
       startTime.current = Date.now();
 
       initialAvailableCallDurationInSecondsRef.current = availableCallDuration;
       isSentPreviousContextPromptRef.current = false;
-      setTimeout(() => {
+      connectionTimeoutRef.current = setTimeout(() => {
         checkAndUpdateRemainingTime();
       }, Math.max(initialAvailableCallDurationInSecondsRef.current - 1, 0) * 1000);
       // Reset refs for new call
