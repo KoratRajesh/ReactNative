@@ -272,7 +272,6 @@ const AISearchScreen = ({ navigation }) => {
             <View style={styles.headerWrapper}>
               <Pressable
                 onPress={() => {
-                  console.log('>>pressed', initialSearchView);
                   if (initialSearchView) {
                     navigation.goBack();
                     return;

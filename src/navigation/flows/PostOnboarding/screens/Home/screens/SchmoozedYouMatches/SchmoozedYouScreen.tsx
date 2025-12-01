@@ -1003,117 +1003,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </View>
           </Pressable>
         </Show>
-        <Show when={hasMatches ? showSearchNudge : false}>
-          <Pressable
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-            }}
-            onPress={() => {
-              setShowSearchNudge(false);
-              primitiveStorage.set(
-                MetaInfoStorageKeys.SchmoozeYouSearchKey,
-                'true'
-              );
-            }}
-          >
-            <LinearGradient
-              end={{ x: 0, y: 1 }}
-              locations={[0, 0.5, 0.7519, 1]}
-              start={{ x: 0, y: 0 }}
-              colors={[
-                'rgba(102, 102, 102, 0)',
-                'rgba(0, 0, 0, 0.48)',
-                'rgba(0, 0, 0, 0.72)',
-                'rgba(0, 0, 0, 0.8)',
-              ]}
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: 0,
-              }}
-            >
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: dimensions[4],
-                  right: 0,
-                }}
-              >
-                <View
-                  style={{
-                    backgroundColor: colors.greenShades.gShadesGreen_10,
-                    borderRadius: borderRadii.sm,
-                    paddingHorizontal: dimensions[3],
-                    paddingVertical: dimensions[2],
-                    marginRight: dimensions[4],
-                  }}
-                >
-                  <StyledText variant="b2-m">
-                    Search all your matches instantly
-                  </StyledText>
-                </View>
-                <View
-                  style={{ alignSelf: 'flex-end', marginRight: dimensions[9] }}
-                >
-                  <Triangle
-                    color={colors.background.white}
-                    position="down"
-                    size={dimensions[1.5]}
-                  />
-                </View>
-                <Pressable
-                  style={{
-                    backgroundColor: colors.background.arcticBlue,
-                    alignContent: 'center',
-                    justifyContent: 'center',
-                    borderTopLeftRadius: 12,
-                    borderBottomLeftRadius: 12,
-                    padding: dimensions[1.5],
-                    alignSelf: 'flex-end',
-                    paddingRight: dimensions[5],
-                  }}
-                  onPress={() => {
-                    primitiveStorage.set(
-                      MetaInfoStorageKeys.SchmoozeYouSearchKey,
-                      'true'
-                    );
-                    navigation.navigate('AISchmoozedYouSearch');
-                  }}
-                >
-                  <View
-                    style={{
-                      height: 52,
-                      width: 52,
-                      borderTopLeftRadius: 12,
-                      borderBottomLeftRadius: 12,
-                      borderTopRightRadius: 12,
-                      borderBottomRightRadius: 12,
-                      padding: dimensions[4],
-                      backgroundColor: colors.primary.blueShadesBlue_1,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <AnimatedLottieView
-                      autoPlay
-                      cacheComposition
-                      loop={false}
-                      resizeMode="cover"
-                      source={require('@lottie/common/ai-search-icon.json')}
-                      style={{ width: dimensions[10], height: dimensions[10] }}
-                    />
-                  </View>
-                </Pressable>
-              </View>
-            </LinearGradient>
-          </Pressable>
-        </Show>
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
@@ -1141,6 +1030,125 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }
           }}
         />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={hasMatches ? showSearchNudge : false}
+      >
+        <Pressable
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+          }}
+          onPress={() => {
+            setShowSearchNudge(false);
+            primitiveStorage.set(
+              MetaInfoStorageKeys.SchmoozeYouSearchKey,
+              'true'
+            );
+          }}
+        >
+          <LinearGradient
+            end={{ x: 0, y: 1 }}
+            locations={[0, 0.5, 0.7519, 1]}
+            start={{ x: 0, y: 0 }}
+            colors={[
+              'rgba(102, 102, 102, 0)',
+              'rgba(0, 0, 0, 0.48)',
+              'rgba(0, 0, 0, 0.72)',
+              'rgba(0, 0, 0, 0.8)',
+            ]}
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          >
+            <View
+              style={{
+                position: 'absolute',
+                bottom: dimensions[20],
+                right: 0,
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: colors.greenShades.gShadesGreen_10,
+                  borderRadius: borderRadii.sm,
+                  paddingHorizontal: dimensions[3],
+                  paddingVertical: dimensions[2],
+                  marginRight: dimensions[4],
+                }}
+              >
+                <StyledText variant="b2-m">
+                  Search all your matches instantly
+                </StyledText>
+              </View>
+              <View
+                style={{
+                  alignSelf: 'flex-end',
+                  marginRight: dimensions[9],
+                  marginBottom: dimensions[4],
+                }}
+              >
+                <Triangle
+                  color={colors.background.white}
+                  position="down"
+                  size={dimensions[1.5]}
+                />
+              </View>
+              <Pressable
+                style={{
+                  backgroundColor: colors.background.arcticBlue,
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  borderTopLeftRadius: 12,
+                  borderBottomLeftRadius: 12,
+                  padding: dimensions[1.5],
+                  alignSelf: 'flex-end',
+                  paddingRight: dimensions[5],
+                }}
+                onPress={() => {
+                  primitiveStorage.set(
+                    MetaInfoStorageKeys.SchmoozeYouSearchKey,
+                    'true'
+                  );
+                  navigation.navigate('AISchmoozedYouSearch');
+                }}
+              >
+                <View
+                  style={{
+                    height: 52,
+                    width: 52,
+                    borderTopLeftRadius: 12,
+                    borderBottomLeftRadius: 12,
+                    borderTopRightRadius: 12,
+                    borderBottomRightRadius: 12,
+                    padding: dimensions[4],
+                    backgroundColor: colors.primary.blueShadesBlue_1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <AnimatedLottieView
+                    autoPlay
+                    cacheComposition
+                    loop={false}
+                    resizeMode="cover"
+                    source={require('@lottie/common/ai-search-icon.json')}
+                    style={{ width: dimensions[10], height: dimensions[10] }}
+                  />
+                </View>
+              </Pressable>
+            </View>
+          </LinearGradient>
+        </Pressable>
       </Modal>
     </>
   );
