@@ -8,11 +8,15 @@ import {
 import {
   ArrowIcon,
   BackWithShaftIcon,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   ChatIcon,
   CrossIcon,
+  DeleteIcon,
   InfoIcon,
+  LanguageIcon,
   LoadingModal,
   MenuHorizontalIcon,
   PrimaryButton,
@@ -99,7 +103,7 @@ if (
 
 const ChatScreen = () => {
   const { data: userData } = useUserDetailsQuery({});
-  const { menuModalVisible, setMenuModalVisible } = useState(false);
+  const menuModalRef = useRef<BottomModalRef>(null);
   const { data: availableItems } = useFetchAvailableItems();
   const selfId = userData?.userId;
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
@@ -612,6 +616,24 @@ const ChatScreen = () => {
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
   ]);
+  const clearAllChats = useCallback(async () => {
+    if (!chatroomId) return;
+    await firestore()
+      .collection('ai-companion_chatrooms')
+      .doc(chatroomId)
+      .update({
+        current_conversation_id: Crypto.randomUUID(),
+        last_message_details: null,
+      });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBotV2,
+      eventName: 'Clear All Chats',
+      properties: {
+        chatroom_id: chatroomId ?? '',
+        personaId: selectedAgent?.personaId ?? '',
+      },
+    });
+  }, [chatroomId, selectedAgent?.personaId]);
   if (isLoading) {
     return <LoadingModal />;
   }
@@ -689,7 +711,7 @@ const ChatScreen = () => {
           hitSlop={24}
           style={{ transform: [{ rotate: '90deg' }] }}
           onPress={() => {
-            setMenuModalVisible(true);
+            menuModalRef.current?.present();
           }}
         >
           <MenuHorizontalIcon
@@ -812,9 +834,44 @@ const ChatScreen = () => {
           }}
         />
       </Modal>
-      <Modal transparent visible={menuModalVisible}>
-        {/* TODO amir handle this */}
-      </Modal>
+      <BottomModal ref={menuModalRef}>
+        <View
+          style={{
+            backgroundColor: colors.background.white,
+            padding: dimensions[5],
+            borderRadius: borderRadii.lg,
+          }}
+        >
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderBottomColor: colors.divider.dividerBlueDiv,
+              borderBottomWidth: 1,
+              paddingBottom: dimensions[4],
+            }}
+          >
+            <LanguageIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
+            <View style={{ width: dimensions[2] }} />
+            <StyledText variant="h4">Choose primary language</StyledText>
+          </Pressable>
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: dimensions[4],
+            }}
+            onPress={clearAllChats}
+          >
+            <DeleteIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+            <View style={{ width: dimensions[2] }} />
+            <StyledText variant="h4">Clear all chats</StyledText>
+          </Pressable>
+        </View>
+      </BottomModal>
     </View>
   );
 };
