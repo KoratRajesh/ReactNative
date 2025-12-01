@@ -258,7 +258,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
               0
             )
           : 0;
-      const { productDetails: planDetails } = selectedPlans[index];
+      const { productDetails: planDetails } = selectedPlans[index] || {};
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
@@ -440,8 +440,10 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     if (currentPlan.isDisabled) {
       return 'Your plan is currently active';
     }
-    const subLabel = currentPlan.productDetails.label;
-    return `Get ${subLabel} plan for ₹${currentPlan.productDetails.price}`;
+    const subLabel = currentPlan?.productDetails?.label || '';
+    return `Get ${subLabel} plan for ₹${
+      currentPlan?.productDetails?.price || ''
+    }`;
   }, [index, selectedPlans]);
 
   const calledOpenEven = useRef(false);
