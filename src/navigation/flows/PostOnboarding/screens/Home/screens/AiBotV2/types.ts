@@ -25,6 +25,7 @@ export type AIBotV2StackParamList = {
     reply: (message: AIBotV2Message) => void;
     chatroomId?: string;
     personaId?: number;
+    abVariant?: string;
   };
   CallScreen: {
     selectedAgentIndex: number;

@@ -13,4 +13,5 @@ export type Props = {
   selectedState: SelectedPlan[];
   isOfferActive?: boolean;
   isScreenSelected: boolean;
+  itemSelectorText?: string;
 };

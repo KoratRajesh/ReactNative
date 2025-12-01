@@ -1,9 +1,41 @@
 import {
-  ActivateBoostModal,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '../../../ProfileBoost';
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useBoostProfileMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useFetchUgcProfile,
+  useProfileBoostQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { InitData, PurchasableGroupTypes } from '@types';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Animated,
   Dimensions,
@@ -12,6 +44,11 @@ import {
   Pressable,
   View,
 } from 'react-native';
+import {
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
 import {
   AppRatingCard,
   BehaviorScore,
@@ -25,57 +62,20 @@ import {
   ProfileInfoCard,
   SubscriptionBalanceNudges,
 } from './components';
-import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-} from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  PaymentInvoiceModal,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { colors, dimensions } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useBoostProfileMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  useFetchUgcProfile,
-  useProfileBoostQuery,
-  useUserDetailsQuery,
-} from '@hooks';
 
-import { CreateHandleBottomSheet } from './components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import type { Props, SessionLevelInfo } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
-import { createSelector } from 'reselect';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createSelector } from 'reselect';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import { CreateHandleBottomSheet } from './components';
+import styles from './styles';
+import type { Props, SessionLevelInfo } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;

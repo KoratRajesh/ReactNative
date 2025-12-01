@@ -22,7 +22,8 @@ export type PurchaseFlowSourceName =
   | 'Profile Boost Ended Modal'
   | 'Boost Upsell Nudge'
   | 'Feed Screen Widget'
-  | 'Deeplink';
+  | 'Deeplink'
+  | 'call screen';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ExhaustionFlowSourceName =
@@ -52,8 +53,9 @@ export type AiPurchaseFlowSourceName =
   | 'Add Prompts'
   | 'Update Profile Nudge'
   | 'Empty Chats Tab'
-  | 'Deeplink';
-
+  | 'Deeplink'
+  | 'AI Bot Chat Screen'
+  | 'Ongoing Call';
 export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =
@@ -78,7 +80,8 @@ export type NormalPurchasableGroupTypes =
   | 'REMATCH'
   | 'CMB__SCP_BSP'
   | 'AI_PROFILE_ASSISTANT'
-  | 'BOOST_PROFILE_1_DAY';
+  | 'BOOST_PROFILE_1_DAY'
+  | 'AI_CALL_SECOND';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
