@@ -287,70 +287,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const pokeProfile = route.params.pokeProfile;
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
-  // //DROPOFF REASON REQIRED FOR LOGIC ??
-  // const purchaseDropOffLogic = useCallback(
-  //   ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
-  //     // isCarouselSwipeable
-  //     const drop_off_type = fromClose
-  //       ? 1
-  //       : errorCode === 'E_USER_CANCELLED'
-  //       ? 2
-  //       : 3;
-  //     const { productDetails: planDetails } = selectedPlans[index];
-  //     if (planDetails) {
-  //       const otherUserId = route.params.otherUserId;
-  //       const type = planDetails.groupType;
-  //       // if (otherUserId) {
-  //       //   dropOffPayload.other_user_id = otherUserId;
-  //       // }
-  //     }
-  //   },
-  //   [index, route.params.otherUserId, selectedPlans]
-  // );
-
-  // const currentUserId = localMatchData?.otherUserProfile?.userId;
-  // const { reportProfileVisited, reportDropOff, isEligible } =
-  //   useAbandonedCartOffers();
-
-  // useEffect(() => {
-  //   if (currentUserId) {
-  //     reportProfileVisited(currentUserId);
-  //   }
-  // }, [reportProfileVisited, currentUserId]);
-
-  // const openDropOffOffers = useCallback(() => {
-  //   navigation.navigate('DropoffOffers', {
-  //     groupType: 'COMPLIMENT',
-  //     matchId: -1,
-  //     source: 'Supervibe',
-  //     showSurpeise: true,
-  //   });
-  // }, [navigation]);
-
-  // const userDropOff = useCallback(
-  //   (type: PurchasableGroupTypes | '') => {
-  //     console.log('=====>> matchrec', type);
-  //     if (type !== '') {
-  //       reportDropOff('SUPERLIKE', { flow: 'u1_profile_rec' });
-  //       const { eligible, reason } = isEligible('SUPERLIKE', {
-  //         flow: 'u1_profile_rec',
-  //       });
-  //       console.log('=====>>> matchrec', reason);
-  //       if (eligible) {
-  //         openDropOffOffers();
-  //       }
-  //     }
-  //   },
-  //   [isEligible, openDropOffOffers, reportDropOff]
-  // );
-
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
       label: string,
       didBuyAnything: boolean
     ) => {
-      console.log('=====>>!!!! matchrec', type);
       if (didBuyAnything) {
         setType(type);
         setInvoiceTitle(label);
@@ -359,8 +301,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
         });
-      } else {
-        // userDropOff(type);
       }
     },
     [queryClient]

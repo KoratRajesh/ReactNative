@@ -48,7 +48,11 @@ export type AiPurchaseFlowSourceName =
   | 'Empty Chats Tab'
   | 'Deeplink'
   | 'AI Bot Chat Screen'
-  | 'Ongoing Call';
+  | 'Ongoing Call'
+  | 'Empty Chats Tab';
+
+export type DropoffOffersSourceName = 'Dropoff interventions';
+
 export type OneDayOfferSourceName = 'Profile Landing Page';
 
 export type AiPurchasableGroupTypes =

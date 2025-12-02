@@ -15,6 +15,7 @@ import type {
 import type {
   ChatRoom,
   DateStampMessage,
+  DropoffOffersSourceName,
   Intervention,
   MatchActionType,
   Message,
@@ -233,14 +234,12 @@ type PostOnboardingFlowStackParamList = {
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 
   DropoffOffers: {
-    dropoffType:
-      | 'shortcut_profile'
-      | 'superlike'
-      | 'compliment'
-      | 'two_x_memes'
-      | 'poke';
+    flowName: string;
+    groupType: string;
     showSurpeise: boolean;
     screenDetails?: FetchFlowProductsResponse;
+    source: DropoffOffersSourceName;
+    otherUserId?: number;
   };
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;

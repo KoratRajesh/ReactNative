@@ -448,6 +448,29 @@ const screenConfig = [
   },
 ] as const;
 
+const dropoffConfig: Record<
+  string,
+  { flow: string; group: PurchasableGroupTypes }
+> = {
+  superlike: {
+    flow: ProductFlow.SuperlikePurchaseDropOffOffer,
+    group: 'SUPERLIKE',
+  },
+  shortcut_profile: {
+    flow: ProductFlow.ShortcutDropOffFlow,
+    group: 'SHORTCUT_PROFILE',
+  },
+  compliment: {
+    flow: ProductFlow.ComplimentPurchaseDropOffOffer,
+    group: 'COMPLIMENT',
+  },
+  two_x_memes: {
+    flow: ProductFlow.TwoXMemesPurchaseDropOffOffer,
+    group: 'TWO_X_MEMES',
+  },
+  poke: { flow: ProductFlow.PokePurchaseDropOffOffer, group: 'POKE' },
+};
+
 const PostOnboardingFlow = () => {
   const { refetch, data: user } = useUserDetailsQuery();
   const {
@@ -503,7 +526,6 @@ const PostOnboardingFlow = () => {
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
       ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.PurchaseDropOffFlow, //TODO:==> update this
       ProductFlow.PurchaseFlow,
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
@@ -778,11 +800,8 @@ const PostOnboardingFlow = () => {
     ]
   );
 
-  const {
-    refetch: refetchAvailableItems,
-    data: availableItems,
-    // checkForSubscriptionOfferEligibility,
-  } = useFetchAvailableItems();
+  const { refetch: refetchAvailableItems, data: availableItems } =
+    useFetchAvailableItems();
   const client = useQueryClient();
 
   const camalize = function camalize(str: string) {
@@ -909,6 +928,8 @@ const PostOnboardingFlow = () => {
         JSON.stringify(interventionData)
       );
       const dropoffType = interventionData.subtype;
+      const flowName = dropoffConfig[dropoffType].flow;
+      const groupType = dropoffConfig[dropoffType].group;
       const other_meta = interventionData.modal_meta.other_meta;
       if (other_meta) {
         if (
@@ -918,15 +939,14 @@ const PostOnboardingFlow = () => {
           dropoffType === 'two_x_memes' ||
           dropoffType === 'poke'
         ) {
-          const flow_details = other_meta?.flow_details;
+          const {
+            flow_details,
+            is_ios_subscription_offers_enabled,
+            profile_landing_config,
+            ai_profile_assistant_available,
+            free_bio_assistant_available,
+          } = other_meta;
           // const showModal = interventionData.modal_meta?.show_modal ?? false;
-          const is_ios_subscription_offers_enabled =
-            other_meta?.is_ios_subscription_offers_enabled;
-          const profile_landing_config = other_meta?.profile_landing_config;
-          const ai_profile_assistant_available =
-            other_meta?.ai_profile_assistant_available;
-          const free_bio_assistant_available =
-            other_meta?.free_bio_assistant_available;
           const screenDetails = transformFlowProducts({
             flow_details,
             is_ios_subscription_offers_enabled,
@@ -934,10 +954,28 @@ const PostOnboardingFlow = () => {
             ai_profile_assistant_available,
             free_bio_assistant_available,
           });
+          const abExperiment = flow_details?.[flowName]?.[0]?.ab_experiment;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DropOffOffer,
+            eventName: 'Offer Triggered',
+            properties: {
+              screen_ab_exp_variant: abExperiment?.ab_exp_variant ?? '',
+              screen_ab_exp_name: abExperiment?.ab_exp_name ?? '',
+              screen_ab_platform: abExperiment?.ab_platform ?? '',
+              //"offer_type : abandon_cart / d10_offer
+              product_type: dropoffType,
+              // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
+              // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
+              // option (visible options)
+              // no_of_options (count of options visible to the user)"
+            },
+          });
           navigation.navigate('DropoffOffers', {
             screenDetails,
-            dropoffType,
             showSurpeise: true,
+            source: 'Dropoff interventions',
+            flowName,
+            groupType,
           });
         }
       }

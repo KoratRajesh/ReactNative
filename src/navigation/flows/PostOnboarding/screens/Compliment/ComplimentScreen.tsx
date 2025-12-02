@@ -75,7 +75,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
-  // const { data: offerLimits } = useFetchOfferLimits();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
@@ -87,24 +86,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowCompliment,
   });
-  //TODO:==> update this
-  // const { data: dropoffProducts } = useFetchSingleFlowProducts({
-  //   flowName: ProductFlow.PurchaseDropOffFlow,
-  // });
-  // const checkForSubscriptionOfferEligibility = useCallback(() => {
-  //   const flowDetails =
-  //     dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
-  //     [];
-  //   return flowDetails.some(
-  //     (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
-  //   );
-  // }, [dropoffProducts?.data?.flowDetails]);
-
-  // const isIosSubscriptionOffersEnabled = useMemo(() => {
-  //   if (Platform.OS === 'android') return true;
-  //   return products?.data.isIosSubscriptionOffersEnabled ?? false;
-  // }, [products?.data.isIosSubscriptionOffersEnabled]);
-
   const hasOffers = useMemo(() => {
     const flowDetails =
       products?.data?.flowDetails?.[ProductFlow.ExhaustionFlowCompliment] ?? [];
@@ -483,54 +464,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setType(type);
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
-      } else {
-        // userDropOff(type);
-        // const isEligible = checkForSubscriptionOfferEligibility();
-        // const canShowComplimentDropOffer =
-        //   !isMatchRecNudgeShown &&
-        //   isNudgeEligible(
-        //     'DROP_OFF_OFFER_COMPLIMENT',
-        //     localMatch?.otherUserProfile.userId ?? -1
-        //   );
-        // if (
-        //   canShowComplimentDropOffer &&
-        //   (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-        //   !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
-        //   !availableItems?.hasPremium &&
-        //   isIosSubscriptionOffersEnabled &&
-        //   isEligible
-        // ) {
-        //   setMatchRecNudgeShown(true);
-        //   markNudgeShown(
-        //     'DROP_OFF_OFFER_COMPLIMENT',
-        //     localMatch?.otherUserProfile.userId ?? -1
-        //   );
-        //   setTimeout(() => {
-        //     Keyboard.dismiss();
-        //   }, 500);
-        //   setTimeout(() => {
-        //     // navigation.navigate('PremiumDiscount', {
-        //     //   groupType: 'COMPLIMENT',
-        //     //   fromScreen: OfferVisibleOn.MATCH_REC,
-        //     //   matchId: localMatch?.otherUserProfile.userId ?? -1,
-        //     //   onSuccess: onOfferPaymentSuccess,
-        //     //   source: 'Subscription Offer Bottom Sheet (Compliment drop off)',
-        //     // });
-        //   }, 1000);
-        //   queryClient.setQueryData<LocalComplimentData>(
-        //     QueryKeyGenerator.LocalComplimentData(),
-        //     (prev: LocalComplimentData) => {
-        //       return {
-        //         ...prev,
-        //         meta: {
-        //           ...prev.meta,
-        //           showComplimentNudge: true,
-        //           complimentSection: route.params.section,
-        //         },
-        //       };
-        //     }
-        //   );
-        // }
       }
     },
     []
