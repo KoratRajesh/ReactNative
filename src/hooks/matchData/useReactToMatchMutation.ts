@@ -166,6 +166,24 @@ const useReactToMatchMutation = ({
     });
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const updateSchmoozedYouAISearchData = (matchId: number) => {
+    return;
+    // Invalidate all AI search results across all search terms
+    // This ensures the profile is removed from all cached search results
+    queryClient.invalidateQueries({
+      predicate: (query) => {
+        const queryKey = query.queryKey as string[];
+        return (
+          queryKey.length >= 3 &&
+          queryKey[0] === 'ai' &&
+          queryKey[1] === 'search' &&
+          queryKey[2] === 'results'
+        );
+      },
+    });
+  };
+
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -269,7 +287,7 @@ const useReactToMatchMutation = ({
         updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId, variables.isVerified);
-
+        updateSchmoozedYouAISearchData(variables.matchId);
         // Store the first schmoozed you match id in the user config
         if (
           !userConfig?.firstSchmoozedYou.matchId &&

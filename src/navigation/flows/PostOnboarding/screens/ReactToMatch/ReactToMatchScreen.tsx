@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -9,12 +8,6 @@ import {
   CenterModalRef,
   ScreenFrame,
 } from '@components';
-import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
-import { Header, MatchSuccessModal } from './components';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
@@ -27,30 +20,38 @@ import {
   useReactToMatchMutation,
   useViewProfileMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
+import { Header, MatchSuccessModal } from './components';
 
-import { MatchReaction } from '@types';
-import { MetaInfoStorageKeys } from '@storage';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
 import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import { ReportProfileSheets } from '@navigation/flows/Common';
-import Toast from 'react-native-toast-message';
-import { colors } from '@foundation';
-import { primitiveStorage } from '@storage';
-import styles from './styles';
-import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
 import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
-import FastImage from '@d11/react-native-fast-image';
 import { useFocusEffect } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { MatchReaction } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import { EventRegister } from 'react-native-event-listeners';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import styles from './styles';
+import type { Props } from './types';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -59,7 +60,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { indexOfMatch, item: currentMatch, from = '' } = route.params;
   const isFromShortcut = from === 'shortcut';
-
+  const isFromAiSearch = from === 'aiSearch';
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
@@ -110,6 +111,43 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         } else {
           navigateToShortcutNextProfile();
         }
+      } else if (isFromAiSearch) {
+        // Remove current match from cache BEFORE navigating to next
+        const matchId = currentMatch?.otherUserProfile?.userId ?? -1;
+        const queries = queryClient.getQueryCache().findAll({
+          predicate: (query) => {
+            const queryKey = query.queryKey as string[];
+            return (
+              queryKey.length >= 3 &&
+              queryKey[0] === 'ai' &&
+              queryKey[1] === 'search' &&
+              queryKey[2] === 'results'
+            );
+          },
+        });
+        queries.forEach((query) => {
+          const oldData = queryClient.getQueryData<AISearchResultsQueryData>(
+            query.queryKey
+          );
+          if (!oldData?.sy_matches) return;
+
+          const filteredMatches = oldData.sy_matches.filter(
+            (item) => item?.otherUserProfile?.userId !== matchId
+          );
+
+          // Remove cache if no matches left, so it refetches on next search
+          if (filteredMatches.length === 0) {
+            queryClient.removeQueries({ queryKey: query.queryKey });
+          } else {
+            queryClient.setQueryData(query.queryKey, {
+              ...oldData,
+              sy_matches: filteredMatches,
+            });
+          }
+        });
+        setTimeout(() => {
+          navigateToAiSearchNextProfile();
+        }, 500);
       } else {
         handlePostMatchAction();
       }
@@ -118,7 +156,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       checkForRefetch();
     },
   });
-
   const checkSchmoozeNudge = useCallback(
     (list: Record<string, number>) => {
       const userId = route?.params?.item?.otherUserProfile?.userId;
@@ -167,6 +204,38 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       return true;
     },
     onSuccess: () => {
+      const matchId = currentMatch?.otherUserProfile?.userId ?? -1;
+      const queries = queryClient.getQueryCache().findAll({
+        predicate: (query) => {
+          const queryKey = query.queryKey as string[];
+          return (
+            queryKey.length >= 3 &&
+            queryKey[0] === 'ai' &&
+            queryKey[1] === 'search' &&
+            queryKey[2] === 'results'
+          );
+        },
+      });
+      queries.forEach((query) => {
+        const oldData = queryClient.getQueryData<AISearchResultsQueryData>(
+          query.queryKey
+        );
+        if (!oldData?.sy_matches) return;
+
+        const filteredMatches = oldData.sy_matches.filter(
+          (item) => item?.otherUserProfile?.userId !== matchId
+        );
+
+        // Remove cache if no matches left, so it refetches on next search
+        if (filteredMatches.length === 0) {
+          queryClient.removeQueries({ queryKey: query.queryKey });
+        } else {
+          queryClient.setQueryData(query.queryKey, {
+            ...oldData,
+            sy_matches: filteredMatches,
+          });
+        }
+      });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'successToast',
@@ -430,6 +499,54 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
   }, [queryClient, currentMatch, shortcutProfileIndex]);
 
+  const navigateToAiSearchNextProfile = useCallback(async () => {
+    if (actionRef.current !== 'snooze') {
+      successMatchRef.current?.present();
+      return;
+    }
+    const searchTerm = primitiveStorage.getString(
+      MetaInfoStorageKeys.AISearchTerm
+    );
+    let profilesList = queryClient.getQueryData<AISearchResultsQueryData>(
+      QueryKeyGenerator.AISearchResults(searchTerm ?? '')
+    );
+    let filterList = profilesList?.sy_matches ?? [];
+    const nextIndex = indexOfMatch;
+
+    if (filterList.length === 0) {
+      await queryClient.refetchQueries({
+        queryKey: QueryKeyGenerator.AISearchResults(searchTerm ?? ''),
+      });
+
+      profilesList = queryClient.getQueryData<AISearchResultsQueryData>(
+        QueryKeyGenerator.AISearchResults(searchTerm ?? '')
+      );
+      filterList = profilesList?.sy_matches ?? [];
+
+      if (filterList.length === 0) {
+        EventRegister.emit('match_explored');
+        setTimeout(() => {
+          navigateToPrevScreen();
+        }, 500);
+        return;
+      }
+    }
+
+    if (nextIndex >= filterList.length) {
+      navigateToPrevScreen();
+      return;
+    }
+    const nextMatch = filterList[nextIndex];
+    if (!nextMatch) {
+      navigateToPrevScreen();
+      return;
+    }
+    navigation.replace('ReactToMatch', {
+      from: 'aiSearch',
+      item: nextMatch,
+      indexOfMatch: nextIndex,
+    });
+  }, [queryClient, indexOfMatch, navigation, navigateToPrevScreen]);
   const navigateToShortcutNextProfile = useCallback(() => {
     if (callNextProfileAction.current) return;
     callNextProfileAction.current = true;
