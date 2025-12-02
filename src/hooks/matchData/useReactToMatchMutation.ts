@@ -18,7 +18,6 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { AISearchResultsQueryData } from './useSchmoozedYouAISearch';
 
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
@@ -167,16 +166,22 @@ const useReactToMatchMutation = ({
     });
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const updateSchmoozedYouAISearchData = (matchId: number) => {
-    queryClient.setQueryData<AISearchResultsQueryData>(
-      QueryKeyGenerator.AISearchResults(
-        primitiveStorage.getString(MetaInfoStorageKeys.AISearchTerm) ?? ''
-      ),
-      (data) => {
-        if (!data) return data;
-        return data.filter((item) => item.otherUserProfile.userId !== matchId);
-      }
-    );
+    return;
+    // Invalidate all AI search results across all search terms
+    // This ensures the profile is removed from all cached search results
+    queryClient.invalidateQueries({
+      predicate: (query) => {
+        const queryKey = query.queryKey as string[];
+        return (
+          queryKey.length >= 3 &&
+          queryKey[0] === 'ai' &&
+          queryKey[1] === 'search' &&
+          queryKey[2] === 'results'
+        );
+      },
+    });
   };
 
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {

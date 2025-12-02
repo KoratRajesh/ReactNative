@@ -37,6 +37,7 @@ import React, {
 import {
   FlatList,
   ImageBackground,
+  Keyboard,
   Pressable,
   StyleSheet,
   View,
@@ -52,8 +53,8 @@ const AISearchScreen = ({ navigation }) => {
   const { mutate: feedbackMutation } = useSubmitAiSearchFeedbackMutation({});
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
   const [initialSearchView, setInitialSearchView] = useState(true);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     return (
       JSON.parse(
@@ -80,16 +81,7 @@ const AISearchScreen = ({ navigation }) => {
               : item.matchUserActions.pokeNote
               ? 'Poked'
               : 'Liked';
-          //   const isRecentMatch = checkIfIsRecentMatch(item);
-          //   const queryData =
-          //     queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
-          //       QueryKeyGenerator.SchmoozedYouBucketedMatches()
-          //     );
-          //   const mixpanelKey = queryData?.filterConfig.filters.find(
-          //     (filter) =>
-          //       filter.key ===
-          //       primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
-          //   )?.mixpanelKey;
+
           AnalyticsManager.logEvent({
             eventType: EventEnum.MatchesTab,
             eventName: 'Match card',
@@ -98,9 +90,7 @@ const AISearchScreen = ({ navigation }) => {
               screen: 'SchmoozedYou',
               other_user_id: item.otherUserProfile.userId,
               action,
-              //   tag_name: isRecentMatch
-              //     ? 'new_match'
-              //     : item.otherUserProfile.activityStatus ?? undefined,
+
               profile_verified: item.otherUserProfile.isProfileVerified,
               premium_interaction: item.matchUserActions.isSuperliked
                 ? 'superliked'
@@ -113,7 +103,6 @@ const AISearchScreen = ({ navigation }) => {
               photo_count: item.otherUserProfile.userMedia.length,
               profile_completition:
                 item.otherUserProfile.profileCompletionPercentage,
-              //   filter: mixpanelKey,
 
               is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
               action_on_match: action,
@@ -122,6 +111,7 @@ const AISearchScreen = ({ navigation }) => {
 
           navigation.navigate('ReactToMatch', {
             item,
+            from: 'aiSearch',
             indexOfMatch: index,
           });
         }}
@@ -141,9 +131,9 @@ const AISearchScreen = ({ navigation }) => {
 
   const noSearchResultsBottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const { data: searchData } = useSchmoozedYouAISearch({
+  const { data: searchData, isFetching } = useSchmoozedYouAISearch({
     query: searchTerm,
-    enabled: searchTerm.length > 0 && isSearching,
+    enabled: searchTerm.length > 3 && !initialSearchView,
     onError: () => {
       const aiSearchResults = searchData?.sy_matches ?? [];
       if (aiSearchResults?.length === 0) {
@@ -151,30 +141,24 @@ const AISearchScreen = ({ navigation }) => {
           noSearchResultsBottomSheetRef.current?.present();
         }, 1000);
       }
-      setIsSearching(false);
     },
     onSuccess: (data) => {
       if (data?.sy_matches?.length === 0 || !data?.sy_matches) {
         noSearchResultsBottomSheetRef.current?.present();
       }
-      setIsSearching(false);
     },
   });
   const aiSearchResults = searchData?.sy_matches;
   const searchId = searchData?.search_id;
   const feedbackSentRef = useRef<string[]>([]);
+
   const handleSearch = (text: string) => {
     setSearchTerm(text);
   };
 
   const handleSubmit = () => {
     primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
-    setIsSearching(true);
     setInitialSearchView(false);
-    // setTimeout(() => {
-    //   setIsSearching(false);
-    //   setShowSearchbar(false);
-    // }, 3000);
     saveSearchHistory(searchTerm);
   };
   const saveSearchHistory = useCallback(
@@ -196,7 +180,6 @@ const AISearchScreen = ({ navigation }) => {
   }, [searchHistory]);
 
   useEffect(() => {
-    // Refresh history when screen comes into focus
     const unsubscribe = navigation.addListener('focus', () => {
       const history =
         JSON.parse(
@@ -208,6 +191,20 @@ const AISearchScreen = ({ navigation }) => {
 
     return unsubscribe;
   }, [navigation]);
+
+  useEffect(() => {
+    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardHeight(event.endCoordinates.height)
+    );
+    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardHeight(0)
+    );
+    return () => {
+      listenerShow.remove();
+      listenerHide.remove();
+    };
+  }, []);
+
   const renderFooter = useCallback(() => {
     if (feedbackSentRef.current.includes(searchId || '')) {
       return <View style={{ height: dimensions[10] }} />;
@@ -253,19 +250,22 @@ const AISearchScreen = ({ navigation }) => {
     },
     [feedbackMutation, searchId]
   );
-  console.log('>>inititalSearchView', initialSearchView);
   return (
     <ScreenFrame>
       <ImageBackground
         resizeMode="contain"
         style={{ flex: 1 }}
         source={
-          isSearching || !initialSearchView
+          isFetching || !initialSearchView
             ? undefined
             : require('@images/schmoozed-you-matches-screen/ai-search-bg.webp')
         }
       >
-        <KeyboardAdjustableFrame style={{ flex: 1 }}>
+        <KeyboardAdjustableFrame
+          style={{
+            marginBottom: keyboardHeight > 0 ? 8 : 24,
+          }}
+        >
           <View
             style={{
               flex: 1,
@@ -282,11 +282,8 @@ const AISearchScreen = ({ navigation }) => {
                     navigation.goBack();
                     return;
                   }
-                  setIsSearching(false);
                   setSearchTerm('');
-                  setTimeout(() => {
-                    setInitialSearchView(true);
-                  }, 1000);
+                  setInitialSearchView(true);
                 }}
               >
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
@@ -304,14 +301,18 @@ const AISearchScreen = ({ navigation }) => {
                   gap: dimensions[4],
                 }}
               >
-                {isSearchHistoryAvailable ? (
+                {isSearchHistoryAvailable &&
+                initialSearchView &&
+                !isFetching ? (
                   <Pressable
                     hitSlop={16}
                     onPress={() => {
                       navigation.navigate('AISchmoozedYouSearchHistory', {
                         onSearchWithHistory: (history: string) => {
                           setSearchTerm(history);
-                          EventRegister.emit('open_keyboard');
+                          setTimeout(() => {
+                            EventRegister.emit('open_keyboard');
+                          }, 500);
                         },
                         onDeleteHistory: () => {
                           // History will be refreshed by the focus event listener when navigating back
@@ -325,7 +326,7 @@ const AISearchScreen = ({ navigation }) => {
               </View>
             </View>
             <Show
-              when={isSearching}
+              when={isFetching}
               fallback={
                 <Show
                   fallback={
@@ -411,7 +412,13 @@ const AISearchScreen = ({ navigation }) => {
           </Show>
         </KeyboardAdjustableFrame>
       </ImageBackground>
-      <BottomSheet ref={noSearchResultsBottomSheetRef}>
+      <BottomSheet
+        ref={noSearchResultsBottomSheetRef}
+        onDismiss={() => {
+          setSearchTerm('');
+          setInitialSearchView(true);
+        }}
+      >
         <NoSearchResultsBottomSheet searchTerm={searchTerm} />
       </BottomSheet>
       <BottomSheet ref={piAccuracyFeedbackSheetRef}>
@@ -498,6 +505,8 @@ const SearchBar = React.memo<{
         ref={inputRef}
         autoFocus
         multiline
+        autoCapitalize="none"
+        autoCorrect={false}
         numberOfLines={8}
         placeholder="Find a guy with specs"
         placeholderTextColor={colors.typography.tDisabled}

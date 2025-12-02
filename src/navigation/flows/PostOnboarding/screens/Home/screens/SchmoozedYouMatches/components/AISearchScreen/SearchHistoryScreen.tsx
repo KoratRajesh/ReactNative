@@ -85,7 +85,7 @@ const SearchHistoryScreen = () => {
         >
           <BellIcon color={colors.primary.blueShadesBlue_1} />
           <StyledText
-            style={{ color: colors.primary.blueShadesBlue_1 }}
+            style={{ color: colors.primary.blueShadesBlue_1, flexShrink: 1 }}
             variant="b1-m"
           >
             we will notify once we find someone who fits your criteria
