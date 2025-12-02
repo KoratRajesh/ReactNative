@@ -926,6 +926,7 @@ const CallScreenContent = () => {
       {isCallLimitExausted ? (
         <CallTimeEnded
           buttonLabel="Extend the call"
+          hasFreeCallSeconds={selectedAgent.hasFreeCallSeconds}
           infoText=" Call will resume after recharge"
           personaId={selectedAgent?.personaId ?? 0}
           title={'Your talk-time is over. Buy more mins to keep talking.'}

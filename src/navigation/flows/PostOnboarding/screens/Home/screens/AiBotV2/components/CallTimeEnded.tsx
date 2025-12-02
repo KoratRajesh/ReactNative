@@ -13,6 +13,7 @@ const CallTimeEnded = ({
   buttonLabel,
   icon,
   personaId,
+  hasFreeCallSeconds,
 }: CallTimeEndedProps) => {
   useEffect(() => {
     if (personaId) {
@@ -21,10 +22,13 @@ const CallTimeEnded = ({
         eventName: 'Card Appeared',
         properties: {
           persona_id: personaId,
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: hasFreeCallSeconds ? 'A' : 'B',
+          screen_ab_platform: 'Growthbook',
         },
       });
     }
-  }, [personaId]);
+  }, [hasFreeCallSeconds, personaId]);
   return (
     <View
       style={{
