@@ -11,6 +11,7 @@ import {
   Show,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import {
   borderRadii,
   borderWidths,
@@ -296,8 +297,10 @@ const AISearchScreen = ({ navigation }) => {
   }, [aiSearchResults?.length, isSearchHistoryAvailable, searchId, searchTerm]);
   const submitCustomFeedback = useCallback(
     (feedback: string) => {
+      setTimeout(() => {
+        piAccuracyFeedbackSheetRef.current?.dismiss();
+      }, 1000);
       feedbackSentRef.current.push(searchId || '');
-      piAccuracyFeedbackSheetRef.current?.dismiss();
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'AI Search',
@@ -335,7 +338,15 @@ const AISearchScreen = ({ navigation }) => {
       searchTerm,
     ]
   );
-
+  const [matchExplored, setMatchExplored] = useState(false);
+  useEffect(() => {
+    const unsubscribe = EventRegister.addEventListener('match_explored', () => {
+      setMatchExplored(true);
+    });
+    return () => {
+      if (unsubscribe) EventRegister.removeEventListener(unsubscribe as string);
+    };
+  }, []);
   useEffect(() => {
     if (isSearchHistoryAvailable) {
       AnalyticsManager.logEvent({
@@ -353,6 +364,12 @@ const AISearchScreen = ({ navigation }) => {
       });
     }
     //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  console.log('>>matchExplored', matchExplored, aiSearchResults, searchData);
+  const searchAgain = useCallback(() => {
+    setSearchTerm('');
+    setInitialSearchView(true);
+    setMatchExplored(false);
   }, []);
   return (
     <ScreenFrame>
@@ -392,6 +409,7 @@ const AISearchScreen = ({ navigation }) => {
                   }
                   setSearchTerm('');
                   setInitialSearchView(true);
+                  setMatchExplored(false);
                 }}
               >
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
@@ -452,102 +470,111 @@ const AISearchScreen = ({ navigation }) => {
                 ) : null}
               </View>
             </View>
-            <Show
-              when={isFetching}
-              fallback={
-                <Show
-                  fallback={
-                    <View
-                      style={{
-                        flex: 1,
-                      }}
-                    >
-                      <StyledText
-                        variant="b-ultra"
+            {matchExplored ? (
+              <MatchesExplored searchAgain={searchAgain} />
+            ) : null}
+            {!matchExplored && (
+              <Show
+                when={isFetching}
+                fallback={
+                  <Show
+                    fallback={
+                      <View
                         style={{
-                          color: colors.typography.blueDisabled_2,
-                          textAlign: 'center',
-                          marginTop: dimensions[10],
+                          flex: 1,
                         }}
                       >
-                        Search all {data?.totalCounts.totalSyMatchesCount}{' '}
-                        matches
-                      </StyledText>
-                    </View>
-                  }
-                  when={
-                    !initialSearchView && (aiSearchResults?.length ?? 0) > 0
-                  }
-                >
-                  <View
-                    style={{
-                      marginBottom: bottom,
-                    }}
-                  >
-                    <FlatList
-                      ListFooterComponent={renderFooter()}
-                      data={aiSearchResults}
-                      numColumns={2}
-                      renderItem={renderItem}
-                      showsVerticalScrollIndicator={false}
-                      ListHeaderComponent={
                         <StyledText
+                          variant="b-ultra"
                           style={{
-                            marginLeft: dimensions[3],
-                            marginBottom: dimensions[2],
+                            color: colors.typography.blueDisabled_2,
+                            textAlign: 'center',
+                            marginTop: dimensions[10],
                           }}
                         >
-                          Search result for{' '}
+                          Search all {data?.totalCounts.totalSyMatchesCount}{' '}
+                          matches
+                        </StyledText>
+                      </View>
+                    }
+                    when={
+                      !initialSearchView && (aiSearchResults?.length ?? 0) > 0
+                    }
+                  >
+                    <View
+                      style={{
+                        marginBottom: bottom,
+                      }}
+                    >
+                      <FlatList
+                        ListFooterComponent={renderFooter()}
+                        data={aiSearchResults}
+                        numColumns={2}
+                        renderItem={renderItem}
+                        showsVerticalScrollIndicator={false}
+                        ListHeaderComponent={
                           <StyledText
-                            variant="b1-m"
                             style={{
-                              color: colors.primary.yaleBlue,
+                              marginLeft: dimensions[3],
+                              marginBottom: dimensions[2],
                             }}
                           >
-                            &quot;{searchTerm}&quot;
+                            Search result for{' '}
+                            <StyledText
+                              variant="b1-m"
+                              style={{
+                                color: colors.primary.yaleBlue,
+                              }}
+                            >
+                              &quot;{searchTerm}&quot;
+                            </StyledText>
                           </StyledText>
-                        </StyledText>
-                      }
-                      keyExtractor={(item) =>
-                        item.otherUserProfile.userId.toString()
-                      }
-                    />
-                  </View>
-                </Show>
-              }
-            >
-              <LottieView
-                autoPlay
-                loop
-                source={require('@lottie/common/ai-search-anim.json')}
-                style={{
-                  position: 'absolute',
-                  top: dimensions[10],
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                }}
+                        }
+                        keyExtractor={(item) =>
+                          item.otherUserProfile.userId.toString()
+                        }
+                      />
+                    </View>
+                  </Show>
+                }
+              >
+                <LottieView
+                  autoPlay
+                  loop
+                  source={require('@lottie/common/ai-search-anim.json')}
+                  style={{
+                    position: 'absolute',
+                    top: dimensions[10],
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                  }}
+                />
+              </Show>
+            )}
+          </View>
+          {!matchExplored && (
+            <Show when={initialSearchView}>
+              <SearchBar
+                searchTerm={searchTerm}
+                onChangeText={handleSearch}
+                onSubmit={handleSubmit}
               />
             </Show>
-          </View>
-          <Show when={initialSearchView}>
-            <SearchBar
-              searchTerm={searchTerm}
-              onChangeText={handleSearch}
-              onSubmit={handleSubmit}
-            />
-          </Show>
+          )}
         </KeyboardAdjustableFrame>
       </ImageBackground>
-      <BottomSheet
-        ref={noSearchResultsBottomSheetRef}
-        onDismiss={() => {
-          setSearchTerm('');
-          setInitialSearchView(true);
-        }}
-      >
-        <NoSearchResultsBottomSheet searchTerm={searchTerm} />
-      </BottomSheet>
+      {!matchExplored && (
+        <BottomSheet
+          ref={noSearchResultsBottomSheetRef}
+          onDismiss={() => {
+            setSearchTerm('');
+            setInitialSearchView(true);
+          }}
+        >
+          <NoSearchResultsBottomSheet searchTerm={searchTerm} />
+        </BottomSheet>
+      )}
       <BottomSheet ref={piAccuracyFeedbackSheetRef}>
         <PIAccuracyFeedbackSheet
           baseButtonLabel="Send feedback"
@@ -599,7 +626,55 @@ const styles = StyleSheet.create({
 });
 
 export default AISearchScreen;
-
+const MatchesExplored = React.memo(
+  ({ searchAgain }: { searchAgain: () => void }) => {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background.arcticBlue,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View
+          style={{
+            maxWidth: '75%',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <FastImage
+            source={require('@images/explore-search.webp')}
+            style={{ width: 90, aspectRatio: 1 }}
+          />
+          <View style={{ height: dimensions[4] }} />
+          <StyledText style={{ textAlign: 'center' }} variant="b-ultra">
+            All matches explored. Try a different search
+          </StyledText>
+          <View style={{ height: dimensions[4] }} />
+          <Pressable
+            style={{
+              paddingVertical: dimensions[1],
+              paddingHorizontal: dimensions[2],
+              borderWidth: 1,
+              borderColor: colors.primary.yaleBlue,
+              borderRadius: borderRadii.md,
+            }}
+            onPress={searchAgain}
+          >
+            <StyledText
+              style={{ color: colors.primary.yaleBlue }}
+              variant="b1-m"
+            >
+              Search again
+            </StyledText>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+);
 const SearchBar = React.memo<{
   searchTerm: string;
   onChangeText: (text: string) => void;
