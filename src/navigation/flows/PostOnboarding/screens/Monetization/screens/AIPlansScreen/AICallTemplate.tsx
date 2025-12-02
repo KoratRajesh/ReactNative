@@ -525,7 +525,16 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
-      if (selectedPlans.length > 0)
+      if (selectedPlans.length > 0) {
+        const { validityCount, validityType } = getMetricsFromLabel(label);
+        logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Option Selected', {
+          validityCount,
+          validityType,
+          groupType: selectedPlans[index]?.productDetails?.groupType,
+          product_sku_id: productDetails?.productSkuId,
+          base_plan_identifier: plan.basePlanIdentifier,
+          price: productDetails?.price ?? 0,
+        });
         setSelectedPlans((prevData) => {
           const newData = [...prevData];
           newData[index] = {
@@ -539,8 +548,9 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           };
           return newData;
         });
+      }
     },
-    [index, selectedPlans.length]
+    [index, logScreenEvents, selectedPlans]
   );
 
   const [bulletYOffset, setBulletYOffset] = useState(0);

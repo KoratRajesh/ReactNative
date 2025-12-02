@@ -233,8 +233,10 @@ const ChatScreen = () => {
       }
     };
   }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
+  const sentOpenEvent = useRef(false);
   useEffect(() => {
-    if (chatroomId && selectedAgent?.personaId) {
+    if (!sentOpenEvent.current && chatroomId && selectedAgent?.personaId) {
+      sentOpenEvent.current = true;
       let havePreviousContext = false;
       const context = primitiveStorage.getString(
         MetaInfoStorageKeys.PreviousConversationKey +
@@ -290,7 +292,7 @@ const ChatScreen = () => {
           chatroom_id: chatroomId ?? '',
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           call_duration:
-            primitiveStorage.getString(
+            primitiveStorage.getNumber(
               MetaInfoStorageKeys.LastAiCallDuration
             ) ?? 0,
           balance_unit: 'seconds',

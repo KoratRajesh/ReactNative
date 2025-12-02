@@ -347,6 +347,7 @@ const getPersonas = async (): Promise<GetPersonasResponse> => {
       personaType: persona.personality_details.persona_type,
       topics: persona.personality_details.topics,
       introduction: persona.personality_details.introduction,
+      hasFreeCallSeconds: persona.has_free_call_seconds,
     },
     voiceAgentDetails: {
       voiceEnabled: persona.voice_agent_details.voice_enabled,

@@ -459,7 +459,10 @@ const PersonaSelectionScreen = () => {
       });
       return;
     }
-    handleChatting();
+    navigation.navigate('ChatScreen', {
+      chatroomId: '',
+      selectedAgentIndex: selectedAgentIndex,
+    });
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
@@ -480,7 +483,6 @@ const PersonaSelectionScreen = () => {
     });
   }, [
     availableCallDuration,
-    handleChatting,
     navigation,
     personaScreenData,
     selectedAgentIndex,
