@@ -373,8 +373,23 @@ const PersonaSelectionScreen = () => {
         chatroomId: '',
         selectedAgentIndex: selectedAgentIndex,
       });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIBotV2,
+        eventName: 'Persona Card Clicked',
+        properties: {
+          persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
+          type: 'cta',
+          screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+          screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
+            ?.hasFreeCallSeconds
+            ? 'A'
+            : 'B',
+          screen_ab_platform: 'Growthbook',
+          cta_type: 'chat',
+        },
+      });
     },
-    [navigation, selectedAgentIndex]
+    [navigation, personaScreenData, selectedAgentIndex]
   );
 
   const client = useQueryClient();
@@ -448,7 +463,28 @@ const PersonaSelectionScreen = () => {
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [availableCallDuration, handleChatting, navigation, selectedAgentIndex]);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBotV2,
+      eventName: 'Persona Card Clicked',
+      properties: {
+        persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
+        type: 'cta',
+        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+        screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
+          ?.hasFreeCallSeconds
+          ? 'A'
+          : 'B',
+        screen_ab_platform: 'Growthbook',
+        cta_type: 'call',
+      },
+    });
+  }, [
+    availableCallDuration,
+    handleChatting,
+    navigation,
+    personaScreenData,
+    selectedAgentIndex,
+  ]);
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }

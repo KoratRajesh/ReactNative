@@ -8,5 +8,6 @@ type CallTimeEndedProps = {
   infoText: string;
   infoIcon: React.ReactNode;
   personaId: number;
+  hasFreeCallSeconds: boolean;
 };
 export { CallTimeEndedProps };

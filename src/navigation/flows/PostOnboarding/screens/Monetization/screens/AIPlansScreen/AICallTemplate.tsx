@@ -441,7 +441,8 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       return 'Your plan is currently active';
     }
     const subLabel = currentPlan?.productDetails?.label || '';
-    return `Get ${subLabel} plan for ₹${
+    const labelCount = currentPlan?.productDetails?.labelCount || '';
+    return `Get ${labelCount} ${subLabel} plan for ₹${
       currentPlan?.productDetails?.price || ''
     }`;
   }, [index, selectedPlans]);
