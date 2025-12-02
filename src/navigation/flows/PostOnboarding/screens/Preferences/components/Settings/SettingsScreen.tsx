@@ -6,6 +6,7 @@ import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
+  MatchLocationCard,
   MiscSettingsCard,
   PermissionsCard,
 } from './components';
@@ -140,6 +141,10 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       return listener;
     }, [navigation, preferenceData, mutate]);
 
+    const onPressMatchLocation = () => {
+      navigation.navigate('MatchLocationScreen');
+    };
+
     const presentRefSheet = () => {
       referralSheetRef.current?.present();
       AnalyticsManager.logEvent({
@@ -158,7 +163,10 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.innerScrollWrapper}>
-              {/* Match Preferences Card */}
+              {/* Match location Card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <MatchLocationCard onPress={onPressMatchLocation} />
+              </View>
               <Show when={!isUnderage}>
                 <View style={{ paddingHorizontal: 20 }}>
                   <Form

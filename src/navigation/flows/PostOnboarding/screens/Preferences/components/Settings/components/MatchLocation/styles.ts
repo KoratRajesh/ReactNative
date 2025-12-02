@@ -1,0 +1,58 @@
+import { StyleSheet } from 'react-native';
+
+import { borderRadii, colors, dimensions } from '@foundation';
+
+const styles = StyleSheet.create({
+  gradientBg: StyleSheet.absoluteFillObject,
+  headerInfo: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+  },
+  insideWrap: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.md,
+    gap: dimensions[3],
+    padding: dimensions[4],
+  },
+  locationIcon: {
+    aspectRatio: 1,
+    height: dimensions[5],
+  },
+  locationName: { color: colors.primary.yaleBlue },
+  locationWrap: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  matchLocationHeader: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  nudgeText: {
+    color: colors.background.tidalGreen,
+    height: dimensions[8],
+    lineHeight: 14,
+  },
+  nudgeTextWrap: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+    position: 'absolute',
+    top: 20,
+  },
+  nudgeWrapper: {
+    alignItems: 'center',
+    borderBottomLeftRadius: borderRadii.md,
+    borderBottomRightRadius: borderRadii.md,
+    bottom: 0,
+    height: dimensions[11],
+    left: 0,
+    overflow: 'hidden',
+    position: 'absolute',
+    right: 0,
+  },
+  wrapper: {
+    paddingBottom: dimensions[8],
+  },
+});
+
+export default styles;
