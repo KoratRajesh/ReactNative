@@ -98,6 +98,7 @@ if (
 }
 
 const ChatScreen = () => {
+  const selectedStars = useRef(0);
   const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const { data: userData } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
@@ -246,6 +247,15 @@ const ChatScreen = () => {
         }
       }
       havePreviousContext = false;
+      const options: string[] = [];
+      if (availableItems?.itemsAvailable.aiCallSecond === 0) {
+        options.push('get on a call');
+      }
+      if (havePreviousContext) {
+        options.push('resume call');
+      } else {
+        options.push('call');
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.AIBotV2,
         eventName: 'Chat Screen Opened',
@@ -254,12 +264,7 @@ const ChatScreen = () => {
           persona_id: selectedAgent?.personaId ?? '',
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
-          options:
-            availableItems?.itemsAvailable.aiCallSecond === 0
-              ? 'get on a call'
-              : havePreviousContext
-              ? 'resume call'
-              : 'call',
+          options: options,
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
@@ -368,12 +373,16 @@ const ChatScreen = () => {
             screen_ab_exp_name: 'ai_companion_monetisation_experiment',
             screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
             screen_ab_platform: 'Growthbook',
+            remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
+            balance_unit: 'seconds',
+            selected_stars: selectedStars.current,
           },
         });
       }
       feedbackBottomSheetRef.current?.dismiss();
     },
     [
+      availableItems?.itemsAvailable.aiCallSecond,
       chatroomId,
       selectedAgent.hasFreeCallSeconds,
       selectedAgent?.personaId,
@@ -407,6 +416,7 @@ const ChatScreen = () => {
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
+          options: selectedStars.current,
         },
       });
     },
@@ -937,7 +947,8 @@ const ChatScreen = () => {
           onDismiss={() => {
             setCallFeedbackModalVisible(false);
           }}
-          onSubmit={({ like }) => {
+          onSubmit={({ like, stars }) => {
+            selectedStars.current = stars;
             setCallFeedbackModalVisible(false);
             if (like) {
               AnalyticsManager.logEvent({
@@ -950,6 +961,7 @@ const ChatScreen = () => {
                     ? 'A'
                     : 'B',
                   screen_ab_platform: 'Growthbook',
+                  option: selectedStars.current,
                 },
               });
               sendCallFeedbackMutation({
@@ -1391,9 +1403,7 @@ const FooterComponent = React.memo(
                     handleCalling();
                     AnalyticsManager.logEvent({
                       eventType: EventEnum.AIBotV2,
-                      eventName: havePreviousContext
-                        ? 'Call Continued'
-                        : 'Chat Screen Quick Action Button',
+                      eventName: 'Chat Screen Quick Action Button',
                       properties: {
                         persona_id: selectedAgent?.personaId ?? '',
                         chatroom_id: chatroomId ?? '',

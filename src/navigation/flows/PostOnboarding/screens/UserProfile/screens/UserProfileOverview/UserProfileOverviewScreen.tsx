@@ -678,6 +678,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           ai_for_profile_nudge,
           is_ai_for_profile_visible:
             !isAiProfileLifetime && aiProfileAssistantAvailable,
+          remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
+          balance_unit: 'seconds',
         },
       });
     }
@@ -687,6 +689,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     isAiProfileLifetime,
     offerType,
     aiProfileAssistantAvailable,
+    availableItems?.itemsAvailable.aiCallSecond,
   ]);
 
   const showDiscountOfferCard =
