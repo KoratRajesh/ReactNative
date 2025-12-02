@@ -133,7 +133,7 @@ const AISearchScreen = ({ navigation }) => {
 
   const { data: searchData, isFetching } = useSchmoozedYouAISearch({
     query: searchTerm,
-    enabled: searchTerm.length > 3 && !initialSearchView,
+    enabled: searchTerm.length >= 3 && !initialSearchView,
     onError: () => {
       const aiSearchResults = searchData?.sy_matches ?? [];
       if (aiSearchResults?.length === 0) {
