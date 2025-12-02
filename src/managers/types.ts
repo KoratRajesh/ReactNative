@@ -371,4 +371,9 @@ export enum EventEnum {
   KEYBOARD_VISIBILITY = 'keyboard visibility',
 
   AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
+
+  AISearchScreen = 'AI Search Screen',
+  AISearchResult = 'AI Search Result',
+  NoSearchResultsBottomSheet = 'No Search Results Bottom Sheet',
+  AISearchHistory = 'AI Search History',
 }

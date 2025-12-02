@@ -930,6 +930,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                             <PokeHeader
                               source="schmoozed-you"
                               u2_pokes_count={u2_pokes_count}
+                              is_ai_match_search_eligible={
+                                hasMatches ? user?.gender === 'Female' : false
+                              }
                               onPress={onPokeHeaderPress}
                             />
                           )}
@@ -1122,6 +1125,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     'true'
                   );
                   navigation.navigate('AISchmoozedYouSearch');
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.SchmoozedYouScreen,
+                    eventName: 'Search CTA Clicked',
+                    properties: {
+                      u2_pokes: u2_pokes_count,
+                      pokeProfiles: pokeProfiles?.length,
+                      syProfiles: syGrid.reduce(
+                        (acc, curr) => acc + (curr?.data?.length || 0),
+                        0
+                      ),
+                    },
+                  });
                 }}
               >
                 <View
@@ -1250,10 +1265,12 @@ export const PokeHeader = React.memo(
     onPress,
     source,
     u2_pokes_count,
+    is_ai_match_search_eligible,
   }: {
     onPress: () => void;
     source?: 'meme-swipe' | 'schmoozed-you';
     u2_pokes_count: number;
+    is_ai_match_search_eligible: boolean;
   }) => {
     const { data: pokeProfilesData } = useToPokeProfiles();
     const { sections: syGrid } = useCalculateSyGrid();
@@ -1323,13 +1340,19 @@ export const PokeHeader = React.memo(
         properties: {
           u2_pokes: u2_pokes_count,
           pokeProfiles: pokeProfiles?.length,
+          is_ai_match_search_eligible: is_ai_match_search_eligible,
           syProfiles: syGrid.reduce(
             (acc, curr) => acc + (curr?.data?.length || 0),
             0
           ),
         },
       });
-    }, [pokeProfiles?.length, syGrid, u2_pokes_count]);
+    }, [
+      is_ai_match_search_eligible,
+      pokeProfiles?.length,
+      syGrid,
+      u2_pokes_count,
+    ]);
     const firstUserName = useMemo(() => {
       if (!profiles?.length) return '';
       return profiles[0].otherUserProfile?.firstName ?? '';

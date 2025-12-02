@@ -22,6 +22,7 @@ import {
   useSchmoozedYouAISearch,
   useSchmoozedYouMatchesV2,
   useSubmitAiSearchFeedbackMutation,
+  useToPokeProfiles,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
@@ -47,6 +48,7 @@ import { TextInput } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
+import { useCalculateSyGrid } from '../../hooks';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
 const AISearchScreen = ({ navigation }) => {
@@ -55,6 +57,15 @@ const AISearchScreen = ({ navigation }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [initialSearchView, setInitialSearchView] = useState(true);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const { sections: syGrid } = useCalculateSyGrid();
+  const u2_pokes_count = useMemo(() => {
+    return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
+  }, [syGrid]);
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     return (
       JSON.parse(
@@ -83,8 +94,8 @@ const AISearchScreen = ({ navigation }) => {
               : 'Liked';
 
           AnalyticsManager.logEvent({
-            eventType: EventEnum.MatchesTab,
-            eventName: 'Match card',
+            eventType: EventEnum.AISearchResult,
+            eventName: 'Profile Clicked',
             properties: {
               index_of_match: index,
               screen: 'SchmoozedYou',
@@ -139,6 +150,20 @@ const AISearchScreen = ({ navigation }) => {
       if (aiSearchResults?.length === 0) {
         setTimeout(() => {
           noSearchResultsBottomSheetRef.current?.present();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.NoSearchResultsBottomSheet,
+            eventName: 'Appeared',
+            properties: {
+              history_cta_visible: isSearchHistoryAvailable,
+              syProfiles: syGrid.reduce(
+                (acc, curr) => acc + (curr?.data?.length || 0),
+                0
+              ),
+              pokeProfiles: pokeProfiles?.length,
+              search_query: searchTerm,
+              no_of_results: aiSearchResults?.length ?? 0,
+            },
+          });
         }, 1000);
       }
     },
@@ -155,8 +180,43 @@ const AISearchScreen = ({ navigation }) => {
   const handleSearch = (text: string) => {
     setSearchTerm(text);
   };
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AISearchScreen,
+      eventName: 'Search Results Appeared',
+      properties: {
+        no_of_results: searchData?.sy_matches?.length ?? 0,
+        search_query: searchTerm,
+        u2_pokes: u2_pokes_count,
+        pokeProfiles: pokeProfiles?.length,
+        syProfiles: syGrid.reduce(
+          (acc, curr) => acc + (curr?.data?.length || 0),
+          0
+        ),
+      },
+    });
+  }, [
+    searchTerm,
+    u2_pokes_count,
+    pokeProfiles,
+    syGrid,
+    searchData?.sy_matches?.length,
+  ]);
 
   const handleSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AISearchScreen,
+      eventName: 'Search CTA',
+      properties: {
+        search_query: searchTerm,
+        u2_pokes: u2_pokes_count,
+        pokeProfiles: pokeProfiles?.length,
+        syProfiles: syGrid.reduce(
+          (acc, curr) => acc + (curr?.data?.length || 0),
+          0
+        ),
+      },
+    });
     primitiveStorage.set(MetaInfoStorageKeys.AISearchTerm, searchTerm);
     setInitialSearchView(false);
     saveSearchHistory(searchTerm);
@@ -219,12 +279,21 @@ const AISearchScreen = ({ navigation }) => {
         }}
         onPress={() => {
           piAccuracyFeedbackSheetRef.current?.present();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AISearchScreen,
+            eventName: 'Feedback CTA',
+            properties: {
+              search_query: searchTerm,
+              history_cta_visible: isSearchHistoryAvailable,
+              no_of_results: aiSearchResults?.length ?? 0,
+            },
+          });
         }}
       >
         Have feedback?
       </StyledText>
     );
-  }, [searchId]);
+  }, [aiSearchResults?.length, isSearchHistoryAvailable, searchId, searchTerm]);
   const submitCustomFeedback = useCallback(
     (feedback: string) => {
       feedbackSentRef.current.push(searchId || '');
@@ -247,9 +316,44 @@ const AISearchScreen = ({ navigation }) => {
         text1: `Feedback submitted!`,
         text2: 'Thanks for helping us improve',
       });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchScreen,
+        eventName: 'Feedback Submitted',
+        properties: {
+          history_cta_visible: isSearchHistoryAvailable,
+          search_query: searchTerm,
+          no_of_results: aiSearchResults?.length ?? 0,
+        },
+      });
     },
-    [feedbackMutation, searchId]
+    [
+      aiSearchResults?.length,
+      feedbackMutation,
+      isSearchHistoryAvailable,
+      searchId,
+      searchTerm,
+    ]
   );
+
+  useEffect(() => {
+    if (isSearchHistoryAvailable) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchScreen,
+        eventName: 'Appeared',
+        properties: {
+          search_history_count: searchHistory.length,
+          u2_pokes: u2_pokes_count,
+          pokeProfiles: pokeProfiles?.length,
+          syProfiles: syGrid.reduce(
+            (acc, curr) => acc + (curr?.data?.length || 0),
+            0
+          ),
+        },
+      });
+    }
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <ScreenFrame>
       <ImageBackground
@@ -280,6 +384,10 @@ const AISearchScreen = ({ navigation }) => {
                 onPress={() => {
                   if (initialSearchView) {
                     navigation.goBack();
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.AISearchScreen,
+                      eventName: 'close',
+                    });
                     return;
                   }
                   setSearchTerm('');
@@ -307,15 +415,34 @@ const AISearchScreen = ({ navigation }) => {
                   <Pressable
                     hitSlop={16}
                     onPress={() => {
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.AISearchScreen,
+                        eventName: 'History CTA',
+                      });
                       navigation.navigate('AISchmoozedYouSearchHistory', {
                         onSearchWithHistory: (history: string) => {
                           setSearchTerm(history);
                           setTimeout(() => {
                             EventRegister.emit('open_keyboard');
                           }, 500);
+                          AnalyticsManager.logEvent({
+                            eventType: EventEnum.AISearchHistory,
+                            eventName: 'History CTA',
+                            properties: {
+                              query: history,
+                              no_of_queries: searchHistory?.length ?? 0,
+                            },
+                          });
                         },
-                        onDeleteHistory: () => {
-                          // History will be refreshed by the focus event listener when navigating back
+                        onDeleteHistory: (history: string) => {
+                          AnalyticsManager.logEvent({
+                            eventType: EventEnum.AISearchHistory,
+                            eventName: 'History Deleted',
+                            properties: {
+                              no_of_queries: searchHistory?.length ?? 0,
+                              query: history,
+                            },
+                          });
                         },
                       });
                     }}
