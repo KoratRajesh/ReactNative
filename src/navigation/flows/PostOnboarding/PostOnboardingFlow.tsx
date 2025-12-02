@@ -1984,6 +1984,15 @@ const PostOnboardingFlow = () => {
   // const { normalChats } = useFetchMatchTypeChats({});
   // console.log(normalChats);
 
+  // const { refetch: purchaseDropOffTrigger } = usePurchaseDropOffTriggerMutation(
+  //   { product_name: 'two_x_memes', isEnabled: false }
+  // );
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     purchaseDropOffTrigger();
+  //   }, 4500);
+  // }, [purchaseDropOffTrigger]);
+
   useEffect(() => {
     const snapshot = firestore()
       .collection('user-profiles')

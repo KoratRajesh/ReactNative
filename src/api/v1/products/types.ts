@@ -153,6 +153,16 @@ export type FetchOneDayOfferResponse = {
   };
 };
 
+export type DropoffTiggerPayload = {
+  authToken: string;
+  product_name:
+    | 'shortcut_profile'
+    | 'superlike'
+    | 'compliment'
+    | 'two_x_memes'
+    | 'poke';
+};
+
 export type FetchAvailableItemsResponse = {
   success: boolean;
   data: AvailableItemRaw;

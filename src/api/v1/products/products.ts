@@ -4,6 +4,7 @@ import {
   BaseFetchPayload,
   BaseSuccessResponse,
   CancelSubscriptionPayload,
+  DropoffTiggerPayload,
   FetchAvailableItemsResponse,
   FetchConsumedAIProductsResponse,
   FetchFlowProductsRawResponse,
@@ -24,6 +25,7 @@ import {
   transformFlowProducts,
   transformOfferLimits,
 } from './utils';
+import { BaseResponse } from '../auth/types';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
@@ -248,6 +250,21 @@ const getBoostOfferOneDay = async ({ authToken }: { authToken: string }) => {
   return transformFlowProducts(data.data);
 };
 
+const getPurchaseDropOffTrigger = async ({
+  authToken,
+  product_name,
+}: DropoffTiggerPayload) => {
+  const data = await fetcher<BaseResponse>(
+    `${PATH_PREFIX}/purchase-drop-off/trigger/${product_name}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return data;
+};
+
 export {
   getBoostOfferOneDay,
   cancelSubscription,
@@ -259,4 +276,5 @@ export {
   fetchFlowProducts,
   postpurchaseDropOff,
   postResetRenewalOffer,
+  getPurchaseDropOffTrigger,
 };

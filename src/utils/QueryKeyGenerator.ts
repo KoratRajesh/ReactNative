@@ -247,6 +247,7 @@ const QueryKeyGenerator = {
   MatchTypeBasedChats: () => ['match', 'type', 'based', 'chats'],
   OtherUserReplyOnProfile: () => ['other', 'user', 'reply', 'profile'],
   DeeplinkInfo: () => ['deeplink', 'info'],
+  DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
 } as const;
 
 export default QueryKeyGenerator;
