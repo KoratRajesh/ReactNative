@@ -156,7 +156,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       checkForRefetch();
     },
   });
-  console.log('>>isFromAiSearch', isFromAiSearch);
   const checkSchmoozeNudge = useCallback(
     (list: Record<string, number>) => {
       const userId = route?.params?.item?.otherUserProfile?.userId;
