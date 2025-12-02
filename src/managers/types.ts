@@ -373,4 +373,5 @@ export enum EventEnum {
   //Drop Off Offer
   DropOffOffer = 'Drop Off Offer',
   DropOffOfferScreen = 'Drop Off Offer Screen ',
+  AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
 }

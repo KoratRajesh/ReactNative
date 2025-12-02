@@ -23,6 +23,8 @@ export const transformFlowDetailItems = (
       headerText: item.template_details.header_text,
       otherMeta: {
         itemSelectorText: item.template_details?.other_meta?.item_selector_text,
+        itemDescriptionText:
+          item.template_details?.other_meta?.item_description_text,
         footerMeta: item.template_details?.other_meta?.footer_meta
           ? {
               text: item.template_details?.other_meta?.footer_meta.text,

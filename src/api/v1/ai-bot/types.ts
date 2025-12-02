@@ -72,6 +72,7 @@ export type PersonaRaw = {
     voice_agent_id: string;
   };
   message_suggestions: string[];
+  has_free_call_seconds: boolean;
 };
 
 export type GetPersonasResponse = CamelCasedPropertiesDeep<

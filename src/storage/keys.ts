@@ -102,4 +102,6 @@ export enum MetaInfoStorageKeys {
   //
   AbandonedCartOffersMeta = 'meta.AbandonedCartOffersMeta',
   CallConversationId = 'meta.CallConversationId',
+  PreviousConversationKey = 'meta.previousConversationKey',
+  LastAiCallDuration = 'meta.lastAiCallDuration',
 }

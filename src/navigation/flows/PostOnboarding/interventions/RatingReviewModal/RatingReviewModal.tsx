@@ -1,10 +1,18 @@
-import { View, Pressable } from 'react-native';
-
-import FastImage from '@d11/react-native-fast-image';
+import * as Haptics from 'expo-haptics';
+import { Platform, Pressable, View } from 'react-native';
 import InAppReview from 'react-native-in-app-review';
-import { BaseButton, Chip, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useState } from 'react';
+import {
+  Chip,
+  PrimaryButton,
+  RatingStar1Icon,
+  RatingStar2Icon,
+  RatingStar3Icon,
+  RatingStar4Icon,
+  RatingStar5Icon,
+  StyledText,
+} from '@components';
+import { colors } from '@foundation';
+import { useEffect, useState } from 'react';
 import {
   useFetchInitData,
   useInitDataMutation,
@@ -15,6 +23,20 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
+import styles from './styles';
+import { StarIconComponent } from './types';
+import Animated, {
+  useSharedValue,
+  withTiming,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
+import FastImage from '@d11/react-native-fast-image';
+import { Linking } from 'react-native';
+import Toast from 'react-native-toast-message';
+
+// Stable animation configs to avoid reduceMotion warning
+const OPACITY_ANIMATION_CONFIG = { duration: 250 };
+const TRANSLATE_Y_ANIMATION_CONFIG = { duration: 300 };
 
 const RatingReviewModal = ({
   onDismiss,
@@ -23,10 +45,8 @@ const RatingReviewModal = ({
   onDismiss: () => void;
   onSelectedOther: (reason: string) => void;
 }) => {
-  const [yesSelected, setYesSelected] = useState(false);
-  const [noSelected, setNoSelected] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
-
+  const [showRateSchmooze, setShowRateSchmooze] = useState(false);
   const [selectedReason, setSelectedReason] = useState<string>('');
 
   const { mutate } = useRatingReviewMutation({});
@@ -42,7 +62,6 @@ const RatingReviewModal = ({
 
   const renderedOptions = reasons?.map((reason) => {
     const isSelected = selectedReason === reason;
-
     const toggleReason = (isSelected) => {
       if (isSelected) {
         setSelectedReason(reason);
@@ -50,16 +69,25 @@ const RatingReviewModal = ({
         setSelectedReason('');
       }
     };
-
     return (
       <Chip
         key={reason}
         isSelected={isSelected}
         label={reason}
+        selectedTextColor={colors.greenShades.gShadesGreen_3}
         onChange={toggleReason}
       />
     );
   });
+
+  const onRateSchmooze = () => {
+    Linking.openURL(
+      Platform.OS === 'ios'
+        ? 'https://apps.apple.com/app/id1551217274?action=write-review'
+        : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'
+    );
+    onDismiss();
+  };
 
   const onSubmit = () => {
     AnalyticsManager.logEvent({
@@ -79,181 +107,172 @@ const RatingReviewModal = ({
         reason: selectedReason,
         status: 'NO',
       });
+      Toast.show({
+        type: 'successToast',
+        text1: 'Feedback received! we’re on it.',
+      });
       onDismiss();
     }
   };
 
-  const onPressYes = () => {
+  const onPressYes = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AppReview,
       eventName: 'Like button pressed',
     });
-    if (!yesSelected) {
-      setNoSelected(false);
-      setShowMoreOptions(false);
-      mutate({
-        status: 'YES',
-      });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.AppReviewFeedback,
-        eventName: 'Appeared',
-      });
-
-      const yayPressed = primitiveStorage.getBoolean(
-        MetaInfoStorageKeys.YayPressedRecently
+    setShowMoreOptions(false);
+    mutate({
+      status: 'YES',
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AppReviewFeedback,
+      eventName: 'Appeared',
+    });
+    const yayPressed = primitiveStorage.getBoolean(
+      MetaInfoStorageKeys.YayPressedRecently
+    );
+    mutateAsync({ appKilledAfterYay: true });
+    client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          appKilledAfterYay: true,
+        },
+      };
+    });
+    if (!yayPressed) {
+      primitiveStorage.set(MetaInfoStorageKeys.YayPressedRecently, true);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.YayPressTime,
+        new Date().toString()
       );
-      mutateAsync({ appKilledAfterYay: true });
-      client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
-        return {
-          ...data,
-          userAppConfig: {
-            ...data.userAppConfig,
-            appKilledAfterYay: true,
-          },
-        };
-      });
-      if (!yayPressed) {
-        primitiveStorage.set(MetaInfoStorageKeys.YayPressedRecently, true);
-        primitiveStorage.set(
-          MetaInfoStorageKeys.YayPressTime,
-          new Date().toString()
-        );
-      }
-
-      InAppReview.RequestInAppReview()
-        .then(() => {
+    }
+    // Check if in-app review is available
+    const isAvailable = InAppReview.isAvailable();
+    if (isAvailable) {
+      try {
+        // Attempt to show in-app review
+        const isOpen = await InAppReview.RequestInAppReview();
+        // If successful, dismiss after a short delay
+        if (isOpen) {
           setTimeout(() => {
             onDismiss();
-          }, 1000);
-        })
-        .catch((error) => {
-          //we continue our app flow.
-          // we have some error could happen while lanuching InAppReview,
-          // Check table for errors and code number that can return in catch.
-          console.log(error);
-        });
-    }
-
-    setYesSelected(!yesSelected);
-  };
-
-  const onPressNo = () => {
-    if (!noSelected) {
-      setShowMoreOptions(true);
+          }, 700);
+        } else {
+          setShowRateSchmooze(true);
+        }
+      } catch (error) {
+        // If in-app review fails, show fallback
+        console.log('InAppReview error:', error);
+        setShowRateSchmooze(true);
+      }
     } else {
-      setShowMoreOptions(false);
+      // If in-app review is not available (debug build, unsupported device, etc.)
+      console.log('InAppReview not available, showing fallback');
+      setShowRateSchmooze(true);
     }
-    setNoSelected(!noSelected);
   };
 
-  return (
-    <View
-      style={{
-        gap: dimensions[3],
-        padding: dimensions[5],
-        alignContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      <StyledText variant="h3">Having fun Schmoozing?</StyledText>
-      <StyledText variant="b2-m">Tell us how you feel</StyledText>
-      <View
-        style={{
-          flexDirection: 'row',
-          gap: dimensions[3],
+  const [rating, setRating] = useState(0);
+  const opacity = useSharedValue(0);
+  const translateY = useSharedValue(10);
+
+  useEffect(() => {
+    opacity.value = withTiming(
+      showMoreOptions ? 1 : 0,
+      OPACITY_ANIMATION_CONFIG
+    );
+    translateY.value = withTiming(
+      showMoreOptions ? 0 : 10,
+      TRANSLATE_Y_ANIMATION_CONFIG
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showMoreOptions]);
+
+  const renderStar = (index: number, IconComponent: StarIconComponent) => {
+    const isSelected = rating >= index;
+    return (
+      <Pressable
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          setRating(index);
+          setTimeout(() => {
+            if (index < 4) {
+              setShowMoreOptions(true);
+            } else {
+              onPressYes();
+            }
+          }, 100);
         }}
       >
-        <View
-          style={{
-            gap: dimensions[2],
+        <IconComponent isSelected={isSelected} />
+      </Pressable>
+    );
+  };
 
-            alignItems: 'center',
-          }}
-        >
-          <Pressable
-            style={{
-              height: 124,
-              width: 124,
-              borderRadius: 20,
-            }}
-            onPress={onPressNo}
-          >
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: opacity.value,
+      transform: [
+        {
+          translateY: translateY.value,
+        },
+      ],
+    };
+  });
+
+  return (
+    <View>
+      {showRateSchmooze ? (
+        <View style={styles.wrapper}>
+          <View style={styles.rateSchmoozeWrap}>
             <FastImage
-              resizeMode="contain"
-              style={{ flex: 1 }}
-              source={
-                noSelected
-                  ? require('@images/interventions/nay-selected.webp')
-                  : require('@images/interventions/nay.webp')
-              }
+              source={require('@images/delete-screen/rating-illustration.webp')}
+              style={styles.ratingIll}
             />
-          </Pressable>
-          <StyledText>Nay</StyledText>
-        </View>
-        <View
-          style={{
-            gap: dimensions[2],
-            alignItems: 'center',
-          }}
-        >
-          <Pressable
-            style={{
-              height: 124,
-              width: 124,
-              borderRadius: 20,
-            }}
-            onPress={onPressYes}
-          >
-            <FastImage
-              resizeMode="contain"
-              style={{ flex: 1 }}
-              source={
-                yesSelected
-                  ? require('@images/interventions/yay-selected.webp')
-                  : require('@images/interventions/yay.webp')
-              }
-            />
-          </Pressable>
-          <StyledText>Yay</StyledText>
-        </View>
-      </View>
-      <Show when={showMoreOptions}>
-        <View
-          style={{
-            width: '100%',
-            gap: dimensions[3],
-          }}
-        >
-          <View
-            style={{
-              width: '100%',
-              height: 1.2,
-              backgroundColor: colors.monoVariants.chillGrey_3,
-            }}
-          />
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: dimensions[4],
-            }}
-          >
-            {renderedOptions}
-          </View>
-          <View
-            style={{
-              width: '100%',
-            }}
-          >
-            <BaseButton
-              isDisabled={selectedReason === ''}
-              label="Submit"
-              size="lg"
-              onPress={onSubmit}
-            />
+            <View style={styles.rateSchmooze}>
+              <StyledText style={styles.thanks} variant="h3">
+                Thanks for your feedback!
+              </StyledText>
+              <StyledText style={styles.onyxText}>
+                {`Glad to know you love us back. Show some love on ${
+                  Platform.OS === 'ios' ? 'AppStore' : 'Playstore'
+                }  and let others find us too!`}
+              </StyledText>
+            </View>
+            <PrimaryButton label="Rate schmooze" onPress={onRateSchmooze} />
           </View>
         </View>
-      </Show>
+      ) : showMoreOptions ? (
+        <View style={styles.wrapper}>
+          <View style={styles.moreOptions}>
+            <StyledText variant="h4">What didn’t work for you?</StyledText>
+            <View style={styles.optionsWrap}>{renderedOptions}</View>
+            <Animated.View style={animatedStyle}>
+              <PrimaryButton
+                isDisabled={selectedReason === ''}
+                label="Submit"
+                onPress={onSubmit}
+              />
+            </Animated.View>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.wrapper}>
+          <StyledText variant="h3">Having fun Schmoozing?</StyledText>
+          <StyledText variant="b2-m">
+            Tap a star and tell us how you feel
+          </StyledText>
+          <View style={styles.starsWrap}>
+            {renderStar(1, RatingStar1Icon)}
+            {renderStar(2, RatingStar2Icon)}
+            {renderStar(3, RatingStar3Icon)}
+            {renderStar(4, RatingStar4Icon)}
+            {renderStar(5, RatingStar5Icon)}
+          </View>
+        </View>
+      )}
     </View>
   );
 };

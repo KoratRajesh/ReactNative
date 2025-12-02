@@ -126,3 +126,9 @@ export { default as ExitIcon } from './ExitIcon';
 export { default as GalleryIcon } from './Gallery';
 export { default as CameraIcon } from './Camera';
 export * from './utils';
+
+export { default as RatingStar1Icon } from './RatingStar1Icon';
+export { default as RatingStar2Icon } from './RatingStar2Icon';
+export { default as RatingStar3Icon } from './RatingStar3Icon';
+export { default as RatingStar4Icon } from './RatingStar4Icon';
+export { default as RatingStar5Icon } from './RatingStar5Icon';

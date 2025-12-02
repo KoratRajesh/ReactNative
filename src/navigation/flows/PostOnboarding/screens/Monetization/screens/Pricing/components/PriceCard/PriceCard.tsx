@@ -195,7 +195,14 @@ const PriceCard = ({
           >
             <View style={{ flexDirection: 'row' }}>
               <StyledText style={{ textAlign: 'center' }}>
-                <Show when={!!isOfferActive}>
+                <Show
+                  when={
+                    ((!!isOfferActive && getofferItems()?.price) ||
+                      priceToRender) !==
+                    (getofferItems()?.priceBeforeDiscount ||
+                      discountedPriceToRender)
+                  }
+                >
                   <Show
                     when={
                       !String(
@@ -209,7 +216,14 @@ const PriceCard = ({
                     </StyledText>
                   </Show>
                 </Show>
-                <Show when={!!isOfferActive}>
+                <Show
+                  when={
+                    ((!!isOfferActive && getofferItems()?.price) ||
+                      priceToRender) !==
+                    (getofferItems()?.priceBeforeDiscount ||
+                      discountedPriceToRender)
+                  }
+                >
                   <StyledText style={styles.originalPrice} variant="b2">
                     {isOfferActive
                       ? getofferItems()?.priceBeforeDiscount ||

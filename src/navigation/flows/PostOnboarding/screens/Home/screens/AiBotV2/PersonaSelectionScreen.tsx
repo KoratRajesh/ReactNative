@@ -7,21 +7,10 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  Image,
-  LayoutAnimation,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import { Path, Svg } from 'react-native-svg';
 import React, {
   useCallback,
   useEffect,
@@ -29,21 +18,39 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { colors, dimensions } from '@foundation';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {
+  Animated,
+  Dimensions,
+  Image,
+  LayoutAnimation,
+  Modal,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Path, Svg } from 'react-native-svg';
 
-import { AIBotV2StackParamList } from './types';
-import { BlurView } from 'expo-blur';
-import FastImage from '@d11/react-native-fast-image';
-import { LoaderModal } from '../../components';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Persona } from '@api/v1/ai-bot/types';
-import { RECENTLY_CALLED_KEY } from './constants';
-import firestore from '@react-native-firebase/firestore';
-import { primitiveStorage } from '@storage';
-import { styles } from './styles';
+import FastImage from '@d11/react-native-fast-image';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
-import { useUserDetailsQuery } from '@hooks';
+import useDeeplinkDataQuery, {
+  DeeplinkQueryData,
+} from '@hooks/useDeeplinkData';
+import { useQueryClient } from '@providers';
+import firestore from '@react-native-firebase/firestore';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { primitiveStorage } from '@storage';
+import { QueryKeyGenerator } from '@utils';
+import { BlurView } from 'expo-blur';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import { LoaderModal } from '../../components';
+import { RECENTLY_CALLED_KEY } from './constants';
+import { styles } from './styles';
+import { AIBotV2StackParamList } from './types';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -85,7 +92,14 @@ const PersonaSelectionScreen = () => {
   const [allChatrooms, setAllChatrooms] = useState<AICompanionChatroom[]>([]);
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const textOpacityAnim = useRef(new Animated.Value(1)).current;
-
+  const { data: availableItems } = useFetchAvailableItems({});
+  const availableCallDuration =
+    availableItems?.itemsAvailable?.aiCallSecond ?? 0;
+  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
+    null
+  );
+  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] =
+    useState<boolean>(false);
   // Fetch and listen to all chatrooms
   useEffect(() => {
     if (!userData?.userId || personaScreenData.length === 0) {
@@ -150,6 +164,7 @@ const PersonaSelectionScreen = () => {
     );
   }, [displayTextIndex]);
   useEffect(() => {
+    if (isChangeByDeeplink.current) return;
     setTimeout(() => {
       carouselRef.current?.scrollTo({ index: 2, animated: true });
     }, 1000);
@@ -243,6 +258,12 @@ const PersonaSelectionScreen = () => {
             properties: {
               persona_id: item.personaId,
               type: 'card',
+              screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+              screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
+                ?.hasFreeCallSeconds
+                ? 'A'
+                : 'B',
+              screen_ab_platform: 'Growthbook',
             },
           });
         }}
@@ -355,12 +376,79 @@ const PersonaSelectionScreen = () => {
     },
     [navigation, selectedAgentIndex]
   );
+
+  const client = useQueryClient();
+  const isChangeByDeeplink = useRef(false);
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  useEffect(() => {
+    const personaId = deeplinkData?.personaId;
+    if (personaId && personaScreenData.length > 0 && !isLoadingPersonas) {
+      const index = personaScreenData.findIndex(
+        (p) => p.personaId == personaId
+      );
+      if (index !== -1) {
+        isChangeByDeeplink.current = true;
+        setTimeout(() => {
+          setSelectedAgentIndex(index);
+          setDisplayTextIndex(index);
+          textOpacityAnim.setValue(1);
+          carouselRef.current?.scrollTo({ index, animated: false });
+          setTimeout(() => {
+            navigation.navigate('ChatScreen', {
+              chatroomId: '',
+              selectedAgentIndex: index,
+            });
+          }, 100);
+        }, 300);
+        // Clear the deeplink data
+        client.setQueryData(
+          QueryKeyGenerator.DeeplinkInfo(),
+          (data: DeeplinkQueryData) => {
+            return {
+              ...data,
+              personaId: undefined,
+            };
+          }
+        );
+      }
+    }
+  }, [
+    client,
+    deeplinkData?.personaId,
+    handleChatting,
+    isLoadingPersonas,
+    navigation,
+    personaScreenData,
+    textOpacityAnim,
+  ]);
+
   const handleCalling = useCallback(() => {
+    if (availableCallDuration <= 0) {
+      navigation.navigate('Monetization', {
+        screen: 'AICallTemplateScreen',
+        params: {
+          groupType: 'AI_CALL_SECOND',
+          isSwipeable: false,
+          onSuccess: (
+            type: string,
+            label: string,
+            didBuyAnything?: boolean
+          ) => {
+            if (didBuyAnything) {
+              setPaymentSuccessLabel(label);
+              setIsPaymentSuccessVisible(true);
+            }
+          },
+          source: 'AI Bot Chat Screen',
+        },
+      });
+      return;
+    }
     handleChatting();
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-  }, [handleChatting, navigation, selectedAgentIndex]);
+  }, [availableCallDuration, handleChatting, navigation, selectedAgentIndex]);
   if (isLoadingPersonas) {
     return <LoaderModal />;
   }
@@ -389,6 +477,14 @@ const PersonaSelectionScreen = () => {
                         eventName: 'Select Persona',
                         properties: {
                           persona_id: data.personaId,
+                          screen_ab_exp_name:
+                            'ai_companion_monetisation_experiment',
+                          screen_ab_exp_variant: personaScreenData?.[
+                            selectedAgentIndex
+                          ]?.hasFreeCallSeconds
+                            ? 'A'
+                            : 'B',
+                          screen_ab_platform: 'Growthbook',
                         },
                       });
                     }}
@@ -523,6 +619,37 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
       </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={'AI_CALL_SECOND'}
+          message={`Have a great conversation with your favourite AI companion.`}
+          title={
+            paymentSuccessLabel ||
+            (() => {
+              const minutes = Math.floor(availableCallDuration / 60);
+              const seconds = availableCallDuration % 60;
+              const formattedTime = `${String(minutes).padStart(
+                2,
+                '0'
+              )}:${String(seconds).padStart(2, '0')}`;
+              const minText = minutes > 1 ? 'mins' : 'min';
+              return `You recharged for ${formattedTime} ${minText}`;
+            })()
+          }
+          onClose={() => {
+            setIsPaymentSuccessVisible(false);
+            handleChatting();
+            navigation.navigate('CallScreen', {
+              selectedAgentIndex: selectedAgentIndex,
+            });
+          }}
+        />
+      </Modal>
     </View>
   );
 };

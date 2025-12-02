@@ -1,5 +1,5 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { PurchasableGroupTypes } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
@@ -27,6 +27,7 @@ export type AvailableItemRaw = {
     boost_profile: number;
     ai_profile_assistant?: number;
     boost_profile_1_day: number;
+    ai_call_second?: number;
   };
   items_available?: {
     superlike: number;
@@ -48,6 +49,7 @@ export type AvailableItemRaw = {
     boost_profile: number;
     ai_profile_assistant?: number;
     boost_profile_1_day: number;
+    ai_call_second?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -88,6 +90,7 @@ export type AvailableItems = {
     rematch: number;
     boostProfile: number;
     boostProfile1Day: number;
+    aiCallSecond: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -108,6 +111,7 @@ export type AvailableItems = {
     rematch: number;
     boostProfile: number;
     boostProfile1Day: number;
+    aiCallSecond: number;
   };
   premiumDetails: {
     validityType: string;
@@ -290,6 +294,7 @@ export type TemplateDetailsRaw = {
     offer_sticker?: string;
     highlighted_words?: string[];
     item_selector_text?: string;
+    item_description_text?: string;
     footer_meta?: {
       text: string;
       highlighted_words: string[];

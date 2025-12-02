@@ -27,6 +27,11 @@ import {
 import { type InterventionQueryData } from './useInterventionData';
 import { Adjust } from 'react-native-adjust';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import {
+  DeeplinkQueryData,
+  DeeplinkScreenNames,
+  isValidDeeplinkScreen,
+} from './useDeeplinkData';
 
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 
@@ -66,6 +71,8 @@ const useInit = () => {
         const adgroup = params.get('adj_adgroup');
         const label = params.get('adj_label');
         const creative = params.get('adj_creative');
+        const screen = params.get('screen');
+        const aibot = params.get('aibot');
         Adjust.getAdid(async (id) => {
           adjustAppOpenMutate({
             trackingData: {
@@ -79,9 +86,21 @@ const useInit = () => {
             platformName: Platform.OS,
           });
         });
+        queryClient.setQueryData(
+          QueryKeyGenerator.DeeplinkInfo(),
+          (data?: DeeplinkQueryData) => ({
+            ...(data ?? {}),
+            screen: isValidDeeplinkScreen(screen ?? '')
+              ? (screen as DeeplinkScreenNames)
+              : 'meme',
+            url,
+            navigated: false,
+            personaId: aibot ? parseInt(aibot) : undefined,
+          })
+        );
       }
     },
-    [adjustAppOpenMutate]
+    [adjustAppOpenMutate, queryClient]
   );
 
   useEffect(() => {
