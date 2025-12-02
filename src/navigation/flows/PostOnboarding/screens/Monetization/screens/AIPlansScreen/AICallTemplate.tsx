@@ -145,9 +145,11 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       purchaseProducts.filter(
         (item) => item?.productDetails[0]?.groupType === currentGroupType
       )?.[0] ?? null;
-    return info?.abExperiment;
-  }, [currentGroupType, purchaseProducts]);
-
+    return (
+      info?.abExperiment ||
+      products?.data?.flowDetails?.[ProductFlow.AICallSecond]?.[0]?.abExperiment
+    );
+  }, [currentGroupType, purchaseProducts, products?.data?.flowDetails]);
   const logScreenEvents = useCallback(
     (
       eventType: EventEnum,
