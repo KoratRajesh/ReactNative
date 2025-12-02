@@ -1,13 +1,13 @@
+import { fetchAvailableItems, sendPoke } from '@api';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-import { fetchAvailableItems, sendPoke } from '@api';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
 import useToPokeProfiles, {
   ToPokeProfilesQueryData,
 } from './useToPokeProfiles';
@@ -93,6 +93,7 @@ const useSendPoke = ({
       }
 
       // queryClient.setQueryData(queryKey, filterList);
+      //this is very bad practice todo amir migrate it
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
@@ -158,6 +159,10 @@ const useSendPoke = ({
               data.itemsAllocated?.poke >= 0
                 ? data.itemsAllocated?.poke
                 : oldData.itemsAllocated?.poke,
+            aiCallSecond:
+              data.itemsAllocated?.aiCallSecond >= 0
+                ? data.itemsAllocated?.aiCallSecond
+                : oldData.itemsAllocated?.aiCallSecond,
           };
           const itemsAvailable = {
             shortcutProfile:
@@ -220,6 +225,10 @@ const useSendPoke = ({
               data.itemsAvailable?.poke >= 0
                 ? data.itemsAvailable?.poke
                 : oldData.itemsAvailable?.poke,
+            aiCallSecond:
+              data.itemsAvailable?.aiCallSecond >= 0
+                ? data.itemsAvailable?.aiCallSecond
+                : oldData.itemsAvailable?.aiCallSecond,
           };
           const premiumDetails = {
             availableOn: data.premiumDetails?.availableOn

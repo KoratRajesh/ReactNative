@@ -139,7 +139,7 @@ import {
   primitiveStorage,
 } from '@storage';
 
-import { useQueryClient } from '@providers';
+import { queryClient, useQueryClient } from '@providers';
 import {
   NotificationHandler,
   QueryKeyGenerator,
@@ -158,7 +158,10 @@ import {
   useUpdateSchmoozedYouMatches,
 } from './utils';
 
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import {
+  AvailableItems,
+  FetchFlowProductsResponse,
+} from '@api/v1/products/types';
 import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
@@ -525,6 +528,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.SexualWellnessAiGift,
       ProductFlow.ComboOffer,
       ProductFlow.AiForProfile,
+      ProductFlow.AICallSecond,
     ],
   });
 
@@ -1169,19 +1173,6 @@ const PostOnboardingFlow = () => {
               );
             }
             break;
-          case 'SHOW_RATING_REVIEW_INTERVENTION':
-            {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRatingReviewIntervention: true,
-                  };
-                }
-              );
-            }
-            break;
           case 'SHOW_PAUSE_MODE_INTERVENTION':
             {
               client.setQueryData(
@@ -1207,6 +1198,26 @@ const PostOnboardingFlow = () => {
         'type' in interventionData &&
         'subtype' in interventionData
       ) {
+        if (interventionData.type === 'AI_COMPANION') {
+          const itemsAvailable =
+            interventionData.modal_meta.other_meta?.seconds_available || 0;
+
+          if (itemsAvailable) {
+            queryClient.setQueryData(
+              QueryKeyGenerator.AvailableItems(),
+              (prev: AvailableItems) => {
+                return {
+                  ...prev,
+                  itemsAvailable: {
+                    ...prev.itemsAvailable,
+                    aiCallSecond: itemsAvailable,
+                  },
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+        }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);
@@ -1643,6 +1654,20 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
         } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
           shortcutDropOoffOffer(interventionData);
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'RATING_PROMPT' &&
+          interventionData.subtype === 'RATING_PROMPT'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRatingReviewIntervention: true,
+              };
+            }
+          );
           consumeCurrentIntervention();
         } else {
           consumeCurrentIntervention();
@@ -2765,11 +2790,6 @@ const PostOnboardingFlow = () => {
               is_local: true,
             } as LocalIntervention);
             break;
-          case 'RATING':
-            addIntervention({
-              type: 'SHOW_RATING_REVIEW_INTERVENTION',
-              is_local: true,
-            } as LocalIntervention);
         }
       } else if (message.data['type']) {
         const type = message.data['type'];

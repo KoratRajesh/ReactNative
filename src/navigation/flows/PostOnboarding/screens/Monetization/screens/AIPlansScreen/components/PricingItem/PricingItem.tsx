@@ -1,20 +1,23 @@
-import { View } from 'react-native';
-import { Show, StyledText } from '@components';
-import { colors } from '@foundation';
-import { useMemo } from 'react';
+import {
+  TemplateDetails,
+  TemplateProductsDetails,
+} from '@api/v1/products/types';
+import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { Props } from './types';
-import styles from './styles';
-import { PopularChip, PriceCard } from '../../../Pricing/components';
-import { TemplateProductsDetails } from '@api/v1/products/types';
+import { useCallback, useMemo } from 'react';
+import { Dimensions, ImageBackground, View } from 'react-native';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-
+import { PriceCard } from '../../../Pricing/components';
+import styles from './styles';
+import type { Props } from './types';
 const PricingItem = ({
   skus,
   onSelectPlan,
   selectedState,
   templateDetails,
+  itemSelectorText,
 }: Props) => {
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
@@ -42,11 +45,6 @@ const PricingItem = ({
             );
           }}
         />
-        <Show when={item.isPopular}>
-          <View style={styles.popularWrapper}>
-            <PopularChip />
-          </View>
-        </Show>
       </View>
     );
   });
@@ -86,23 +84,64 @@ const PricingItem = ({
       </View>
     );
   };
-
+  const renderPurchaseFlowHeader = useCallback(
+    (templateDetails: TemplateDetails) => {
+      return (
+        <ImageBackground
+          resizeMode="cover"
+          imageStyle={{
+            borderRadius: borderRadii.md,
+          }}
+          source={{
+            uri: skus[0].itemDescUrl ?? '',
+          }}
+          style={{
+            borderRadius: borderRadii.md,
+            width: Dimensions.get('window').width - 40,
+            paddingBottom: dimensions[8],
+            aspectRatio: 1.2,
+            alignSelf: 'center',
+          }}
+        >
+          <StyledText
+            variant="h4"
+            style={{
+              textAlign: 'center',
+              color: colors.background.white,
+              position: 'absolute',
+              bottom: dimensions[5],
+              marginHorizontal: dimensions[4],
+            }}
+          >
+            {templateDetails?.otherMeta?.itemDescriptionText}
+          </StyledText>
+        </ImageBackground>
+      );
+    },
+    [skus]
+  );
   return (
     <ScrollView contentContainerStyle={styles.aiPlanInfoWrap}>
-      <FlatList
-        contentContainerStyle={styles.aiHeaderInfoWrap}
-        data={productsInfo}
-        keyExtractor={(item) => item.productName}
-        renderItem={renderItem}
-        scrollEnabled={false}
-      />
+      {templateDetails.templateId === 'AI_COMPANION_TEMPLATE' ? (
+        renderPurchaseFlowHeader(templateDetails)
+      ) : (
+        <FlatList
+          contentContainerStyle={styles.aiHeaderInfoWrap}
+          data={productsInfo}
+          keyExtractor={(item) => item.productName}
+          renderItem={renderItem}
+          scrollEnabled={false}
+        />
+      )}
       <View style={styles.sepratorWrap}>
         <View style={styles.planTitleWrap}>
           <FastImage
             source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
             style={styles.heartDivider}
           />
-          <StyledText style={styles.planText}>Plan</StyledText>
+          <StyledText style={styles.planText}>
+            {itemSelectorText || 'Plan'}
+          </StyledText>
           <FastImage
             source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
             style={styles.heartDivider}

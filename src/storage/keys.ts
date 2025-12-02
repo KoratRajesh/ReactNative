@@ -104,4 +104,6 @@ export enum MetaInfoStorageKeys {
 
   SchmoozeYouSearchKey = 'meta.schmoozeYouSearchKey',
   AISearchHistory = 'meta.aiSearchHistory',
+  PreviousConversationKey = 'meta.previousConversationKey',
+  LastAiCallDuration = 'meta.lastAiCallDuration',
 }

@@ -252,6 +252,7 @@ const QueryKeyGenerator = {
     'results',
     searchTerm,
   ],
+  DeeplinkInfo: () => ['deeplink', 'info'],
 } as const;
 
 export default QueryKeyGenerator;

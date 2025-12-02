@@ -1,10 +1,4 @@
-import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
-import {
-  Logger,
-  QueryKeyGenerator,
-  retryCondition,
-  retryDelayCondition,
-} from '@utils';
+import { fetchAvailableItems, reactToMatch } from '@api';
 import {
   PendingMatchQueryData,
   SYFiltersData,
@@ -17,22 +11,27 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-import { fetchAvailableItems, reactToMatch } from '@api';
-
+import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { AISearchResultsQueryData } from './useSchmoozedYouAISearch';
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AnalyticsManager } from '@managers';
-import { MetaInfoStorageKeys } from '@storage';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+
 import { ReactToMatchData } from '@api/v1/matches/types';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager } from '@managers';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback } from 'react';
+import Toast from 'react-native-toast-message';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import Toast from 'react-native-toast-message';
-import { primitiveStorage } from '@storage';
-import { useCallback } from 'react';
-import { useQueryClient } from '@providers';
 
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
@@ -329,6 +328,7 @@ const useReactToMatchMutation = ({
       if (payload.payload.screenType === 'SHORTCUT') {
         checkIfEmptyThenRefetch();
       }
+      // this is very bad practice todo amir migrate it
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
@@ -402,6 +402,10 @@ const useReactToMatchMutation = ({
               data.itemsAllocated?.rose >= 0
                 ? data.itemsAllocated?.rose
                 : oldData.itemsAllocated?.rose,
+            aiCallSecond:
+              data.itemsAllocated?.aiCallSecond >= 0
+                ? data.itemsAllocated?.aiCallSecond
+                : oldData.itemsAllocated?.aiCallSecond,
           };
           const itemsAvailable = {
             poke:
@@ -472,6 +476,10 @@ const useReactToMatchMutation = ({
               data.itemsAvailable?.rose >= 0
                 ? data.itemsAvailable?.rose
                 : oldData.itemsAvailable?.rose,
+            aiCallSecond:
+              data.itemsAvailable?.aiCallSecond >= 0
+                ? data.itemsAllocated?.aiCallSecond
+                : oldData.itemsAllocated?.aiCallSecond,
           };
           const premiumDetails = {
             availableOn: data.premiumDetails?.availableOn

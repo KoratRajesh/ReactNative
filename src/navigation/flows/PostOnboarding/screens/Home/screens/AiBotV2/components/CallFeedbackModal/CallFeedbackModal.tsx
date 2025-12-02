@@ -1,8 +1,9 @@
-import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { StarIcon, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { convertBase100ToHex } from '@utils';
 import { useState } from 'react';
 
@@ -10,60 +11,110 @@ const CallFeedbackModal = ({
   agentProfilePhoto,
   onDismiss,
   onSubmit,
+  remainingCallDuration,
 }: {
   agentProfilePhoto: string;
   onDismiss: () => void;
   onSubmit: ({ like }: { like: boolean }) => void;
+  remainingCallDuration: number;
 }) => {
+  const callDuration = primitiveStorage.getNumber(
+    MetaInfoStorageKeys.LastAiCallDuration
+  );
   const NUM_OF_STARS = 5;
   const [selectedStars, setSelectedStars] = useState(0);
 
   const onStarPress = (index: number) => {
     setSelectedStars(index + 1);
-    if (index + 1 > 3) {
-      onSubmit({ like: true });
-    } else {
-      onSubmit({ like: false });
-    }
+    setTimeout(() => {
+      if (index + 1 > 3) {
+        onSubmit({ like: true });
+      } else {
+        onSubmit({ like: false });
+      }
+    }, 200);
   };
+
+  const minutes = Math.floor(remainingCallDuration / 60);
+  const seconds = remainingCallDuration % 60;
+  const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
+    seconds
+  ).padStart(2, '0')}`;
+  const minText = minutes > 1 ? 'mins' : 'min';
 
   return (
     <Pressable style={styles.wrapper} onPress={onDismiss}>
       <View style={styles.container}>
+        <FastImage
+          source={{ uri: agentProfilePhoto }}
+          style={{
+            width: dimensions[10],
+            height: dimensions[10],
+            borderRadius: borderRadii.full,
+          }}
+        />
+        {!!callDuration && (
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+            Call duration{' '}
+            <StyledText variant="b2-m">
+              {Math.floor(callDuration / 60)}:
+              {Math.floor(callDuration % 60)
+                .toString()
+                .padStart(2, '0')}{' '}
+              mins
+            </StyledText>
+          </StyledText>
+        )}
         <View
           style={{
+            paddingHorizontal: dimensions[2],
+            paddingVertical: dimensions[1],
+            backgroundColor: colors.greenShades.gShadesGreen_10,
+            borderRadius: borderRadii.md,
             flexDirection: 'row',
-            alignItems: 'center',
-            gap: dimensions[4],
+            borderWidth: 1,
+            borderColor: colors.divider.dividerWhiteDiv,
           }}
         >
           <FastImage
-            source={{ uri: agentProfilePhoto }}
+            source={require('@images/call_with_gradient.webp')}
             style={{
-              width: dimensions[10],
-              height: dimensions[10],
-              borderRadius: borderRadii.full,
+              width: dimensions[4],
+              height: dimensions[4],
+              marginTop: 1,
+              marginRight: dimensions[1],
             }}
           />
-          <View>
+          <StyledText style={{ color: colors.typography.onyx }} variant="b1">
             <StyledText
-              variant="h3"
-              style={{
-                color: colors.typography.vampireBlack,
-              }}
-            >
-              Voice chat ended
-            </StyledText>
-            <StyledText
+              style={{ color: colors.typography.onyx }}
               variant="b2-m"
-              style={{
-                color: colors.typography.onyx,
-              }}
             >
-              How was the experience?
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="b2-m"
+              >
+                {formattedTime}
+              </StyledText>
+              {minText} left
             </StyledText>
-          </View>
+          </StyledText>
         </View>
+        <View
+          style={{
+            height: 1,
+            width: '100%',
+            backgroundColor: colors.divider.dividerWhiteDiv,
+          }}
+        />
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.typography.onyx,
+          }}
+        >
+          How was the experience?
+        </StyledText>
         <View
           style={{
             flexDirection: 'row',
@@ -95,6 +146,7 @@ export default CallFeedbackModal;
 
 const styles = StyleSheet.create({
   container: {
+    alignItems: 'center',
     alignSelf: 'center',
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,

@@ -1,8 +1,8 @@
 import * as MonetizationScreens from './screens';
 
-import { MonetizationFlowStackParamList } from './types';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '@navigation/flows/navigatorOptions';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { MonetizationFlowStackParamList } from './types';
 
 const MonetizationFlowStack =
   createNativeStackNavigator<MonetizationFlowStackParamList>();
@@ -50,6 +50,15 @@ const MonetizationFlow = () => {
       <MonetizationFlowStack.Screen
         component={MonetizationScreens.AIPlansScreen}
         name="AIPlansScreen"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 300,
+          gestureEnabled: false,
+        }}
+      />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.AICallTemplate}
+        name="AICallTemplateScreen"
         options={{
           animation: 'fade_from_bottom',
           animationDuration: 300,
