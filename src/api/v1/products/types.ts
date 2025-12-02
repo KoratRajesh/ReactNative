@@ -304,6 +304,10 @@ export type TemplateDetailsRaw = {
     product_asset_url?: string;
     offer_details_text?: string;
     offer_expires_at?: number;
+    flip_anim_assets: {
+      bg_url: string;
+      gift_lottie: string;
+    };
   };
   products?: TemplateProductsDetailsRaw[];
 };

@@ -923,10 +923,7 @@ const PostOnboardingFlow = () => {
 
   const showDropoffOfferTrigger = useCallback(
     async (interventionData: Intervention) => {
-      console.log(
-        '====> interventionData ==> ',
-        JSON.stringify(interventionData)
-      );
+      console.log('====> @@@ ', JSON.stringify(interventionData));
       const dropoffType = interventionData.subtype;
       const flowName = dropoffConfig[dropoffType].flow;
       const groupType = dropoffConfig[dropoffType].group;

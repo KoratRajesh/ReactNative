@@ -176,7 +176,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   }, [navigation, processNextIntervention]);
 
   const logScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, string | number>) => {
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, string | number>
+    ) => {
       const screen = purchaseProducts.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
@@ -199,7 +203,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         // reason
       };
       AnalyticsManager.logEvent({
-        eventType: EventEnum.DropOffOfferScreen,
+        eventType,
         eventName,
         properties: { ...commonProps, ...(properties ?? {}) },
       });
@@ -337,7 +341,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       debouncedDropOff(errorCode);
       if (pending) {
         setPendingModalVisivle(true);
-        logScreenEvents('Payment pending', {
+        logScreenEvents(EventEnum.DropOffOfferScreen, 'Payment pending', {
           groupType: 'SUBSCRIPTION',
           reason: error ?? '',
           errorCode,
@@ -348,7 +352,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
       setErrorMessage(error);
       setErrorCode(errorCode);
-      logScreenEvents('Appeared', {
+      logScreenEvents(EventEnum.DropOffOfferScreen, 'Appeared', {
         groupType: 'SUBSCRIPTION',
         reason: error ?? '',
         errorCode,
@@ -486,7 +490,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
     // const offerIdentifier = selectedBasePlan?.offerIdentifier;
 
-    logScreenEvents('Buy Button', {
+    logScreenEvents(EventEnum.DropOffOfferScreen, 'Buy Button', {
       groupType: selectedBasePlan?.groupType ?? '',
       validityCount,
       validityType,
@@ -808,8 +812,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const imageUrl =
     'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_bc7c595d-765a-4d3d-9e91-65c7fec6d2df.jpg';
 
+  const flipAnimBgUrl =
+    purchaseProducts?.templateDetails?.otherMeta?.flipAnimAssets?.bgUrl ?? '';
+  const giftLottie =
+    purchaseProducts?.templateDetails?.otherMeta?.flipAnimAssets?.giftLottie ??
+    '';
   useEffect(() => {
-    if (baseplans.length > 1) {
+    if (baseplans.length === 1) {
       blueShimmerRef.current?.play();
     }
   }, [baseplans.length]);
@@ -893,7 +902,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgOverelay} onPress={onTapOutside} />
-      <Show fallback={singlePlanView} when={baseplans.length === 1}>
+      <Show fallback={singlePlanView} when={baseplans.length > 1}>
         <Animated.View style={[styles.innerWrapper, backStyle]}>
           <View style={styles.headerView}>
             <LinearGradient
@@ -953,7 +962,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           style={[
             styles.card1Wrap,
             frontStyle,
-            baseplans.length > 1 && { height: 380 },
+            baseplans.length === 1 && { height: 380 },
           ]}
         >
           <LinearGradient
@@ -962,7 +971,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           />
           <FastImage
             resizeMode="cover"
-            source={require('@assets/images/common/gift-pattern.webp')}
+            source={{ uri: flipAnimBgUrl }}
             style={styles.headerBgImage}
           />
           <AnimatedLottieView
@@ -970,7 +979,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             autoPlay={false}
             cacheComposition={false}
             loop={false}
-            source={require('@lottie/common/gift_flip.json')}
+            source={{ uri: giftLottie }}
             speed={2}
             style={styles.giftLottie}
             onAnimationFinish={onAnimationFinish}
@@ -983,9 +992,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         isModalVisible={pendingModalVisivle}
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
-          logScreenEvents('Pending, okay button', {
-            groupType: 'SUBSCRIPTION',
-          });
+          logScreenEvents(
+            EventEnum.DropOffOfferScreen,
+            'Pending, okay button',
+            {
+              groupType: 'SUBSCRIPTION',
+            }
+          );
           setPendingModalVisivle(false);
           setErrorMessage(undefined);
         }}
@@ -998,7 +1011,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
-          logScreenEvents('Retry Button', {
+          logScreenEvents(EventEnum.DropOffOfferScreen, 'Retry Button', {
             groupType: 'SUBSCRIPTION',
             reason: errorMessage as string,
             errorCode: errorCode ?? '',
