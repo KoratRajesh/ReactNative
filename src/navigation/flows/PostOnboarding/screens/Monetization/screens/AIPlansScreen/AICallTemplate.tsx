@@ -183,7 +183,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
-      selectedPlans[index].label
+      selectedPlans[index]?.label
     );
     purchaseTrackerRef.current = true;
     sendEvents();
@@ -348,13 +348,9 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
-      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
-      skuId: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.productSkuId
-        : '',
-      skuType: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.type
-        : '',
+      baseplanId: selectedPlans[index]?.id ?? '',
+      skuId: selectedPlans[index]?.productDetails?.productSkuId ?? '',
+      skuType: selectedPlans[index]?.productDetails?.type ?? '',
     },
     selectedPlans.length > 0 && selectedPlans[index]?.productDetails?.isOffer
       ? 'offer'
@@ -373,7 +369,8 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts]);
 
   const onPressPurchase = useCallback(async () => {
-    const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
+    const { productDetails, id, label, selectedOfferId } =
+      selectedPlans[index] || {};
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
