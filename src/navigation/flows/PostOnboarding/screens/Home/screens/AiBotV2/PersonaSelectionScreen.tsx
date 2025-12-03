@@ -438,6 +438,21 @@ const PersonaSelectionScreen = () => {
   ]);
 
   const handleCalling = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBotV2,
+      eventName: 'Persona Card Clicked',
+      properties: {
+        persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
+        type: 'cta',
+        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+        screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
+          ?.hasFreeCallSeconds
+          ? 'A'
+          : 'B',
+        screen_ab_platform: 'Growthbook',
+        cta_type: 'call',
+      },
+    });
     if (availableCallDuration <= 0) {
       navigation.navigate('Monetization', {
         screen: 'AICallTemplateScreen',
@@ -465,21 +480,6 @@ const PersonaSelectionScreen = () => {
     });
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AIBotV2,
-      eventName: 'Persona Card Clicked',
-      properties: {
-        persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
-        type: 'cta',
-        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
-        screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
-          ?.hasFreeCallSeconds
-          ? 'A'
-          : 'B',
-        screen_ab_platform: 'Growthbook',
-        cta_type: 'call',
-      },
     });
   }, [
     availableCallDuration,
