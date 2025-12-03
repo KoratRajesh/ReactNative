@@ -2,7 +2,7 @@ import { colors, dimensions } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
-const SHADOW_COLOR = '#82a6bf';
+// const SHADOW_COLOR = '#82a6bf';
 
 const styles = StyleSheet.create({
   doodle: {
@@ -27,14 +27,6 @@ const styles = StyleSheet.create({
   },
   headerWrapper: {
     backgroundColor: colors.background.arcticBlue,
-    elevation: 4,
-    shadowColor: SHADOW_COLOR,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.32,
-    shadowRadius: 8,
   },
   keyboardFrame: {
     gap: dimensions[0],
