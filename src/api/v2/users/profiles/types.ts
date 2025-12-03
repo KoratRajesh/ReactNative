@@ -146,7 +146,9 @@ export type RegisterProfileViewPayload = {
       | 'MATCH_FEEDBACK_VIEW'
       | 'SHORTCUT_FULL_VIEW'
       | 'POKE_MINI_VIEW'
-      | 'POKE_FULL_VIEW';
+      | 'POKE_FULL_VIEW'
+      | 'AI_SEARCH_FULL_VIEW'
+      | 'AI_SEARCH_MINI_VIEW';
     other_user_ids: number[];
   };
 };
@@ -386,8 +388,8 @@ export type {
   SaveUserProfileAPIInputData,
   SaveUserProfileAPIResponse,
   UserMediaRawData,
-  UserProfileRawData,
   UserProfilePayloadData,
+  UserProfileRawData,
   WatchlistItemRawData,
   WatchlistPayloadData,
 };

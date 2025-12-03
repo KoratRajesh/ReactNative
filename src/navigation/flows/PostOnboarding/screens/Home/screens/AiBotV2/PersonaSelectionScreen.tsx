@@ -47,9 +47,8 @@ import { primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
 import { BlurView } from 'expo-blur';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { LoaderModal } from '../../components';
 import { RECENTLY_CALLED_KEY } from './constants';
-import { styles } from './styles';
+import { CAROUSEL_HEIGHT, styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 
 // Type definition for AI Companion chatroom
@@ -488,7 +487,7 @@ const PersonaSelectionScreen = () => {
     selectedAgentIndex,
   ]);
   if (isLoadingPersonas) {
-    return <LoaderModal />;
+    return null;
   }
   return (
     <View style={styles.personaScreenContainer}>
@@ -603,12 +602,16 @@ const PersonaSelectionScreen = () => {
             pagingEnabled
             snapEnabled
             data={personaScreenData}
-            height={360}
+            height={CAROUSEL_HEIGHT}
             loop={false}
             mode="parallax"
             renderItem={renderItem}
             style={styles.carouselStyle}
             width={window.width * 0.9}
+            containerStyle={{
+              maxHeight: window.height * 0.4,
+              height: CAROUSEL_HEIGHT,
+            }}
             modeConfig={{
               parallaxScrollingScale: 0.95,
               parallaxScrollingOffset: 60,

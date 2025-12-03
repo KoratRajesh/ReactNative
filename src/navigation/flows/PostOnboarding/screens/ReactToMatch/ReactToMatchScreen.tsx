@@ -474,11 +474,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   useEffect(() => {
     viewProfileMutate({
       payload: {
-        flow_name: isFromShortcut ? 'SHORTCUT_FULL_VIEW' : 'SY_FULL_VIEW',
+        flow_name: isFromShortcut
+          ? 'SHORTCUT_FULL_VIEW'
+          : isFromAiSearch
+          ? 'AI_SEARCH_FULL_VIEW'
+          : 'SY_FULL_VIEW',
         other_user_ids: [route.params.item.otherUserProfile.userId],
       },
     });
-  }, [isFromShortcut, route.params, viewProfileMutate]);
+  }, [isFromAiSearch, isFromShortcut, route.params, viewProfileMutate]);
 
   //Shortcut Continuous Flow
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<

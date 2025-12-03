@@ -1,13 +1,14 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getAISearchResults } from '@api';
+import { useViewProfileMutation } from '@hooks';
 
 type APIResponse = Awaited<ReturnType<typeof getAISearchResults>>;
 type QueryData = APIResponse;
@@ -29,7 +30,7 @@ const useSchmoozedYouAISearch = <T = QueryData>({
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-
+  const { mutate: viewProfile } = useViewProfileMutation({});
   const fetchSessionQuery = useQuery({
     queryKey: QueryKeyGenerator.AISearchResults(query),
     queryFn: async () => {
@@ -43,6 +44,17 @@ const useSchmoozedYouAISearch = <T = QueryData>({
       const data = await getAISearchResults({
         searchTerm: query,
       });
+      if (data?.sy_matches?.length > 0) {
+        const actualNewIds = data.sy_matches.map(
+          (item) => item?.otherUserProfile?.userId || -1
+        );
+        viewProfile({
+          payload: {
+            other_user_ids: actualNewIds,
+            flow_name: 'AI_SEARCH_MINI_VIEW',
+          },
+        });
+      }
       return data;
     },
     enabled: enabled && isSignedIn,
@@ -73,5 +85,7 @@ const useSchmoozedYouAISearch = <T = QueryData>({
 
   return fetchSessionQuery;
 };
-export type AISearchResultsQueryData = Awaited<ReturnType<typeof getAISearchResults>>;
+export type AISearchResultsQueryData = Awaited<
+  ReturnType<typeof getAISearchResults>
+>;
 export default useSchmoozedYouAISearch;

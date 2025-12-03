@@ -46,15 +46,17 @@ const ProgressRing = ({
   return (
     <View style={[styles.wrapper, style]}>
       <Svg fill="none" viewBox="0 0 128 128">
-        {!!backgroundColor && <Circle
-          cx={64}
-          cy={64}
-          r={62.5}
-          stroke={backgroundColor}
-          strokeDasharray={392}
-          strokeLinecap="round"
-          strokeWidth={ringWidth}
-        />}
+        {!!backgroundColor && (
+          <Circle
+            cx={64}
+            cy={64}
+            r={62.5}
+            stroke={backgroundColor}
+            strokeDasharray={392}
+            strokeLinecap="round"
+            strokeWidth={ringWidth}
+          />
+        )}
         <AnimatedCircle
           animatedProps={circleProps}
           cx={64}

@@ -365,7 +365,6 @@ const AISearchScreen = ({ navigation }) => {
     }
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  console.log('>>matchExplored', matchExplored, aiSearchResults, searchData);
   const searchAgain = useCallback(() => {
     setSearchTerm('');
     setInitialSearchView(true);

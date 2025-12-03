@@ -1,6 +1,7 @@
 import firestore from '@react-native-firebase/firestore';
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
+import { useRef } from 'react';
 
 import { useAuth } from '../auth';
 
@@ -29,6 +30,7 @@ const useUpdateLastReadTimeMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const isProcessingRef = useRef(false);
 
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -40,7 +42,14 @@ const useUpdateLastReadTimeMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      await firestore().runTransaction(async (tx) => {
+
+      if (isProcessingRef.current) {
+        return;
+      }
+
+      isProcessingRef.current = true;
+
+      try {
         const chatRoomQuery = isCustomerSupport
           ? firestore()
               .collection(chatroomName || 'support-chatrooms_v2')
@@ -48,28 +57,39 @@ const useUpdateLastReadTimeMutation = ({
           : firestore()
               .collection(chatroomName || 'chatrooms_v2')
               .doc(chatRoomId);
-        const roomSnap = await tx.get(chatRoomQuery);
 
-        const roomData = roomSnap.data();
-        if (!roomData) {
-          throw new Error(
-            'Last read time: failed to query chatroom from Firestore.'
-          );
-        }
+        await firestore().runTransaction(async (transaction) => {
+          const roomSnap = await transaction.get(chatRoomQuery);
 
-        const users = Array.isArray(roomData.users) ? [...roomData.users] : [];
-        const userIndex = users.findIndex((u) => u.user_id === userId);
-        if (userIndex === -1) {
-          throw new Error(
-            `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
-          );
-        }
+          const roomData = roomSnap.data();
+          if (!roomData) {
+            throw new Error(
+              'Last read time: failed to query chatroom from Firestore.'
+            );
+          }
 
-        const updatedUser = { ...users[userIndex], last_read_time: Date.now() };
-        users[userIndex] = updatedUser;
+          const users = Array.isArray(roomData.users)
+            ? [...roomData.users]
+            : [];
+          const userIndex = users.findIndex((u) => u.user_id === userId);
+          if (userIndex === -1) {
+            throw new Error(
+              `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
+            );
+          }
 
-        tx.update(chatRoomQuery, { users });
-      });
+          const updatedUser = {
+            ...users[userIndex],
+            last_read_time: Date.now(),
+          };
+          users[userIndex] = updatedUser;
+
+          transaction.update(chatRoomQuery, { users });
+          return;
+        });
+      } finally {
+        isProcessingRef.current = false;
+      }
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
