@@ -1,12 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  Easing,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
 import {
   ArrowIcon,
   CrossIcon,
@@ -18,27 +9,34 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-import PagerView, {
-  PagerViewOnPageSelectedEvent,
-} from 'react-native-pager-view';
-import { ResizeMode, VideoRef } from 'react-native-video';
 import { colors, dimensions } from '@foundation';
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { TabView } from 'react-native-tab-view';
+import { ResizeMode, VideoRef } from 'react-native-video';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { Blurhash } from 'react-native-blurhash';
-import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
 import FastImage from '@d11/react-native-fast-image';
-import { Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import styles from './styles';
+import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
 import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { Image } from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
+import type { Props } from './types';
 
 const BG_COLORS = ['#194649', '#13233B'];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -62,7 +60,6 @@ const PovCards = memo(
       [top]
     );
     const [currentIndex, setCurrentIndex] = useState(index);
-    const ref = useRef<PagerView>(null);
     const queryClient = useQueryClient();
     const { data: isMuted } = useVideoPlayQuery({
       select: (data) => data.isMuted,
@@ -83,6 +80,15 @@ const PovCards = memo(
       );
     }, [povDetails]);
 
+    const routes = useMemo(
+      () =>
+        listToRender.map((item, i) => ({
+          key: `pov-${i}`,
+          title: item.prompt,
+        })),
+      [listToRender]
+    );
+
     const logNavigationEvent = useCallback((forward: boolean) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.POV2Preview,
@@ -96,14 +102,14 @@ const PovCards = memo(
     const onPressPrev = useCallback(() => {
       logNavigationEvent(false);
       if (currentIndex > 0) {
-        ref.current?.setPage(currentIndex - 1);
+        setCurrentIndex(currentIndex - 1);
       }
     }, [logNavigationEvent, currentIndex]);
 
     const onPressNext = useCallback(() => {
       logNavigationEvent(true);
       if (currentIndex < listToRender.length - 1) {
-        ref.current?.setPage(currentIndex + 1);
+        setCurrentIndex(currentIndex + 1);
       }
     }, [logNavigationEvent, currentIndex, listToRender.length]);
 
@@ -291,17 +297,16 @@ const PovCards = memo(
       });
     }, []);
 
-    const onPageSelected = useCallback(
-      (event: PagerViewOnPageSelectedEvent) => {
-        const index = event.nativeEvent.position;
-        if (currentIndex !== index && currentIndex < index) {
+    const onIndexChange = useCallback(
+      (newIndex: number) => {
+        if (currentIndex !== newIndex && currentIndex < newIndex) {
           logSwipeEvent(true);
         }
-        if (currentIndex !== index && currentIndex > index) {
+        if (currentIndex !== newIndex && currentIndex > newIndex) {
           logSwipeEvent(false);
         }
-        setCurrentIndex(index);
-        // if (onSnapToItem) onSnapToItem(index);
+        setCurrentIndex(newIndex);
+        // if (onSnapToItem) onSnapToItem(newIndex);
       },
       [currentIndex, logSwipeEvent]
     );
@@ -328,21 +333,27 @@ const PovCards = memo(
         <BothVibeGradientHeader />
         <View style={styles.cardsView}>
           <View style={styles.carouselWrap}>
-            <PagerView
-              ref={ref}
-              initialPage={currentIndex}
+            <View
               style={[
                 styles.insideWrapper,
                 { width: SCREEN_WIDTH, height: '100%' },
               ]}
-              onPageSelected={onPageSelected}
             >
-              {listToRender.map((item, index) => (
-                <View key={`${item.prompt}-${index}`} style={{ flex: 1 }}>
-                  {renderItem({ item })}
-                </View>
-              ))}
-            </PagerView>
+              <TabView
+                navigationState={{ index: currentIndex, routes }}
+                renderTabBar={() => null}
+                renderScene={({ route }) => {
+                  const itemIndex = listToRender.findIndex(
+                    (item, i) => `pov-${i}` === route.key
+                  );
+                  const item = listToRender[itemIndex];
+                  return (
+                    <View style={{ flex: 1 }}>{renderItem({ item })}</View>
+                  );
+                }}
+                onIndexChange={onIndexChange}
+              />
+            </View>
           </View>
         </View>
         <Show
