@@ -22,9 +22,3 @@ export type AiPhotoPickerViewProps = {
   onLoad: (event: { nativeEvent: OnLoadEventPayload }) => void;
   style?: StyleProp<ViewStyle>;
 };
-
-
-
-
-
-

@@ -6,6 +6,11 @@ import { Dimensions, StyleSheet } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
+export const CAROUSEL_HEIGHT = Math.min(
+  360,
+  Dimensions.get('window').height * 0.4
+);
+
 export const styles = StyleSheet.create({
   askButtonBorder: {
     borderColor: colors.primary.yaleBlue,
@@ -169,8 +174,6 @@ export const styles = StyleSheet.create({
     fontFamily: 'GT-Maru-Medium',
     fontSize: 14,
     lineHeight: 16,
-    paddingBottom: 0,
-    paddingTop: 0,
   },
 
   // Parent message (reply) styles
@@ -363,7 +366,7 @@ export const styles = StyleSheet.create({
   carouselShadowCard: {
     backgroundColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.lg,
-    height: 336,
+    height: Math.min(336, WINDOW_HEIGHT * 0.36),
     left: '50%',
     marginBottom: dimensions[4],
     position: 'absolute',
@@ -417,7 +420,7 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   personaImageStyle: {
-    height: 360,
+    height: CAROUSEL_HEIGHT,
     width: '100%',
   },
   personaImageGradient: {

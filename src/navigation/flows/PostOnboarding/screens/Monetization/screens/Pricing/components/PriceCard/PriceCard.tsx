@@ -51,14 +51,15 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.background.tidalGreen
-        : isOfferActive && flow === 'offer-new'
+        : (isOfferActive && flow === 'offer-new') ||
+          groupType == 'AI_CALL_SECOND'
         ? colors.common.white
         : colors.monoVariants.chillGrey_1,
       borderColor: isSelected
         ? colors.greenShades.greenDull1
         : colors.monoVariants.chillGrey_3,
     };
-  }, [isSelected, isOfferActive, flow]);
+  }, [isSelected, isOfferActive, flow, groupType]);
 
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);

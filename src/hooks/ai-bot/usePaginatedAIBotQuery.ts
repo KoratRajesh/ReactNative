@@ -118,7 +118,8 @@ export const usePaginatedAIBotQuery = ({
       .doc(chatroomId)
       .collection('chats')
       .where('conversation_id', '==', conversationId)
-      .orderBy('created_at', 'desc');
+      .orderBy('created_at', 'desc')
+      .limit(MESSAGES_BATCH_SIZE);
 
     const unsubscribe = query.onSnapshot((snapshot) => {
       const queryKey = QueryKeyGenerator.AIBotV2ChatMessages(chatroomId);

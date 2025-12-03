@@ -40,7 +40,6 @@ const PricingItem = ({
 
   const gradientColors =
     groupType === 'SUBSCRIPTION' ? gradients.tidalGradient : headerGradient;
-
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),

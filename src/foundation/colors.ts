@@ -40,6 +40,9 @@ const colors = {
     lightBlue: '#DEEEFE',
     greenOpaque: '#EBFFAF14',
     iconGreyBackground: '#C9E6FA1F',
+    shimmerInnerBackground: '#EEF6F8',
+    shimmerInnerBackground2: '#F2F8FA',
+    shimmerBackground: '#E3F0F4',
   },
   typography: {
     vampireBlack: '#050505',
