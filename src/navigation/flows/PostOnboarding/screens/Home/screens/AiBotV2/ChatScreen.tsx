@@ -608,6 +608,12 @@ const ChatScreen = () => {
     };
   }, []);
   const renderCallTime = useCallback(() => {
+    if (
+      !selectedAgent?.voiceAgentDetails?.voiceEnabled ||
+      !selectedAgent?.voiceAgentDetails?.voiceAgentId
+    ) {
+      return null;
+    }
     const availableCallDuration =
       availableItems?.itemsAvailable.aiCallSecond ?? 0;
     const minutes = Math.floor(availableCallDuration / 60);
@@ -757,6 +763,7 @@ const ChatScreen = () => {
     selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
+    selectedAgent?.voiceAgentDetails?.voiceEnabled,
   ]);
   if (isLoading) {
     return <LoadingModal />;
