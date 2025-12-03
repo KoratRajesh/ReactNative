@@ -471,7 +471,6 @@ const ChatScreen = () => {
         index < messageData.length &&
         !isBotMessage &&
         !getIsOnSameDay(item.createdAt, messageData[index + 1]?.createdAt ?? 0);
-      console.log('isNewDay', isNewDay);
       const onLongPress = (
         event: GestureResponderEvent,
         layout: {
