@@ -10,6 +10,8 @@ import {
   WeMetQuestionSheet,
 } from '../Common';
 
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -33,6 +35,7 @@ import {
   NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
+  PokeComplimentScreen,
   ProfileVerificationScreen,
   ReactToMatchScreen,
   RejectedPhotoBlocker,
@@ -43,7 +46,6 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
-  PokeComplimentScreen,
 } from './screens';
 
 import {
@@ -97,18 +99,21 @@ import {
 } from './components';
 
 import {
-  type InterventionQueryData,
-
+  LocalIntervention,
   // MemeInsightData,
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useCurrentIntervention,
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
+  useInterventionFirebaseListener,
+  useInterventionQueue,
   useNotificationChannelQuery,
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
@@ -119,21 +124,22 @@ import {
   useSendSnapchatEventMutation,
   useSessionStartMutation,
   useShortcutTooltipNudge,
+  useToPokeProfiles,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
-  LocalIntervention,
-  useCurrentIntervention,
-  useInterventionFirebaseListener,
-  useInterventionQueue,
-  useToPokeProfiles,
-  useFetchSingleFlowProducts,
+  type InterventionQueryData,
 } from '@hooks';
 
-import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 
-import { useQueryClient } from '@providers';
+import { queryClient, useQueryClient } from '@providers';
 import {
   NotificationHandler,
   QueryKeyGenerator,
@@ -152,18 +158,28 @@ import {
   useUpdateSchmoozedYouMatches,
 } from './utils';
 
+import {
+  AvailableItems,
+  FetchFlowProductsResponse,
+} from '@api/v1/products/types';
+import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
+import { constants } from '@foundation';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { FullGalleryAccess } from '@navigation/aiphotopicker';
+import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
@@ -183,20 +199,24 @@ import {
   BehaviorScoreToastProvider,
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
+import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
+import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
+import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
-import { constants } from '@foundation';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
-import { transformFlowProducts } from '@api/v1/products/utils';
-import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
-import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
+
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import RNFetchBlob from 'rn-fetch-blob';
+import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
+
+import {
+  AISearchScreen,
+  SearchHistoryScreen,
+} from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -406,6 +426,19 @@ const screenConfig = [
     component: BehaviorScoreScreen,
   },
   {
+    name: 'AiPhotoPickerInstructions',
+    component: AiPhotoPickerInstructions,
+  },
+  {
+    name: 'FullGalleryAccess',
+    component: FullGalleryAccess,
+  },
+  {
+    name: 'ScanPhotos',
+    component: AIPhotoPicker,
+  },
+
+  {
     name: 'GenieSettings',
     component: GenieSettingsScreen,
   },
@@ -417,6 +450,19 @@ const screenConfig = [
       animationDuration: 300,
       gestureEnabled: false,
     },
+  },
+  {
+    name: 'AISchmoozedYouSearch',
+    component: AISearchScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'AISchmoozedYouSearchHistory',
+    component: SearchHistoryScreen,
   },
 ] as const;
 
@@ -481,6 +527,8 @@ const PostOnboardingFlow = () => {
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
       ProductFlow.ComboOffer,
+      ProductFlow.AiForProfile,
+      ProductFlow.AICallSecond,
     ],
   });
 
@@ -542,7 +590,9 @@ const PostOnboardingFlow = () => {
   const errorModalRef = useRef<AnimatedLottieView>(null);
   const isMultipleChatrooms = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
-
+  useEffect(() => {
+    AiPhotoPickerModule.downloadModel(false);
+  }, []);
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
@@ -999,6 +1049,35 @@ const PostOnboardingFlow = () => {
     [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
   );
 
+  const shortcutDropOoffOffer = useCallback(
+    async (interventionData: Intervention) => {
+      const other_meta = interventionData.modal_meta.other_meta;
+      if (
+        availableItems &&
+        availableItems?.itemsAllocated.shortcutProfile > 0
+      ) {
+        processNextIntervention();
+        //
+      } else if (other_meta) {
+        const flow_details = other_meta?.flow_details;
+        const is_ios_subscription_offers_enabled =
+          other_meta?.is_ios_subscription_offers_enabled;
+        const profile_landing_config = other_meta?.profile_landing_config;
+
+        const screenDetails = transformFlowProducts({
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        });
+        setShortcutDropOffData(screenDetails);
+        setTimeout(() => {
+          setPurchaseDropoffModalVisible(true);
+        }, 100);
+      }
+    },
+    [availableItems, processNextIntervention]
+  );
+
   const handleNextIntervention = useCallback(
     async (interventionData: Intervention | LocalIntervention) => {
       if ('is_local' in interventionData && interventionData.is_local) {
@@ -1094,19 +1173,6 @@ const PostOnboardingFlow = () => {
               );
             }
             break;
-          case 'SHOW_RATING_REVIEW_INTERVENTION':
-            {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRatingReviewIntervention: true,
-                  };
-                }
-              );
-            }
-            break;
           case 'SHOW_PAUSE_MODE_INTERVENTION':
             {
               client.setQueryData(
@@ -1132,6 +1198,26 @@ const PostOnboardingFlow = () => {
         'type' in interventionData &&
         'subtype' in interventionData
       ) {
+        if (interventionData.type === 'AI_COMPANION') {
+          const itemsAvailable =
+            interventionData.modal_meta.other_meta?.seconds_available || 0;
+
+          if (itemsAvailable) {
+            queryClient.setQueryData(
+              QueryKeyGenerator.AvailableItems(),
+              (prev: AvailableItems) => {
+                return {
+                  ...prev,
+                  itemsAvailable: {
+                    ...prev.itemsAvailable,
+                    aiCallSecond: itemsAvailable,
+                  },
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+        }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);
@@ -1569,6 +1655,20 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
           shortcutDropOoffOffer(interventionData);
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'RATING_PROMPT' &&
+          interventionData.subtype === 'RATING_PROMPT'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRatingReviewIntervention: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
         } else {
           consumeCurrentIntervention();
           processNextIntervention();
@@ -1608,8 +1708,32 @@ const PostOnboardingFlow = () => {
 
     if (user?.verificationState === 'VERIFIED') {
       setShowForceVerifyModal(false);
+      if (
+        user.poseChallengeLog.url &&
+        user.poseChallengeLog.url.length > 0 &&
+        !asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)
+      ) {
+        RNFetchBlob.config({
+          fileCache: true,
+          appendExt: 'png',
+        })
+          .fetch('GET', user.poseChallengeLog.url)
+          .then(async (res) => {
+            const result = await manipulateAsync(res.path(), [], {
+              format: SaveFormat.JPEG,
+            });
+            asyncStorage.setItem(
+              StorageKeys.CachedReferenceImagePath,
+              result.uri
+            );
+          });
+      }
     }
-  }, [user?.shouldForceVerify, user?.verificationState]);
+  }, [
+    user?.poseChallengeLog.url,
+    user?.shouldForceVerify,
+    user?.verificationState,
+  ]);
 
   useEffect(() => {
     if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {
@@ -2242,34 +2366,6 @@ const PostOnboardingFlow = () => {
     Toast.hide();
     navigateToSchmoozedYouMatches();
   }, [navigateToSchmoozedYouMatches]);
-  const shortcutDropOoffOffer = useCallback(
-    async (interventionData: Intervention) => {
-      const other_meta = interventionData.modal_meta.other_meta;
-      if (
-        availableItems &&
-        availableItems?.itemsAllocated.shortcutProfile > 0
-      ) {
-        processNextIntervention();
-        //
-      } else if (other_meta) {
-        const flow_details = other_meta?.flow_details;
-        const is_ios_subscription_offers_enabled =
-          other_meta?.is_ios_subscription_offers_enabled;
-        const profile_landing_config = other_meta?.profile_landing_config;
-
-        const screenDetails = transformFlowProducts({
-          flow_details,
-          is_ios_subscription_offers_enabled,
-          profile_landing_config,
-        });
-        setShortcutDropOffData(screenDetails);
-        setTimeout(() => {
-          setPurchaseDropoffModalVisible(true);
-        }, 100);
-      }
-    },
-    [availableItems, processNextIntervention]
-  );
 
   const calculateShowToast = useCallback(() => {
     const lastRouteName = primitiveStorage.getString(
@@ -2694,11 +2790,6 @@ const PostOnboardingFlow = () => {
               is_local: true,
             } as LocalIntervention);
             break;
-          case 'RATING':
-            addIntervention({
-              type: 'SHOW_RATING_REVIEW_INTERVENTION',
-              is_local: true,
-            } as LocalIntervention);
         }
       } else if (message.data['type']) {
         const type = message.data['type'];
@@ -2967,6 +3058,11 @@ const PostOnboardingFlow = () => {
         );
         const lastReadTime = chatroomUser?.lastReadTime ?? 0;
 
+        const createdAt = chatroom?.createdOn ?? 0;
+        const expireAfter = chatroom?.expireAfter;
+        const expiryAt = expireAfter ?? createdAt + constants.MS_IN_TWO_DAYS;
+        const msLeft = expiryAt - Date.now();
+
         if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
           continue;
 
@@ -2976,7 +3072,8 @@ const PostOnboardingFlow = () => {
             lastMessageDetails.senderId !== user?.userId) ||
             lastReadTime === 0) &&
           !chatroom.isClosed &&
-          chatroom.invisibleToUserIds?.length === 0
+          chatroom.invisibleToUserIds?.length === 0 &&
+          msLeft > 0
         ) {
           if (archivedList?.includes(user?.userId ?? 0)) {
             isArchiveUnread = true;

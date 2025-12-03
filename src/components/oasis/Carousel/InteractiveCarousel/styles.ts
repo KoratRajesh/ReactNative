@@ -1,6 +1,18 @@
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  avatar: {
+    aspectRatio: 1,
+    borderColor: colors.typography.vampireBlack,
+    borderRadius: borderRadii.xs,
+    borderWidth: borderWidths.thicker,
+    height: dimensions[15],
+  },
+  avatarRow: {
+    flexDirection: 'row',
+    width: 184,
+  },
   container: {
     alignSelf: 'center',
   },

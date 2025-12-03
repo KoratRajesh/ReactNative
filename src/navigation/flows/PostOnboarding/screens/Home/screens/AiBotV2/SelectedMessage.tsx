@@ -37,6 +37,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
     reply,
     chatroomId,
     personaId,
+    abVariant,
   } = route.params;
 
   const screenHeight = Dimensions.get('screen').height;
@@ -70,12 +71,16 @@ const SelectedMessage = ({ navigation, route }: Props) => {
       eventType: EventEnum.AIBotV2,
       eventName: 'Report Message',
       properties: {
+        //bot_language: selected language for the bot"
         message_id: message.messageId,
         message_type: message.type,
         is_bot_message: !isSentBySelf,
         chatroom_id: chatroomId,
         text: message.content.text,
         persona_id: personaId,
+        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+        screen_ab_exp_variant: abVariant,
+        screen_ab_platform: 'Growthbook',
       },
     });
     dismissScreen();
@@ -86,6 +91,7 @@ const SelectedMessage = ({ navigation, route }: Props) => {
     isSentBySelf,
     chatroomId,
     personaId,
+    abVariant,
     dismissScreen,
   ]);
   const replyToMessage = useCallback(() => {
@@ -107,9 +113,12 @@ const SelectedMessage = ({ navigation, route }: Props) => {
       properties: {
         chatroom_id: chatroomId ?? '',
         personaId: personaId ?? '',
+        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+        screen_ab_exp_variant: abVariant,
+        screen_ab_platform: 'Growthbook',
       },
     });
-  }, [chatroomId, dismissScreen, personaId]);
+  }, [abVariant, chatroomId, dismissScreen, personaId]);
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
 

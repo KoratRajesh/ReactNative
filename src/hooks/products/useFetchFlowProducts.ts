@@ -1,10 +1,10 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth';
 
 import { fetchFlowProducts } from '@api';
@@ -48,7 +48,6 @@ const useFetchFlowProducts = <T = QueryData>(
         throw new Error('User not authenticated!');
       }
       const data = await fetchFlowProducts({ flowNames });
-
       Object.entries(data.data.flowDetails).forEach(([flowName, details]) => {
         queryClient.setQueryData<QueryData>(
           QueryKeyGenerator.FlowProducts(flowName as ProductFlow),

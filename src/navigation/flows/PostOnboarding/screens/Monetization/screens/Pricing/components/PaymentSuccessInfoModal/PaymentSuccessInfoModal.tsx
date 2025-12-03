@@ -1,5 +1,3 @@
-import { View, Pressable } from 'react-native';
-import type { MetaInfoProps, Props } from './types';
 import {
   CrossIcon,
   InfoIcon,
@@ -7,10 +5,12 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
+import { colors } from '@foundation';
 import { PurchasableGroupTypes } from '@types';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import type { MetaInfoProps, Props } from './types';
 
 const ICON_MAP = {
   BOOST_PROFILE: require('@images/common/boost.webp'),
@@ -22,6 +22,8 @@ const ICON_MAP = {
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
+  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -79,6 +81,16 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: `You bought Rocket package`,
     message: `React to profiles from Shortcut, then boost for best results.`,
   },
+  AI_PROFILE_ASSISTANT: {
+    images: [ICON_MAP['AI_MESSAGE']],
+    title: `You bought AI for profile for lifetime`,
+    message: `You can use this for picking your photos & writing prompts`,
+  },
+  AI_CALL_SECOND: {
+    images: [ICON_MAP['AI_CALL_SECOND']],
+    title: `You bought AI for profile for lifetime`,
+    message: `You can use this for picking your photos & writing prompts`,
+  },
 };
 
 const PaymentSuccessInfoModal = ({
@@ -105,7 +117,7 @@ const PaymentSuccessInfoModal = ({
         ]}
       >
         <Pressable style={styles.closeButton} onPress={onClose}>
-          <CrossIcon color={colors.typography.onyx} size={24} />
+          <CrossIcon color={colors.primary.yaleBlue} size={24} />
         </Pressable>
         <View style={styles.infoWrap}>
           <View style={styles.topInfoWrap}>

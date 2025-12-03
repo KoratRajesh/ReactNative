@@ -1,18 +1,16 @@
+import { Show, StyledText } from '@components';
 import { View, ViewStyle } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
-
-import { Show, StyledText } from '@components';
-
-import styles from './styles';
-
-import type { Props } from './types';
-import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
+import FastImage from '@d11/react-native-fast-image';
 import NudgeFillPrompt from '../../NudgeFillPrompt';
-import { ReplyButtonView } from '../..';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import type { Props } from './types';
+import { ReplyButtonView } from '../..';
+import { colors } from '@foundation';
+import styles from './styles';
 import { useMemo } from 'react';
+
 // yo
 const PromptAnswerField = ({
   answer,

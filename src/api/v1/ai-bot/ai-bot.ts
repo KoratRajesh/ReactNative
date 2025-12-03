@@ -1,4 +1,18 @@
-import { fetcher, getHeaders } from '@api/utils';
+import {
+  AIBotV2MessageRaw,
+  AIBotV2MessageSuggestionsRawResponse,
+  AIChatroomRawResponse,
+  CreateAIBotV2ChatroomPayload,
+  CreateAIBotV2ChatroomResponse,
+  CreateAIBotV2ChatroomResponseRaw,
+  EndAIBotCallPayload,
+  GetPersonasRawResponse,
+  GetPersonasResponse,
+  GetUserPromptFeedbackPayload,
+  GetUserPromptFeedbackRawResponse,
+  SendAIBotCallFeedbackPayload,
+  StartAIBotCallPayload,
+} from './types';
 import {
   CreateGenieChatRoomParams,
   CreateGenieChatRoomResponse,
@@ -8,25 +22,13 @@ import {
   SendMessageAPIRawPayload,
   SendMessageAPIResponse,
 } from '../chat/send/types';
+import { fetcher, getHeaders } from '@api/utils';
 import {
   getRawContentType,
   getRawMetaType,
   parseContent,
   parseMeta,
 } from '../chat/send/utils';
-
-import {
-  AIBotV2MessageRaw,
-  AIBotV2MessageSuggestionsRawResponse,
-  AIChatroomRawResponse,
-  CreateAIBotV2ChatroomPayload,
-  CreateAIBotV2ChatroomResponse,
-  CreateAIBotV2ChatroomResponseRaw,
-  GetPersonasRawResponse,
-  GetPersonasResponse,
-  GetUserPromptFeedbackPayload,
-  GetUserPromptFeedbackRawResponse,
-} from './types';
 
 const BASE_PATH = `/ai-bot/v1`;
 const sendMessageToBot = async ({
@@ -345,6 +347,7 @@ const getPersonas = async (): Promise<GetPersonasResponse> => {
       personaType: persona.personality_details.persona_type,
       topics: persona.personality_details.topics,
       introduction: persona.personality_details.introduction,
+      hasFreeCallSeconds: persona.has_free_call_seconds,
     },
     voiceAgentDetails: {
       voiceEnabled: persona.voice_agent_details.voice_enabled,
@@ -384,6 +387,40 @@ const sendAIBotV2Message = async (payload: AIBotV2MessageRaw) => {
   );
   return success;
 };
+
+const startAIBotCall = async (payload: StartAIBotCallPayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    '/ai-bot/v1/ai-companion/chatroom/call/start',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return success;
+};
+
+const endAIBotCall = async (payload: EndAIBotCallPayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    '/ai-bot/v1/ai-companion/chatroom/call/end',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return success;
+};
+
+const sendAIBotCallFeedback = async (payload: SendAIBotCallFeedbackPayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    '/ai-bot/v1/ai-companion/chatroom/call/feedback',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return success;
+};
+
 export {
   clearConversation,
   createAIBotChatroom,
@@ -402,4 +439,7 @@ export {
   sendGenieMessage,
   sendMessageToBot,
   setGeneiResponseLanguage,
+  startAIBotCall,
+  endAIBotCall,
+  sendAIBotCallFeedback,
 };

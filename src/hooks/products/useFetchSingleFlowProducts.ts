@@ -1,14 +1,14 @@
+import { fetchFlowProducts } from '@api';
+import { useQueryClient } from '@providers';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import { fetchFlowProducts } from '@api';
 import { ProductFlow } from './useFetchAllFlowsProducts';
-import { useQueryClient } from '@providers';
 
 type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;
 type QueryData = {
@@ -39,7 +39,6 @@ const useFetchSingleFlowProducts = <T = QueryData>(
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
       const data = await fetchFlowProducts({
         flowNames: [flowName],
       });

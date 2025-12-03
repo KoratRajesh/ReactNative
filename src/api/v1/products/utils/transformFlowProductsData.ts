@@ -23,6 +23,8 @@ export const transformFlowDetailItems = (
       headerText: item.template_details.header_text,
       otherMeta: {
         itemSelectorText: item.template_details?.other_meta?.item_selector_text,
+        itemDescriptionText:
+          item.template_details?.other_meta?.item_description_text,
         footerMeta: item.template_details?.other_meta?.footer_meta
           ? {
               text: item.template_details?.other_meta?.footer_meta.text,
@@ -104,6 +106,8 @@ const transformFlowProducts = (
   const transformedData: FetchFlowProductsResponse = {
     isIosSubscriptionOffersEnabled:
       data.is_ios_subscription_offers_enabled ?? false,
+    aiProfileAssistantAvailable: data.ai_profile_assistant_available ?? false,
+    freeBioAssistantAvailable: data.free_bio_assistant_available ?? false,
     profileLandingConfig: {
       premiumOfferBubbleMeta: premium_offer_bubble_meta
         ? {

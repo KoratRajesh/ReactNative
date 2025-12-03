@@ -26,6 +26,7 @@ import {
 import {
   InterventionQueryData,
   LocalIntervention,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -677,6 +678,57 @@ const MemeSwipeScreen = () => {
   useEffect(() => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);
+
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const addAiForProfileIntroCard = useCallback(() => {
+    if (
+      aiProfileAssistantAvailable &&
+      appconfig &&
+      !(appconfig?.userAppConfig?.aiForProfileIntroCardShown ?? false) &&
+      !isAiProfileLifetime
+    ) {
+      const aiProfileCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'ai_for_profile_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData?.list) return oldData;
+          const filteredList = oldData.list.filter(
+            (item) => item.bucket !== 'ai_for_profile_card'
+          );
+          const insertAt = 4; // 5th position
+          const safeIndex = Math.min(insertAt, filteredList.length);
+          return {
+            ...oldData,
+            list: [
+              ...filteredList.slice(0, safeIndex),
+              aiProfileCard,
+              ...filteredList.slice(safeIndex),
+            ],
+          };
+        }
+      );
+    }
+  }, [aiProfileAssistantAvailable, client, appconfig, isAiProfileLifetime]);
+
+  useEffect(() => {
+    addAiForProfileIntroCard();
+  }, [addAiForProfileIntroCard]);
 
   //Shortcut Tab Introduction
   const shortcutTabVisible = useShortcutTabVisible();

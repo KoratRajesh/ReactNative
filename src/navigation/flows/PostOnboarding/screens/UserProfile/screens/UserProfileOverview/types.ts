@@ -34,7 +34,7 @@ export type NudgeProductItem = {
 export type PurchasedInfoItem = {
   id: number;
   groupType: PurchasableGroupTypes;
-  count: number;
+  count: number | string;
   suffix: string;
   source: FastImageProps['source'];
   isVisible: boolean;
@@ -42,4 +42,5 @@ export type PurchasedInfoItem = {
 
 export type SessionLevelInfo = {
   isCloseDayOffer: boolean;
+  matchRecIds: number[];
 };

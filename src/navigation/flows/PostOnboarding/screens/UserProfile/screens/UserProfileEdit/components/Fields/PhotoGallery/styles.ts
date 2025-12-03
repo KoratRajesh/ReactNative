@@ -5,8 +5,13 @@ import {
   gridSystem,
   stroke,
 } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
+import { Dimensions, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
+  blackBg: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
+  },
   bottomSheet: {
     backgroundColor: colors.common.white,
     flexDirection: 'column',
@@ -47,6 +52,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: dimensions[5],
   },
+  previewImage: {
+    borderRadius: borderRadii.lg,
+    height: 437,
+    width: Dimensions.get('window').width - 40,
+  },
+  previewWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
   tagline: {
     alignItems: 'center',
     backgroundColor: colors.common.white,

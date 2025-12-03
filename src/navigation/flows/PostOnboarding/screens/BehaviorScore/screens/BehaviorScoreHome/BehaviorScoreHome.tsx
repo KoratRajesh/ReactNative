@@ -151,6 +151,13 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     navigateToScoreDetail();
   };
 
+  const navigateToEditProfile = () => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false, openCompletetionModal: true },
+    });
+  };
+
   const navigateToScoreDetail = () => {
     navigation.navigate('ScoreDetailScreen');
   };
@@ -230,7 +237,10 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               This is private & not visible to matches
             </StyledText>
           </Pressable>
-          <ScoringCriteriaDetails onTapScore={navigateToScoreDetail} />
+          <ScoringCriteriaDetails
+            onPressAiNudge={navigateToEditProfile}
+            onTapScore={navigateToScoreDetail}
+          />
           <HeartDivider />
           <View style={styles.whatWantToBe} onLayout={onLottieViewLayout}>
             <StyledText variant="h4">Who do you want to be?</StyledText>

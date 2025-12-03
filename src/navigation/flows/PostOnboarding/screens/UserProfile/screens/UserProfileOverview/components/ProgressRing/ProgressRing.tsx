@@ -8,8 +8,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Circle, Svg } from 'react-native-svg';
 
-import styles from './styles';
 import { colors } from '@foundation';
+import styles from './styles';
 
 import type { Props } from './types';
 
@@ -17,8 +17,10 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 const ProgressRing = ({
   color = colors.primary.yaleBlue,
+  backgroundColor,
   completePercent,
   style,
+  ringWidth = 3.5,
 }: Props) => {
   const fullRingOffset = 784;
   const emptyRingOffset = 1176;
@@ -44,6 +46,17 @@ const ProgressRing = ({
   return (
     <View style={[styles.wrapper, style]}>
       <Svg fill="none" viewBox="0 0 128 128">
+        {!!backgroundColor && (
+          <Circle
+            cx={64}
+            cy={64}
+            r={62.5}
+            stroke={backgroundColor}
+            strokeDasharray={392}
+            strokeLinecap="round"
+            strokeWidth={ringWidth}
+          />
+        )}
         <AnimatedCircle
           animatedProps={circleProps}
           cx={64}
@@ -52,7 +65,7 @@ const ProgressRing = ({
           stroke={color}
           strokeDasharray={392}
           strokeLinecap="round"
-          strokeWidth={3.5}
+          strokeWidth={ringWidth}
         />
       </Svg>
     </View>

@@ -570,7 +570,7 @@ export const styles = StyleSheet.create({
   },
   callScreenLottieContainer: {
     alignSelf: 'center',
-    width: WINDOW_WIDTH * 0.85,
+    width: WINDOW_WIDTH * 0.7,
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',

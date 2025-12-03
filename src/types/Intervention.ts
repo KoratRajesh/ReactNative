@@ -51,6 +51,8 @@ export interface ModalMeta {
     views_count?: number;
     boost_reach_text?: string;
     validity_type?: string;
+    items_available?: number;
+    items_allocated?: number;
     //dropoff screen info
     is_ios_subscription_offers_enabled: boolean;
     profile_landing_config?: ProfileLandingConfigRaw;
@@ -58,5 +60,6 @@ export interface ModalMeta {
       [key: string]: FlowScreenProductsResponseRaw[] | null;
     };
     price?: number;
+    seconds_available?: number;
   };
 }

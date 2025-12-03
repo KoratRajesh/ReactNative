@@ -1,10 +1,10 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchFlowProducts } from '@api';
@@ -43,7 +43,9 @@ export enum ProductFlow {
   RenewalOffer = 'renewal_offer',
   ShortcutDropOffFlow = 'shortcut_purchase_drop_off_offer',
   ComboOffer = 'combo_offer',
+  AiForProfile = 'ai_for_profile',
   JustForYouOffer = 'just_for_you_offer',
+  AICallSecond = 'ai_companion',
 }
 export enum ProductScreenName {
   PURCHASE_FLOW__SUBSCRIPTION = 'PURCHASE_FLOW__SUBSCRIPTION',
@@ -63,6 +65,7 @@ export enum ProductScreenName {
   RENEWAL_OFFER = 'RENEWAL_OFFER',
   SINGLES_DAY_OFFER = 'SINGLES_DAY_OFFER',
   COMBO_OFFER__ROCKET = 'COMBO_OFFER__ROCKET',
+  PURCHASE_FLOW__AI_FOR_PROFILE = 'PURCHASE_FLOW__AI_FOR_PROFILE',
   JUST_FOR_YOU_OFFER__BOOST_ONE_DAY = 'JUST_FOR_YOU_OFFER__BOOST_ONE_DAY',
 }
 
@@ -81,6 +84,7 @@ const useFetchAllFlowsProducts = <T = QueryData>(
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      console.log('useFetchAllFlowsProducts');
       const data = await fetchFlowProducts({ flowNames });
       Object.entries(data.data.flowDetails).forEach(([flowName, details]) => {
         queryClient.setQueryData<QueryData>(

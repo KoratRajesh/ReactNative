@@ -1,14 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as MediaLibrary from 'expo-media-library';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -17,21 +9,39 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
+import {
+  GalleryMediaItem,
+  useAlbumMediaQuery,
+  useAiProfileFeatureStatus,
+  useUserDetailsQuery,
+} from '@hooks';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { colors, dimensions, gridSystem } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  StackActions,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
 
 import { CroppedData } from './Components/CropperComponent/types';
 import { CropperComponent } from './Components/CropperComponent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { MediaBottomSheet } from './Components';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
+import { MediaBottomSheet } from './Components';
 // import { getMediaPermissionStatus } from '@utils';
-import styles from './styles';
+import { POP_PAGES } from '@navigation/aiphotopicker/AiPhotoPickerInstructions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
 
 export type Props = {
   maxLimit: number;
@@ -43,8 +53,13 @@ type SelectedGalleryMediaItem = GalleryMediaItem & {
   translateY?: number;
   scale?: number;
 };
-const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
-const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
+// const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+// const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
+const ORIGINAL_WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+const ORIGINAL_HEIGHT = (ORIGINAL_WIDTH * 4) / 3;
+const SCALE = (ORIGINAL_HEIGHT - 42) / ORIGINAL_HEIGHT;
+const WIDTH = ORIGINAL_WIDTH * SCALE;
+const HEIGHT = ORIGINAL_HEIGHT * SCALE;
 
 const MediaPicker = () => {
   const route = useRoute();
@@ -55,10 +70,14 @@ const MediaPicker = () => {
   const maxLimit = route.params!['maxLimit'];
   const onSelectImages = route.params!['onSelectPhotos'];
   const isOnboarding = route.params!['isOnboarding'];
+  const selectedPhotos = route.params?.['selectedPhotos'] || null;
+  const flow = route.params?.['flow'] || 'normal';
   const freestyleCrop = route.params?.['freestyleCrop'] ?? false;
 
   // State
-  const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
+  const [isPermissionAllowed, setIsPermissionAllowed] = useState(
+    selectedPhotos?.length ? true : false
+  );
   const [selectedAlbum, setSelectedAlbum] = useState<string>('Recents');
   const [selectedItems, setSelectedItems] = useState<
     SelectedGalleryMediaItem[]
@@ -78,6 +97,7 @@ const MediaPicker = () => {
   const { data, fetchNextPage, isFetchingNextPage, refetch } =
     useAlbumMediaQuery({
       album: selectedAlbum,
+      selectedPhotos,
     });
 
   const assets = useMemo(() => {
@@ -170,6 +190,16 @@ const MediaPicker = () => {
   useEffect(() => {
     getAlbum();
   }, [getAlbum]);
+  const useEffectCalled = useRef<boolean>(false);
+  useEffect(() => {
+    if (selectedPhotos?.length && !useEffectCalled.current) {
+      useEffectCalled.current = true;
+      selectedPhotos.forEach((item) => {
+        handleItemSelection(item);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const isAutoSelectFirstPhoto = useRef(false);
   const [placeholderItem, setPlaceholderItem] = useState<
@@ -194,32 +224,45 @@ const MediaPicker = () => {
 
   const memoChild = useMemo(
     () => (
-      <CropperComponent
-        key={selectedItem?.id || 'no-item'} // Force re-render when switching images
-        gridColor={colors.common.white}
-        height={HEIGHT}
-        initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
-        initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
-        initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
-        maxScale={10000}
-        scaleRef={scaleRef}
-        translationXRef={translationXRef}
-        translationYRef={translationYRef}
-        viewShotRef={viewShotRef}
-        width={WIDTH}
-        image={{
-          height: selectedItem
-            ? selectedItem.height
-            : placeholderItem?.height ?? 1,
-          width: selectedItem
-            ? selectedItem.width
-            : placeholderItem?.width ?? 1,
-          uri: selectedItem ? selectedItem.uri : placeholderItem?.uri ?? '',
-        }}
-        onCropped={(data) => {
-          onCropped(data);
-        }}
-      />
+      <View style={{ width: '100%', alignItems: 'center' }}>
+        <CropperComponent
+          key={selectedItem?.id || 'no-item'} // Force re-render when switching images
+          gridColor={colors.common.white}
+          height={HEIGHT}
+          initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
+          initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
+          initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
+          maxScale={10000}
+          scaleRef={scaleRef}
+          translationXRef={translationXRef}
+          translationYRef={translationYRef}
+          viewShotRef={viewShotRef}
+          width={WIDTH}
+          image={{
+            height: selectedItem
+              ? selectedItem.height
+              : placeholderItem?.height ?? 1,
+            width: selectedItem
+              ? selectedItem.width
+              : placeholderItem?.width ?? 1,
+            uri: selectedItem ? selectedItem.uri : placeholderItem?.uri ?? '',
+          }}
+          onCropped={(data) => {
+            onCropped(data);
+          }}
+        />
+        <StyledText
+          variant="b2-m"
+          style={{
+            textAlign: 'center',
+            height: 42,
+            paddingTop: 12,
+            color: colors.typography.tDisabled,
+          }}
+        >
+          Zoom in or out to adjust photo
+        </StyledText>
+      </View>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -331,6 +374,15 @@ const MediaPicker = () => {
     ]
   );
 
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  // const useAiPhotoPicker =
+  //   primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+  const { data: userInfo } = useUserDetailsQuery({
+    select: (data) => ({
+      verificationState: data.verificationState,
+    }),
+  });
+
   const handleSavePress = useCallback(async () => {
     if (selectedItems.length === 0) return;
 
@@ -357,11 +409,27 @@ const MediaPicker = () => {
       eventName: 'Save Button',
       properties: {
         pics_selected: urls.length,
+        is_profile_verified: userInfo?.verificationState === 'VERIFIED',
+        is_ai_for_profile_used: false,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        photos_fetched: 0,
       },
     });
     onSelectImages([...convertedUrls]);
-    navigation.goBack();
-  }, [selectedItems, isOnboarding, onSelectImages, navigation]);
+    if (flow === 'aiphotopicker') {
+      navigation.dispatch(StackActions.pop(POP_PAGES));
+    } else {
+      navigation.goBack();
+    }
+  }, [
+    selectedItems,
+    isOnboarding,
+    userInfo?.verificationState,
+    isAiProfileLifetime,
+    onSelectImages,
+    flow,
+    navigation,
+  ]);
 
   const handleGoBack = useCallback(() => {
     navigation.goBack();
@@ -583,6 +651,7 @@ const MediaPicker = () => {
                 handleSavePress={handleSavePress}
                 isFetchingNextPage={isFetchingNextPage}
                 maxLimit={maxLimit}
+                preSelectedPhotos={!!selectedPhotos?.length}
                 selectedItems={selectedItems}
                 setAlbum={setSelectedAlbum}
                 onSelectItem={handleItemSelection}

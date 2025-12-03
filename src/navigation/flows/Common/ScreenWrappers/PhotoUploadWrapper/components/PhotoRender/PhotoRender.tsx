@@ -247,7 +247,7 @@ const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon size={dimensions[2]} />}
+        icon={<EditIcon color={colors.common.white} size={dimensions[2]} />}
         size="sm"
         onPress={onPress}
       />

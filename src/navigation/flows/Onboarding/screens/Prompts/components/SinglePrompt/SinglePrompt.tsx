@@ -13,7 +13,7 @@ const SinglePrompt = ({ prompt, onPressEdit }: Props) => {
           {prompt.prompt}
         </StyledText>
         <IconButton
-          icon={<EditIcon size={dimensions[3]} />}
+          icon={<EditIcon color={colors.common.white} size={dimensions[3]} />}
           size="md"
           onPress={onPressEdit}
         />

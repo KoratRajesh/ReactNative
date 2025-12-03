@@ -1,9 +1,41 @@
 import {
-  ActivateBoostModal,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '../../../ProfileBoost';
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useBoostProfileMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useFetchUgcProfile,
+  useProfileBoostQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { InitData, PurchasableGroupTypes } from '@types';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Animated,
   Dimensions,
@@ -13,7 +45,13 @@ import {
   View,
 } from 'react-native';
 import {
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
+import {
   AppRatingCard,
+  BehaviorScore,
   BoostProfileInfoCard,
   DayOfferCard,
   DiscountOfferCard,
@@ -24,55 +62,20 @@ import {
   ProfileInfoCard,
   SubscriptionBalanceNudges,
 } from './components';
-import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-} from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  PaymentInvoiceModal,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { colors, dimensions } from '@foundation';
-import {
-  useBoostProfileMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  useFetchUgcProfile,
-  useProfileBoostQuery,
-} from '@hooks';
 
-import { CreateHandleBottomSheet } from './components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import type { Props, SessionLevelInfo } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
-import { createSelector } from 'reselect';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createSelector } from 'reselect';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
+import { CreateHandleBottomSheet } from './components';
+import styles from './styles';
+import type { Props, SessionLevelInfo } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -284,6 +287,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               },
             });
           }, 100);
+        } else if (groupType === 'AI_PROFILE_ASSISTANT') {
+          setGroupType(groupType);
+          setIsPaymentSuccessInfoModalVisible(true);
         } else {
           setType(groupType);
           setInvoiceTitle(label);
@@ -360,15 +366,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onPressBack = useCallback((shouldDismiss: boolean) => {
-    if (shouldDismiss) {
-      ratingReviewRef.current?.dismiss();
-    }
     setTimeout(
       () => {
         textReviewRef.current?.dismiss();
       },
-      shouldDismiss ? 500 : 0
+      shouldDismiss ? 100 : 0
     );
+    if (shouldDismiss) {
+      setTimeout(() => {
+        ratingReviewRef.current?.dismiss();
+      }, 1000);
+    }
   }, []);
 
   const onPressRate = useCallback(() => {
@@ -415,6 +423,24 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [isOfferActive]);
 
+  // const showAiMode = true;
+  const navigateToBehaviorScore = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Behaviour score',
+    });
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  }, [navigation]);
+
+  const [bsCardY, setBsCardY] = useState<number>(0);
+  const [highlightMoreSection, setHighlightMoreSection] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const onScrollBsSection = () => {
+    scrollRef.current?.scrollTo({ y: bsCardY - 8, animated: true });
+    setTimeout(() => setHighlightMoreSection(true), 500);
+    setTimeout(() => setHighlightMoreSection(false), 2500);
+  };
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -426,6 +452,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           onTapViewPersonality={() =>
             navigateToPersonalityInsights('To review')
           }
+        />
+      </View>
+    );
+
+    const yourProfileRating = (
+      <View
+        style={styles.viewSpacing}
+        onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}
+      >
+        <BehaviorScore
+          highlightedBorder={highlightMoreSection}
+          onPress={navigateToBehaviorScore}
         />
       </View>
     );
@@ -472,6 +510,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     list.push(personalityInsightsCard);
 
     list.push(spacingView);
+    list.push(yourProfileRating);
+
+    list.push(spacingView);
     list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       list.push(spacingView);
@@ -500,14 +541,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     return list;
   }, [
-    initData?.isInviteYourCrushFlowEnabled,
+    highlightMoreSection,
+    navigateToBehaviorScore,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
-    navigateToPersonalityInsights,
-    navigateToUgc,
-    navigation,
-    user,
+    initData?.isInviteYourCrushFlowEnabled,
     navigateToCreateHandle,
+    navigateToUgc,
+    user?.state,
+    navigateToPersonalityInsights,
+    navigation,
     onPressRate,
   ]);
 
@@ -594,6 +637,33 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       ?.offerExpiresAt,
   ]);
 
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const usePromptAi =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedMakeItBetterPrompt) ??
+    false;
+  const useAiPhotoPicker =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.UsedAiPhotoPicker) ?? false;
+
+  const ai_for_profile_nudge = useMemo(() => {
+    const canShowPhotoPicker =
+      aiProfileAssistantAvailable && userMedia.length < 6 && !useAiPhotoPicker;
+    const shouldShowIntro = !usePromptAi || canShowPhotoPicker;
+    if (!shouldShowIntro) return 'none';
+    if (canShowPhotoPicker && !usePromptAi) return 'ai_photo_and_prompt';
+    if (canShowPhotoPicker) return 'ai_photo';
+    return 'ai_prompt';
+  }, [
+    aiProfileAssistantAvailable,
+    useAiPhotoPicker,
+    usePromptAi,
+    userMedia.length,
+  ]);
+
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
     if (!callScreenOpenedEvent.current && offerType) {
@@ -604,10 +674,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         properties: {
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
+          is_ai_for_profile_purchased: isAiProfileLifetime,
+          ai_for_profile_nudge,
+          is_ai_for_profile_visible:
+            !isAiProfileLifetime && aiProfileAssistantAvailable,
+          remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
+          balance_unit: 'seconds',
         },
       });
     }
-  }, [isOfferActive, offerType]);
+  }, [
+    ai_for_profile_nudge,
+    isOfferActive,
+    isAiProfileLifetime,
+    offerType,
+    aiProfileAssistantAvailable,
+    availableItems?.itemsAvailable.aiCallSecond,
+  ]);
 
   const showDiscountOfferCard =
     isOfferActive && isIosSubscriptionOffersEnabled && isDiscountOfferVisible;
@@ -672,12 +755,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onDismissDayOffer = useCallback(() => {
     setShowDayOfferCard(false);
+    const existingData = queryClient.getQueryData<SessionLevelInfo>(
+      QueryKeyGenerator.SessionLevelInfo()
+    );
     queryClient.setQueryData<SessionLevelInfo>(
       QueryKeyGenerator.SessionLevelInfo(),
-      (prev) => ({
-        ...(prev ?? {}),
+      {
+        matchRecIds: existingData?.matchRecIds ?? [],
         isCloseDayOffer: true,
-      })
+      }
     );
   }, [queryClient]);
 
@@ -686,6 +772,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <ScrollView
+            ref={scrollRef}
             bounces={false}
             scrollEnabled={hasSeenIntro}
             showsVerticalScrollIndicator={false}
@@ -697,7 +784,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 setProfileInfoHeight(e.nativeEvent.layout.height)
               }
             >
-              <ProfileInfoCard />
+              <ProfileInfoCard scrollBsSection={onScrollBsSection} />
             </View>
             <SubscriptionBalanceNudges
               discount={offerdiscountPercentage}
