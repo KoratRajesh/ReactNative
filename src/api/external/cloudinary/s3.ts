@@ -5,12 +5,12 @@ import * as Crypto from 'expo-crypto';
 
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 
+import { S3Client } from '@aws-sdk/client-s3';
+import { Upload } from '@aws-sdk/lib-storage';
 import { Buffer } from 'buffer';
 import Constants from 'expo-constants';
 import RNFetchBlob from 'rn-fetch-blob';
 import { ReadableStream } from 'web-streams-polyfill';
-import { S3Client } from '@aws-sdk/client-s3';
-import { Upload } from '@aws-sdk/lib-storage';
 
 globalThis.ReadableStream = ReadableStream;
 
@@ -78,13 +78,42 @@ const uploadImageToS3 = async ({
     fileType = 'jpeg';
   }
 
-  const stream = await RNFetchBlob.fs.readFile(
-    filePath.replace('file://', ''),
-    'base64'
-  );
-
-  const buffer = Buffer.from(stream, 'base64');
   const uuid = Crypto.randomUUID();
+  const cleanFilePath = filePath.replace('file://', '');
+
+  // Create a ReadableStream from the file using chunks to avoid memory issues
+  const fileStream = new ReadableStream({
+    async start(controller) {
+      try {
+        // Create a native stream that reads in chunks
+        const readStream = await RNFetchBlob.fs.readStream(
+          cleanFilePath,
+          'base64',
+          1024 * 1024 // 1MB chunks
+        );
+
+        readStream.open();
+
+        // Listen for data chunks
+        readStream.onData((base64Chunk: string) => {
+          const chunk = Buffer.from(base64Chunk, 'base64');
+          controller.enqueue(chunk);
+        });
+
+        // Handle stream end
+        readStream.onEnd(() => {
+          controller.close();
+        });
+
+        // Handle errors
+        readStream.onError((error: Error) => {
+          controller.error(error);
+        });
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+  });
 
   try {
     const upload = new Upload({
@@ -92,7 +121,7 @@ const uploadImageToS3 = async ({
       params: {
         Bucket: 'schmooze-media',
         Key: `${folder}/${uuid}.${mime ? mime.split('/')[1] : fileType}`, // Use the file name as the key
-        Body: buffer, // The file data
+        Body: fileStream, // Stream the file data
         ContentType: mime
           ? mime
           : ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(fileType)
@@ -101,7 +130,7 @@ const uploadImageToS3 = async ({
         StorageClass: 'INTELLIGENT_TIERING',
       },
       queueSize: 4, // Number of concurrent uploads
-      partSize: 1024 * 1024 * 10, // Part size, at least 5MB
+      partSize: 1024 * 1024 * 5, // Part size, 5MB (minimum for S3)
     });
 
     upload.on('httpUploadProgress', (progress) => {
