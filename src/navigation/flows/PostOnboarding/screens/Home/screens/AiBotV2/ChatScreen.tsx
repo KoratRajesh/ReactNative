@@ -890,7 +890,7 @@ const ChatScreen = () => {
                     </Show>
                   }
                   contentContainerStyle={{
-                    paddingTop: dimensions[35],
+                    paddingTop: dimensions[30],
                   }}
                   onEndReached={handleLoadMore}
                   onEndReachedThreshold={0.5}

@@ -609,7 +609,7 @@ const PersonaSelectionScreen = () => {
             style={styles.carouselStyle}
             width={window.width * 0.9}
             containerStyle={{
-              maxHeight: window.height * 0.45,
+              maxHeight: window.height * 0.4,
               height: CAROUSEL_HEIGHT,
             }}
             modeConfig={{
