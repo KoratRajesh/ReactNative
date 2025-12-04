@@ -1,3 +1,15 @@
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  Intervention,
+  MatchActionType,
+  Message,
+  OfferVisibleOn,
+  PremiumDiscountFlowSourceName,
+  PurchasableGroupTypes,
+} from '@types';
 import type {
   BehaviorScoreScreenStackParamList,
   ChatMessagesScreenStackParamList,
@@ -12,25 +24,13 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
-import type {
-  ChatRoom,
-  DateStampMessage,
-  Intervention,
-  MatchActionType,
-  Message,
-  OfferVisibleOn,
-  PremiumDiscountFlowSourceName,
-  PurchasableGroupTypes,
-} from '@types';
-import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
-import { MonetizationFlowStackParamList } from './screens/Monetization';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { NavigatorScreenParams } from '@react-navigation/native';
-import { PreferenceTypes } from './screens/Preferences/types';
 import { SectionType } from '@api/v1';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { MonetizationFlowStackParamList } from './screens/Monetization';
+import { PreferenceTypes } from './screens/Preferences/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -222,7 +222,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: {
     item: MatchProfile;
     indexOfMatch: number;
-    from?: 'schmoozedYou' | 'shortcut';
+    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch';
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
@@ -287,6 +287,10 @@ type PostOnboardingFlowStackParamList = {
     isOnboarding?: boolean;
     onNoPhotoFound?: () => void;
   };
+  AISchmoozedYouSearchHistory: {
+    onSearchWithHistory: (history: string) => void;
+    onDeleteHistory: (history: string) => void;
+  };
 };
 
 type ChatroomInterventionData = {
@@ -310,9 +314,9 @@ type ChatroomInterventionData = {
 
 export { PostOnboardingFlowRoutes };
 export type {
+  ChatroomInterventionData,
   PostOnboardingFlowRoute,
   PostOnboardingFlowStackParamList,
-  ChatroomInterventionData,
 };
 
 export interface ChatroomInterventionProps {

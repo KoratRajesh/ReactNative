@@ -15,7 +15,7 @@ const CallFeedbackModal = ({
 }: {
   agentProfilePhoto: string;
   onDismiss: () => void;
-  onSubmit: ({ like }: { like: boolean }) => void;
+  onSubmit: ({ like, stars }: { like: boolean; stars: number }) => void;
   remainingCallDuration: number;
 }) => {
   const callDuration = primitiveStorage.getNumber(
@@ -28,9 +28,9 @@ const CallFeedbackModal = ({
     setSelectedStars(index + 1);
     setTimeout(() => {
       if (index + 1 > 3) {
-        onSubmit({ like: true });
+        onSubmit({ like: true, stars: index + 1 });
       } else {
-        onSubmit({ like: false });
+        onSubmit({ like: false, stars: index + 1 });
       }
     }, 200);
   };

@@ -4,7 +4,7 @@ import { ChangeEventPayload } from './AiPhotoPicker.types';
 
 type AiPhotoPickerModuleEvents = {
   onChange: (params: ChangeEventPayload) => void;
-}
+};
 
 class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents> {
   PI = Math.PI;
@@ -14,6 +14,6 @@ class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents> {
   hello() {
     return 'Hello world! 👋';
   }
-};
+}
 
 export default registerWebModule(AiPhotoPickerModule, 'AiPhotoPickerModule');

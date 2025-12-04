@@ -41,6 +41,7 @@ export enum UserInfoStorageKeys {
 }
 
 export enum MetaInfoStorageKeys {
+  AISearchTerm = 'meta.aiSearchTerm',
   CSChatRoomId = 'meta.csChatRoomId',
   LatestReactionOnMatchRec = 'meta.latestReactionOnMatchRec',
   MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',
@@ -100,6 +101,9 @@ export enum MetaInfoStorageKeys {
   AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
   MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
   CallConversationId = 'meta.CallConversationId',
+
+  SchmoozeYouSearchKey = 'meta.schmoozeYouSearchKey',
+  AISearchHistory = 'meta.aiSearchHistory',
   PreviousConversationKey = 'meta.previousConversationKey',
   LastAiCallDuration = 'meta.lastAiCallDuration',
 }

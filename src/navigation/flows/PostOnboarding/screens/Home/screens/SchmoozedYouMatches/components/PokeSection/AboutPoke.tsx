@@ -1,12 +1,12 @@
 import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
-import PagerView from 'react-native-pager-view';
-import { Pressable, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useUserDetailsQuery } from '@hooks';
 import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
+import { useUserDetailsQuery } from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { TabView } from 'react-native-tab-view';
 const DATA_MALE = [
   {
     title: 'You Schmoozed her',
@@ -97,8 +97,16 @@ const AboutPoke = () => {
       : userData?.gender === 'Female'
       ? DATA_FEMALE
       : DATA_NON_BINARY;
-  const pagerRef = useRef<PagerView>(null);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [index, setIndex] = useState(0);
+
+  const routes = useMemo(
+    () =>
+      DATA.map((item, i) => ({
+        key: `poke-${i}`,
+        title: item.title,
+      })),
+    [DATA]
+  );
 
   const renderItem = useCallback(({ item }: { item: typeof DATA[number] }) => {
     return (
@@ -166,30 +174,36 @@ const AboutPoke = () => {
         gap: dimensions[5],
       }}
     >
-      <PagerView
-        ref={pagerRef}
-        initialPage={0}
-        testID={'xxx'}
+      <View
         style={{
           alignSelf: 'center',
           aspectRatio: 351 / 335,
           width: WINDOW_WIDTH - dimensions[24],
         }}
-        onPageSelected={(e) => setSelectedIndex(e.nativeEvent.position)}
       >
-        {DATA.map((item) => (
-          <View
-            key={`pager-item-${item.title.replace(/\s+/g, '-').toLowerCase()}`}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {renderItem({ item })}
-          </View>
-        ))}
-      </PagerView>
+        <TabView
+          navigationState={{ index, routes }}
+          renderTabBar={() => null}
+          renderScene={({ route: sceneRoute }) => {
+            const itemIndex = DATA.findIndex(
+              (item, i) => `poke-${i}` === sceneRoute.key
+            );
+            const item = DATA[itemIndex];
+            return (
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {renderItem({ item })}
+              </View>
+            );
+          }}
+          onIndexChange={setIndex}
+        />
+      </View>
       <View
         style={{
           width: '100%',
@@ -216,11 +230,11 @@ const AboutPoke = () => {
                   borderRadius: 5,
                   overflow: 'hidden',
                   backgroundColor:
-                    i === selectedIndex
+                    i === index
                       ? colors.primary.yaleBlue
                       : colors.typography.vampireBlack,
-                  opacity: i === selectedIndex ? 1 : 0.2,
-                  width: i === selectedIndex ? 6 : 4,
+                  opacity: i === index ? 1 : 0.2,
+                  width: i === index ? 6 : 4,
                 }}
               />
             ))}

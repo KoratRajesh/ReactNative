@@ -145,9 +145,11 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       purchaseProducts.filter(
         (item) => item?.productDetails[0]?.groupType === currentGroupType
       )?.[0] ?? null;
-    return info?.abExperiment;
-  }, [currentGroupType, purchaseProducts]);
-
+    return (
+      info?.abExperiment ||
+      products?.data?.flowDetails?.[ProductFlow.AICallSecond]?.[0]?.abExperiment
+    );
+  }, [currentGroupType, purchaseProducts, products?.data?.flowDetails]);
   const logScreenEvents = useCallback(
     (
       eventType: EventEnum,
@@ -181,7 +183,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
-      selectedPlans[index].label
+      selectedPlans[index]?.label
     );
     purchaseTrackerRef.current = true;
     sendEvents();
@@ -346,13 +348,9 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
-      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
-      skuId: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.productSkuId
-        : '',
-      skuType: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.type
-        : '',
+      baseplanId: selectedPlans[index]?.id ?? '',
+      skuId: selectedPlans[index]?.productDetails?.productSkuId ?? '',
+      skuType: selectedPlans[index]?.productDetails?.type ?? '',
     },
     selectedPlans.length > 0 && selectedPlans[index]?.productDetails?.isOffer
       ? 'offer'
@@ -371,7 +369,8 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts]);
 
   const onPressPurchase = useCallback(async () => {
-    const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
+    const { productDetails, id, label, selectedOfferId } =
+      selectedPlans[index] || {};
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
@@ -523,7 +522,16 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
-      if (selectedPlans.length > 0)
+      if (selectedPlans.length > 0) {
+        const { validityCount, validityType } = getMetricsFromLabel(label);
+        logScreenEvents(EventEnum.PurchaseOptionsScreen, 'Option Selected', {
+          validityCount,
+          validityType,
+          groupType: selectedPlans[index]?.productDetails?.groupType,
+          product_sku_id: productDetails?.productSkuId,
+          base_plan_identifier: plan.basePlanIdentifier,
+          price: productDetails?.price ?? 0,
+        });
         setSelectedPlans((prevData) => {
           const newData = [...prevData];
           newData[index] = {
@@ -537,8 +545,9 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           };
           return newData;
         });
+      }
     },
-    [index, selectedPlans.length]
+    [index, logScreenEvents, selectedPlans]
   );
 
   const [bulletYOffset, setBulletYOffset] = useState(0);

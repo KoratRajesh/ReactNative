@@ -357,7 +357,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               0
             )
           : 0;
-      const { productDetails: planDetails } = selectedPlans[index];
+      const { productDetails: planDetails } = selectedPlans[index] || {};
       if (planDetails) {
         const otherUserId = route.params.otherUserId;
         const dropOffPayload: PurchaseDropOffPayload = {
@@ -534,13 +534,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
-      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
-      skuId: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.productSkuId
-        : '',
-      skuType: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.type
-        : '',
+      baseplanId: selectedPlans[index]?.id ?? '',
+      skuId: selectedPlans[index]?.productDetails?.productSkuId ?? '',
+      skuType: selectedPlans[index]?.productDetails?.type ?? '',
     },
     selectedPlans.length > 0 && selectedPlans[index]?.productDetails?.isOffer
       ? 'offer'
@@ -681,7 +677,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(async () => {
-    const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
+    const { productDetails, id, label, selectedOfferId } =
+      selectedPlans[index] || {};
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
@@ -750,7 +747,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       return 'Your plan is currently active';
     }
     const slicedLabel = selectedPlans[index]?.label
-      .split(' ')
+      ?.split(' ')
       .slice(0, -2)
       .join(' ');
     return initData?.showPriceWhilePurchase

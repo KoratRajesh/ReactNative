@@ -1,3 +1,19 @@
+import { fetcher, getHeaders } from '@api/utils';
+import {
+  CreateGenieChatRoomParams,
+  CreateGenieChatRoomResponse,
+  GenieMessageModelRaw,
+  RetryMessageParams,
+  SendMessageAPIPayload,
+  SendMessageAPIRawPayload,
+  SendMessageAPIResponse,
+} from '../chat/send/types';
+import {
+  getRawContentType,
+  getRawMetaType,
+  parseContent,
+  parseMeta,
+} from '../chat/send/utils';
 import {
   AIBotV2MessageRaw,
   AIBotV2MessageSuggestionsRawResponse,
@@ -13,22 +29,6 @@ import {
   SendAIBotCallFeedbackPayload,
   StartAIBotCallPayload,
 } from './types';
-import {
-  CreateGenieChatRoomParams,
-  CreateGenieChatRoomResponse,
-  GenieMessageModelRaw,
-  RetryMessageParams,
-  SendMessageAPIPayload,
-  SendMessageAPIRawPayload,
-  SendMessageAPIResponse,
-} from '../chat/send/types';
-import { fetcher, getHeaders } from '@api/utils';
-import {
-  getRawContentType,
-  getRawMetaType,
-  parseContent,
-  parseMeta,
-} from '../chat/send/utils';
 
 const BASE_PATH = `/ai-bot/v1`;
 const sendMessageToBot = async ({
@@ -353,6 +353,7 @@ const getPersonas = async (): Promise<GetPersonasResponse> => {
       voiceAgentId: persona.voice_agent_details.voice_agent_id,
     },
     messageSuggestions: persona.message_suggestions ?? [],
+    hasFreeCallSeconds: persona.has_free_call_seconds,
   }));
   return personas;
 };
@@ -425,6 +426,7 @@ export {
   createAIBotChatroom,
   createAIBotV2Chatroom,
   createChatRoom,
+  endAIBotCall,
   getAIBotV2MessageSuggestions,
   getGeneiResponseLanguage,
   getPersonas,
@@ -432,6 +434,7 @@ export {
   initBotApi,
   regenerateMessage,
   retryMessage,
+  sendAIBotCallFeedback,
   sendAIBotV2Message,
   sendAnswerReaction,
   sendFeedback,
@@ -439,6 +442,4 @@ export {
   sendMessageToBot,
   setGeneiResponseLanguage,
   startAIBotCall,
-  endAIBotCall,
-  sendAIBotCallFeedback,
 };

@@ -731,6 +731,8 @@ const CallScreenContent = () => {
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
+          remaining_balance: availbaleItems?.itemsAvailable?.aiCallSecond ?? 0,
+          balance_unit: 'seconds',
         },
       });
     } catch (error) {
@@ -746,6 +748,7 @@ const CallScreenContent = () => {
     selectedAgent?.personaId,
     selectedAgent.voiceAgentDetails?.voiceAgentId,
     selectedAgent.hasFreeCallSeconds,
+    availbaleItems?.itemsAvailable.aiCallSecond,
   ]);
   useEffect(() => {
     const unsubscribe = navigation.addListener(
