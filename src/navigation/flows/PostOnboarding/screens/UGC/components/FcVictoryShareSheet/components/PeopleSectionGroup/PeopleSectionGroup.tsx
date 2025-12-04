@@ -1,4 +1,6 @@
 import { BaseButton, Show } from '@components';
+import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import { constants } from '@foundation';
 import {
   Community,
   ContactListQueryPageItem,
@@ -7,22 +9,20 @@ import {
   useShareVictoryMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 import type { ChatRoom, DBChatroom } from '@types';
-import DMSection from '../DMSection';
-import type { Props } from './types';
-import Toast from 'react-native-toast-message';
-import { View } from 'react-native';
-import reducer from './reducer';
-import styles from './styles';
-import { getMatchAndFriendChatroomsFromSQLite } from '@db';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { constants } from '@foundation';
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { View } from 'react-native';
+import Toast from 'react-native-toast-message';
+import DMSection from '../DMSection';
+import reducer from './reducer';
+import styles from './styles';
+import type { Props } from './types';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
@@ -72,7 +72,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
           } catch (error) {
             console.error('Error fetching chatrooms:', error);
           }
-        }, 50);
+        }, 100);
       }
     };
 

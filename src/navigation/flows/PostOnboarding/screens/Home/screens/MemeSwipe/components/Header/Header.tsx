@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
   InsightIcon,
@@ -15,23 +14,24 @@ import {
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { DBNotificationItem } from '@types';
-import { HeaderProfileButton } from '../../../../components';
-import { NavigationProp } from '../../types';
-import { Pressable, View } from 'react-native';
+import { getAllNotificationsFromSQLite } from '@db';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import { DBNotificationItem } from '@types';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import { getAllNotificationsFromSQLite } from '@db';
+import { Pressable, View } from 'react-native';
+import { HeaderProfileButton } from '../../../../components';
+import { NavigationProp } from '../../types';
+import styles from './styles';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
@@ -117,7 +117,7 @@ const Header = () => {
           } catch (error) {
             console.error('Error loading notifications from SQLite:', error);
           }
-        }, 50);
+        }, 100);
       }
     },
     [db, enabledTopics]

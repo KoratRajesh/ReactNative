@@ -1,30 +1,30 @@
 import { BaseButton, SearchBar, Show, StyledText } from '@components';
+import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import { constants, dimensions } from '@foundation';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   ContactListQueryPageItem,
   sortChatRoomList,
   useShareMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { Keyboard, Modal, View } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
-import AnimatedLottieView from 'lottie-react-native';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import { ChatRoom, DBChatroom } from '@types';
-import { FlatList } from 'react-native-gesture-handler';
-import type { Props } from './types';
-import SelectablePersonTile from '../SelectablePersonTile';
-import Toast from 'react-native-toast-message';
 import { debounce } from '@utils';
-import { constants, dimensions } from '@foundation';
-import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getMatchAndFriendChatroomsFromSQLite } from '@db';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, Modal, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import SelectablePersonTile from '../SelectablePersonTile';
+import styles from './styles';
+import type { Props } from './types';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -95,7 +95,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
           } catch (error) {
             console.error('Error fetching chatrooms:', error);
           }
-        }, 50);
+        }, 100);
       }
     };
 

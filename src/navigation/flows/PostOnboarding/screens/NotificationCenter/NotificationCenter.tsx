@@ -5,42 +5,42 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
-  DateHeader,
-  EmptyNotificationContainer,
-  NotificationItem,
-} from './components';
-import { FlatList, View } from 'react-native';
-import {
-  isWithinLast24Hours,
-  isWithinLast30Days,
-  isWithinLastWeek,
-  isWithinSameTimeFrame,
-} from '@utils';
-import {
   useAvailableNotificationCentreTopics,
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import {
+  isWithinLast24Hours,
+  isWithinLast30Days,
+  isWithinLastWeek,
+  isWithinSameTimeFrame,
+} from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, View } from 'react-native';
+import {
+  DateHeader,
+  EmptyNotificationContainer,
+  NotificationItem,
+} from './components';
 
-import { DBNotificationItem } from '@types';
-import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
-import { Props } from './types';
+import {
+  deleteNotificationFromSQLite,
+  getAllNotificationsFromSQLite,
+} from '@db';
 import { dimensions } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import firestore from '@react-native-firebase/firestore';
+import { DBNotificationItem } from '@types';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import {
-  deleteNotificationFromSQLite,
-  getAllNotificationsFromSQLite,
-} from '@db';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Props } from './types';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
   const { fetchNextPage, isFetchingNextPage, hasNextPage } =
@@ -108,7 +108,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           } catch (error) {
             console.error('Error loading notifications from SQLite:', error);
           }
-        }, 50);
+        }, 100);
       }
     },
     [db, enabledTopics]

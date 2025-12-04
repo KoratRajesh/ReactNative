@@ -1,5 +1,3 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   ArrowIcon,
   ComplimentStrokeIcon,
@@ -12,37 +10,39 @@ import {
   SupervibeIcon,
   VerifyIcon,
 } from '@components';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { getOutreachChatroomsFromSQLite } from '@db';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
 } from '@hooks';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import {
-  ChCommonEmptyProps,
-  ChEditProfileNudgeProps,
-  ChComplimentNudgeProps,
-  ChVerifyProfileNudgeProps,
-  ChEmptySectionEnum,
-  ChFallbackStateProps,
-  Props,
-} from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { ChatRoom, PurchasableGroupTypes } from '@types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { ChatListScreenNavigationProp } from '../../../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { getOutreachChatroomsFromSQLite } from '@db';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
-  addDatabaseChangeListener,
   DatabaseChangeEvent,
+  addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { ChatListScreenNavigationProp } from '../../../../types';
+import styles from './styles';
+import {
+  ChCommonEmptyProps,
+  ChComplimentNudgeProps,
+  ChEditProfileNudgeProps,
+  ChEmptySectionEnum,
+  ChFallbackStateProps,
+  ChVerifyProfileNudgeProps,
+  Props,
+} from './types';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -362,7 +362,7 @@ const SchmoozeBooHeader = () => {
               JSON.parse(m.chatroom as string)
             ) as ChatRoom[]
           );
-        }, 50);
+        }, 100);
       }
     };
     getOutreachedChatrooms(null);

@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -8,7 +7,14 @@ import {
   Show,
   StyledText,
 } from '@components';
+import {
+  useAIChatRoomDetailsQuery,
+  useAIMessageFeedbackMutation,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Message as ChatMessage, DBMessage } from '@types';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   DimensionValue,
   FlatList,
@@ -16,25 +22,19 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import {
-  useAIChatRoomDetailsQuery,
-  useAIMessageFeedbackMutation,
-} from '@hooks';
 
-import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components';
-import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
-import { Props } from './types';
+import { getMessagesByChatroomId } from '@db';
 import { colors } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
+import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
+import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components';
+import firestore from '@react-native-firebase/firestore';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import { getMessagesByChatroomId } from '@db';
+import { Props } from './types';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -139,7 +139,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   JSON.parse(a.chatMessage).conversationId === conversationId
               ) as unknown as DBMessage[]
             );
-          });
+          }, 100);
         }
       };
       getMessages(null);

@@ -1,19 +1,19 @@
-import { Pressable, View } from 'react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
-import { Show, StyledText } from '@components';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-import styles from './styles';
-import { Props } from './types';
+import { getMatchAndFriendChatroomsFromSQLite } from '@db';
 import { colors, constants } from '@foundation';
 import { ChatRoom, DBChatroom } from '@types';
-import { getMatchAndFriendChatroomsFromSQLite } from '@db';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
+import styles from './styles';
+import { Props } from './types';
 
 const ITEMS_TO_RENDER = 4;
 
@@ -63,7 +63,7 @@ const AvatarList = ({ onSharePress }: Props) => {
           } catch (error) {
             console.error('Error fetching chatrooms:', error);
           }
-        }, 50);
+        }, 100);
       }
     };
 

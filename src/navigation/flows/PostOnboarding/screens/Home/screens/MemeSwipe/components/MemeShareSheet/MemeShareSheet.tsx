@@ -1,25 +1,25 @@
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
-  SearchMatchesBottomSheet,
-  ShareMemeSheetContent,
-  ShareWithContactsSheetContent,
-} from './components';
-import { forwardRef, useEffect, useRef, useState } from 'react';
-import {
   sortChatRoomList,
   useJoinedCommunitiesQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { forwardRef, useEffect, useRef, useState } from 'react';
+import {
+  SearchMatchesBottomSheet,
+  ShareMemeSheetContent,
+  ShareWithContactsSheetContent,
+} from './components';
 
-import { ChatRoom, DBChatroom } from '@types';
-import type { Props } from './types';
-import { constants } from '@foundation';
 import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import { constants } from '@foundation';
+import { ChatRoom, DBChatroom } from '@types';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
+import type { Props } from './types';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -96,7 +96,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             } catch (error) {
               console.error('Error fetching chatrooms:', error);
             }
-          }, 50);
+          }, 100);
         }
       };
 

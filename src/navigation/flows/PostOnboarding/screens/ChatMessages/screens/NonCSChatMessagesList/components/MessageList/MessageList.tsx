@@ -1,13 +1,4 @@
 import {
-  ActivityIndicator,
-  Animated,
-  AppState,
-  AppStateStatus,
-  FlatList,
-  Pressable,
-  View,
-} from 'react-native';
-import {
   ArrowIcon,
   BottomSheetRef,
   DeliveredIcon,
@@ -15,11 +6,12 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Message as ChatMessage, DBMessage } from '@types';
+import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { Message as ChatMessage, DBMessage } from '@types';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import {
   forwardRef,
@@ -29,21 +21,28 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
+import {
+  ActivityIndicator,
+  Animated,
+  AppState,
+  AppStateStatus,
+  FlatList,
+  Pressable,
+  View,
+} from 'react-native';
 
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import Message from '../Message';
-import { PickupLineIntervention } from '../AIDatingCoach';
-import type { Props } from './types';
-import { ReportProfileSheets } from '@navigation/flows/Common';
-import { colors } from '@foundation';
-import styles from './styles';
-import { useSQLiteContext } from 'expo-sqlite';
-import { addDatabaseChangeListener } from 'expo-sqlite';
-import { getMessagesByChatroomId } from '@db/sqllite';
-import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
+import { getMessagesByChatroomId } from '@db/sqllite';
+import { colors } from '@foundation';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { addDatabaseChangeListener, useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
+import { PickupLineIntervention } from '../AIDatingCoach';
+import Message from '../Message';
+import styles from './styles';
+import type { Props } from './types';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -125,7 +124,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 isCustomerSupport: false,
               });
             }
-          }, 50);
+          }, 100);
         }
       };
 

@@ -7,30 +7,30 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Keyboard, View } from 'react-native';
 import {
   sortChatRoomList,
   useShareVictoryMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
+import { Keyboard, View } from 'react-native';
 
-import { ChatRoom, DBChatroom } from '@types';
-import { FlatList } from 'react-native-gesture-handler';
-import type { Props } from './types';
-import SelectablePersonTile from '../SelectablePersonTile';
-import Toast from 'react-native-toast-message';
-import { debounce } from '@utils';
-import { constants, dimensions } from '@foundation';
-import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import { constants, dimensions } from '@foundation';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { ChatRoom, DBChatroom } from '@types';
+import { debounce } from '@utils';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
+import { FlatList } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import SelectablePersonTile from '../SelectablePersonTile';
+import styles from './styles';
+import type { Props } from './types';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit, onBack }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -102,7 +102,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit, onBack }: Props) => {
           } catch (error) {
             console.error('Error fetching chatrooms:', error);
           }
-        }, 50);
+        }, 100);
       }
     };
 

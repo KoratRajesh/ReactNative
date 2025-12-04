@@ -1,0 +1,1 @@
+schmooze.modules.aiphotopicker

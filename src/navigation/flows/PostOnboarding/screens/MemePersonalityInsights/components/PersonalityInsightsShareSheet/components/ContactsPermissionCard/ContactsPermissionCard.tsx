@@ -1,24 +1,24 @@
 import { View } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 
 import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
 import { useContactsPermission } from '../../../../hooks';
 
-import styles from './styles';
 import { constants, dimensions } from '@foundation';
+import styles from './styles';
 
-import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ChatRoom, DBChatroom } from '@types';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { ChatRoom, DBChatroom } from '@types';
+import type { Props } from './types';
 
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>();
@@ -66,7 +66,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
           } catch (error) {
             console.error('Error fetching chatrooms:', error);
           }
-        }, 50);
+        }, 100);
       }
     };
 
