@@ -69,6 +69,8 @@ const Header = () => {
   };
 
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+  const travelPassIntroShown =
+    !!initData?.userAppConfig?.travelPassIntroCardShown;
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -173,26 +175,7 @@ const Header = () => {
                   <View>
                     <BellIcon color={colors.primary.yaleBlue} size={20} />
                     <Show when={hasUnreadNotifications}>
-                      <View
-                        style={{
-                          aspectRatio: 1,
-                          backgroundColor: colors.background.white,
-                          borderRadius: borderRadii.full,
-                          height: dimensions[3],
-                          padding: 1.5,
-                          position: 'absolute',
-                          right: -3,
-                          top: -3,
-                        }}
-                      >
-                        <View
-                          style={{
-                            backgroundColor: colors.semantics.cinnamonRed,
-                            borderRadius: borderRadii.full,
-                            flex: 1,
-                          }}
-                        />
-                      </View>
+                      <RedDot />
                     </Show>
                   </View>
                 }
@@ -217,14 +200,29 @@ const Header = () => {
             right: dimensions[2],
           }}
           icon={
-            <PreferenceIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[5]}
-            />
+            <View>
+              <PreferenceIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[5]}
+              />
+              <Show when={travelPassIntroShown}>
+                <View style={{ position: 'absolute', right: -5, top: 0 }}>
+                  <RedDot />
+                </View>
+              </Show>
+            </View>
           }
           onPress={navigateToMemePreferencesScreen}
         />
       </View>
+    </View>
+  );
+};
+
+const RedDot = () => {
+  return (
+    <View style={styles.redDotWrap}>
+      <View style={styles.redDot} />
     </View>
   );
 };

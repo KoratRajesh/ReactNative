@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
   },
   contentWrapper: {
-    gap: dimensions[7],
+    gap: dimensions[8],
   },
   infoText: { color: colors.typography.tDisabled, textAlign: 'center' },
   infoWrap: {
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  title: { color: colors.common.white },
+  title: { color: colors.typography.tDisabled },
   wrapper: {
     borderRadius: borderRadii.lg,
     flex: 1,

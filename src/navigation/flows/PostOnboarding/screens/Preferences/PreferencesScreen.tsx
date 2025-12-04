@@ -3,12 +3,17 @@ import {
   OutlinedText,
   ScreenFrame,
   SettingsIcon,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useMemeSeedsQueryV2,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
@@ -23,7 +28,7 @@ import { SeedRef } from './components/MemePreferences/types';
 import SettingsScreen from './components/Settings/SettingsScreen';
 import { SettingsRef } from './components/Settings/types';
 import styles from './styles';
-import { PreferenceTypes } from './types';
+import { PreferenceTypes, Props } from './types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -147,6 +152,10 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
+  const onPressMatchLocation = () => {
+    navigation.navigate('MatchLocation');
+  };
+
   const renderScene = ({ route }) => {
     switch (route.key) {
       case PreferenceTypes.MATCH_PREFERENCE:
@@ -156,6 +165,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
             setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}
+            onPressMatchLocation={onPressMatchLocation}
           />
         );
       case PreferenceTypes.MEME_PREFERENCE:
@@ -199,13 +209,27 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     return null;
   };
 
+  const { data: config } = useFetchInitData();
+  const travelPassIntroShown =
+    !!config?.userAppConfig?.travelPassIntroCardShown;
+
   const renderLabel = ({ route }) => {
     const currentIndex = routes.findIndex((item) => item.key === route.key);
     if (index === currentIndex) {
       return (
-        <StyledText style={styles.selectedLabel} variant="b2-b">
-          {route.title}
-        </StyledText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Show
+            when={
+              route.key === PreferenceTypes.MATCH_PREFERENCE &&
+              !travelPassIntroShown
+            }
+          >
+            <View style={styles.redDot} />
+          </Show>
+          <StyledText style={styles.selectedLabel} variant="b2-b">
+            {route.title}
+          </StyledText>
+        </View>
       );
     }
     return <StyledText variant="b2-m">{route.title}</StyledText>;

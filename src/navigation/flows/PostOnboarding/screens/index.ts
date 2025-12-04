@@ -14,6 +14,7 @@ export { default as CustomerSupportScreen } from './CustomerSupport';
 
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchFeedbackScreen } from './MatchFeedback';
+export { default as MatchLocationScreen } from './MatchLocation';
 export { default as MatchFUEScreen } from './MatchScreenFUE';
 export { default as MyMemesPreviewScreen } from './MyMemesPreview';
 

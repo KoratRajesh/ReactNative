@@ -5,7 +5,13 @@ import styles from './styles';
 import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 
-const MatchLocationCard = ({ onPress }: { onPress: () => void }) => {
+const MatchLocationCard = ({
+  title,
+  onPress,
+}: {
+  title?: string;
+  onPress: () => void;
+}) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.nudgeWrapper}>
@@ -35,7 +41,7 @@ const MatchLocationCard = ({ onPress }: { onPress: () => void }) => {
           </View>
         </View>
         <StyledText variant="b2-m">
-          Match with people from any location instantly
+          {title || `Change your location to find matches from other places`}
         </StyledText>
       </View>
     </Pressable>

@@ -28,6 +28,7 @@ import {
   InviteYourCrush,
   MatchFUEScreen,
   MatchFeedbackScreen,
+  MatchLocationScreen,
   MatchProfileScreen,
   MediaPreviewsScreen,
   MemePersonalityInsights,
@@ -413,6 +414,10 @@ const screenConfig = [
   {
     name: 'MatchFeedback',
     component: MatchFeedbackScreen,
+  },
+  {
+    name: 'MatchLocation',
+    component: MatchLocationScreen,
   },
   {
     name: 'MediaPreviews',

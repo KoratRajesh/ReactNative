@@ -1,6 +1,6 @@
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
-import { AppState, ScrollView, View } from 'react-native';
+import { AppState, Modal, ScrollView, View } from 'react-native';
 
 import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
 import {
@@ -31,16 +31,26 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useFetchInitData,
+  useInitDataMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { getAge } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
+import {
+  TravelPassExpiredModal,
+  TravelPassIntroModal,
+} from '../../../MatchLocation/components';
 
 const SettingsScreen = forwardRef<SettingsRef, Props>(
   (
-    { scrollToPauseAccount = false, setSwipeEnabled, setMatchWithGenders },
+    {
+      scrollToPauseAccount = false,
+      setSwipeEnabled,
+      setMatchWithGenders,
+      onPressMatchLocation,
+    },
     ref
   ) => {
     const scrollRef = useRef<ScrollView>(null);
@@ -141,10 +151,6 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       return listener;
     }, [navigation, preferenceData, mutate]);
 
-    const onPressMatchLocation = () => {
-      navigation.navigate('MatchLocationScreen');
-    };
-
     const presentRefSheet = () => {
       referralSheetRef.current?.present();
       AnalyticsManager.logEvent({
@@ -152,6 +158,24 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
         eventName: 'Invite friends',
       });
     };
+
+    const { data: config } = useFetchInitData();
+    const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
+    const introShown = !!config?.userAppConfig?.travelPassIntroCardShown;
+    const { mutate: initMutate } = useInitDataMutation();
+
+    const onTapCloseIntro = () => {
+      setShowTravelPassIntro(false);
+      initMutate({
+        travelPassIntroCardShown: true,
+      });
+    };
+
+    useEffect(() => {
+      if (!introShown) {
+        setShowTravelPassIntro(true);
+      }
+    }, [introShown]);
 
     return (
       <BottomSheetProvider>
@@ -194,6 +218,15 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
           </ScrollView>
           <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
         </View>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showTravelPassIntro}
+        >
+          {/* <TravelPassIntroModal onClose={onTapCloseIntro} /> */}
+          <TravelPassExpiredModal onClose={onTapCloseIntro} />
+        </Modal>
       </BottomSheetProvider>
     );
   }
