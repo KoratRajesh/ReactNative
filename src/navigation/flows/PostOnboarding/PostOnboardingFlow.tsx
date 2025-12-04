@@ -534,6 +534,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
       ProductFlow.AiForProfile,
       ProductFlow.AICallSecond,
+      ProductFlow.TravelPass,
     ],
   });
 

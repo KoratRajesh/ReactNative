@@ -11,6 +11,7 @@ import styles from './styles';
 import { MatchLocationCard } from '../../../Preferences/components/Settings/components';
 import Svg, { Polygon } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const duration = 600;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -139,12 +140,14 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
         onPress={onClose}
       />
       <View style={styles.insideWrap}>
-        <View style={styles.matchLocationCard}>
-          <MatchLocationCard onPress={onPressMatchLocation} />
-        </View>
+        <MatchLocationCard isBorderVisible onPress={onPressMatchLocation} />
         <View>
           <View style={styles.tooltipIcon}>{<TriangleTip />}</View>
           <View style={styles.progressInfoView}>
+            <LinearGradient
+              colors={['#FFFFFF', '#FAFFEB']}
+              style={styles.gradient}
+            />
             <FastImage
               resizeMode="contain"
               source={require('@assets/images/match-location/travel-pass-green.webp')}

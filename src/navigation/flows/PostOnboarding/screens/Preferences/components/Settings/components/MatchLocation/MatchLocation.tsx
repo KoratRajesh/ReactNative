@@ -6,14 +6,17 @@ import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 
 const MatchLocationCard = ({
-  title,
   onPress,
+  isBorderVisible = false,
 }: {
-  title?: string;
   onPress: () => void;
+  isBorderVisible?: boolean;
 }) => {
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
+    <Pressable
+      style={[styles.wrapper, isBorderVisible && styles.border]}
+      onPress={onPress}
+    >
       <View style={styles.nudgeWrapper}>
         <LinearGradient
           colors={['#093B5D', '#03253A']}
@@ -22,8 +25,13 @@ const MatchLocationCard = ({
         <View style={styles.nudgeTextWrap}>
           <FlightIcon />
           <StyledText style={styles.nudgeText} variant="c1-m">
-            MATCH FROM ANYWHERE
+            USE TRAVEL PASS
           </StyledText>
+          <ArrowIcon
+            color={colors.background.tidalGreen}
+            size={12}
+            strokeWidth={2}
+          />
         </View>
       </View>
       <View style={styles.insideWrap}>
@@ -41,7 +49,7 @@ const MatchLocationCard = ({
           </View>
         </View>
         <StyledText variant="b2-m">
-          {title || `Change your location to find matches from other places`}
+          {`Change your location to find matches from other places`}
         </StyledText>
       </View>
     </Pressable>

@@ -1,5 +1,4 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -9,15 +8,11 @@ const styles = StyleSheet.create({
     flex: 1,
     opacity: 0.8,
   },
+  gradient: StyleSheet.absoluteFillObject,
   insideWrap: {
     flex: 1,
     gap: dimensions[3],
     paddingTop: 100,
-  },
-  matchLocationCard: {
-    borderColor: colors.common.white,
-    borderRadius: borderRadii.md,
-    borderWidth: 1,
   },
   progressInfoText: {
     alignItems: 'center',

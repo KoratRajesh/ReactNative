@@ -3,8 +3,15 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  border: {
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.md,
+    borderTopWidth: 0,
+    borderWidth: 1,
+  },
   gradientBg: StyleSheet.absoluteFillObject,
   headerInfo: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'space-between',
@@ -21,6 +28,7 @@ const styles = StyleSheet.create({
   },
   locationName: { color: colors.primary.yaleBlue },
   locationWrap: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
   },
@@ -31,7 +39,8 @@ const styles = StyleSheet.create({
   nudgeText: {
     color: colors.background.tidalGreen,
     height: dimensions[8],
-    lineHeight: 14,
+    letterSpacing: 1,
+    paddingLeft: 4,
   },
   nudgeTextWrap: {
     flexDirection: 'row',

@@ -46,6 +46,7 @@ export enum ProductFlow {
   AiForProfile = 'ai_for_profile',
   JustForYouOffer = 'just_for_you_offer',
   AICallSecond = 'ai_companion',
+  TravelPass = 'travel_pass',
 }
 export enum ProductScreenName {
   PURCHASE_FLOW__SUBSCRIPTION = 'PURCHASE_FLOW__SUBSCRIPTION',
@@ -67,6 +68,7 @@ export enum ProductScreenName {
   COMBO_OFFER__ROCKET = 'COMBO_OFFER__ROCKET',
   PURCHASE_FLOW__AI_FOR_PROFILE = 'PURCHASE_FLOW__AI_FOR_PROFILE',
   JUST_FOR_YOU_OFFER__BOOST_ONE_DAY = 'JUST_FOR_YOU_OFFER__BOOST_ONE_DAY',
+  PURCHASE_FLOW__TRAVEL_PASS = 'PURCHASE_FLOW__TRAVEL_PASS',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(

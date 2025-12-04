@@ -2,6 +2,11 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  bottomSheetContent: {
+    alignItems: 'center',
+    gap: dimensions[6],
+    marginHorizontal: dimensions[5],
+  },
   divider: {
     alignSelf: 'stretch',
     backgroundColor: colors.common.black,
@@ -35,6 +40,14 @@ const styles = StyleSheet.create({
   topWrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
+  },
+  travelPassWrap: {
+    height: 58,
+    width: 86,
+  },
+  tryTravelPass: {
+    color: colors.primary.yaleBlue,
+    textAlign: 'center',
   },
   wrapper: {
     borderRadius: dimensions[3],

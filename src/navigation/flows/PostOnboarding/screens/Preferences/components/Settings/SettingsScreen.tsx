@@ -38,10 +38,7 @@ import {
 import { getAge } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
-import {
-  TravelPassExpiredModal,
-  TravelPassIntroModal,
-} from '../../../MatchLocation/components';
+import { TravelPassIntroModal } from '../../../MatchLocation/components';
 
 const SettingsScreen = forwardRef<SettingsRef, Props>(
   (
@@ -224,8 +221,8 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
           animationType="fade"
           visible={showTravelPassIntro}
         >
-          {/* <TravelPassIntroModal onClose={onTapCloseIntro} /> */}
-          <TravelPassExpiredModal onClose={onTapCloseIntro} />
+          <TravelPassIntroModal onClose={onTapCloseIntro} />
+          {/* <TravelPassExpiredModal onClose={onTapCloseIntro} /> */}
         </Modal>
       </BottomSheetProvider>
     );

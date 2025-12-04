@@ -43,6 +43,7 @@ export type ComboOfferFlowSourceName =
   | 'Purchase Page-Upsell Nudge';
 
 export type ShortcutFlowSourceName = 'Shortcut drop off';
+export type TravelPassFlowSourceName = 'Travel Pass';
 export type AiPurchaseFlowSourceName =
   | 'Profile Landing Page'
   | 'Edit profile'
@@ -81,7 +82,8 @@ export type NormalPurchasableGroupTypes =
   | 'CMB__SCP_BSP'
   | 'AI_PROFILE_ASSISTANT'
   | 'BOOST_PROFILE_1_DAY'
-  | 'AI_CALL_SECOND';
+  | 'AI_CALL_SECOND'
+  | 'TRAVEL_PASS';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
