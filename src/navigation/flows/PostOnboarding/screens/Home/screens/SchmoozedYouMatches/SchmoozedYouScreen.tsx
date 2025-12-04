@@ -979,6 +979,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }}
             onPress={() => {
               navigation.navigate('AISchmoozedYouSearch');
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouScreen,
+                eventName: 'Search CTA Clicked',
+                properties: {
+                  u2_pokes: u2_pokes_count,
+                  pokeProfiles: pokeProfiles?.length,
+                  syProfiles: syGrid.reduce(
+                    (acc, curr) => acc + (curr?.data?.length || 0),
+                    0
+                  ),
+                },
+              });
             }}
           >
             <View
