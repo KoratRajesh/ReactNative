@@ -374,4 +374,9 @@ export enum EventEnum {
   DropOffOffer = 'Drop Off Offer',
   DropOffOfferScreen = 'Drop Off Offer Screen ',
   AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
+
+  AISearchScreen = 'AI Search Screen',
+  AISearchResult = 'AI Search Result',
+  NoSearchResultsBottomSheet = 'No Search Results Bottom Sheet',
+  AISearchHistory = 'AI Search History',
 }

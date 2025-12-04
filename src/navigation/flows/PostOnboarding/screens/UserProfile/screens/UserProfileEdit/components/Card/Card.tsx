@@ -1,5 +1,23 @@
-import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
+import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useFetchInitData,
+  useToggleDatingIntentions,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { InitData, UserProfile } from '@types';
+import { QueryKeyGenerator, getAge } from '@utils';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import { Modal, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BingeListField,
@@ -22,41 +40,23 @@ import {
   SmokingField,
   WorkField,
 } from '../Fields';
-import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
-import { InitData, UserProfile } from '@types';
-import { Modal, Pressable, View } from 'react-native';
-import { QueryKeyGenerator, getAge } from '@utils';
-import { colors, dimensions } from '@foundation';
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
-import {
-  useAiProfileFeatureStatus,
-  useFetchInitData,
-  useToggleDatingIntentions,
-  useUserDetailsQuery,
-} from '@hooks';
+import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
 
-import { AddPhotoRef } from '../Fields/PhotoGallery/types';
-import { CompleteProfileModal } from '../CompleteProfileModal';
-import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
+import Tip from '@components/oasis/Tooltip/Tip';
+import { useQueryClient } from '@providers';
+import { RefreshControl } from 'react-native-gesture-handler';
 import { EditProfileSectionEnum } from '../../../../types';
 import type { ExtraProfileSection } from '../../types';
+import { CompleteProfileModal } from '../CompleteProfileModal';
 import FaceUnmatchModal from '../FaceUnmatchModal';
-import FreePremiumCard from '../FreePremiumCard';
+import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
 import { PhotoGallery } from '../Fields/PhotoGallery';
+import { AddPhotoRef } from '../Fields/PhotoGallery/types';
+import FreePremiumCard from '../FreePremiumCard';
 import PhotoReinstateModal from '../PhotoReinstateModal';
 import { ProfileVerificationTile } from '../ProfileVerificationTile';
-import { RefreshControl } from 'react-native-gesture-handler';
-import Tip from '@components/oasis/Tooltip/Tip';
 import UnfilledSections from '../UnfilledSections';
 import styles from './styles';
-import { useQueryClient } from '@providers';
 
 const toolTipTextMap = {
   verify: 'Click here to verify yourself', //'Verify your photo',
@@ -131,12 +131,28 @@ const Card = forwardRef<EditCardRef, Props>(
       select: (data) => data.showUpdateDatingIntentionsBottomSheet,
     });
     const { mutateAsync } = useToggleDatingIntentions({});
+    const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
+    const isShowUploadPhotos =
+      aiProfileAssistantAvailable && user && (user?.userMedia?.length ?? 0) < 4;
+    const isAddPrompt = user && (user?.bioPromptResponses?.length ?? 0) < 2;
 
+    const onPressFreeCompliments = useCallback(() => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CompleteProfilePrompt,
+        eventName: 'Appeared',
+        properties: {
+          is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
+          ai_photo_picker_cta_visible: isShowUploadPhotos,
+          ai_prompt_cta_visible: isAddPrompt,
+        },
+      });
+      setShowProfileCompleteModal(true);
+    }, [isAddPrompt, isShowUploadPhotos]);
     useEffect(() => {
       if (openProfileCompleteModal) {
         onPressFreeCompliments();
       }
-    }, [openProfileCompleteModal]);
+    }, [onPressFreeCompliments, openProfileCompleteModal]);
 
     useEffect(() => {
       if (user?.verificationState === 'OLD_PROFILE_PHOTO_REINSTATED') {
@@ -276,24 +292,6 @@ const Card = forwardRef<EditCardRef, Props>(
       const currentRef = refMap[label];
 
       currentRef.current?.onAddField();
-    };
-
-    const { aiProfileAssistantAvailable } = useAiProfileFeatureStatus();
-    const isShowUploadPhotos =
-      aiProfileAssistantAvailable && user && (user?.userMedia?.length ?? 0) < 4;
-    const isAddPrompt = user && (user?.bioPromptResponses?.length ?? 0) < 2;
-
-    const onPressFreeCompliments = () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.CompleteProfilePrompt,
-        eventName: 'Appeared',
-        properties: {
-          is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
-          ai_photo_picker_cta_visible: isShowUploadPhotos,
-          ai_prompt_cta_visible: isAddPrompt,
-        },
-      });
-      setShowProfileCompleteModal(true);
     };
 
     const onDismissProfileCompleteModal = () => {

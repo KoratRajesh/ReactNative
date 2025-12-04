@@ -212,6 +212,11 @@ import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
+
+import {
+  AISearchScreen,
+  SearchHistoryScreen,
+} from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -445,6 +450,19 @@ const screenConfig = [
       animationDuration: 300,
       gestureEnabled: false,
     },
+  },
+  {
+    name: 'AISchmoozedYouSearch',
+    component: AISearchScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'AISchmoozedYouSearchHistory',
+    component: SearchHistoryScreen,
   },
 ] as const;
 

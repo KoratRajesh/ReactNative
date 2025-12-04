@@ -47,9 +47,8 @@ import { primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
 import { BlurView } from 'expo-blur';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { LoaderModal } from '../../components';
 import { RECENTLY_CALLED_KEY } from './constants';
-import { styles } from './styles';
+import { CAROUSEL_HEIGHT, styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 
 // Type definition for AI Companion chatroom
@@ -438,6 +437,21 @@ const PersonaSelectionScreen = () => {
   ]);
 
   const handleCalling = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBotV2,
+      eventName: 'Persona Card Clicked',
+      properties: {
+        persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
+        type: 'cta',
+        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
+        screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
+          ?.hasFreeCallSeconds
+          ? 'A'
+          : 'B',
+        screen_ab_platform: 'Growthbook',
+        cta_type: 'call',
+      },
+    });
     if (availableCallDuration <= 0) {
       navigation.navigate('Monetization', {
         screen: 'AICallTemplateScreen',
@@ -459,34 +473,21 @@ const PersonaSelectionScreen = () => {
       });
       return;
     }
-    handleChatting();
+    navigation.navigate('ChatScreen', {
+      chatroomId: '',
+      selectedAgentIndex: selectedAgentIndex,
+    });
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AIBotV2,
-      eventName: 'Persona Card Clicked',
-      properties: {
-        persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
-        type: 'cta',
-        screen_ab_exp_name: 'ai_companion_monetisation_experiment',
-        screen_ab_exp_variant: personaScreenData?.[selectedAgentIndex]
-          ?.hasFreeCallSeconds
-          ? 'A'
-          : 'B',
-        screen_ab_platform: 'Growthbook',
-        cta_type: 'call',
-      },
-    });
   }, [
     availableCallDuration,
-    handleChatting,
     navigation,
     personaScreenData,
     selectedAgentIndex,
   ]);
   if (isLoadingPersonas) {
-    return <LoaderModal />;
+    return null;
   }
   return (
     <View style={styles.personaScreenContainer}>
@@ -601,12 +602,16 @@ const PersonaSelectionScreen = () => {
             pagingEnabled
             snapEnabled
             data={personaScreenData}
-            height={360}
+            height={CAROUSEL_HEIGHT}
             loop={false}
             mode="parallax"
             renderItem={renderItem}
             style={styles.carouselStyle}
             width={window.width * 0.9}
+            containerStyle={{
+              maxHeight: window.height * 0.4,
+              height: CAROUSEL_HEIGHT,
+            }}
             modeConfig={{
               parallaxScrollingScale: 0.95,
               parallaxScrollingOffset: 60,

@@ -13,7 +13,6 @@ import {
   ChatIcon,
   CrossIcon,
   InfoIcon,
-  LoadingModal,
   PrimaryButton,
   Show,
   StyledText,
@@ -47,7 +46,6 @@ import React, {
 import {
   ActivityIndicator,
   Animated,
-  Dimensions,
   FlatList,
   GestureResponderEvent,
   Image,
@@ -72,6 +70,7 @@ import {
 import {
   CallFeedbackModal,
   FeedbackBottomSheet,
+  MessageShimmer,
   ThinkingLottie,
 } from './components';
 
@@ -89,7 +88,6 @@ import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
 
-const WINDOW_HEIGHT = Dimensions.get('window').height;
 if (
   Platform.OS === 'android' &&
   UIManager.setLayoutAnimationEnabledExperimental
@@ -98,6 +96,7 @@ if (
 }
 
 const ChatScreen = () => {
+  const selectedStars = useRef(0);
   const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const { data: userData } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
@@ -208,7 +207,7 @@ const ChatScreen = () => {
       });
     }
     prevMessagesLength.current = currentLength;
-  }, [lastMessageDetails, messageData.length, selfId]);
+  }, [messageData.length]);
   const readTimeUpdateTimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -232,8 +231,10 @@ const ChatScreen = () => {
       }
     };
   }, [chatroomId, messageData?.length, readTimeUpdateMutation]);
+  const sentOpenEvent = useRef(false);
   useEffect(() => {
-    if (chatroomId && selectedAgent?.personaId) {
+    if (!sentOpenEvent.current && chatroomId && selectedAgent?.personaId) {
+      sentOpenEvent.current = true;
       let havePreviousContext = false;
       const context = primitiveStorage.getString(
         MetaInfoStorageKeys.PreviousConversationKey +
@@ -246,6 +247,15 @@ const ChatScreen = () => {
         }
       }
       havePreviousContext = false;
+      const options: string[] = [];
+      if (availableItems?.itemsAvailable.aiCallSecond === 0) {
+        options.push('get on a call');
+      }
+      if (havePreviousContext) {
+        options.push('resume call');
+      } else {
+        options.push('call');
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.AIBotV2,
         eventName: 'Chat Screen Opened',
@@ -254,12 +264,7 @@ const ChatScreen = () => {
           persona_id: selectedAgent?.personaId ?? '',
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
-          options:
-            availableItems?.itemsAvailable.aiCallSecond === 0
-              ? 'get on a call'
-              : havePreviousContext
-              ? 'resume call'
-              : 'call',
+          options: options,
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
@@ -285,7 +290,7 @@ const ChatScreen = () => {
           chatroom_id: chatroomId ?? '',
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           call_duration:
-            primitiveStorage.getString(
+            primitiveStorage.getNumber(
               MetaInfoStorageKeys.LastAiCallDuration
             ) ?? 0,
           balance_unit: 'seconds',
@@ -368,12 +373,16 @@ const ChatScreen = () => {
             screen_ab_exp_name: 'ai_companion_monetisation_experiment',
             screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
             screen_ab_platform: 'Growthbook',
+            remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
+            balance_unit: 'seconds',
+            selected_stars: selectedStars.current,
           },
         });
       }
       feedbackBottomSheetRef.current?.dismiss();
     },
     [
+      availableItems?.itemsAvailable.aiCallSecond,
       chatroomId,
       selectedAgent.hasFreeCallSeconds,
       selectedAgent?.personaId,
@@ -407,6 +416,7 @@ const ChatScreen = () => {
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
+          options: selectedStars.current,
         },
       });
     },
@@ -459,7 +469,6 @@ const ChatScreen = () => {
         index < messageData.length &&
         !isBotMessage &&
         !getIsOnSameDay(item.createdAt, messageData[index + 1]?.createdAt ?? 0);
-      console.log('isNewDay', isNewDay);
       const onLongPress = (
         event: GestureResponderEvent,
         layout: {
@@ -506,7 +515,10 @@ const ChatScreen = () => {
           </View>
         );
       }
-      if (isLastMessage) {
+      if (
+        isLastMessage &&
+        messageData.length - prevMessagesLength.current === 1
+      ) {
         messageComponent = <AnimatedView>{messageComponent}</AnimatedView>;
       }
       return messageComponent;
@@ -596,6 +608,12 @@ const ChatScreen = () => {
     };
   }, []);
   const renderCallTime = useCallback(() => {
+    if (
+      !selectedAgent?.voiceAgentDetails?.voiceEnabled ||
+      !selectedAgent?.voiceAgentDetails?.voiceAgentId
+    ) {
+      return null;
+    }
     const availableCallDuration =
       availableItems?.itemsAvailable.aiCallSecond ?? 0;
     const minutes = Math.floor(availableCallDuration / 60);
@@ -745,10 +763,8 @@ const ChatScreen = () => {
     selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
+    selectedAgent?.voiceAgentDetails?.voiceEnabled,
   ]);
-  if (isLoading) {
-    return <LoadingModal />;
-  }
   return (
     <View style={styles.container}>
       <View
@@ -826,50 +842,73 @@ const ChatScreen = () => {
           source={require('@images/ai-bot-screen/ai-bot-chatroom-bg.webp')}
           style={styles.backgroundImage}
         >
-          {!!isFetchingNextPage && (
-            <View style={styles.loadMoreContainer}>
-              <ActivityIndicator color={colors.primary.yaleBlue} size="small" />
-            </View>
+          {isLoading ? (
+            <>
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+              <MessageShimmer />
+            </>
+          ) : (
+            <>
+              {!!isFetchingNextPage && (
+                <View style={styles.loadMoreContainer}>
+                  <ActivityIndicator
+                    color={colors.primary.yaleBlue}
+                    size="small"
+                  />
+                </View>
+              )}
+              {!messageData.length ? (
+                <View
+                  style={{
+                    flex: 1 / 1.2,
+                    alignItems: 'center',
+                    justifyContent: 'space-around',
+                  }}
+                >
+                  <ListHeaderComponent />
+                </View>
+              ) : (
+                <FlatList<AIBotV2Message>
+                  ref={flatListRef}
+                  inverted
+                  removeClippedSubviews
+                  ListFooterComponent={ListHeaderComponent}
+                  data={messageData}
+                  initialNumToRender={20}
+                  keyExtractor={keyExtractor}
+                  maxToRenderPerBatch={20}
+                  renderItem={renderItem}
+                  showsVerticalScrollIndicator={false}
+                  updateCellsBatchingPeriod={50}
+                  windowSize={10}
+                  ListHeaderComponent={
+                    <Show
+                      when={
+                        !!lastMessageDetails &&
+                        lastMessageDetails?.sender == selfId
+                      }
+                    >
+                      <ThinkingLottie />
+                    </Show>
+                  }
+                  contentContainerStyle={{
+                    paddingTop: dimensions[30],
+                  }}
+                  onEndReached={handleLoadMore}
+                  onEndReachedThreshold={0.5}
+                />
+              )}
+            </>
           )}
-          <FlatList<AIBotV2Message>
-            ref={flatListRef}
-            inverted
-            removeClippedSubviews
-            ListFooterComponent={ListHeaderComponent}
-            data={messageData}
-            initialNumToRender={20}
-            keyExtractor={keyExtractor}
-            maxToRenderPerBatch={20}
-            renderItem={renderItem}
-            showsVerticalScrollIndicator={false}
-            updateCellsBatchingPeriod={50}
-            windowSize={10}
-            ListHeaderComponent={
-              <Show
-                when={
-                  !!lastMessageDetails && lastMessageDetails?.sender == selfId
-                }
-              >
-                <ThinkingLottie />
-              </Show>
-            }
-            contentContainerStyle={
-              messageData.length === 0
-                ? {
-                    flex: 1,
-                    justifyContent: 'center',
-                    paddingTop: WINDOW_HEIGHT / 8,
-                  }
-                : {
-                    paddingTop: dimensions[35],
-                  }
-            }
-            onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.5}
-          />
           <FooterComponent
             chatroomId={chatroomId ?? ''}
             handleCalling={handleCalling}
+            isLoading={isLoading}
             parentMessage={parentMessage}
             removeParentMessage={removeParentMessage}
             selectedAgent={selectedAgent}
@@ -937,7 +976,8 @@ const ChatScreen = () => {
           onDismiss={() => {
             setCallFeedbackModalVisible(false);
           }}
-          onSubmit={({ like }) => {
+          onSubmit={({ like, stars }) => {
+            selectedStars.current = stars;
             setCallFeedbackModalVisible(false);
             if (like) {
               AnalyticsManager.logEvent({
@@ -950,6 +990,7 @@ const ChatScreen = () => {
                     ? 'A'
                     : 'B',
                   screen_ab_platform: 'Growthbook',
+                  option: selectedStars.current,
                 },
               });
               sendCallFeedbackMutation({
@@ -982,6 +1023,7 @@ const FooterComponent = React.memo(
     parentMessage,
     removeParentMessage,
     handleCalling,
+    isLoading,
   }: {
     suggestionList: string[];
     isCallingEnabled: boolean;
@@ -990,6 +1032,7 @@ const FooterComponent = React.memo(
     parentMessage: AIBotV2Message | null;
     removeParentMessage: () => void;
     handleCalling: () => void;
+    isLoading: boolean;
   }) => {
     const { mutate: sendMessageMutation } = useAIBotV2SendMutations({});
     const { data: userData } = useUserDetailsQuery({});
@@ -1314,6 +1357,7 @@ const FooterComponent = React.memo(
               return (
                 <TouchableOpacity
                   key={index.toString() + suggestion}
+                  disabled={isLoading}
                   style={styles.suggestionChip}
                   onPress={() => {
                     sendTextMessage(suggestion);
@@ -1326,6 +1370,7 @@ const FooterComponent = React.memo(
               );
             })}
             <TouchableOpacity
+              disabled={isLoading}
               style={styles.suggestionChipActive}
               onPress={handleStartChatting}
             >
@@ -1350,6 +1395,7 @@ const FooterComponent = React.memo(
             <PrimaryButton
               borderWidth={1.2}
               icon={<ChatIcon />}
+              isDisabled={isLoading}
               label={'Ask anything'}
               size={'lgStreach'}
               textColor={colors.typography.tDisabled}
@@ -1378,6 +1424,7 @@ const FooterComponent = React.memo(
                 <View style={styles.buttonSpacer} />
                 <PrimaryButton
                   borderWidth={0}
+                  isDisabled={isLoading}
                   label={havePreviousContext ? 'Resume call' : 'Call'}
                   size={'lgStreach'}
                   variant={'aquaGreen'}
@@ -1391,9 +1438,7 @@ const FooterComponent = React.memo(
                     handleCalling();
                     AnalyticsManager.logEvent({
                       eventType: EventEnum.AIBotV2,
-                      eventName: havePreviousContext
-                        ? 'Call Continued'
-                        : 'Chat Screen Quick Action Button',
+                      eventName: 'Chat Screen Quick Action Button',
                       properties: {
                         persona_id: selectedAgent?.personaId ?? '',
                         chatroom_id: chatroomId ?? '',

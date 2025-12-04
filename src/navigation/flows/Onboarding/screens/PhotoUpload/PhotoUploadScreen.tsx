@@ -32,7 +32,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     });
   };
   const navigateToNextScreen = () => {
-   /* if (configData?.isMovieTvMusicEnabledInOnboarding) {
+    /* if (configData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.navigate('ArtistPreferences');
     } else {
     }*/

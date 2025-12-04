@@ -1,15 +1,15 @@
-import * as React from 'react';
-
 import { AiPhotoPickerViewProps } from './AiPhotoPicker.types';
-
-export default function AiPhotoPickerView(props: AiPhotoPickerViewProps) {
+/* eslint-disable react/destructuring-assignment */
+const AiPhotoPickerView = (props: AiPhotoPickerViewProps) => {
   return (
     <div>
       <iframe
-        style={{ flex: 1 }}
         src={props.url}
+        style={{ flex: 1 }}
         onLoad={() => props.onLoad({ nativeEvent: { url: props.url } })}
       />
     </div>
   );
-}
+};
+
+export default AiPhotoPickerView;

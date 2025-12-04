@@ -1,16 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
-import { AiStepProgressInfo, POP_PAGES } from './AiPhotoPickerInstructions';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
 import {
   BackWithShaftIcon,
   BottomModal,
@@ -28,48 +18,58 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
-  EventResponse,
-  ModuleWithEvents,
-} from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
-import {
-  GalleryMediaItem,
-  useAiProfileFeatureStatus,
-  useUserDetailsQuery,
-  useUserMediaMutation,
-} from '@hooks';
-import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
-import { PhotoData, Props } from './types';
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
-import { StackActions, useRoute } from '@react-navigation/native';
-import {
   borderRadii,
   borderWidths,
   colors,
   dimensions,
   gridSystem,
 } from '@foundation';
+import {
+  GalleryMediaItem,
+  useAiProfileFeatureStatus,
+  useUserDetailsQuery,
+  useUserMediaMutation,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { StackActions, useRoute } from '@react-navigation/native';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import {
+  EventResponse,
+  ModuleWithEvents,
+} from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import { AiStepProgressInfo, POP_PAGES } from './AiPhotoPickerInstructions';
+import { PhotoData, Props } from './types';
 
-import AiPhotoPickerModule from '../../../modules/ai-photo-picker';
-import AnimatedLottieView from 'lottie-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { BackToPreviousModal2 } from '.';
-import { CroppedData } from '@navigation/flows/Common/MediaPicker/Components/CropperComponent/types';
-import { CropperComponent } from '@navigation/flows/Common/MediaPicker/Components/CropperComponent';
-import FastImage from '@d11/react-native-fast-image';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
-import { Modal } from 'react-native';
-import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import React from 'react';
-import Toast from 'react-native-toast-message';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { UserMedia } from '@types';
-import ViewShot from 'react-native-view-shot';
 import { uploadImageToS3 } from '@api';
+import FastImage from '@d11/react-native-fast-image';
+import { MediaBottomSheet } from '@navigation/flows/Common/MediaPicker/Components';
+import { CropperComponent } from '@navigation/flows/Common/MediaPicker/Components/CropperComponent';
+import { CroppedData } from '@navigation/flows/Common/MediaPicker/Components/CropperComponent/types';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { UserMedia } from '@types';
+import AnimatedLottieView from 'lottie-react-native';
+import React from 'react';
+import { Modal } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import ViewShot from 'react-native-view-shot';
+import { BackToPreviousModal2 } from '.';
+import AiPhotoPickerModule from '../../../modules/ai-photo-picker';
 
 type SelectedGalleryMediaItem = GalleryMediaItem & {
   croppedURI?: string;
@@ -104,7 +104,7 @@ const AIPhotoPicker = ({ navigation }: Props) => {
   const [selectedItem, setSelectedItem] = useState<
     SelectedGalleryMediaItem | undefined
   >();
-
+  //eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [placeholderItem, setPlaceholderItem] = useState<
     | {
         uri?: string;
