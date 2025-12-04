@@ -118,6 +118,7 @@ import {
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
   usePendingMatches,
+  usePurchaseDropOffTriggerMutation,
   useResetRenewalOffer,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
@@ -941,7 +942,6 @@ const PostOnboardingFlow = () => {
 
   const showDropoffOfferTrigger = useCallback(
     async (interventionData: Intervention) => {
-      console.log('====> @@@ ', JSON.stringify(interventionData));
       const dropoffType = interventionData.subtype;
       const flowName = dropoffConfig[dropoffType].flow;
       const groupType = dropoffConfig[dropoffType].group;
@@ -2002,15 +2002,6 @@ const PostOnboardingFlow = () => {
   // const { normalChats } = useFetchMatchTypeChats({});
   // console.log(normalChats);
 
-  // const { refetch: purchaseDropOffTrigger } = usePurchaseDropOffTriggerMutation(
-  //   { product_name: 'two_x_memes', isEnabled: false }
-  // );
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     purchaseDropOffTrigger();
-  //   }, 4500);
-  // }, [purchaseDropOffTrigger]);
-
   useEffect(() => {
     const snapshot = firestore()
       .collection('user-profiles')
@@ -2952,6 +2943,8 @@ const PostOnboardingFlow = () => {
     ]
   );
 
+  const { mutate: purchaseDropOffTrigger } =
+    usePurchaseDropOffTriggerMutation();
   const handleGetInitialNotification = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;
@@ -2970,6 +2963,16 @@ const PostOnboardingFlow = () => {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
             handleFreeComplimentNotifKilledMode();
             break;
+          case 'purchase-dropoff-trigger': {
+            const productName = message.data['product-name'] as
+              | 'shortcut_profile'
+              | 'superlike'
+              | 'compliment'
+              | 'two_x_memes'
+              | 'poke';
+            purchaseDropOffTrigger(productName);
+            break;
+          }
           case 'chat':
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
@@ -3024,6 +3027,7 @@ const PostOnboardingFlow = () => {
       notificationMutate,
       refetchAvailableCommunities,
       refetchPokeProfiles,
+      purchaseDropOffTrigger,
     ]
   );
 
@@ -3046,6 +3050,16 @@ const PostOnboardingFlow = () => {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
             handleFreeComplimentNotifTap();
             break;
+          case 'purchase-dropoff-trigger': {
+            const productName = message.data['product-name'] as
+              | 'shortcut_profile'
+              | 'superlike'
+              | 'compliment'
+              | 'two_x_memes'
+              | 'poke';
+            purchaseDropOffTrigger(productName);
+            break;
+          }
           case 'schmoozed-you-match': {
             showMatchToastRef.current = true;
             const userId = message.data['other_user_id'] as string;

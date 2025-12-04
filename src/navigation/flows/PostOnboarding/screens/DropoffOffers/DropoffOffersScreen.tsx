@@ -184,7 +184,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       const screen = purchaseProducts.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
-        source: source,
+        source: source, //supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
@@ -198,9 +198,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         // no_of_options (count of options visible to the user)"
         // visible_options (visible options)
         // selected_option (selected option)"
-        // source : supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
-        // errorCode
-        // reason
       };
       AnalyticsManager.logEvent({
         eventType,
