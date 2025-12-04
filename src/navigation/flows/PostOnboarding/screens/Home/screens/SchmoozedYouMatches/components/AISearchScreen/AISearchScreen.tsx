@@ -191,7 +191,7 @@ const AISearchScreen = ({ navigation }) => {
         eventType: EventEnum.AISearchResult,
         eventName: 'Appeared',
         properties: {
-          no_of_results: searchData?.sy_matches?.length ?? 0,
+          no_of_results: data?.sy_matches?.length ?? 0,
           search_query: searchTerm,
           u2_pokes: u2_pokes_count,
           pokeProfiles: pokeProfiles?.length,
