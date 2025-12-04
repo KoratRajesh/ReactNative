@@ -8,11 +8,16 @@ import {
 import {
   ArrowIcon,
   BackWithShaftIcon,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   ChatIcon,
   CrossIcon,
+  DeleteIcon,
   InfoIcon,
+  LanguageIcon,
+  MenuHorizontalIcon,
   PrimaryButton,
   Show,
   StyledText,
@@ -75,6 +80,7 @@ import {
 } from './components';
 
 import FastImage from '@d11/react-native-fast-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import firestore from '@react-native-firebase/firestore';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { getIsOnSameDay } from '@utils';
@@ -83,7 +89,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { CALL_ENDED_FEEDBACK_TOAST_EVENT } from './constants';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import {
+  CALL_ENDED_FEEDBACK_TOAST_EVENT,
+  SELECTED_LANDUAGE_AI_COMPANION_KEY,
+} from './constants';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 import { categorizeTimeDifference } from './utils';
@@ -123,12 +133,15 @@ const ChatScreen = () => {
   const { top } = useSafeAreaInsets();
   const selectedAgent = personaScreenData?.[selectedAgentIndex];
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const menuModalRef = useRef<BottomModalRef>(null);
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
   const suggestionList = []; //removed suggestion list as asked by asif selectedAgent?.messageSuggestions ?? [];
   const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
     null
   );
+  const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
+    useState(false);
   const availableCallDuration =
     availableItems?.itemsAvailable?.aiCallSecond ?? 0;
 
@@ -297,38 +310,6 @@ const ChatScreen = () => {
         },
       });
       setCallFeedbackModalVisible(true);
-      // Toast.show({
-      //   type: 'feedbackToast',
-      //   text1: 'Voice chat ended',
-      //   text2: 'How was the experience?',
-      //   props: {
-      //     onDislikePress: () => {
-      //       AnalyticsManager.logEvent({
-      //         eventType: EventEnum.AIBotV2,
-      //         eventName: 'Voice Chat Feedback Nudge Clicked',
-      //         properties: {
-      //           persona_id: selectedAgent?.personaId ?? '',
-      //           chatroom_id: chatroomId ?? '',
-      //           option: 'dislike',
-      //         },
-      //       });
-      //       feedbackBottomSheetRef.current?.present();
-      //       Toast.hide();
-      //     },
-      //     onLikePress: () => {
-      //       AnalyticsManager.logEvent({
-      //         eventType: EventEnum.AIBotV2,
-      //         eventName: 'Voice Chat Feedback Nudge Clicked',
-      //         properties: {
-      //           persona_id: selectedAgent?.personaId ?? '',
-      //           chatroom_id: chatroomId ?? '',
-      //           option: 'like',
-      //         },
-      //       });
-      //       Toast.hide();
-      //     },
-      //   },
-      // });
     });
     return () => {
       if (typeof listener === 'string') {
@@ -576,6 +557,17 @@ const ChatScreen = () => {
     },
     [navigation, selectedAgentIndex]
   );
+  const selectedLanguageRef = useRef<string>('');
+  useEffect(() => {
+    const handleSelectedLanguage = () => {
+      AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then((value) => {
+        if (value) {
+          selectedLanguageRef.current = value;
+        }
+      });
+    };
+    handleSelectedLanguage();
+  }, []);
   const handleCalling = useCallback(() => {
     if (availableCallDuration <= 0) {
       navigation.navigate('Monetization', {
@@ -588,6 +580,9 @@ const ChatScreen = () => {
         },
       });
       return;
+    }
+    if (selectedLanguageRef.current) {
+      setIsLanguageSelectionModalVisible(true);
     }
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
@@ -765,6 +760,24 @@ const ChatScreen = () => {
     selectedAgent?.voiceAgentDetails?.voiceAgentId,
     selectedAgent?.voiceAgentDetails?.voiceEnabled,
   ]);
+  const clearAllChats = useCallback(async () => {
+    if (!chatroomId) return;
+    await firestore()
+      .collection('ai-companion_chatrooms')
+      .doc(chatroomId)
+      .update({
+        current_conversation_id: Crypto.randomUUID(),
+        last_message_details: null,
+      });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBotV2,
+      eventName: 'Clear All Chats',
+      properties: {
+        chatroom_id: chatroomId ?? '',
+        personaId: selectedAgent?.personaId ?? '',
+      },
+    });
+  }, [chatroomId, selectedAgent?.personaId]);
   return (
     <View style={styles.container}>
       <View
@@ -835,6 +848,18 @@ const ChatScreen = () => {
             )}
           </StyledText>
         </View>
+        <TouchableOpacity
+          hitSlop={24}
+          style={{ transform: [{ rotate: '90deg' }] }}
+          onPress={() => {
+            menuModalRef.current?.present();
+          }}
+        >
+          <MenuHorizontalIcon
+            color={colors.primary.yaleBlue}
+            size={dimensions[5]}
+          />
+        </TouchableOpacity>
       </View>
       {renderCallTime()}
       <KeyboardAdjustableFrame style={{ flex: 1 }}>
@@ -1004,6 +1029,58 @@ const ChatScreen = () => {
             } else {
               feedbackBottomSheetRef.current?.present();
             }
+          }}
+        />
+      </Modal>
+      <BottomModal ref={menuModalRef}>
+        <View
+          style={{
+            backgroundColor: colors.background.white,
+            padding: dimensions[5],
+            borderRadius: borderRadii.lg,
+          }}
+        >
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderBottomColor: colors.divider.dividerBlueDiv,
+              borderBottomWidth: 1,
+              paddingBottom: dimensions[4],
+            }}
+            onPress={() => {
+              menuModalRef.current?.dismiss();
+              setTimeout(() => {
+                setIsLanguageSelectionModalVisible(true);
+              }, 500);
+            }}
+          >
+            <LanguageIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
+            <View style={{ width: dimensions[2] }} />
+            <StyledText variant="h4">Choose primary language</StyledText>
+          </Pressable>
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: dimensions[4],
+            }}
+            onPress={clearAllChats}
+          >
+            <DeleteIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+            <View style={{ width: dimensions[2] }} />
+            <StyledText variant="h4">Clear all chats</StyledText>
+          </Pressable>
+        </View>
+      </BottomModal>
+      <Modal transparent visible={isLanguageSelectionModalVisible}>
+        <LanguageSelectionModal
+          onSelectLanguage={(language) => {
+            selectedLanguageRef.current = language;
+            setIsLanguageSelectionModalVisible(false);
           }}
         />
       </Modal>
