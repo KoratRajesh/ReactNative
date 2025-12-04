@@ -320,7 +320,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
         payload: {
           matchReaction: type,
-          screenType: isFromShortcut ? 'SHORTCUT' : 'SCHMOOZED_YOU',
+          screenType: isFromAiSearch
+            ? 'AI_SEARCH'
+            : isFromShortcut
+            ? 'SHORTCUT'
+            : 'SCHMOOZED_YOU',
           status: type,
           userActions: { isSuperliked: type === 'superlike' },
           screenTimeMs: timeSpent,
@@ -332,6 +336,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
       currentMatch?.otherUserProfile.userMedia,
+      isFromAiSearch,
       isFromShortcut,
       mutate,
       queryClient,
@@ -373,13 +378,14 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         reportReason: data.l1Reason,
         reportSubReason: data.l2Reason,
         reportReasonMoreText: data.otherReason,
-        reportedFromFlow: 'scm_you_match',
+        reportedFromFlow: isFromAiSearch ? 'AI_SEARCH' : 'scm_you_match',
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
       });
     },
     [
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
+      isFromAiSearch,
       unmatchMutate,
     ]
   );
