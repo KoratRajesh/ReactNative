@@ -376,4 +376,7 @@ export enum EventEnum {
   AISearchResult = 'AI Search Result',
   NoSearchResultsBottomSheet = 'No Search Results Bottom Sheet',
   AISearchHistory = 'AI Search History',
+
+  ReligiousBeliefsBS = 'Religious Beliefs BS',
+  EditProfileMore = 'Edit Profile - More',
 }

@@ -14,6 +14,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -136,6 +137,20 @@ const Card = forwardRef<EditCardRef, Props>(
       aiProfileAssistantAvailable && user && (user?.userMedia?.length ?? 0) < 4;
     const isAddPrompt = user && (user?.bioPromptResponses?.length ?? 0) < 2;
 
+    const { data: profileCreatedAt } = useUserDetailsQuery({
+      select: (data) => data.profileCreatedAt,
+    });
+    const { data: prev_belief } = useUserDetailsQuery({
+      select: (data) => data.religiousBelief,
+    });
+    const user_type = useMemo(() => {
+      if (!profileCreatedAt) return 'new';
+      const createdTimestamp = Date.parse(profileCreatedAt);
+      if (isNaN(createdTimestamp)) return 'new';
+      const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
+      return isCreatedBeforeDec5 ? 'old' : 'new';
+    }, [profileCreatedAt]);
+
     const onPressFreeCompliments = useCallback(() => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.CompleteProfilePrompt,
@@ -144,10 +159,13 @@ const Card = forwardRef<EditCardRef, Props>(
           is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
           ai_photo_picker_cta_visible: isShowUploadPhotos,
           ai_prompt_cta_visible: isAddPrompt,
+          user_type,
+          prev_belief,
         },
       });
       setShowProfileCompleteModal(true);
-    }, [isAddPrompt, isShowUploadPhotos]);
+    }, [isAddPrompt, isShowUploadPhotos, prev_belief, user_type]);
+
     useEffect(() => {
       if (openProfileCompleteModal) {
         onPressFreeCompliments();
@@ -328,6 +346,8 @@ const Card = forwardRef<EditCardRef, Props>(
           is_ai_tag_visible: isShowUploadPhotos || isAddPrompt,
           ai_photo_picker_cta_visible: isShowUploadPhotos,
           ai_prompt_cta_visible: isAddPrompt,
+          user_type,
+          prev_belief,
         },
       });
       switch (field) {

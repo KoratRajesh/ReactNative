@@ -1071,6 +1071,7 @@ const MemeSwipeScreen = () => {
           field="Religion"
           initialData={religiousBelief}
           isLoading={isReligiousBeliefLoading}
+          source="meme_screen"
           subtitle="We’ve update the list of Religious beliefs, add yours"
           title="My Religious Belief"
           icon={
