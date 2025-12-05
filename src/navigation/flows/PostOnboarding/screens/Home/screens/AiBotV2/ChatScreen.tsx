@@ -782,6 +782,7 @@ const ChatScreen = () => {
         personaId: selectedAgent?.personaId ?? '',
       },
     });
+    menuModalRef.current?.dismiss();
   }, [chatroomId, selectedAgent?.personaId]);
   return (
     <View style={styles.container}>
@@ -1042,31 +1043,34 @@ const ChatScreen = () => {
           style={{
             backgroundColor: colors.background.white,
             padding: dimensions[5],
+            paddingTop: messageData.length > 0 ? undefined : dimensions[2],
             borderRadius: borderRadii.lg,
           }}
         >
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderBottomColor: colors.divider.dividerBlueDiv,
-              borderBottomWidth: 1,
-              paddingBottom: dimensions[4],
-            }}
-            onPress={() => {
-              menuModalRef.current?.dismiss();
-              setTimeout(() => {
-                setIsLanguageSelectionModalVisible(true);
-              }, 500);
-            }}
-          >
-            <LanguageIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[5]}
-            />
-            <View style={{ width: dimensions[2] }} />
-            <StyledText variant="h4">Choose primary language</StyledText>
-          </Pressable>
+          {messageData.length > 0 && (
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                borderBottomColor: colors.divider.dividerBlueDiv,
+                borderBottomWidth: 1,
+                paddingBottom: dimensions[4],
+              }}
+              onPress={() => {
+                menuModalRef.current?.dismiss();
+                setTimeout(() => {
+                  setIsLanguageSelectionModalVisible(true);
+                }, 500);
+              }}
+            >
+              <LanguageIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[5]}
+              />
+              <View style={{ width: dimensions[2] }} />
+              <StyledText variant="h4">Choose primary language</StyledText>
+            </Pressable>
+          )}
           <Pressable
             style={{
               flexDirection: 'row',
