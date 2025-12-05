@@ -35,6 +35,15 @@ import {
 } from '@db';
 import { useSQLiteContext } from 'expo-sqlite';
 
+const aspectRatios = {
+  ARTISTS: 1,
+  PHOTO_DUMP: 3 / 4,
+  POV_MEMES: 1,
+  PROMPTS: 3 / 4,
+  WATCHLIST: 1,
+  UGC_MEMES: 1,
+};
+
 const getComplimentUrl = (
   version: number,
   compliment: Compliment,
@@ -202,6 +211,8 @@ const BubbleContent = ({
 
   const renderFastImage = useCallback(
     (messageContent, imageSize, aspectRatio, onLoad) => {
+      const square = imageSize.height === imageSize.width;
+      const landscap = imageSize.width > imageSize.height;
       return (
         <FastImage
           resizeMode="cover"
@@ -213,12 +224,22 @@ const BubbleContent = ({
           }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
-              ? {
-                  aspectRatio,
-                  width: '100%',
-                  overflow: 'hidden',
-                  borderRadius: 8,
-                }
+              ? Platform.OS === 'ios'
+                ? {
+                    height: Math.min(
+                      imageSize.height,
+                      square ? 260 : landscap ? 200 : 400
+                    ),
+                    width: landscap ? 280 : 260,
+                    overflow: 'hidden',
+                    borderRadius: 8,
+                  }
+                : {
+                    aspectRatio,
+                    width: '100%',
+                    overflow: 'hidden',
+                    borderRadius: 8,
+                  }
               : styles.media
           }
           onLoad={onLoad}
@@ -373,6 +394,183 @@ const BubbleContent = ({
   }
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
+      case 'profileSectionReply':
+        {
+          const { complimentedOnAsset, section, meta } = message.meta;
+          let renderedMedia: ReactNode = null;
+          switch (section) {
+            case 'ARTISTS':
+              {
+                const artistName = meta?.artists?.name ?? '';
+                renderedMedia = (
+                  <View
+                    style={{
+                      borderRadius: borderRadii.sm,
+                      overflow: 'hidden',
+                      backgroundColor:
+                        message.senderId === selfId
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
+                    }}
+                  >
+                    <FastImage
+                      resizeMode="cover"
+                      source={{
+                        uri: meta?.artists?.url ?? '',
+                      }}
+                      style={{
+                        aspectRatio: aspectRatios[section],
+                        width: '100%',
+                      }}
+                    />
+                    <Show when={artistName.length > 0}>
+                      <View
+                        style={{
+                          height: 34,
+                          paddingLeft: 8,
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <StyledText
+                          style={{ color: colors.typography.onyx }}
+                          variant="b2-m"
+                        >
+                          {artistName}
+                        </StyledText>
+                      </View>
+                    </Show>
+                  </View>
+                );
+              }
+              break;
+            case 'WATCHLIST':
+            case 'PHOTO_DUMP':
+            case 'UGC_MEMES':
+              renderedMedia = (
+                <CommonCompliment
+                  assetAspectRatio={aspectRatios[section]}
+                  // isVideo={isVideo}
+                  isVideo={false}
+                  url={complimentedOnAsset.url ?? ''}
+                />
+              );
+              break;
+            case 'PROMPTS':
+              renderedMedia = (
+                <View
+                  style={[
+                    styles.promptsView,
+                    {
+                      backgroundColor:
+                        message.senderId === selfId
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
+                    },
+                  ]}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/common/quoteGreen.webp')}
+                    style={styles.quotes}
+                  />
+                  <StyledText
+                    style={[styles.text, { color: colors.typography.onyx }]}
+                    variant="b2-mi"
+                  >
+                    {complimentedOnAsset.meta?.prompt}
+                  </StyledText>
+                  <StyledText style={styles.text} variant="b2-m">
+                    {complimentedOnAsset.meta?.bio}
+                  </StyledText>
+                </View>
+              );
+              break;
+            case 'POV_MEMES': {
+              const url = complimentedOnAsset.url ?? '';
+              const povInfo = meta?.povMemes?.schmooze_predicts?.prompt ?? '';
+              renderedMedia = (
+                <Show when={meta?.povMemes?.card_type !== 'compatible_tags'}>
+                  <View
+                    style={{
+                      borderRadius: borderRadii.sm,
+                      overflow: 'hidden',
+                      backgroundColor:
+                        message.senderId === selfId
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
+                    }}
+                  >
+                    <Image
+                      blurRadius={50}
+                      resizeMode="cover"
+                      source={{ uri: url }}
+                      style={[
+                        styles.complimentAsset,
+                        {
+                          aspectRatio: aspectRatios[section],
+                          position: 'absolute',
+                        },
+                      ]}
+                    />
+                    <FastImage
+                      resizeMode="contain"
+                      source={{
+                        uri: url,
+                      }}
+                      style={{
+                        aspectRatio: aspectRatios[section],
+                        width: '100%',
+                      }}
+                    />
+                    <Show when={povInfo.length > 0}>
+                      <View
+                        style={{
+                          flex: 1,
+                          padding: 8,
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <StyledText
+                          style={{ color: colors.typography.onyx }}
+                          variant="b2-m"
+                        >
+                          {povInfo}
+                        </StyledText>
+                      </View>
+                    </Show>
+                  </View>
+                </Show>
+              );
+              break;
+            }
+            case 'USER_MEME_INSIGHTS':
+              renderedMedia = (
+                <PersonalityInsightMsgCard
+                  gradient={meta?.userMemeInsights?.gradient}
+                  graphic={meta?.userMemeInsights?.graphic}
+                  highlightWords={meta?.userMemeInsights?.highlightWords}
+                  id={meta?.userMemeInsights?.id}
+                  insightText={meta?.userMemeInsights?.insightText}
+                  pattern={meta?.userMemeInsights?.pattern}
+                  isMothersDayInsight={
+                    meta?.userMemeInsights?.isMothersDayInsight
+                  }
+                />
+              );
+              break;
+            default:
+              break;
+          }
+          renderedMessage = (
+            <View style={styles.profileSectionReply}>
+              {renderedMedia}
+              <StyledText style={styles.text} variant="b2-m">
+                {message.content}
+              </StyledText>
+            </View>
+          );
+        }
+        break;
       case 'povReply':
         renderedMessage =
           typeof message.content === 'string' ? (
@@ -747,14 +945,6 @@ const BubbleContent = ({
       }
       case 'matchUserAction': {
         const compliment = message.meta.matchUserActions.compliments[0];
-        const aspectRatios = {
-          ARTISTS: 1,
-          PHOTO_DUMP: 3 / 4,
-          POV_MEMES: 1,
-          PROMPTS: 3 / 4,
-          WATCHLIST: 1,
-          UGC_MEMES: 1,
-        };
         let renderedMedia: ReactNode = null;
         // let renderedFooter: ReactNode = null;
         const { url, isVideo } = getComplimentUrl(

@@ -9,6 +9,7 @@ export interface Props {
   mediaDetails: {
     url: string;
     blurHash: string;
+    photoId?: number;
   };
   openUgcSheet?: () => void;
   scrollPercent?: SharedValue<number>;
@@ -29,6 +30,7 @@ export interface Props {
   pokeNote?: string | null;
   isPopularProfile: boolean;
   onPressPopularTag?: () => void;
+  showReplyButton?: boolean;
 }
 
 export interface MatchRecToolTipProps {

@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
   insideWrap: {
     flex: 1,
     gap: dimensions[4],
+    justifyContent: 'center',
   },
   lockOverlay: {
     backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(60),

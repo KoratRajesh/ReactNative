@@ -1,5 +1,14 @@
+import { ReadIcon, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import {
+  Dimensions,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import Animated from 'react-native-reanimated';
 import {
   AskCupidMenuOption,
   CopyMenuOption,
@@ -8,20 +17,18 @@ import {
   ReplyMenuOption,
   ReportMenuOption,
 } from './components';
-import { Dimensions, Pressable, View } from 'react-native';
-import { ReadIcon, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
 
-import { BubbleContent } from '../../components';
-import Clipboard from '@react-native-clipboard/clipboard';
-import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
 import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
-import type { Reaction } from '@types';
-import styles from './styles';
-import { useCallback, useMemo } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import Clipboard from '@react-native-clipboard/clipboard';
+import type { Reaction } from '@types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BubbleContent } from '../../components';
+import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
 import { AIHelperCallbackEnum } from './components/ReportMenuOption/types';
+import styles from './styles';
+import type { Props } from './types';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data = { userId: -1, isVerified: false } } = useUserDetailsQuery({
@@ -46,21 +53,26 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     _aiHelperCallback,
     readReceiptOption,
   } = route.params;
-  const screenHeight = Dimensions.get('screen').height;
-  const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
+  const menuDebounceRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const [menuOpacity, setMenuOpacity] = useState<number>(0);
+  const [menuHeight, setMenuHeight] = useState<number>(0);
+  const screenHeight = Dimensions.get('window').height;
   const isSentBySelf = message.senderId === data.userId;
   const senderName = isSentBySelf ? '' : otherUserName;
-  const messageWrapperStyle = {
-    top:
-      height > screenHeight * 0.75
-        ? isInsideTopArea
-          ? screenHeight * 0.3
-          : screenHeight * 0.8
-        : coordinates.pageY,
-    left: coordinates.pageX,
-  };
+  const { top, bottom } = useSafeAreaInsets();
+  const spaceAbove = coordinates.pageY - top;
+  const spaceBelow = screenHeight - spaceAbove - height - bottom;
+  const isSpaceAvailableAtTop = spaceAbove - menuHeight > 0;
+  const isSpaceAvailableAtBottom = spaceBelow - menuHeight > 0;
 
-  console.log('pageY', coordinates.pageY);
+  const messageWrapperStyle =
+    isSpaceAvailableAtTop || isSpaceAvailableAtBottom
+      ? {
+          top: coordinates.pageY,
+          left: coordinates.pageX,
+          opacity: menuOpacity,
+        }
+      : { opacity: menuOpacity };
 
   const dismissScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -88,11 +100,11 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     });
   }
 
-  const askCupid = () => {
+  const askCupid = useCallback(() => {
     dismissScreen();
-  };
+  }, [dismissScreen]);
 
-  const copyMessage = () => {
+  const copyMessage = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIChatScreen,
       eventName: 'Message Selected : Copy Option',
@@ -100,29 +112,52 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     if (typeof message.content === 'string')
       Clipboard.setString(message.content);
     dismissScreen();
-  };
+  }, [dismissScreen, message.content]);
 
-  const reportResponse = () => {
+  const reportResponse = useCallback(() => {
     if (onPressFeedback) {
       navigation.goBack();
       onPressFeedback();
     }
-  };
+  }, [navigation, onPressFeedback]);
+  useEffect(() => {
+    setTimeout(() => {
+      setMenuOpacity(1);
+    }, 1000);
+  }, []);
+  const menuStyle = useMemo(() => {
+    let top: number;
+    if (isSpaceAvailableAtTop) {
+      top = coordinates.pageY - menuHeight - dimensions[2];
+    } else if (isSpaceAvailableAtBottom) {
+      top = coordinates.pageY + height + dimensions[2];
+    } else {
+      top = screenHeight / 2 - menuHeight / 2;
+    }
 
-  const menuStyle = useAnimatedStyle(() => {
-    const isInsideTopArea = coordinates.pageY < screenHeight * 0.4;
-
-    return {
-      bottom: !isInsideTopArea ? '100%' : undefined,
-      right: isSentBySelf ? 0 : undefined,
-      top: isInsideTopArea ? '100%' : undefined,
-      transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
+    const style: ViewStyle = {
       position: 'absolute',
-      justifyContent: isInsideTopArea ? 'flex-start' : 'flex-end',
       gap: 8,
       flexDirection: 'column',
+      zIndex: 10,
+      elevation: 10,
+      marginHorizontal: dimensions[5],
+      top,
+      opacity: menuOpacity,
+      ...(isSentBySelf ? { right: 0 } : { left: 0 }),
     };
-  });
+
+    return style;
+  }, [
+    coordinates.pageY,
+    height,
+    isSentBySelf,
+    isSpaceAvailableAtBottom,
+    isSpaceAvailableAtTop,
+    menuHeight,
+    screenHeight,
+    menuOpacity,
+  ]);
 
   const onPressReport = useCallback(() => {
     if (!onReportProfile) return;
@@ -208,13 +243,25 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       </>
     );
   };
-  const aiHelperCallback = (type: AIHelperCallbackEnum) => {
-    _aiHelperCallback?.(type, message.messageId);
-    dismissScreen();
+  const aiHelperCallback = useCallback(
+    (type: AIHelperCallbackEnum) => {
+      _aiHelperCallback?.(type, message.messageId);
+      dismissScreen();
+    },
+    [_aiHelperCallback, dismissScreen, message.messageId]
+  );
+  const handleMenuLayout = (e: LayoutChangeEvent) => {
+    if (menuDebounceRef.current) {
+      clearTimeout(menuDebounceRef.current);
+    }
+    const { height } = e.nativeEvent.layout;
+    menuDebounceRef.current = setTimeout(() => {
+      setMenuHeight(height);
+    }, 500);
   };
   const CommunityChatView = useMemo(
     () => (
-      <Animated.View style={menuStyle}>
+      <Animated.View onLayout={handleMenuLayout}>
         {!isSentBySelf ? (
           <ReactionContent
             chatroomId={chatRoomId}
@@ -307,41 +354,19 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       dismissScreen,
       isCommunityChat,
       isSentBySelf,
-      menuStyle,
       message,
       navigation,
       onPressReport,
       senderName,
     ]
   );
-  return (
-    <Pressable style={styles.wrapper} onPress={dismissScreen}>
-      <View
-        style={[
-          styles.messageWrapper,
-          isSentBySelf
-            ? styles.selfUserMessageWrapper
-            : styles.otherUserMessageWrapper,
-          messageWrapperStyle,
-        ]}
-      >
-        {height < screenHeight * 0.75 ? (
-          <CommunityBubble
-            isVerified
-            isSentBySelf={isSentBySelf}
-            showDetails={isCommunityChat ?? false}
-            type={message.type}
-            userPhoto={message.senderMeta?.profilePhoto ?? ''}
-            username={message.senderMeta?.handle ?? ''}
-          >
-            {commonComponent()}
-          </CommunityBubble>
-        ) : null}
-
+  const menuOptions = useMemo(() => {
+    return (
+      <View style={menuStyle}>
         {isCommunityChat ? (
           CommunityChatView
         ) : isAIBotChatroom ? (
-          <Animated.View style={[styles.menu, menuStyle]}>
+          <Animated.View style={styles.menu} onLayout={handleMenuLayout}>
             <AskCupidMenuOption
               message={message}
               messageSenderName={senderName}
@@ -356,7 +381,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             </Show>
           </Animated.View>
         ) : (
-          <Animated.View style={menuStyle}>
+          <Animated.View onLayout={handleMenuLayout}>
             {!isSentBySelf && !enableNewLongPressUi ? (
               <ReactionContent
                 chatroomId={chatRoomId}
@@ -377,16 +402,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   messageSenderName={senderName}
                   onCopy={enableNewLongPressUi ? copyMessage : undefined}
                   onReply={() => {
-                    // AnalyticsManager.logEvent({
-                    //   eventType: EventEnum.Chatroom,
-                    //   eventName: 'Message Selected : Reply Option',
-                    //   properties: {
-                    //     chatroomId: chatRoomId,
-                    //     messageId: message.messageId,
-                    //     senderId: message.senderId,
-                    //     isSentBySelf,
-                    //   },
-                    // });
                     dismissScreen();
                   }}
                 />
@@ -425,16 +440,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                         message={message}
                         messageSenderName={senderName}
                         onReply={() => {
-                          // AnalyticsManager.logEvent({
-                          //   eventType: EventEnum.Chatroom,
-                          //   eventName: 'Message Selected : Reply Option',
-                          //   properties: {
-                          //     chatroomId: chatRoomId,
-                          //     messageId: message.messageId,
-                          //     senderId: message.senderId,
-                          //     isSentBySelf,
-                          //   },
-                          // });
                           dismissScreen();
                         }}
                       />
@@ -446,16 +451,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                       messageSenderName={senderName}
                       onCopy={enableNewLongPressUi ? copyMessage : undefined}
                       onReply={() => {
-                        // AnalyticsManager.logEvent({
-                        //   eventType: EventEnum.Chatroom,
-                        //   eventName: 'Message Selected : Reply Option',
-                        //   properties: {
-                        //     chatroomId: chatRoomId,
-                        //     messageId: message.messageId,
-                        //     senderId: message.senderId,
-                        //     isSentBySelf,
-                        //   },
-                        // });
                         dismissScreen();
                       }}
                     />
@@ -477,16 +472,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                           message.sendStatus === 'sending'
                         }
                         onDelete={() => {
-                          // AnalyticsManager.logEvent({
-                          //   eventType: EventEnum.Chatroom,
-                          //   eventName: 'Message Selected : Delete Option',
-                          //   properties: {
-                          //     chatroomId: chatRoomId,
-                          //     messageId: message.messageId,
-                          //     senderId: message.senderId,
-                          //     isSentBySelf,
-                          //   },
-                          // });
                           dismissScreen();
                         }}
                       />
@@ -514,16 +499,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                       message={message}
                       type={message.type}
                       onPressReport={() => {
-                        // AnalyticsManager.logEvent({
-                        //   eventType: EventEnum.Chatroom,
-                        //   eventName: 'Message Selected : Report Option',
-                        //   properties: {
-                        //     chatroomId: chatRoomId,
-                        //     messageId: message.messageId,
-                        //     senderId: message.senderId,
-                        //     isSentBySelf,
-                        //   },
-                        // });
                         onPressReport();
                       }}
                     />
@@ -546,6 +521,45 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           </Animated.View>
         )}
       </View>
+    );
+  }, [
+    CommunityChatView,
+    aiHelperCallback,
+    askCupid,
+    chatRoomId,
+    chatroomIdentifier,
+    copyMessage,
+    data.isVerified,
+    dismissScreen,
+    enableNewLongPressUi,
+    isAIBotChatroom,
+    isCommunityChat,
+    isSentBySelf,
+    menuStyle,
+    message,
+    navigation,
+    onPressReport,
+    readReceiptOption,
+    reportResponse,
+    senderName,
+  ]);
+  return (
+    <Pressable style={styles.wrapper} onPress={dismissScreen}>
+      <View style={messageWrapperStyle}>
+        {isSpaceAvailableAtBottom || isSpaceAvailableAtTop ? (
+          <CommunityBubble
+            isVerified
+            isSentBySelf={isSentBySelf}
+            showDetails={isCommunityChat ?? false}
+            type={message.type}
+            userPhoto={message.senderMeta?.profilePhoto ?? ''}
+            username={message.senderMeta?.handle ?? ''}
+          >
+            {commonComponent()}
+          </CommunityBubble>
+        ) : null}
+      </View>
+      {menuOptions}
     </Pressable>
   );
 };

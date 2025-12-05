@@ -14,7 +14,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const bgBlack = colors.common.black + convertBase100ToHex(80);
 
-const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
+const CameraCaptureWrapper = ({
+  navigateToPrevScreen,
+  onTakePhoto,
+  compress = 1,
+}: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
     backgroundColor: bgBlack,
@@ -34,7 +38,7 @@ const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
       });
 
       const rotatedPhoto = await manipulateAsync(photo.path, [], {
-        compress: 1,
+        compress,
         format: SaveFormat.JPEG,
         base64: true,
       });

@@ -11,27 +11,6 @@ import {
   View,
 } from 'react-native';
 import {
-  InterventionQueryData,
-  LocalComplimentData,
-  LocalIntervention,
-  PendingMatchQueryData,
-  ShortcutProfilesQueryData,
-  useBlockUserMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  useInitDataMutation,
-  useInterventionQueue,
-  useLocalComplimentData,
-  useMatchFeedbackNudge,
-  useMemeSwipeEditProfileHandler,
-  usePendingMatches,
-  useReactToMatchMutation,
-  useSendPoke,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-} from '@hooks';
-import {
   BackWithShaftIcon,
   BottomModal,
   BottomModalRef,
@@ -52,6 +31,29 @@ import type {
   MatchReaction,
   PurchasableGroupTypes,
 } from '@types';
+import {
+  InterventionQueryData,
+  LocalComplimentData,
+  LocalIntervention,
+  PendingMatchQueryData,
+  ShortcutProfilesQueryData,
+  useAiProfileFeatureStatus,
+  useBlockUserMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchSingleFlowProducts,
+  useInitDataMutation,
+  useInterventionQueue,
+  useLocalComplimentData,
+  useMatchFeedbackNudge,
+  useMemeSwipeEditProfileHandler,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useSendPoke,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+  useWidgetEventsMutation,
+} from '@hooks';
 import type { MatchWidget, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
@@ -69,8 +71,10 @@ import ReportProfileSheets, {
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
+import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { EVENT_NAME } from '@api/utils';
 import FastImage from '@d11/react-native-fast-image';
 import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -78,6 +82,7 @@ import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
+import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
@@ -87,7 +92,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { getPronoun } from '@utils/utility';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useAiComplimentNudgeSheet } from '../Compliment/hooks';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -128,6 +133,12 @@ const SchmoozedYouSheet = lazy(() =>
   }))
 );
 
+const SchmoozedYouWithAIProfileModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.SchmoozedYouWithAIProfileModal,
+  }))
+);
+
 const SchmoozedYouWithBoostModal = lazy(() =>
   import('./components').then((module) => ({
     default: module.SchmoozedYouWithBoostModal,
@@ -151,6 +162,11 @@ const MatchSuccessModal = lazy(() =>
 const IsTheOneModal = lazy(() =>
   import('./components').then((module) => ({
     default: module.IsTheOneModal,
+  }))
+);
+const IncreaseYourChanceModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.IncreaseYourChanceModal,
   }))
 );
 
@@ -242,6 +258,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
   const schmoozedYouWithBoostRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouWithAIProfileRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -398,9 +415,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Memes Exhaustion',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [log2xProfileEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    log2xProfileEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
   //
 
   const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
@@ -421,6 +444,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+  const { mutate: widgetEventsMutations } = useWidgetEventsMutation({});
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -428,6 +452,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         nextAppState === 'background'
       ) {
         backgroundStartTime.current = Date.now();
+        if (isNormalMatchRecRef.current) {
+          widgetEventsMutations({
+            eventName: EVENT_NAME.PROFILE_RECOMMENDATION_DROPOFF,
+          });
+        }
       }
       if (
         appState.current === 'background' &&
@@ -448,7 +477,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, [totalBackgroundTime]);
+  }, [totalBackgroundTime, widgetEventsMutations]);
 
   const shouldNudgeToVerify = useMemo(() => {
     return (
@@ -524,6 +553,88 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [navigation]
   );
 
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const isEligibleForAiProfileNudge = useMemo(() => {
+    const matchRecIds =
+      queryClient.getQueryData<SessionLevelInfo>(
+        QueryKeyGenerator.SessionLevelInfo()
+      )?.matchRecIds ?? [];
+    if (matchRecIds.length < 2) return false;
+    if (shouldBoostNudge || isAiProfileLifetime) return false;
+    const completion = userDetails?.profileCompletionPercentage ?? 0;
+    const totalPhotos = userDetails?.userMedia?.length ?? 0;
+    if (totalPhotos > 5 || completion > 80) return false;
+    const hasEnoughMedia =
+      (localMatchData?.otherUserProfile?.userMedia?.length ?? 0) > 3;
+    const hasBioResponses =
+      (localMatchData?.otherUserProfile?.bioPromptResponses?.length ?? 0) > 0;
+    return hasEnoughMedia && hasBioResponses;
+  }, [
+    queryClient,
+    shouldBoostNudge,
+    isAiProfileLifetime,
+    userDetails?.profileCompletionPercentage,
+    userDetails?.userMedia?.length,
+    localMatchData?.otherUserProfile,
+  ]);
+
+  const shouldAiProfileNudge = useMemo(() => {
+    if (!isEligibleForAiProfileNudge) return false;
+    const todayDate = new Date().toISOString().split('T')[0];
+    const eventDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate
+    );
+    return todayDate !== eventDate;
+  }, [isEligibleForAiProfileNudge]);
+
+  const openSchmoozedYouWithAIProfilModal = useCallback(() => {
+    schmoozedYouWithAIProfileRef.current?.present();
+    const todayDate = new Date().toISOString().split('T')[0];
+    primitiveStorage.set(
+      MetaInfoStorageKeys.AiForProfileMatchrecNudgeDate,
+      todayDate
+    );
+  }, []);
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        setTimeout(() => {
+          navigation.replace('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              openCompletetionModal: true,
+            },
+          });
+        }, 300);
+      }
+    },
+    [navigation]
+  );
+
+  const onPressImproveProfile = useCallback(() => {
+    if (isAiProfileLifetime) {
+      setTimeout(() => {
+        navigation.replace('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            openCompletetionModal: true,
+          },
+        });
+      }, 300);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigation, onSuccessAIPlans]);
+
   const onPressBoost = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -539,9 +650,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onBoostPaymentSuccess,
         source: 'Boost Upsell Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [navigation, onBoostPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    navigation,
+    onBoostPaymentSuccess,
+  ]);
 
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.ExhaustionFlowSupervibe,
@@ -908,6 +1024,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [initAppConfigMutation, logEvent, shortcutNudgeCount, todayDateString]);
 
+  const { storeProfileView, isNudgeEligible, markNudgeShown } =
+    useMatchRecEligibleNudgeTrigger();
   const hasRunRef = useRef(false);
   useEffect(() => {
     if (hasRunRef.current) return;
@@ -919,11 +1037,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutNudgeDate !== todayDateString;
 
     if (shouldShowNudge) {
+      setMatchRecNudgeShown(true);
+      markNudgeShown(
+        'SHORTCUT_IMPRESS_NUDGE',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
       onOpenShortcutModal();
       hasRunRef.current = true;
     }
   }, [
     isNotHaveCompSupervibe,
+    localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
     onOpenShortcutModal,
     shortcutNudgeCount,
     shortcutNudgeDate,
@@ -948,9 +1073,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Shortcut Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
-  }, [logEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    logEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
 
   const onPressSendSupervibe = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
@@ -963,10 +1094,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
         source: 'Shortcut Nudge',
+        otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
     closeShortcutModal();
-  }, [logEvent, navigation, onPaymentSuccess]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    logEvent,
+    navigation,
+    onPaymentSuccess,
+  ]);
 
   const callSchmoozeEvent = useCallback(() => {
     logEvent(EventEnum.MatchRecCard, 'Schmooze Sent');
@@ -984,6 +1121,76 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsFreeComModalVisible(true);
   }, [logEvent]);
 
+  const [increaseYourChanceModal, setIncreaseYourChanceModal] = useState(false);
+  const shownIncreaseYourChanceModal = useRef(false);
+  const todayDate = new Date().toISOString().split('T')[0];
+
+  const showIncreaseYourChance = useMemo(() => {
+    const raw = primitiveStorage.getString(
+      MetaInfoStorageKeys.MatchIncreaseChanceMeta
+    );
+    let lastShownDate: string | null = null;
+    let weekId: string | null = null;
+    let weeklyCount = 0;
+    if (raw) {
+      try {
+        const {
+          lastShownDate: date,
+          weekId: week,
+          weeklyCount: count,
+        } = JSON.parse(raw) ?? {};
+        lastShownDate = typeof date === 'string' ? date : null;
+        weekId = typeof week === 'string' ? week : null;
+        weeklyCount = typeof count === 'number' && count >= 0 ? count : 0;
+      } catch {
+        // ignore corrupted JSON and fall back to defaults
+      }
+    }
+    const now = new Date();
+    const currentWeekId = `${now.getFullYear()}-${getWeekNumber(now)}`;
+    const effectiveWeeklyCount = weekId !== currentWeekId ? 0 : weeklyCount;
+    const eligibleForContent = superLikeCount > 0 || complimentCount > 0;
+    return (
+      lastShownDate !== todayDate &&
+      effectiveWeeklyCount < 2 &&
+      eligibleForContent
+    );
+  }, [todayDate, superLikeCount, complimentCount]);
+
+  const saveIncreaseChanceMeta = () => {
+    const now = new Date();
+    const weekId = `${now.getFullYear()}-${getWeekNumber(now)}`;
+    let meta;
+    try {
+      meta = JSON.parse(
+        primitiveStorage.getString(
+          MetaInfoStorageKeys.MatchIncreaseChanceMeta
+        ) || '{}'
+      );
+    } catch {
+      meta = {};
+    }
+    const prevWeek = meta?.weekId ?? '';
+    const prevCount = meta?.weeklyCount ?? 0;
+    const payload = {
+      lastShownDate: now.toISOString().split('T')[0],
+      weekId,
+      weeklyCount: prevWeek === weekId ? prevCount + 1 : 1,
+    };
+    primitiveStorage.set(
+      MetaInfoStorageKeys.MatchIncreaseChanceMeta,
+      JSON.stringify(payload)
+    );
+  };
+
+  const openIcreaseChanceModal = useCallback(() => {
+    if (showIncreaseYourChance) {
+      shownIncreaseYourChanceModal.current = true;
+      setIncreaseYourChanceModal(true);
+      saveIncreaseChanceMeta();
+    }
+  }, [showIncreaseYourChance]);
+
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (show2XBlocker) {
@@ -999,6 +1206,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
+      if (
+        type === 'schmooze' &&
+        showIncreaseYourChance &&
+        !shownIncreaseYourChanceModal.current
+      ) {
+        openIcreaseChanceModal();
+        return;
+      }
       checkShortcutNudgeLogic(type);
       if (config.matchRecCount < 2) {
         initMutation.mutate({
@@ -1024,18 +1239,42 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
         shortcutProfile === undefined &&
-        type === 'schmooze'
+        type === 'schmooze' &&
+        !shownIncreaseYourChanceModal.current
       ) {
+        const isPopularEligible =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'POPULAR_PROFILE',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
+        const isFreeCompEligible =
+          !isMatchRecNudgeShown &&
+          isNudgeEligible(
+            'FREE_COMPLIMENT',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
         const isPopularProfile =
           localMatchData?.otherUserProfile?.popularProfileMeta
             ?.isPopularProfile ?? false;
-        if (isPopularProfile && !nudgePrompted) {
+        if (isPopularEligible && isPopularProfile && !nudgePrompted) {
+          setMatchRecNudgeShown(true);
+          markNudgeShown(
+            'POPULAR_PROFILE',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
           openPopularModal(false);
           return;
         } else if (
           isFreeComplimentAvailable &&
-          timeSpent > TIME_SPENT_THRESHOLD
+          timeSpent > TIME_SPENT_THRESHOLD &&
+          isFreeCompEligible
         ) {
+          setMatchRecNudgeShown(true);
+          markNudgeShown(
+            'FREE_COMPLIMENT',
+            localMatchData?.otherUserProfile.userId ?? -1
+          );
           openFreeCompModal();
           return;
         }
@@ -1062,7 +1301,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 0;
               if (
                 matchRecCount > 2 &&
-                !(shouldBoostNudge && type === 'schmooze')
+                !(
+                  (shouldBoostNudge || shouldAiProfileNudge) &&
+                  type === 'schmooze'
+                )
               ) {
                 setTimeout(() => {
                   updateInitData();
@@ -1070,6 +1312,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               }
               if (shouldBoostNudge && type === 'schmooze') {
                 schmoozedYouWithBoostRef.current?.present();
+              } else if (shouldAiProfileNudge && type === 'schmooze') {
+                openSchmoozedYouWithAIProfilModal();
               } else {
                 schmoozedYouRef.current?.present();
               }
@@ -1158,14 +1402,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutProfile,
       localComplimentMeta?.nudgeShown,
       mutate,
+      isNudgeEligible,
+      markNudgeShown,
       shouldNudgeToVerify,
       nudgePrompted,
       shouldBoostNudge,
+      shouldAiProfileNudge,
       updateInitData,
       findShortcutProfileIndex,
       navigateToShortcutNextProfile,
       callSchmoozeEvent,
       callSupervibeEvent,
+      openSchmoozedYouWithAIProfilModal,
+      showIncreaseYourChance,
+      openIcreaseChanceModal,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -1205,6 +1455,51 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     () => setIsFreeComModalVisible(false),
     []
   );
+
+  const onDismissIcreaseChanceModal = useCallback(() => {
+    //Event
+    setIncreaseYourChanceModal(false);
+  }, []);
+
+  const onPressIncreaseChanceSchmooze = useCallback(() => {
+    // logEvent(EventEnum.FreeComplimentNudge, 'Clicked Schmooze anyway');
+    setIncreaseYourChanceModal(false);
+    setTimeout(() => {
+      reactToMatch('schmooze');
+    }, 100);
+  }, [reactToMatch]);
+
+  const onPressIncreaseChanceSend = useCallback(() => {
+    //Event
+    setIncreaseYourChanceModal(false);
+    if (superLikeCount > 0) {
+      setTimeout(() => {
+        reactToMatch('superlike');
+      }, 100);
+    } else {
+      navigation.navigate('Compliment', {
+        startTime: Math.max(
+          screenStartTimeRef.current - totalBackgroundTime,
+          0
+        ),
+        index: 0,
+        section: 'PHOTO_DUMP',
+        flow: 'normal',
+        nudgePrompted,
+        profileID: profileId,
+        userProfile: shortcutProfile,
+        fromAICompliment: false,
+      });
+    }
+  }, [
+    navigation,
+    nudgePrompted,
+    profileId,
+    reactToMatch,
+    shortcutProfile,
+    superLikeCount,
+    totalBackgroundTime,
+  ]);
 
   const onDismissFreeComplimentModal = useCallback(() => {
     logEvent(EventEnum.FreeComplimentNudge, 'Dismissed');
@@ -1355,6 +1650,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             groupType: 'SUPERLIKE',
             flow: 'EXHAUSTION',
             source: 'Supervibe Exhaustion',
+            otherUserId: localMatchData?.otherUserProfile.userId,
           },
         });
       }
@@ -1362,6 +1658,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [
     action,
     hasOffers,
+    localMatchData?.otherUserProfile.userId,
     isOffersFlowEnabled,
     navigation,
     show2XBlocker,
@@ -1380,8 +1677,24 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const hasId = localComplimentMeta?.nudgeMatchIds.has(
       localMatchData?.otherUserProfile.userId ?? -1
     );
-
-    if (showComplimentNudge && shouldNudge && !hasId && !isPopularProfile) {
+    const isEligible =
+      !isMatchRecNudgeShown &&
+      isNudgeEligible(
+        'COMPLIMENT_OPPORTUNITY',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
+    if (
+      isEligible &&
+      showComplimentNudge &&
+      shouldNudge &&
+      !hasId &&
+      !isPopularProfile
+    ) {
+      setMatchRecNudgeShown(true);
+      markNudgeShown(
+        'COMPLIMENT_OPPORTUNITY',
+        localMatchData?.otherUserProfile.userId ?? -1
+      );
       complimentNudgeRef.current?.present();
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
@@ -1393,10 +1706,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       );
     }
-  }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
-
-  const { updateProfileView, canShowNudge, markNudgeShown } =
-    useAiComplimentNudgeSheet();
+  }, [
+    isNudgeEligible,
+    localComplimentMeta?.nudgeMatchIds,
+    localComplimentMeta?.showComplimentNudge,
+    localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta?.shouldNudge,
+    localMatchData?.otherUserProfile?.popularProfileMeta?.isPopularProfile,
+    localMatchData?.otherUserProfile.userId,
+    markNudgeShown,
+    queryClient,
+  ]);
   const aiComplimentGuideSheetRef = useRef<BottomSheetRef>(null);
 
   const onTapUseAiCompliment = () => {
@@ -1414,17 +1733,34 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   const onCloseComplimentScreen = useCallback(() => {
-    if (localMatchData?.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge(localMatchData?.otherUserProfile.userId);
+    if (
+      route.params.type === 'pending' &&
+      localMatchData?.otherUserProfile.gender === 'Female' &&
+      userDetails?.gender === 'Male' &&
+      (initData?.isAiComplimentEnabled ?? false)
+    ) {
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible(
+          'AI_COMPLIMENT',
+          localMatchData?.otherUserProfile.userId
+        );
       if (showModal) {
-        markNudgeShown();
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'AI_COMPLIMENT',
+          localMatchData?.otherUserProfile.userId
+        );
         aiComplimentGuideSheetRef.current?.present();
       }
     }
   }, [
-    canShowNudge,
+    isNudgeEligible,
+    route.params.type,
     localMatchData?.otherUserProfile.gender,
     localMatchData?.otherUserProfile.userId,
+    userDetails?.gender,
+    initData?.isAiComplimentEnabled,
     markNudgeShown,
   ]);
 
@@ -1519,6 +1855,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, []);
 
+  useEffect(() => {
+    const userId = localMatchData?.otherUserProfile.userId;
+    if (userId) {
+      const key = QueryKeyGenerator.SessionLevelInfo();
+      const existingData = queryClient.getQueryData<SessionLevelInfo>(key);
+      const currentIds = existingData?.matchRecIds ?? [];
+      if (currentIds.includes(userId)) return;
+      const updatedData: SessionLevelInfo = {
+        isCloseDayOffer: existingData?.isCloseDayOffer ?? false,
+        matchRecIds: [...currentIds, userId],
+      };
+      queryClient.setQueryData(key, updatedData);
+    }
+  }, [localMatchData?.otherUserProfile.userId, queryClient]);
+
   const logOpendEvent = useCallback(
     (otherUserGender: 'Male' | 'Female' | 'Non-Binary') => {
       AnalyticsManager.logEvent({
@@ -1548,16 +1899,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       const showPopularModal = route.params?.showPopularModal ?? false;
       popularClickLogicRef.current = true;
       if (showPopularModal) {
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'POPULAR_PROFILE',
+          localMatchData?.otherUserProfile.userId ?? -1
+        );
         openPopularModal(true);
       }
     }
   }, [
     localMatchData,
+    markNudgeShown,
     openPopularModal,
     route.params?.showPopularModal,
     shortcutProfile,
   ]);
-
+  const isNormalMatchRecRef = useRef(false);
   const onPressSuperlikeFromShortcut = useCallback(() => {
     if (superLikeCount > 0) {
       reactToMatch('superlike');
@@ -1569,10 +1926,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Shortcut Nudge',
+          otherUserId: localMatchData?.otherUserProfile.userId,
         },
       });
     }
-  }, [navigation, onPaymentSuccess, reactToMatch, superLikeCount]);
+  }, [
+    localMatchData?.otherUserProfile.userId,
+    navigation,
+    onPaymentSuccess,
+    reactToMatch,
+    superLikeCount,
+  ]);
 
   const onDismissIsTheOneModal = useCallback(() => {
     setIsTheOne(false);
@@ -1598,6 +1962,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       openShortcutQuickActionRef.current = true;
       if (quickAction === 'is-the-one') {
         setIsTheOne(true);
+        setMatchRecNudgeShown(true);
+        markNudgeShown(
+          'IS_THE_ONE',
+          localMatchData?.otherUserProfile.userId ?? -1
+        );
       } else if (quickAction === 'ai-compliment') {
         setTimeout(() => {
           navigation.navigate('Compliment', {
@@ -1626,6 +1995,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [
     localMatchData,
+    markNudgeShown,
     navigation,
     nudgePrompted,
     onPaymentSuccess,
@@ -1650,6 +2020,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     } else if (matchProfileData) {
       logOpendEvent(matchProfileData.otherUserProfile.gender);
       setLocalMatchData(matchProfileData);
+      isNormalMatchRecRef.current = true;
     }
   }, [
     matchProfileData,
@@ -1666,7 +2037,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const userId = localMatchData?.otherUserProfile?.userId;
     if (!callViewProfile.current && userId) {
       callViewProfile.current = true;
-      updateProfileView(userId);
+      storeProfileView(userId);
+      setMatchRecNudgeShown(false);
       viewProfileMutate({
         payload: {
           flow_name:
@@ -1688,12 +2060,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     profileId,
     route.params.type,
     shortcutProfile,
-    updateProfileView,
+    storeProfileView,
     viewProfileMutate,
   ]);
 
   useFocusEffect(() => {
-    handleComplimentNudge();
+    setTimeout(() => {
+      handleComplimentNudge();
+    }, 1000);
   });
 
   useEffect(() => {
@@ -1827,6 +2201,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ) : null}
         </View>
         <ModalProvider
+          complimentCount={complimentCount}
+          increaseYourChance={increaseYourChanceModal}
           invoiceTitle={invoiceTitle}
           isFreeComModalVisible={isFreeComModalVisible}
           isFreeComplimentAvailable={isFreeComplimentAvailable}
@@ -1836,10 +2212,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           isTheOne={isTheOne}
           localMatchData={localMatchData}
           selfProfilePhoto={selfProfilePhoto}
+          superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
           type={type}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
+          onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
           onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
@@ -1847,6 +2225,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressCompliment={onPressCompliment}
           onPressFreeCompliment={onPressFreeCompliment}
           onPressGetTwoXProfiles={onPressGetTwoXProfiles}
+          onPressIncreaseChanceSchmooze={onPressIncreaseChanceSchmooze}
+          onPressIncreaseChanceSend={onPressIncreaseChanceSend}
           onPressSchmoozeAnyway={onPressSchmoozeAnyway}
           onPressSendSupervibe={onPressIsTheOneSupervibe}
           onPressSupervibe={onPressSupervibe}
@@ -1937,7 +2317,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <SchmoozedYouSheet
             action={action}
             forShortcut={shortcutProfile !== undefined}
-            metaText={`It's their turn now!`}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined || !!pokeProfile}
@@ -1978,6 +2357,34 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             }
             onClose={updateInitData}
             onPressBoost={onPressBoost}
+          />
+        </Suspense>
+      </BottomSheet>
+      <BottomSheet
+        ref={schmoozedYouWithAIProfileRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+      >
+        <Suspense fallback={<View />}>
+          <SchmoozedYouWithAIProfileModal
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
+            photoUrl={selfProfilePhoto}
+            totalPhotos={
+              localMatchData?.otherUserProfile?.userMedia?.length ?? 0
+            }
+            totalPrompts={
+              localMatchData?.otherUserProfile?.bioPromptResponses?.length ?? 0
+            }
+            userId={
+              localMatchData ? localMatchData.otherUserProfile.userId : -1
+            }
+            onClose={updateInitData}
+            onPressImproveProfile={onPressImproveProfile}
           />
         </Suspense>
       </BottomSheet>
@@ -2167,9 +2574,16 @@ const ModalProvider = React.memo(
     onDismissInvoiceModal,
     twoXMemeProfile,
     isTheOne,
+    increaseYourChance,
     onPressSendSupervibe,
     onDismissIsTheOneModal,
-  }: {
+    onDismissIcreaseChanceModal,
+    onPressIncreaseChanceSchmooze,
+    onPressIncreaseChanceSend,
+    complimentCount,
+    superLikeCount,
+  }: // increaseChanceType,
+  {
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
     isGet2xModalVisible: boolean;
@@ -2192,8 +2606,15 @@ const ModalProvider = React.memo(
     onDismissInvoiceModal: () => void;
     twoXMemeProfile: MatchProfile | undefined;
     isTheOne: boolean;
+    increaseYourChance: boolean;
     onPressSendSupervibe: () => void;
     onDismissIsTheOneModal: () => void;
+    onDismissIcreaseChanceModal: () => void;
+    onPressIncreaseChanceSchmooze: () => void;
+    onPressIncreaseChanceSend: () => void;
+    complimentCount: number;
+    superLikeCount: number;
+    // increaseChanceType: 'Supervibe' | 'Compliment';
   }) => {
     return (
       <>
@@ -2288,6 +2709,25 @@ const ModalProvider = React.memo(
             />
           </Suspense>
         </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={increaseYourChance}
+        >
+          <Suspense fallback={<View />}>
+            <IncreaseYourChanceModal
+              count={superLikeCount > 0 ? superLikeCount : complimentCount}
+              type={superLikeCount > 0 ? 'Supervibe' : 'Compliment'}
+              uri={
+                localMatchData?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
+              }
+              onDismiss={onDismissIcreaseChanceModal}
+              onPressIncreaseChanceSend={onPressIncreaseChanceSend}
+              onPressSchmoozeAnyway={onPressIncreaseChanceSchmooze}
+            />
+          </Suspense>
+        </Modal>
       </>
     );
   }
@@ -2305,4 +2745,10 @@ export const getDedupedPendingMatches = (
         !seen.has(m.otherUserProfile.userId) &&
         seen.add(m.otherUserProfile.userId)
     );
+};
+
+const getWeekNumber = (date: Date) => {
+  const firstDay = new Date(date.getFullYear(), 0, 1);
+  const pastDays = Math.floor((date.getTime() - firstDay.getTime()) / 86400000);
+  return Math.ceil((pastDays + firstDay.getDay() + 1) / 7);
 };

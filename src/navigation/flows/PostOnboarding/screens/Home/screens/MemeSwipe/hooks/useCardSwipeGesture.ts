@@ -1,7 +1,3 @@
-import * as Haptics from 'expo-haptics';
-import { useContext } from 'react';
-import { Dimensions } from 'react-native';
-import { Gesture } from 'react-native-gesture-handler';
 import {
   runOnJS,
   useSharedValue,
@@ -9,8 +5,12 @@ import {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { SwipeHandlerProviderSetterContext } from '../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+
+import { Dimensions } from 'react-native';
+import { Gesture } from 'react-native-gesture-handler';
 import type { MemeSwipeAction } from '../types';
+import { SwipeHandlerProviderSetterContext } from '../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+import { useContext } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
@@ -137,7 +137,8 @@ const useCardSwipeGesture = ({
   };
 
   const triggerHapticFeedback = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
+    //NOTE: Removed haptic on 19 Nov 2025
+    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
   };
 
   const doubleTapGesture = Gesture.Tap()

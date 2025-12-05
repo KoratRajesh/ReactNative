@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,13 +84,17 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `EditIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const EditIcon = ({ color, size = dimensions[4] }: Props) => {
+const EditIcon = ({
+  color = colors.primary.yaleBlue,
+  size = dimensions[4],
+  strokeWidth,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <G clipPath="url(#a)">
           <Show fallback={<AnimatedIconPath />} when={!!color}>
-            <IconPath color={color} />
+            <IconPath color={color} strokeWidth={strokeWidth} />
           </Show>
         </G>
         <Defs>
@@ -104,8 +109,10 @@ const EditIcon = ({ color, size = dimensions[4] }: Props) => {
 
 const IconPath = ({
   color = colors.typography.vampireBlack,
+  strokeWidth = 2,
 }: {
   color?: ColorValue;
+  strokeWidth?: number;
 }) => {
   return (
     <Path
@@ -113,7 +120,7 @@ const IconPath = ({
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
     />
   );
 };
@@ -131,8 +138,8 @@ const AnimatedIconPath = () => {
       d="M11.333 2A1.886 1.886 0 0 1 14 4.667l-9 9-3.667 1 1-3.667 9-9Z"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
     />
   );
 };
-export default EditIcon;
+export default React.memo(EditIcon);

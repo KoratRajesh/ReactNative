@@ -1,15 +1,15 @@
+import { Show, StyledText } from '@components';
 import {
   OtherUserBubbleTooltip,
   SelfBubbleTooltip,
 } from '../CommunityBubbleTooltips';
 import { Props, UsernameContainerProps } from './types';
-import { Show, StyledText } from '@components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { View } from 'react-native';
 import { colors, gridSystem } from '@foundation';
-import styles from './styles';
 import { UserSentMessage } from '@types';
+import { View } from 'react-native';
+import styles from './styles';
 
 const CommunityBubble = ({
   children,
@@ -23,22 +23,27 @@ const CommunityBubble = ({
   userPhoto,
 }: Props) => {
   return (
-    <View style={{ flexDirection: isSentBySelf ? 'row-reverse' : 'row' }}>
-      <View style={styles.tooltipContainer}>
-        <View
-          style={[
-            { left: isSentBySelf ? -2.5 : showDetails ? 6.2 : 2.2 },
-            { top: -0.7 },
-          ]}
-        >
-          <Show fallback={<SelfBubbleTooltip size={12} />} when={!isSentBySelf}>
-            <OtherUserBubbleTooltip size={12} />
+    <View style={{ flexDirection: 'row' }}>
+      {!isSentBySelf && (
+        <View style={styles.tooltipContainer}>
+          <View
+            style={[
+              { left: isSentBySelf ? -2.5 : showDetails ? 6.2 : 2.2 },
+              { top: -0.7 },
+            ]}
+          >
+            <Show
+              fallback={<SelfBubbleTooltip size={12} />}
+              when={!isSentBySelf}
+            >
+              <OtherUserBubbleTooltip size={12} />
+            </Show>
+          </View>
+          <Show when={!isSentBySelf && showDetails}>
+            <FastImage source={{ uri: userPhoto }} style={styles.userImage} />
           </Show>
         </View>
-        <Show when={!isSentBySelf && showDetails}>
-          <FastImage source={{ uri: userPhoto }} style={styles.userImage} />
-        </Show>
-      </View>
+      )}
 
       <View
         style={[
@@ -58,6 +63,26 @@ const CommunityBubble = ({
         </Show>
         {children}
       </View>
+      {isSentBySelf ? (
+        <View style={styles.tooltipContainer}>
+          <View
+            style={[
+              { left: isSentBySelf ? -2.5 : showDetails ? 6.2 : 2.2 },
+              { top: -0.7 },
+            ]}
+          >
+            <Show
+              fallback={<SelfBubbleTooltip size={12} />}
+              when={!isSentBySelf}
+            >
+              <OtherUserBubbleTooltip size={12} />
+            </Show>
+          </View>
+          <Show when={!isSentBySelf && showDetails}>
+            <FastImage source={{ uri: userPhoto }} style={styles.userImage} />
+          </Show>
+        </View>
+      ) : null}
     </View>
   );
 };

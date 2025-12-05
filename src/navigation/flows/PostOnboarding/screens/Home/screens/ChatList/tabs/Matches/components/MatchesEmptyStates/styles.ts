@@ -1,4 +1,5 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -12,7 +13,7 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     flex: 1,
-    gap: dimensions[6],
+    gap: dimensions[3],
     justifyContent: 'center',
   },
   emptyCardInside: {
@@ -22,11 +23,17 @@ const styles = StyleSheet.create({
   },
   emptyCardTitle: {
     color: colors.typography.vampireBlack,
+    marginBottom: dimensions[2],
     textAlign: 'center',
   },
   emptyCardWrap: {
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderRadius: borderRadii['1.5xl'],
     flex: 1,
-    gap: dimensions[3],
+    gap: dimensions[5],
+    marginHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[5],
   },
   fallbackIcon: {
     alignSelf: 'center',
@@ -78,6 +85,21 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: '100%',
     position: 'absolute',
+  },
+  redDotInside: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    flex: 1,
+  },
+  redDotWrap: {
+    aspectRatio: 1,
+    backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    height: dimensions[3],
+    padding: 1.5,
+    position: 'absolute',
+    right: -4,
+    top: -4,
   },
   topSectionBg: StyleSheet.absoluteFillObject,
   topSectionInfo: {

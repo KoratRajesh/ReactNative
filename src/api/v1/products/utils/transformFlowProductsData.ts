@@ -23,6 +23,8 @@ export const transformFlowDetailItems = (
       headerText: item.template_details.header_text,
       otherMeta: {
         itemSelectorText: item.template_details?.other_meta?.item_selector_text,
+        itemDescriptionText:
+          item.template_details?.other_meta?.item_description_text,
         footerMeta: item.template_details?.other_meta?.footer_meta
           ? {
               text: item.template_details?.other_meta?.footer_meta.text,
@@ -37,6 +39,9 @@ export const transformFlowDetailItems = (
         bgUrl: item.template_details?.other_meta?.bg_url,
         headerUrl: item.template_details?.other_meta?.header_url,
         highlightedWords: item.template_details?.other_meta?.highlighted_words,
+        productAssetUrl: item.template_details?.other_meta?.product_asset_url,
+        offerDetailsText: item.template_details?.other_meta?.offer_details_text,
+        offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
       },
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({
@@ -80,6 +85,7 @@ export const transformFlowDetailItems = (
         offerIdentifier: product.offer_identifier,
         offerCode: product.offer_code,
         availableOn: product.available_on,
+        lastPurchasedText: product.last_purchased_text,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,
@@ -95,10 +101,13 @@ export const transformFlowDetailItems = (
 const transformFlowProducts = (
   data: FetchFlowProductsRawResponse['data']
 ): FetchFlowProductsResponse => {
-  const { premium_offer_bubble_meta } = data?.profile_landing_config ?? {};
+  const { premium_offer_bubble_meta, boost_1_day_offer_bubble_meta } =
+    data?.profile_landing_config ?? {};
   const transformedData: FetchFlowProductsResponse = {
     isIosSubscriptionOffersEnabled:
       data.is_ios_subscription_offers_enabled ?? false,
+    aiProfileAssistantAvailable: data.ai_profile_assistant_available ?? false,
+    freeBioAssistantAvailable: data.free_bio_assistant_available ?? false,
     profileLandingConfig: {
       premiumOfferBubbleMeta: premium_offer_bubble_meta
         ? {
@@ -106,6 +115,17 @@ const transformFlowProducts = (
             discountPercentage: premium_offer_bubble_meta.discount_percentage,
             offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
             offerType: premium_offer_bubble_meta.offer_type,
+            bgUrl: premium_offer_bubble_meta?.bg_url,
+          }
+        : undefined,
+      boost1DayOfferBubbleMeta: boost_1_day_offer_bubble_meta
+        ? {
+            show: boost_1_day_offer_bubble_meta.show,
+            offerExpiresAt: boost_1_day_offer_bubble_meta.offer_expires_at,
+            bgUrl: boost_1_day_offer_bubble_meta.bg_url,
+            ctaTextL1: boost_1_day_offer_bubble_meta.cta_text_l1,
+            flow: boost_1_day_offer_bubble_meta.flow,
+            price: boost_1_day_offer_bubble_meta.price,
           }
         : undefined,
     },

@@ -1,5 +1,7 @@
-import AnimatedLottieView from 'lottie-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  PurchaseDropOffPayload,
+  TemplateProductsDetails,
+} from '@api/v1/products/types';
 import {
   CrossIcon,
   OutlinedText,
@@ -8,7 +10,18 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { useFocusEffect } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import { QueryKeyGenerator, debounce } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -19,29 +32,16 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ComboOfferDetailProps, Props, SelectedPlan } from './types';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PurchasableGroupTypes } from '@types';
-import FastImage from '@d11/react-native-fast-image';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import {
-  PurchaseDropOffPayload,
-  TemplateProductsDetails,
-} from '@api/v1/products/types';
+import { getProducts } from 'react-native-iap';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import {
   getMetricsFromLabel,
   getSelectedPlanIdsForFlow,
   getUniqueSkusForFlow,
 } from '../../utils';
-import { debounce, QueryKeyGenerator } from '@utils';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   LoaderModal,
   PaymentFailedModal,
@@ -49,9 +49,9 @@ import {
   PaymentSuccessModal,
   TermsOfUseModal,
 } from '../Pricing/components';
-import { getProducts } from 'react-native-iap';
 import { useSendAdEvents } from '../Pricing/hooks';
-import { useQueryClient } from '@providers';
+import styles from './styles';
+import { ComboOfferDetailProps, Props, SelectedPlan } from './types';
 
 const ComboOfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -188,7 +188,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       refetchProfiles();
     }
     const { validityCount, validityType } = getMetricsFromLabel(
-      selectedPlans[index].label
+      selectedPlans[index]?.label
     );
     purchaseTrackerRef.current = true;
     sendEvents();
@@ -266,7 +266,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
               0
             )
           : 0;
-      const { productDetails: planDetails } = selectedPlans[index];
+      const { productDetails: planDetails } = selectedPlans[index] || {};
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
@@ -354,13 +354,9 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
-      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
-      skuId: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.productSkuId
-        : '',
-      skuType: selectedPlans[index]
-        ? selectedPlans[index]?.productDetails?.type
-        : '',
+      baseplanId: selectedPlans[index]?.id ?? '',
+      skuId: selectedPlans[index]?.productDetails?.productSkuId ?? '',
+      skuType: selectedPlans[index]?.productDetails?.type ?? '',
     },
     selectedPlans.length > 0 && selectedPlans[index]?.productDetails?.isOffer
       ? 'offer'
@@ -379,7 +375,8 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts]);
 
   const onPressPurchase = useCallback(async () => {
-    const { productDetails, id, label, selectedOfferId } = selectedPlans[index];
+    const { productDetails, id, label, selectedOfferId } =
+      selectedPlans[index] || {};
     setHasInitiatedPurchase(true);
     const { validityCount, validityType } = getMetricsFromLabel(label);
     const productSkuId = productDetails?.productSkuId ?? '';
@@ -390,7 +387,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
       product_sku_id: productSkuId,
-      base_pkan_identifier: id,
+      base_plan_identifier: id,
       price: productDetails?.price ?? 0,
     });
     if (productDetails?.type === 'SUBSCRIPTION') {
@@ -543,7 +540,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           <Pressable style={styles.headerWrap} onPress={navigateToPrevScreen}>
             <CrossIcon
               color={colors.primary.yaleBlue}
-              size={dimensions[7]}
+              size={dimensions[6]}
               strokeWidth={1.2}
             />
           </Pressable>

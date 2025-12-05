@@ -33,4 +33,8 @@ export interface Props {
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
   readReceiptOption?: ReadReceiptOption;
   showReceiptNudgeOnLastMsg?: boolean;
+  showTimerHeader?: boolean;
+  hoursLeft?: number;
+  isEmptyChat?: boolean;
+  otherUserId?: number;
 }

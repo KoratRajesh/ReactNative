@@ -1,21 +1,21 @@
-import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
-import { SQLiteProvider } from 'expo-sqlite';
 import { DATABASE_NAME, initializeDatabase } from '@db/sqllite';
+import { PortalProvider } from '@gorhom/portal';
 import { DevCycleProvider, QueryProvider } from '@providers';
-import App from './src/App';
+import { SQLiteProvider } from 'expo-sqlite';
+import { StrictMode } from 'react';
+import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { PortalProvider } from '@gorhom/portal';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
+import App from './src/App';
 // import { documentDirectory } from 'expo-file-system';
-import { enableScreens } from 'react-native-screens';
-import { getDeviceKey } from '@utils';
-import messaging from '@react-native-firebase/messaging';
-import { registerRootComponent } from 'expo';
 import { toastConfig } from '@components';
+import messaging from '@react-native-firebase/messaging';
+import { getDeviceKey } from '@utils';
+import { registerRootComponent } from 'expo';
 import { withIAPContext } from 'react-native-iap';
+import { enableScreens } from 'react-native-screens';
 
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
@@ -28,6 +28,7 @@ if (!__DEV__) {
   console.trace = () => {};
   console.dir = () => {};
 }
+
 const onMessageReceived = async () => {
   //
 };

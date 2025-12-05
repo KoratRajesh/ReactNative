@@ -16,7 +16,9 @@ const useFetchApiFromIntervention = () => {
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
   // Fetch referral card data
-  const { refetch: refetchReferralCard } = useFetchReferralCard();
+  const { refetch: refetchReferralCard } = useFetchReferralCard({
+    enabled: false,
+  });
 
   // Fetch discouts data
   // const { refetch: refetchDiscounts } = useFetchOfferProducts();

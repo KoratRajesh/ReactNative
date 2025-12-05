@@ -5,6 +5,7 @@ import type {
   ReplyMediaMessage,
   UserSentMessage,
 } from '@types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 import { ReactNode } from 'react';
 
@@ -21,6 +22,10 @@ export interface Props {
   onShowKeyboard?: () => void;
   onHideKeyboard?: () => void;
   prefilledInput?: string;
+  profileSectionReply?: { meta: ProfileSectionReplyMeta };
+  onMessageSend?: () => void;
+  onClearProfileSctionReply: () => void;
+  hideAIAssistant?: boolean;
 }
 
 export interface GifSendButtonProps extends Props {

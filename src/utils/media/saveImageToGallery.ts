@@ -1,9 +1,10 @@
-import RNFetchBlob from 'rn-fetch-blob';
 import {
   getPermissionsAsync,
   requestPermissionsAsync,
   saveToLibraryAsync,
 } from 'expo-media-library';
+
+import RNFetchBlob from 'rn-fetch-blob';
 
 const saveMediaToGallery = async ({ url, type }) => {
   try {
@@ -22,7 +23,7 @@ const saveMediaToGallery = async ({ url, type }) => {
 
     // Save the image to the gallery
     await saveToLibraryAsync(filePath);
-    return true;
+    return filePath;
   } catch (error) {
     console.log(error);
     throw error;

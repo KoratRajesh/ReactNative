@@ -1,17 +1,18 @@
-import { View } from 'react-native';
 import { Show, StyledText } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
-import { useEffect, useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import PopularChip from '../PopularChip';
-import PriceCard from '../PriceCard';
-import type { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
+import { colors, dimensions, gradients } from '@foundation';
 import { useFetchInitData, useShortcutConfigInfo } from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useMemo } from 'react';
+import { View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PriceCard from '../PriceCard';
 import RocketPackageUpsell from '../RocketPackageUpsell';
+import SaveChip from '../SaveChip';
+import YouGotMatchInfoCard from '../YouGotMatchInfoCard';
+import styles from './styles';
+import type { Props } from './types';
 
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
@@ -29,6 +30,7 @@ const PricingItem = ({
   onPressNudgeCard,
   onNudgeAppeared,
   isScreenSelected,
+  nudgeData,
 }: Props) => {
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
@@ -38,7 +40,6 @@ const PricingItem = ({
 
   const gradientColors =
     groupType === 'SUBSCRIPTION' ? gradients.tidalGradient : headerGradient;
-
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),
@@ -83,8 +84,63 @@ const PricingItem = ({
     );
   }, [eligiblePlans.length, groupType]);
 
+  const showPokeCard = useMemo(() => {
+    return groupType === 'POKE' && nudgeData.Poke.topThree.length > 0;
+  }, [groupType, nudgeData.Poke.topThree.length]);
+
+  const showSuperlikeCard = useMemo(() => {
+    return groupType === 'SUPERLIKE' && nudgeData.Superlike.topThree.length > 0;
+  }, [groupType, nudgeData.Superlike.topThree.length]);
+
+  const showComplimentCard = useMemo(() => {
+    return (
+      groupType === 'COMPLIMENT' && nudgeData.Compliment.topThree.length > 0
+    );
+  }, [groupType, nudgeData.Compliment.topThree.length]);
+
+  const totalMatch =
+    groupType === 'COMPLIMENT'
+      ? nudgeData.Compliment.count
+      : groupType === 'SUPERLIKE'
+      ? nudgeData.Superlike.count
+      : nudgeData.Poke.count;
+
+  const matchInfoTitle = `You’ve got ${
+    totalMatch > 1 ? `${totalMatch} matches` : 'a match'
+  } from ${
+    groupType === 'COMPLIMENT'
+      ? 'Compliment'
+      : groupType === 'SUPERLIKE'
+      ? 'Supervibe'
+      : 'Poke'
+  }`;
+  const profileImages =
+    groupType === 'COMPLIMENT'
+      ? nudgeData.Compliment.topThree
+      : groupType === 'SUPERLIKE'
+      ? nudgeData.Superlike.topThree
+      : nudgeData.Poke.topThree;
+
   const bottomUpsellCard = showRocketUpsellCard ? (
     <RocketPackageUpsell onPress={() => onPressNudgeCard('CMB__SCP_BSP')} />
+  ) : showSuperlikeCard ? (
+    <YouGotMatchInfoCard
+      matchInfoTitle={matchInfoTitle}
+      profileImages={profileImages}
+      onPress={() => onPressNudgeCard('SUPERLIKE')}
+    />
+  ) : showPokeCard ? (
+    <YouGotMatchInfoCard
+      matchInfoTitle={matchInfoTitle}
+      profileImages={profileImages}
+      onPress={() => onPressNudgeCard('POKE')}
+    />
+  ) : showComplimentCard ? (
+    <YouGotMatchInfoCard
+      matchInfoTitle={matchInfoTitle}
+      profileImages={profileImages}
+      onPress={() => onPressNudgeCard('COMPLIMENT')}
+    />
   ) : undefined;
 
   useEffect(() => {
@@ -120,11 +176,16 @@ const PricingItem = ({
             );
           }}
         />
-        <Show when={item.isPopular}>
+        <Show when={item.discountPercentage > 0}>
+          <View style={styles.saveWrapper}>
+            <SaveChip percentage={item.discountPercentage} />
+          </View>
+        </Show>
+        {/* <Show when={item.isPopular}>
           <View style={styles.popularWrapper}>
             <PopularChip />
           </View>
-        </Show>
+        </Show> */}
       </View>
     );
   });

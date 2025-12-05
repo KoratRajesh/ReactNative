@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Animated, View } from 'react-native';
-import { OutlinedText, PrimaryButton, StyledText } from '@components';
+import { PrimaryButton, StyledText } from '@components';
 import { useEffect, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import CardFrame from '../../../MemeSwipe/components/CardFrame';
@@ -12,7 +12,6 @@ import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 3000;
-const outlineColor = '#3A3F28';
 
 const ShortcutIntroCard = ({ isFirstCard }: Props) => {
   const progressAnim = useRef(new Animated.Value(100)).current;
@@ -56,19 +55,18 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
           style={styles.headerImage}
         />
         <View style={styles.infoWrap}>
-          <View style={{ gap: 8, alignItems: 'center' }}>
+          <View style={{ gap: 2, alignItems: 'center' }}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/shortcut/shortcut-card-icon.webp')}
+              style={styles.icon}
+            />
             <StyledText style={styles.introducingText} variant={'b1'}>
               Introducing
             </StyledText>
-            <OutlinedText
-              outlineColor={outlineColor}
-              outlineThickness={5}
-              shadowVariant="xl"
-              style={styles.shortCutTitle}
-              variant="h-bold"
-            >
+            <StyledText style={styles.shortCutTitle} variant={'h-bold'}>
               SHORTCUT
-            </OutlinedText>
+            </StyledText>
           </View>
           <StyledText style={styles.infoText}>
             Skip the meme swiping. Directly see profile suggestions.

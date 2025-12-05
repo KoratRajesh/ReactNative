@@ -11,6 +11,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import React from 'react';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -129,4 +130,4 @@ const AnimatedIconPath = () => {
   );
 };
 
-export default PreferenceIcon;
+export default React.memo(PreferenceIcon);

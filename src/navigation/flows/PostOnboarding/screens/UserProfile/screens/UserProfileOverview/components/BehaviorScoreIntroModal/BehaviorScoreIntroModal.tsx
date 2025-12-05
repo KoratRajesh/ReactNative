@@ -3,7 +3,6 @@ import styles from './styles';
 import { useEffect, useRef, useState } from 'react';
 import { LockedViewProps, Props } from './types';
 import * as Haptics from 'expo-haptics';
-import BehaviorScoreCard from '../BehaviorScoreCard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
@@ -17,7 +16,6 @@ import {
   Show,
   StyledText,
 } from '@components';
-import Svg, { Polygon } from 'react-native-svg';
 import {
   useBehaviourScore,
   useInitDataMutation,
@@ -28,7 +26,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 600;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const BehaviorScoreIntroModal = ({ position, onPress, onClose }: Props) => {
+const BehaviorScoreIntroModal = ({ onPress, onClose }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: behaviourScoreData } = useBehaviourScore();
   const { data: userData } = useUserDetailsQuery({
@@ -188,19 +186,19 @@ const BehaviorScoreIntroModal = ({ position, onPress, onClose }: Props) => {
         style={[styles.bgWrapper, { opacity: fadeAnim }]}
         onPress={onPressOverlay}
       />
-      <View style={[styles.insideWrap, { top: position }]}>
-        <BehaviorScoreCard
+      <View style={styles.insideWrap}>
+        {/* <BehaviorScoreCard
           notShowLottie
           showColorBorder
           showAnimation={showScoreLogic}
           showIntoText={!showScoreLogic}
           onPress={onPressTile}
-        />
+        /> */}
 
         <View>
-          <View style={styles.tooltipIcon}>
+          {/* <View style={styles.tooltipIcon}>
             <TriangleTip />
-          </View>
+          </View> */}
           <View style={styles.progressInfoView}>
             <Show
               when={!isTapToReveal}
@@ -317,10 +315,10 @@ const LockedAvtarView = ({ onPressTapToRevel }: LockedViewProps) => {
   );
 };
 
-const TriangleTip = () => (
-  <Svg height={14} viewBox="0 0 24 14" width={24}>
-    <Polygon fill={colors.background.white} points="0,14 12,0 24,14" />
-  </Svg>
-);
+// const TriangleTip = () => (
+//   <Svg height={14} viewBox="0 0 24 14" width={24}>
+//     <Polygon fill={colors.background.white} points="0,14 12,0 24,14" />
+//   </Svg>
+// );
 
 export default BehaviorScoreIntroModal;

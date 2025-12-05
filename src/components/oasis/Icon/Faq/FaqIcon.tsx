@@ -2,6 +2,7 @@ import Svg, { Path, Ellipse } from 'react-native-svg';
 import { Props } from '../types';
 import { View } from 'react-native';
 import { colors, dimensions } from '@foundation';
+import React from 'react';
 
 const FaqIcon = ({
   color = colors.common.white,
@@ -27,4 +28,4 @@ const FaqIcon = ({
     </View>
   );
 };
-export default FaqIcon;
+export default React.memo(FaqIcon);

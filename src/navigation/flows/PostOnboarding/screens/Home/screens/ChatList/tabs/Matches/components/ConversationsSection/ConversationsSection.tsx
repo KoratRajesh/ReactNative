@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { SearchIcon, Show, StyledText } from '@components';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import type {
   ChatRoom,
@@ -7,35 +8,37 @@ import type {
   MessageRaw,
   UserSentMessage,
 } from '@types';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
-import { SearchIcon, Show, StyledText } from '@components';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
 
-import type { ChatListScreenNavigationProp } from '../../../../types';
-import ErrorFallback from '../ErrorFallback';
-import { FlashList } from '@shopify/flash-list';
-import { InfiniteData } from '@tanstack/react-query';
-import NoChatRoomFallback from '../NoChatRoomFallback';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
+import FastImage from '@d11/react-native-fast-image';
 import {
   addMessagesToSQLite,
   getNonEmptyConversationsChatroomsFromSQLite,
 } from '@db';
-import { DatabaseChangeEvent, addDatabaseChangeListener } from 'expo-sqlite';
-import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { colors, dimensions } from '@foundation';
-import { queryClient } from '@providers';
-import styles from './styles';
-import { transformRawMessage } from '@hooks/chatData/utils';
-import { useNavigation } from '@react-navigation/native';
 import { useUpdateLastReadTimeMutation } from '@hooks';
-import FastImage from '@d11/react-native-fast-image';
-import { useSQLiteContext } from 'expo-sqlite';
+import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
+import { transformRawMessage } from '@hooks/chatData/utils';
+import { queryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
+import { InfiniteData } from '@tanstack/react-query';
+import { QueryKeyGenerator } from '@utils';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import type { ChatListScreenNavigationProp } from '../../../../types';
+import ErrorFallback from '../ErrorFallback';
+import NoChatRoomFallback from '../NoChatRoomFallback';
+import styles from './styles';
+import type { Props } from './types';
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -169,7 +172,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
-
+  const seenMutationtimeout = useRef<number | null>(null);
   const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
   const renderItem = ({ item, index }) => {
     const chatRoomDetails = item;
@@ -191,6 +194,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         case 'text':
         case 'textReply':
         case 'povReply':
+        case 'profileSectionReply':
         case 'clickableLink':
           lastMessage = chatRoomDetails.lastMessageDetails;
       }
@@ -198,7 +202,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
     const hasDivider = index !== maxChatrooms - 1;
     const isMessageSentBySelf = lastMessage?.senderId === userId;
-
     const navigateToChatScreen = () => {
       if (matchUser?.userId === 18868) {
         AnalyticsManager.logEvent({
@@ -210,10 +213,15 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           },
         });
       }
-      lastReadMutate({
-        chatRoomId: chatRoomDetails.chatRoomId,
-        isCustomerSupport: false,
-      });
+      if (seenMutationtimeout.current) {
+        clearTimeout(seenMutationtimeout.current);
+      }
+      seenMutationtimeout.current = setTimeout(() => {
+        lastReadMutate({
+          chatRoomId: chatRoomDetails.chatRoomId,
+          isCustomerSupport: false,
+        });
+      }, 500);
       navigation.navigate('ChatMessages', {
         screen: 'NonCSChatMessagesList',
         params: {

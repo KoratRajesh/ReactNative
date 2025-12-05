@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   Platform,
@@ -36,6 +36,8 @@ import { NewUgcMeme } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ReplyButtonView } from '../..';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const GREEN_BORDER = '#A1B565';
@@ -56,7 +58,8 @@ const UgcMemesField = ({
   show2xBlocker,
   profileID,
   userProfile,
-  isPokeProfile
+  isPokeProfile,
+  showReplyButton = false,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -139,7 +142,8 @@ const UgcMemesField = ({
     }
   };
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const renderItem = ({ item, index }) => {
     const isVideo = item.mediaType === 'video';
@@ -199,8 +203,29 @@ const UgcMemesField = ({
       </Pressable>
     );
   };
+
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (!data?.length) return undefined;
+    const meme = data[currentIndex];
+    return {
+      complimentedOnAsset: {
+        id: meme?.ugcMemeId ?? 0,
+        url: meme?.url ?? '',
+      },
+      section: 'UGC_MEMES',
+      meta: {
+        ugcMemes: {
+          id: meme?.ugcMemeId ?? 0,
+          url: meme?.url ?? '',
+          thumbnailUrl: meme?.thumbnailUrl ?? '',
+          contentType: meme?.mediaType ?? '',
+        },
+      },
+    };
+  }, [currentIndex, data]);
+
   return (
-    <View style={{ gap: 1.5 }}>
+    <View style={{ gap: showReplyButton ? 0 : 1.5 }}>
       <View
         style={[
           styles.contentWrapper,
@@ -238,7 +263,19 @@ const UgcMemesField = ({
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={16}
+              meta={metaData}
+              section="UGC_MEMES"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={16}
           meta={{ index: currentIndex }}

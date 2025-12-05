@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import {
+  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   usePromptNudge,
@@ -32,7 +33,11 @@ import ActionSection from '../ActionSection';
 import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
 import AiIComplimentView from '../AiICompliment';
 import BasicUserDetails from '../../../BasicUserDetails';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import {
+  isMatchRecNudgeShown,
+  MatchSuggestionScreenNavigationProp,
+  setMatchRecNudgeShown,
+} from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
 import { SectionType } from '@api/v1';
@@ -40,8 +45,9 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useAiComplimentNudgeSheet } from '@navigation/flows/PostOnboarding/screens/Compliment/hooks';
+import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -52,6 +58,9 @@ export const ComplimentSectionContext =
   createContext<(section: SectionType, meta?: { index?: number }) => void>(
     dummyHandlePress
   );
+export const ReplyOnSectionContext = createContext<
+  (meta: ProfileSectionReplyMeta) => void
+>((meta) => console.log(meta));
 const CardContent = ({
   data,
   matchType,
@@ -185,23 +194,8 @@ const CardContent = ({
     aiComplimentGuideSheetRef.current?.dismiss();
     handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
-  const { canShowNudge, markNudgeShown, markAiButtonClicked } =
-    useAiComplimentNudgeSheet();
-  const onCloseComplimentScreen = useCallback(() => {
-    if (matchType === 'pending' && data.otherUserProfile.gender === 'Female') {
-      const showModal = canShowNudge(data.otherUserProfile.userId);
-      if (showModal) {
-        markNudgeShown();
-        aiComplimentGuideSheetRef.current?.present();
-      }
-    }
-  }, [
-    canShowNudge,
-    data.otherUserProfile.gender,
-    data.otherUserProfile.userId,
-    markNudgeShown,
-    matchType,
-  ]);
+  const { isNudgeEligible, markNudgeShown, skipProfileForType } =
+    useMatchRecEligibleNudgeTrigger();
 
   const showAICompliment = useMemo(
     () =>
@@ -216,6 +210,24 @@ const CardContent = ({
       userDetails?.gender,
     ]
   );
+
+  const onCloseComplimentScreen = useCallback(() => {
+    if (showAICompliment) {
+      const showModal =
+        !isMatchRecNudgeShown &&
+        isNudgeEligible('AI_COMPLIMENT', data.otherUserProfile.userId);
+      if (showModal) {
+        setMatchRecNudgeShown(true);
+        markNudgeShown('AI_COMPLIMENT', data.otherUserProfile.userId);
+        aiComplimentGuideSheetRef.current?.present();
+      }
+    }
+  }, [
+    isNudgeEligible,
+    showAICompliment,
+    data.otherUserProfile.userId,
+    markNudgeShown,
+  ]);
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
@@ -267,7 +279,7 @@ const CardContent = ({
         eligible_for_ai_compliment: true,
       },
     });
-    markAiButtonClicked(data.otherUserProfile.userId);
+    skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
     handleComplimentPress('PHOTO_DUMP', { index: 0 }, true);
   };
 
@@ -312,6 +324,40 @@ const CardContent = ({
   const onTapPhotos = (index: number) => {
     openPreviewScreen(index, 'PHOTO_DUMP');
   };
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openCompletetionModal: true },
+        });
+      }
+    },
+    [navigation]
+  );
+
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const onAddPhotosQuickly = useCallback(() => {
+    if (isAiProfileLifetime) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          openCompletetionModal: true,
+        },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigation, onSuccessAIPlans]);
 
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
@@ -412,6 +458,7 @@ const CardContent = ({
               isPokeProfile={isPokeProfile}
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
+              otherUserName={otherUserProfile.firstName}
               ownerName={otherUserProfile.firstName}
               variant={variant}
               data={otherUserProfile.userMedia.slice(1).map((media) => ({
@@ -419,6 +466,7 @@ const CardContent = ({
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
               }))}
+              onAddPhotosQuickly={onAddPhotosQuickly}
               onPressPhoto={(index) => onTapPhotos(index + 1)}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />

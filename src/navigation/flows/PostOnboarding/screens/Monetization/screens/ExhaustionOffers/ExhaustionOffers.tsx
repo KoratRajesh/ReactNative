@@ -266,6 +266,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           : 0;
       const planDetails = selectedBasePlan;
       if (planDetails) {
+        const otherUserId = route.params.otherUserId;
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
           flow_name: flowNameMap[route.params.groupType],
@@ -283,6 +284,9 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
+        if (otherUserId) {
+          dropOffPayload.other_user_id = otherUserId;
+        }
         if (!isPaymentInPending.current) {
           markPurchaseDropoff({ payload: dropOffPayload });
         }
@@ -292,6 +296,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       markPurchaseDropoff,
       purchaseProducts?.screenName,
       route.params.groupType,
+      route.params.otherUserId,
       route.params.source,
       selectedBasePlan,
       totalBackgroundTime,
@@ -474,7 +479,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
         validityType,
         groupType: route.params.groupType,
         product_sku_id: plan?.productSkuId,
-        base_pkan_identifier: plan?.basePlanIdentifier,
+        base_plan_identifier: plan?.basePlanIdentifier,
         price: plan?.price ?? 0,
       });
     },
@@ -494,7 +499,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
       product_sku_id: productSkuId,
-      base_pkan_identifier: basePlanIdentifier,
+      base_plan_identifier: basePlanIdentifier,
     });
     if (route.params.groupType === 'SUBSCRIPTION') {
       const offerIdentifier = selectedBasePlan?.offerIdentifier;

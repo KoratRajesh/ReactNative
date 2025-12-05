@@ -1,11 +1,9 @@
 import {
   SchmoozedYouCacheData,
   useFetchInitData,
-  useFetchSYFilters,
   useReactedMatchesCache,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
-  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { useCallback, useMemo, useState } from 'react';
@@ -43,10 +41,6 @@ const useCalculateSyGrid = () => {
 
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
-  const { data: syFilters } = useFetchSYFilters({});
-  const { data: gender } = useUserDetailsQuery({
-    select: (data) => data.gender,
-  });
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -242,19 +236,6 @@ const useCalculateSyGrid = () => {
     return grid;
   }, [calculateGrid]);
 
-  const showVerificationFilter = useMemo(() => {
-    if (!data || !syFilters) return false;
-    const sufficientMatches = gender === 'Female' ? 8 : 12;
-    const hasSufficientMatches =
-      totalMatchesCount + recentMatches.length >= sufficientMatches;
-    const hasSufficientVerifiedLikes = data?.totalVerifiedProfiles >= 1;
-
-    return (
-      (hasSufficientMatches && hasSufficientVerifiedLikes) ||
-      syFilters.onlyVerifiedProfiles
-    );
-  }, [data, gender, recentMatches.length, syFilters, totalMatchesCount]);
-
   const calculateNextNMatches = useCallback(
     (index: number) => {
       const matchIds = sections.flatMap((section) =>
@@ -347,7 +328,6 @@ const useCalculateSyGrid = () => {
     totalMatchesCount: totalMatchesCount + recentMatches.length,
     matchList,
     dataToRender,
-    showVerificationFilter,
     calculateNextMatch,
     calculateNextNMatches,
   };

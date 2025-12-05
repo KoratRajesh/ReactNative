@@ -1,3 +1,5 @@
+import * as DeviceInfo from 'react-native-device-info';
+
 import {
   BaseFetchPayload,
   BaseSuccessResponse,
@@ -7,12 +9,13 @@ import {
   FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
+  FetchOneDayOfferResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
   PostPurchaseDropOffPayload,
   PostPurchaseDropOffResponse,
-  SaveOfferInteractionPayload,
   PostResetRenewalOfferPayload,
+  SaveOfferInteractionPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import {
@@ -176,9 +179,16 @@ const postOfferTriggerLimits = async ({
 
 const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
   const queryParams = flowNames.map((f) => `flow_name=${f}`).join('&');
+  const totalMemory = await DeviceInfo.getTotalMemory();
+  const brandName = DeviceInfo.getBrand();
   const data = await fetcher<FetchFlowProductsRawResponse>(
     `${PATH_PREFIX}/screens?${queryParams}`,
-    {},
+    {
+      headers: {
+        'device-ram': totalMemory,
+        'device-brand': brandName,
+      },
+    },
     API_ORIGIN
   );
   return {
@@ -226,7 +236,20 @@ const postResetRenewalOffer = async ({
   };
 };
 
+const getBoostOfferOneDay = async ({ authToken }: { authToken: string }) => {
+  const data = await fetcher<FetchOneDayOfferResponse>(
+    `${PATH_PREFIX}/offers/boost-one-day`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return transformFlowProducts(data.data);
+};
+
 export {
+  getBoostOfferOneDay,
   cancelSubscription,
   fetchAvailableItems,
   fetchConsumedAIProducts,

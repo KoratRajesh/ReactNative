@@ -1,8 +1,16 @@
-import { Divider, EditIcon, IconButton, Show, StyledText } from '@components';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  BotIcon,
+  Divider,
+  EditIcon,
+  IconButton,
+  Show,
+  StyledText,
+} from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
-import FastImage from '@d11/react-native-fast-image';
+// import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import styles from './styles';
 import { useAIPromptCache } from '@hooks';
@@ -17,49 +25,69 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
     return !isSuperbAnswer;
   }, [aiCache?.cache, prompt.is_external, prompt.prompt]);
 
+  const showAiMode = !prompt.is_external && showAiNudge;
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.topWrapper}>
-        <StyledText style={styles.prompt} variant="b2-b">
-          {prompt.prompt}
-        </StyledText>
-        <IconButton
-          icon={<EditIcon size={dimensions[3]} />}
-          size="md"
-          onPress={onPressEdit}
-        />
-      </View>
-      <Divider color={colors.divider.dividerWhiteDiv} />
-      <View
-        style={[
-          styles.bottomWrapper,
-          !showAiNudge || prompt.is_external ? styles.bottomRadius : null,
-        ]}
-      >
-        <StyledText
-          style={[styles.prompt, { color: colors.typography.onyx }]}
-          variant="b2-m"
-        >
-          {prompt.response}
-        </StyledText>
-      </View>
-      <Show when={!prompt.is_external && showAiNudge}>
-        <Pressable
-          style={[styles.bottomRadius, styles.aiWrapper]}
-          onPress={onPressAi}
-        >
-          <FastImage
-            source={require('@images/ai-bot-screen/ai-bot-icon-square.webp')}
-            style={{
-              height: 20,
-              width: 20,
-            }}
+    <View>
+      <Show when={showAiMode}>
+        <Pressable style={styles.aiPickerWrap} onPress={onPressAi}>
+          <LinearGradient
+            colors={['#03253A', '#093B5D']}
+            style={styles.gradientBg}
           />
-          <StyledText style={styles.aiText} variant="b2-m">
-            {`Make it better with Schmooze AI`}
-          </StyledText>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <BotIcon color={colors.background.tidalGreen} size={12} />
+            <StyledText style={styles.aiPickerTetx}>
+              MAKE IT BETTER WITH AI
+            </StyledText>
+          </View>
         </Pressable>
       </Show>
+      <View
+        style={[
+          styles.wrapper,
+          {
+            marginBottom: showAiMode ? 22 : 0,
+            paddingBottom: showAiMode ? 2 : 0,
+          },
+        ]}
+      >
+        <View style={styles.topWrapper}>
+          <StyledText style={styles.prompt} variant="b2-b">
+            {prompt.prompt}
+          </StyledText>
+          <IconButton
+            icon={<EditIcon color={colors.common.white} size={dimensions[3]} />}
+            size="md"
+            onPress={onPressEdit}
+          />
+        </View>
+        <Divider color={colors.divider.dividerWhiteDiv} />
+        <View style={styles.bottomWrapper}>
+          <StyledText
+            style={[styles.prompt, { color: colors.typography.onyx }]}
+            variant="b2-m"
+          >
+            {prompt.response}
+          </StyledText>
+        </View>
+        {/* <Show when={!prompt.is_external && showAiNudge}>
+          <Pressable
+            style={[styles.bottomRadius, styles.aiWrapper]}
+            onPress={onPressAi}
+          >
+            <FastImage
+              source={require('@images/ai-bot-screen/ai-bot-icon-square.webp')}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+            <StyledText style={styles.aiText} variant="b2-m">
+              {`Make it better with AI`}
+            </StyledText>
+          </Pressable>
+        </Show> */}
+      </View>
     </View>
   );
 };

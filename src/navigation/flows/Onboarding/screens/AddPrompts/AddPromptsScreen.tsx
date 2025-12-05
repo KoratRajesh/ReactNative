@@ -142,6 +142,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       case BioPromtType.AddPromtAnswer:
         return (
           <AddPromtAnswer
+            isOnboarding
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}

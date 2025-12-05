@@ -1,27 +1,28 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useMemo } from 'react';
-import { Pressable, View, ViewStyle } from 'react-native';
 import {
   useAIBotFeatureQuery,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useProfileBoostQuery,
   useShortcutCurrentStatus,
   useShortcutTabVisible,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { FC, useMemo } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
 
+import { dimensions } from '@foundation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { HomeScreenRoute } from '../../types';
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-import type { HomeScreenRoute } from '../../types';
 import InsightsIcon from '../InsightsIcon';
-import type { Props } from './types';
-import type { TabBarIconProps } from '../types';
-import { dimensions } from '@foundation';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ShortcutIcon from '../ShortcutIcon';
+import type { TabBarIconProps } from '../types';
+import styles from './styles';
+import type { Props } from './types';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -35,6 +36,7 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
 const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
+  const { refetch: refetchAvailableItems } = useFetchAvailableItems();
   const { data } = useAIBotFeatureQuery({});
   const shortcutTabVisible = useShortcutTabVisible();
   const shortcutCurrentStatus = useShortcutCurrentStatus();
@@ -44,7 +46,9 @@ const TabBar = ({ navigation, state }: Props) => {
   const hideNewTag = useMemo(() => {
     return configData?.userAppConfig?.hideShortcutTabNewTag ?? false;
   }, [configData?.userAppConfig?.hideShortcutTabNewTag]);
-
+  const hideAIBotNewTag = useMemo(() => {
+    return configData?.userAppConfig?.hideAIBotNewTag ?? false;
+  }, [configData?.userAppConfig?.hideAIBotNewTag]);
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
@@ -71,20 +75,20 @@ const TabBar = ({ navigation, state }: Props) => {
             is_boost_active:
               (profileBoostData?.profileBoostEndTs ?? 0) > Date.now(),
           }),
+          ...(route.name === 'AIBot' && {
+            type_of_chat: data?.chatroomDetails.chatroomType ?? '',
+          }),
         },
       });
       if (isShortcutTab && !hideNewTag) {
         initMutate({ hideShortcutTabNewTag: true });
       }
+      if (route.name === 'AIBot' && !hideAIBotNewTag) {
+        initMutate({ hideAIBotNewTag: true });
+      }
       if (route.name === 'AIBot') {
+        refetchAvailableItems();
         const type = data?.chatroomDetails.chatroomType ?? '';
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.AIChat,
-          eventName: 'Tab Clicked',
-          properties: {
-            type_of_chat: type,
-          },
-        });
         if (type === 'cupid') {
           if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
             navigation.navigate('AIBot', {

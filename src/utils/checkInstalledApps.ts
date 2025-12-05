@@ -1,8 +1,8 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Linking, Platform } from 'react-native';
 
-import SharedGroupPreferences from 'react-native-shared-group-preferences';
 import { primitiveStorage } from '@storage';
+import SharedGroupPreferences from 'react-native-shared-group-preferences';
 
 const MS_IN_HOUR = 3600000;
 const MS_IN_ONE_MONTH = 30 * 24 * MS_IN_HOUR;
@@ -49,8 +49,14 @@ const APP_CONFIG = {
     ios: 'com.amazon.mobile.shopping://',
     android: 'in.amazon.mShop.android.shopping',
   },
-  snapchat: { ios: 'snapchat://', android: 'com.snapchat.android' },
-  reddit: { ios: 'reddit://', android: 'com.reddit.frontpage' },
+  snapchat: { ios: '', android: 'com.snapchat.android' },
+  reddit: { ios: '', android: 'com.reddit.frontpage' },
+  rumik: { ios: '', android: 'ai.rumik.ira.twa' },
+  characterAi: {
+    ios: '',
+    android: 'ai.character.app',
+  },
+  mello: { ios: '', android: 'com.ajitpol.indiancharai' },
 };
 
 const checkAppInstalled = async (app: string): Promise<boolean> => {
@@ -58,6 +64,9 @@ const checkAppInstalled = async (app: string): Promise<boolean> => {
   if (!config) return false;
 
   if (Platform.OS === 'ios') {
+    if (config.ios === '') {
+      return false;
+    }
     return await Linking.canOpenURL(config.ios);
   } else {
     try {

@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { initBotApi } from '@api';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 type ApiReturnType = ReturnType<typeof initBotApi>;
 export type AIFeatureData = Awaited<ApiReturnType>['data'];
@@ -24,9 +25,19 @@ const useAIBotFeatureQuery = ({ ...options }: BaseOptions) => {
     queryKey: QueryKeyGenerator.AIBotData(),
     queryFn: async () => {
       if (!authToken) throw Error('not authorized');
+      const previousResponse = primitiveStorage.getString(
+        StorageKeys.AI_BOT_CHAT_ROOMS_KEY
+      );
+      if (previousResponse) {
+        return JSON.parse(previousResponse);
+      }
       const response = await initBotApi({
         authToken,
       });
+      primitiveStorage.set(
+        StorageKeys.AI_BOT_CHAT_ROOMS_KEY,
+        JSON.stringify(response.data)
+      );
       return response.data;
     },
     enabled: isSignedIn,

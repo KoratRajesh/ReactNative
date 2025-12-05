@@ -17,12 +17,15 @@ const PriceCard = ({
   offerTextComponent,
   discountPercentage,
   isOfferActive,
+  discountText,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
   }, [type]);
 
   const isPremiumDiscount = flow === 'premium-discount';
+  const isPricingFlow = flow === 'pricing';
+
   const { label, validityCount } = generatePlanLabelInfoForFlow(
     plan,
     isConsumable,
@@ -48,14 +51,15 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.background.tidalGreen
-        : isOfferActive && flow === 'offer-new'
+        : (isOfferActive && flow === 'offer-new') ||
+          groupType == 'AI_CALL_SECOND'
         ? colors.common.white
         : colors.monoVariants.chillGrey_1,
       borderColor: isSelected
         ? colors.greenShades.greenDull1
         : colors.monoVariants.chillGrey_3,
     };
-  }, [isSelected, isOfferActive, flow]);
+  }, [isSelected, isOfferActive, flow, groupType]);
 
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);
@@ -66,6 +70,7 @@ const PriceCard = ({
   }, [validityCount]);
 
   const discountToRender = useMemo(() => {
+    if (discountText) return discountText;
     if (isOfferActive && flow != 'offer') {
       return `${plan.discountPercentage}% OFF`;
     }
@@ -74,7 +79,7 @@ const PriceCard = ({
           flow === 'offer' ? ' OFF' : ''
         }`
       : '';
-  }, [plan.discountPercentage, flow, isOfferActive]);
+  }, [discountText, isOfferActive, flow, plan.discountPercentage]);
 
   const priceToRender = useMemo(() => {
     if (!plan.pricePerUnit) return `${plan.price}`;
@@ -126,6 +131,10 @@ const PriceCard = ({
     }
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
+
+  const matchChances = useMemo(() => {
+    return plan.lastPurchasedText ?? undefined;
+  }, [plan.lastPurchasedText]);
 
   const discountedInfo = useMemo(
     () =>
@@ -188,7 +197,14 @@ const PriceCard = ({
           >
             <View style={{ flexDirection: 'row' }}>
               <StyledText style={{ textAlign: 'center' }}>
-                <Show when={!!isOfferActive}>
+                <Show
+                  when={
+                    ((!!isOfferActive && getofferItems()?.price) ||
+                      priceToRender) !==
+                    (getofferItems()?.priceBeforeDiscount ||
+                      discountedPriceToRender)
+                  }
+                >
                   <Show
                     when={
                       !String(
@@ -202,7 +218,14 @@ const PriceCard = ({
                     </StyledText>
                   </Show>
                 </Show>
-                <Show when={!!isOfferActive}>
+                <Show
+                  when={
+                    ((!!isOfferActive && getofferItems()?.price) ||
+                      priceToRender) !==
+                    (getofferItems()?.priceBeforeDiscount ||
+                      discountedPriceToRender)
+                  }
+                >
                   <StyledText style={styles.originalPrice} variant="b2">
                     {isOfferActive
                       ? getofferItems()?.priceBeforeDiscount ||
@@ -244,16 +267,20 @@ const PriceCard = ({
           style={[
             styles.discountWrapper,
             bottomBorderStyles,
-            discountedInfo === '' && emptyDiscount,
+            isPricingFlow
+              ? matchChances === undefined && emptyDiscount
+              : discountedInfo === '' && emptyDiscount,
           ]}
         >
           <StyledText
             variant="c1-m"
             style={{
-              color: isSelected ? colors.common.white : colors.common.black,
+              color: isSelected
+                ? colors.background.tidalGreen
+                : colors.typography.onyx,
             }}
           >
-            {discountedInfo}
+            {isPricingFlow ? matchChances : discountedInfo}
           </StyledText>
           {offerTextComponent}
         </View>

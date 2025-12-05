@@ -1,5 +1,6 @@
 import {
   ArrowIcon,
+  Carousel,
   ComplimentStrokeIcon,
   Divider,
   EditIcon,
@@ -14,27 +15,18 @@ import FastImage from '@d11/react-native-fast-image';
 import { getOutreachChatroomsFromSQLite } from '@db';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
+  useAiProfileFeatureStatus,
+  useChatUnreadQuery,
   useFetchAvailableItems,
   useIsMemeExhausted,
   useSchmoozedYouMatchesV2,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { ChatRoom, PurchasableGroupTypes } from '@types';
-import { LinearGradient } from 'expo-linear-gradient';
-import {
-  DatabaseChangeEvent,
-  addDatabaseChangeListener,
-  useSQLiteContext,
-} from 'expo-sqlite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { ChatListScreenNavigationProp } from '../../../../types';
-import styles from './styles';
-import {
+import type {
   ChCommonEmptyProps,
   ChComplimentNudgeProps,
   ChEditProfileNudgeProps,
@@ -43,6 +35,20 @@ import {
   ChVerifyProfileNudgeProps,
   Props,
 } from './types';
+import { ChAIForProfileNudgeProps, ChShortcutNudgeProps } from './types';
+
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { ChatRoom, PurchasableGroupTypes } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { ChatListScreenNavigationProp } from '../../../../types';
+import styles from './styles';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -64,6 +70,11 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const isProfileVerified = useMemo(() => {
     return userData?.isProfileVerified ?? false;
   }, [userData?.isProfileVerified]);
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const isEligibleForAIForProfile = useMemo(() => {
+    return aiProfileAssistantAvailable && !isAiProfileLifetime;
+  }, [aiProfileAssistantAvailable, isAiProfileLifetime]);
 
   const isFemale = useMemo(() => {
     return userData?.gender === 'Female';
@@ -78,6 +89,20 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const hasSuperlike = useMemo(() => {
     return (purchaseData?.itemsAvailable.superlike ?? 0) > 0;
   }, [purchaseData?.itemsAvailable.superlike]);
+
+  const { isShortcutMatchAvailable } = useShortcutConfigInfo();
+
+  const isEligibleForShortcut = useMemo(() => {
+    return (
+      (purchaseData?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
+      (purchaseData?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
+      isShortcutMatchAvailable
+    );
+  }, [
+    isShortcutMatchAvailable,
+    purchaseData?.itemsAllocated.shortcutProfile,
+    purchaseData?.itemsAvailable.shortcutProfile,
+  ]);
 
   const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
@@ -106,7 +131,9 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       if (!isProfileComplete) cards.push('edit profile');
       if (!isProfileVerified) cards.push('verify yourself');
     } else {
+      if (isEligibleForShortcut) cards.push('shortcut');
       if (!hasPremium && !hasCompliments) cards.push('compliments');
+      if (isEligibleForAIForProfile) cards.push('ai_for_profile');
       if (!hasPremium && !hasSuperlike) cards.push('supervibes');
       if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
@@ -117,6 +144,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     hasCompliments,
     hasPremium,
     hasSuperlike,
+    isEligibleForAIForProfile,
+    isEligibleForShortcut,
     isFemale,
     isProfileComplete,
     isProfileVerified,
@@ -188,6 +217,36 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     [hasOutreach, navigation]
   );
 
+  const onPressShortcut = () => {
+    logActionEvent('Get shortcut', {
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SHORTCUT_PROFILE',
+        isSwipeable: true,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Chats Tab',
+      },
+    });
+  };
+
+  const onPressAIForProfile = () => {
+    logActionEvent('Get AI for profile', {
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
+    navigation.navigate('Monetization', {
+      screen: 'AIPlansScreen',
+      params: {
+        groupType: 'AI_PROFILE_ASSISTANT',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Chats Tab',
+      },
+    });
+  };
+
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
     return item === 'compliments' ? (
       <ComplimentsNudgeView
@@ -209,6 +268,10 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         isFemale={isFemale}
         onPressVerify={onPressVerify}
       />
+    ) : item === 'shortcut' ? (
+      <ShortcutNudgeView onPressShortcut={onPressShortcut} />
+    ) : item === 'ai_for_profile' ? (
+      <AIForProfileNudgeView onPressAIForProfile={onPressAIForProfile} />
     ) : (
       <View />
     );
@@ -301,9 +364,14 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
               autoPlayInterval={5000}
               data={nudgeCards}
               enabled={nudgeCards.length > 1}
-              height={264}
+              height={320}
               renderItem={renderInfoCardItem}
-              width={Dimensions.get('screen').width - 40}
+              width={Dimensions.get('screen').width}
+              containerStyle={{
+                alignContent: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               onProgressChange={onProgressChange}
             />
             {nudgeCards?.length > 1 && (
@@ -346,7 +414,13 @@ const SchmoozeBooHeader = () => {
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const [lastMsg, setLastMsg] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-  const timeout = useRef<number | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { data: unreadData } = useChatUnreadQuery();
+  const [isUnread, setIsUnread] = useState(false);
+  useEffect(() => {
+    if (unreadData) setIsUnread(unreadData?.isBooUnread ?? false);
+  }, [unreadData]);
   useEffect(() => {
     const getOutreachedChatrooms = async (
       event: DatabaseChangeEvent | null
@@ -422,6 +496,11 @@ const SchmoozeBooHeader = () => {
         <View style={{ position: 'absolute' }}>
           <PlayIcon color={colors.common.white} size={16} />
         </View>
+        <Show when={isUnread}>
+          <View style={styles.redDotWrap}>
+            <View style={styles.redDotInside} />
+          </View>
+        </Show>
       </View>
       <View style={{ flex: 1 }}>
         <StyledText style={styles.topSectionTitle} variant="h4">
@@ -505,7 +584,7 @@ const EditProfileNudgeView = ({
           />
           <FastImage
             resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/completion-empty.webp')}
+            source={require('@images/schmoozed-you-matches-screen/edit-profile-empty.webp')}
             style={styles.nudgeImage}
           />
           <Pressable
@@ -578,6 +657,77 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
           <Pressable
             style={styles.overlayButton}
             onPress={() => onPressUpgrade('graphic')}
+          />
+        </View>
+      }
+    />
+  );
+};
+
+const ShortcutNudgeView = ({ onPressShortcut }: ChShortcutNudgeProps) => {
+  return (
+    <CommonEmptyCard
+      title="Your vibe match could be in the next Shortcut batch"
+      button={
+        <PrimaryButton
+          label="Get shortcut"
+          size="md"
+          icon={
+            <FastImage
+              source={require('@images/common/shortcut-white.webp')}
+              style={{
+                width: 16,
+                height: 16,
+              }}
+            />
+          }
+          onPress={onPressShortcut}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/shortcut-empty.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable style={styles.overlayButton} onPress={onPressShortcut} />
+        </View>
+      }
+    />
+  );
+};
+
+const AIForProfileNudgeView = ({
+  onPressAIForProfile,
+}: ChAIForProfileNudgeProps) => {
+  const { data: gender } = useUserDetailsQuery({
+    select: (data) => data.gender,
+  });
+  const isMale = gender === 'Male';
+  const imageSource = isMale
+    ? require('@images/schmoozed-you-matches-screen/ai_for_profile_empty_men.webp')
+    : require('@images/schmoozed-you-matches-screen/ai_for_profile_empty_women.webp');
+  return (
+    <CommonEmptyCard
+      title="Users with great profile get 5x more matches"
+      button={
+        <PrimaryButton
+          label="Get AI for profile"
+          size="md"
+          onPress={onPressAIForProfile}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={imageSource}
+            style={styles.nudgeImage}
+          />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={onPressAIForProfile}
           />
         </View>
       }
@@ -737,7 +887,6 @@ const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
       <View style={styles.emptyCardInside}>
         <View
           style={{
-            flex: 1,
             justifyContent: 'center',
           }}
         >

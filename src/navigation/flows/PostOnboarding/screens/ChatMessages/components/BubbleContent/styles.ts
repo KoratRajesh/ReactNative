@@ -35,6 +35,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '40%',
   },
+  profileSectionReply: {
+    gap: dimensions[2],
+  },
   promptsView: {
     borderRadius: 12,
     gap: 8,

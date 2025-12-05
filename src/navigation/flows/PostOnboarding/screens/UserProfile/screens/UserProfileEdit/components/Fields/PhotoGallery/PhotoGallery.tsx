@@ -1,7 +1,8 @@
 import * as Crypto from 'expo-crypto';
+import * as MediaLibrary from 'expo-media-library';
 
 import { AddPhotoRef, Props, SubmitProps } from './types';
-import { Alert, Linking, Modal, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -19,6 +20,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useInstagramTokenQuery,
@@ -31,6 +33,12 @@ import {
   debounce,
   getProfilePicFromGallery,
 } from '@utils';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 import {
   forwardRef,
   useCallback,
@@ -48,6 +56,8 @@ import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboardi
 import SectionHeader from '../../SectionHeader';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
+import { navigate } from '@navigation/NavigationService';
 import { styles } from './styles';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { useNavigation } from '@react-navigation/native';
@@ -61,12 +71,13 @@ type NavigationProp = NavProps['navigation'];
 const MAX_PHOTOS = 6;
 const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const navigation = useNavigation<NavigationProp>();
-
   const { mutateAsync } = useUserMediaMutation({});
   const { mutateAsync: initMutation } = useInitDataMutation({});
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
 
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -83,11 +94,29 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   });
 
   const { data: configData } = useFetchInitData();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      // name: data.fullFirstName,
+      // userMedia: data.userMedia,
+      // userId: data.userId,
+      // humanFaceReviewState: data.humanFaceReviewState,
+      // gender: data.gender,
+      // dob: data.dob,
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const [showRemove, setShowRemove] = useState(true);
   const unclearPhotoRef = useRef<BottomModalRef>(null);
   const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
   const client = useQueryClient();
@@ -95,6 +124,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const [isVerificationFlow, setIsVerificationFlow] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
   const [isVisible, setIsVisible] = useState(false);
+
+  const [previewVisible, setPreviewVisible] = useState(false);
 
   const {
     data: photoData,
@@ -449,17 +480,127 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
+  const navigateToAiFlow = useCallback(
+    async (showSuccess: boolean) => {
+      if (
+        userData?.poseChallengeLog.url &&
+        userData?.poseChallengeLog.url.length > 0 &&
+        userData?.verificationState === 'VERIFIED'
+      ) {
+        const cachedReferencePhoto = await getCachedReferencePhoto();
+        if (cachedReferencePhoto.length > 0) {
+          const { status, accessPrivileges } =
+            await MediaLibrary.getPermissionsAsync(false, ['photo']);
+          if (status !== 'granted' || accessPrivileges !== 'all') {
+            navigate('FullGalleryAccess', {
+              referenceImage: cachedReferencePhoto,
+              openMediaPicker,
+              isOnboarding: false,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+            });
+          } else {
+            navigate('ScanPhotos', {
+              referenceImage: cachedReferencePhoto,
+              maxLimit: 6 - (selectedPhotos.size ?? 0),
+              openMediaPicker: openMediaPicker,
+              isOnboarding: false,
+              userPhotoType: 'saved_photos',
+            });
+          }
+        } else {
+          navigate('AiPhotoPickerInstructions', {
+            maxLimit: 6 - userMedia.length,
+            openMediaPicker: openMediaPicker,
+            showSuccess,
+          });
+        }
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+          openMediaPicker: openMediaPicker,
+          showSuccess,
+        });
+      }
+    },
+    [
+      openMediaPicker,
+      selectedPhotos.size,
+      userData?.poseChallengeLog.url,
+      userData?.verificationState,
+      userMedia.length,
+    ]
+  );
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
+        setTimeout(() => {
+          navigateToAiFlow(true);
+        }, 500);
+      }
+    },
+    [navigateToAiFlow]
+  );
+
+  const onAiPhotoPress = useCallback(
+    async (from: 'nudge' | 'bs') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfilePictures,
+        eventName: 'AI Photo Selector',
+        properties: {
+          is_ai_for_profile_purchased: isAiProfileLifetime,
+          is_profile_verified: userData?.verificationState === 'VERIFIED',
+        },
+      });
+      if (operation === 'UPDATE' && selectedPhoto?.uuid) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.UpdateImageData,
+          selectedPhoto?.uuid
+        );
+      } else {
+        primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
+      }
+      optionsBottomSheetRef.current?.dismiss();
+      if (isAiProfileLifetime) {
+        navigateToAiFlow(false);
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: from === 'bs' ? 'Photo Selection BS' : 'Edit profile',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+      }
+    },
+    [
+      isAiProfileLifetime,
+      navigateToAiFlow,
+      navigation,
+      onSuccessAIPlans,
+      userData?.verificationState,
+      operation,
+      selectedPhoto?.uuid,
+    ]
+  );
+
   const galleryPress = useCallback(async () => {
     if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (configData?.isCustomMediaPickerEnabled) {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
-        const profilePic = await getProfilePicFromGallery();
+        const profilePic = await getProfilePicFromGallery({});
         if (!profilePic) {
           return;
         }
@@ -474,6 +615,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     }
     optionsBottomSheetRef.current?.dismiss();
   }, [
+    isAiProfileLifetime,
+    userData?.verificationState,
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
@@ -486,6 +629,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Camera Button',
+      properties: {
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+      },
     });
     if (hasPermission) {
       try {
@@ -590,6 +737,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [getSelectedPhotosArray]
   );
+  const onPressAddQuickly = () => {
+    onAiPhotoPress('nudge');
+  };
+
   const onPressEditButton = (data) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -600,11 +751,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     const photos = getSelectedPhotosArray();
     setTimeout(() => {
       const isFirstPhoto = photos[0].id === data.id;
-      if (!isFirstPhoto) {
-        menuSheetRef.current?.present();
-      } else {
-        optionsBottomSheetRef.current?.present();
-      }
+      setShowRemove(!isFirstPhoto);
+      menuSheetRef.current?.present();
     }, 0);
   };
 
@@ -613,6 +761,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     setOperation('UPDATE');
     optionsBottomSheetRef.current?.present();
   };
+
+  const previewCTA = () => {
+    menuSheetRef.current?.dismiss();
+    setPreviewVisible(true);
+  };
+
   const removePhotoCTA = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -689,18 +843,33 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
-          onPressPlusBotton={() => onPressPlusButton('normal')}
+          onPressAddQuickly={onPressAddQuickly}
           onShuffleImages={debouncedShuffle}
+          onPressPlusBotton={() => {
+            if (Platform.OS == 'android') {
+              onPressPlusButton('normal');
+              optionsBottomSheetRef.current?.present();
+            } else {
+              onPressPlusButton('normal');
+            }
+          }}
         />
       </View>
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
+          showAiPhotoOption={aiProfileAssistantAvailable}
+          onAiPhotoPress={() => onAiPhotoPress('bs')}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}
         />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
-        <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
+        <PhotoMenuSheet
+          previewCTA={previewCTA}
+          removeCTA={removePhotoCTA}
+          showRemove={showRemove}
+          updateCTA={updatePhotoCTA}
+        />
       </BottomModal>
       <Modal
         statusBarTranslucent
@@ -719,6 +888,23 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           photoUri={selectedPhoto?.local as string}
           onClose={() => setInvalidPhotoModalVisible(false)}
         />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={previewVisible}
+      >
+        <View style={styles.previewWrap}>
+          <Pressable
+            style={styles.blackBg}
+            onPress={() => setPreviewVisible(false)}
+          />
+          <ZoomableImage
+            style={styles.previewImage}
+            uri={selectedPhoto?.local ?? selectedPhoto?.cloudinary ?? ''}
+          />
+        </View>
       </Modal>
       <Modal visible={isVisible}>
         <InstagramPhotosScreen

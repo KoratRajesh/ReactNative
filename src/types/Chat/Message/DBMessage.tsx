@@ -1,3 +1,4 @@
+import { Message as ChatMessage } from '@types';
 export type DBMessage = {
   chatroomId: string;
   chatMessage: string;
@@ -6,4 +7,9 @@ export type DBMessage = {
   createdAt: number;
   updatedAt: number;
   type: string;
+};
+
+export type DBMessageV2 = DBMessage & {
+  isNewDay: boolean;
+  jsonMessage: ChatMessage;
 };

@@ -4,7 +4,7 @@ export interface Props {
   createdAtTimestamp: number;
   isMessageSentBySelf: boolean;
   name: string;
-  profilePicUrl: string;
+  profilePicUrl?: string;
   isUnread: boolean;
   isDeleted?: boolean;
   isCatfish?: boolean;

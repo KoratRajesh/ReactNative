@@ -22,6 +22,8 @@ const transformAvailableItemsData = (
       poke: rawData.items_allocated?.poke ?? -1,
       rematch: rawData.items_allocated?.rematch ?? -1,
       boostProfile: rawData.items_allocated?.boost_profile ?? -1,
+      boostProfile1Day: rawData.items_allocated?.boost_profile_1_day ?? -1,
+      aiCallSecond: rawData.items_allocated?.ai_call_second ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -41,6 +43,8 @@ const transformAvailableItemsData = (
       poke: rawData.items_available?.poke ?? -1,
       rematch: rawData.items_available?.rematch ?? -1,
       boostProfile: rawData.items_available?.boost_profile ?? -1,
+      boostProfile1Day: rawData.items_available?.boost_profile_1_day ?? -1,
+      aiCallSecond: rawData.items_available?.ai_call_second ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',
@@ -59,6 +63,11 @@ const transformAvailableItemsData = (
         name: i.name,
       })),
     },
+    combos: rawData.combos?.map((i) => ({
+      groupType: i.group_type,
+      validityCount: i.validity_count,
+      validityType: i.validity_type,
+    })),
     hasPremium: rawData.premium_details ? true : false,
   };
   return transformedData;

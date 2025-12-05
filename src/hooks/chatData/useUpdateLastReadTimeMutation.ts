@@ -1,6 +1,7 @@
+import firestore from '@react-native-firebase/firestore';
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import firestore from '@react-native-firebase/firestore';
+import { useRef } from 'react';
 
 import { useAuth } from '../auth';
 
@@ -16,6 +17,7 @@ const REQUEST_RETRY_COUNT: number =
 type MutationArgs = {
   chatRoomId: ChatRoom['chatRoomId'];
   isCustomerSupport: boolean;
+  chatroomName?: string;
 };
 type Options = Omit<
   UseMutationOptions<void, unknown, MutationArgs, void>,
@@ -28,6 +30,7 @@ const useUpdateLastReadTimeMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const isProcessingRef = useRef(false);
 
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -35,68 +38,58 @@ const useUpdateLastReadTimeMutation = ({
   });
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, isCustomerSupport }) => {
+    mutationFn: async ({ chatRoomId, isCustomerSupport, chatroomName }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      const chatRoomQuery = isCustomerSupport
-        ? firestore().collection('support-chatrooms_v2').doc(chatRoomId)
-        : firestore().collection('chatrooms_v2').doc(chatRoomId);
-      const roomDataDoc = await chatRoomQuery.get();
-
-      const roomData = roomDataDoc.data();
-      if (!roomData) {
-        throw new Error(
-          'Last read time: failed to query chatroom from Firestore.'
-        );
+      if (isProcessingRef.current) {
+        return;
       }
 
-      const users = roomData.users;
+      isProcessingRef.current = true;
 
-      const userIndex = users.findIndex((user) => user.user_id === userId);
-      if (userIndex === -1) {
-        throw new Error(
-          `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
-        );
+      try {
+        const chatRoomQuery = isCustomerSupport
+          ? firestore()
+              .collection(chatroomName || 'support-chatrooms_v2')
+              .doc(chatRoomId)
+          : firestore()
+              .collection(chatroomName || 'chatrooms_v2')
+              .doc(chatRoomId);
+
+        await firestore().runTransaction(async (transaction) => {
+          const roomSnap = await transaction.get(chatRoomQuery);
+
+          const roomData = roomSnap.data();
+          if (!roomData) {
+            throw new Error(
+              'Last read time: failed to query chatroom from Firestore.'
+            );
+          }
+
+          const users = Array.isArray(roomData.users)
+            ? [...roomData.users]
+            : [];
+          const userIndex = users.findIndex((u) => u.user_id === userId);
+          if (userIndex === -1) {
+            throw new Error(
+              `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
+            );
+          }
+
+          const updatedUser = {
+            ...users[userIndex],
+            last_read_time: Date.now(),
+          };
+          users[userIndex] = updatedUser;
+
+          transaction.update(chatRoomQuery, { users });
+          return;
+        });
+      } finally {
+        isProcessingRef.current = false;
       }
-      const user = users[userIndex];
-      user.last_read_time = Date.now();
-
-      chatRoomQuery.set({ users: users }, { merge: true });
-
-      //   if (chatRoomType === 'archived') {
-      //     if ('archived' in roomData && Array.isArray(roomData['archived'])) {
-      //       await archiveChatroomInDB({
-      //         archive: false,
-      //         chatroomId: chatRoomId,
-      //         database,
-      //       });
-      //       const updatedArchivedIds = roomData['archived'].filter(
-      //         (roomUserId: number) => roomUserId !== userId
-      //       );
-
-      //       chatRoomQuery.set({ archived: updatedArchivedIds }, { merge: true });
-      //     }
-      //   } else {
-      //     await archiveChatroomInDB({
-      //       archive: true,
-      //       chatroomId: chatRoomId,
-      //       database,
-      //     });
-      //     if ('archived' in roomData && Array.isArray(roomData['archived'])) {
-      //       if (!roomData['archived'].includes(userId)) {
-      //         chatRoomQuery.set(
-      //           {
-      //             archived: [...roomData['archived'], userId],
-      //           },
-      //           { merge: true }
-      //         );
-      //       }
-      //     } else {
-      //       chatRoomQuery.set({ archived: [userId] }, { merge: true });
-      //     }
-      //   }
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,

@@ -1,6 +1,7 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors } from '@foundation';
+import React from 'react';
 
 const ProfileBoostIcon = ({
   color = colors.common.white,
@@ -30,4 +31,4 @@ const ProfileBoostIcon = ({
   );
 };
 
-export default ProfileBoostIcon;
+export default React.memo(ProfileBoostIcon);

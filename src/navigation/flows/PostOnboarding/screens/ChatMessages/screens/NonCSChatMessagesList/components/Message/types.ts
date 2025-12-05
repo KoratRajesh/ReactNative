@@ -14,9 +14,9 @@ interface Props {
   selfUserId: number;
   avatarUrl: string;
   isDeletedChatroom?: boolean;
-  onClickAppAction: (action: string) => void;
+  onClickAppAction?: (action: string) => void;
   onPressReply: () => void;
-  onRetry: () => Promise<void>;
+  onRetry?: () => Promise<void>;
   isAIBotChatroom?: boolean;
   onPressFeedback?: () => void;
   onReportProfile?: (messageId: string) => void;
@@ -27,6 +27,10 @@ interface Props {
   enableNewLongPressUi?: boolean;
   _aiHelperCallback?: (type: AIHelperCallbackEnum, messageId: string) => void;
   readReceiptOption?: ReadReceiptOption;
+  showTimerHeader?: boolean;
+  hoursLeft?: number;
+  isEmptyChat?: boolean;
+  otherUserId?: number;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

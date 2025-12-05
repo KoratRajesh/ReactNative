@@ -11,6 +11,8 @@ import {
   WeMetQuestionSheet,
 } from '../Common';
 
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -100,7 +102,6 @@ import {
 import {
   LocalIntervention,
   // MemeInsightData,
-  useAIPromptsQuery,
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
@@ -108,6 +109,7 @@ import {
   useFetchAllFlowsProducts,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchSingleFlowProducts,
   // useFetchOfferProducts,
   useForceUpdateQuery,
   useInitDataMutation,
@@ -131,9 +133,14 @@ import {
   type InterventionQueryData,
 } from '@hooks';
 
-import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 
-import { useQueryClient } from '@providers';
+import { queryClient, useQueryClient } from '@providers';
 import {
   NotificationHandler,
   QueryKeyGenerator,
@@ -172,6 +179,8 @@ import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { FullGalleryAccess } from '@navigation/aiphotopicker';
+import AIPhotoPicker from '@navigation/aiphotopicker/AIPhotoPicker';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
@@ -199,6 +208,7 @@ import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMes
 import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
+import { OneDayOffer } from './screens/Monetization/components';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
@@ -411,6 +421,19 @@ const screenConfig = [
     component: BehaviorScoreScreen,
   },
   {
+    name: 'AiPhotoPickerInstructions',
+    component: AiPhotoPickerInstructions,
+  },
+  {
+    name: 'FullGalleryAccess',
+    component: FullGalleryAccess,
+  },
+  {
+    name: 'ScanPhotos',
+    component: AIPhotoPicker,
+  },
+
+  {
     name: 'GenieSettings',
     component: GenieSettingsScreen,
   },
@@ -422,6 +445,19 @@ const screenConfig = [
       animationDuration: 300,
       gestureEnabled: false,
     },
+  },
+  {
+    name: 'AISchmoozedYouSearch',
+    component: AISearchScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'AISchmoozedYouSearchHistory',
+    component: SearchHistoryScreen,
   },
 ] as const;
 
@@ -435,7 +471,7 @@ const PostOnboardingFlow = () => {
     dequeueIntervention,
     consumeIntervention,
   } = useInterventionQueue();
-  const { data: scoreData, refetch: updateScore } = useBehaviourScore();
+  const { refetch: updateScore } = useBehaviourScore({ enabled: false });
   const { currentIntervention } = useCurrentIntervention();
   useInterventionFirebaseListener();
   const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
@@ -448,13 +484,15 @@ const PostOnboardingFlow = () => {
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
-  useAvailableCommunitiesQuery({});
-  useAIPromptsQuery({});
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
   });
+
+  //
+  const [oneDayOfferModalVisible, setOneDayOfferModalVisible] = useState(false);
+  //
   const [purchaseDropoffModalVisible, setPurchaseDropoffModalVisible] =
     useState(false);
   const [shortcutDropOffData, setShortcutDropOffData] = useState<
@@ -484,8 +522,54 @@ const PostOnboardingFlow = () => {
       ProductFlow.RoastAiGift,
       ProductFlow.SexualWellnessAiGift,
       ProductFlow.ComboOffer,
+      ProductFlow.AiForProfile,
+      ProductFlow.AICallSecond,
     ],
   });
+
+  const [dayOfferData, setDayOfferData] = useState<
+    FetchFlowProductsResponse | undefined
+  >(undefined);
+  const { refetch: refetchProducts } = useFetchSingleFlowProducts({
+    flowName: ProductFlow.PurchaseFlow,
+    enabled: false,
+  });
+  const showDayOfferModal = useCallback(
+    async (interventionData: Intervention) => {
+      const other_meta = interventionData.modal_meta.other_meta;
+      if (other_meta) {
+        refetchProducts();
+        const {
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        } = other_meta;
+        const screenDetails = transformFlowProducts({
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        });
+        const abExperiment =
+          flow_details?.[ProductFlow.JustForYouOffer]?.[0]?.ab_experiment;
+
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.PremiumOfferScreen,
+          eventName: 'Offer Triggered',
+          properties: {
+            screen_ab_exp_variant: abExperiment?.ab_exp_variant ?? '',
+            screen_ab_exp_name: abExperiment?.ab_exp_name ?? '',
+            screen_ab_platform: abExperiment?.ab_platform ?? '',
+            source: ProductFlow.JustForYouOffer,
+          },
+        });
+        setDayOfferData(screenDetails);
+        setTimeout(() => setOneDayOfferModalVisible(true), 100);
+      } else {
+        processNextIntervention();
+      }
+    },
+    [processNextIntervention, refetchProducts]
+  );
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -501,7 +585,9 @@ const PostOnboardingFlow = () => {
   const errorModalRef = useRef<AnimatedLottieView>(null);
   const isMultipleChatrooms = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
-
+  useEffect(() => {
+    AiPhotoPickerModule.downloadModel(false);
+  }, []);
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
@@ -830,7 +916,8 @@ const PostOnboardingFlow = () => {
   }, [client]);
   const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
-      const oldScore = scoreData?.userBehaviourScore ?? 0;
+      const oldScore =
+        interventionData.modal_meta.other_meta?.old_bs_score || 0;
       if (
         interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
         interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
@@ -954,13 +1041,36 @@ const PostOnboardingFlow = () => {
         }
       }
     },
-    [
-      client,
-      openBehaviourScore,
-      scoreData?.userBehaviourScore,
-      showNudgeShortcutIntervention,
-      updateScore,
-    ]
+    [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
+  );
+
+  const shortcutDropOoffOffer = useCallback(
+    async (interventionData: Intervention) => {
+      const other_meta = interventionData.modal_meta.other_meta;
+      if (
+        availableItems &&
+        availableItems?.itemsAllocated.shortcutProfile > 0
+      ) {
+        processNextIntervention();
+        //
+      } else if (other_meta) {
+        const flow_details = other_meta?.flow_details;
+        const is_ios_subscription_offers_enabled =
+          other_meta?.is_ios_subscription_offers_enabled;
+        const profile_landing_config = other_meta?.profile_landing_config;
+
+        const screenDetails = transformFlowProducts({
+          flow_details,
+          is_ios_subscription_offers_enabled,
+          profile_landing_config,
+        });
+        setShortcutDropOffData(screenDetails);
+        setTimeout(() => {
+          setPurchaseDropoffModalVisible(true);
+        }, 100);
+      }
+    },
+    [availableItems, processNextIntervention]
   );
 
   const shortcutDropOoffOffer = useCallback(
@@ -1087,19 +1197,6 @@ const PostOnboardingFlow = () => {
               );
             }
             break;
-          case 'SHOW_RATING_REVIEW_INTERVENTION':
-            {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showRatingReviewIntervention: true,
-                  };
-                }
-              );
-            }
-            break;
           case 'SHOW_PAUSE_MODE_INTERVENTION':
             {
               client.setQueryData(
@@ -1125,6 +1222,26 @@ const PostOnboardingFlow = () => {
         'type' in interventionData &&
         'subtype' in interventionData
       ) {
+        if (interventionData.type === 'AI_COMPANION') {
+          const itemsAvailable =
+            interventionData.modal_meta.other_meta?.seconds_available || 0;
+
+          if (itemsAvailable) {
+            queryClient.setQueryData(
+              QueryKeyGenerator.AvailableItems(),
+              (prev: AvailableItems) => {
+                return {
+                  ...prev,
+                  itemsAvailable: {
+                    ...prev.itemsAvailable,
+                    aiCallSecond: itemsAvailable,
+                  },
+                };
+              }
+            );
+          }
+          consumeCurrentIntervention();
+        }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
           chatInterventionList.push(interventionData);
@@ -1225,6 +1342,12 @@ const PostOnboardingFlow = () => {
                 AnalyticsManager.sendAppEventToAdjust(
                   AdjustEventTokenEnum.FirstPurchase
                 );
+                AnalyticsManager.sendAppEventToAdjust(
+                  AdjustEventTokenEnum.Purchase,
+                  {
+                    revenue: interventionData.modal_meta.other_meta?.price ?? 0,
+                  }
+                );
                 facebookMutate({
                   eventName: `First Purchase - ${user?.gender}`,
                 });
@@ -1240,6 +1363,12 @@ const PostOnboardingFlow = () => {
             case 'REPEATED_SUCCESSFUL_PURCHASE': {
               AnalyticsManager.sendAppEventToAdjust(
                 AdjustEventTokenEnum.RepeatPurchase
+              );
+              AnalyticsManager.sendAppEventToAdjust(
+                AdjustEventTokenEnum.Purchase,
+                {
+                  revenue: interventionData.modal_meta.other_meta?.price ?? 0,
+                }
               );
               AnalyticsManager.registerAdsEvent(
                 `repeated_purchase_${user?.gender.toLowerCase()}`
@@ -1511,8 +1640,28 @@ const PostOnboardingFlow = () => {
             }
           );
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'SINGLES_DAY_OFFER' &&
+          interventionData.subtype === 'TRIGGERED'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showSinglesDayOffer: true,
+              };
+            }
+          );
+          consumeCurrentIntervention();
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'BOOST_1_DAY_OFFER' &&
+          interventionData.subtype === 'DAY_10_ACTIVITY'
+        ) {
+          showDayOfferModal(interventionData);
           consumeCurrentIntervention();
         } else if (interventionData.type === 'TWO_X_MEMES') {
           if (interventionData.subtype === 'ACTIVATED') {
@@ -1529,6 +1678,20 @@ const PostOnboardingFlow = () => {
           consumeCurrentIntervention();
         } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
           shortcutDropOoffOffer(interventionData);
+          consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'RATING_PROMPT' &&
+          interventionData.subtype === 'RATING_PROMPT'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRatingReviewIntervention: true,
+              };
+            }
+          );
           consumeCurrentIntervention();
         } else {
           consumeCurrentIntervention();
@@ -1556,6 +1719,7 @@ const PostOnboardingFlow = () => {
       shortcutActivity,
       shortcutDropOoffOffer,
       showBehaviourScoreToast,
+      showDayOfferModal,
       snapchatMutate,
       user?.gender,
     ]
@@ -1568,8 +1732,32 @@ const PostOnboardingFlow = () => {
 
     if (user?.verificationState === 'VERIFIED') {
       setShowForceVerifyModal(false);
+      if (
+        user.poseChallengeLog.url &&
+        user.poseChallengeLog.url.length > 0 &&
+        !asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)
+      ) {
+        RNFetchBlob.config({
+          fileCache: true,
+          appendExt: 'png',
+        })
+          .fetch('GET', user.poseChallengeLog.url)
+          .then(async (res) => {
+            const result = await manipulateAsync(res.path(), [], {
+              format: SaveFormat.JPEG,
+            });
+            asyncStorage.setItem(
+              StorageKeys.CachedReferenceImagePath,
+              result.uri
+            );
+          });
+      }
     }
-  }, [user?.shouldForceVerify, user?.verificationState]);
+  }, [
+    user?.poseChallengeLog.url,
+    user?.shouldForceVerify,
+    user?.verificationState,
+  ]);
 
   useEffect(() => {
     if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {
@@ -1751,6 +1939,9 @@ const PostOnboardingFlow = () => {
       });
     }
   }, [config, user, initMutate, navigation]);
+
+  // const { normalChats } = useFetchMatchTypeChats({});
+  // console.log(normalChats);
 
   useEffect(() => {
     const snapshot = firestore()
@@ -2155,7 +2346,7 @@ const PostOnboardingFlow = () => {
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
-    useAvailableCommunitiesQuery({});
+    useAvailableCommunitiesQuery({ enabled: false });
 
   const devcycleClient = useDevCycleClient();
 
@@ -2194,7 +2385,10 @@ const PostOnboardingFlow = () => {
         properties: { installerPackageName: installerPackageName },
       });
     });
-    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    const timeout = setTimeout(() => {
+      ContactsManager.syncContactsIfChanged(authToken ?? '');
+    }, 1000 * 60);
+    return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 
@@ -2626,11 +2820,6 @@ const PostOnboardingFlow = () => {
               is_local: true,
             } as LocalIntervention);
             break;
-          case 'RATING':
-            addIntervention({
-              type: 'SHOW_RATING_REVIEW_INTERVENTION',
-              is_local: true,
-            } as LocalIntervention);
         }
       } else if (message.data['type']) {
         const type = message.data['type'];
@@ -2676,7 +2865,7 @@ const PostOnboardingFlow = () => {
               lastRoute.params['screen'] === 'CommunityChat'
             ) {
               if (
-                availableCommunities?.data.length === 0 &&
+                availableCommunities?.data?.length === 0 &&
                 navigation.canGoBack()
               )
                 navigation.goBack();
@@ -2689,7 +2878,7 @@ const PostOnboardingFlow = () => {
     },
     [
       addIntervention,
-      availableCommunities?.data.length,
+      availableCommunities?.data?.length,
       client,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
@@ -2842,7 +3031,7 @@ const PostOnboardingFlow = () => {
                 lastRoute.params['screen'] === 'CommunityChat'
               ) {
                 if (
-                  availableCommunities?.data.length === 0 &&
+                  availableCommunities?.data?.length === 0 &&
                   navigation.canGoBack()
                 )
                   navigation.goBack();
@@ -2879,54 +3068,6 @@ const PostOnboardingFlow = () => {
     ]
   );
 
-  /*const realmCallback = useCallback(
-    (collection) => {
-      const chatrooms = collection.map(
-        (m) => JSON.parse(m.chatroom as string) as ChatRoom
-      ) as ChatRoom[];
-      let isMatchUnread = false;
-      let isFriendUnread = false;
-      let isArchiveUnread = false;
-
-      for (const chatroom of chatrooms) {
-        const lastMessageDetails = chatroom.lastMessageDetails;
-        const users = chatroom.userList;
-        const archivedList = chatroom.archived;
-        const chatroomUser = users.find(
-          (chatroomUser) => chatroomUser.userId === user?.userId
-        );
-        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
-
-        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-          continue;
-
-        if (
-          ((!!lastMessageDetails &&
-            lastMessageDetails.createdAt > lastReadTime &&
-            lastMessageDetails.senderId !== user?.userId) ||
-            lastReadTime === 0) &&
-          !chatroom.isClosed &&
-          chatroom.invisibleToUserIds?.length === 0
-        ) {
-          if (archivedList?.includes(user?.userId ?? 0)) {
-            isArchiveUnread = true;
-          } else if (chatroom.type === 'FRIEND') {
-            isFriendUnread = true;
-          } else {
-            isMatchUnread = true;
-          }
-        }
-      }
-      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
-        return {
-          isArchiveUnread,
-          isFriendUnread,
-          isMatchUnread,
-        };
-      });
-    },
-    [client, user?.userId]
-  );*/
   const timeout = useRef<number | null>(null);
   useEffect(() => {
     const processChatrooms = async (event: DatabaseChangeEvent | null) => {
@@ -3092,7 +3233,7 @@ const PostOnboardingFlow = () => {
   }, [handlePendingPurchases]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     const yayPressed = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.YayPressedRecently
     );
@@ -3293,28 +3434,26 @@ const PostOnboardingFlow = () => {
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
   ]);
-
+  // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
     mutate({});
+
+    //TOOD confirm ayush if we need this we already request and sync notification permission on homeScreen
+    /*
     NotificationManager.requestPermission().then((status) => {
       if (!authToken) return;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh call',
-        properties: {
-          file: 'PostOnboardingFlow.tsx:1964',
-          payload: {
-            isNotificationEnabled: status === 'GRANTED',
-            authToken: authToken,
-          },
-        },
-      });
-      NotificationManager.updatePreferencesOnServer({
-        isNotificationEnabled: status === 'GRANTED',
-        authToken: authToken ?? '',
-      });
+      timeout.current = setTimeout(() => {
+        NotificationManager.updatePreferencesOnServer({
+          isNotificationEnabled: status === 'GRANTED',
+          authToken: authToken ?? '',
+        });
+      }, 30 * 1000);
     });
+    return () => {
+      if (timeout.current) clearTimeout(timeout.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    */
   }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
@@ -3438,10 +3577,6 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  //Shortcut Logic Start
-
-  //Shortcut Logic End
-
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
@@ -3521,6 +3656,39 @@ const PostOnboardingFlow = () => {
             data={externalChatroomData.modalMeta}
             onDismiss={() => {
               onPressDismissExternalModal();
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={oneDayOfferModalVisible}
+        >
+          <OneDayOffer
+            screenDetails={dayOfferData}
+            source="Profile Landing Page"
+            onPaymentSuccess={(type, label, didBuyAnything) => {
+              setOneDayOfferModalVisible(false);
+              processNextIntervention();
+              if (didBuyAnything) {
+                if (type === 'BOOST_PROFILE_1_DAY') {
+                  navigation.navigate('UserProfile', {
+                    screen: 'UserProfileOverview',
+                    params: {
+                      showBoostPurchaseSuccess: true,
+                    },
+                  });
+                } else {
+                  setInvoiceGroupType(type);
+                  setInvoiceTitle(label);
+                  setIsInvoiceModalVisible(true);
+                }
+              }
+            }}
+            onTapClose={() => {
+              setOneDayOfferModalVisible(false);
+              processNextIntervention();
             }}
           />
         </Modal>

@@ -1,8 +1,36 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  GTMaruFont,
+} from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  aiPickerTetx: {
+    color: colors.primary.blueShadesBlue_1,
+    fontFamily: GTMaruFont.Regular,
+    fontSize: 10,
+    letterSpacing: 1,
+    lineHeight: 14,
+  },
+  aiPickerWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderColor: colors.divider.dividerGreenDiv,
+    borderTopLeftRadius: borderRadii.lg,
+    borderTopRightRadius: borderRadii.lg,
+    borderWidth: borderWidths.thin,
+    height: dimensions[9],
+    left: 0,
+    overflow: 'hidden',
+    paddingTop: dimensions[1.5],
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   circleWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -20,24 +48,25 @@ const styles = StyleSheet.create({
   },
   descriptionText: {
     color: colors.typography.vampireBlack,
-    paddingTop: dimensions[4],
+    paddingTop: dimensions[5],
     textAlign: 'center',
   },
+  gradientBg: StyleSheet.absoluteFillObject,
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
   },
   imageTile: {
     alignItems: 'center',
-    paddingVertical: 24,
+    paddingBottom: 34,
+    paddingTop: 24,
   },
   imageWrapper: {
-    aspectRatio: 1 / 1,
+    aspectRatio: 1,
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
-    height: dimensions[20],
-    padding: dimensions[1.5],
-    width: dimensions[20],
+    height: dimensions[15],
+    width: dimensions[15],
   },
   outerWrapper: {
     alignItems: 'center',
@@ -50,14 +79,15 @@ const styles = StyleSheet.create({
     color: colors.primary.yaleBlue,
   },
   tagWrapper: {
-    backgroundColor: colors.semantics.cosmicYellowYellow_1,
-    borderColor: colors.semantics.cosmicYellowCosmicYellow,
+    alignItems: 'center',
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.common.white,
     borderRadius: 20,
-    borderWidth: borderWidths.thin,
-    bottom: 0,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    borderWidth: borderWidths.thicker,
+    bottom: -12,
+    height: 24,
     position: 'absolute',
+    width: 34,
   },
   timerWrapper: {
     position: 'absolute',

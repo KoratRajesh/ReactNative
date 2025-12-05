@@ -45,6 +45,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { USER_CAME_COUNT } from '../Genie/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
+import { createProfileSectionReplyMessage } from '@utils/createProfileSectionReplyMessage';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,6 +65,10 @@ const InputBox = ({
   onShowKeyboard,
   onHideKeyboard,
   prefilledInput,
+  profileSectionReply,
+  onClearProfileSctionReply,
+  hideAIAssistant = false,
+  onMessageSend,
 }: Props) => {
   const { data: chatMessages } = useChatMessagesQuery({
     chatRoomId,
@@ -71,15 +77,28 @@ const InputBox = ({
   const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
-  const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
+  const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(
+    !hideAIAssistant
+  );
   const [showNudge, setShowNudge] = useState(false);
   const client = useQueryClient();
-  const clearReply = () => dispatchReply({ type: 'clear' });
+  const clearReply = () => {
+    dispatchReply({ type: 'clear' });
+    setProfileSectionReplyInfo(undefined);
+    if (onMessageSend) onMessageSend();
+  };
   const wrapperStyle = {
     paddingBottom: 0,
   };
   const textInputRef = useRef<ChatInputboxRef>(null);
   const { data } = usePopulateChatInputQuery();
+
+  const [profileSectionReplyInfo, setProfileSectionReplyInfo] =
+    useState(profileSectionReply);
+  useEffect(() => {
+    textInputRef.current?.focus();
+    setProfileSectionReplyInfo(profileSectionReply);
+  }, [profileSectionReply]);
 
   const { data: featureDetails } = useChatAssistantDetailsQuery();
 
@@ -95,7 +114,7 @@ const InputBox = ({
   useEffect(() => {
     const checkNudge = async () => {
       const messages = chatMessages?.pages?.flat() || [];
-      if (messages.length <= 1) {
+      if (messages.length > 1) {
         const [showNudge, userCameCount] = await Promise.all([
           AsyncStorage.getItem('showNudge'),
           AsyncStorage.getItem(USER_CAME_COUNT),
@@ -130,6 +149,7 @@ const InputBox = ({
   const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
     onMutate: clearReply,
   });
+
   const sendMessage = (messageText: string) => {
     if (
       hasReply &&
@@ -146,7 +166,18 @@ const InputBox = ({
       if (scrollToBottom) {
         scrollToBottom();
       }
-
+      return;
+    }
+    if (profileSectionReply?.meta) {
+      const message = createProfileSectionReplyMessage({
+        meta: profileSectionReply.meta,
+        content: messageText,
+        senderId: selfUserId,
+      });
+      mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
       return;
     }
     const message = hasReply
@@ -181,8 +212,8 @@ const InputBox = ({
   const onPressImageSend = (imagepath: string) => {
     navigation.navigate('MediaCaption', {
       localImage: imagepath,
-      onSubmitCaption: (caption) => {
-        sendImage(imagepath, caption);
+      onSubmitCaption: (_imagePath, caption) => {
+        sendImage(_imagePath, caption);
       },
     });
   };
@@ -236,7 +267,7 @@ const InputBox = ({
       if (onShowKeyboard) onShowKeyboard();
     };
     const hideKeyboard = () => {
-      setIsAIAssistantVisible(true);
+      if (!hideAIAssistant) setIsAIAssistantVisible(true);
       if (onHideKeyboard) onHideKeyboard();
     };
 
@@ -254,7 +285,7 @@ const InputBox = ({
       if (showListener) showListener.remove();
       if (hideListener) hideListener.remove();
     };
-  }, [onHideKeyboard, onShowKeyboard]);
+  }, [hideAIAssistant, onHideKeyboard, onShowKeyboard]);
   const removeNudge = useCallback(async () => {
     await AsyncStorage.setItem('showNudge', 'true');
     setShowNudge(false);
@@ -270,6 +301,7 @@ const InputBox = ({
     removeNudge();
     onPressChatAssistant?.();
   }, [onPressChatAssistant, removeNudge]);
+
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
       <ChatInputBoxReplyTag
@@ -280,6 +312,24 @@ const InputBox = ({
       <View style={styles.divider} />
     </View>
   ) : null;
+
+  const renderedProfileSectionReply =
+    !hasReply && profileSectionReplyInfo ? (
+      <View style={styles.replyAndDividerWrapper}>
+        <ChatProfileSctionReplyCard
+          graphic={profileSectionReplyInfo.meta.meta?.userMemeInsights?.graphic}
+          mediaUrl={profileSectionReplyInfo.meta.complimentedOnAsset.url ?? ''}
+          pattern={profileSectionReplyInfo.meta.meta?.userMemeInsights?.pattern}
+          section={profileSectionReplyInfo.meta.section}
+          gradient={
+            profileSectionReplyInfo.meta.meta?.userMemeInsights?.gradient
+          }
+          onClear={onClearProfileSctionReply}
+        />
+        <View style={styles.divider} />
+      </View>
+    ) : null;
+
   useEffect(() => {
     if (showNudge) {
       AnalyticsManager.logEvent({
@@ -319,6 +369,7 @@ const InputBox = ({
         onSend={sendMessage}
       >
         {renderedReplyTag}
+        {renderedProfileSectionReply}
       </ChatInputBox>
       <Show
         when={

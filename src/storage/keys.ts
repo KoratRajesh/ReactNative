@@ -14,6 +14,11 @@ export enum StorageKeys {
   AuthTokenExpiryTime = 'AuthTokenExpiryTime',
   RotateRefreshToken = 'RotateRefreshToken',
   RefreshTokenExpiryTime = 'RefreshTokenExpiryTime',
+  CachedReferenceImagePath = 'CachedReferenceImagePath',
+  UserViewedAiPhotoPickerSelectPhotoScreen = 'UserViewedAiPhotoPickerSelectPhotoScreen',
+  UserPoseChallengeLogUrl = 'UserPoseChallengeLogUrl',
+  UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY = 'UpdatePrefrencesOnServerPayload',
+  AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
 }
 
 export enum UserInfoStorageKeys {
@@ -36,6 +41,7 @@ export enum UserInfoStorageKeys {
 }
 
 export enum MetaInfoStorageKeys {
+  AISearchTerm = 'meta.aiSearchTerm',
   CSChatRoomId = 'meta.csChatRoomId',
   LatestReactionOnMatchRec = 'meta.latestReactionOnMatchRec',
   MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',
@@ -87,7 +93,17 @@ export enum MetaInfoStorageKeys {
   NotifyMeOnOutOfShortcuts = 'meta.NotifyMeOnOutOfShortcuts',
   isEligibleForShortcut = 'meta.isEligibleForShortcut',
   SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
-  AiComplimentNudgeSheet = 'meta.AiComplimentNudgeSheet',
-  AiComplimentProfileInfo = 'meta.AiComplimentProfileInfo',
-  AiComplimentClickedProfiles = 'meta.AiComplimentClickedProfiles',
+  MatchRecEligibleNudgeTrigger = 'meta.MatchRecEligibleNudgeTrigger',
+  AddImageUsingAI = 'meta.AddImageUsingAI',
+  UsedMakeItBetterPrompt = 'meta.UsedMakeItBetterPrompt',
+  UsedAiPhotoPicker = 'meta.UsedAiPhotoPicker',
+  UpdateImageData = 'meta.UpdateImageData',
+  AiForProfileMatchrecNudgeDate = 'meta.AiForProfileMatchrecNudgeDate',
+  MatchIncreaseChanceMeta = 'meta.MatchIncreaseChanceMeta',
+  CallConversationId = 'meta.CallConversationId',
+
+  SchmoozeYouSearchKey = 'meta.schmoozeYouSearchKey',
+  AISearchHistory = 'meta.aiSearchHistory',
+  PreviousConversationKey = 'meta.previousConversationKey',
+  LastAiCallDuration = 'meta.lastAiCallDuration',
 }

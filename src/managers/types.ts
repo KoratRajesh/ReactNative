@@ -262,6 +262,7 @@ export enum EventEnum {
   WemetIfYouMeet = 'We Met - If you meet Prompt',
   AIChat = 'AI Chat',
   AIChatScreen = 'AI Chat Screen',
+  AIBotV2 = 'AI Bot V2',
   AIGiftOption = 'AI Gift Option',
   AIGiftOptionBottomSheet = 'AI Gift Option Bottom Sheet',
   DatingCoachPopUp = 'Dating Coach Pop Up',
@@ -350,4 +351,29 @@ export enum EventEnum {
   //Rocket
   RocketPackage = 'Rocket Package',
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
+  //AI Photo Picker
+  AIPhotoPicker = 'AI Photo Picker',
+  LessPhotosNudge = 'Less Photos Nudge',
+  AIPhotoPickerFeedback = 'AI Photo Picker Feedback',
+  UploadSamplePhoto = 'Upload Sample Photo',
+  SamplePhotoError = 'Sample Photo Error',
+  ProfileRatingModal = 'Profile Rating Modal',
+  PickingYourPhotos = 'Picking your Photos',
+  SelectFromGallery = 'Select from Gallery',
+
+  //widgets meme screen
+  MemeScreenWidget = 'Meme Screen Widget',
+  //temprory debugging events
+  API_CALL = 'API CALL',
+  MEMES_IN_CACHE = 'MEMES IN CACHE',
+  MatchCard = 'Match Card',
+  GratificationNudge = 'Gratification Nudge',
+  KEYBOARD_VISIBILITY = 'keyboard visibility',
+
+  AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
+
+  AISearchScreen = 'AI Search Screen',
+  AISearchResult = 'AI Search Result',
+  NoSearchResultsBottomSheet = 'No Search Results Bottom Sheet',
+  AISearchHistory = 'AI Search History',
 }

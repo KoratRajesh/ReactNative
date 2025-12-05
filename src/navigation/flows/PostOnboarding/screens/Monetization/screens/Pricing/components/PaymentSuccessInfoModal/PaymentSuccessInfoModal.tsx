@@ -1,15 +1,16 @@
-import { View, Pressable } from 'react-native';
-import type { MetaInfoProps, Props } from './types';
 import {
   CrossIcon,
+  InfoIcon,
   PlusWithBgIcon,
   PrimaryButton,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
+import { colors } from '@foundation';
 import { PurchasableGroupTypes } from '@types';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import type { MetaInfoProps, Props } from './types';
 
 const ICON_MAP = {
   BOOST_PROFILE: require('@images/common/boost.webp'),
@@ -21,9 +22,46 @@ const ICON_MAP = {
   TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
+  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
+  SUBSCRIPTION: {
+    images: [ICON_MAP['SUBSCRIPTION']],
+    title: `You’ve successfully upgraded to Schmooze premium! Enjoy🎉`,
+    message: ``,
+  },
+  SHORTCUT_PROFILE: {
+    images: [ICON_MAP['SHORTCUT_PROFILE']],
+    title: ``,
+    message: ``,
+  },
+  SUPERLIKE: {
+    images: [ICON_MAP['SUPERLIKE']],
+    title: ``,
+    message: `Really like someone? Use Supervibe to let them know :)`,
+  },
+  COMPLIMENT: {
+    images: [ICON_MAP['COMPLIMENT']],
+    title: ``,
+    message: `Tell them why you like them before you match!`,
+  },
+  TWO_X_MEMES: {
+    images: [ICON_MAP['TWO_X_MEMES']],
+    title: ``,
+    message: ``,
+  },
+  REMATCH: {
+    images: [ICON_MAP['TWO_X_MEMES']],
+    title: ``,
+    message: ``,
+  },
   BOOST_PROFILE: {
+    images: [ICON_MAP['BOOST_PROFILE']],
+    title: `You bought Profile Boost`,
+    message: `You can activate it anytime from the profile page.`,
+  },
+  BOOST_PROFILE_1_DAY: {
     images: [ICON_MAP['BOOST_PROFILE']],
     title: `You bought Profile Boost`,
     message: `You can activate it anytime from the profile page.`,
@@ -43,6 +81,16 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: `You bought Rocket package`,
     message: `React to profiles from Shortcut, then boost for best results.`,
   },
+  AI_PROFILE_ASSISTANT: {
+    images: [ICON_MAP['AI_MESSAGE']],
+    title: `You bought AI for profile for lifetime`,
+    message: `You can use this for picking your photos & writing prompts`,
+  },
+  AI_CALL_SECOND: {
+    images: [ICON_MAP['AI_CALL_SECOND']],
+    title: `You bought AI for profile for lifetime`,
+    message: `You can use this for picking your photos & writing prompts`,
+  },
 };
 
 const PaymentSuccessInfoModal = ({
@@ -54,7 +102,7 @@ const PaymentSuccessInfoModal = ({
   footerButtonTitle,
   onPressFooterButton,
 }: Props) => {
-  const info = groupType ? metaData[groupType] : undefined;
+  const info = groupType === '' ? undefined : metaData[groupType];
   const header = title ?? info?.title;
   const infoText = message ?? info?.message;
   const iconList = info?.images ?? [];
@@ -69,7 +117,7 @@ const PaymentSuccessInfoModal = ({
         ]}
       >
         <Pressable style={styles.closeButton} onPress={onClose}>
-          <CrossIcon color={colors.typography.onyx} size={24} />
+          <CrossIcon color={colors.primary.yaleBlue} size={24} />
         </Pressable>
         <View style={styles.infoWrap}>
           <View style={styles.topInfoWrap}>
@@ -102,6 +150,16 @@ const PaymentSuccessInfoModal = ({
             ) : null}
           </View>
         </View>
+        {groupType === 'SUBSCRIPTION' && (
+          <View style={styles.bottomInfoWrap}>
+            <View style={styles.infoIcon}>
+              <InfoIcon color={colors.greenShades.gShadesGreen_3} size={12} />
+            </View>
+            <StyledText style={styles.infoText} variant="c1-m">
+              Unused Supervibes and compliments expire at the end of every week
+            </StyledText>
+          </View>
+        )}
         {footerButtonTitle ? (
           <View style={styles.footerButton}>
             <PrimaryButton

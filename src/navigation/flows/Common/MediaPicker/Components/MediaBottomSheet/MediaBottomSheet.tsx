@@ -9,7 +9,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
+import {
+  ArrowIcon,
+  BottomSheetRef,
+  RefreshIcon,
+  Show,
+  StyledText,
+} from '@components';
 import React, {
   memo,
   useCallback,
@@ -18,6 +24,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { StorageKeys, asyncStorage } from '@storage';
 import {
   borderRadii,
   borderWidths,
@@ -49,6 +56,13 @@ type Props = {
     croppedUri?: string;
     scale?: number;
   };
+  // eslint-disable-next-line react/boolean-prop-naming
+  preSelectedPhotos?: boolean;
+  isAIPhotopicker?: boolean;
+  onChangeReferencePress?: () => void;
+  // eslint-disable-next-line react/boolean-prop-naming
+  freestyleCrop?: boolean;
+  handleSavePress: () => void;
 };
 
 interface ComponentProps {
@@ -57,12 +71,21 @@ interface ComponentProps {
   isSelected: boolean;
   selectedIndex: number;
   currentlySelected: boolean;
+  selectedItemsId?: string[];
+  freestyleCrop?: boolean;
 }
 
 const width = Dimensions.get('screen').width / 4;
 
 const Component = memo<ComponentProps>(
-  ({ item, onSelect, isSelected, selectedIndex, currentlySelected }) => {
+  ({
+    item,
+    onSelect,
+    isSelected,
+    selectedIndex,
+    currentlySelected,
+    freestyleCrop,
+  }) => {
     return (
       <Pressable
         style={
@@ -145,44 +168,46 @@ const Component = memo<ComponentProps>(
           />
         </View>
 
-        <Show
-          when={!isSelected}
-          fallback={
+        {!freestyleCrop && (
+          <Show
+            when={!isSelected}
+            fallback={
+              <View
+                style={{
+                  backgroundColor: colors.background.tidalGreen,
+                  borderRadius: borderRadii.full,
+                  position: 'absolute',
+                  top: 4,
+                  right: 4,
+                  height: 20,
+                  width: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.primary.yaleBlue }}
+                  variant="b2-m"
+                >
+                  {selectedIndex + 1}
+                </StyledText>
+              </View>
+            }
+          >
             <View
               style={{
-                backgroundColor: colors.background.tidalGreen,
-                borderRadius: borderRadii.full,
                 position: 'absolute',
                 top: 4,
                 right: 4,
                 height: 20,
                 width: 20,
-                alignItems: 'center',
-                justifyContent: 'center',
+                borderRadius: 9999,
+                borderWidth: 2,
+                borderColor: colors.common.white,
               }}
-            >
-              <StyledText
-                style={{ color: colors.primary.yaleBlue }}
-                variant="b2-m"
-              >
-                {selectedIndex + 1}
-              </StyledText>
-            </View>
-          }
-        >
-          <View
-            style={{
-              position: 'absolute',
-              top: 4,
-              right: 4,
-              height: 20,
-              width: 20,
-              borderRadius: 9999,
-              borderWidth: 2,
-              borderColor: colors.common.white,
-            }}
-          />
-        </Show>
+            />
+          </Show>
+        )}
       </Pressable>
     );
   }
@@ -201,20 +226,29 @@ const MediaBottomSheet = ({
   selectedItems,
   currentSelectedItem,
   isFetchingNextPage,
+  preSelectedPhotos = false,
+  isAIPhotopicker = false,
   onSelectItem,
+  onChangeReferencePress,
+  freestyleCrop,
+  handleSavePress,
 }: Props) => {
   const bottomSheetIndex = useRef(0);
   const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
-  const snapPoints = useMemo(
-    () => [
-      Dimensions.get('screen').height -
-        ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
-        116,
-      Dimensions.get('screen').height - 116,
-    ],
-    []
-  );
+  const snapPoints = useMemo(() => {
+    if (freestyleCrop) {
+      return [Dimensions.get('screen').height - 116];
+    }
+    const originalWidth = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+    const originalHeight = (originalWidth * 4) / 3;
+    const scale = (originalHeight + 32) / originalHeight;
+    const finalHeight = originalHeight * scale;
+    return [
+      Dimensions.get('screen').height - finalHeight - 116,
+      Dimensions.get('screen').height - 156,
+    ];
+  }, [freestyleCrop]);
 
   const [hasLimitedGalleryAccess, setHasLimitedGalleryAccess] = useState(false);
   useEffect(() => {
@@ -224,16 +258,16 @@ const MediaBottomSheet = ({
   }, []);
 
   const [albumName, setAlbumName] = useState('Recents');
-
+  const [referenceImage, setReferenceImage] = useState('');
   useEffect(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
   const renderItem = useCallback(
     ({ item }: { item: GalleryMediaItem }) => (
       <Component
         key={item.id}
         currentlySelected={currentSelectedItem?.id === item.id}
+        freestyleCrop={freestyleCrop}
         isSelected={selectedItems.filter((i) => i.id === item.id).length > 0}
         item={item}
         selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
@@ -242,12 +276,32 @@ const MediaBottomSheet = ({
             bottomSheetModalRef.current?.snapToIndex(0);
             bottomSheetIndex.current = 0;
           }
+          // console.log(item.uri, referenceImage, 'item.uri, referenceImage');
+          // AiPhotoPickerModule.compareSinglePhoto(item.uri, referenceImage).then(
+          //   (res) => {
+          //     console.log(res, 'res');
+          //     Alert.alert(
+          //       'Score:' + res.score,
+          //       '\nPhoto Time:\n' +
+          //         new Date(Number(res.photoTimestamp)).toLocaleString(),
+          //       [],
+          //       {
+          //         cancelable: true,
+          //       }
+          //     );
+          //   }
+          // );
           onSelectItem(item);
         }}
       />
     ),
-    [currentSelectedItem?.id, onSelectItem, selectedItems]
+    [currentSelectedItem?.id, freestyleCrop, onSelectItem, selectedItems]
   );
+  useEffect(() => {
+    if (selectedItems?.length === 1 && freestyleCrop) {
+      handleSavePress();
+    }
+  }, [freestyleCrop, handleSavePress, selectedItems?.length]);
   const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
       length: width,
@@ -255,6 +309,13 @@ const MediaBottomSheet = ({
       index,
     };
   }, []);
+
+  useEffect(() => {
+    asyncStorage.getItem(StorageKeys.CachedReferenceImagePath).then((res) => {
+      setReferenceImage(res ?? '');
+    });
+  }, []);
+
   return (
     <BottomSheetModal
       ref={bottomSheetModalRef}
@@ -278,58 +339,94 @@ const MediaBottomSheet = ({
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              gap: 0,
-              flex: 1,
-            }}
-            onPress={() => {
-              navigation.navigate('AlbumPicker', {
-                onSelectAlbum: (albumId, name) => {
-                  setAlbum(albumId);
-                  setAlbumName(name);
-                },
-              });
-            }}
-          >
-            <StyledText
-              numberOfLines={1}
+          {isAIPhotopicker ? (
+            <Pressable onPress={onChangeReferencePress}>
+              <FastImage
+                source={{
+                  uri: referenceImage.includes('file://')
+                    ? referenceImage
+                    : 'file://' + referenceImage,
+                }}
+                style={{
+                  height: 24,
+                  width: 24,
+                  borderRadius: borderRadii.full,
+                  borderWidth: 1.2,
+                  borderColor: colors.divider.dividerBlueDiv,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  borderRadius: borderRadii.full,
+                  left: 5,
+                  bottom: -6,
+                  backgroundColor: colors.common.white,
+                  padding: 2,
+                }}
+              >
+                <RefreshIcon color={colors.primary.yaleBlue} size={10} />
+              </View>
+            </Pressable>
+          ) : null}
+          {preSelectedPhotos || isAIPhotopicker ? (
+            <View />
+          ) : (
+            <Pressable
               style={{
-                color: colors.common.white,
+                flexDirection: 'row',
+                gap: 0,
+                flex: 1,
+              }}
+              onPress={() => {
+                navigation.navigate('AlbumPicker', {
+                  onSelectAlbum: (albumId, name) => {
+                    setAlbum(albumId);
+                    setAlbumName(name);
+                  },
+                });
               }}
             >
-              {albumName}
-            </StyledText>
+              <StyledText
+                numberOfLines={1}
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {albumName}
+              </StyledText>
+              <View
+                style={{
+                  transform: [{ rotate: '90deg' }],
+                }}
+              >
+                <ArrowIcon color={colors.common.white} size={12} />
+              </View>
+            </Pressable>
+          )}
+          {!freestyleCrop && (
             <View
               style={{
-                transform: [{ rotate: '90deg' }],
+                flexDirection: 'row',
+                gap: 8,
               }}
             >
-              <ArrowIcon color={colors.common.white} size={12} />
+              <StyledText
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {selectedItems.length} of {maxLimit}
+              </StyledText>
+              <FastImage
+                source={require('@images/photo-picker/photo-picker-icon.webp')}
+                style={{
+                  height: 16,
+                  width: 16,
+                }}
+              />
             </View>
-          </Pressable>
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: 8,
-            }}
-          >
-            <StyledText
-              style={{
-                color: colors.common.white,
-              }}
-            >
-              {selectedItems.length} of {maxLimit}
-            </StyledText>
-            <FastImage
-              source={require('@images/photo-picker/photo-picker-icon.webp')}
-              style={{
-                height: 16,
-                width: 16,
-              }}
-            />
-          </View>
+          )}
         </View>
         <View style={styles.slider} />
         <View

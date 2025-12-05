@@ -1,6 +1,9 @@
+import { textVariants } from '@foundation';
+
 export interface Props {
   onSelect: (prompt: BioPromtType) => void;
   showAddBio: boolean;
+  showAiMode: boolean;
 }
 
 export enum BioPromtType {
@@ -17,4 +20,8 @@ export interface PromptTileProps {
   description?: string;
   onPressOption: (option: BioPromtType) => void;
   promptType: BioPromtType;
+  headingTextVariant?: keyof typeof textVariants;
+  infoTextVariant?: keyof typeof textVariants;
+  hideBorder?: boolean;
+  variant?: 'green' | 'gray';
 }

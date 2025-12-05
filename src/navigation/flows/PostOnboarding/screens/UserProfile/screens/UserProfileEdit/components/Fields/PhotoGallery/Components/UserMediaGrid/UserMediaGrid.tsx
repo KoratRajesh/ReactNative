@@ -6,9 +6,20 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { borderWidths, colors } from '@foundation';
 import { UserMedia } from '@types';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-
-import { PlusIcon, Show, SortableList, TopNavIconButton } from '@components';
+import {
+  useAiProfileFeatureStatus,
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  PlusIcon,
+  Show,
+  SortableList,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { areObjectsEqual } from '@utils';
@@ -36,7 +47,10 @@ const UserMediaGrid = ({
   isLoading,
   onShuffleImages,
   presentUnclearPhotoSheet,
+  onPressAddQuickly,
 }: Props) => {
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
   });
@@ -44,6 +58,7 @@ const UserMediaGrid = ({
     select: (data) => ({
       userMedia: data.userMedia,
       isProfileVerified: data.isProfileVerified,
+      verificationState: data.verificationState,
     }),
   });
   const { data: placeholder } = useAppAssets({
@@ -135,6 +150,19 @@ const UserMediaGrid = ({
       userData?.userMedia,
     ]
   );
+  const profileVerified = userData?.verificationState === 'VERIFIED';
+
+  const onAddQuicklyPressed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Add Quickly',
+      properties: {
+        is_profile_verified: profileVerified,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+      },
+    });
+    onPressAddQuickly();
+  };
 
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
@@ -145,11 +173,17 @@ const UserMediaGrid = ({
         index={index}
         isLoading={isLoading}
         isMainTagVisible={index === 0}
+        is_ai_for_profile_purchased={isAiProfileLifetime}
+        is_profile_verified={profileVerified}
         photoData={photoData}
         placeholderText={sourceList[index % sourceList.length]}
         editPhoto={() => {
           updatePhoto(photoData);
         }}
+        showAiMode={
+          photoData.uuid.includes('placeholder-') && aiProfileAssistantAvailable
+        }
+        onPressAddQuickly={onAddQuicklyPressed}
         onPressPlusBotton={onPressPlusBotton}
       />
     );
@@ -187,6 +221,10 @@ const RenderCard = ({
   isLoading,
   index,
   isMainTagVisible,
+  showAiMode,
+  onPressAddQuickly,
+  is_profile_verified,
+  is_ai_for_profile_purchased,
 }: // placeholderText,
 RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
@@ -195,51 +233,75 @@ RenderCardProps) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Add Photo',
+      properties: {
+        is_profile_verified,
+        is_ai_for_profile_purchased,
+      },
     });
     onPressPlusBotton();
   };
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
   return (
-    <Pressable
-      style={[
-        styles.card,
-        styles.nonEmptyCard,
-        {
-          borderWidth:
-            status === 'initial' ? borderWidths.normal : borderWidths.zero,
-        },
-      ]}
-      onPress={onClick}
-    >
-      <FastImage
-        resizeMode="cover"
-        style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
-        source={{
-          uri: photoData.local ?? photoData.cloudinary,
-          cache: 'web',
-        }}
-      />
-      <Show when={photoData.status === 'loading'}>
-        <View style={[styles.image, styles.scrim]} />
+    <Pressable style={styles.cardWrap} onPress={onClick}>
+      <Show when={showAiMode}>
+        <Pressable style={styles.aiPickerWrap} onPress={onPressAddQuickly}>
+          <LinearGradient
+            colors={['#03253A', '#093B5D']}
+            style={styles.gradientBg}
+          />
+          <StyledText style={styles.aiPickerTetx}>ADD QUICKLY</StyledText>
+        </Pressable>
       </Show>
-      <Show when={photoData?.status === 'success'}>
-        <EditButton onPress={editImage} />
-      </Show>
-      <Show when={photoData?.status !== 'success'}>
-        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
-      </Show>
-      {/* <Show
+      <View
+        style={[
+          styles.cardBgWrap,
+          {
+            marginBottom: showAiMode ? 22 : 0,
+            paddingBottom: showAiMode ? 2 : 0,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.card,
+            styles.nonEmptyCard,
+            {
+              borderWidth:
+                status === 'initial' ? borderWidths.zero : borderWidths.normal,
+            },
+          ]}
+        >
+          <FastImage
+            resizeMode="cover"
+            style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
+            source={{
+              uri: photoData.local ?? photoData.cloudinary,
+              cache: 'web',
+            }}
+          />
+          <Show when={photoData.status === 'loading'}>
+            <View style={[styles.image, styles.scrim]} />
+          </Show>
+          <Show when={photoData?.status === 'success'}>
+            <EditButton onPress={editImage} />
+          </Show>
+          <Show when={photoData?.status !== 'success'}>
+            <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
+          </Show>
+          {/* <Show
         when={
           photoData?.status !== 'loading' && photoData?.status !== 'success'
         }
       >
         <PhotoPlaceHolder placeholderText={placeholderText} />
       </Show> */}
-      <Show when={index === 0 && !isLoading && isMainTagVisible}>
-        <View style={styles.mainTag}>
-          <MainPhotoTag />
+          <Show when={index === 0 && !isLoading && isMainTagVisible}>
+            <View style={styles.mainTag}>
+              <MainPhotoTag />
+            </View>
+          </Show>
         </View>
-      </Show>
+      </View>
     </Pressable>
   );
 };
@@ -286,41 +348,5 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
     </View>
   );
 };
-
-/*const EditButton = ({ onPress }: EditButtonProps) => {
-  return (
-    <View style={styles.crossButton}>
-      <IconButton
-        icon={<EditIcon size={dimensions[2]} />}
-        size="sm"
-        onPress={onPress}
-      />
-    </View>
-  );
-};*/
-
-/*const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
-  return (
-    <View style={styles.plusButton}>
-      <Show
-        when={picState.status === 'loading'}
-        fallback={
-          <IconButton
-            icon={<PlusIcon size={dimensions[4]} />}
-            onPress={onPressPlusBotton}
-          />
-        }
-      >
-        <AnimatedLottieView
-          autoPlay
-          loop
-          cacheComposition
-          source={require('@lottie/common/loader.json')}
-          style={styles.loader}
-        />
-      </Show>
-    </View>
-  );
-};*/
 
 export default UserMediaGrid;

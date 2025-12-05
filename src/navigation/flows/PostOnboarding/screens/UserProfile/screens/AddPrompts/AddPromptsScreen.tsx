@@ -7,11 +7,15 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { gradients } from '@foundation';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Prompt } from '@types';
+import { Prompt, PurchasableGroupTypes } from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
@@ -25,6 +29,7 @@ import {
 import AddPromtAnswer from './components/AddPromtAnswer';
 import styles from './styles';
 import { Props } from './types';
+import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const {
@@ -85,12 +90,22 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation]);
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PromptBottomSheet,
       eventName: 'Option selected',
       properties: {
         option: type,
+        is_ai_for_profile_purchased: isAiProfileLifetime,
+        is_profile_verified: userData?.verificationState === 'VERIFIED',
+        //"option : Write with AI
       },
     });
     if (type === BioPromtType.CreatePrompt) {
@@ -156,6 +171,38 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     [handleEvent, bioPromptResponses, index, localPrompt.prompt, mutateAsync]
   );
 
+  const [
+    isPaymentSuccessInfoModalVisible,
+    setIsPaymentSuccessInfoModalVisible,
+  ] = useState(false);
+  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
+
+  const onTapClosePaymentSuccessInfoModal = () => {
+    setIsPaymentSuccessInfoModalVisible(false);
+  };
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
+        setGroupType('AI_PROFILE_ASSISTANT');
+        setIsPaymentSuccessInfoModalVisible(true);
+      }
+    },
+    []
+  );
+
+  const openAiPurchase = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'AIPlansScreen',
+      params: {
+        groupType: 'AI_PROFILE_ASSISTANT',
+        isSwipeable: false,
+        source: 'Add Prompts',
+        onSuccess: onSuccessAIPlans,
+      },
+    });
+  }, [navigation, onSuccessAIPlans]);
+
   const renderComponent = useMemo(() => {
     switch (currentPromtType) {
       case BioPromtType.AddBio:
@@ -163,6 +210,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           <AddBio
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
+            openAiPurchase={openAiPurchase}
             selectedPrompt={localPrompt.prompt}
             showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}
@@ -203,6 +251,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           <AddPromtAnswer
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
+            openAiPurchase={openAiPurchase}
             selectedPrompt={localPrompt.prompt}
             showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}
@@ -218,6 +267,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     isLoading,
     showFeedbackButton,
     saveAnswerAndCloseSheet,
+    openAiPurchase,
     onSelectPromt,
   ]);
 
@@ -288,11 +338,23 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         </View>
         <BottomSheet ref={addPromptSheetRef}>
           <AddPromptSheetContent
+            showAiMode
             showAddBio={isBioAdded}
             onSelect={selectPromptAndCloseSheet}
           />
         </BottomSheet>
       </ScreenFrame>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isPaymentSuccessInfoModalVisible}
+      >
+        <PaymentSuccessInfoModal
+          groupType={groupType}
+          onClose={onTapClosePaymentSuccessInfoModal}
+        />
+      </Modal>
     </View>
   );
 };

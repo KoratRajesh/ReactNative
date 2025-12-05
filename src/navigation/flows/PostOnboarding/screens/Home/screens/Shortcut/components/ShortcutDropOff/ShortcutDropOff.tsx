@@ -722,7 +722,7 @@ const PlanSection = ({
       <View key={item.basePlanIdentifier} style={styles.priceCardWrap}>
         <PriceCard
           discountPercentage={item.discountPercentage}
-          flow="pricing"
+          flow="offer"
           groupType={item.groupType}
           isSelected={isItemSelected}
           plan={item}

@@ -1,5 +1,13 @@
 export { default as useAIBotFeatureQuery } from './useAIBotFeatureQuery';
+export { default as useAIBotV2Personas } from './useAIBotV2Personas';
+export { default as useAIBotV2SendMutations } from './useAIBotV2SendMutations';
+export { default as useAIBotV2SuggestionsQuery } from './useAIBotV2SuggestionsQuery';
 export { default as useAICreateChatroomMutation } from './useAICreateChatroomMutation';
-export { default as useAIPromptsQuery } from './useAIPromptsQuery';
 export { default as useAIMessageFeedbackMutation } from './useAIMessageFeedbackMutation';
 export { default as useAIPromptFeedback } from './useAIPromptFeedback';
+export { default as useAIPromptsQuery } from './useAIPromptsQuery';
+export { default as useCreateaiBotV2ChatroomMutation } from './useCreateAIBotV2ChatroomMutation';
+export { default as usePaginatedAIBotQuery } from './usePaginatedAIBotQuery';
+export { default as useStartAIBotCallMutation } from './useStartAIBotCallMutation';
+export { default as useEndAIBotCallMutation } from './useEndAIBotCallMutation';
+export { default as useSendAIBotCallFeedbackMutation } from './useSendAIBotCallFeedbackMutation';

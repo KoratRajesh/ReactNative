@@ -1,7 +1,7 @@
 import AnimatedLottieView from 'lottie-react-native';
 import { View } from 'react-native';
-import styles from './styles';
 import { forwardRef } from 'react';
+import styles from './styles';
 
 const LoaderModal = forwardRef<AnimatedLottieView>((_, ref) => {
   return (

@@ -9,6 +9,7 @@ import Svg, {
 } from 'react-native-svg';
 import { ColorValue } from 'react-native';
 import { colors } from '@foundation';
+import React from 'react';
 
 const PlusWithBgIcon = ({
   color = colors.common.white,
@@ -74,4 +75,4 @@ const PlusWithBgIcon = ({
   );
 };
 
-export default PlusWithBgIcon;
+export default React.memo(PlusWithBgIcon);

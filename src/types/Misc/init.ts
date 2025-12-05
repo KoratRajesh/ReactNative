@@ -339,6 +339,7 @@ interface UserAppConfig {
   shownShortcutTooltip: boolean;
   showShortcutIntro: boolean;
   hideShortcutTabNewTag: boolean;
+  hideAIBotNewTag: boolean;
   shortcutNudgeModal: {
     modalShownCount: number;
     modalShownDate: string;
@@ -353,6 +354,8 @@ interface UserAppConfig {
     tooltipShown: boolean;
   };
   boostProfileIntroCardShown: boolean;
+  aiForProfileIntroCardShown: boolean;
+  aiCompanionIntroCardShown: boolean;
 }
 
 interface Chat {

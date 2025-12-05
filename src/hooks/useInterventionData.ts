@@ -39,6 +39,7 @@ export type QueryData = {
     oldScore: number;
   };
   showRenewalOffer: boolean;
+  showSinglesDayOffer: boolean;
   showWeekendOffer: boolean;
   showWelcomeOffer: {
     showIntervention: boolean;

@@ -24,6 +24,7 @@ const MatchItem = ({
   flattenedIndex,
   rowIndex,
   isLocked = false,
+  shouldApplyMargin = true,
 }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isPoke = Boolean(item.matchUserActions.pokeNote);
@@ -86,7 +87,15 @@ const MatchItem = ({
     <View
       style={[
         styles.wrapper,
-        { marginLeft: flattenedIndex % 2 === 0 ? 17 : 20 },
+        {
+          marginLeft: shouldApplyMargin
+            ? flattenedIndex % 2 === 0
+              ? 17
+              : 20
+            : flattenedIndex % 2 === 0
+            ? 10
+            : 1,
+        },
       ]}
     >
       <Animated.View style={[styles.animatedWrapper, animatedStyles]}>

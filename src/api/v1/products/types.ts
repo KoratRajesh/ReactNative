@@ -1,5 +1,5 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { PurchasableGroupTypes } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
@@ -23,8 +23,11 @@ export type AvailableItemRaw = {
     thuglife_specs: number;
     tissue_box: number;
     ai_message: number;
-    poke?: number;
+    poke: number;
     boost_profile: number;
+    ai_profile_assistant?: number;
+    boost_profile_1_day: number;
+    ai_call_second?: number;
   };
   items_available?: {
     superlike: number;
@@ -42,8 +45,11 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
     rose: number;
-    poke?: number;
+    poke: number;
     boost_profile: number;
+    ai_profile_assistant?: number;
+    boost_profile_1_day: number;
+    ai_call_second?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -57,6 +63,11 @@ export type AvailableItemRaw = {
     renewal_date: string;
     items?: { item_limit_type: string; item_limit: number; name: string }[];
   };
+  combos?: {
+    validity_type: string;
+    validity_count: number;
+    group_type: PurchasableGroupTypes;
+  }[];
 };
 
 export type AvailableItems = {
@@ -78,6 +89,8 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
+    boostProfile1Day: number;
+    aiCallSecond: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -97,6 +110,8 @@ export type AvailableItems = {
     poke: number;
     rematch: number;
     boostProfile: number;
+    boostProfile1Day: number;
+    aiCallSecond: number;
   };
   premiumDetails: {
     validityType: string;
@@ -111,6 +126,11 @@ export type AvailableItems = {
     items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
+  combos?: {
+    validityType: string;
+    validityCount: number;
+    groupType: PurchasableGroupTypes;
+  }[];
 };
 
 export type CancelSubscriptionPayload = BaseFetchPayload & {
@@ -120,6 +140,17 @@ export type CancelSubscriptionPayload = BaseFetchPayload & {
 
 export type BaseSuccessResponse = {
   success: boolean;
+};
+
+export type FetchOneDayOfferResponse = {
+  success: boolean;
+  data: {
+    is_ios_subscription_offers_enabled: boolean;
+    profile_landing_config?: ProfileLandingConfigRaw;
+    flow_details: {
+      [key: string]: FlowScreenProductsResponseRaw[] | null;
+    };
+  };
 };
 
 export type FetchAvailableItemsResponse = {
@@ -153,6 +184,7 @@ export type PostPurchaseDropOffPayload = BaseFetchPayload & {
 export type PurchaseDropOffPayload = {
   drop_off_type: number;
   flow_name: string;
+  other_user_id?: number;
   product_details: {
     base_plan_identifier: string;
     is_offer: boolean;
@@ -213,6 +245,8 @@ export type FetchFlowProductsRawResponse = {
   success: boolean;
   data: {
     is_ios_subscription_offers_enabled: boolean;
+    free_bio_assistant_available?: boolean;
+    ai_profile_assistant_available?: boolean;
     profile_landing_config?: ProfileLandingConfigRaw;
     flow_details: {
       [key: string]: FlowScreenProductsResponseRaw[] | null;
@@ -226,7 +260,18 @@ export type ProfileLandingConfigRaw = {
     discount_percentage: number;
     offer_expires_at: number;
     offer_type: string;
+    bg_url?: string;
   };
+  boost_1_day_offer_bubble_meta?: Boost1DayOfferBubbleMetaRaw;
+};
+
+export type Boost1DayOfferBubbleMetaRaw = {
+  show: boolean;
+  bg_url: string;
+  offer_expires_at: number;
+  cta_text_l1: string;
+  price: string;
+  flow: string;
 };
 
 export type FlowScreenProductsResponseRaw = {
@@ -247,12 +292,16 @@ export type TemplateDetailsRaw = {
     bg_url?: string;
     highlighted_words?: string[];
     item_selector_text?: string;
+    item_description_text?: string;
     footer_meta?: {
       text: string;
       highlighted_words: string[];
     };
     header_url?: string;
     offer_expiry_position?: string;
+    product_asset_url?: string;
+    offer_details_text?: string;
+    offer_expires_at?: number;
   };
   products?: TemplateProductsDetailsRaw[];
 };
@@ -293,6 +342,7 @@ export type ProductDetailsRaw = {
   offer_type: string;
   available_on: string;
   ab_experiment?: AbExperimentRaw;
+  last_purchased_text?: string;
 };
 
 export type AbExperimentRaw = {
@@ -307,6 +357,8 @@ export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;
 export type TemplateDetails = CamelCasedPropertiesDeep<TemplateDetailsRaw>;
 export type TemplateProductsDetails =
   CamelCasedPropertiesDeep<TemplateProductsDetailsRaw>;
+export type Boost1DayOfferBubbleMeta =
+  CamelCasedPropertiesDeep<Boost1DayOfferBubbleMetaRaw>;
 
 export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
   FetchFlowProductsRawResponse['data']

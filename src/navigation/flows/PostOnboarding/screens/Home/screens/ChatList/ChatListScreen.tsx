@@ -1,29 +1,30 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { ScreenFrame, Show, StyledText } from '@components';
-import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAvailableCommunitiesQuery,
+  useCSChatRoomIdQuery,
   useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
 } from '@hooks';
-import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 
 import FastImage from '@d11/react-native-fast-image';
-import { Header } from './components';
-import type { Props } from './types';
-import { Pressable, View } from 'react-native';
+import { getArchivedChatroomsFromSQLite } from '@db';
 import { constants, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChatRoom } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import { getArchivedChatroomsFromSQLite } from '@db';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ChatRoom } from '@types';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Header } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
@@ -61,7 +62,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       setSelectedTab(tab);
     }
   };
-
+  const seenMutationtimeout = useRef<number | null>(null);
   const navigateToCSChatRoom = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -69,10 +70,15 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       properties: { chatroomId: chatroomid },
     });
     if (chatroomid) {
-      mutate({
-        chatRoomId: chatroomid,
-        isCustomerSupport: true,
-      });
+      if (seenMutationtimeout.current) {
+        clearTimeout(seenMutationtimeout.current);
+      }
+      seenMutationtimeout.current = setTimeout(() => {
+        mutate({
+          chatRoomId: chatroomid,
+          isCustomerSupport: true,
+        });
+      }, 500);
     }
     // navigation.navigate('CustomerSupport', {
     //   screen: 'CsAdminMessages',

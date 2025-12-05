@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
+  useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -56,6 +57,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   ] = useState(0);
   const [fallbackViewWrapperHeight, setFallbackViewWrapperHeight] = useState(0);
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const { isShortcutMatchAvailable } = useShortcutConfigInfo();
   const pokeProfiles = useMemo(
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
@@ -66,6 +68,8 @@ const NoSchmoozedYouMatchesLayer = () => {
   const { data: hasPremium = false } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
+
+  const { data: availableItems } = useFetchAvailableItems({});
 
   const [pokeProfilesAvailable, setPokeProfilesAvailable] = useState(false);
   const translateY = useRef(
@@ -151,6 +155,12 @@ const NoSchmoozedYouMatchesLayer = () => {
         if (!isProfileComplete) cards.push('edit profile');
         if (!isProfileVerified) cards.push('verify yourself');
       } else {
+        if (
+          (availableItems?.itemsAllocated.shortcutProfile ?? 0) > 0 &&
+          (availableItems?.itemsAvailable.shortcutProfile ?? 0) == 0 &&
+          isShortcutMatchAvailable
+        )
+          cards.push('shortcut');
         if (!hasPremium) cards.push('upgrade');
         if (!isProfileVerified) cards.push('verify yourself');
         if (!isProfileComplete) cards.push('edit profile');
@@ -159,10 +169,13 @@ const NoSchmoozedYouMatchesLayer = () => {
       isConditionsChecked.current = true;
     }
   }, [
+    availableItems?.itemsAllocated.shortcutProfile,
+    availableItems?.itemsAvailable.shortcutProfile,
     hasPremium,
     isFemale,
     isProfileComplete,
     isProfileVerified,
+    isShortcutMatchAvailable,
     pokeProfiles?.length,
   ]);
 
@@ -239,6 +252,19 @@ const NoSchmoozedYouMatchesLayer = () => {
     [navigation]
   );
 
+  const onPressShortcut = () => {
+    logActionEvent('Get Shortcut');
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SHORTCUT_PROFILE',
+        isSwipeable: true,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Schmoozed You Tab',
+      },
+    });
+  };
+
   const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
     return item === 'upgrade' ? (
       <UpgradeNudgeView onPressUpgrade={onPressUpgrade} />
@@ -254,6 +280,8 @@ const NoSchmoozedYouMatchesLayer = () => {
         isFemale={isFemale}
         onPressVerify={onPressVerify}
       />
+    ) : item === 'shortcut' ? (
+      <NoShortcutCard onPressShortcut={onPressShortcut} />
     ) : (
       <View />
     );
@@ -382,9 +410,14 @@ const NoSchmoozedYouMatchesLayer = () => {
               autoPlayInterval={5000}
               data={nudgeCards}
               enabled={nudgeCards.length > 1}
-              height={264}
+              height={320}
               renderItem={renderInfoCardItem}
-              width={Dimensions.get('screen').width - 40}
+              width={Dimensions.get('screen').width}
+              containerStyle={{
+                alignContent: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               onProgressChange={onProgressChange}
             />
             {nudgeCards?.length > 1 && (
@@ -506,7 +539,7 @@ const EditProfileNudgeView = ({
           />
           <FastImage
             resizeMode="contain"
-            source={require('@images/schmoozed-you-matches-screen/completion-empty.webp')}
+            source={require('@images/schmoozed-you-matches-screen/edit-profile-empty.webp')}
             style={styles.nudgeImage}
           />
           <Pressable
@@ -547,6 +580,44 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
             style={styles.overlayButton}
             onPress={() => onPressUpgrade('graphic')}
           />
+        </View>
+      }
+    />
+  );
+};
+
+const NoShortcutCard = ({
+  onPressShortcut,
+}: {
+  onPressShortcut: () => void;
+}) => {
+  return (
+    <CommonEmptyCard
+      title="Your vibe match could be in the next Shortcut batch"
+      button={
+        <PrimaryButton
+          label="Get Shortcut"
+          size="md"
+          icon={
+            <FastImage
+              source={require('@images/common/shortcut-white.webp')}
+              style={{
+                width: 16,
+                height: 16,
+              }}
+            />
+          }
+          onPress={onPressShortcut}
+        />
+      }
+      header={
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/shortcut-empty.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable style={styles.overlayButton} onPress={onPressShortcut} />
         </View>
       }
     />
@@ -624,7 +695,7 @@ const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
       <View style={styles.emptyCardInside}>
         <View
           style={{
-            flex: 1,
+            // flex: 1,
             justifyContent: 'center',
           }}
         >

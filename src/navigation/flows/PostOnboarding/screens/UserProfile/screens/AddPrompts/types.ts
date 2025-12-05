@@ -19,6 +19,7 @@ export interface AnswerFormProps {
   onTipsClick?: () => void;
   showFeedbackButton?: boolean;
   isOnboarding?: boolean;
+  openAiPurchase?: () => void;
 }
 
 interface SubmitParams {

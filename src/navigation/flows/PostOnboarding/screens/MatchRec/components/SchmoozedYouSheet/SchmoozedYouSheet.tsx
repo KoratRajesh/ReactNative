@@ -14,7 +14,6 @@ import FastImage from '@d11/react-native-fast-image';
 
 import {
   ArrowIcon,
-  CircularProgress,
   CrossIcon,
   OutlinedText,
   PrimaryButton,
@@ -25,13 +24,11 @@ import {
 } from '@components';
 import { useFetchAvailableItems, useFetchInitData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
 import { AnimatedRings } from '../../../ReactToMatch/components';
-
-const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const SchmoozedYouSheet = ({
   navigateToShortcutNextProfile,
@@ -87,16 +84,6 @@ const SchmoozedYouSheet = ({
     }
   };
 
-  // useEffect(() => {
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.SchmoozedYouScreen,
-  //     eventName: 'Appeared',
-  //     properties: {
-  //       userId,
-  //     },
-  //   });
-  // }, [userId]);
-
   useEffect(() => {
     RnAnimated.timing(opacity.current, {
       toValue: 1,
@@ -119,7 +106,7 @@ const SchmoozedYouSheet = ({
   }, [action, forShortcut, navigateToShortcutNextProfile, progress]);
 
   return (
-    <ScreenFrame colors={BACKGROUND}>
+    <ScreenFrame colors={gradients.tidalGreen}>
       <View style={styles.wrapper}>
         <View style={{ gap: dimensions[3] }}>
           <View style={[styles.headerWrapper, wrapperStyles]}>
@@ -131,13 +118,8 @@ const SchmoozedYouSheet = ({
             </View>
             <Show when={showClose}>
               <Pressable
+                hitSlop={styles.hitSlop}
                 style={styles.closeButton}
-                hitSlop={{
-                  top: dimensions[2],
-                  bottom: dimensions[2],
-                  left: dimensions[2],
-                  right: dimensions[2],
-                }}
                 onPress={onClose}
               >
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
@@ -148,6 +130,8 @@ const SchmoozedYouSheet = ({
                 ? 'Supervibed'
                 : action == 'poke'
                 ? 'Poked'
+                : action === 'compliment'
+                ? 'Complimented'
                 : 'Schmoozed'}
             </OutlinedText>
           </View>
@@ -164,69 +148,46 @@ const SchmoozedYouSheet = ({
         </View>
         <Show
           fallback={<ActivityIndicator animating size={'large'} />}
-          when={!!(name && photoUrl)}
+          when={!!photoUrl}
         >
-          <>
-            <View style={{ gap: 20, flexDirection: 'column' }}>
-              <StyledText style={{ textAlign: 'center' }} variant="h3">
-                You{' '}
-                {action === 'superlike'
-                  ? 'supervibed with'
-                  : action == 'poke'
-                  ? 'poked'
-                  : 'schmoozed'}{' '}
-                {name}
-              </StyledText>
-              <AnimatedRings colorScheme="green">
-                <Animated.View style={styles.ringView}>
-                  <FastImage source={{ uri: photoUrl }} style={styles.image} />
-                  <RnAnimated.Image
-                    style={[styles.badge, { opacity: opacity.current }]}
-                    source={
-                      action === 'superlike'
-                        ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
-                        : action == 'poke'
-                        ? require('@images/match-recommendation-screen/pokedBadge.webp')
-                        : require('@images/match-recommendation-screen/schmoozeBadge.webp')
-                    }
-                  />
-                </Animated.View>
-              </AnimatedRings>
-            </View>
-            <StyledText style={styles.metaText} variant="h3">
-              {metaText}
+          <View style={styles.body}>
+            <AnimatedRings colorScheme="green">
+              <Animated.View style={styles.ringView}>
+                <FastImage source={{ uri: photoUrl }} style={styles.image} />
+                <RnAnimated.Image
+                  style={[styles.badge, { opacity: opacity.current }]}
+                  source={
+                    action === 'superlike'
+                      ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                      : action === 'compliment'
+                      ? require('@images/match-recommendation-screen/green-complimented.webp')
+                      : action == 'poke'
+                      ? require('@images/match-recommendation-screen/pokedBadge.webp')
+                      : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                  }
+                />
+              </Animated.View>
+            </AnimatedRings>
+            <StyledText style={styles.infoText} variant="b1-m">
+              {metaText ??
+                `You ${
+                  action === 'poke'
+                    ? 'poked'
+                    : action === 'compliment'
+                    ? 'complimented'
+                    : action === 'superlike'
+                    ? 'supervibed'
+                    : 'schmoozed'
+                } with ${name}, It’s their turn now!`}
             </StyledText>
-          </>
-        </Show>
-      </View>
-      <View style={styles.superlikeWrapper}>
-        <Show when={action === 'superlike'}>
-          <View style={styles.progressWrapper}>
-            <CircularProgress
-              fill="white"
-              size={dimensions[9]}
-              strokeWidth={4}
-              availableItems={
-                availableItems && availableItems?.itemsAvailable.superlike >= 0
-                  ? availableItems?.itemsAvailable.superlike.toString()
-                  : '0'
-              }
-              percentage={
-                availableItems && availableItems.itemsAvailable.superlike >= 0
-                  ? (availableItems.itemsAvailable.superlike /
-                      availableItems.itemsAllocated.superlike) *
-                    100
-                  : 0
-              }
-            />
-            <StyledText variant="b1-m">Supervibe left</StyledText>
           </View>
         </Show>
-        <Show when={!!navigateToSwipeMemes || !!navigateToShortcutNextProfile}>
-          <View style={{ flex: 1 }}>
+        <View style={styles.supervibeWrap}>
+          <Show
+            when={!!navigateToSwipeMemes || !!navigateToShortcutNextProfile}
+          >
             <PrimaryButton
               iconPosition="right"
-              size="lg"
               icon={
                 forShortcut || action == 'poke' ? (
                   <ArrowIcon color={colors.common.white} size={12} />
@@ -239,8 +200,19 @@ const SchmoozedYouSheet = ({
               }
               onPress={navigateToMemes}
             />
-          </View>
-        </Show>
+          </Show>
+          <Show when={action === 'superlike' || action === 'compliment'}>
+            <View style={styles.supervibeBalance}>
+              <StyledText style={styles.balanceText} variant="b2-m">{`${
+                action === 'compliment'
+                  ? (availableItems?.itemsAvailable.compliment ?? 0) - 1
+                  : availableItems?.itemsAvailable.superlike
+              } ${
+                action === 'compliment' ? 'Compliment' : 'Supervibe'
+              } left`}</StyledText>
+            </View>
+          </Show>
+        </View>
       </View>
     </ScreenFrame>
   );

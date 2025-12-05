@@ -27,7 +27,8 @@ import FastImage from '@d11/react-native-fast-image';
 import GiftMessage from '../GiftMessage';
 import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
-import POVCard from '../POVCard';
+// import POVCard from '../POVCard';
+import { ChatHeaderCard } from '..';
 import { QueryKeyGenerator } from '@utils';
 import { Show, StyledText } from '@components';
 import Toast from 'react-native-toast-message';
@@ -57,10 +58,11 @@ const Message = ({
   enableNewLongPressUi,
   _aiHelperCallback,
   readReceiptOption,
+  showTimerHeader = false,
+  hoursLeft = 0,
+  otherUserId,
   ...props
 }: Props) => {
-  // const navigation = useNavigation<NavigationProp>();
-  // TODO: Handle other type cases.
   switch (data.type) {
     case 'aiGiftNudge':
       return <GiftMessage content={data?.content?.text ?? ''} />;
@@ -72,6 +74,7 @@ const Message = ({
     case 'textReply':
     case 'aiGift':
     case 'clickableLink':
+    case 'profileSectionReply':
     case 'povReply':
       return (
         <UserSentMessageWithGesture
@@ -126,18 +129,7 @@ const Message = ({
       );
     case 'matchUserAction':
       if (data.meta.matchUserActions.isSuperliked) {
-        // const textToRender =
-        //   data.senderId !== selfUserId
-        //     ? `${otherUserName} Supervibed with you`
-        //     : `You Supervibed with ${otherUserName}`;
         return null;
-        // <View style={styles.matchUserActionWrapper}>
-        //   <FastImage
-        //     source={require('@images/user-profile/SuperlikeCircle.webp')}
-        //     style={{ aspectRatio: 1, height: 28 }}
-        //   />
-        //   <StyledText>{textToRender}</StyledText>
-        // </View>
       } else {
         return (
           <UserSentMessageWithGesture
@@ -161,57 +153,20 @@ const Message = ({
       }
     case 'matchCompatibility':
       return (
-        <View
-        // onPress={() => {
-        // AnalyticsManager.logEvent({
-        //   eventName: 'POV V2 opened',
-        //   eventType: EventEnum.Chatroom,
-        //   properties: {
-        //     chatroom_id: chatRoomId,
-        //   },
-        // });
-        // navigation.navigate('ChatMessages', {
-        //   screen: 'POVFullScreen',
-        //   params: {
-        //     data: data.meta.matchCompatibilityCard.pov,
-        //     matchProfilePhoto: avatarUrl,
-        //     version: data.meta.matchCompatibilityCard.version,
-        //     initialIndex: -1,
-        //     humorPercentage:
-        //       data.meta.matchCompatibilityCard.humorMatchPercentage,
-        //     povMessageId: data.messageId,
-        //     replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
-        //     chatroomId: chatRoomId,
-        //   },
-        // });
-        // }}
-        >
-          <POVCard
+        <View>
+          <ChatHeaderCard
+            hoursLeft={hoursLeft}
             humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
             matchID={0}
             matchName={otherUserName}
             matchProfilePhoto={avatarUrl}
+            otherUserId={otherUserId}
             povDetails={data.meta.matchCompatibilityCard.pov}
             screen="chat"
+            showTimerInfo={showTimerHeader}
             usermatchType={usermatchType}
             variant="blue"
             version={data.meta.matchCompatibilityCard.version}
-            // onOpenFullScreen={(index) => {
-            //   navigation.navigate('ChatMessages', {
-            //     screen: 'POVFullScreen',
-            //     params: {
-            //       data: data.meta.matchCompatibilityCard.pov,
-            //       matchProfilePhoto: avatarUrl,
-            //       version: data.meta.matchCompatibilityCard.version,
-            //       initialIndex: index ?? -1,
-            //       humorPercentage:
-            //         data.meta.matchCompatibilityCard.humorMatchPercentage,
-            //       povMessageId: data.messageId,
-            //       replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
-            //       chatroomId: chatRoomId,
-            //     },
-            //   });
-            // }}
           />
           <Show when={rematchInfo !== undefined}>
             <View style={styles.rematchInfo}>
@@ -266,16 +221,6 @@ const UserSentMessageWithGesture = ({
     select: (data) => data.verificationState,
   });
   const longPressHandler = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.Chatroom,
-    //   eventName: 'Long press on message',
-    //   properties: {
-    //     chatroomId: chatRoomId,
-    //     messageId: message.messageId,
-    //     senderId: message.senderId,
-    //     isSentBySelf: message.senderId === selfUserId,
-    //   },
-    // });
     Keyboard.dismiss();
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -389,28 +334,19 @@ const UserSentMessageWithGesture = ({
   }, [aiBotMutate, chatRoomId, isBotChatroom, message, mutateAsync]);
 
   const setReply = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.Chatroom,
-    //   eventName: 'Swipe to reply',
-    //   properties: {
-    //     chatroomId: chatRoomId,
-    //     messageId: message.messageId,
-    //     senderId: message.senderId,
-    //     isSentBySelf,
-    //   },
-    // });
     dispatchReply({
       message,
       senderName: isSentBySelf ? 'You' : otherUserName,
       type: 'setReply',
     });
   }, [message, dispatchReply, isSentBySelf, otherUserName]);
+  const onLongPress = useCallback(() => {
+    if (!isDeletedChatroom) {
+      longPressHandler();
+    }
+  }, [isDeletedChatroom, longPressHandler]);
 
-  const onLongPress = isDeletedChatroom
-    ? () => console.log('deleted chatroom')
-    : longPressHandler;
-
-  const onSwipe = () => {
+  const onSwipe = useCallback(() => {
     if (isDeletedChatroom) {
       console.log('deleted chatroom');
       return;
@@ -425,7 +361,7 @@ const UserSentMessageWithGesture = ({
     }
 
     setReply();
-  };
+  }, [isCommunityChat, isDeletedChatroom, setReply, verificationState]);
 
   const wrapperStyle = {
     ...styles.wrapper,

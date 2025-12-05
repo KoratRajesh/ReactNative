@@ -1,4 +1,5 @@
 import {
+  AiPurchaseFlowSourceName,
   ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
   PurchasableGroupTypes,
@@ -23,12 +24,14 @@ type MonetizationFlowStackParamList = {
     ) => void;
     source?: PurchaseFlowSourceName;
     forAiCompliment?: boolean;
+    otherUserId?: number;
   };
   ExhaustionOffers: {
     groupType: PurchasableGroupTypes;
     flow: IOfferFlow;
     onSuccess?: (type: string, label: string) => void;
     source?: ExhaustionFlowSourceName;
+    otherUserId?: number;
   };
   OffersScreen: {
     flowName: ProductFlow;
@@ -40,6 +43,18 @@ type MonetizationFlowStackParamList = {
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
     source?: ComboOfferFlowSourceName;
+  };
+  AIPlansScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: AiPurchaseFlowSourceName;
+  };
+  AICallTemplateScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: AiPurchaseFlowSourceName;
   };
 };
 

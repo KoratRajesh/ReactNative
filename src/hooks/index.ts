@@ -74,3 +74,5 @@ export { default as useShortcutBluredInfo } from './useShortcutBluredInfo';
 export { default as useShortcutCurrentStatus } from './useShortcutCurrentStatus';
 export * from './useInterventionQueue';
 export { default as useShortcutConfigInfo } from './useShortcutConfigInfo';
+export { default as useWidgetEventsMutation } from './useWidgetEventsMutation';
+export { default as useDeeplinkDataQuery } from './useDeeplinkData';

@@ -76,6 +76,8 @@ const ChatRoomTile = ({
           ? sanitizeText(lastMessageDetails.content)
           : getMediaTypeLabel(lastMessageDetails.content[0].type);
 
+      case 'profileSectionReply':
+        return sanitizeText(lastMessageDetails.content);
       default:
         return 'Start your chat :)';
     }
@@ -119,6 +121,13 @@ const ChatRoomTile = ({
     }
   }, [matchtype]);
 
+  const profilePlaceholder = useMemo(
+    () => ({
+      uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/other/user-placeholder.png',
+    }),
+    []
+  );
+
   const profileImageSource = useMemo(
     () => ({
       uri: profilePicUrl?.includes('cloudinary')
@@ -148,7 +157,7 @@ const ChatRoomTile = ({
       <View>
         <FastImage
           resizeMode="cover"
-          source={profileImageSource}
+          source={profilePicUrl ? profileImageSource : profilePlaceholder}
           style={styles.avatar}
         />
         <Show when={!isDeleted && isExpired}>

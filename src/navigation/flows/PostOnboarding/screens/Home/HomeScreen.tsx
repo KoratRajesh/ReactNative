@@ -2,6 +2,7 @@
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
+import * as MediaLibrary from 'expo-media-library';
 
 import {
   AIBotFlow,
@@ -42,6 +43,9 @@ import {
   InterventionQueryData,
   useAuth,
   useChatListQuery,
+  useDeeplinkDataQuery,
+  useAiProfileFeatureStatus,
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -49,11 +53,17 @@ import {
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useShortcutTabVisible,
+  useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
 import Constants from 'expo-constants';
 import { InitData } from '@types';
 import { MemePersonalityInsights } from '..';
@@ -62,7 +72,9 @@ import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
 import { colors } from '@foundation';
+import { navigate } from '@navigation/NavigationService';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
@@ -79,6 +91,14 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const HomeScreen = ({ navigation }: Props) => {
+  useSwipeableMemesListener({
+    onDataChange: (data) => {
+      if (data) {
+        primitiveStorage.set('SWIPEABLE_MEMES_DATA', JSON.stringify(data));
+      }
+    },
+    debounceMs: 50, // Prevent duplicate calls within 50ms
+  });
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
@@ -164,16 +184,18 @@ const HomeScreen = ({ navigation }: Props) => {
   const { userRegion, locationPromptMeta } = useLocation();
 
   const onPressBack = (shouldDismiss: boolean) => {
-    if (shouldDismiss) {
-      processNextIntervention();
-      ratingReviewRef.current?.dismiss();
-    }
     setTimeout(
       () => {
         textReviewRef.current?.dismiss();
       },
-      shouldDismiss ? 500 : 0
+      shouldDismiss ? 100 : 0
     );
+    if (shouldDismiss) {
+      setTimeout(() => {
+        ratingReviewRef.current?.dismiss();
+      }, 500);
+      processNextIntervention();
+    }
   };
 
   const { data: categorySeeds = [], isSuccess } = useMemeSeedsQueryV2({
@@ -276,35 +298,38 @@ const HomeScreen = ({ navigation }: Props) => {
       }
     }, 2000);
   }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
-
+  useEffect(() => {
+    setTimeout(() => {
+      const cachedData = primitiveStorage.getString('SWIPEABLE_MEMES_DATA');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MEMES_IN_CACHE,
+        eventName: 'app open',
+        properties: {
+          cachedData: JSON.parse(cachedData ?? '{}'),
+        },
+      });
+    }, 100);
+  }, []);
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-
+  const timeout = useRef<number | undefined>(undefined);
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
+    if (timeout.current) {
+      clearTimeout(timeout.current);
+    }
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
       return;
     }
-
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FcmRegisterRequest,
-      eventName: 'notification register token refresh call',
-      properties: {
-        file: 'HomeScreen.tsx:306',
-        payload: {
-          authToken,
-          isNotificationEnabled: status === 'GRANTED' ? true : false,
-        },
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    timeout.current = setTimeout(async () => {
+      await NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED' ? true : false,
+        authToken,
+      });
+    }, 1000 * 15);
+  }, [authToken]);
 
   const { data: userInfo } = useUserDetailsQuery();
   const isProfileNotCompleted =
@@ -312,6 +337,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     updateFCMToken();
+    () => clearTimeout(timeout.current);
   }, [updateFCMToken]);
 
   useEffect(() => {
@@ -496,6 +522,7 @@ const HomeScreen = ({ navigation }: Props) => {
       properties: {
         type,
         action,
+        is_ai_tag_visible: true,
       },
     });
   };
@@ -506,7 +533,299 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const { isAiProfileLifetime, aiProfileAssistantAvailable } =
+    useAiProfileFeatureStatus();
+
+  const getCachedReferencePhoto = async () => {
+    const cachedReferencePhoto =
+      (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
+    return cachedReferencePhoto;
+  };
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+    }),
+  });
+
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+  const navigateToAiFlow = useCallback(async () => {
+    primitiveStorage.delete(MetaInfoStorageKeys.UpdateImageData);
+    if (
+      userData?.poseChallengeLog.url &&
+      userData?.poseChallengeLog.url.length > 0 &&
+      userData?.verificationState === 'VERIFIED'
+    ) {
+      const cachedReferencePhoto = await getCachedReferencePhoto();
+      if (cachedReferencePhoto.length > 0) {
+        const { status, accessPrivileges } =
+          await MediaLibrary.getPermissionsAsync(false, ['photo']);
+        if (status !== 'granted' || accessPrivileges !== 'all') {
+          navigate('FullGalleryAccess', {
+            referenceImage: cachedReferencePhoto,
+            // openMediaPicker,
+            isOnboarding: false,
+            maxLimit: 6 - userMedia.length,
+          });
+        } else {
+          navigate('ScanPhotos', {
+            referenceImage: cachedReferencePhoto,
+            maxLimit: 6 - userMedia.length,
+            // openMediaPicker: openMediaPicker,
+            isOnboarding: false,
+            userPhotoType: 'saved_photos',
+          });
+        }
+      } else {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+          // openMediaPicker: openMediaPicker,
+          isOnboarding: false,
+        });
+      }
+    } else {
+      navigate('AiPhotoPickerInstructions', {
+        maxLimit: 6 - userMedia.length,
+        // openMediaPicker: openMediaPicker,
+        isOnboarding: false,
+      });
+    }
+  }, [
+    userData?.poseChallengeLog.url,
+    userData?.verificationState,
+    userMedia.length,
+  ]);
+
+  const onPressPickPrompt = () => {
+    processNextIntervention();
+    setEditProfileModal(false);
+    logProfileInterventionEvent('first_profile_rec', 'pick prompt');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false, scrollToSection: 'prompts' },
+    });
+  };
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openCompletetionModal: true },
+        });
+      }
+    },
+    [navigation]
+  );
+
+  const onAddQuickly = () => {
+    processNextIntervention();
+    setEditProfileModal(false);
+    logProfileInterventionEvent('first_profile_rec', 'add quickly');
+    if (isAiProfileLifetime) {
+      navigateToAiFlow();
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          onSuccess: onSuccessAIPlans,
+          source: 'Update Profile Nudge',
+        },
+      });
+    }
+  };
+
   const shortcutTabVisible = useShortcutTabVisible();
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  const { data: availableItems } = useFetchAvailableItems();
+  const hasPremium = useMemo(() => {
+    return availableItems?.hasPremium ?? false;
+  }, [availableItems?.hasPremium]);
+
+  const navigateToHomeTab = useCallback(
+    (screenName: string) => {
+      const tabMapping: Record<string, { screen: string; index: number }> = {
+        meme: { screen: 'MemeSwipe', index: 0 },
+        sy: {
+          screen: 'SchmoozedYou',
+          index: shortcutTabVisible ? 2 : 1,
+        },
+        shortcut: { screen: 'Shortcut', index: 1 },
+        chat: {
+          screen: 'ChatList',
+          index: shortcutTabVisible ? 4 : 4,
+        },
+        ai: {
+          screen: 'AIBot',
+          index: shortcutTabVisible ? 3 : 2,
+        },
+        insights: {
+          screen: 'Insights',
+          index: 3, // Only exists when shortcutTabVisible is false
+        },
+      };
+      const tabInfo = tabMapping[screenName];
+      if (!tabInfo) return;
+      // Build complete tab routes based on shortcutTabVisible
+      const allTabRoutes = shortcutTabVisible
+        ? [
+            { name: 'MemeSwipe' },
+            { name: 'Shortcut' },
+            { name: 'SchmoozedYou' },
+            { name: 'AIBot' },
+            { name: 'ChatList' },
+          ]
+        : [
+            { name: 'MemeSwipe' },
+            { name: 'SchmoozedYou' },
+            { name: 'AIBot' },
+            { name: 'Insights' },
+            { name: 'ChatList' },
+          ];
+      // Special case: 'meme' resets to home without tab state
+      if (screenName === 'meme') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home' }],
+        });
+      } else {
+        // For other tabs, reset with proper tab state
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Home',
+              state: {
+                index: tabInfo.index,
+                routes: allTabRoutes,
+              },
+            },
+          ],
+        });
+      }
+    },
+    [navigation, shortcutTabVisible]
+  );
+
+  const markDeeplinkNavigated = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.DeeplinkInfo(),
+      (data: DeeplinkQueryData) => {
+        return {
+          ...data,
+          navigated: true,
+        };
+      }
+    );
+  }, [client]);
+
+  const handleDeeplinkNavigation = useCallback(
+    (tabName: DeeplinkScreenNames) => {
+      if (
+        ['meme', 'sy', 'shortcut', 'chat', 'ai', 'insights'].includes(tabName)
+      ) {
+        // Skip shortcut if not visible
+        if (tabName === 'shortcut' && !shortcutTabVisible) {
+          markDeeplinkNavigated();
+          return;
+        }
+        // Navigate to insights screen if shortcut is visible (insights tab doesn't exist in this case)
+        if (tabName === 'insights' && shortcutTabVisible) {
+          navigation.navigate('MemePersonalityInsights', {
+            screen: 'PersonalityInsightsHome',
+            params: {},
+          });
+          markDeeplinkNavigated();
+          return;
+        }
+        navigateToHomeTab(tabName);
+        markDeeplinkNavigated();
+      } else if (tabName === 'profileEdit') {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {},
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'matchPref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MATCH_PREFERENCE,
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'memePref') {
+        navigation.navigate('Preferences', {
+          preference: PreferenceTypes.MEME_PREFERENCE,
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'premium' && !hasPremium) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'SUBSCRIPTION',
+            isSwipeable: true,
+            source: 'Deeplink',
+          },
+        });
+        markDeeplinkNavigated();
+      } else if (
+        tabName === 'aiforprofile' &&
+        aiProfileAssistantAvailable &&
+        !isAiProfileLifetime
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: 'Deeplink',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+        markDeeplinkNavigated();
+      } else if (tabName === 'boost' && userInfo?.gender === 'Male') {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'BOOST_PROFILE',
+            isSwipeable: false,
+            source: 'Deeplink',
+          },
+        });
+        markDeeplinkNavigated();
+      }
+    },
+    [
+      hasPremium,
+      aiProfileAssistantAvailable,
+      isAiProfileLifetime,
+      userInfo?.gender,
+      markDeeplinkNavigated,
+      shortcutTabVisible,
+      navigateToHomeTab,
+      navigation,
+      onSuccessAIPlans,
+    ]
+  );
+
+  useEffect(() => {
+    const deeplinkNavigated = deeplinkData?.navigated ?? false;
+    const tabName = deeplinkData?.screen;
+    if (!deeplinkNavigated && tabName) {
+      handleDeeplinkNavigation(tabName);
+    }
+  }, [
+    client,
+    deeplinkData?.navigated,
+    deeplinkData?.screen,
+    handleDeeplinkNavigation,
+    navigation,
+  ]);
+
   return (
     <>
       <BottomSheetProvider>
@@ -556,6 +875,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="SchmoozedYou"
               />
               <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+
               <HomeScreenTabs.Screen
                 component={MemePersonalityInsights}
                 name="Insights"
@@ -605,13 +925,15 @@ const HomeScreen = ({ navigation }: Props) => {
           visible={editProfileModal ? isFocused : false}
         >
           <EditProfileIntervention
+            onAddQuickly={onAddQuickly}
+            onPressPickPrompt={onPressPickPrompt}
             onClickEdit={() => {
               processNextIntervention();
               setEditProfileModal(false);
               logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
+                params: { incognitoStatus: false, openCompletetionModal: true },
               });
             }}
             onClose={() => {
@@ -635,7 +957,7 @@ const HomeScreen = ({ navigation }: Props) => {
               logProfileInterventionEvent('100_meme_swipe', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
+                params: { incognitoStatus: false, openCompletetionModal: true },
               });
             }}
             onClose={() => {

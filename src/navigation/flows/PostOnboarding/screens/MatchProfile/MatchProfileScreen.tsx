@@ -17,6 +17,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useHideRematchMutation,
+  useOtherUserReplyOnProfileQuery,
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
@@ -30,6 +31,8 @@ import { PurchasableGroupTypes } from '@types';
 import { StackActions } from '@react-navigation/native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ReplyOnSectionContext } from '../../components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -51,6 +54,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   const from = route.params.from;
   const name = route.params.name ?? '';
   const showRematch = route.params.showRematch ?? false;
+  const onPressSendReply = route.params.onPressSendReply;
 
   const chatIdeaCallback = route.params.chatIdeaCallback;
   const otherUserPronoun = route.params.otherUserPronoun;
@@ -79,6 +83,9 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
     route.params.lastMessage,
     route.params.usermatchType,
   ]);
+  const { data: replyOnProfileEnable } = useOtherUserReplyOnProfileQuery({
+    userId: matchId,
+  });
 
   const { mutate: dismissChatroom } = useHideRematchMutation();
   const { mutate: rematch, isLoading: isRemathcing } = useRematchMutation({
@@ -151,6 +158,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
           source: 'Rematch screen',
+          otherUserId: matchId,
         },
       });
     }
@@ -211,18 +219,35 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [chatIdeaCallback]);
+
+  const handleReplyPress = useCallback(
+    (meta: ProfileSectionReplyMeta) => {
+      if (onPressSendReply) onPressSendReply(meta);
+      navigateBack();
+    },
+    [navigateBack, onPressSendReply]
+  );
+
+  const showReplyButton = useMemo(() => {
+    return !showRematch && replyOnProfileEnable;
+  }, [replyOnProfileEnable, showRematch]);
+
   return (
     <ChatRoomIdProvider chatRoomId={matchChatRoomId}>
       <BottomSheetProvider>
         <ScreenFrame screenName="Chat-Other user profile screen">
           <View style={[styles.wrapper, wrapperStyle]}>
             <Header onBackPress={navigateToPrevScreen} />
-            <Card
-              userId={matchId}
-              paddingBottom={
-                typeof chatIdeaCallback === 'function' ? 112 : undefined
-              }
-            />
+            <ReplyOnSectionContext.Provider value={handleReplyPress}>
+              <Card
+                showRematch={showRematch}
+                showReplyButton={showReplyButton}
+                userId={matchId}
+                paddingBottom={
+                  typeof chatIdeaCallback === 'function' ? 112 : undefined
+                }
+              />
+            </ReplyOnSectionContext.Provider>
             <Show when={showRematch}>
               <RematchView
                 availableRematch={availableRematch}

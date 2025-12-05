@@ -1,6 +1,6 @@
 import { FastImageProps } from '@d11/react-native-fast-image';
-import { PremiumItem } from '../../types';
 import { PurchasableGroupTypes } from '@types';
+import { PremiumItem } from '../../types';
 
 export type PurchasableChipProps = {
   option: PremiumItem;
@@ -8,7 +8,7 @@ export type PurchasableChipProps = {
 };
 
 export type ProductChipProps = {
-  conunt: number;
+  conunt: number | string;
   label: string;
   onPress: () => void;
   source: FastImageProps['source'];

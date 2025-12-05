@@ -1,6 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Pressable, View } from 'react-native';
-import { useEffect, useMemo, useRef } from 'react';
 import {
   useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
@@ -9,9 +6,12 @@ import {
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect, useMemo, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 
 const BoostProfileWidget = ({
@@ -24,7 +24,10 @@ const BoostProfileWidget = ({
   });
 
   const { data: userDetails } = useUserDetailsQuery({});
-  const isFemale = userDetails?.gender === 'Female';
+  const souldBeMaleAndMatchWithFemaleOnly =
+    userDetails?.gender === 'Male' &&
+    userDetails?.matchWithGenders?.includes('Female') &&
+    userDetails?.matchWithGenders?.length === 1;
   const ref = useRef(false);
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -51,11 +54,12 @@ const BoostProfileWidget = ({
     ? data.pages[data.pages.length - 1]
     : undefined;
 
+  const isIsnsightVisible =
+    !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0;
   const isNotVisible =
-    (lastPage?.remainingSwipeCount ?? 0) > 0 ||
+    !isIsnsightVisible ||
     isProfileBoostActive ||
     widgetDetails?.showWidget ||
-    isFemale ||
     (isShortcutAvailable && !isShortcutPurchased);
 
   useEffect(() => {
@@ -68,7 +72,7 @@ const BoostProfileWidget = ({
     }
   }, [isNotVisible]);
 
-  if (isNotVisible) return null;
+  if (isNotVisible || !souldBeMaleAndMatchWithFemaleOnly) return null;
 
   return (
     <Pressable
