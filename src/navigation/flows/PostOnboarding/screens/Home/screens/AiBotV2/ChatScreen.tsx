@@ -585,7 +585,7 @@ const ChatScreen = () => {
       });
       return;
     }
-    if (selectedLanguageRef.current) {
+    if (!selectedLanguageRef.current) {
       setIsLanguageSelectionModalVisible(true);
       return;
     }
