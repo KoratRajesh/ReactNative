@@ -793,6 +793,7 @@ const MemeSwipeScreen = () => {
   const { data: profileCreatedAt } = useUserDetailsQuery({
     select: (data) => data.profileCreatedAt,
   });
+
   const shouldShowReligiousBelief = useMemo(() => {
     if (!appconfig) return false;
     // Don't show if already shown before
@@ -804,13 +805,11 @@ const MemeSwipeScreen = () => {
     const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
     if (!isCreatedBeforeDec5) return false;
 
-    // Show modal if:
-    // 1. religiousBelief is not set (empty or null)
-    // 2. OR religiousBelief is "Atheist" or "Agnostic"
+    // Show modal if: religiousBelief is not set (empty or null or old option)
+    const religiousBeliefChoices = appconfig?.religiousBeliefChoices ?? [];
     const isNotSet = !religiousBelief || religiousBelief.length === 0;
-    const isAtheistOrAgnostic =
-      religiousBelief === 'Atheist' || religiousBelief === 'Agnostic';
-    return isNotSet || isAtheistOrAgnostic;
+    const isAlreadyNew = religiousBeliefChoices.includes(religiousBelief ?? '');
+    return isNotSet || !isAlreadyNew;
   }, [appconfig, profileCreatedAt, religiousBelief]);
 
   useEffect(() => {
