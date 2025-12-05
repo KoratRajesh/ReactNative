@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -20,6 +20,7 @@ import { FieldRef } from '../types';
 import { Props } from './types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const field = 'Religious beliefs';
 const ReligionField = ({ onSave }, ref) => {
@@ -65,10 +66,32 @@ const ReligionField = ({ onSave }, ref) => {
     bottomSheetRef.current?.present();
   };
 
+  const { data: profileCreatedAt } = useUserDetailsQuery({
+    select: (data) => data.profileCreatedAt,
+  });
+  const { data: prev_belief } = useUserDetailsQuery({
+    select: (data) => data.religiousBelief,
+  });
+  const user_type = useMemo(() => {
+    if (!profileCreatedAt) return 'new';
+    const createdTimestamp = Date.parse(profileCreatedAt);
+    if (isNaN(createdTimestamp)) return 'new';
+    const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
+    return isCreatedBeforeDec5 ? 'old' : 'new';
+  }, [profileCreatedAt]);
+
   const onPressTile = () => {
     if (hasData) {
       openMenuSheet();
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfileMore,
+        eventName: 'Add Religious Beliefs',
+        properties: {
+          user_type,
+          prev_belief,
+        },
+      });
       openBottomSheet();
     }
   };
@@ -83,11 +106,13 @@ const ReligionField = ({ onSave }, ref) => {
   };
 
   useImperativeHandle(ref, () => ({ onAddField: openBottomSheet }));
+  const showUpdated = !religiousBelief?.length;
 
   return (
     <>
       <BasicDetailsTile
         field={field}
+        showUpdated={showUpdated}
         value={religiousBelief}
         onPress={onPressTile}
       />

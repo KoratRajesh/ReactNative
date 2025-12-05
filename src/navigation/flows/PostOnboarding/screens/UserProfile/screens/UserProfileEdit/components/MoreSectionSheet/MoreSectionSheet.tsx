@@ -1,13 +1,14 @@
 import { Pressable, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { BaseButton, Radio, StyledText } from '@components';
+import { PrimaryButton, Radio, StyledText } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { colors } from '@foundation';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 export const titleMap = {
   Religion: 'What are your religious beliefs?',
@@ -23,6 +24,9 @@ const MoreSectionSheet = ({
   isLoading,
   initialData,
   title,
+  subtitle,
+  icon,
+  source = 'edit_profile',
 }: Props) => {
   const [selectedItem, setSelectedItem] = useState(initialData ?? '');
   const { data: optionsMap = {} } = useFetchInitData({
@@ -34,6 +38,48 @@ const MoreSectionSheet = ({
       Gender: data.gender,
     }),
   });
+
+  const callOpenEvent = useRef(false);
+  const { data: profileCreatedAt } = useUserDetailsQuery({
+    select: (data) => data.profileCreatedAt,
+  });
+  const user_type = useMemo(() => {
+    if (!profileCreatedAt) return 'new';
+    const createdTimestamp = Date.parse(profileCreatedAt);
+    if (isNaN(createdTimestamp)) return 'new';
+    const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
+    return isCreatedBeforeDec5 ? 'old' : 'new';
+  }, [profileCreatedAt]);
+
+  useEffect(() => {
+    if (!callOpenEvent.current) {
+      callOpenEvent.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ReligiousBeliefsBS,
+        eventName: 'Appeared',
+        properties: {
+          user_type,
+          source,
+          prev_belief: initialData,
+        },
+      });
+    }
+  }, [initialData, source, user_type]);
+
+  const onSavePress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ReligiousBeliefsBS,
+      eventName: 'Save Button',
+      properties: {
+        user_type,
+        source,
+        prev_belief: initialData,
+        current_belief: selectedItem,
+      },
+    });
+    onPress(selectedItem);
+  };
+
   const renderItem = ({ item }) => {
     return (
       <Pressable style={styles.tile} onPress={() => setSelectedItem(item)}>
@@ -53,20 +99,29 @@ const MoreSectionSheet = ({
   };
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.header} variant="h3">
-        {title ? title : titleMap[field] ?? ''}
-      </StyledText>
+      <View style={styles.headerWrapper}>
+        {icon}
+        <StyledText style={styles.header} variant="h3">
+          {title ? title : titleMap[field] ?? ''}
+        </StyledText>
+        {subtitle ? (
+          <StyledText style={styles.subtitle} variant="b2-m">
+            {subtitle}
+          </StyledText>
+        ) : null}
+      </View>
       <FlatList
         contentContainerStyle={styles.listWrapper}
         data={optionsMap[field] ?? []}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
       />
-      <BaseButton
+      <PrimaryButton
         isDisabled={!selectedItem || isLoading}
         isLoading={isLoading}
         label="Save"
-        onPress={() => onPress(selectedItem)}
+        size="lg"
+        onPress={onSavePress}
       />
     </View>
   );

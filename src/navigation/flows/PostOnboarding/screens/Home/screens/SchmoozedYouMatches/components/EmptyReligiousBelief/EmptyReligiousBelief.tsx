@@ -64,6 +64,7 @@ const EmptyReligiousBelief = ({ onSuccess }: Props) => {
           field="Religion"
           initialData={religiousBelief}
           isLoading={isLoading}
+          source="schmoozed_you_screen"
           title="Add your religious believes to find matches with similar values"
           onPress={onSaveBelief}
         />
