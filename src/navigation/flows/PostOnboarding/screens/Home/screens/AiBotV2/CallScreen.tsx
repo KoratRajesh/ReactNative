@@ -61,14 +61,14 @@ import { CallTimeEnded, TwoLineStreamingText } from './components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
-
+const TEST_ID = 'agent_5201kbqg0v6pfq9ahaydkkps5ffa';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const connectedSound = require('@assets/sounds/call_connected.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
-
+let INITIAL_CONTEXT_SENT = false;
 let sessionStarted = false;
 
 const CallTimer = React.memo(
@@ -304,6 +304,10 @@ const CallScreenContent = () => {
     }
     hasCalledEndCallMutationRef.current = true;
     checkAndUpdateRemainingTime();
+    if (connectionTimeoutRef.current) {
+      clearTimeout(connectionTimeoutRef.current);
+      connectionTimeoutRef.current = null;
+    }
     sessionStarted = false;
     const conversationId =
       primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ?? '';
@@ -514,16 +518,22 @@ const CallScreenContent = () => {
   useEffect(() => {
     if (
       conversation.status === 'connected' &&
-      !isSentPreviousContextPromptRef.current
+      !isSentPreviousContextPromptRef.current &&
+      !INITIAL_CONTEXT_SENT
     ) {
+      INITIAL_CONTEXT_SENT = true;
       isSentPreviousContextPromptRef.current = true;
       const context = getContext();
       if (context) {
         setTimeout(() => {
           conversation.sendUserMessage(
-            'just respond on the previous context and continue with previous conversation'
+            `first greet user in ${
+              selectedLanguageRef.current || 'english'
+            } and respond on the previous context and continue with previous conversation in ${
+              selectedLanguageRef.current
+            }`
           );
-        }, 2000);
+        }, 500);
       }
     }
   }, [getContext, conversation]);
@@ -566,7 +576,7 @@ const CallScreenContent = () => {
             },
           } as ConversationConfig;
           const options = {
-            agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+            agentId: TEST_ID || selectedAgent?.voiceAgentDetails?.voiceAgentId,
             userId: userData?.userId?.toString() ?? '',
             ...otherOptions,
           } as ConversationConfig;
@@ -673,7 +683,7 @@ const CallScreenContent = () => {
           },
         } as ConversationConfig;
         const options = {
-          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+          agentId: TEST_ID || selectedAgent?.voiceAgentDetails?.voiceAgentId,
           userId: userData?.userId?.toString() ?? '',
           ...otherOptions,
         } as ConversationConfig;
@@ -726,6 +736,7 @@ const CallScreenContent = () => {
       if (subtitleTimeoutRef.current) {
         clearTimeout(subtitleTimeoutRef.current);
       }
+      INITIAL_CONTEXT_SENT = false;
       console.log('>>Disconnecting call in handleCleanupBeforeRemove');
       conversation.endSession();
       if (isConnectedAtleastOnceRef.current) {
@@ -1125,7 +1136,8 @@ const CallScreenContent = () => {
               },
             } as ConversationConfig;
             const options = {
-              agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+              agentId:
+                TEST_ID || selectedAgent?.voiceAgentDetails?.voiceAgentId,
               userId: userData?.userId?.toString() ?? '',
               ...otherOptions,
             } as ConversationConfig;
