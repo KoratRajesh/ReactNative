@@ -211,19 +211,16 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
 
   const { data: config } = useFetchInitData();
   const travelPassIntroShown =
-    !!config?.userAppConfig?.travelPassIntroCardShown;
+    config?.userAppConfig?.travelPassIntroCardShown ?? true;
 
   const renderLabel = ({ route }) => {
+    const shwoRedDot =
+      route.key === PreferenceTypes.MATCH_PREFERENCE && !travelPassIntroShown;
     const currentIndex = routes.findIndex((item) => item.key === route.key);
     if (index === currentIndex) {
       return (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Show
-            when={
-              route.key === PreferenceTypes.MATCH_PREFERENCE &&
-              !travelPassIntroShown
-            }
-          >
+          <Show when={shwoRedDot}>
             <View style={styles.redDot} />
           </Show>
           <StyledText style={styles.selectedLabel} variant="b2-b">
@@ -232,7 +229,14 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         </View>
       );
     }
-    return <StyledText variant="b2-m">{route.title}</StyledText>;
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Show when={shwoRedDot}>
+          <View style={styles.redDot} />
+        </Show>
+        <StyledText variant="b2-m">{route.title}</StyledText>
+      </View>
+    );
   };
 
   const renderTabBar = (props) => {

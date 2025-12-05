@@ -1,17 +1,19 @@
 import {
   BackWithShaftIcon,
+  Divider,
   FlightIcon,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
   SearchBarRef,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
@@ -37,13 +39,14 @@ const MatchLocationScreen = ({ navigation }: Props) => {
     //   eventName: 'Change my preferences',
     // });
     // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('Monetization', {
-      screen: 'TravelPassScreen',
-      params: {
-        groupType: 'TRAVEL_PASS',
-        source: 'Travel Pass',
-      },
-    });
+
+    // navigation.navigate('Monetization', {
+    //   screen: 'TravelPassScreen',
+    //   params: {
+    //     groupType: 'TRAVEL_PASS',
+    //     source: 'Travel Pass',
+    //   },
+    // });
   };
   const { data } = useUserDetailsQuery();
   const profileImage =
@@ -73,6 +76,31 @@ const MatchLocationScreen = ({ navigation }: Props) => {
   //   console.log('====>>> onPress', location);
   //   addMediaItemAndCloseMenu(location);
   // };
+  const isHaveTravelPass = false;
+  const pointers = [
+    'Start swiping memes to see users from your new location.',
+    'Old likes in your Schmoozed you tab will not disappear after changing location.',
+  ];
+
+  const renderItem = ({ item }) => {
+    return (
+      <View
+        style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 4 }}
+      >
+        <View style={{ padding: 4 }}>
+          <StyledText
+            style={{ color: colors.typography.onyx, bottom: 8 }}
+            variant="h3"
+          >
+            {'•'}
+          </StyledText>
+        </View>
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          {item}
+        </StyledText>
+      </View>
+    );
+  };
 
   return (
     <ScreenFrame>
@@ -85,27 +113,72 @@ const MatchLocationScreen = ({ navigation }: Props) => {
           />
           <OutlinedText variant="h2-pro">Match location</OutlinedText>
         </View>
-        <View style={styles.infoWrap}>
-          <View>
-            <FastImage
-              resizeMode="contain"
-              source={require('@assets/images/match-location/match-location.webp')}
-              style={styles.matchLocationImage}
-            />
-            <FastImage
-              resizeMode="cover"
-              source={{ uri: profileImage }}
-              style={styles.profileImage}
-            />
+        <Show
+          when={!isHaveTravelPass}
+          fallback={
+            <View style={styles.travelPassinfoWrap}>
+              <View
+                style={{
+                  backgroundColor: colors.primary.blueShadesBlue_10,
+                  padding: 12,
+                  alignSelf: 'center',
+                  borderRadius: borderRadii.full,
+                }}
+              >
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/common/match-location.webp')}
+                  style={styles.matchLocation}
+                />
+              </View>
+              <View style={{ gap: 8 }}>
+                <StyledText
+                  variant="h2"
+                  style={{
+                    color: colors.primary.yaleBlue,
+                    textAlign: 'center',
+                  }}
+                >
+                  Morbi, GJ, IN
+                </StyledText>
+                <StyledText style={{ textAlign: 'center' }}>
+                  You’ll match from this city
+                </StyledText>
+              </View>
+              <Divider color={colors.divider.dividerWhiteDiv} />
+              <View style={{ alignItems: 'center', gap: 12 }}>
+                <StyledText variant="h4">After you update</StyledText>
+                <FlatList
+                  contentContainerStyle={{ gap: 8 }}
+                  data={pointers}
+                  renderItem={renderItem}
+                />
+              </View>
+            </View>
+          }
+        >
+          <View style={styles.infoWrap}>
+            <View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@assets/images/match-location/match-location.webp')}
+                style={styles.matchLocationImage}
+              />
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: profileImage }}
+                style={styles.profileImage}
+              />
+            </View>
+            <View style={styles.infoTextWrap}>
+              <StyledText variant="h2">Banglore, KA, IN</StyledText>
+              <StyledText style={{ color: colors.typography.onyx }}>
+                Your current match location
+              </StyledText>
+            </View>
           </View>
-          <View style={styles.infoTextWrap}>
-            <StyledText variant="h2">Banglore, KA, IN</StyledText>
-            <StyledText style={{ color: colors.typography.onyx }}>
-              Your current match location
-            </StyledText>
-          </View>
-        </View>
-        <TravelPass onPressUseTravelPass={onPressUseTravelPass} />
+          <TravelPass onPressUseTravelPass={onPressUseTravelPass} />
+        </Show>
       </View>
     </ScreenFrame>
   );
@@ -117,6 +190,10 @@ const TravelPass = ({
   onPressUseTravelPass: () => void;
 }) => {
   const isHaveTravelPass = false;
+  const topTagTitle = isHaveTravelPass
+    ? 'Expires on 3 Dec, 03:00 AM'
+    : 'TRAVEL WITH SCHMOOZE';
+
   const buttonTitle = isHaveTravelPass ? 'Use Travel pass' : 'Change location';
   return (
     <View style={styles.travelPassWrap}>
@@ -171,7 +248,7 @@ const TravelPass = ({
         />
         <View style={styles.travelPassHeader}>
           <StyledText style={styles.topTag} variant="c1-m">
-            Expires on 3 Dec, 03:00 AM
+            {topTagTitle}
           </StyledText>
         </View>
       </View>

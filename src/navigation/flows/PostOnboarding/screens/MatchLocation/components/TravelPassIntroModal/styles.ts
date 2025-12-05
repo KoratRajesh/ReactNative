@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   insideWrap: {
     flex: 1,
     gap: dimensions[3],
-    paddingTop: 100,
+    paddingTop: 98,
   },
   progressInfoText: {
     alignItems: 'center',

@@ -7,7 +7,7 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
   useFetchInitData,
@@ -70,7 +70,7 @@ const Header = () => {
 
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const travelPassIntroShown =
-    !!initData?.userAppConfig?.travelPassIntroCardShown;
+    initData?.userAppConfig?.travelPassIntroCardShown ?? true;
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -205,7 +205,7 @@ const Header = () => {
                 color={colors.primary.yaleBlue}
                 size={dimensions[5]}
               />
-              <Show when={travelPassIntroShown}>
+              <Show when={!travelPassIntroShown}>
                 <View style={{ position: 'absolute', right: -5, top: 0 }}>
                   <RedDot />
                 </View>

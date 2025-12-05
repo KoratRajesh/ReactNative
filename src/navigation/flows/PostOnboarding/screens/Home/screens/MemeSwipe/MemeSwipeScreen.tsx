@@ -10,6 +10,7 @@ import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   ContentContainer,
+  CurrentLocationModal,
   Header,
   InsightTooltip,
   MemeCreatorInfoBottomSheet,
@@ -530,6 +531,12 @@ const MemeSwipeScreen = () => {
     otherUserId: selectedUserId,
   });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
+  const [showCurrentLocationModal, setShowCurrentLocationModal] =
+    useState(false);
+
+  useEffect(() => {
+    setShowCurrentLocationModal(false);
+  }, []);
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -994,6 +1001,19 @@ const MemeSwipeScreen = () => {
         visible={showTwoXMemeModal}
       >
         <TwoxProfilesActivatedModal
+          onDismiss={() => {
+            setShowTwoXMemeModal(false);
+            processNextIntervention();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showCurrentLocationModal}
+      >
+        <CurrentLocationModal
           onDismiss={() => {
             setShowTwoXMemeModal(false);
             processNextIntervention();

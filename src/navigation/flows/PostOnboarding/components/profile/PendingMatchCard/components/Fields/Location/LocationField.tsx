@@ -46,6 +46,10 @@ const LocationField = ({
     matchLocationBottomSheetRef.current?.present();
   };
 
+  const onPressTryTravelPass = () => {
+    console.log('onPressTryTravelPass');
+  };
+
   return (
     <>
       <View style={[styles.wrapper, backgroundStyles]}>
@@ -140,12 +144,13 @@ const LocationField = ({
           <StyledText style={{ textAlign: 'center' }}>
             {`Nihal’s using Travel pass in Delhi. Lives in Bengaluru, IN`}
           </StyledText>
-          <View
+          <Pressable
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: 6,
             }}
+            onPress={onPressTryTravelPass}
           >
             <StyledText style={styles.tryTravelPass}>
               Try Travel pass
@@ -155,7 +160,7 @@ const LocationField = ({
               size={14}
               strokeWidth={2.2}
             />
-          </View>
+          </Pressable>
         </View>
       </BottomSheet>
     </>

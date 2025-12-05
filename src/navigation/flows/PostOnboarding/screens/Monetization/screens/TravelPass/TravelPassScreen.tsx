@@ -386,18 +386,9 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (purchaseProducts) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
-      console.log('====>>>', uniqueSkus);
       getProducts({ skus: uniqueSkus.consumable });
     }
   }, [purchaseProducts]);
-
-  // useEffect(() => {
-  //   if (userData?.pauseStatus) {
-  //     setShowPauseModal(true);
-  //   } else {
-  //     setShowPauseModal(false);
-  //   }
-  // }, [userData?.pauseStatus]);
 
   const onPressBuyButton = async () => {
     // callBuyButtonEvent();
@@ -448,7 +439,6 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts?.productDetails]);
 
   useEffect(() => {
-    console.log('=====>>>>', selectedBasePlan);
     if (selectedBasePlan === undefined && baseplans.length > 0) {
       setSelectedBasePlan(baseplans[0]);
     }
@@ -480,15 +470,10 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           // isOfferActive={
           //   item.groupType === 'SUBSCRIPTION' ? isOfferActive : undefined
           // }
-          // setButtonLabel={(plan, label) => {
-          // onSelectPlan(
-          //   plan,
-          //   label,
-          //   skus.filter(
-          //     (item) => item?.basePlanIdentifier === plan?.basePlanIdentifier
-          //   )[0]
-          // );
-          // }}
+          setButtonLabel={(plan, label) => {
+            setSelectedBasePlan(plan);
+            console.log(label);
+          }}
         />
         <Show when={item.discountPercentage > 0}>
           <View style={styles.saveWrapper}>
@@ -500,6 +485,17 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   });
 
   const selectedplanHeaderImage = selectedBasePlan?.itemDescUrl ?? '';
+  const currentPlan: SelectedPlan | undefined = useMemo(() => {
+    if (!selectedBasePlan) return undefined;
+    return {
+      id: selectedBasePlan.basePlanIdentifier,
+      isDisabled: selectedBasePlan.isDisabled ?? false,
+      label: selectedBasePlan.label ?? '',
+      price: selectedBasePlan.price,
+      productDetails: selectedBasePlan,
+      validityType: selectedBasePlan.validityType ?? '',
+    };
+  }, [selectedBasePlan]);
 
   return (
     <ScreenFrame
@@ -651,11 +647,11 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
         />
       </Modal>
 
-      {selectedBasePlan ? (
+      {selectedBasePlan && currentPlan ? (
         <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
-            currentPlan={selectedBasePlan}
+            currentPlan={currentPlan}
             onClose={closeTermsOfUseModal}
           />
         </Modal>

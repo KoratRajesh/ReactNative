@@ -28,6 +28,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingTop: dimensions[11],
   },
+  matchLocation: {
+    aspectRatio: 1,
+    height: dimensions[9],
+  },
   matchLocationImage: {
     aspectRatio: 0.72,
     height: 112,
@@ -109,6 +113,15 @@ const styles = StyleSheet.create({
     height: '51%',
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[12],
+  },
+  travelPassinfoWrap: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.lg,
+    gap: dimensions[6],
+    marginHorizontal: dimensions[5],
+    marginTop: dimensions[3],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[5],
   },
   wrapper: {
     flex: 1,
