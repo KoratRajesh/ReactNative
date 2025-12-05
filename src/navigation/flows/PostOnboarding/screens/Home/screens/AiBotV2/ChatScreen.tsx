@@ -550,6 +550,10 @@ const ChatScreen = () => {
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
+        if (selectedLanguageRef.current) {
+          setIsLanguageSelectionModalVisible(true);
+          return;
+        }
         navigation.navigate('CallScreen', {
           selectedAgentIndex: selectedAgentIndex,
         });
@@ -583,6 +587,7 @@ const ChatScreen = () => {
     }
     if (selectedLanguageRef.current) {
       setIsLanguageSelectionModalVisible(true);
+      return;
     }
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
