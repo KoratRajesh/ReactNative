@@ -62,6 +62,12 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     lineHeight: 14,
   },
+  infoInsideWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  infoText: { color: colors.typography.vampireBlack },
   infoWrapper: { flex: 1, gap: 4 },
   innerWrapper: {
     alignSelf: 'center',
@@ -89,6 +95,16 @@ const styles = StyleSheet.create({
   titleText: {
     color: colors.typography.vampireBlack,
     flex: 1,
+  },
+  updated: {
+    color: colors.greenShades.gShadesGreen_4,
+  },
+  updatedWrap: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: borderRadii.full,
+    borderWidth: 0.8,
+    padding: 4,
   },
   wrapper: {
     flex: 1,

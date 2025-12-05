@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { BaseButton, Radio, StyledText } from '@components';
+import { PrimaryButton, Radio, StyledText } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
@@ -23,6 +23,8 @@ const MoreSectionSheet = ({
   isLoading,
   initialData,
   title,
+  subtitle,
+  icon,
 }: Props) => {
   const [selectedItem, setSelectedItem] = useState(initialData ?? '');
   const { data: optionsMap = {} } = useFetchInitData({
@@ -53,19 +55,28 @@ const MoreSectionSheet = ({
   };
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.header} variant="h3">
-        {title ? title : titleMap[field] ?? ''}
-      </StyledText>
+      <View style={styles.headerWrapper}>
+        {icon}
+        <StyledText style={styles.header} variant="h3">
+          {title ? title : titleMap[field] ?? ''}
+        </StyledText>
+        {subtitle ? (
+          <StyledText style={styles.subtitle} variant="b2-m">
+            {subtitle}
+          </StyledText>
+        ) : null}
+      </View>
       <FlatList
         contentContainerStyle={styles.listWrapper}
         data={optionsMap[field] ?? []}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
       />
-      <BaseButton
+      <PrimaryButton
         isDisabled={!selectedItem || isLoading}
         isLoading={isLoading}
         label="Save"
+        size="lg"
         onPress={() => onPress(selectedItem)}
       />
     </View>

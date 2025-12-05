@@ -26,6 +26,7 @@ import {
 import {
   InterventionQueryData,
   LocalIntervention,
+  SchmoozedYouFilterFieldFlags,
   useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
@@ -38,6 +39,7 @@ import {
   useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
+  useUserDetailsMutation,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
@@ -67,6 +69,8 @@ import styles from './styles';
 import { useOfferinterventionHandler } from './hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
+import FastImage from '@d11/react-native-fast-image';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -781,6 +785,66 @@ const MemeSwipeScreen = () => {
   }, [shortcutTabVisible, showInsightIntroduction]);
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
+  const religiousBeliefSheetRef = useRef<BottomSheetRef>(null);
+  const { data: religiousBelief = '' } = useUserDetailsQuery({
+    select: (data) => data.religiousBelief,
+  });
+  const { data: profileCreatedAt } = useUserDetailsQuery({
+    select: (data) => data.profileCreatedAt,
+  });
+  const shouldShowReligiousBelief = useMemo(() => {
+    if (
+      religiousBelief.length > 0 ||
+      appconfig?.userAppConfig?.shownReligiousBelief
+    ) {
+      return false;
+    }
+    if (!profileCreatedAt) return false;
+    const createdTimestamp = Date.parse(profileCreatedAt);
+    if (isNaN(createdTimestamp)) return false;
+    // Profile created before Dec 5, 2025 UTC
+    return createdTimestamp <= Date.UTC(2025, 11, 5);
+  }, [
+    religiousBelief,
+    profileCreatedAt,
+    appconfig?.userAppConfig?.shownReligiousBelief,
+  ]);
+
+  useEffect(() => {
+    if (shouldShowReligiousBelief) {
+      religiousBeliefSheetRef.current?.present();
+      initData({ shownReligiousBelief: true });
+    }
+  }, [shouldShowReligiousBelief, initData]);
+
+  const { mutateAsync, isLoading: isReligiousBeliefLoading } =
+    useUserDetailsMutation({
+      onSuccess: () => {
+        religiousBeliefSheetRef.current?.dismiss();
+        updateQueryData();
+      },
+      onError: () => {
+        Toast.show({
+          text1: 'Failed to save religious beliefs. Please try again later.',
+          type: 'warningToast',
+        });
+      },
+    });
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isReligiousBeliefChange: true,
+        };
+      }
+    );
+  };
+  const onSaveBelief = (label: string) => {
+    mutateAsync({ religiousBelief: label });
+  };
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <ScreenFrame>
@@ -1000,6 +1064,23 @@ const MemeSwipeScreen = () => {
           }}
         />
       </Modal>
+      <BottomSheet ref={religiousBeliefSheetRef} name="religionSheet">
+        <MoreSectionSheet
+          field="Religion"
+          initialData={religiousBelief}
+          isLoading={isReligiousBeliefLoading}
+          subtitle="We’ve update the list of Religious beliefs, add yours"
+          title="My Religious Belief"
+          icon={
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/user-profile/religious-beliefs.webp')}
+              style={styles.religiousBeliefs}
+            />
+          }
+          onPress={onSaveBelief}
+        />
+      </BottomSheet>
     </MemeShareSheetProvider>
   );
 };

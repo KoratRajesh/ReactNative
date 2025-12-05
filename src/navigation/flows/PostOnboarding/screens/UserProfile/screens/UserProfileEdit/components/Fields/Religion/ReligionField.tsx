@@ -84,10 +84,12 @@ const ReligionField = ({ onSave }, ref) => {
 
   useImperativeHandle(ref, () => ({ onAddField: openBottomSheet }));
 
+  const showUpdated = religiousBelief.length < 1;
   return (
     <>
       <BasicDetailsTile
         field={field}
+        showUpdated={showUpdated}
         value={religiousBelief}
         onPress={onPressTile}
       />
