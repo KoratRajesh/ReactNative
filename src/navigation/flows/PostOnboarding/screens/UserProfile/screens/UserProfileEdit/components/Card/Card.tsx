@@ -153,6 +153,14 @@ const Card = forwardRef<EditCardRef, Props>(
 
     const onPressFreeCompliments = useCallback(() => {
       AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Complete Profile Nudge Clicked',
+        properties: {
+          user_type,
+          prev_belief,
+        },
+      });
+      AnalyticsManager.logEvent({
         eventType: EventEnum.CompleteProfilePrompt,
         eventName: 'Appeared',
         properties: {
