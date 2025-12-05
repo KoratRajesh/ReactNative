@@ -785,30 +785,33 @@ const MemeSwipeScreen = () => {
   }, [shortcutTabVisible, showInsightIntroduction]);
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
 
+  // Religious Belief Logic
   const religiousBeliefSheetRef = useRef<BottomSheetRef>(null);
-  const { data: religiousBelief = '' } = useUserDetailsQuery({
+  const { data: religiousBelief } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
   });
   const { data: profileCreatedAt } = useUserDetailsQuery({
     select: (data) => data.profileCreatedAt,
   });
   const shouldShowReligiousBelief = useMemo(() => {
-    if (
-      religiousBelief.length > 0 ||
-      appconfig?.userAppConfig?.shownReligiousBelief
-    ) {
-      return false;
-    }
+    if (!appconfig) return false;
+    // Don't show if already shown before
+    if (appconfig?.userAppConfig?.shownReligiousBelief ?? false) return false;
+    // Check if profile was created before Dec 5, 2025 UTC
     if (!profileCreatedAt) return false;
     const createdTimestamp = Date.parse(profileCreatedAt);
     if (isNaN(createdTimestamp)) return false;
-    // Profile created before Dec 5, 2025 UTC
-    return createdTimestamp <= Date.UTC(2025, 11, 5);
-  }, [
-    religiousBelief,
-    profileCreatedAt,
-    appconfig?.userAppConfig?.shownReligiousBelief,
-  ]);
+    const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
+    if (!isCreatedBeforeDec5) return false;
+
+    // Show modal if:
+    // 1. religiousBelief is not set (empty or null)
+    // 2. OR religiousBelief is "Atheist" or "Agnostic"
+    const isNotSet = !religiousBelief || religiousBelief.length === 0;
+    const isAtheistOrAgnostic =
+      religiousBelief === 'Atheist' || religiousBelief === 'Agnostic';
+    return isNotSet || isAtheistOrAgnostic;
+  }, [appconfig, profileCreatedAt, religiousBelief]);
 
   useEffect(() => {
     if (shouldShowReligiousBelief) {
