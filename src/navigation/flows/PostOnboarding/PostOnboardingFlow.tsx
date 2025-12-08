@@ -159,7 +159,10 @@ import {
   useUpdateSchmoozedYouMatches,
 } from './utils';
 
-import { FetchFlowProductsResponse } from '@api/v1/products/types';
+import {
+  AvailableItems,
+  FetchFlowProductsResponse,
+} from '@api/v1/products/types';
 import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
@@ -190,6 +193,7 @@ import messaging, {
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
@@ -198,6 +202,7 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
+import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
@@ -2570,7 +2575,7 @@ const PostOnboardingFlow = () => {
       configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
-    const maxCount = configData.freeComplimentScreenMaxView ?? 0;
+    const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
     if (shownDate !== todayDateString && maxCount > shownCount) {
       const freeCompCard: MemeSwipeableItem = {
         id: -16,
@@ -3044,7 +3049,7 @@ const PostOnboardingFlow = () => {
     ]
   );
 
-  const timeout = useRef<number | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     const processChatrooms = async (event: DatabaseChangeEvent | null) => {
       try {
