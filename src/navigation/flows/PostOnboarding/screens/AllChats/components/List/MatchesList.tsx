@@ -13,6 +13,7 @@ import {
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
+import { ActivityIndicator, View } from 'react-native';
 import TileList from '../TileList';
 import type { Props } from './types';
 
@@ -123,7 +124,13 @@ const MatchesList = ({ onTilePress }: Props) => {
     if (!hasMore || isFetching) return;
     fetchChatrooms();
   };
-  console.log('>>chatrooms', chatrooms);
+  if (!chatrooms?.length && isFetching) {
+    return (
+      <View style={{ flex: 1, alingItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
   return (
     <TileList
       data={chatrooms}

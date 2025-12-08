@@ -83,13 +83,86 @@ export const deleteChatroomFromSQLite = async (
   }
 };
 
-export const getMatchesChatroomsFromSQLite = async (
-  db: SQLite.SQLiteDatabase
+// Get filtered MATCH type chatrooms with all filtering logic in SQL
+// Filters out: expired+dismissed+no message, filterId in userIds, invisible, deleted, closed
+// Only includes: hasMessage OR msLeft > 0
+export const getFilteredMatchChatroomsFromSQLite = async (
+  db: SQLite.SQLiteDatabase,
+  userId: number,
+  filterId: number,
+  msInTwoDays: number
 ): Promise<DBChatroom[]> => {
   try {
+    const currentTime = Date.now();
     const result = await db.getAllAsync<DBChatroom>(
-      'SELECT * FROM chatrooms WHERE type IN (?, ?, ?, ?) AND isArchived = 0 AND isDeleted = 0 ORDER BY lastMessageTime DESC',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS']
+      `SELECT * FROM chatrooms 
+       WHERE type = ? 
+         AND isArchived = 0 
+         AND isDeleted = 0
+         -- Exclude expired + dismissed + no message
+         AND NOT (
+           (
+             COALESCE(
+               CAST(json_extract(chatroom, '$.expireAfter') AS INTEGER),
+               CAST(json_extract(chatroom, '$.createdOn') AS INTEGER) + ?
+             ) < ?
+           )
+           AND (lastMessageDetails IS NULL OR lastMessageDetails = '')
+           AND (
+             json_extract(chatroom, '$.dismissedUserIds') IS NOT NULL
+             AND json_array_length(json_extract(chatroom, '$.dismissedUserIds')) > 0
+             AND (
+               SELECT COUNT(*) FROM json_each(json_extract(chatroom, '$.dismissedUserIds'))
+               WHERE CAST(value AS INTEGER) = ?
+             ) > 0
+           )
+         )
+         -- Exclude filterId in userIds
+         AND (
+           json_extract(chatroom, '$.userIds') IS NULL
+           OR json_array_length(json_extract(chatroom, '$.userIds')) = 0
+           OR (
+             SELECT COUNT(*) FROM json_each(json_extract(chatroom, '$.userIds'))
+             WHERE CAST(value AS INTEGER) = ?
+           ) = 0
+         )
+         -- Exclude invisible
+         AND (
+           json_extract(chatroom, '$.invisibleToUserIds') IS NULL
+           OR json_array_length(json_extract(chatroom, '$.invisibleToUserIds')) = 0
+         )
+         -- Exclude deleted (from JSON)
+         AND (
+           json_extract(chatroom, '$.isDeleted') IS NULL
+           OR json_extract(chatroom, '$.isDeleted') = 0
+           OR json_extract(chatroom, '$.isDeleted') = 'false'
+         )
+         -- Exclude closed
+         AND (
+           json_extract(chatroom, '$.isClosed') IS NULL
+           OR json_extract(chatroom, '$.isClosed') = 0
+           OR json_extract(chatroom, '$.isClosed') = 'false'
+         )
+         -- Must have message OR msLeft > 0
+         AND (
+           (lastMessageDetails IS NOT NULL AND lastMessageDetails != '')
+           OR (
+             COALESCE(
+               CAST(json_extract(chatroom, '$.expireAfter') AS INTEGER),
+               CAST(json_extract(chatroom, '$.createdOn') AS INTEGER) + ?
+             ) > ?
+           )
+         )
+       ORDER BY lastMessageTime DESC`,
+      [
+        'MATCH',
+        msInTwoDays,
+        currentTime,
+        userId,
+        filterId,
+        msInTwoDays,
+        currentTime,
+      ]
     );
     return result.map((row) => ({
       chatroomId: row.chatroomId,
@@ -102,44 +175,53 @@ export const getMatchesChatroomsFromSQLite = async (
       isEmpty: row.isEmpty === true,
     }));
   } catch (error) {
-    console.error('Error getting matches chatrooms from SQLite:', error);
+    console.error('Error getting filtered match chatrooms from SQLite:', error);
     throw error;
   }
 };
 
-// Get MATCH type chatrooms specifically for MatchesTab
-export const getMatchChatroomsFromSQLite = async (
-  db: SQLite.SQLiteDatabase
+// Get filtered empty new matches chatrooms with filtering logic in SQL
+// Filters out: expired + dismissed
+export const getFilteredEmptyNewMatchesChatroomsFromSQLite = async (
+  db: SQLite.SQLiteDatabase,
+  userId: number,
+  msInTwoDays: number
 ): Promise<DBChatroom[]> => {
   try {
+    const currentTime = Date.now();
     const result = await db.getAllAsync<DBChatroom>(
-      'SELECT * FROM chatrooms WHERE type = ? AND isArchived = 0 AND isDeleted = 0 ORDER BY lastMessageTime DESC',
-      ['MATCH']
-    );
-    return result.map((row) => ({
-      chatroomId: row.chatroomId,
-      chatroom: row.chatroom,
-      lastMessageTime: row.lastMessageTime,
-      type: row.type,
-      isArchived: row.isArchived === true,
-      lastMessageDetails: row.lastMessageDetails,
-      isDeleted: row.isDeleted === true,
-      isEmpty: row.isEmpty === true,
-    }));
-  } catch (error) {
-    console.error('Error getting match chatrooms from SQLite:', error);
-    throw error;
-  }
-};
-
-// Get empty new matches chatrooms for NewMatchesSection
-export const getEmptyNewMatchesChatroomsFromSQLite = async (
-  db: SQLite.SQLiteDatabase
-): Promise<DBChatroom[]> => {
-  try {
-    const result = await db.getAllAsync<DBChatroom>(
-      'SELECT * FROM chatrooms WHERE type IN (?, ?, ?, ?) AND isEmpty = 1 AND isArchived = 0 AND isDeleted = 0 ORDER BY lastMessageTime DESC',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS']
+      `SELECT * FROM chatrooms 
+       WHERE type IN (?, ?, ?, ?) 
+         AND isEmpty = 1 
+         AND isArchived = 0 
+         AND isDeleted = 0
+         -- Exclude expired + dismissed
+         AND NOT (
+           (
+             COALESCE(
+               CAST(json_extract(chatroom, '$.expireAfter') AS INTEGER),
+               CAST(json_extract(chatroom, '$.createdOn') AS INTEGER) + ?
+             ) < ?
+           )
+           AND (
+             json_extract(chatroom, '$.dismissedUserIds') IS NOT NULL
+             AND json_array_length(json_extract(chatroom, '$.dismissedUserIds')) > 0
+             AND (
+               SELECT COUNT(*) FROM json_each(json_extract(chatroom, '$.dismissedUserIds'))
+               WHERE CAST(value AS INTEGER) = ?
+             ) > 0
+           )
+         )
+       ORDER BY lastMessageTime DESC`,
+      [
+        'OUTREACH',
+        'EXTERNAL',
+        'MATCH',
+        'REWARDS',
+        msInTwoDays,
+        currentTime,
+        userId,
+      ]
     );
     return result.map((row) => ({
       chatroomId: row.chatroomId,
@@ -153,7 +235,7 @@ export const getEmptyNewMatchesChatroomsFromSQLite = async (
     }));
   } catch (error) {
     console.error(
-      'Error getting empty new matches chatrooms from SQLite:',
+      'Error getting filtered empty new matches chatrooms from SQLite:',
       error
     );
     throw error;
@@ -306,6 +388,74 @@ export const getArchivedChatroomsFromSQLite = async (
   }
 };
 
+// Get filtered archived chatrooms with filtering logic in SQL
+// For MATCH type: excludes expired + dismissed + no last message
+export const getFilteredArchivedChatroomsFromSQLite = async (
+  db: SQLite.SQLiteDatabase,
+  userId: number,
+  msInTwoDays: number
+): Promise<DBChatroom[]> => {
+  try {
+    const currentTime = Date.now();
+    const result = await db.getAllAsync<DBChatroom>(
+      `SELECT * FROM chatrooms
+       WHERE type IN (?, ?, ?, ?, ?) 
+         AND isArchived = 1 
+         AND isDeleted = 0
+         -- For MATCH type: exclude expired + dismissed + no last message
+         AND (
+           type != ?
+           OR NOT (
+             (
+               COALESCE(
+                 CAST(json_extract(chatroom, '$.expireAfter') AS INTEGER),
+                 CAST(json_extract(chatroom, '$.createdOn') AS INTEGER) + ?
+               ) < ?
+             )
+             AND (lastMessageDetails IS NULL OR lastMessageDetails = '')
+             AND (
+               json_extract(chatroom, '$.dismissedUserIds') IS NOT NULL
+               AND json_array_length(json_extract(chatroom, '$.dismissedUserIds')) > 0
+               AND (
+                 SELECT COUNT(*) FROM json_each(json_extract(chatroom, '$.dismissedUserIds'))
+                 WHERE CAST(value AS INTEGER) = ?
+               ) > 0
+             )
+           )
+         )
+       ORDER BY lastMessageTime DESC`,
+      [
+        'OUTREACH',
+        'EXTERNAL',
+        'MATCH',
+        'FRIEND',
+        'REWARDS',
+        'MATCH',
+        msInTwoDays,
+        currentTime,
+        userId,
+      ]
+    );
+
+    return result.map((row) => ({
+      chatroomId: row.chatroomId,
+      chatroom: row.chatroom,
+      lastMessageTime: row.lastMessageTime,
+      type: row.type,
+      isArchived: row.isArchived === true,
+      lastMessageDetails: row.lastMessageDetails,
+      isDeleted: row.isDeleted === true,
+      isEmpty: row.isEmpty === true,
+    }));
+  } catch (error) {
+    console.error(
+      'Error getting filtered archived chatrooms from SQLite:',
+      error
+    );
+    throw error;
+  }
+};
+
 export const getChatroomsWithListener = async (
   db: SQLite.SQLiteDatabase,
   types: string[],
@@ -402,6 +552,86 @@ export const getMatchAndFriendChatroomsFromSQLite = async (
       'Error getting match and friend chatrooms from SQLite:',
       error
     );
+    throw error;
+  }
+};
+
+// Optimized function to calculate hasMatches and hasOutreach booleans directly in SQL
+// without fetching all chatrooms
+export const calculateMatchesBooleansFromSQLite = async (
+  db: SQLite.SQLiteDatabase,
+  userId: number,
+  msInTwoDays: number
+): Promise<{ hasMatches: boolean; hasOutreach: boolean }> => {
+  try {
+    const currentTime = Date.now();
+
+    // Check for hasOutreach - select 1 row if exists, LIMIT 1 stops at first match
+    const outreachResult = await db.getFirstAsync<{ found: number }>(
+      `SELECT 1 as found FROM chatrooms 
+       WHERE type = ? AND isArchived = 0 AND isDeleted = 0 
+       LIMIT 1`,
+      ['OUTREACH']
+    );
+    const hasOutreach = outreachResult !== null;
+
+    // Check for hasMatches - more complex logic
+    // For MATCH type: return true if NOT (expired AND dismissed AND no last message)
+    // For REWARDS or EXTERNAL: return true
+    const matchesResult = await db.getFirstAsync<{ found: number }>(
+      `SELECT 1 as found FROM chatrooms 
+       WHERE type IN (?, ?, ?) 
+         AND isArchived = 0 
+         AND isDeleted = 0
+         AND (
+           -- REWARDS or EXTERNAL types always count
+           type IN (?, ?)
+           OR
+           -- MATCH type: count if NOT (expired AND dismissed AND no last message)
+           (
+             type = ?
+             AND NOT (
+               -- Expired: expireAfter or (createdOn + MS_IN_TWO_DAYS) < currentTime
+               (
+                 COALESCE(
+                   CAST(json_extract(chatroom, '$.expireAfter') AS INTEGER),
+                   CAST(json_extract(chatroom, '$.createdOn') AS INTEGER) + ?
+                 ) < ?
+               )
+               AND
+               -- Dismissed: userId in dismissedUserIds array
+               (
+                 json_extract(chatroom, '$.dismissedUserIds') IS NOT NULL
+                 AND json_array_length(json_extract(chatroom, '$.dismissedUserIds')) > 0
+                 AND (
+                   SELECT COUNT(*) FROM json_each(json_extract(chatroom, '$.dismissedUserIds'))
+                   WHERE CAST(value AS INTEGER) = ?
+                 ) > 0
+               )
+               AND
+               -- No last message: lastMessageDetails is NULL or empty
+               (lastMessageDetails IS NULL OR lastMessageDetails = '')
+             )
+           )
+         )
+       LIMIT 1`,
+      [
+        'MATCH',
+        'REWARDS',
+        'EXTERNAL',
+        'REWARDS',
+        'EXTERNAL',
+        'MATCH',
+        msInTwoDays,
+        currentTime,
+        userId,
+      ]
+    );
+    const hasMatches = matchesResult !== null;
+
+    return { hasMatches, hasOutreach };
+  } catch (error) {
+    console.error('Error calculating matches booleans from SQLite:', error);
     throw error;
   }
 };

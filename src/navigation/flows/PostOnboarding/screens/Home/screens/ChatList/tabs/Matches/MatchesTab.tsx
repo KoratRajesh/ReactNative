@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BotIcon,
   BottomModal,
@@ -6,11 +5,31 @@ import {
   Show,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import {
-  ConversationsSection,
-  MatchesEmptyStates,
-  NewMatchesSection,
-} from './components';
+  calculateMatchesBooleansFromSQLite,
+  getFilteredMatchChatroomsFromSQLite,
+} from '@db';
+import { borderRadii, colors, constants, dimensions } from '@foundation';
+import { useAppAssets, useChatListQuery, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  LOTTIE_URI,
+  SHOW_LANGUAGE_SELECTION_KEY,
+} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   FlatList,
   RefreshControl,
@@ -19,40 +38,17 @@ import {
   View,
 } from 'react-native';
 import {
-  LOTTIE_URI,
-  SHOW_LANGUAGE_SELECTION_KEY,
-} from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { borderRadii, colors, constants, dimensions } from '@foundation';
-import {
-  sortChatRoomList,
-  useAppAssets,
-  useChatListQuery,
-  useUserDetailsQuery,
-} from '@hooks';
+  ConversationsSection,
+  MatchesEmptyStates,
+  NewMatchesSection,
+} from './components';
+
+import { ChatRoom } from '@types';
+import { emitDeepLink } from '@utils/deepLinkingUtils';
 
 import AnimatedLottieView from 'lottie-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ChatRoom } from '@types';
-import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
-import { emitDeepLink } from '@utils/deepLinkingUtils';
 import styles from './styles';
-import {
-  getMatchesChatroomsFromSQLite,
-  getMatchChatroomsFromSQLite,
-} from '@db';
-import {
-  DatabaseChangeEvent,
-  addDatabaseChangeListener,
-  useSQLiteContext,
-} from 'expo-sqlite';
+import type { Props } from './types';
 
 const MatchesTab = ({
   maxVisibleConversations,
@@ -83,33 +79,7 @@ const MatchesTab = ({
   });
 
   const db = useSQLiteContext();
-  const calculateHasMatches = useCallback(
-    (list) => {
-      if (!list) return;
-      if (list.length === 0) return;
-
-      const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
-      const hasMatches = list.some((chatroom) => {
-        if (chatroom.type === 'MATCH') {
-          const msLeft =
-            (chatroom?.expireAfter ??
-              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-            Date.now();
-          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-          const hasLastMessage = !!chatroom?.lastMessageDetails;
-          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-          return true;
-        }
-        return chatroom.type === 'REWARDS' || chatroom.type === 'EXTERNAL';
-      });
-      setChatRoomBooleans({
-        hasMatches,
-        hasOutreach,
-      });
-    },
-    [userId]
-  );
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const getMatchChatrooms = async (event: DatabaseChangeEvent | null) => {
@@ -118,8 +88,12 @@ const MatchesTab = ({
           clearTimeout(timeoutRef.current);
         }
         timeoutRef.current = setTimeout(async () => {
-          const matchesChatrooms = await getMatchesChatroomsFromSQLite(db);
-          calculateHasMatches(matchesChatrooms);
+          const booleans = await calculateMatchesBooleansFromSQLite(
+            db,
+            userId,
+            constants.MS_IN_TWO_DAYS
+          );
+          setChatRoomBooleans(booleans);
         }, 100);
       }
     };
@@ -133,7 +107,7 @@ const MatchesTab = ({
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [calculateHasMatches, db]);
+  }, [db, userId]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -213,7 +187,7 @@ const ChatRoomSheet = React.memo(
     });
     const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
     const db = useSQLiteContext();
-    const timeoutRef = useRef<number | null>(null);
+    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
       const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
@@ -223,28 +197,15 @@ const ChatRoomSheet = React.memo(
               clearTimeout(timeoutRef.current);
             }
             timeoutRef.current = setTimeout(async () => {
-              const matchChatrooms = await getMatchChatroomsFromSQLite(db);
-              const filteredChatrooms = sortChatRoomList(
-                matchChatrooms
-                  .map((m) => JSON.parse(m.chatroom as string))
-                  .filter((chatroom) => {
-                    const msLeft =
-                      (chatroom?.expireAfter ??
-                        (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                      Date.now();
-                    const isDismissed =
-                      chatroom.dismissedUserIds?.includes(userId);
-                    const hasMessage = !!chatroom?.lastMessageDetails;
-                    if (msLeft < 0 && !hasMessage && isDismissed) return false;
-                    return (
-                      !chatroom.userIds?.includes(filterId) &&
-                      !chatroom?.invisibleToUserIds?.length &&
-                      !chatroom?.isDeleted &&
-                      !chatroom?.isClosed &&
-                      (hasMessage || msLeft > 0)
-                    );
-                  }) as ChatRoom[]
+              const matchChatrooms = await getFilteredMatchChatroomsFromSQLite(
+                db,
+                userId,
+                filterId,
+                constants.MS_IN_TWO_DAYS
               );
+              const filteredChatrooms = matchChatrooms.map((m) =>
+                JSON.parse(m.chatroom as string)
+              ) as ChatRoom[];
               setChatrooms(filteredChatrooms);
             }, 100);
           }

@@ -10,6 +10,7 @@ import {
   useSQLiteContext,
 } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import type { Props } from './types';
 
 const FriendsList = ({ onTilePress }: Props) => {
@@ -125,6 +126,13 @@ const FriendsList = ({ onTilePress }: Props) => {
     };
     fetchNextPage();
   }, [PAGE_SIZE, db, hasMore, isFetching, page, searchTerm]);
+  if (!chatrooms?.length && isFetching) {
+    return (
+      <View style={{ flex: 1, alingItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
   return (
     <TileList
       data={chatrooms}

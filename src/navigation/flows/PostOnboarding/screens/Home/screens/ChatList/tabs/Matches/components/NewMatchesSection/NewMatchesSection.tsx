@@ -1,4 +1,3 @@
-import { Modal, Pressable, View } from 'react-native';
 import { BotIcon, CrossIcon, Show, StyledText } from '@components';
 import {
   sortChatRoomList,
@@ -7,6 +6,11 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -14,32 +18,28 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  useFocusEffect,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { Modal, Pressable, View } from 'react-native';
 
-import type { ChatListScreenNavigationProp } from '../../../../types';
+import Tip from '@components/oasis/Tooltip/Tip';
+import FastImage from '@d11/react-native-fast-image';
+import { getFilteredEmptyNewMatchesChatroomsFromSQLite } from '@db';
+import { colors, constants } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ChatRoom } from '@types';
-import EmptyNewMatchTile from '../EmptyNewMatchTile';
-import { FlatList } from 'react-native-gesture-handler';
-import MatchTimerModal from '../MatchTimerModal';
-import NewMatchTile from '../NewMatchTile';
-import styles from './styles';
+import { emitDeepLink } from '@utils';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import { getEmptyNewMatchesChatroomsFromSQLite } from '@db';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, constants } from '@foundation';
-import Tip from '@components/oasis/Tooltip/Tip';
-import { AskAiTooltipProps } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { FlatList } from 'react-native-gesture-handler';
+import type { ChatListScreenNavigationProp } from '../../../../types';
+import EmptyNewMatchTile from '../EmptyNewMatchTile';
+import MatchTimerModal from '../MatchTimerModal';
+import NewMatchTile from '../NewMatchTile';
 import RematchUserDeleteModal from '../RematchUserDeleteModal';
-import { emitDeepLink } from '@utils';
+import styles from './styles';
+import { AskAiTooltipProps } from './types';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -57,7 +57,7 @@ const NewMatchesSection = () => {
 
   const db = useSQLiteContext();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { active_matches, expired_matches } = useMemo(() => {
     const now = Date.now();
@@ -104,22 +104,16 @@ const NewMatchesSection = () => {
             clearTimeout(timeoutRef.current);
           }
           timeoutRef.current = setTimeout(async () => {
-            const emptyChatrooms = await getEmptyNewMatchesChatroomsFromSQLite(
-              db
-            );
+            const emptyChatrooms =
+              await getFilteredEmptyNewMatchesChatroomsFromSQLite(
+                db,
+                selfUserId,
+                constants.MS_IN_TWO_DAYS
+              );
             const filteredChatrooms = sortChatRoomList(
-              emptyChatrooms
-                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-                .filter((chatroom) => {
-                  const msLeft =
-                    (chatroom?.expireAfter ??
-                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                    Date.now();
-                  const isDismissed =
-                    chatroom.dismissedUserIds?.includes(selfUserId);
-                  if (msLeft < 0 && isDismissed) return false;
-                  return true;
-                })
+              emptyChatrooms.map(
+                (m) => JSON.parse(m.chatroom as string) as ChatRoom
+              )
             );
             setChatrooms(filteredChatrooms);
           }, 100);
