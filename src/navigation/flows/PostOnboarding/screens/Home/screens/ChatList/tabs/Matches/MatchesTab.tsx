@@ -44,7 +44,15 @@ import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+import {
+  getMatchesChatroomsFromSQLite,
+  getMatchChatroomsFromSQLite,
+} from '@db';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
 
 const MatchesTab = ({
   maxVisibleConversations,
@@ -74,8 +82,7 @@ const MatchesTab = ({
     chatRoomType: 'empty',
   });
 
-  const realm = useRealm();
-
+  const db = useSQLiteContext();
   const calculateHasMatches = useCallback(
     (list) => {
       if (!list) return;
@@ -102,22 +109,31 @@ const MatchesTab = ({
     },
     [userId]
   );
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS']
-    );
-    calculateHasMatches(filteredObjects);
-
-    filteredObjects.addListener((collection) => {
-      calculateHasMatches(collection);
-    });
-    return () => {
-      filteredObjects.removeAllListeners();
+    const getMatchChatrooms = async (event: DatabaseChangeEvent | null) => {
+      if (event == null || event?.tableName === 'chatrooms') {
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+        timeoutRef.current = setTimeout(async () => {
+          const matchesChatrooms = await getMatchesChatroomsFromSQLite(db);
+          calculateHasMatches(matchesChatrooms);
+        }, 100);
+      }
     };
-  }, [calculateHasMatches, realm]);
+
+    getMatchChatrooms(null);
+    const removeListener = addDatabaseChangeListener(getMatchChatrooms);
+
+    return () => {
+      removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [calculateHasMatches, db]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -196,61 +212,57 @@ const ChatRoomSheet = React.memo(
       select: (data) => data.other['new-contact-icon'],
     });
     const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-    const realm = useRealm();
-    useEffect(() => {
-      const messageObject = realm.objects('Chatroom');
-      const filteredObjects = messageObject.filtered(
-        'type IN $0 AND isArchived != true AND isDeleted != true',
-        ['MATCH']
-      );
+    const db = useSQLiteContext();
+    const timeoutRef = useRef<number | null>(null);
 
-      setChatrooms(
-        sortChatRoomList(
-          filteredObjects
-            .map((m) => JSON.parse(m.chatroom as string))
-            .filter((chatroom) => {
-              const msLeft =
-                (chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                Date.now();
-              const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-              const hasMessage = !!chatroom?.lastMessageDetails;
-              if (msLeft < 0 && !hasMessage && isDismissed) return false;
-              return (
-                !chatroom.userIds?.includes(filterId) &&
-                !chatroom?.invisibleToUserIds?.length &&
-                !chatroom?.isDeleted &&
-                !chatroom?.isClosed &&
-                (hasMessage || msLeft > 0)
+    useEffect(() => {
+      const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
+        try {
+          if (event == null || event?.tableName === 'chatrooms') {
+            if (timeoutRef.current) {
+              clearTimeout(timeoutRef.current);
+            }
+            timeoutRef.current = setTimeout(async () => {
+              const matchChatrooms = await getMatchChatroomsFromSQLite(db);
+              const filteredChatrooms = sortChatRoomList(
+                matchChatrooms
+                  .map((m) => JSON.parse(m.chatroom as string))
+                  .filter((chatroom) => {
+                    const msLeft =
+                      (chatroom?.expireAfter ??
+                        (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                      Date.now();
+                    const isDismissed =
+                      chatroom.dismissedUserIds?.includes(userId);
+                    const hasMessage = !!chatroom?.lastMessageDetails;
+                    if (msLeft < 0 && !hasMessage && isDismissed) return false;
+                    return (
+                      !chatroom.userIds?.includes(filterId) &&
+                      !chatroom?.invisibleToUserIds?.length &&
+                      !chatroom?.isDeleted &&
+                      !chatroom?.isClosed &&
+                      (hasMessage || msLeft > 0)
+                    );
+                  }) as ChatRoom[]
               );
-            }) as ChatRoom[]
-        )
-      );
-      filteredObjects.addListener((collection) => {
-        setChatrooms(
-          sortChatRoomList(
-            collection
-              .map((m) => JSON.parse(m.chatroom as string))
-              .filter((chatroom) => {
-                const msLeft =
-                  (chatroom?.expireAfter ??
-                    (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                  Date.now();
-                const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-                const hasMessage = !!chatroom?.lastMessageDetails;
-                if (msLeft < 0 && !hasMessage && isDismissed) return false;
-                return (
-                  !chatroom.userIds?.includes(filterId) &&
-                  !chatroom?.invisibleToUserIds?.length &&
-                  !chatroom?.isDeleted &&
-                  !chatroom?.isClosed &&
-                  (hasMessage || msLeft > 0)
-                );
-              }) as ChatRoom[]
-          )
-        );
-      });
-    }, [realm, userId]);
+              setChatrooms(filteredChatrooms);
+            }, 100);
+          }
+        } catch (error) {
+          console.error('Error updating match chatrooms:', error);
+        }
+      };
+
+      updateChatrooms(null);
+
+      const removeListener = addDatabaseChangeListener(updateChatrooms);
+      return () => {
+        removeListener.remove();
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+      };
+    }, [db, userId]);
     useEffect(() => {
       if (chatrooms.length) {
         setShowAskAiFloatingButton(true);

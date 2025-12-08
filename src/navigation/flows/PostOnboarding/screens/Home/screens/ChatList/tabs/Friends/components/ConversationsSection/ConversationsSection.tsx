@@ -1,6 +1,11 @@
 import { ForwardIcon, Show, StyledText, TextButton } from '@components';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
-import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
+import type {
+  ChatRoom,
+  DBChatroom,
+  MatchActionType,
+  UserSentMessage,
+} from '@types';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
 import {
@@ -8,10 +13,15 @@ import {
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
 
+import { getChatroomsWithListener } from '@db';
 import { dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import ErrorFallback from '../ErrorFallback';
 import InviteFriendsCard from '../InviteFriendsCard';
@@ -33,41 +43,43 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-  const realm = useRealm();
+  const db = useSQLiteContext();
+  const timeoutRef = useRef<number | null>(null);
+
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['FRIEND']
-    );
+    const setupFriendChatrooms = async (event: DatabaseChangeEvent | null) => {
+      if (event == null || event?.tableName === 'chatrooms') {
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+        timeoutRef.current = setTimeout(async () => {
+          try {
+            const { chatrooms: initialChatrooms } =
+              await getChatroomsWithListener(db, ['FRIEND'], false);
 
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-        )
-      );
-    });
+            const mapChatrooms = (dbChatrooms: DBChatroom[]) => {
+              return dbChatrooms.map((m) =>
+                JSON.parse(m.chatroom as string)
+              ) as ChatRoom[];
+            };
 
-    return () => {
-      filteredObjects.removeAllListeners();
+            setChatrooms(sortChatRoomList(mapChatrooms(initialChatrooms)));
+          } catch (error) {
+            console.error('Error setting up friend chatrooms:', error);
+          }
+        }, 100);
+      }
     };
 
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
-  }, [realm]);
+    setupFriendChatrooms(null);
+    const removeListener = addDatabaseChangeListener(setupFriendChatrooms);
+    return () => {
+      removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [db]);
 
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;

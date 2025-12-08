@@ -1,25 +1,30 @@
 import { BaseButton, SearchBar, Show, StyledText } from '@components';
+import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import { constants, dimensions } from '@foundation';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   ContactListQueryPageItem,
   sortChatRoomList,
   useShareMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { Keyboard, Modal, View } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
-import AnimatedLottieView from 'lottie-react-native';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import { ChatRoom } from '@types';
-import { FlatList } from 'react-native-gesture-handler';
-import type { Props } from './types';
-import SelectablePersonTile from '../SelectablePersonTile';
-import Toast from 'react-native-toast-message';
+import { ChatRoom, DBChatroom } from '@types';
 import { debounce } from '@utils';
-import { constants, dimensions } from '@foundation';
-import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useRealm } from '@realm/react';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, Modal, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import SelectablePersonTile from '../SelectablePersonTile';
+import styles from './styles';
+import type { Props } from './types';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -50,43 +55,61 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
     shouldHandleKeyboardEvents.value = true;
   };
 
-  const realm = useRealm();
-
+  const db = useSQLiteContext();
+  const timeout = useRef<number | null>(null);
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0  AND isArchived != true AND isDeleted != true',
-      ['MATCH', 'FRIEND']
-    );
+    const getMatchAndFriendChatrooms = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      if (event == null || event.tableName === 'chatrooms') {
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+        timeout.current = setTimeout(async () => {
+          try {
+            const dbChatrooms = await getMatchAndFriendChatroomsFromSQLite(db);
+            const filterMatchNotExpired = (chatrooms: DBChatroom[]) => {
+              return chatrooms
+                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+                .filter((chatroom) => {
+                  const isVisible =
+                    !chatroom?.invisibleToUserIds ||
+                    chatroom.invisibleToUserIds.length === 0;
+                  if (!isVisible) return false;
+                  if (chatroom?.type !== 'MATCH') return true;
+                  const msLeft =
+                    (chatroom?.expireAfter ??
+                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                    Date.now();
+                  const isDismissed = chatroom.dismissedUserIds?.includes(
+                    userId ?? 0
+                  );
+                  const hasLastMessage = !!chatroom?.lastMessageDetails;
+                  if (msLeft < 0 && !hasLastMessage && isDismissed)
+                    return false;
+                  const isActive = hasLastMessage || msLeft > 0;
+                  return isActive;
+                });
+            };
+            setChatList(sortChatRoomList(filterMatchNotExpired(dbChatrooms)));
+          } catch (error) {
+            console.error('Error fetching chatrooms:', error);
+          }
+        }, 100);
+      }
+    };
 
-    const filterMatchNotExpired = (objects) => {
-      return objects
-        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-        .filter((chatroom) => {
-          const isVisible =
-            !chatroom?.invisibleToUserIds ||
-            chatroom.invisibleToUserIds.length === 0;
-          if (!isVisible) return false;
-          if (chatroom?.type !== 'MATCH') return true;
-          const msLeft =
-            (chatroom?.expireAfter ??
-              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-            Date.now();
-          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-          const hasLastMessage = !!chatroom?.lastMessageDetails;
-          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-          const isActive = hasLastMessage || msLeft > 0;
-          return isActive;
-        });
-    };
-    setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
-    filteredObjects.addListener((collection) => {
-      setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
-    });
+    getMatchAndFriendChatrooms(null);
+    const removeListener = addDatabaseChangeListener(
+      getMatchAndFriendChatrooms
+    );
     return () => {
-      filteredObjects.removeAllListeners();
+      removeListener.remove();
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
     };
-  }, [realm, userId]);
+  }, [db, userId]);
 
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',
@@ -135,7 +158,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       contentUrl: data.shareUrl,
       memeId: data.id,
       type: 'internal',
-      chatroomList: [...selectedChatrooms.data.keys()],
+      chatroomList: [...selectedChatrooms.data.keys()].map(String),
       flow: data.flow,
     });
     Toast.show({

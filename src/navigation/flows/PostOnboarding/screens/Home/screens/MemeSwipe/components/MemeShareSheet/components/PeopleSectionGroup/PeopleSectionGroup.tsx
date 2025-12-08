@@ -16,7 +16,7 @@ import { Modal, View } from 'react-native';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
-import type { ChatRoom } from '@types';
+import type { ChatRoom, DBChatroom } from '@types';
 import CommunitySection from '../CommunitySection';
 import DMSection from '../DMSection';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
@@ -24,11 +24,17 @@ import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import reducer from './reducer';
 import styles from './styles';
-import { useRealm } from '@realm/react';
 import { constants } from '@foundation';
+import { getMatchAndFriendChatroomsFromSQLite } from '@db';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
+  const timeoutRef = useRef<number | null>(null);
 
   const { data: availableCommunities } = useJoinedCommunitiesQuery({});
   const { data: communities } = useGetCommunityInfo({
@@ -47,41 +53,60 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const realm = useRealm();
+  const db = useSQLiteContext();
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0  AND isArchived != true AND isDeleted != true',
-      ['MATCH', 'FRIEND']
+    const getMatchAndFriendChatrooms = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      if (event == null || event?.tableName === 'chatrooms') {
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+        timeoutRef.current = setTimeout(async () => {
+          try {
+            const dbChatrooms = await getMatchAndFriendChatroomsFromSQLite(db);
+            const filterMatchNotExpired = (chatrooms: DBChatroom[]) => {
+              return chatrooms
+                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+                .filter((chatroom) => {
+                  const isVisible =
+                    !chatroom?.invisibleToUserIds ||
+                    chatroom.invisibleToUserIds.length === 0;
+                  if (!isVisible) return false;
+                  if (chatroom?.type !== 'MATCH') return true;
+                  const msLeft =
+                    (chatroom?.expireAfter ??
+                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                    Date.now();
+                  const isDismissed = chatroom.dismissedUserIds?.includes(
+                    userId ?? 0
+                  );
+                  const hasLastMessage = !!chatroom?.lastMessageDetails;
+                  if (msLeft < 0 && !hasLastMessage && isDismissed)
+                    return false;
+                  const isActive = hasLastMessage || msLeft > 0;
+                  return isActive;
+                });
+            };
+            setChatList(sortChatRoomList(filterMatchNotExpired(dbChatrooms)));
+          } catch (error) {
+            console.error('Error fetching chatrooms:', error);
+          }
+        }, 100);
+      }
+    };
+
+    getMatchAndFriendChatrooms(null);
+    const removeListener = addDatabaseChangeListener(
+      getMatchAndFriendChatrooms
     );
-    const filterMatchNotExpired = (objects) => {
-      return objects
-        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-        .filter((chatroom) => {
-          const isVisible =
-            !chatroom?.invisibleToUserIds ||
-            chatroom.invisibleToUserIds.length === 0;
-          if (!isVisible) return false;
-          if (chatroom?.type !== 'MATCH') return true;
-          const msLeft =
-            (chatroom?.expireAfter ??
-              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-            Date.now();
-          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-          const hasLastMessage = !!chatroom?.lastMessageDetails;
-          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-          const isActive = hasLastMessage || msLeft > 0;
-          return isActive;
-        });
-    };
-    setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
-    filteredObjects.addListener((collection) => {
-      setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
-    });
     return () => {
-      filteredObjects.removeAllListeners();
+      removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
-  }, [realm, userId]);
+  }, [db, userId]);
 
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),

@@ -1,62 +1,82 @@
 import { View } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 
 import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
 import { useContactsPermission } from '../../../../hooks';
 
-import styles from './styles';
 import { constants, dimensions } from '@foundation';
+import styles from './styles';
 
-import type { Props } from './types';
+import { getMatchAndFriendChatroomsFromSQLite } from '@db';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useRealm } from '@realm/react';
+import { ChatRoom, DBChatroom } from '@types';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { ChatRoom } from '@types';
+import type { Props } from './types';
 
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-
+  const timeout = useRef<number | null>(null);
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0  AND isArchived != true AND isDeleted != true',
-      ['MATCH', 'FRIEND']
+    const getMatchAndFriendChatrooms = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      if (event == null || event.tableName === 'chatrooms') {
+        if (timeout.current) clearTimeout(timeout.current);
+        timeout.current = setTimeout(async () => {
+          try {
+            const dbChatrooms = await getMatchAndFriendChatroomsFromSQLite(db);
+            const filterMatchNotExpired = (chatrooms: DBChatroom[]) => {
+              return chatrooms
+                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+                .filter((chatroom) => {
+                  const isVisible =
+                    !chatroom?.invisibleToUserIds ||
+                    chatroom.invisibleToUserIds.length === 0;
+                  if (!isVisible) return false;
+                  if (chatroom?.type !== 'MATCH') return true;
+                  const msLeft =
+                    (chatroom?.expireAfter ??
+                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                    Date.now();
+                  const isDismissed = chatroom.dismissedUserIds?.includes(
+                    userId ?? 0
+                  );
+                  const hasLastMessage = !!chatroom?.lastMessageDetails;
+                  if (msLeft < 0 && !hasLastMessage && isDismissed)
+                    return false;
+                  const isActive = hasLastMessage || msLeft > 0;
+                  return isActive;
+                });
+            };
+            setChatList(sortChatRoomList(filterMatchNotExpired(dbChatrooms)));
+          } catch (error) {
+            console.error('Error fetching chatrooms:', error);
+          }
+        }, 100);
+      }
+    };
+
+    getMatchAndFriendChatrooms(null);
+    const removeListener = addDatabaseChangeListener(
+      getMatchAndFriendChatrooms
     );
-    const filterMatchNotExpired = (objects) => {
-      return objects
-        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-        .filter((chatroom) => {
-          const isVisible =
-            !chatroom?.invisibleToUserIds ||
-            chatroom.invisibleToUserIds.length === 0;
-          if (!isVisible) return false;
-          if (chatroom?.type !== 'MATCH') return true;
-          const msLeft =
-            (chatroom?.expireAfter ??
-              (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-            Date.now();
-          const isDismissed = chatroom.dismissedUserIds?.includes(userId);
-          const hasLastMessage = !!chatroom?.lastMessageDetails;
-          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
-          const isActive = hasLastMessage || msLeft > 0;
-          return isActive;
-        });
-    };
-    setChatList(sortChatRoomList(filterMatchNotExpired(filteredObjects)));
-    filteredObjects.addListener((collection) => {
-      setChatList(sortChatRoomList(filterMatchNotExpired(collection)));
-    });
     return () => {
-      filteredObjects.removeAllListeners();
+      removeListener.remove();
+      if (timeout.current) clearTimeout(timeout.current);
     };
-  }, [realm, userId]);
+  }, [db, userId]);
 
   const hasNoChats = chatList?.length === 0;
 

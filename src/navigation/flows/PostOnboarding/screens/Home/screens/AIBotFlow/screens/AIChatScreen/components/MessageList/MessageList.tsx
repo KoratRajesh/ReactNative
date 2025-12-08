@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -8,7 +7,14 @@ import {
   Show,
   StyledText,
 } from '@components';
+import {
+  useAIChatRoomDetailsQuery,
+  useAIMessageFeedbackMutation,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Message as ChatMessage, DBMessage } from '@types';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   DimensionValue,
   FlatList,
@@ -16,20 +22,19 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import {
-  useAIChatRoomDetailsQuery,
-  useAIMessageFeedbackMutation,
-} from '@hooks';
 
-import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components';
-import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
-import { Props } from './types';
+import { getMessagesByChatroomId } from '@db';
 import { colors } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
-import { useRealm } from '@realm/react';
+import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
+import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components';
+import firestore from '@react-native-firebase/firestore';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { Props } from './types';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -111,7 +116,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       },
       [messages, scrollToIndexOrOffset]
     );
-    const realm = useRealm();
     const { data: chatroom } = useAIChatRoomDetailsQuery({
       roomId: chatRoomId,
     });
@@ -119,27 +123,34 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
       false;
     const [highlightIndex, setHighlightIndex] = useState(-1);
-
+    const db = useSQLiteContext();
+    const timeout = useRef<number | null>(null);
     useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
-
-      setMessages(
-        filteredObjects.filter(
-          (a) => JSON.parse(a.chatMessage).conversationId === conversationId
-        ) as unknown as DBMessage[]
-      );
-      filteredObjects.addListener((collection) => {
-        setMessages(
-          collection.filter(
-            (a) => JSON.parse(a.chatMessage).conversationId === conversationId
-          ) as unknown as DBMessage[]
-        );
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [chatRoomId, conversationId, realm]);
+      const getMessages = async (event: DatabaseChangeEvent | null) => {
+        if (event == null || event?.tableName === 'messages') {
+          if (timeout.current) {
+            clearTimeout(timeout.current);
+          }
+          timeout.current = setTimeout(async () => {
+            const messages = await getMessagesByChatroomId(db, chatRoomId);
+            setMessages(
+              messages.filter(
+                (a) =>
+                  JSON.parse(a.chatMessage).conversationId === conversationId
+              ) as unknown as DBMessage[]
+            );
+          }, 100);
+        }
+      };
+      getMessages(null);
+      const removeListener = addDatabaseChangeListener(getMessages);
+      return () => {
+        removeListener.remove();
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+      };
+    }, [chatRoomId, conversationId, db]);
 
     const categorizeTimeDifference = useCallback((timestamp) => {
       const now = Date.now(); // Current time in milliseconds

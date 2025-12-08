@@ -12,7 +12,7 @@ import {
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { Message as ChatMessage, DBMessage, DBMessageV2 } from '@types';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { convertBase100ToHex } from '@utils';
 import {
   forwardRef,
   useCallback,
@@ -32,11 +32,12 @@ import {
 } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
+import { getMessagesByChatroomId } from '@db/sqllite';
 import { colors } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { useRealm } from '@realm/react';
+import { addDatabaseChangeListener, useSQLiteContext } from 'expo-sqlite';
 import React from 'react';
 import { PickupLineIntervention } from '../AIDatingCoach';
 import Message from '../Message';
@@ -77,52 +78,65 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
     const [highlightIndex, setHighlightIndex] = useState(-1);
-    const realm = useRealm();
+    const db = useSQLiteContext();
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const [currMessageId, setCurrMessageId] = useState('');
     const messageSnapshotCache = useRef<Map<string, any>>(new Map()); // eslint-disable-line
-    const createStableSnapshot = (realmMessages: DBMessage[]) => {
-      const newCache = new Map();
-      const snapshot = realmMessages.map((msg, index) => {
-        const current = `${msg.messageId}-${msg.updatedAt}`;
-        const prev = `${realmMessages?.[index - 1]?.messageId || ''}-${
-          realmMessages?.[index - 1]?.updatedAt || ''
-        }`;
-        const next = `${realmMessages?.[index + 1]?.messageId || ''}-${
-          realmMessages?.[index + 1]?.updatedAt || ''
-        }`;
-        const cacheKey = `${current}_${prev}_${next}`; //`${msg.messageId}-${msg.updatedAt}`;
-        const cached = messageSnapshotCache.current.get(cacheKey);
 
-        if (cached) {
-          newCache.set(cacheKey, cached);
-          return cached;
+    // Load messages from SQLite
+    const loadMessages = useCallback(async () => {
+      try {
+        const roomMessages = await getMessagesByChatroomId(db, chatRoomId);
+        setMessages(roomMessages);
+      } catch (error) {
+        console.error('Error loading messages:', error);
+      }
+    }, [db, chatRoomId]);
+
+    // Load messages when chatroomId changes
+    useEffect(() => {
+      if (chatRoomId) {
+        loadMessages();
+      }
+    }, [chatRoomId, loadMessages]);
+    const timeout = useRef<number | null>(null);
+    // Set up SQLite database change listener for real-time updates
+    useEffect(() => {
+      if (!chatRoomId) return;
+
+      const handleDatabaseChange = async (event: {
+        tableName: string;
+        rowId: number;
+        databaseName: string;
+      }) => {
+        // Only reload if the change is related to messages table
+        if (event.tableName === 'messages') {
+          if (timeout.current) {
+            clearTimeout(timeout.current);
+          }
+          timeout.current = setTimeout(() => {
+            loadMessages();
+            if (appState === 'active') {
+              mutate({
+                chatRoomId: chatRoomId,
+                isCustomerSupport: false,
+              });
+            }
+          }, 100);
         }
-        const jsonMessage = JSON.parse(msg.chatMessage || '{}') as ChatMessage;
-        const isDateStamp = msg.type === 'dateStamp';
-        const isNewDay =
-          msg.type === 'matchCompatibility' ||
-          (index < realmMessages.length &&
-            !isDateStamp &&
-            !getIsOnSameDay(
-              msg.createdAt,
-              realmMessages[index + 1]?.createdAt ?? 0
-            ));
-        const newSnapshot = {
-          ...msg,
-          chatMessage: msg.chatMessage,
-          updatedAt: msg.updatedAt,
-          isNewDay,
-          jsonMessage,
-        };
-        newCache.set(cacheKey, newSnapshot);
-        return newSnapshot;
-      });
+      };
 
-      messageSnapshotCache.current = newCache;
-      return snapshot;
-    };
+      // Add database change listener
+      const removeListener = addDatabaseChangeListener(handleDatabaseChange);
+
+      return () => {
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+        removeListener.remove();
+      };
+    }, [chatRoomId, loadMessages, appState, mutate]);
     useEffect(() => {
       const messageList = Array.from(messages);
       messageList[0] = { ...messageList[0] };
@@ -130,46 +144,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       setMessages(messageList);
     }, [lastReadTime]); // eslint-disable-line
     const seenMutationtimeout = useRef<number | null>(null);
-    useEffect(() => {
-      const messageObject = realm.objects('Message');
-      const filteredObjects = messageObject
-        .filtered('chatroomId == $0', chatRoomId)
-        .sorted('createdAt', true);
-      if (appState === 'active') {
-        if (seenMutationtimeout.current) {
-          clearTimeout(seenMutationtimeout.current);
-        }
-        seenMutationtimeout.current = setTimeout(() => {
-          mutate({
-            chatRoomId: chatRoomId,
-            isCustomerSupport: false,
-          });
-        }, 500);
-      }
-      setMessages(
-        createStableSnapshot(
-          Array.from(filteredObjects) as unknown as DBMessage[]
-        )
-      );
-      filteredObjects.addListener((collection) => {
-        const snapshot = createStableSnapshot(
-          Array.from(collection) as unknown as DBMessage[]
-        );
-        setMessages(snapshot);
-        if (appState === 'active') {
-          if (seenMutationtimeout.current) {
-            clearTimeout(seenMutationtimeout.current);
-          }
-          seenMutationtimeout.current = setTimeout(() => {
-            mutate({
-              chatRoomId: chatRoomId,
-              isCustomerSupport: false,
-            });
-          }, 500);
-        }
-      });
-      return () => filteredObjects.removeAllListeners();
-    }, [appState, chatRoomId, mutate, realm]);
     const messagesList = data?.pages.flat(1) ?? [];
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 

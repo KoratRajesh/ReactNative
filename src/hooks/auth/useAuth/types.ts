@@ -1,5 +1,4 @@
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { Realm } from '@realm/react';
 import { UserProfile } from '@types';
 
 export type AuthToken = string;
@@ -164,11 +163,7 @@ export interface Auth {
    *
    * @public
    */
-  deleteAccount: (
-    reason: string,
-    realm: Realm,
-    moreText?: string
-  ) => Promise<void>;
+  deleteAccount: (reason: string, moreText?: string) => Promise<void>;
   refreshAuthToken: (args: { oldAuthToken?: AuthToken }) => Promise<void>;
   setRefreshTimer: () => void;
   clearRefreshTimer: () => void;

@@ -27,7 +27,12 @@ import { FlatList } from 'react-native-gesture-handler';
 import MatchTimerModal from '../MatchTimerModal';
 import NewMatchTile from '../NewMatchTile';
 import styles from './styles';
-import { useRealm } from '@realm/react';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { getEmptyNewMatchesChatroomsFromSQLite } from '@db';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, constants } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
@@ -50,8 +55,10 @@ const NewMatchesSection = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const timeoutRef = useRef<number | null>(null);
+
   const { active_matches, expired_matches } = useMemo(() => {
     const now = Date.now();
     let active = 0;
@@ -90,51 +97,48 @@ const NewMatchesSection = () => {
   }, [initData?.userAppConfig?.shownAskAiTooltipInNewMatch]);
 
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isEmpty == $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS'],
-      true
-    );
-
-    setChatrooms(
-      sortChatRoomList(
-        filteredObjects
-          .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-          .filter((chatroom) => {
-            const msLeft =
-              (chatroom?.expireAfter ??
-                (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-              Date.now();
-            const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
-            if (msLeft < 0 && isDismissed) return false;
-            return true;
-          })
-      )
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        sortChatRoomList(
-          collection
-            .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-            .filter((chatroom) => {
-              const msLeft =
-                (chatroom?.expireAfter ??
-                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
-                Date.now();
-              const isDismissed =
-                chatroom.dismissedUserIds?.includes(selfUserId);
-              if (msLeft < 0 && isDismissed) return false;
-              return true;
-            })
-        )
-      );
-    });
-
-    return () => {
-      filteredObjects.removeAllListeners();
+    const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
+      try {
+        if (event == null || event?.tableName === 'chatrooms') {
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+          }
+          timeoutRef.current = setTimeout(async () => {
+            const emptyChatrooms = await getEmptyNewMatchesChatroomsFromSQLite(
+              db
+            );
+            const filteredChatrooms = sortChatRoomList(
+              emptyChatrooms
+                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+                .filter((chatroom) => {
+                  const msLeft =
+                    (chatroom?.expireAfter ??
+                      (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                    Date.now();
+                  const isDismissed =
+                    chatroom.dismissedUserIds?.includes(selfUserId);
+                  if (msLeft < 0 && isDismissed) return false;
+                  return true;
+                })
+            );
+            setChatrooms(filteredChatrooms);
+          }, 100);
+        }
+      } catch (error) {
+        console.error('Error updating empty new matches chatrooms:', error);
+      }
     };
-  }, [realm, selfUserId]);
+
+    updateChatrooms(null);
+
+    const removeListener = addDatabaseChangeListener(updateChatrooms);
+    return () => {
+      removeListener.remove();
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [db, selfUserId]);
 
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
   const [userName, setUserName] = useState('');

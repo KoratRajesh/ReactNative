@@ -3,13 +3,13 @@ import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
 import Constants from 'expo-constants';
-import { addMessagesToRealm } from '@db';
+import { addMessagesToSQLite } from '@db';
 import { createSingleReadQuery } from './utils';
 import { transformRawMessage } from '../utils';
 import useAIRoomMessageSubscription from './useAIRoomMessageSubscription';
 import { useInfiniteQuery } from '@tanstack/react-query';
 // import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
 // import * as Crypto from 'expo-crypto';
 import { useRef } from 'react';
 import { useSignInStatus } from '../../auth';
@@ -21,7 +21,7 @@ const MESSAGES_BATCH_SIZE: number =
 
 const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const { isSignedIn } = useSignInStatus();
 
   // const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
@@ -113,7 +113,8 @@ const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
           updatedAt: m.type === 'dateStamp' ? m.time : m.updatedAt,
         } as DBMessage;
       });
-      addMessagesToRealm({ realm, messages: dbMessages });
+
+      addMessagesToSQLite(db, dbMessages);
 
       return parsedMessages ?? [];
     },

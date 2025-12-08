@@ -9,14 +9,14 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { addMessageToRealm, deleteMessageFromRealm } from '@db';
+import { addMessageToSQLite, deleteMessageFromSQLite } from '@db';
 
 import type { Message } from '@types';
 import { deleteMessage } from '@api';
 import { deleteMessageFromPages } from './utils';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
 
 type DeleteMessageApi = typeof deleteMessage;
 type ApiParams = Parameters<DeleteMessageApi>[0];
@@ -36,7 +36,7 @@ const useDeleteMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, checkMessageExists }) => {
       if (!authToken) {
@@ -57,7 +57,7 @@ const useDeleteMessageMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async ({ chatRoomId, messageId }) => {
-      deleteMessageFromRealm({ realm, messageId });
+      deleteMessageFromSQLite(db, messageId);
 
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       let deletedMessages: Message[] = [];
@@ -109,17 +109,14 @@ const useDeleteMessageMutation = ({
         (deletedMessages?.length ?? 0) > 0 &&
         deletedMessages[0].type != 'dateStamp'
       )
-        addMessageToRealm({
-          realm,
-          message: {
-            chatMessage: JSON.stringify(deleteMessage[0]),
-            chatroomId: chatRoomId,
-            createdAt: deletedMessages[0].createdAt,
-            messageId: deletedMessages[0].messageId,
-            status: 'sent',
-            type: deletedMessages[0].type,
-            updatedAt: deletedMessages[0].updatedAt,
-          },
+        addMessageToSQLite(db, {
+          chatMessage: JSON.stringify(deleteMessage[0]),
+          chatroomId: chatRoomId,
+          createdAt: deletedMessages[0].createdAt,
+          messageId: deletedMessages[0].messageId,
+          status: 'sent',
+          type: deletedMessages[0].type,
+          updatedAt: deletedMessages[0].updatedAt,
         });
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
 

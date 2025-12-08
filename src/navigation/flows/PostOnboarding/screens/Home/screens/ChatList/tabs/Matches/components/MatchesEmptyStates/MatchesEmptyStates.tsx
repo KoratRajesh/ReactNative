@@ -1,6 +1,6 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
+  Carousel,
   ComplimentStrokeIcon,
   Divider,
   EditIcon,
@@ -11,20 +11,8 @@ import {
   SupervibeIcon,
   VerifyIcon,
 } from '@components';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import {
-  ChAIForProfileNudgeProps,
-  ChCommonEmptyProps,
-  ChComplimentNudgeProps,
-  ChEditProfileNudgeProps,
-  ChEmptySectionEnum,
-  ChFallbackStateProps,
-  ChShortcutNudgeProps,
-  ChVerifyProfileNudgeProps,
-  Props,
-} from './types';
-import { ChatRoom, PurchasableGroupTypes } from '@types';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { getOutreachChatroomsFromSQLite } from '@db';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -35,15 +23,32 @@ import {
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+  ChCommonEmptyProps,
+  ChComplimentNudgeProps,
+  ChEditProfileNudgeProps,
+  ChEmptySectionEnum,
+  ChFallbackStateProps,
+  ChVerifyProfileNudgeProps,
+  Props,
+} from './types';
+import { ChAIForProfileNudgeProps, ChShortcutNudgeProps } from './types';
 
-import { ChatListScreenNavigationProp } from '../../../../types';
-import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { ChatRoom, PurchasableGroupTypes } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { ChatListScreenNavigationProp } from '../../../../types';
 import styles from './styles';
-import { useRealm } from '@realm/react';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -405,10 +410,11 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
 const SchmoozeBooHeader = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const [lastMsg, setLastMsg] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { data: unreadData } = useChatUnreadQuery();
   const [isUnread, setIsUnread] = useState(false);
@@ -416,24 +422,29 @@ const SchmoozeBooHeader = () => {
     if (unreadData) setIsUnread(unreadData?.isBooUnread ?? false);
   }, [unreadData]);
   useEffect(() => {
-    const messageObject = realm.objects('Chatroom');
-    const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH']
-    );
-
-    setChatrooms(
-      filteredObjects.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-    );
-    filteredObjects.addListener((collection) => {
-      setChatrooms(
-        collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
-      );
-    });
-    return () => {
-      filteredObjects.removeAllListeners();
+    const getOutreachedChatrooms = async (
+      event: DatabaseChangeEvent | null
+    ) => {
+      if (event === null || event?.tableName === 'chatrooms') {
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+        timeout.current = setTimeout(async () => {
+          const outreachChatrooms = await getOutreachChatroomsFromSQLite(db);
+          setChatrooms(
+            outreachChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[]
+          );
+        }, 100);
+      }
     };
-  }, [realm]);
+    getOutreachedChatrooms(null);
+    const removeListener = addDatabaseChangeListener(getOutreachedChatrooms);
+    return () => {
+      removeListener.remove();
+    };
+  }, [db]);
 
   useEffect(() => {
     const chatRoom = chatrooms.length > 0 ? chatrooms[0] : undefined;

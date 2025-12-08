@@ -42,7 +42,6 @@
         public *;
       }
 
-      -keep class io.realm.react.**
 
 # ObjectBox
 -keepclassmembers class io.objectbox.** { *; }

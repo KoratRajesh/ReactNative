@@ -1,7 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Logger, getDeviceKey } from '@utils';
-import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
-import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import {
   deleteAccount,
   getNewAuthToken,
@@ -11,18 +7,23 @@ import {
   signOut,
   verifyOtp,
 } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
+import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import { Logger, getDeviceKey } from '@utils';
 import { signInToServer, signInWithCustomToken } from './utils';
 
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Auth } from './types';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import Toast from 'react-native-toast-message';
-import { UserProfile } from '@types';
-import crashlytics from '@react-native-firebase/crashlytics';
-import { create } from 'zustand';
-import { queryClient } from '@providers';
+import { deleteDatabase } from '@db';
 import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { queryClient } from '@providers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { UserProfile } from '@types';
+import Toast from 'react-native-toast-message';
+import { create } from 'zustand';
+import { Auth } from './types';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -558,7 +559,7 @@ const useAuth = create<Auth>((set, get) => ({
       queryClient.clear();
     }
   },
-  deleteAccount: async (reason, realm, moreText) => {
+  deleteAccount: async (reason, moreText) => {
     const { token } = get();
     if (!token) {
       throw new Error('User not authenticated!');
@@ -579,11 +580,7 @@ const useAuth = create<Auth>((set, get) => ({
         });
         return;
       }
-      if (realm) {
-        realm.write(() => {
-          realm.deleteAll();
-        });
-      }
+      deleteDatabase();
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();

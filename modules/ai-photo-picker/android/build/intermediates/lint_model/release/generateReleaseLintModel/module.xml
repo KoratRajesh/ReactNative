@@ -1,0 +1,18 @@
+<lint-module
+    format="1"
+    dir="/Users/aamir/Desktop/app/modules/ai-photo-picker/android"
+    name=":ai-photo-picker"
+    type="LIBRARY"
+    maven="schmooze.modules.aiphotopicker:ai-photo-picker:0.7.2"
+    agpVersion="8.9.1"
+    buildFolder="build"
+    bootClassPath="/Users/aamir/Library/Android/sdk/platforms/android-35/android.jar:/Users/aamir/Library/Android/sdk/build-tools/35.0.0/core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-35"
+    neverShrinking="true">
+  <lintOptions
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="release"/>
+</lint-module>

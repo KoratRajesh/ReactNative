@@ -1,8 +1,8 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Linking, Platform } from 'react-native';
 
-import SharedGroupPreferences from 'react-native-shared-group-preferences';
 import { primitiveStorage } from '@storage';
+import SharedGroupPreferences from 'react-native-shared-group-preferences';
 
 const MS_IN_HOUR = 3600000;
 const MS_IN_ONE_MONTH = 30 * 24 * MS_IN_HOUR;

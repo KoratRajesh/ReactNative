@@ -5,35 +5,42 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
-  DateHeader,
-  EmptyNotificationContainer,
-  NotificationItem,
-} from './components';
-import { FlatList, View } from 'react-native';
-import {
-  isWithinLast24Hours,
-  isWithinLast30Days,
-  isWithinLastWeek,
-  isWithinSameTimeFrame,
-} from '@utils';
-import {
   useAvailableNotificationCentreTopics,
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  isWithinLast24Hours,
+  isWithinLast30Days,
+  isWithinLastWeek,
+  isWithinSameTimeFrame,
+} from '@utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, View } from 'react-native';
+import {
+  DateHeader,
+  EmptyNotificationContainer,
+  NotificationItem,
+} from './components';
 
-import { DBNotificationItem } from '@types';
-import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
-import { Props } from './types';
-import { deleteNotificationFromRealm } from '@db';
+import {
+  deleteNotificationFromSQLite,
+  getAllNotificationsFromSQLite,
+} from '@db';
 import { dimensions } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
-import { useRealm } from '@realm/react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import firestore from '@react-native-firebase/firestore';
+import { DBNotificationItem } from '@types';
+import {
+  DatabaseChangeEvent,
+  addDatabaseChangeListener,
+  useSQLiteContext,
+} from 'expo-sqlite';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Props } from './types';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
   const { fetchNextPage, isFetchingNextPage, hasNextPage } =
@@ -68,36 +75,56 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   const [notifications, setNotifications] = useState(
     [] as DBNotificationItem[]
   );
-  const realm = useRealm();
+  const db = useSQLiteContext();
+  const timeout = useRef<number | null>(null);
+  const loadNotifications = useCallback(
+    async (event: DatabaseChangeEvent | null) => {
+      if (event == null || event.tableName == 'notifications') {
+        if (timeout.current) {
+          clearTimeout(timeout.current);
+        }
+        timeout.current = setTimeout(async () => {
+          try {
+            const allNotifications = await getAllNotificationsFromSQLite(db);
+
+            const now = Date.now();
+            const filteredNotifications = allNotifications
+              .filter((notification) => {
+                if (
+                  notification.expireAt !== -1 &&
+                  notification.expireAt <= now
+                ) {
+                  return false;
+                }
+
+                const parsedNotification = JSON.parse(
+                  notification.notification
+                ) as NotificationCenterItem;
+                return enabledTopics.includes(parsedNotification.topic ?? '');
+              })
+              .sort((a, b) => b.updatedAt - a.updatedAt);
+
+            setNotifications(filteredNotifications);
+          } catch (error) {
+            console.error('Error loading notifications from SQLite:', error);
+          }
+        }, 100);
+      }
+    },
+    [db, enabledTopics]
+  );
 
   useEffect(() => {
-    const notificationObject = realm.objects('NotificationItem');
-    const filteredObjects = notificationObject
-      .filtered(
-        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
-        Date.now()
-      )
-      .sorted('updatedAt', true);
+    loadNotifications(null);
 
-    const enabledNotifications = filteredObjects.filter((notification) => {
-      const parsedNotification = JSON.parse(
-        notification.notification
-      ) as NotificationCenterItem;
-      return enabledTopics.includes(parsedNotification.topic ?? '');
-    });
-
-    setNotifications(enabledNotifications as unknown as DBNotificationItem[]);
-    filteredObjects.addListener((collection) => {
-      const enabledNotifications = collection.filter((notification) => {
-        const parsedNotification = JSON.parse(
-          notification.notification
-        ) as NotificationCenterItem;
-        return enabledTopics.includes(parsedNotification.topic ?? '');
-      });
-      setNotifications(enabledNotifications as unknown as DBNotificationItem[]);
-    });
-    return () => filteredObjects.removeAllListeners();
-  }, [realm, enabledTopics]);
+    const subscription = addDatabaseChangeListener(loadNotifications);
+    return () => {
+      subscription.remove();
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
+    };
+  }, [loadNotifications]);
 
   const { data } = useUserDetailsQuery();
 
@@ -263,10 +290,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
               },
             });
           } else {
-            deleteNotificationFromRealm({
-              realm,
-              notificationId: item.notificationId,
-            });
+            deleteNotificationFromSQLite(db, item.notificationId);
           }
           break;
         }

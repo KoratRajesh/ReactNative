@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
+import { addOrUpdateMessageToSQLite, deleteMessageFromSQLite } from '@db';
 import {
   deleteMessageFromPages,
   transformRawMessage,
@@ -11,7 +11,7 @@ import type { Message } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
 import { useQueryClient } from '@providers';
-import { useRealm } from '@realm/react';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useSignInStatus } from '../../auth';
 
 /**
@@ -27,7 +27,7 @@ const useAIRoomMessageSubscription = (
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-  const realm = useRealm();
+  const db = useSQLiteContext();
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
@@ -68,10 +68,7 @@ const useAIRoomMessageSubscription = (
                   messageUpdate.messageId,
                   updatedPages
                 );
-                deleteMessageFromRealm({
-                  realm,
-                  messageId: messageUpdate.messageId,
-                });
+                deleteMessageFromSQLite(db, messageUpdate.messageId);
                 updatedPages = updatedPagesList;
               }
 
@@ -94,7 +91,7 @@ const useAIRoomMessageSubscription = (
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
+                addOrUpdateMessageToSQLite(db, dbMessage);
               }
               // Otherwise, update the message in query cache.
               else {
@@ -111,7 +108,7 @@ const useAIRoomMessageSubscription = (
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addOrUpdateMessageToRealm({ realm, message: dbMessage });
+                addOrUpdateMessageToSQLite(db, dbMessage);
               }
               // Otherwise, update the message in query cache.
               // else {
@@ -130,7 +127,7 @@ const useAIRoomMessageSubscription = (
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, messagesRef, realm, conversationId]);
+  }, [chatRoomId, isSignedIn, queryClient, messagesRef, db, conversationId]);
 };
 
 export default useAIRoomMessageSubscription;
