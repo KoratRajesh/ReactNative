@@ -198,6 +198,7 @@ import {
 import AnimatedLottieView from 'lottie-react-native';
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
+import AiPhotoPickerModule from '../../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
 import {
@@ -205,6 +206,10 @@ import {
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
+import {
+  AISearchScreen,
+  SearchHistoryScreen,
+} from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
@@ -1042,35 +1047,6 @@ const PostOnboardingFlow = () => {
       }
     },
     [client, openBehaviourScore, showNudgeShortcutIntervention, updateScore]
-  );
-
-  const shortcutDropOoffOffer = useCallback(
-    async (interventionData: Intervention) => {
-      const other_meta = interventionData.modal_meta.other_meta;
-      if (
-        availableItems &&
-        availableItems?.itemsAllocated.shortcutProfile > 0
-      ) {
-        processNextIntervention();
-        //
-      } else if (other_meta) {
-        const flow_details = other_meta?.flow_details;
-        const is_ios_subscription_offers_enabled =
-          other_meta?.is_ios_subscription_offers_enabled;
-        const profile_landing_config = other_meta?.profile_landing_config;
-
-        const screenDetails = transformFlowProducts({
-          flow_details,
-          is_ios_subscription_offers_enabled,
-          profile_landing_config,
-        });
-        setShortcutDropOffData(screenDetails);
-        setTimeout(() => {
-          setPurchaseDropoffModalVisible(true);
-        }, 100);
-      }
-    },
-    [availableItems, processNextIntervention]
   );
 
   const shortcutDropOoffOffer = useCallback(
