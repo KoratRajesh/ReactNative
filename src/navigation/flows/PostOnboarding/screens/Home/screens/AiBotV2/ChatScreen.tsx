@@ -562,6 +562,7 @@ const ChatScreen = () => {
     [navigation, selectedAgentIndex]
   );
   const selectedLanguageRef = useRef<string>('');
+  const invokeAutoCallRef = useRef<boolean>(false);
   useEffect(() => {
     const handleSelectedLanguage = () => {
       AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then((value) => {
@@ -587,11 +588,13 @@ const ChatScreen = () => {
     }
     if (!selectedLanguageRef.current) {
       setIsLanguageSelectionModalVisible(true);
+      invokeAutoCallRef.current = true;
       return;
     }
     navigation.navigate('CallScreen', {
       selectedAgentIndex: selectedAgentIndex,
     });
+    invokeAutoCallRef.current = false;
   }, [availableCallDuration, navigation, onSuccessAIPlans, selectedAgentIndex]);
   useEffect(() => {
     const showEvent =
@@ -1090,6 +1093,11 @@ const ChatScreen = () => {
           onSelectLanguage={(language) => {
             selectedLanguageRef.current = language;
             setIsLanguageSelectionModalVisible(false);
+            if (invokeAutoCallRef.current) {
+              setTimeout(() => {
+                handleCalling();
+              }, 1000);
+            }
           }}
         />
       </Modal>
