@@ -13,7 +13,7 @@ import {
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { FlatList, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
@@ -212,11 +212,13 @@ const TravelPass = ({
           source={require('@assets/images/match-location/travel-with-schmooze.webp')}
           style={styles.travelPassHeaderImage}
         />
-        <FastImage
-          resizeMode="contain"
-          source={require('@assets/images/match-location/travel-pass.webp')}
-          style={styles.travelPassImage}
-        />
+        <Pressable onPress={onPressUseTravelPass}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@assets/images/match-location/travel-pass.webp')}
+            style={styles.travelPassImage}
+          />
+        </Pressable>
         <View style={styles.travelPassTextWrap}>
           <StyledText
             style={{ color: colors.background.tidalGreen }}

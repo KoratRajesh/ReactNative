@@ -229,6 +229,17 @@ const CardContent = ({
     markNudgeShown,
   ]);
 
+  const onTryTravelPass = () => {
+    console.log('onTryTravelPass');
+    navigation.navigate('Monetization', {
+      screen: 'TravelPassScreen',
+      params: {
+        groupType: 'TRAVEL_PASS',
+        source: 'Travel Pass',
+      },
+    });
+  };
+
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
@@ -576,6 +587,7 @@ const CardContent = ({
               hometown={otherUserProfile.hometown}
               location={matchDetails.locationText}
               variant={variant}
+              onTryTravelPass={onTryTravelPass}
             />
           </PaddedWrapper>
         </Show>

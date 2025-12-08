@@ -33,6 +33,7 @@ const LocationField = ({
   showEmptyHometown = false,
   onAddHometown,
   likeSectionButton,
+  onTryTravelPass,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -45,10 +46,7 @@ const LocationField = ({
   const onPressTravelPass = () => {
     matchLocationBottomSheetRef.current?.present();
   };
-
-  const onPressTryTravelPass = () => {
-    console.log('onPressTryTravelPass');
-  };
+  const isHaveTravelPass = true;
 
   return (
     <>
@@ -144,23 +142,25 @@ const LocationField = ({
           <StyledText style={{ textAlign: 'center' }}>
             {`Nihal’s using Travel pass in Delhi. Lives in Bengaluru, IN`}
           </StyledText>
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-            }}
-            onPress={onPressTryTravelPass}
-          >
-            <StyledText style={styles.tryTravelPass}>
-              Try Travel pass
-            </StyledText>
-            <ArrowIcon
-              color={colors.primary.yaleBlue}
-              size={14}
-              strokeWidth={2.2}
-            />
-          </Pressable>
+          <Show when={!isHaveTravelPass}>
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+              }}
+              onPress={onTryTravelPass}
+            >
+              <StyledText style={styles.tryTravelPass}>
+                Try Travel pass
+              </StyledText>
+              <ArrowIcon
+                color={colors.primary.yaleBlue}
+                size={14}
+                strokeWidth={2.2}
+              />
+            </Pressable>
+          </Show>
         </View>
       </BottomSheet>
     </>
