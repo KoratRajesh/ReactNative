@@ -3,18 +3,18 @@ import {
   useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { getChatroomsWithListener } from '@db';
+import { constants } from '@foundation';
 import { ChatRoom, DBChatroom, MatchChatRoom } from '@types';
-import type { Props } from './types';
-import TileList from '../TileList';
 import {
   DatabaseChangeEvent,
   addDatabaseChangeListener,
   useSQLiteContext,
 } from 'expo-sqlite';
-import { getChatroomsWithListener } from '@db';
-import { constants } from '@foundation';
+import TileList from '../TileList';
+import type { Props } from './types';
 
 const filterId = 18868;
 const MatchesList = ({ onTilePress }: Props) => {
@@ -24,13 +24,78 @@ const MatchesList = ({ onTilePress }: Props) => {
   });
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [isFetching, setIsFetching] = useState(false);
+  const PAGE_SIZE = 20;
   const { data: selfUserId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
   const db = useSQLiteContext();
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pageRef = useRef(0);
+  const isFetchingRef = useRef(false);
+  const loadingMore = isFetching && page > 0;
+
+  const filterChatrooms = useCallback(
+    (dbChatrooms: DBChatroom[]) => {
+      return dbChatrooms
+        .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
+        .filter((chatroom) => {
+          const msLeft =
+            chatroom.type === 'MATCH'
+              ? ((chatroom as MatchChatRoom).expireAfter ??
+                  (chatroom?.createdOn ?? 0) + constants.MS_IN_TWO_DAYS) -
+                Date.now()
+              : (chatroom?.createdOn ?? 0) +
+                constants.MS_IN_TWO_DAYS -
+                Date.now();
+
+          const isDismissed = chatroom.dismissedUserIds?.includes(selfUserId);
+          const hasLastMessage = !!chatroom?.lastMessageDetails;
+          if (msLeft < 0 && !hasLastMessage && isDismissed) return false;
+          if (chatroom.userIds?.includes(filterId)) return false;
+          return true;
+        });
+    },
+    [selfUserId]
+  );
+
+  const fetchChatrooms = useCallback(
+    async (reset = false) => {
+      if (isFetchingRef.current) return;
+      isFetchingRef.current = true;
+      setIsFetching(true);
+      try {
+        const offset = reset ? 0 : pageRef.current * PAGE_SIZE;
+        const { chatrooms: initialChatrooms } = await getChatroomsWithListener(
+          db,
+          ['MATCH', 'OUTREACH', 'EXTERNAL', 'REWARDS'],
+          false,
+          {
+            limit: PAGE_SIZE,
+            offset,
+          }
+        );
+        const filtered = filterChatrooms(initialChatrooms);
+        setHasMore(initialChatrooms.length === PAGE_SIZE);
+        setChatrooms((prev) => {
+          const merged = reset ? filtered : [...prev, ...filtered];
+          return sortChatRoomList(merged);
+        });
+        pageRef.current = reset ? 1 : pageRef.current + 1;
+        setPage(pageRef.current);
+      } catch (error) {
+        console.error('Error setting up chatrooms:', error);
+      } finally {
+        isFetchingRef.current = false;
+        setIsFetching(false);
+      }
+    },
+    [db, filterChatrooms]
+  );
 
   useEffect(() => {
     const setupChatrooms = async (event: DatabaseChangeEvent | null) => {
@@ -38,43 +103,8 @@ const MatchesList = ({ onTilePress }: Props) => {
         if (timeoutRef.current) {
           clearTimeout(timeoutRef.current);
         }
-        timeoutRef.current = setTimeout(async () => {
-          try {
-            const { chatrooms: initialChatrooms } =
-              await getChatroomsWithListener(
-                db,
-                ['MATCH', 'OUTREACH', 'EXTERNAL', 'REWARDS'],
-                false
-              );
-
-            const filterChatrooms = (dbChatrooms: DBChatroom[]) => {
-              return dbChatrooms
-                .map((m) => JSON.parse(m.chatroom as string) as ChatRoom)
-                .filter((chatroom) => {
-                  // Handle different ChatRoom types - only MatchChatRoom has expireAfter
-                  const msLeft =
-                    chatroom.type === 'MATCH'
-                      ? ((chatroom as MatchChatRoom).expireAfter ??
-                          (chatroom?.createdOn ?? 0) +
-                            constants.MS_IN_TWO_DAYS) - Date.now()
-                      : (chatroom?.createdOn ?? 0) +
-                        constants.MS_IN_TWO_DAYS -
-                        Date.now();
-
-                  const isDismissed =
-                    chatroom.dismissedUserIds?.includes(selfUserId);
-                  const hasLastMessage = !!chatroom?.lastMessageDetails;
-                  if (msLeft < 0 && !hasLastMessage && isDismissed)
-                    return false;
-                  if (chatroom.userIds?.includes(filterId)) return false;
-                  return true;
-                });
-            };
-
-            setChatrooms(sortChatRoomList(filterChatrooms(initialChatrooms)));
-          } catch (error) {
-            console.error('Error setting up chatrooms:', error);
-          }
+        timeoutRef.current = setTimeout(() => {
+          fetchChatrooms(true);
         }, 100);
       }
     };
@@ -87,9 +117,21 @@ const MatchesList = ({ onTilePress }: Props) => {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [db, selfUserId]);
+  }, [db, fetchChatrooms, selfUserId]);
 
-  return <TileList data={chatrooms} onTilePress={onTilePress} />;
+  const loadMore = () => {
+    if (!hasMore || isFetching) return;
+    fetchChatrooms();
+  };
+  console.log('>>chatrooms', chatrooms);
+  return (
+    <TileList
+      data={chatrooms}
+      isLoadingMore={loadingMore}
+      onEndReached={loadMore}
+      onTilePress={onTilePress}
+    />
+  );
 };
 
 export default MatchesList;

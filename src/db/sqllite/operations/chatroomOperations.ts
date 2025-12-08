@@ -166,7 +166,18 @@ export const getNonEmptyConversationsChatroomsFromSQLite = async (
 ): Promise<DBChatroom[]> => {
   try {
     const result = await db.getAllAsync<DBChatroom>(
-      'SELECT * FROM chatrooms WHERE type IN (?, ?, ?, ?) AND isEmpty = 0 AND isArchived = 0 AND isDeleted = 0 ORDER BY lastMessageTime DESC',
+      `SELECT * FROM chatrooms
+       WHERE type IN (?, ?, ?, ?)
+         AND isEmpty = 0
+         AND isArchived = 0
+         AND isDeleted = 0
+       ORDER BY
+         CASE WHEN type = 'OUTREACH' THEN 0 ELSE 1 END,
+         COALESCE(
+           CAST(json_extract(chatroom, '$.lastMessageDetails.updatedAt') AS INTEGER),
+           CAST(json_extract(chatroom, '$.createdOn') AS INTEGER)
+         ) DESC
+       LIMIT 20`,
       ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS']
     );
     return result.map((row) => ({
@@ -215,15 +226,42 @@ export const getAllChatroomsFromSQLite = async (
 
 // Get friend chatrooms from SQLite (equivalent to Realm filtered query)
 export const getFriendChatroomsFromSQLite = async (
-  db: SQLite.SQLiteDatabase
+  db: SQLite.SQLiteDatabase,
+  options?: {
+    limit?: number;
+    offset?: number;
+    searchTerm?: string;
+  }
 ): Promise<DBChatroom[]> => {
   try {
-    const result = await db.getAllAsync<DBChatroom>(
-      `SELECT * FROM chatrooms
-       WHERE type = ? AND isArchived = 0 AND isDeleted = 0
-       ORDER BY lastMessageTime DESC`,
-      ['FRIEND']
-    );
+    const { limit, offset, searchTerm } = options ?? {};
+    const searchFilter = searchTerm?.trim().toLowerCase() ?? '';
+
+    let query = `SELECT * FROM chatrooms
+       WHERE type = ? AND isArchived = 0 AND isDeleted = 0`;
+    const params: (string | number)[] = ['FRIEND'];
+
+    if (searchFilter.length > 0) {
+      query += ' AND LOWER(chatroom) LIKE ?';
+      params.push(`%${searchFilter}%`);
+    }
+
+    query += ` ORDER BY
+         COALESCE(
+           CAST(json_extract(chatroom, '$.lastMessageDetails.updatedAt') AS INTEGER),
+           CAST(json_extract(chatroom, '$.createdOn') AS INTEGER)
+         ) DESC`;
+
+    if (typeof limit === 'number') {
+      query += ' LIMIT ?';
+      params.push(limit);
+    }
+    if (typeof offset === 'number') {
+      query += ' OFFSET ?';
+      params.push(offset);
+    }
+
+    const result = await db.getAllAsync<DBChatroom>(query, params);
 
     return result.map((row) => ({
       chatroomId: row.chatroomId,
@@ -271,13 +309,26 @@ export const getArchivedChatroomsFromSQLite = async (
 export const getChatroomsWithListener = async (
   db: SQLite.SQLiteDatabase,
   types: string[],
-  isArchived: boolean = false
+  isArchived: boolean = false,
+  options?: {
+    limit?: number;
+    offset?: number;
+  }
 ): Promise<{
   chatrooms: DBChatroom[];
 }> => {
   const typeParams = types.map(() => '?').join(', ');
-  const query = `SELECT * FROM chatrooms WHERE type IN (${typeParams}) AND isArchived = ? AND isDeleted = 0 ORDER BY lastMessageTime DESC`;
-  const params = [...types, isArchived ? 1 : 0];
+  let query = `SELECT * FROM chatrooms WHERE type IN (${typeParams}) AND isArchived = ? AND isDeleted = 0 ORDER BY lastMessageTime DESC`;
+  const params: (string | number)[] = [...types, isArchived ? 1 : 0];
+
+  if (typeof options?.limit === 'number') {
+    query += ' LIMIT ?';
+    params.push(options.limit);
+  }
+  if (typeof options?.offset === 'number') {
+    query += ' OFFSET ?';
+    params.push(options.offset);
+  }
 
   const getChatrooms = async (): Promise<DBChatroom[]> => {
     try {

@@ -1,5 +1,5 @@
 import { SearchIcon, Show, StyledText } from '@components';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import type {
   ChatRoom,
@@ -52,7 +52,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   // TODO: Handle cases of archived/deleted chatrooms.
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const updateChatrooms = async (event: DatabaseChangeEvent | null) => {
@@ -64,13 +64,11 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           timeoutRef.current = setTimeout(async () => {
             const nonEmptyChatrooms =
               await getNonEmptyConversationsChatroomsFromSQLite(db);
-            const sortedChatrooms = sortChatRoomList(
-              nonEmptyChatrooms.map((m) =>
-                JSON.parse(m.chatroom as string)
-              ) as ChatRoom[]
-            );
-            setChatrooms(sortedChatrooms);
-          }, 100);
+            const chatroomsFromDb = nonEmptyChatrooms.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[];
+            setChatrooms(chatroomsFromDb);
+          }, 500);
         }
       } catch (error) {
         console.error(

@@ -9,4 +9,8 @@ export interface Props {
     userName?: string;
     userId?: number;
   }) => void;
+  onSearchTermChange?: (term: string) => void;
+  searchTerm?: string;
+  onEndReached?: () => void;
+  isLoadingMore?: boolean;
 }

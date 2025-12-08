@@ -1,19 +1,27 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { SearchBar } from '@components';
-import NoResultsFallback from '../NoResultsFallback';
 import { ChatRoomTile, ChatRoomTileDivider } from '../../../../components';
+import NoResultsFallback from '../NoResultsFallback';
 
 import { useAppAssets, useUserDetailsQuery } from '@hooks';
 
 import { debounce } from '@utils';
 
-import type { Props } from './types';
-import type { MatchActionType, UserSentMessage } from '@types';
 import { constants } from '@foundation';
+import type { MatchActionType, UserSentMessage } from '@types';
+import { ActivityIndicator } from 'react-native';
+import type { Props } from './types';
 
-const TileList = ({ data, onTilePress }: Props) => {
+const TileList = ({
+  data,
+  onTilePress,
+  onSearchTermChange,
+  searchTerm,
+  onEndReached,
+  isLoadingMore,
+}: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -23,20 +31,30 @@ const TileList = ({ data, onTilePress }: Props) => {
     select: (data) => data.other['new-contact-icon'],
   });
 
-  const [searchTerm, setSearchTerm] = useState('');
+  const [localSearchTerm, setLocalSearchTerm] = useState('');
   const debouncedSetSearchTerm = debounce(
     'setChatRoomSearchTerm',
-    setSearchTerm
+    (term: string) => {
+      setLocalSearchTerm(term);
+      onSearchTermChange?.(term);
+    }
   );
 
   const inputChangeHandler = useCallback(
     (text: string) => {
-      if (text.length === 0) {
-        setSearchTerm('');
+      if (onSearchTermChange) {
+        debouncedSetSearchTerm(text);
+        if (text.length === 0) {
+          onSearchTermChange('');
+        }
+      } else {
+        if (text.length === 0) {
+          setLocalSearchTerm('');
+        }
+        debouncedSetSearchTerm(text);
       }
-      debouncedSetSearchTerm(text);
     },
-    [debouncedSetSearchTerm]
+    [debouncedSetSearchTerm, onSearchTermChange]
   );
   const renderItem = useCallback(
     ({ item: chatRoomDetails }) => {
@@ -108,8 +126,13 @@ const TileList = ({ data, onTilePress }: Props) => {
     [icon, onTilePress, userId]
   );
   const filteredData = useMemo(() => {
+    // When parent handles search, use provided data directly.
+    if (onSearchTermChange) {
+      return data ?? [];
+    }
+    const effectiveSearchTerm = localSearchTerm;
     return (
-      (searchTerm.length > 0
+      (effectiveSearchTerm.length > 0
         ? data?.filter((chatRoom) => {
             const chatroomDetails = chatRoom;
             const otherUser = chatroomDetails.userList.find(
@@ -117,23 +140,45 @@ const TileList = ({ data, onTilePress }: Props) => {
             );
             return otherUser?.firstName
               .toLowerCase()
-              .includes(searchTerm.toLowerCase());
+              .includes(effectiveSearchTerm.toLowerCase());
           })
         : data) ?? []
     );
-  }, [data, searchTerm, userId]);
+  }, [data, localSearchTerm, onSearchTermChange, userId]);
   return (
     <>
-      <SearchBar placeholder="Search" onChangeText={inputChangeHandler} />
+      <SearchBar
+        placeholder="Search"
+        value={searchTerm ?? localSearchTerm}
+        onChangeText={inputChangeHandler}
+      />
       <FlatList
         ItemSeparatorComponent={ChatRoomTileDivider}
         ListEmptyComponent={NoResultsFallback}
         data={filteredData}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View
+              style={{
+                width: '100%',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: 60,
+              }}
+            >
+              <ActivityIndicator />
+            </View>
+          ) : (
+            <View style={{ height: 60 }} />
+          )
+        }
         keyExtractor={(item) =>
           item?.chatRoomId?.toString() ?? Date.now().toString()
         }
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.3}
       />
     </>
   );
