@@ -534,6 +534,14 @@ const CallScreenContent = () => {
             }`
           );
         }, 500);
+      } else {
+        setTimeout(() => {
+          conversation.sendUserMessage(
+            `first greet user in ${
+              selectedLanguageRef.current || 'english'
+            } and then continue this conversation like new conversation`
+          );
+        }, 500);
       }
     }
   }, [getContext, conversation]);
