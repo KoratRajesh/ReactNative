@@ -12,6 +12,7 @@ import {
   AppState,
   AppStateStatus,
   Keyboard,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -28,7 +29,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAppAssets,
   useInterventionQueue,
+  useOfferSignatureMutation,
   usePurchaseDropOffMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -52,6 +55,8 @@ import {
 import styles from './styles';
 import { PurchasableGroupTypes } from '@types';
 import { useQueryClient } from '@providers';
+import { OfferSignatureResponse } from '@api/v1/iap/types';
+import { FetchOffersProps } from '../Monetization/hooks/useOfferUtils/types';
 
 const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const {
@@ -84,10 +89,48 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     return purchaseProducts?.productDetails ?? [];
   }, [purchaseProducts?.productDetails]);
 
-  // const isIosSubscriptionOffersEnabled = useMemo(() => {
-  //   if (Platform.OS === 'android') return true;
-  //   return screenDetails?.isIosSubscriptionOffersEnabled ?? false;
-  // }, [screenDetails?.isIosSubscriptionOffersEnabled]);
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return screenDetails?.isIosSubscriptionOffersEnabled ?? false;
+  }, [screenDetails?.isIosSubscriptionOffersEnabled]);
+
+  const { data: userUuid = '' } = useUserDetailsQuery({
+    select: (data) => data.userUuid,
+  });
+  const { mutateAsync } = useOfferSignatureMutation({});
+  const [offerSignatures, setOfferSignatures] =
+    useState<OfferSignatureResponse['data']['signatureDetails']>();
+
+  const subscriptionBaseplans = useMemo<ProductDetails[]>(() => {
+    if (!purchaseProducts) return [];
+    return purchaseProducts.productDetails.filter(
+      (bp) =>
+        bp.isOffer &&
+        bp.offerType === 'PROMOTIONAL' &&
+        bp.type === 'SUBSCRIPTION'
+    );
+  }, [purchaseProducts]);
+
+  const fetchOffers = useCallback(
+    async ({ baseplans }: FetchOffersProps) => {
+      if (!baseplans.length) return;
+      const { data } = await mutateAsync({
+        offer_details: baseplans.map((item) => ({
+          app_account_token: userUuid,
+          offer_identifier: item.offerIdentifier,
+          product_sku_id: item.productSkuId,
+        })),
+      });
+      setOfferSignatures(data.data.signatureDetails);
+    },
+    [mutateAsync, userUuid]
+  );
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && subscriptionBaseplans.length > 0) {
+      fetchOffers({ baseplans: subscriptionBaseplans });
+    }
+  }, [fetchOffers, subscriptionBaseplans]);
 
   const abExperiment = useMemo(() => {
     return purchaseProducts?.abExperiment;
@@ -184,20 +227,35 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       const screen = purchaseProducts.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
-        source: source, //supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
+        source, //supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         price: selectedBasePlan?.price ?? 0,
-        //offer_type : abandon_cart / d10_offer
-        // gratification_visible: groupTypeChatCount > 0,
-        // match_count: groupTypeChatCount,
+        validityCount: selectedBasePlan?.validityCount ?? '',
+        validityType: selectedBasePlan?.validityType,
+        //"offer_type : abandon_cart / d10_offer
         // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
         // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
-        // option (visible options)
-        // no_of_options (count of options visible to the user)"
         // visible_options (visible options)
         // selected_option (selected option)"
+        // gratification_visible: groupTypeChatCount > 0,
+        // match_count: groupTypeChatCount,
+        // option (visible options)
+        // no_of_options (count of options visible to the user)"
+
+        // "offer_type : abandon_cart / d10_offer
+        // source : supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
+        // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card "
+        // screen_ab_exp_variant //screen_ab_product_variant
+        product_ab_exp_variant:
+          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+        option: `${selectedBasePlan?.labelCount ?? ''} ${
+          selectedBasePlan?.label ?? ''
+        }`,
+        groupType: selectedBasePlan?.groupType ?? '',
       };
       AnalyticsManager.logEvent({
         eventType,
@@ -210,7 +268,15 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       purchaseProducts.templateDetails?.headerText,
+      selectedBasePlan?.abExperiment?.abExpName,
+      selectedBasePlan?.abExperiment?.abExpVariant,
+      selectedBasePlan?.abExperiment?.abPlatform,
+      selectedBasePlan?.groupType,
+      selectedBasePlan?.label,
+      selectedBasePlan?.labelCount,
       selectedBasePlan?.price,
+      selectedBasePlan?.validityCount,
+      selectedBasePlan?.validityType,
       source,
     ]
   );
@@ -338,8 +404,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       debouncedDropOff(errorCode);
       if (pending) {
         setPendingModalVisivle(true);
-        logScreenEvents(EventEnum.DropOffOfferScreen, 'Payment pending', {
-          groupType: 'SUBSCRIPTION',
+        logScreenEvents(EventEnum.PaymentFailedPopup, 'Payment pending', {
           reason: error ?? '',
           errorCode,
         });
@@ -349,8 +414,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
       setErrorMessage(error);
       setErrorCode(errorCode);
-      logScreenEvents(EventEnum.DropOffOfferScreen, 'Appeared', {
-        groupType: 'SUBSCRIPTION',
+      logScreenEvents(EventEnum.PaymentFailedPopup, 'Appeared', {
         reason: error ?? '',
         errorCode,
       });
@@ -384,47 +448,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         refetchShortcuts();
       }, 100);
     }
-    // openSuccessModal();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PaymentSuccessPopup,
-      eventName: 'Appeared',
-      properties: {
-        // "offer_type : abandon_cart / d10_offer
-        // source : supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
-        // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card "
-        // screen_ab_exp_variant //screen_ab_product_variant
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant:
-          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-        source: flowName,
-        option: `${selectedBasePlan?.labelCount ?? ''} ${
-          selectedBasePlan?.label ?? ''
-        }`,
-        validityCount: selectedBasePlan?.validityCount ?? '',
-        validityType: selectedBasePlan?.validityType,
-        groupType: selectedBasePlan?.groupType,
-        price: selectedBasePlan?.price ?? 0,
-      },
-    });
+    logScreenEvents(EventEnum.PaymentSuccessPopup, 'Appeared');
   }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
+    logScreenEvents,
     refetchShortcuts,
-    selectedBasePlan?.abExperiment?.abExpName,
-    selectedBasePlan?.abExperiment?.abExpVariant,
-    selectedBasePlan?.abExperiment?.abPlatform,
     selectedBasePlan?.groupType,
-    selectedBasePlan?.label,
-    selectedBasePlan?.labelCount,
-    selectedBasePlan?.price,
-    selectedBasePlan?.validityCount,
-    selectedBasePlan?.validityType,
     stopLoading,
   ]);
 
@@ -435,170 +463,87 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts]);
 
-  const { initiatePurchase } = usePurchaseHandler(
+  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
       skuId: selectedBasePlan?.productSkuId ?? '',
       skuType: selectedBasePlan?.type ?? '',
     },
-    'offer',
+    selectedBasePlan?.isOffer ? 'offer' : 'normal',
     onSuccess,
-    onError
+    onError,
+    source
   );
-
-  // const onClickPlan = useCallback(
-  //   (plan: ProductDetails, label: string) => {
-  //     console.log(label);
-  //     if (loading) return;
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.ShortcutOfferScreen,
-  //       eventName: 'Option Selected',
-  //       properties: {
-  //         option: `${selectedBasePlan?.labelCount ?? ''} ${
-  //           selectedBasePlan?.label ?? ''
-  //         }`,
-  //         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-  //         screen_ab_exp_name: abExperiment?.abExpName ?? '',
-  //         screen_ab_platform: abExperiment?.abPlatform ?? '',
-  //         product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
-  //         product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
-  //         product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
-  //         source: flowName,
-  //         price: plan?.price ?? 0,
-  //       },
-  //     });
-  //     setSelectedBasePlan(plan);
-  //   },
-  //   [
-  //     abExperiment?.abExpName,
-  //     abExperiment?.abExpVariant,
-  //     abExperiment?.abPlatform,
-  //     flowName,
-  //     loading,
-  //     selectedBasePlan?.label,
-  //     selectedBasePlan?.labelCount,
-  //   ]
-  // );
 
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
+    setHasInitiatedPurchase(true);
+    setCurrentGroupType(selectedBasePlan?.groupType);
     const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
-    // const offerIdentifier = selectedBasePlan?.offerIdentifier;
-
+    const offerIdentifier = selectedBasePlan?.offerIdentifier;
     logScreenEvents(EventEnum.DropOffOfferScreen, 'Buy Button', {
       groupType: selectedBasePlan?.groupType ?? '',
       validityCount,
       validityType,
       product_sku_id: productSkuId,
       base_pkan_identifier: basePlanIdentifier,
-      //   "offer_type : abandon_cart / d10_offer
-      // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
-      // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
-      // visible_options (visible options)
-      // selected_option (selected option)"
-      // screen_ab_exp_variant //screen_ab_product_variant
     });
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      // const isOffer = selectedBasePlan?.isOffer;
-      // if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-      //   const offerCode = selectedBasePlan?.offerCode;
-      //   const offerType = selectedBasePlan?.offerType;
-      //   if (offerType === 'CUSTOM_CODE' && offerCode) {
-      //     Linking.openURL(
-      //       `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
-      //     );
-      //   } else if (
-      //     offerType === 'PROMOTIONAL' &&
-      //     offerIdentifier &&
-      //     offerSignatures
-      //   ) {
-      //     const iosOfferDetails = offerSignatures[offerIdentifier];
-      //     startLoading();
-      //     initiateSubscription(
-      //       productSkuId,
-      //       basePlanIdentifier,
-      //       offerIdentifier,
-      //       iosOfferDetails
-      //     );
-      //   }
-      // } else {
-      //   startLoading();
-      //   initiateSubscription(
-      //     productSkuId,
-      //     basePlanIdentifier,
-      //     offerIdentifier,
-      //     undefined
-      //   );
-      // }
+      const isOffer = selectedBasePlan?.isOffer;
+      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
+        const offerCode = selectedBasePlan?.offerCode;
+        const offerType = selectedBasePlan?.offerType;
+        if (offerType === 'CUSTOM_CODE' && offerCode) {
+          Linking.openURL(
+            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+          );
+        } else if (
+          offerType === 'PROMOTIONAL' &&
+          offerIdentifier &&
+          offerSignatures
+        ) {
+          const iosOfferDetails = offerSignatures[offerIdentifier];
+          startLoading();
+          initiateSubscription(
+            productSkuId,
+            basePlanIdentifier,
+            offerIdentifier,
+            iosOfferDetails
+          );
+        }
+      } else {
+        startLoading();
+        initiateSubscription(
+          productSkuId,
+          basePlanIdentifier,
+          offerIdentifier,
+          undefined
+        );
+      }
     } else {
       startLoading();
       initiatePurchase(productSkuId);
     }
   }, [
     buttonLabel,
-    selectedBasePlan?.groupType,
-    selectedBasePlan?.type,
     selectedBasePlan?.productSkuId,
     selectedBasePlan?.basePlanIdentifier,
+    selectedBasePlan?.offerIdentifier,
+    selectedBasePlan?.groupType,
+    selectedBasePlan?.type,
+    selectedBasePlan?.isOffer,
+    selectedBasePlan?.offerCode,
+    selectedBasePlan?.offerType,
     logScreenEvents,
+    isIosSubscriptionOffersEnabled,
+    offerSignatures,
     startLoading,
+    initiateSubscription,
     initiatePurchase,
   ]);
 
-  // useEffect(() => {
-  //   if (firstTimeRef.current) {
-  //     markOfferLimit();
-  //     AnalyticsManager.logEvent({
-  //       eventType: EventEnum.DropOffOfferScreen,
-  //       eventName: 'Screen Opened',
-  //       properties: {
-  //         source: route.params.source,
-  //       },
-  //     });
-  //     firstTimeRef.current = false;
-  //   }
-  // }, [markOfferLimit, route.params.source]);
-
-  // useEffect(
-  //   () => {
-  //     if (firstTimeRef.current) {
-  //       firstTimeRef.current = false;
-  //     }
-  //   },
-  //   [
-  //     // abExperiment?.abExpName,
-  //     // abExperiment?.abExpVariant,
-  //     // abExperiment?.abPlatform,
-  //     // flowName,
-  //     // shortcutPlanOptions,
-  //   ]
-  // );
-
   const highlightedWords = [];
-  // const title =
-  //   groupType === 'SUPERLIKE'
-  //     ? `LIMITED OFFER: Get it now or miss out! `
-  //     : groupType === 'POKE'
-  //     ? 'Low prices ⬇️ High match chances ⬆️'
-  //     : groupType === 'SHORTCUT_PROFILE'
-  //     ? 'Grab this offer to see more profiles instantly'
-  //     : groupType === 'TWO_X_MEMES'
-  //     ? 'We made it easier to see more profiles'
-  //     : 'We want you to impress her!';
-
-  // const lottieAnimation =
-  //   groupType === 'SUPERLIKE'
-  //     ? require('@lottie/common/supervibe-drop-off.json')
-  //     : groupType === 'POKE'
-  //     ? require('@lottie/common/poke-drop-off.json')
-  //     : groupType === 'SHORTCUT_PROFILE'
-  //     ? require('@lottie/common/shortcut-drop-off.json')
-  //     : groupType === 'TWO_X_MEMES'
-  //     ? require('@lottie/common/twoX-meme-drop-off.json')
-  //     : require('@lottie/common/compliment-drop-off.json');
-
   const surpriseAnimationFinishRef = useRef(false);
   const onTapOutside = () => {
     if (!surpriseAnimationFinishRef.current) return;
@@ -655,120 +600,15 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     };
   });
 
-  // const onClickPlan = useCallback(
-  //   (plan: ProductDetails, label: string) => {
-  //     const { validityCount, validityType } = getMetricsFromLabel(label);
-  //     setSelectedBasePlan(plan);
-  //     setButtonLabel(label);
-  //     logPurchaseScreenEvents('Option Selected', {
-  //       validityCount,
-  //       validityType,
-  //       groupType: 'SUBSCRIPTION',
-  //       product_sku_id: plan.productSkuId,
-  //       base_pkan_identifier: plan.basePlanIdentifier,
-  //       price: plan?.price ?? 0,
-  //     });
-  //   },
-  //   [logPurchaseScreenEvents]
-  // );
-
-  const callBuyButtonEvent = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ShortcutOfferScreen,
-      eventName: 'Buy Button',
-      properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant:
-          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        option: `${selectedBasePlan?.labelCount ?? ''} ${
-          selectedBasePlan?.label ?? ''
-        }`,
-        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-        source: flowName,
-        // timer_status: timerStatus.current,
-        price: selectedBasePlan?.price ?? 0,
-      },
-    });
-  }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
-    selectedBasePlan,
-  ]);
-
   const [currentGroupType, setCurrentGroupType] =
     useState<PurchasableGroupTypes>();
 
-  const onPressBuyButton = async () => {
-    callBuyButtonEvent();
-    const productSkuId = selectedBasePlan?.productSkuId ?? '';
-    setCurrentGroupType(selectedBasePlan?.groupType);
-    setHasInitiatedPurchase(true);
-    if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      // const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
-      // const offerIdentifier = selectedBasePlan?.offerIdentifier;
-      // const isOffer = selectedBasePlan?.isOffer;
-      // if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-      //   const offerCode = selectedBasePlan?.offerCode;
-      //   const offerType = selectedBasePlan?.offerType;
-      //   if (offerType === 'CUSTOM_CODE' && offerCode) {
-      //     Linking.openURL(
-      //       `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
-      //     );
-      //   } else if (
-      //     offerType === 'PROMOTIONAL' &&
-      //     offerIdentifier &&
-      //     offerSignatures
-      //   ) {
-      //     const iosOfferDetails = offerSignatures[offerIdentifier];
-      //     startLoading();
-      //     initiateSubscription(
-      //       productSkuId,
-      //       basePlanIdentifier,
-      //       offerIdentifier,
-      //       iosOfferDetails
-      //     );
-      //   }
-      // } else {
-      //   startLoading();
-      //   initiateSubscription(
-      //     productSkuId,
-      //     basePlanIdentifier,
-      //     offerIdentifier,
-      //     undefined
-      //   );
-      // }
-    } else {
-      startLoading();
-      initiatePurchase(productSkuId);
-    }
-  };
-
   const onPressCard = (plan: ProductDetails) => {
     if (loading) return;
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.DropOffOfferScreen,
-      eventName: 'Option Selected',
-      properties: {
-        option: plan.validityType,
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
-        product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
-        price: plan?.price ?? 0,
-        // "offer_type : abandon_cart / d10_offer
-        // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
-        // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
-        // visible_options (visible options)
-        // selected_option (selected option)"
-        // screen_ab_exp_variant //screen_ab_product_variant
-      },
+    logScreenEvents(EventEnum.DropOffOfferScreen, 'Option Selected', {
+      product_sku_id: plan.productSkuId,
+      base_pkan_identifier: plan.basePlanIdentifier,
+      price: plan?.price ?? 0,
     });
     setSelectedBasePlan(plan);
   };
@@ -814,6 +654,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const giftLottie =
     purchaseProducts?.templateDetails?.otherMeta?.flipAnimAssets?.giftLottie ??
     '';
+
   useEffect(() => {
     if (baseplans.length === 1) {
       blueShimmerRef.current?.play();
@@ -877,7 +718,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         <PrimaryButton
           label={buttonLabel}
           variant="white"
-          onPress={onPressBuyButton}
+          onPress={onPressPurchase}
         />
         <AnimatedLottieView
           ref={blueShimmerRef}
@@ -989,13 +830,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         isModalVisible={pendingModalVisivle}
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
-          logScreenEvents(
-            EventEnum.DropOffOfferScreen,
-            'Pending, okay button',
-            {
-              groupType: 'SUBSCRIPTION',
-            }
-          );
+          logScreenEvents(EventEnum.PaymentFailedPopup, 'Pending, okay button');
           setPendingModalVisivle(false);
           setErrorMessage(undefined);
         }}
@@ -1008,8 +843,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
-          logScreenEvents(EventEnum.DropOffOfferScreen, 'Retry Button', {
-            groupType: 'SUBSCRIPTION',
+          logScreenEvents(EventEnum.PaymentFailedPopup, 'Retry Button', {
             reason: errorMessage as string,
             errorCode: errorCode ?? '',
           });
@@ -1057,8 +891,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   );
 };
 
-export default DropoffOffersScreen;
-
 const PriceInfoCard = ({
   title,
   duration,
@@ -1091,3 +923,5 @@ const PriceInfoCard = ({
     </Pressable>
   );
 };
+
+export default DropoffOffersScreen;

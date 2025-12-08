@@ -977,10 +977,9 @@ const PostOnboardingFlow = () => {
               screen_ab_exp_variant: abExperiment?.ab_exp_variant ?? '',
               screen_ab_exp_name: abExperiment?.ab_exp_name ?? '',
               screen_ab_platform: abExperiment?.ab_platform ?? '',
-              //"offer_type : abandon_cart / d10_offer
-              product_type: dropoffType,
-              // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
+              product_type: dropoffType, // Supervibe / Compliment / Poke / Shortcut / 2x Memes
               // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
+              //"offer_type : abandon_cart / d10_offer
               // option (visible options)
               // no_of_options (count of options visible to the user)"
             },
@@ -3128,7 +3127,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      availableCommunities?.data.length,
+      availableCommunities?.data?.length,
       checkForSchmoozedYouMatches,
       handleChatRouting,
       handleCommunityChatRouting,
@@ -3139,6 +3138,7 @@ const PostOnboardingFlow = () => {
       navigateToSchmoozedYouMatches,
       navigation,
       notificationMutate,
+      purchaseDropOffTrigger,
       refetch,
       refetchAvailableCommunities,
       refetchPokeProfiles,
