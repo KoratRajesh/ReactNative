@@ -484,7 +484,11 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       setTimeout(() => {
         setInitialIndexRef.current = true;
       }, 150);
-      callOpenEvent(ind);
+      const sendOpenEvent = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        callOpenEvent(ind);
+      };
+      sendOpenEvent();
     }
   }, [callOpenEvent, purchaseProducts, route.params.groupType]);
 

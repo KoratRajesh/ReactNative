@@ -715,10 +715,7 @@ const PersonaSelectionScreen = () => {
           }
           onClose={() => {
             setIsPaymentSuccessVisible(false);
-            handleChatting();
-            navigation.navigate('CallScreen', {
-              selectedAgentIndex: selectedAgentIndex,
-            });
+            handleCalling();
           }}
         />
       </Modal>
