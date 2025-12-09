@@ -61,7 +61,6 @@ import { CallTimeEnded, TwoLineStreamingText } from './components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
-const TEST_ID = 'agent_5201kbqg0v6pfq9ahaydkkps5ffa';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -585,7 +584,7 @@ const CallScreenContent = () => {
             },
           } as ConversationConfig;
           const options = {
-            agentId: TEST_ID || selectedAgent?.voiceAgentDetails?.voiceAgentId,
+            agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
             userId: userData?.userId?.toString() ?? '',
             ...otherOptions,
           } as ConversationConfig;
@@ -693,7 +692,7 @@ const CallScreenContent = () => {
           },
         } as ConversationConfig;
         const options = {
-          agentId: TEST_ID || selectedAgent?.voiceAgentDetails?.voiceAgentId,
+          agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
           userId: userData?.userId?.toString() ?? '',
           ...otherOptions,
         } as ConversationConfig;
@@ -1149,8 +1148,7 @@ const CallScreenContent = () => {
               },
             } as ConversationConfig;
             const options = {
-              agentId:
-                TEST_ID || selectedAgent?.voiceAgentDetails?.voiceAgentId,
+              agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
               userId: userData?.userId?.toString() ?? '',
               ...otherOptions,
             } as ConversationConfig;
