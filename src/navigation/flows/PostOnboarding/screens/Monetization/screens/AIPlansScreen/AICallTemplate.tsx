@@ -15,6 +15,7 @@ import {
 } from '@hooks';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
 import { convertBase100ToHex, debounce } from '@utils';
@@ -33,6 +34,7 @@ import {
 import { getProducts } from 'react-native-iap';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SELECTED_LANDUAGE_AI_COMPANION_KEY } from '../../../Home/screens/AiBotV2/constants';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import {
   getMetricsFromLabel,
@@ -63,7 +65,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const { data: products } = useFetchSingleFlowProducts({
     flowName: ProductFlow.AICallSecond,
   });
-  console.log('>>products', products);
+  const botLanguageRef = useRef<string>('');
   const { offerSignatures } = useOfferUtils({
     flowName: ProductFlow.AICallSecond,
   });
@@ -104,7 +106,13 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       refetchAvailableItems();
     }, 200);
   };
-
+  useEffect(() => {
+    AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then(
+      (language) => {
+        botLanguageRef.current = language || '';
+      }
+    );
+  }, []);
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
@@ -163,6 +171,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        botLanguage: botLanguageRef.current,
       };
       AnalyticsManager.logEvent({
         eventType,
@@ -475,7 +484,11 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
       setTimeout(() => {
         setInitialIndexRef.current = true;
       }, 150);
-      callOpenEvent(ind);
+      const sendOpenEvent = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        callOpenEvent(ind);
+      };
+      sendOpenEvent();
     }
   }, [callOpenEvent, purchaseProducts, route.params.groupType]);
 
