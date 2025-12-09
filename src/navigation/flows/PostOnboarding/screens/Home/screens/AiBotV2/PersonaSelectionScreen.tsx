@@ -85,6 +85,7 @@ const HEADER_LINEAR_GRADIENT_PROPS = {
   style: { gap: 18 },
 } as LinearGradientProps;
 const PersonaSelectionScreen = () => {
+  const botLanguageRef = useRef<string>('');
   const { data: userData } = useUserDetailsQuery();
   const { data: personaScreenData = [], isLoading: isLoadingPersonas } =
     useAIBotV2Personas({});
@@ -160,7 +161,15 @@ const PersonaSelectionScreen = () => {
       unsubscribe();
     };
   }, [personaScreenData, userData?.userId]);
-
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then(
+        (language) => {
+          botLanguageRef.current = language || '';
+        }
+      );
+    }, [])
+  );
   useEffect(() => {
     LayoutAnimation.configureNext(
       LayoutAnimation.create(
@@ -263,6 +272,7 @@ const PersonaSelectionScreen = () => {
             eventType: EventEnum.AIBotV2,
             eventName: 'Persona Card Clicked',
             properties: {
+              bot_language: botLanguageRef.current,
               persona_id: item.personaId,
               type: 'card',
               screen_ab_exp_name: 'ai_companion_monetisation_experiment',
@@ -384,6 +394,7 @@ const PersonaSelectionScreen = () => {
         eventType: EventEnum.AIBotV2,
         eventName: 'Persona Card Clicked',
         properties: {
+          bot_language: botLanguageRef.current,
           persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
           type: 'cta',
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
@@ -458,6 +469,7 @@ const PersonaSelectionScreen = () => {
       eventType: EventEnum.AIBotV2,
       eventName: 'Persona Card Clicked',
       properties: {
+        bot_language: botLanguageRef.current,
         persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
         type: 'cta',
         screen_ab_exp_name: 'ai_companion_monetisation_experiment',
@@ -534,6 +546,7 @@ const PersonaSelectionScreen = () => {
                         eventType: EventEnum.AIBotV2,
                         eventName: 'Select Persona',
                         properties: {
+                          bot_language: botLanguageRef.current,
                           persona_id: data.personaId,
                           screen_ab_exp_name:
                             'ai_companion_monetisation_experiment',

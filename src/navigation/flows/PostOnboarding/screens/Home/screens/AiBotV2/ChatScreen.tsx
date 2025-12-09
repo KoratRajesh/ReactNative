@@ -281,6 +281,7 @@ const ChatScreen = () => {
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
+          bot_language: selectedLanguageRef.current,
         },
       });
     }
@@ -307,6 +308,7 @@ const ChatScreen = () => {
               MetaInfoStorageKeys.LastAiCallDuration
             ) ?? 0,
           balance_unit: 'seconds',
+          bot_language: selectedLanguageRef.current,
         },
       });
       setCallFeedbackModalVisible(true);
@@ -357,6 +359,7 @@ const ChatScreen = () => {
             remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
             balance_unit: 'seconds',
             selected_stars: selectedStars.current,
+            bot_language: selectedLanguageRef.current,
           },
         });
       }
@@ -398,6 +401,7 @@ const ChatScreen = () => {
           screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
           screen_ab_platform: 'Growthbook',
           options: selectedStars.current,
+          bot_language: selectedLanguageRef.current,
         },
       });
     },
@@ -678,6 +682,7 @@ const ChatScreen = () => {
                     ? 'A'
                     : 'B',
                   screen_ab_platform: 'Growthbook',
+                  bot_language: selectedLanguageRef.current,
                 },
               });
             }}
@@ -783,6 +788,7 @@ const ChatScreen = () => {
       properties: {
         chatroom_id: chatroomId ?? '',
         personaId: selectedAgent?.personaId ?? '',
+        bot_language: selectedLanguageRef.current,
       },
     });
     menuModalRef.current?.dismiss();
@@ -1025,6 +1031,7 @@ const ChatScreen = () => {
                     : 'B',
                   screen_ab_platform: 'Growthbook',
                   option: selectedStars.current,
+                  bot_language: selectedLanguageRef.current,
                 },
               });
               sendCallFeedbackMutation({
