@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import { debounce } from '@utils';
 
 const ChangeLocationModal = ({ onClose }: Props) => {
-  const title = 'Change your match location'; //Find your hometown
+  const title = 'Hyderabad, AP';
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
@@ -87,11 +87,14 @@ const ChangeLocationModal = ({ onClose }: Props) => {
       <Show
         when={isSearchResultsVisible}
         fallback={
-          <View>
-            <FastImage
-              source={require('@images/user-profile-edit-screen/homeIllustration.webp')}
-              style={styles.homeIllustration}
-            />
+          <View style={styles.emptyState}>
+            <View style={styles.matchLocationWrap}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/common/match-location.webp')}
+                style={styles.matchLocation}
+              />
+            </View>
           </View>
         }
       >

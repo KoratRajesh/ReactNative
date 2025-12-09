@@ -383,17 +383,19 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts]);
 
+  const itemsFetchRef = useRef(false);
   useEffect(() => {
-    if (purchaseProducts) {
+    if (purchaseProducts && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkusForFlow([purchaseProducts]);
       getProducts({ skus: uniqueSkus.consumable });
+      itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
 
   const onPressBuyButton = async () => {
     // callBuyButtonEvent();
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
-
+    console.log('====>>>', productSkuId);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
       const offerIdentifier = selectedBasePlan?.offerIdentifier;

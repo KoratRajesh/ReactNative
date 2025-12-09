@@ -1,5 +1,7 @@
 import {
   BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
   Divider,
   FlightIcon,
   OutlinedText,
@@ -14,11 +16,12 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
 import { FlatList, Pressable, View } from 'react-native';
-import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
 import { useEffect, useRef } from 'react';
+import { ChangeLocationSheet } from './components';
+import styles from './styles';
 
 const MatchLocationScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -32,21 +35,25 @@ const MatchLocationScreen = ({ navigation }: Props) => {
     }
   };
 
+  const onSaveHomeTown = (label: string) => {
+    console.log(label);
+    onPressUseTravelPass();
+  };
   const onPressUseTravelPass = () => {
+    // bottomSheetRef.current?.present();
     console.log('====>>> onPressUseTravelPass');
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.MatchExhaustionCard,
     //   eventName: 'Change my preferences',
     // });
     // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
-    // navigation.navigate('Monetization', {
-    //   screen: 'TravelPassScreen',
-    //   params: {
-    //     groupType: 'TRAVEL_PASS',
-    //     source: 'Travel Pass',
-    //   },
-    // });
+    navigation.navigate('Monetization', {
+      screen: 'TravelPassScreen',
+      params: {
+        groupType: 'TRAVEL_PASS',
+        source: 'Travel Pass',
+      },
+    });
   };
   const { data } = useUserDetailsQuery();
   const profileImage =
@@ -101,6 +108,7 @@ const MatchLocationScreen = ({ navigation }: Props) => {
       </View>
     );
   };
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   return (
     <ScreenFrame>
@@ -180,6 +188,13 @@ const MatchLocationScreen = ({ navigation }: Props) => {
           <TravelPass onPressUseTravelPass={onPressUseTravelPass} />
         </Show>
       </View>
+      <BottomSheet
+        ref={bottomSheetRef}
+        name="HometownSheet"
+        snapPoints={['90%']}
+      >
+        <ChangeLocationSheet onPress={onSaveHomeTown} />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

@@ -34,7 +34,13 @@ const LocationField = ({
   onAddHometown,
   likeSectionButton,
   onTryTravelPass,
+  userName = '',
 }: Props) => {
+  const onPressTryTravelPass = () => {
+    matchLocationBottomSheetRef.current?.dismiss();
+    onTryTravelPass?.();
+  };
+
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -52,17 +58,15 @@ const LocationField = ({
     <>
       <View style={[styles.wrapper, backgroundStyles]}>
         <Pressable
-          style={{
-            backgroundColor:
-              variant === 'blue'
-                ? colors.primary.blueShadesBlue_10
-                : colors.greenShades.gShadesGreen_10,
-            borderRadius: dimensions[3],
-            padding: dimensions[2],
-            flexDirection: 'row',
-            gap: dimensions[3],
-            alignItems: 'center',
-          }}
+          style={[
+            styles.travelPass,
+            {
+              backgroundColor:
+                variant === 'blue'
+                  ? colors.primary.blueShadesBlue_10
+                  : colors.greenShades.gShadesGreen_10,
+            },
+          ]}
           onPress={onPressTravelPass}
         >
           <FastImage
@@ -140,16 +144,16 @@ const LocationField = ({
             style={styles.travelPassWrap}
           />
           <StyledText style={{ textAlign: 'center' }}>
-            {`Nihal’s using Travel pass in Delhi. Lives in Bengaluru, IN`}
+            {`${userName}’s using Travel pass in Delhi. Lives in Bengaluru, IN`}
           </StyledText>
-          <Show when={!isHaveTravelPass}>
+          <Show when={isHaveTravelPass}>
             <Pressable
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 6,
               }}
-              onPress={onTryTravelPass}
+              onPress={onPressTryTravelPass}
             >
               <StyledText style={styles.tryTravelPass}>
                 Try Travel pass

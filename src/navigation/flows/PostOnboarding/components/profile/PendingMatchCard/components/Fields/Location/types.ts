@@ -8,4 +8,5 @@ export type Props = {
   onAddHometown?: () => void;
   likeSectionButton?: JSX.Element;
   onTryTravelPass?: () => void;
+  userName?: string;
 };

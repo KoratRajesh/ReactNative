@@ -6,21 +6,14 @@ import type { Props } from './types';
 import styles from './styles';
 import ChangeLocationModal from '../ChangeLocationModal';
 
-const ChangeLocationSheet = ({ onPress, hometown, title }: Props) => {
+const ChangeLocationSheet = ({ onPress }: Props) => {
   const dismissKeyboard = () => Keyboard.dismiss();
-
   return (
     <Pressable style={styles.wrapper} onPress={dismissKeyboard}>
       <StyledText style={{ textAlign: 'center' }} variant="h3">
-        {title
-          ? title
-          : `${
-              hometown && hometown.length > 0
-                ? 'Update hometown'
-                : 'Add hometown'
-            }`}
+        Change your match location
       </StyledText>
-      <ChangeLocationModal onClose={onPress} />
+      <ChangeLocationModal onClose={() => onPress('')} />
     </Pressable>
   );
 };

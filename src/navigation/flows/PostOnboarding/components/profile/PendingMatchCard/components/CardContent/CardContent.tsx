@@ -586,6 +586,7 @@ const CardContent = ({
             <LocationField
               hometown={otherUserProfile.hometown}
               location={matchDetails.locationText}
+              userName={otherUserProfile.firstName}
               variant={variant}
               onTryTravelPass={onTryTravelPass}
             />

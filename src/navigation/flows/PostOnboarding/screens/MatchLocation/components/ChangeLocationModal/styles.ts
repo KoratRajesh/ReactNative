@@ -8,6 +8,10 @@ const styles = StyleSheet.create({
     height: stroke['md'],
     width: '100%',
   },
+  emptyState: {
+    height: '70%',
+    justifyContent: 'center',
+  },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -28,9 +32,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingTop: dimensions[11],
   },
+  matchLocation: {
+    aspectRatio: 1,
+    height: dimensions[14],
+  },
   matchLocationImage: {
     aspectRatio: 0.72,
     height: 112,
+  },
+  matchLocationWrap: {
+    alignSelf: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.full,
+    padding: 16,
   },
   profileImage: {
     alignSelf: 'center',
