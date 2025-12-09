@@ -8,8 +8,10 @@ import type {
   MessageRaw,
   UserSentMessage,
 } from '@types';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
@@ -20,7 +22,7 @@ import {
   addMessagesToSQLite,
   getNonEmptyConversationsChatroomsFromSQLite,
 } from '@db';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
@@ -48,6 +50,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
   });
+  const [chatroomsLoading, setChatroomsLoading] = useState(false);
   const db = useSQLiteContext();
   // TODO: Handle cases of archived/deleted chatrooms.
 
@@ -62,12 +65,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             clearTimeout(timeoutRef.current);
           }
           timeoutRef.current = setTimeout(async () => {
+            setChatroomsLoading(true);
             const nonEmptyChatrooms =
               await getNonEmptyConversationsChatroomsFromSQLite(db);
             const chatroomsFromDb = nonEmptyChatrooms.map((m) =>
               JSON.parse(m.chatroom as string)
             ) as ChatRoom[];
             setChatrooms(chatroomsFromDb);
+            setChatroomsLoading(false);
           }, 500);
         }
       } catch (error) {
@@ -75,6 +80,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           'Error updating non-empty conversations chatrooms:',
           error
         );
+        setChatroomsLoading(false);
       }
     };
 
@@ -236,7 +242,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
     const usermatchType: MatchActionType | undefined =
       chatRoomDetails?.u1MatchActionType;
-
     if (matchUser) {
       return (
         <>
@@ -267,7 +272,15 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     }
     return <View />;
   };
-
+  if (!chatrooms?.length && chatroomsLoading) {
+    return (
+      <View>
+        <ConversationsSectionShimmer />;
+        <ConversationsSectionShimmer />;
+        <ConversationsSectionShimmer />;
+      </View>
+    );
+  }
   return (
     <View style={styles.wrapper}>
       <Show when={!isListEmpty}>
@@ -286,7 +299,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         when={!isErrorWithNoData}
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
-          <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
+          <Show when fallback={<ConversationsSectionShimmer />}>
             <>
               <Show when={!!chatrooms}>
                 <FlashList
@@ -331,3 +344,99 @@ const SeeMoreButton = () => {
 };
 
 export default ConversationsSection;
+
+const ConversationsSectionShimmer = React.memo(() => {
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+
+  return (
+    <View style={shimmerStyles.container}>
+      {[1, 2, 3].map((index) => (
+        <View key={index}>
+          <View style={shimmerStyles.tileWrapper}>
+            {/* Avatar Shimmer */}
+            <ShimmerPlaceholder
+              style={shimmerStyles.avatar}
+              shimmerColors={[
+                colors.background.shimmerBackground,
+                colors.background.shimmerInnerBackground2,
+                colors.background.shimmerBackground,
+              ]}
+            />
+
+            {/* Content Shimmer */}
+            <View style={shimmerStyles.contentWrapper}>
+              {/* Name Shimmer */}
+              <ShimmerPlaceholder
+                style={shimmerStyles.nameLine}
+                shimmerColors={[
+                  colors.background.shimmerBackground,
+                  colors.background.shimmerInnerBackground2,
+                  colors.background.shimmerBackground,
+                ]}
+              />
+
+              {/* Message Shimmer */}
+              <ShimmerPlaceholder
+                style={shimmerStyles.messageLine}
+                shimmerColors={[
+                  colors.background.shimmerBackground,
+                  colors.background.shimmerInnerBackground2,
+                  colors.background.shimmerBackground,
+                ]}
+              />
+            </View>
+          </View>
+
+          {/* Divider */}
+          {index !== 3 && (
+            <View style={shimmerStyles.dividerWrapper}>
+              <View style={shimmerStyles.divider} />
+            </View>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+});
+
+const shimmerStyles = StyleSheet.create({
+  avatar: {
+    borderRadius: borderRadii.full,
+    height: dimensions[14],
+    width: dimensions[14],
+  },
+  container: {
+    paddingVertical: dimensions[2],
+  },
+  contentWrapper: {
+    flex: 1,
+    gap: dimensions[1.5],
+    justifyContent: 'center',
+  },
+  divider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1,
+    width: '100%',
+  },
+  dividerWrapper: {
+    marginLeft: dimensions[5],
+    paddingRight: dimensions[5],
+  },
+  messageLine: {
+    borderRadius: borderRadii.sm,
+    height: 14,
+    width: '70%',
+  },
+  nameLine: {
+    borderRadius: borderRadii.sm,
+    height: 16,
+    width: '50%',
+  },
+  tileWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[2],
+  },
+});

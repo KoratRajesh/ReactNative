@@ -281,31 +281,6 @@ export const getNonEmptyConversationsChatroomsFromSQLite = async (
   }
 };
 
-// Get all chatrooms from SQLite
-export const getAllChatroomsFromSQLite = async (
-  db: SQLite.SQLiteDatabase
-): Promise<DBChatroom[]> => {
-  try {
-    const result = await db.getAllAsync<DBChatroom>(
-      'SELECT * FROM chatrooms ORDER BY lastMessageTime DESC'
-    );
-
-    return result.map((row) => ({
-      chatroomId: row.chatroomId,
-      chatroom: row.chatroom,
-      lastMessageTime: row.lastMessageTime,
-      type: row.type,
-      isArchived: row.isArchived === true,
-      lastMessageDetails: row.lastMessageDetails,
-      isDeleted: row.isDeleted === true,
-      isEmpty: row.isEmpty === true,
-    }));
-  } catch (error) {
-    console.error('Error getting all chatrooms from SQLite:', error);
-    throw error;
-  }
-};
-
 // Get friend chatrooms from SQLite (equivalent to Realm filtered query)
 export const getFriendChatroomsFromSQLite = async (
   db: SQLite.SQLiteDatabase,
@@ -357,33 +332,6 @@ export const getFriendChatroomsFromSQLite = async (
     }));
   } catch (error) {
     console.error('Error getting friend chatrooms from SQLite:', error);
-    throw error;
-  }
-};
-
-export const getArchivedChatroomsFromSQLite = async (
-  db: SQLite.SQLiteDatabase
-): Promise<DBChatroom[]> => {
-  try {
-    const result = await db.getAllAsync<DBChatroom>(
-      `SELECT * FROM chatrooms
-       WHERE type IN (?, ?, ?, ?, ?) AND isArchived = 1 AND isDeleted = 0
-       ORDER BY lastMessageTime DESC`,
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
-    );
-
-    return result.map((row) => ({
-      chatroomId: row.chatroomId,
-      chatroom: row.chatroom,
-      lastMessageTime: row.lastMessageTime,
-      type: row.type,
-      isArchived: row.isArchived === true,
-      lastMessageDetails: row.lastMessageDetails,
-      isDeleted: row.isDeleted === true,
-      isEmpty: row.isEmpty === true,
-    }));
-  } catch (error) {
-    console.error('Error getting archived chatrooms from SQLite:', error);
     throw error;
   }
 };
@@ -632,6 +580,178 @@ export const calculateMatchesBooleansFromSQLite = async (
     return { hasMatches, hasOutreach };
   } catch (error) {
     console.error('Error calculating matches booleans from SQLite:', error);
+    throw error;
+  }
+};
+
+// Optimized function to calculate unread status for chatrooms directly in SQL
+// Returns 3 boolean flags without fetching all chatrooms
+export const getChatroomUnreadStatusFromSQLite = async (
+  db: SQLite.SQLiteDatabase,
+  userId: number
+): Promise<{
+  isMatchUnread: boolean;
+  isFriendUnread: boolean;
+  isArchiveUnread: boolean;
+}> => {
+  try {
+    // Check for unread messages in non-archived, non-friend chatrooms (MATCH type)
+    // Logic: message exists AND (createdAt > lastReadTime AND senderId != userId) OR lastReadTime = 0
+    // AND not deleted AND not closed AND not invisible AND not memeDrop
+    const matchUnreadResult = await db.getFirstAsync<{ found: number }>(
+      `SELECT 1 as found FROM chatrooms 
+       WHERE isArchived = 0 
+         AND isDeleted = 0
+         AND type NOT IN (?)
+         AND (
+           json_extract(chatroom, '$.isDeleted') IS NULL
+           OR json_extract(chatroom, '$.isDeleted') = 0
+           OR json_extract(chatroom, '$.isDeleted') = 'false'
+         )
+         AND (
+           json_extract(chatroom, '$.isClosed') IS NULL
+           OR json_extract(chatroom, '$.isClosed') = 0
+           OR json_extract(chatroom, '$.isClosed') = 'false'
+         )
+         AND (
+           json_extract(chatroom, '$.invisibleToUserIds') IS NULL
+           OR json_array_length(json_extract(chatroom, '$.invisibleToUserIds')) = 0
+         )
+         AND lastMessageDetails IS NOT NULL
+         AND lastMessageDetails != ''
+         AND (
+           json_extract(lastMessageDetails, '$.type') IS NULL
+           OR json_extract(lastMessageDetails, '$.type') != 'memeDrop'
+         )
+         AND (
+           -- Find the user in userList and check if message is unread
+           EXISTS (
+             SELECT 1 FROM json_each(json_extract(chatroom, '$.userList'))
+             WHERE CAST(json_extract(value, '$.userId') AS INTEGER) = ?
+               AND (
+                 -- lastReadTime = 0 (never read)
+                 COALESCE(CAST(json_extract(value, '$.lastReadTime') AS INTEGER), 0) = 0
+                 OR
+                 -- message created after last read AND sender is not current user
+                 (
+                   CAST(json_extract(lastMessageDetails, '$.createdAt') AS INTEGER) > 
+                   COALESCE(CAST(json_extract(value, '$.lastReadTime') AS INTEGER), 0)
+                   AND CAST(json_extract(lastMessageDetails, '$.senderId') AS INTEGER) != ?
+                 )
+               )
+           )
+         )
+       LIMIT 1`,
+      ['FRIEND', userId, userId]
+    );
+    const isMatchUnread = matchUnreadResult !== null;
+
+    // Check for unread messages in FRIEND type chatrooms
+    const friendUnreadResult = await db.getFirstAsync<{ found: number }>(
+      `SELECT 1 as found FROM chatrooms 
+       WHERE isArchived = 0 
+         AND isDeleted = 0
+         AND type = ?
+         AND (
+           json_extract(chatroom, '$.isDeleted') IS NULL
+           OR json_extract(chatroom, '$.isDeleted') = 0
+           OR json_extract(chatroom, '$.isDeleted') = 'false'
+         )
+         AND (
+           json_extract(chatroom, '$.isClosed') IS NULL
+           OR json_extract(chatroom, '$.isClosed') = 0
+           OR json_extract(chatroom, '$.isClosed') = 'false'
+         )
+         AND (
+           json_extract(chatroom, '$.invisibleToUserIds') IS NULL
+           OR json_array_length(json_extract(chatroom, '$.invisibleToUserIds')) = 0
+         )
+         AND lastMessageDetails IS NOT NULL
+         AND lastMessageDetails != ''
+         AND (
+           json_extract(lastMessageDetails, '$.type') IS NULL
+           OR json_extract(lastMessageDetails, '$.type') != 'memeDrop'
+         )
+         AND (
+           EXISTS (
+             SELECT 1 FROM json_each(json_extract(chatroom, '$.userList'))
+             WHERE CAST(json_extract(value, '$.userId') AS INTEGER) = ?
+               AND (
+                 COALESCE(CAST(json_extract(value, '$.lastReadTime') AS INTEGER), 0) = 0
+                 OR
+                 (
+                   CAST(json_extract(lastMessageDetails, '$.createdAt') AS INTEGER) > 
+                   COALESCE(CAST(json_extract(value, '$.lastReadTime') AS INTEGER), 0)
+                   AND CAST(json_extract(lastMessageDetails, '$.senderId') AS INTEGER) != ?
+                 )
+               )
+           )
+         )
+       LIMIT 1`,
+      ['FRIEND', userId, userId]
+    );
+    const isFriendUnread = friendUnreadResult !== null;
+
+    // Check for unread messages in archived chatrooms
+    const archiveUnreadResult = await db.getFirstAsync<{ found: number }>(
+      `SELECT 1 as found FROM chatrooms 
+       WHERE isArchived = 1 
+         AND isDeleted = 0
+         AND (
+           json_extract(chatroom, '$.isDeleted') IS NULL
+           OR json_extract(chatroom, '$.isDeleted') = 0
+           OR json_extract(chatroom, '$.isDeleted') = 'false'
+         )
+         AND (
+           json_extract(chatroom, '$.isClosed') IS NULL
+           OR json_extract(chatroom, '$.isClosed') = 0
+           OR json_extract(chatroom, '$.isClosed') = 'false'
+         )
+         AND (
+           json_extract(chatroom, '$.invisibleToUserIds') IS NULL
+           OR json_array_length(json_extract(chatroom, '$.invisibleToUserIds')) = 0
+         )
+         AND lastMessageDetails IS NOT NULL
+         AND lastMessageDetails != ''
+         AND (
+           json_extract(lastMessageDetails, '$.type') IS NULL
+           OR json_extract(lastMessageDetails, '$.type') != 'memeDrop'
+         )
+         AND (
+           -- Check if current user is in archived list
+           json_extract(chatroom, '$.archived') IS NOT NULL
+           AND json_array_length(json_extract(chatroom, '$.archived')) > 0
+           AND (
+             SELECT COUNT(*) FROM json_each(json_extract(chatroom, '$.archived'))
+             WHERE CAST(value AS INTEGER) = ?
+           ) > 0
+         )
+         AND (
+           EXISTS (
+             SELECT 1 FROM json_each(json_extract(chatroom, '$.userList'))
+             WHERE CAST(json_extract(value, '$.userId') AS INTEGER) = ?
+               AND (
+                 COALESCE(CAST(json_extract(value, '$.lastReadTime') AS INTEGER), 0) = 0
+                 OR
+                 (
+                   CAST(json_extract(lastMessageDetails, '$.createdAt') AS INTEGER) > 
+                   COALESCE(CAST(json_extract(value, '$.lastReadTime') AS INTEGER), 0)
+                   AND CAST(json_extract(lastMessageDetails, '$.senderId') AS INTEGER) != ?
+                 )
+               )
+           )
+         )
+       LIMIT 1`,
+      [userId, userId, userId]
+    );
+    const isArchiveUnread = archiveUnreadResult !== null;
+
+    return { isMatchUnread, isFriendUnread, isArchiveUnread };
+  } catch (error) {
+    console.error(
+      'Error calculating chatroom unread status from SQLite:',
+      error
+    );
     throw error;
   }
 };

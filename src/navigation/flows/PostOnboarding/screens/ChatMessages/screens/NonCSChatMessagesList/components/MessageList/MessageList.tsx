@@ -12,7 +12,7 @@ import {
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { Message as ChatMessage, DBMessage, DBMessageV2 } from '@types';
-import { convertBase100ToHex } from '@utils';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import {
   forwardRef,
   useCallback,
@@ -32,7 +32,7 @@ import {
 } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { getMessagesByChatroomId } from '@db/sqllite';
+import { getMessagesByChatroomId } from '@db';
 import { colors } from '@foundation';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { ReportProfileSheets } from '@navigation/flows/Common';
@@ -79,29 +79,82 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const { mutate } = useUpdateLastReadTimeMutation();
     const [highlightIndex, setHighlightIndex] = useState(-1);
     const db = useSQLiteContext();
-
     const [messages, setMessages] = useState([] as DBMessage[]);
     const [currMessageId, setCurrMessageId] = useState('');
     const messageSnapshotCache = useRef<Map<string, any>>(new Map()); // eslint-disable-line
+    const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
+      null
+    );
+    const createStableSnapshot = useCallback((realmMessages: DBMessage[]) => {
+      const newCache = new Map();
+      const snapshot = realmMessages.map((msg, index) => {
+        const current = `${msg.messageId}-${msg.updatedAt}`;
+        const prev = `${realmMessages?.[index - 1]?.messageId || ''}-${
+          realmMessages?.[index - 1]?.updatedAt || ''
+        }`;
+        const next = `${realmMessages?.[index + 1]?.messageId || ''}-${
+          realmMessages?.[index + 1]?.updatedAt || ''
+        }`;
+        const cacheKey = `${current}_${prev}_${next}`; //`${msg.messageId}-${msg.updatedAt}`;
+        const cached = messageSnapshotCache.current.get(cacheKey);
 
-    // Load messages from SQLite
+        if (cached) {
+          newCache.set(cacheKey, cached);
+          return cached;
+        }
+        const jsonMessage = JSON.parse(msg.chatMessage || '{}') as ChatMessage;
+        const isDateStamp = msg.type === 'dateStamp';
+        const isNewDay =
+          msg.type === 'matchCompatibility' ||
+          (index < realmMessages.length &&
+            !isDateStamp &&
+            !getIsOnSameDay(
+              msg.createdAt,
+              realmMessages[index + 1]?.createdAt ?? 0
+            ));
+        const newSnapshot = {
+          ...msg,
+          chatMessage: msg.chatMessage,
+          updatedAt: msg.updatedAt,
+          isNewDay,
+          jsonMessage,
+        };
+        newCache.set(cacheKey, newSnapshot);
+        return newSnapshot;
+      });
+
+      messageSnapshotCache.current = newCache;
+      return snapshot;
+    }, []);
     const loadMessages = useCallback(async () => {
       try {
         const roomMessages = await getMessagesByChatroomId(db, chatRoomId);
-        setMessages(roomMessages);
+        const messages = createStableSnapshot(
+          Array.from(roomMessages) as unknown as DBMessage[]
+        );
+        setMessages(messages);
+        if (appState === 'active') {
+          if (seenMutationtimeout.current) {
+            clearTimeout(seenMutationtimeout.current);
+          }
+          seenMutationtimeout.current = setTimeout(() => {
+            mutate({
+              chatRoomId: chatRoomId,
+              isCustomerSupport: false,
+            });
+          }, 500);
+        }
       } catch (error) {
         console.error('Error loading messages:', error);
       }
-    }, [db, chatRoomId]);
-
-    // Load messages when chatroomId changes
+    }, [db, chatRoomId, createStableSnapshot, appState, mutate]);
     useEffect(() => {
-      if (chatRoomId) {
-        loadMessages();
-      }
-    }, [chatRoomId, loadMessages]);
-    const timeout = useRef<number | null>(null);
-    // Set up SQLite database change listener for real-time updates
+      const messageList = Array.from(messages);
+      messageList[0] = { ...messageList[0] };
+      messageList[1] = { ...messageList[1] };
+      setMessages(messageList);
+    }, [lastReadTime]); // eslint-disable-line
     useEffect(() => {
       if (!chatRoomId) return;
 
@@ -117,12 +170,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           }
           timeout.current = setTimeout(() => {
             loadMessages();
-            if (appState === 'active') {
-              mutate({
-                chatRoomId: chatRoomId,
-                isCustomerSupport: false,
-              });
-            }
           }, 100);
         }
       };
@@ -137,13 +184,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         removeListener.remove();
       };
     }, [chatRoomId, loadMessages, appState, mutate]);
-    useEffect(() => {
-      const messageList = Array.from(messages);
-      messageList[0] = { ...messageList[0] };
-      messageList[1] = { ...messageList[1] };
-      setMessages(messageList);
-    }, [lastReadTime]); // eslint-disable-line
-    const seenMutationtimeout = useRef<number | null>(null);
     const messagesList = data?.pages.flat(1) ?? [];
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 

@@ -44,7 +44,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const db = useSQLiteContext();
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const setupFriendChatrooms = async (event: DatabaseChangeEvent | null) => {
@@ -55,7 +55,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         timeoutRef.current = setTimeout(async () => {
           try {
             const { chatrooms: initialChatrooms } =
-              await getChatroomsWithListener(db, ['FRIEND'], false);
+              await getChatroomsWithListener(db, ['FRIEND'], false, {
+                offset: 0,
+                limit: Math.max(maxVisibleCount, 10),
+              });
 
             const mapChatrooms = (dbChatrooms: DBChatroom[]) => {
               return dbChatrooms.map((m) =>
@@ -79,7 +82,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [db]);
+  }, [db, maxVisibleCount]);
 
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;
@@ -89,7 +92,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
-  const seenMutationtimeout = useRef<number | null>(null);
+  const seenMutationtimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
     const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);

@@ -163,8 +163,7 @@ import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import { deleteDatabase } from '@db';
-import { getAllChatroomsFromSQLite } from '@db/sqllite/operations/chatroomOperations';
+import { deleteDatabase, getChatroomUnreadStatusFromSQLite } from '@db';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { constants } from '@foundation';
@@ -3044,7 +3043,7 @@ const PostOnboardingFlow = () => {
     ]
   );
 
-  const timeout = useRef<number | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     const processChatrooms = async (event: DatabaseChangeEvent | null) => {
       try {
@@ -3053,45 +3052,10 @@ const PostOnboardingFlow = () => {
             clearTimeout(timeout.current);
           }
           timeout.current = setTimeout(async () => {
-            const dbChatrooms = await getAllChatroomsFromSQLite(db);
-            const chatrooms = dbChatrooms.map(
-              (m) => JSON.parse(m.chatroom as string) as ChatRoom
-            );
+            if (!user?.userId) return;
 
-            let isMatchUnread = false;
-            let isFriendUnread = false;
-            let isArchiveUnread = false;
-
-            for (const chatroom of chatrooms) {
-              const lastMessageDetails = chatroom.lastMessageDetails;
-              const users = chatroom.userList;
-              const archivedList = chatroom.archived;
-              const chatroomUser = users.find(
-                (chatroomUser) => chatroomUser.userId === user?.userId
-              );
-              const lastReadTime = chatroomUser?.lastReadTime ?? 0;
-
-              if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-                continue;
-
-              if (
-                ((!!lastMessageDetails &&
-                  lastMessageDetails.createdAt > lastReadTime &&
-                  lastMessageDetails.senderId !== user?.userId) ||
-                  lastReadTime === 0) &&
-                !chatroom.isClosed &&
-                chatroom.invisibleToUserIds?.length === 0
-              ) {
-                if (archivedList?.includes(user?.userId ?? 0)) {
-                  isArchiveUnread = true;
-                } else if (chatroom.type === 'FRIEND') {
-                  isFriendUnread = true;
-                } else {
-                  isMatchUnread = true;
-                }
-              }
-            }
-
+            const { isMatchUnread, isFriendUnread, isArchiveUnread } =
+              await getChatroomUnreadStatusFromSQLite(db, user.userId);
             client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
               return {
                 isArchiveUnread,
