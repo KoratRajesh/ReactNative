@@ -14,3 +14,4 @@ export { default as usePurchaseDropOffMutation } from './usePurchaseDropOffMutat
 export { default as useAiProfileFeatureStatus } from './useAiProfileFeatureStatus';
 export { default as useFetchOneDayOffer } from './useFetchOneDayOffer';
 export { default as usePurchaseDropOffTriggerMutation } from './usePurchaseDropOffTriggerMutation';
+export { default as usePurchaseDropOffD10Mutation } from './usePurchaseDropOffD10Mutation';

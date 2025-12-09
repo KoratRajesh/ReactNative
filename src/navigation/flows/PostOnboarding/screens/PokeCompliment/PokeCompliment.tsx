@@ -71,7 +71,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
         is_offer: null,
         offer_identifier: null,
         price: null,
-        product_group_type: null,
+        product_group_type: 'POKE',
         product_sku_id: null,
         product_type: null,
         validity_type: null,

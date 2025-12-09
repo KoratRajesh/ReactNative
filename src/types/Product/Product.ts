@@ -1,7 +1,5 @@
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type PurchaseFlowSourceName =
-  | 'Profilerec Supervibes'
-  | 'Profilerec Compliments'
   | 'Match Chatroom'
   | 'Popular profile'
   | 'FAQ'
@@ -22,7 +20,11 @@ export type PurchaseFlowSourceName =
   | 'Feed Screen Widget'
   | 'Feed Screen Widget'
   | 'Deeplink'
-  | 'call screen';
+  | 'call screen'
+  | 'U1 Profile'
+  | 'Shortcut Profile'
+  | 'U1 Profile | Popular Nudge'
+  | 'Shortcut Profile | Popular Nudge';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ExhaustionFlowSourceName =

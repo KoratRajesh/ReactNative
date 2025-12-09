@@ -45,11 +45,16 @@ export enum ProductFlow {
   ComboOffer = 'combo_offer',
   AiForProfile = 'ai_for_profile',
   JustForYouOffer = 'just_for_you_offer',
+  AICallSecond = 'ai_companion',
   SuperlikePurchaseDropOffOffer = 'superlike_purchase_drop_off_offer',
   ComplimentPurchaseDropOffOffer = 'compliment_purchase_drop_off_offer',
   TwoXMemesPurchaseDropOffOffer = 'two_x_memes_purchase_drop_off_offer',
   PokePurchaseDropOffOffer = 'poke_purchase_drop_off_offer',
-  AICallSecond = 'ai_companion',
+  D10DropOffFlowCompliment = 'd10_drop_off_flow_compliment',
+  D10DropOffFlowSuperlike = 'd10_drop_off_flow_superlike',
+  D10DropOffFlowTwoXMemes = 'd10_drop_off_flow_two_x_memes',
+  D10DropOffFlowPoke = 'd10_drop_off_flow_poke',
+  D10DropOffFlowShortcut = 'd10_drop_off_flow_shortcut',
 }
 export enum ProductScreenName {
   PURCHASE_FLOW__SUBSCRIPTION = 'PURCHASE_FLOW__SUBSCRIPTION',

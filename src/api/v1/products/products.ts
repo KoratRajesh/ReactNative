@@ -265,6 +265,21 @@ const getPurchaseDropOffTrigger = async ({
   return data;
 };
 
+const getPurchaseDropOffD10 = async ({
+  authToken,
+  product_name,
+}: DropoffTiggerPayload) => {
+  const data = await fetcher<BaseResponse>(
+    `${PATH_PREFIX}/offers/d10-drop-off/${product_name}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return data;
+};
+
 export {
   getBoostOfferOneDay,
   cancelSubscription,
@@ -277,4 +292,5 @@ export {
   postpurchaseDropOff,
   postResetRenewalOffer,
   getPurchaseDropOffTrigger,
+  getPurchaseDropOffD10,
 };
