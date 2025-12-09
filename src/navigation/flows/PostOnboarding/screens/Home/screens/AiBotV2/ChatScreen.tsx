@@ -554,8 +554,9 @@ const ChatScreen = () => {
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        if (selectedLanguageRef.current) {
+        if (!selectedLanguageRef.current) {
           setIsLanguageSelectionModalVisible(true);
+          invokeAutoCallRef.current = true;
           return;
         }
         navigation.navigate('CallScreen', {
