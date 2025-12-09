@@ -4,6 +4,7 @@ import React
 import ReactAppDependencyProvider
 import WebEngage
 import UserNotifications
+import AVFoundation
 // import AppsFlyerLib
 
 @UIApplicationMain
@@ -36,6 +37,19 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         // Configure Firebase and other services
         DispatchQueue.global(qos: .background).async {
             FirebaseApp.configure()
+        }
+        
+        // Configure default audio session to support both video playback and LiveKit calls
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(
+                .playback,
+                mode: .default,
+                options: [.mixWithOthers, .allowBluetooth, .allowBluetoothA2DP]
+            )
+            print("✅ Default audio session configured")
+        } catch {
+            print("❌ Failed to configure default audio session: \(error.localizedDescription)")
         }
 
         if #available(iOS 10.0, *) {

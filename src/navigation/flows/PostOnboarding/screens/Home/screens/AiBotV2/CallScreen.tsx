@@ -31,6 +31,7 @@ import {
   AppStateStatus,
   Linking,
   Modal,
+  NativeModules,
   Platform,
   TouchableOpacity,
   View,
@@ -66,6 +67,8 @@ const ringingSound = require('@assets/sounds/Ringing.mp3');
 const connectedSound = require('@assets/sounds/call_connected.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
+
+const { LiveKitAudioSessionManager } = NativeModules;
 
 let sessionStarted = false;
 
@@ -533,6 +536,12 @@ const CallScreenContent = () => {
           if (isCallLimitExausted) {
             return;
           }
+
+          // Configure audio session for LiveKit on iOS
+          if (Platform.OS === 'ios' && LiveKitAudioSessionManager) {
+            LiveKitAudioSessionManager.configureAudioSession();
+          }
+
           sessionStarted = true;
           // if (!language) {
           //   setIsLanguageSelectionModalVisible(true);
@@ -550,6 +559,9 @@ const CallScreenContent = () => {
             userId: userData?.userId?.toString() ?? '',
             ...otherOptions,
           } as ConversationConfig;
+          if (Platform.OS === 'ios' && LiveKitAudioSessionManager) {
+            LiveKitAudioSessionManager.configureAudioSession();
+          }
           await conversation.startSession(options);
           AnalyticsManager.logEvent({
             eventType: EventEnum.AIBotV2,
@@ -658,6 +670,9 @@ const CallScreenContent = () => {
           ...otherOptions,
         } as ConversationConfig;
         sessionStarted = true;
+        if (Platform.OS === 'ios' && LiveKitAudioSessionManager) {
+          LiveKitAudioSessionManager.configureAudioSession();
+        }
         conversation.startSession(options);
       }
     } else if (appState !== 'active') {
@@ -708,6 +723,12 @@ const CallScreenContent = () => {
       }
       console.log('>>Disconnecting call in handleCleanupBeforeRemove');
       conversation.endSession();
+
+      // Reset audio session to default on iOS
+      if (Platform.OS === 'ios' && LiveKitAudioSessionManager) {
+        LiveKitAudioSessionManager.resetToDefaultAudioSession();
+      }
+
       if (isConnectedAtleastOnceRef.current) {
         primitiveStorage.set(
           MetaInfoStorageKeys.LastAiCallDuration,
@@ -1101,6 +1122,9 @@ const CallScreenContent = () => {
               userId: userData?.userId?.toString() ?? '',
               ...otherOptions,
             } as ConversationConfig;
+            if (Platform.OS === 'ios' && LiveKitAudioSessionManager) {
+              LiveKitAudioSessionManager.configureAudioSession();
+            }
             conversation.startSession(options);
             purchasedProductRef.current = false;
             setIsPaymentSuccessVisible(false);
