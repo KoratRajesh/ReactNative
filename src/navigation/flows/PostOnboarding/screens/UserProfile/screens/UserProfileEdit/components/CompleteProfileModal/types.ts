@@ -6,6 +6,7 @@ export type ProfileCompletionInfo = {
   info?: string;
   type: 'ADD' | 'VERIFY';
   name: string;
+  showUpdated?: boolean;
 };
 
 export type ProfileCompletionInfoKey =
