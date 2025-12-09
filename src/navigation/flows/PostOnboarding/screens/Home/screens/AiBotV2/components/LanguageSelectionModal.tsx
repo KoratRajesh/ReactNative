@@ -36,7 +36,9 @@ const LanguageSelectionModal = ({
         flex: 1,
       }}
       onPress={() => {
-        console.log('pressed');
+        if (selectedLanguage) {
+          onSelectLanguage(selectedLanguage);
+        }
       }}
     >
       <View
@@ -84,12 +86,8 @@ const LanguageSelectionModal = ({
                     language
                   );
                   setSelectedLanguage?.(language);
-                } else {
-                  AsyncStorage.removeItem(SELECTED_LANDUAGE_AI_COMPANION_KEY);
-                }
-                setTimeout(() => {
                   onSelectLanguage(language);
-                }, 500);
+                }
               }}
             />
           ))}

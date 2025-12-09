@@ -963,7 +963,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <PauseModeContent />
           </Show>
         </View>
-        <Show when={hasMatches ? user?.gender === 'Female' : false}>
+        <Show
+          when={
+            hasMatches ? user?.gender === 'Female' && !showSearchNudge : false
+          }
+        >
           <Pressable
             style={{
               position: 'absolute',
@@ -1136,6 +1140,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     MetaInfoStorageKeys.SchmoozeYouSearchKey,
                     'true'
                   );
+                  setShowSearchNudge(false);
                   navigation.navigate('AISchmoozedYouSearch');
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.SchmoozedYouScreen,

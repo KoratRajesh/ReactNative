@@ -1050,42 +1050,46 @@ const ChatScreen = () => {
             borderRadius: borderRadii.lg,
           }}
         >
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderBottomColor: colors.divider.dividerBlueDiv,
+              borderBottomWidth: messageData.length > 0 ? 1 : 0,
+              paddingBottom: messageData.length > 0 ? dimensions[4] : 0,
+              paddingTop: messageData.length > 0 ? 0 : dimensions[3],
+            }}
+            onPress={() => {
+              menuModalRef.current?.dismiss();
+              setTimeout(() => {
+                setIsLanguageSelectionModalVisible(true);
+              }, 500);
+            }}
+          >
+            <LanguageIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
+            <View style={{ width: dimensions[2] }} />
+            <StyledText variant="h4">Choose primary language</StyledText>
+          </Pressable>
           {messageData.length > 0 && (
             <Pressable
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                borderBottomColor: colors.divider.dividerBlueDiv,
-                borderBottomWidth: 1,
-                paddingBottom: dimensions[4],
+                marginTop: dimensions[4],
               }}
-              onPress={() => {
-                menuModalRef.current?.dismiss();
-                setTimeout(() => {
-                  setIsLanguageSelectionModalVisible(true);
-                }, 500);
-              }}
+              onPress={clearAllChats}
             >
-              <LanguageIcon
+              <DeleteIcon
                 color={colors.primary.yaleBlue}
                 size={dimensions[5]}
               />
               <View style={{ width: dimensions[2] }} />
-              <StyledText variant="h4">Choose primary language</StyledText>
+              <StyledText variant="h4">Clear all chats</StyledText>
             </Pressable>
           )}
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              marginTop: dimensions[4],
-            }}
-            onPress={clearAllChats}
-          >
-            <DeleteIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
-            <View style={{ width: dimensions[2] }} />
-            <StyledText variant="h4">Clear all chats</StyledText>
-          </Pressable>
         </View>
       </BottomModal>
       <Modal transparent visible={isLanguageSelectionModalVisible}>
