@@ -670,24 +670,27 @@ const PersonaSelectionScreen = () => {
               wrapperStyle={{ borderColor: colors.primary.yaleBlue }}
               onPress={handleChatting}
             />
-            {
-              <>
-                <View style={styles.callButtonSpacer} />
-                <PrimaryButton
-                  borderWidth={1.2}
-                  label={'Call'}
-                  size="mdStreach"
-                  variant={'aquaGreen'}
-                  icon={
-                    <Image
-                      source={require('@images/invite-crush/call.webp')}
-                      style={styles.callIcon}
-                    />
-                  }
-                  onPress={handleCalling}
-                />
-              </>
-            }
+            {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
+              ?.voiceEnabled &&
+              !!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
+                ?.voiceAgentId && (
+                <>
+                  <View style={styles.callButtonSpacer} />
+                  <PrimaryButton
+                    borderWidth={1.2}
+                    label={'Call'}
+                    size="mdStreach"
+                    variant={'aquaGreen'}
+                    icon={
+                      <Image
+                        source={require('@images/invite-crush/call.webp')}
+                        style={styles.callIcon}
+                      />
+                    }
+                    onPress={handleCalling}
+                  />
+                </>
+              )}
           </View>
         </View>
       </View>
