@@ -251,6 +251,13 @@ const CardContent = ({
         userProfile: forShortcut ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
+        sourceName: profileNudgePrompted
+          ? forShortcut
+            ? 'Shortcut Profile | Popular Nudge'
+            : 'U1 Profile | Popular Nudge'
+          : forShortcut
+          ? 'Shortcut Profile'
+          : 'U1 Profile',
       });
     },
     [
@@ -303,6 +310,13 @@ const CardContent = ({
       profileID,
       userProfile: forShortcut ? data : undefined,
       isPokeProfile,
+      sourceName: profileNudgePrompted
+        ? forShortcut
+          ? 'Shortcut Profile | Popular Nudge'
+          : 'U1 Profile | Popular Nudge'
+        : forShortcut
+        ? 'Shortcut Profile'
+        : 'U1 Profile',
     });
   };
 

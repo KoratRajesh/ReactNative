@@ -8,6 +8,7 @@ import type {
   Message,
   PurchasableGroupTypes,
   DropoffOffersSourceName,
+  PurchaseFlowSourceName,
 } from '@types';
 import type {
   BehaviorScoreScreenStackParamList,
@@ -118,6 +119,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
+    sourceName: PurchaseFlowSourceName;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -239,6 +241,7 @@ type PostOnboardingFlowStackParamList = {
     screenDetails?: FetchFlowProductsResponse;
     source: DropoffOffersSourceName;
     otherUserId?: number;
+    offerType: 'normal' | 'd10';
   };
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;
@@ -268,6 +271,7 @@ type PostOnboardingFlowStackParamList = {
     isPokeProfile?: boolean;
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
+    sourceName?: PurchaseFlowSourceName;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

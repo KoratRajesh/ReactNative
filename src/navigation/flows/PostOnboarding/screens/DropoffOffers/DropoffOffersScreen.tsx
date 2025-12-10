@@ -66,16 +66,16 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     flowName,
     groupType,
     source,
+    offerType,
   } = route.params;
-
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
     const flowDetails = screenDetails?.flowDetails?.[flowName] ?? [];
     return flowDetails[0] ?? null;
   }, [flowName, screenDetails?.flowDetails]);
 
   const headerText: string = useMemo(() => {
-    return purchaseProducts.templateDetails.headerText ?? '';
-  }, [purchaseProducts.templateDetails.headerText]);
+    return purchaseProducts?.templateDetails?.headerText ?? '';
+  }, [purchaseProducts?.templateDetails?.headerText]);
 
   const headerBgUrl = purchaseProducts?.templateDetails?.otherMeta?.bgUrl ?? '';
 
@@ -224,28 +224,24 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, string | number>
     ) => {
-      const screen = purchaseProducts.templateDetails?.headerText ?? '';
+      const screen = purchaseProducts?.templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
-        source, //supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
         price: selectedBasePlan?.price ?? 0,
         validityCount: selectedBasePlan?.validityCount ?? '',
         validityType: selectedBasePlan?.validityType,
-        //"offer_type : abandon_cart / d10_offer
+        source, //supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
+        offer_type: offerType === 'd10' ? 'd10_offer' : 'abandon_cart',
         // product_type : Supervibe / Compliment / Poke / Shortcut / 2x Memes
-        // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
         // visible_options (visible options)
         // selected_option (selected option)"
         // gratification_visible: groupTypeChatCount > 0,
         // match_count: groupTypeChatCount,
         // option (visible options)
         // no_of_options (count of options visible to the user)"
-
-        // "offer_type : abandon_cart / d10_offer
-        // source : supervibe_purchase_drop_off_offer / compliment_purchase_drop_off_offer / poke_purchase_drop_off_offer / shortcut_purchase_drop_off_offer / 2x_memes_purchase_drop_off_offer
         // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card "
         // screen_ab_exp_variant //screen_ab_product_variant
         product_ab_exp_variant:
@@ -267,7 +263,8 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpName,
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
-      purchaseProducts.templateDetails?.headerText,
+      offerType,
+      purchaseProducts?.templateDetails?.headerText,
       selectedBasePlan?.abExperiment?.abExpName,
       selectedBasePlan?.abExperiment?.abExpVariant,
       selectedBasePlan?.abExperiment?.abPlatform,
@@ -646,8 +643,10 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   };
 
   const blueShimmerRef = useRef<AnimatedLottieView>(null);
-  const imageUrl =
-    'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_bc7c595d-765a-4d3d-9e91-65c7fec6d2df.jpg';
+  const openedProfile = queryClient.getQueryData<{
+    name: string;
+    image: string;
+  }>(QueryKeyGenerator.OpenedProfileRec());
 
   const flipAnimBgUrl =
     purchaseProducts?.templateDetails?.otherMeta?.flipAnimAssets?.bgUrl ?? '';
@@ -665,10 +664,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     return baseplans.length > 0 ? baseplans[0].price : 0;
   }, [baseplans]);
   const singlePlanInfo = useMemo(() => {
-    return `Get 1 Compliment and be seen first by <Aashi>!`;
-  }, []);
+    // `Be the first match ${openedProfile?.name ?? ''} sees. Supervibe now!` //Get 1 Supervibe for ₹29
+    // Grab ${openedProfile?.name ?? ''}’s attention instantly. Send a Poke. //Get 1 Poke for ₹29
+    return `Make ${openedProfile?.name ?? ''} smile, say something sweet!`; //Get 1 Compliment for ₹29
+  }, [openedProfile?.name]);
+
   const singlePlanInfoHighlight = useMemo(() => {
-    return ['Compliment'];
+    return [''];
   }, []);
 
   const singlePlanView = (
@@ -688,7 +690,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         <FastImage
           style={styles.profileImage}
           source={{
-            uri: imageUrl,
+            uri: openedProfile?.image,
           }}
         />
         <View style={styles.singlePlanTag}>
@@ -804,8 +806,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           ]}
         >
           <LinearGradient
-            colors={['#86C6F1', '#A9D2E6', '#E5FFCE']}
             style={styles.gradient}
+            colors={
+              baseplans.length > 1
+                ? ['#86C6F1', '#A9D2E6', '#E5FFCE']
+                : ['#030B11', '#071C2C']
+            }
           />
           <FastImage
             resizeMode="cover"

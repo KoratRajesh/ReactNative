@@ -33,6 +33,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     isPokeProfile = false,
     showSendMessage = false,
     onPressSendReply,
+    sourceName,
   } = route.params;
 
   const onTapClose = useCallback(() => {
@@ -120,6 +121,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         userProfile: userProfile,
         onClose: onCloseComplimentScreen,
         fromAICompliment: false,
+        sourceName,
       });
     },
     [
@@ -131,6 +133,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       profileID,
       userProfile,
       onCloseComplimentScreen,
+      sourceName,
     ]
   );
 

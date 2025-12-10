@@ -74,6 +74,13 @@ const AllUgcMemesSheet = ({
           startTime: Math.max(startTime - backgroundTime, 0),
           profileID,
           userProfile,
+          sourceName: profileNudgePrompted
+            ? userProfile
+              ? 'Shortcut Profile | Popular Nudge'
+              : 'U1 Profile | Popular Nudge'
+            : userProfile
+            ? 'Shortcut Profile'
+            : 'U1 Profile',
         });
       }
     },

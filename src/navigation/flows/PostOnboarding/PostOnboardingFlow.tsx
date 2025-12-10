@@ -66,7 +66,6 @@ import {
   Intervention,
   MemeSwipeableItem,
   PurchasableGroupTypes,
-  // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -119,6 +118,7 @@ import {
   usePaginatedShortcutMatchQuery,
   usePendingMatches,
   usePurchaseDropOffTriggerMutation,
+  // usePurchaseDropOffD10Mutation,
   useResetRenewalOffer,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
@@ -488,6 +488,29 @@ const dropoffConfig: Record<
     group: 'TWO_X_MEMES',
   },
   poke: { flow: ProductFlow.PokePurchaseDropOffOffer, group: 'POKE' },
+};
+
+const dropoffConfigD10: Record<
+  string,
+  { flow: string; group: PurchasableGroupTypes }
+> = {
+  superlike: {
+    flow: ProductFlow.D10DropOffFlowSuperlike,
+    group: 'SUPERLIKE',
+  },
+  shortcut_profile: {
+    flow: ProductFlow.D10DropOffFlowShortcut,
+    group: 'SHORTCUT_PROFILE',
+  },
+  compliment: {
+    flow: ProductFlow.D10DropOffFlowCompliment,
+    group: 'COMPLIMENT',
+  },
+  two_x_memes: {
+    flow: ProductFlow.D10DropOffFlowTwoXMemes,
+    group: 'TWO_X_MEMES',
+  },
+  poke: { flow: ProductFlow.D10DropOffFlowPoke, group: 'POKE' },
 };
 
 const PostOnboardingFlow = () => {
@@ -941,11 +964,17 @@ const PostOnboardingFlow = () => {
   }, [client]);
 
   const showDropoffOfferTrigger = useCallback(
-    async (interventionData: Intervention) => {
+    async (interventionData: Intervention, type: 'normal' | 'd10') => {
       const dropoffType = interventionData.subtype;
-      const flowName = dropoffConfig[dropoffType].flow;
-      const groupType = dropoffConfig[dropoffType].group;
-      const other_meta = interventionData.modal_meta.other_meta;
+      const flowName =
+        type === 'd10'
+          ? dropoffConfigD10[dropoffType].flow
+          : dropoffConfig[dropoffType].flow;
+      const groupType =
+        type === 'd10'
+          ? dropoffConfigD10[dropoffType].group
+          : dropoffConfig[dropoffType].group;
+      const other_meta = interventionData?.modal_meta?.other_meta;
       if (other_meta) {
         if (
           dropoffType === 'superlike' ||
@@ -961,7 +990,6 @@ const PostOnboardingFlow = () => {
             ai_profile_assistant_available,
             free_bio_assistant_available,
           } = other_meta;
-          // const showModal = interventionData.modal_meta?.show_modal ?? false;
           const screenDetails = transformFlowProducts({
             flow_details,
             is_ios_subscription_offers_enabled,
@@ -970,6 +998,7 @@ const PostOnboardingFlow = () => {
             free_bio_assistant_available,
           });
           const abExperiment = flow_details?.[flowName]?.[0]?.ab_experiment;
+          const products = flow_details?.[flowName]?.[0]?.product_details;
           AnalyticsManager.logEvent({
             eventType: EventEnum.DropOffOffer,
             eventName: 'Offer Triggered',
@@ -977,19 +1006,24 @@ const PostOnboardingFlow = () => {
               screen_ab_exp_variant: abExperiment?.ab_exp_variant ?? '',
               screen_ab_exp_name: abExperiment?.ab_exp_name ?? '',
               screen_ab_platform: abExperiment?.ab_platform ?? '',
+              offer_type: type === 'd10' ? 'd10_offer' : 'abandon_cart',
+              no_of_options: products?.length ?? 0,
               product_type: dropoffType, // Supervibe / Compliment / Poke / Shortcut / 2x Memes
               // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
-              //"offer_type : abandon_cart / d10_offer
               // option (visible options)
-              // no_of_options (count of options visible to the user)"
             },
           });
+          const showSurpeise = flow_details?.[flowName]?.[0]?.template_details
+            ?.other_meta?.flip_anim_assets
+            ? false
+            : true;
           navigation.navigate('DropoffOffers', {
             screenDetails,
-            showSurpeise: true,
+            showSurpeise,
             source: 'Dropoff interventions',
             flowName,
             groupType,
+            offerType: type,
           });
         }
       }
@@ -1712,7 +1746,10 @@ const PostOnboardingFlow = () => {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
         } else if (interventionData.type === 'PURCHASE_DROP_OFF_OFFER') {
-          showDropoffOfferTrigger(interventionData);
+          showDropoffOfferTrigger(interventionData, 'normal');
+          consumeCurrentIntervention();
+        } else if (interventionData.type === 'D10_DROP_OFF_OFFER') {
+          showDropoffOfferTrigger(interventionData, 'd10');
           consumeCurrentIntervention();
         } else if (
           interventionData.type === 'BOOST_1_DAY_OFFER' &&
@@ -2944,6 +2981,16 @@ const PostOnboardingFlow = () => {
 
   const { mutate: purchaseDropOffTrigger } =
     usePurchaseDropOffTriggerMutation();
+
+  //TODO: remove purchaseDropOffD10Trigger
+  // const { mutate: purchaseDropOffD10Trigger } = usePurchaseDropOffD10Mutation();
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     console.log('===>');
+  //     purchaseDropOffD10Trigger('superlike');
+  //   }, 5000);
+  // }, [purchaseDropOffD10Trigger]);
+
   const handleGetInitialNotification = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;

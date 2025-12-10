@@ -375,6 +375,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           userProfile: forShortcut ? data : undefined,
           onClose: onCloseComplimentScreen,
           fromAICompliment: fromAi,
+          sourceName: profileNudgePrompted
+            ? forShortcut
+              ? 'Shortcut Profile | Popular Nudge'
+              : 'U1 Profile | Popular Nudge'
+            : forShortcut
+            ? 'Shortcut Profile'
+            : 'U1 Profile',
         });
       }
     };

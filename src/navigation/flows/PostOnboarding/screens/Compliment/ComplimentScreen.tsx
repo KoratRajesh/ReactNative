@@ -68,6 +68,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     profileID,
     userProfile,
     fromAICompliment,
+    sourceName,
   } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -136,7 +137,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         is_offer: null,
         offer_identifier: null,
         price: null,
-        product_group_type: null,
+        product_group_type: 'COMPLIMENT',
         product_sku_id: null,
         product_type: null,
         validity_type: null,
@@ -477,7 +478,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
-      const nudgePrompted = route.params.nudgePrompted ?? false;
       const localData = queryClient.getQueryData<LocalComplimentData>(
         QueryKeyGenerator.LocalComplimentData()
       );
@@ -511,9 +511,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             groupType: 'COMPLIMENT',
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
-            source: nudgePrompted
-              ? 'Popular profile'
-              : 'Profilerec Compliments',
+            source: sourceName,
             forAiCompliment:
               localMatch?.otherUserProfile?.gender === 'Female' &&
               userDetails?.gender === 'Male',
@@ -567,7 +565,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       navigation,
       onPaymentSuccess,
       queryClient,
-      route.params.nudgePrompted,
+      sourceName,
       userDetails?.gender,
       userProfile,
       userType,
@@ -597,7 +595,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           groupType: 'COMPLIMENT',
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
-          source: 'Profilerec Compliments',
+          source: sourceName,
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
             userDetails?.gender === 'Male',
