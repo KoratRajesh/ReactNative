@@ -47,6 +47,7 @@ import { ChatRoom } from '@types';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 
 import AnimatedLottieView from 'lottie-react-native';
+import { ConversationsSectionShimmer } from './components/ConversationsSection/ConversationsSection';
 import styles from './styles';
 import type { Props } from './types';
 
@@ -80,21 +81,27 @@ const MatchesTab = ({
 
   const db = useSQLiteContext();
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  const [showShimmer, setShowShimmer] = useState(true);
   useEffect(() => {
     const getMatchChatrooms = async (event: DatabaseChangeEvent | null) => {
-      if (event == null || event?.tableName === 'chatrooms') {
-        if (timeoutRef.current) {
-          clearTimeout(timeoutRef.current);
+      try {
+        if (event == null || event?.tableName === 'chatrooms') {
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+          }
+          timeoutRef.current = setTimeout(async () => {
+            setShowShimmer(true);
+            const booleans = await calculateMatchesBooleansFromSQLite(
+              db,
+              userId,
+              constants.MS_IN_TWO_DAYS
+            );
+            setChatRoomBooleans(booleans);
+            setShowShimmer(false);
+          }, 100);
         }
-        timeoutRef.current = setTimeout(async () => {
-          const booleans = await calculateMatchesBooleansFromSQLite(
-            db,
-            userId,
-            constants.MS_IN_TWO_DAYS
-          );
-          setChatRoomBooleans(booleans);
-        }, 100);
+      } catch (e) {
+        setShowShimmer(false);
       }
     };
 
@@ -141,7 +148,15 @@ const MatchesTab = ({
     <Show
       when={chatRoomBooleans.hasMatches}
       fallback={
-        <MatchesEmptyStates hasOutreach={chatRoomBooleans.hasOutreach} />
+        showShimmer ? (
+          <View>
+            <ConversationsSectionShimmer />
+            <ConversationsSectionShimmer />
+            <ConversationsSectionShimmer />
+          </View>
+        ) : (
+          <MatchesEmptyStates hasOutreach={chatRoomBooleans.hasOutreach} />
+        )
       }
     >
       <ScrollView

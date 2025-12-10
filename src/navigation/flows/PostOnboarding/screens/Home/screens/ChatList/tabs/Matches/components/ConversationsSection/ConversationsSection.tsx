@@ -50,7 +50,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
   });
-  const [chatroomsLoading, setChatroomsLoading] = useState(false);
+  const [chatroomsLoading, setChatroomsLoading] = useState(true);
   const db = useSQLiteContext();
   // TODO: Handle cases of archived/deleted chatrooms.
 
@@ -345,7 +345,7 @@ const SeeMoreButton = () => {
 
 export default ConversationsSection;
 
-const ConversationsSectionShimmer = React.memo(() => {
+export const ConversationsSectionShimmer = React.memo(() => {
   const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
   return (

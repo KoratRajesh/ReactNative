@@ -182,6 +182,8 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       case 'Community':
         if (communityData?.data.length && communityData?.data.length > 0) {
           return <CommunityTab />;
+        } else {
+          return null;
         }
         setSelectedTab('Matches');
         // return null;
