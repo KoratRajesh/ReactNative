@@ -102,6 +102,11 @@
       <string>com.amazon.mobile.shopping</string>
       <string>amzn-com.meesho.Meesho</string>
       <string>snapchat</string>
+      <string>ppemerchantsdkv1</string>  
+      <string>ppemerchantsdkv2</string> 
+      <string>ppemerchantsdkv3</string>
+      <string>paytmmp</string>
+      <string>gpay</string> 
     </array>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>

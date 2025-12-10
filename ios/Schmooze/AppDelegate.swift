@@ -122,6 +122,16 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
+    // Post notification with URL and options
+    var userInfo: [AnyHashable: Any] = [:]
+    userInfo["options"] = options
+    userInfo["openUrl"] = url
+    NotificationCenter.default.post(
+      name: NSNotification.Name("ApplicationOpenURLNotification"),
+      object: nil,
+      userInfo: userInfo
+    )
+    
     // Handle AppsFlyer deep links
     // AppsFlyerAttribution.shared().handleOpen(url, options: options)
     // Handle React Native Linking and superclass
