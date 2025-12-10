@@ -92,3 +92,5 @@ export const LISTNING_LOTTIE =
 export const SPEAKING_LOTTIE =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/speaking.json';
 export const RECENTLY_CALLED_KEY = 'RECENTLY_CALLED';
+export const SELECTED_LANDUAGE_AI_COMPANION_KEY =
+  'SELECTED_LANDUAGE_AI_COMPANION_KEY';

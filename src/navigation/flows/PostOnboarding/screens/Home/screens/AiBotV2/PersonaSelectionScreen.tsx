@@ -41,13 +41,18 @@ import useDeeplinkDataQuery, {
   DeeplinkQueryData,
 } from '@hooks/useDeeplinkData';
 import { useQueryClient } from '@providers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import firestore from '@react-native-firebase/firestore';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
 import { BlurView } from 'expo-blur';
 import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import { RECENTLY_CALLED_KEY } from './constants';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import {
+  RECENTLY_CALLED_KEY,
+  SELECTED_LANDUAGE_AI_COMPANION_KEY,
+} from './constants';
 import { CAROUSEL_HEIGHT, styles } from './styles';
 import { AIBotV2StackParamList } from './types';
 
@@ -80,6 +85,7 @@ const HEADER_LINEAR_GRADIENT_PROPS = {
   style: { gap: 18 },
 } as LinearGradientProps;
 const PersonaSelectionScreen = () => {
+  const botLanguageRef = useRef<string>('');
   const { data: userData } = useUserDetailsQuery();
   const { data: personaScreenData = [], isLoading: isLoadingPersonas } =
     useAIBotV2Personas({});
@@ -99,6 +105,9 @@ const PersonaSelectionScreen = () => {
   );
   const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] =
     useState<boolean>(false);
+  const selectedLanguageRef = useRef<string>('');
+  const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
+    useState(false);
   // Fetch and listen to all chatrooms
   useEffect(() => {
     if (!userData?.userId || personaScreenData.length === 0) {
@@ -152,7 +161,15 @@ const PersonaSelectionScreen = () => {
       unsubscribe();
     };
   }, [personaScreenData, userData?.userId]);
-
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then(
+        (language) => {
+          botLanguageRef.current = language || '';
+        }
+      );
+    }, [])
+  );
   useEffect(() => {
     LayoutAnimation.configureNext(
       LayoutAnimation.create(
@@ -255,6 +272,7 @@ const PersonaSelectionScreen = () => {
             eventType: EventEnum.AIBotV2,
             eventName: 'Persona Card Clicked',
             properties: {
+              bot_language: botLanguageRef.current,
               persona_id: item.personaId,
               type: 'card',
               screen_ab_exp_name: 'ai_companion_monetisation_experiment',
@@ -376,6 +394,7 @@ const PersonaSelectionScreen = () => {
         eventType: EventEnum.AIBotV2,
         eventName: 'Persona Card Clicked',
         properties: {
+          bot_language: botLanguageRef.current,
           persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
           type: 'cta',
           screen_ab_exp_name: 'ai_companion_monetisation_experiment',
@@ -435,12 +454,22 @@ const PersonaSelectionScreen = () => {
     personaScreenData,
     textOpacityAnim,
   ]);
-
+  useEffect(() => {
+    const handleSelectedLanguage = () => {
+      AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then((value) => {
+        if (value) {
+          selectedLanguageRef.current = value;
+        }
+      });
+    };
+    handleSelectedLanguage();
+  }, []);
   const handleCalling = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIBotV2,
       eventName: 'Persona Card Clicked',
       properties: {
+        bot_language: botLanguageRef.current,
         persona_id: personaScreenData?.[selectedAgentIndex]?.personaId,
         type: 'cta',
         screen_ab_exp_name: 'ai_companion_monetisation_experiment',
@@ -471,6 +500,10 @@ const PersonaSelectionScreen = () => {
           source: 'AI Bot Chat Screen',
         },
       });
+      return;
+    }
+    if (!selectedLanguageRef.current) {
+      setIsLanguageSelectionModalVisible(true);
       return;
     }
     navigation.navigate('ChatScreen', {
@@ -513,6 +546,7 @@ const PersonaSelectionScreen = () => {
                         eventType: EventEnum.AIBotV2,
                         eventName: 'Select Persona',
                         properties: {
+                          bot_language: botLanguageRef.current,
                           persona_id: data.personaId,
                           screen_ab_exp_name:
                             'ai_companion_monetisation_experiment',
@@ -636,27 +670,24 @@ const PersonaSelectionScreen = () => {
               wrapperStyle={{ borderColor: colors.primary.yaleBlue }}
               onPress={handleChatting}
             />
-            {!!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
-              ?.voiceEnabled &&
-              !!personaScreenData?.[selectedAgentIndex]?.voiceAgentDetails
-                ?.voiceAgentId && (
-                <>
-                  <View style={styles.callButtonSpacer} />
-                  <PrimaryButton
-                    borderWidth={1.2}
-                    label={'Call'}
-                    size="mdStreach"
-                    variant={'aquaGreen'}
-                    icon={
-                      <Image
-                        source={require('@images/invite-crush/call.webp')}
-                        style={styles.callIcon}
-                      />
-                    }
-                    onPress={handleCalling}
-                  />
-                </>
-              )}
+            {
+              <>
+                <View style={styles.callButtonSpacer} />
+                <PrimaryButton
+                  borderWidth={1.2}
+                  label={'Call'}
+                  size="mdStreach"
+                  variant={'aquaGreen'}
+                  icon={
+                    <Image
+                      source={require('@images/invite-crush/call.webp')}
+                      style={styles.callIcon}
+                    />
+                  }
+                  onPress={handleCalling}
+                />
+              </>
+            }
           </View>
         </View>
       </View>
@@ -684,10 +715,16 @@ const PersonaSelectionScreen = () => {
           }
           onClose={() => {
             setIsPaymentSuccessVisible(false);
-            handleChatting();
-            navigation.navigate('CallScreen', {
-              selectedAgentIndex: selectedAgentIndex,
-            });
+            handleCalling();
+          }}
+        />
+      </Modal>
+      <Modal transparent visible={isLanguageSelectionModalVisible}>
+        <LanguageSelectionModal
+          onSelectLanguage={(language) => {
+            selectedLanguageRef.current = language;
+            setIsLanguageSelectionModalVisible(false);
+            handleCalling();
           }}
         />
       </Modal>
