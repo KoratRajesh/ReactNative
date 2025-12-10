@@ -1,16 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  AiComplimentNudgeSheet,
-  CardContent,
-  Fab,
-  FreeComplimentSheet,
-} from './components';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import AnimatedPicTileHeader, {
-  AnimatedPicTileStickyHeader,
-} from '../AnimatedPicTileHeader';
-import {
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
@@ -18,23 +8,18 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { colors, dimensions } from '@foundation';
 import {
-  LayoutChangeEvent,
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  View,
-} from 'react-native';
+  useFetchAvailableItems,
+  useFetchInitData,
+  useInitDataMutation,
+  useSchmoozedYouCache,
+  useScrollPercent,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { PurchasableGroupTypes } from '@types';
-import type { PendingMatchRef, Props } from './types';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { colors, dimensions } from '@foundation';
 import {
   forwardRef,
   useCallback,
@@ -46,29 +31,44 @@ import {
   useState,
 } from 'react';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useInitDataMutation,
-  useSchmoozedYouCache,
-  useScrollPercent,
-  useUserDetailsQuery,
-} from '@hooks';
+  LayoutChangeEvent,
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import AnimatedPicTileHeader, {
+  AnimatedPicTileStickyHeader,
+} from '../AnimatedPicTileHeader';
+import {
+  AiComplimentNudgeSheet,
+  CardContent,
+  Fab,
+  FreeComplimentSheet,
+} from './components';
+import type { PendingMatchRef, Props } from './types';
 
-import { ActionModal } from './components';
-import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
+import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
+import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import {
   isMatchRecNudgeShown,
   MatchSuggestionScreenNavigationProp,
   setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PaymentInvoiceModal } from '../../monetization';
-import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
-import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
+import { EventEmitter } from 'events';
+import { ScrollView } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '../../monetization';
+import { ActionModal } from './components';
+import styles from './styles';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -258,15 +258,24 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             groupType,
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
-            source:
-              groupType === 'SUPERLIKE'
-                ? 'Profilerec Supervibes'
-                : 'Profilerec Compliments',
+            source: profileNudgePrompted
+              ? forShortcut
+                ? 'Shortcut Profile | Popular Nudge'
+                : 'U1 Profile | Popular Nudge'
+              : forShortcut
+              ? 'Shortcut Profile'
+              : 'U1 Profile',
             otherUserId: data.otherUserProfile.userId,
           },
         });
       },
-      [data.otherUserProfile.userId, navigate, onPaymentSuccess]
+      [
+        data.otherUserProfile.userId,
+        forShortcut,
+        navigate,
+        onPaymentSuccess,
+        profileNudgePrompted,
+      ]
     );
 
     const logMatchEvent = useCallback(

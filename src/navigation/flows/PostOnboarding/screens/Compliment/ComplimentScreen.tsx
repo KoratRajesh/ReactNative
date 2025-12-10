@@ -46,6 +46,7 @@ import { Props } from './types';
 
 import { EVENT_NAME } from '@api/utils';
 import { ReactToMatchData } from '@api/v1/matches/types';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { useQueryClient } from '@providers';
@@ -55,7 +56,6 @@ import { QueryKeyGenerator } from '@utils';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import styles from './styles';
-import { PurchaseDropOffPayload } from '@api/v1/products/types';
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const { mutateAsync: mutateWidgetEvents } = useWidgetEventsMutation({});
@@ -143,7 +143,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         validity_type: null,
       },
       screen_name: null,
-      source_name: 'Profilerec Compliments', // nudgePrompted ? 'Popular profile' : 'Profilerec Compliments',
+      source_name: sourceName || 'Profilerec Compliments', // nudgePrompted ? 'Popular profile' : 'Profilerec Compliments',
       time_spent_ms,
     };
     if (other_user_id) dropOffPayload.other_user_id = other_user_id;
@@ -151,7 +151,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [
     localMatch?.otherUserProfile.userId,
     markPurchaseDropoff,
-    // route.params.nudgePrompted,
+    sourceName,
     totalBackgroundTime,
   ]);
 
