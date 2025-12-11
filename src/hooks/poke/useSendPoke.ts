@@ -99,6 +99,7 @@ const useSendPoke = ({
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
           const itemsAllocated = {
+            ...oldData.itemsAllocated,
             shortcutProfile:
               data.itemsAllocated?.shortcutProfile >= 0
                 ? data.itemsAllocated?.shortcutProfile
@@ -165,6 +166,7 @@ const useSendPoke = ({
                 : oldData.itemsAllocated?.aiCallSecond,
           };
           const itemsAvailable = {
+            ...oldData.itemsAvailable,
             shortcutProfile:
               data.itemsAvailable?.shortcutProfile >= 0
                 ? data.itemsAvailable?.shortcutProfile

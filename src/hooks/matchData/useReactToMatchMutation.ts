@@ -339,6 +339,7 @@ const useReactToMatchMutation = ({
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
           const itemsAllocated = {
+            ...oldData.itemsAllocated,
             poke:
               data.itemsAllocated?.poke >= 0
                 ? data.itemsAllocated?.poke
@@ -413,6 +414,7 @@ const useReactToMatchMutation = ({
                 : oldData.itemsAllocated?.aiCallSecond,
           };
           const itemsAvailable = {
+            ...oldData.itemsAvailable,
             poke:
               data.itemsAvailable?.poke >= 0
                 ? data.itemsAvailable?.poke
@@ -487,6 +489,7 @@ const useReactToMatchMutation = ({
                 : oldData.itemsAllocated?.aiCallSecond,
           };
           const premiumDetails = {
+            ...oldData.premiumDetails,
             availableOn: data.premiumDetails?.availableOn
               ? data.premiumDetails?.availableOn
               : oldData.premiumDetails?.availableOn,

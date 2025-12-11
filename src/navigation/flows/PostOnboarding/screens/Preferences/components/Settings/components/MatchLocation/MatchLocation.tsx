@@ -1,9 +1,10 @@
+import { ArrowIcon, FlightIcon, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
-import { ArrowIcon, FlightIcon, StyledText } from '@components';
 import styles from './styles';
-import { colors } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
 
 const MatchLocationCard = ({
   onPress,
@@ -12,6 +13,7 @@ const MatchLocationCard = ({
   onPress: () => void;
   isBorderVisible?: boolean;
 }) => {
+  const { data: userDetails } = useUserDetailsQuery();
   return (
     <Pressable
       style={[styles.wrapper, isBorderVisible && styles.border]}
@@ -44,7 +46,9 @@ const MatchLocationCard = ({
             <StyledText variant="h4">Match location</StyledText>
           </View>
           <View style={styles.locationWrap}>
-            <StyledText style={styles.locationName}>Bangalore</StyledText>
+            <StyledText style={styles.locationName}>
+              {userDetails?.city}
+            </StyledText>
             <ArrowIcon color={colors.primary.yaleBlue} />
           </View>
         </View>

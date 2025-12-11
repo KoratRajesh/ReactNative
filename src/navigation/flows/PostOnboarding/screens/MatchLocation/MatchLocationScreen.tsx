@@ -12,16 +12,16 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
-import { FlatList, Pressable, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
+import { FlatList, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChangeLocationSheet } from './components';
 import styles from './styles';
+import { Props } from './types';
 
 const MatchLocationScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -204,7 +204,10 @@ const TravelPass = ({
 }: {
   onPressUseTravelPass: () => void;
 }) => {
-  const isHaveTravelPass = false;
+  const { data: availableItems } = useFetchAvailableItems();
+  const isHaveTravelPass =
+    availableItems?.itemsAvailable?.travelPass &&
+    availableItems?.itemsAvailable?.travelPass > 0;
   const topTagTitle = isHaveTravelPass
     ? 'Expires on 3 Dec, 03:00 AM'
     : 'TRAVEL WITH SCHMOOZE';
