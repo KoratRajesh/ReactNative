@@ -11263,10 +11263,10 @@ react-native-hyperlink@^0.0.22:
     linkify-it "^4.0.1"
     mdurl "^1.0.1"
 
-react-native-iap@^12.10.5:
-  version "12.16.4"
-  resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-12.16.4.tgz#52bf9782c0f5210760eec8ae472411ec41af9c90"
-  integrity sha512-3l3/k5ho2hzVCyfwlPRTrdn4gY1ku3dZFN9qJ7giZUBGr3wffciL5WRKxVUs7jQAXOgAtea9JexrMrgvEXSO/w==
+react-native-iap@^14.5.0:
+  version "14.5.0"
+  resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-14.5.0.tgz#cbb88c83c4a27c70c71b5190ebdc45f3257060e0"
+  integrity sha512-c+QYC6bqoI8WPvPlFkdng9E8SkpztUSluaQwiXE6+8QNrQyuyRyZftku4pVtz49yX0jMRWPfvV12heZv+cYuzQ==
 
 react-native-image-crop-picker@^0.41.2:
   version "0.41.6"
@@ -11312,6 +11312,11 @@ react-native-mmkv@3.2.0:
   version "3.2.0"
   resolved "https://registry.yarnpkg.com/react-native-mmkv/-/react-native-mmkv-3.2.0.tgz#460723eb23b9cc92c65b0416eae9874a6ddf5b82"
   integrity sha512-9y7K//1MaU46TFrXkyU0wT5VGk9Y2FDLFV6NPl+z3jTbm2G7SC1UIxneF6CfhSmBX5CfKze9SO7kwDuRx7flpQ==
+
+react-native-nitro-modules@^0.31.10:
+  version "0.31.10"
+  resolved "https://registry.yarnpkg.com/react-native-nitro-modules/-/react-native-nitro-modules-0.31.10.tgz#d21907327200d5761ba6cf328dec36b1516bc270"
+  integrity sha512-hcvjTu9YJE9fMmnAUvhG8CxvYLpOuMQ/2eyi/S6GyrecezF6Rmk/uRQEL6v09BRFWA/xRVZNQVulQPS+2HS3mQ==
 
 react-native-otp-verify@^1.1.6:
   version "1.1.8"
