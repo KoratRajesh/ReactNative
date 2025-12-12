@@ -1,18 +1,18 @@
 import { PlusWithBgIcon, PrimaryButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import type { MetaInfoProps, Props } from './types';
-import { Dimensions, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
-import FastImage from '@d11/react-native-fast-image';
+import { Dimensions, View } from 'react-native';
+import type { MetaInfoProps, Props } from './types';
 
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  interpolate,
-} from 'react-native-reanimated';
 import { PurchasableGroupTypes } from '@types';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import styles from './styles';
 
 const ICON_MAP = {
@@ -71,7 +71,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   POKE: {
     images: [ICON_MAP['POKE']],
     title: ``,
-    message: ``,
+    message: `Poke her with a special message by Schmooze AI`,
   },
   READ_RECEIPT: {
     images: [ICON_MAP['READ_RECEIPT']],

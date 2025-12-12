@@ -1,13 +1,35 @@
+import { OfferSignatureResponse } from '@api/v1/iap/types';
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+  PurchaseDropOffPayload,
+} from '@api/v1/products/types';
+import { HighlightedText, PrimaryButton, Show, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import {
+  useAppAssets,
+  useInterventionQueue,
+  useOfferSignatureMutation,
+  usePurchaseDropOffMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { useFocusEffect } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import { QueryKeyGenerator, debounce } from '@utils';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  interpolate,
-  useDerivedValue,
-} from 'react-native-reanimated';
-import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -18,33 +40,16 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { HighlightedText, PrimaryButton, Show, StyledText } from '@components';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  PurchaseDropOffPayload,
-} from '@api/v1/products/types';
-import { colors } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useAppAssets,
-  useInterventionQueue,
-  useOfferSignatureMutation,
-  usePurchaseDropOffMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { PriceCardInfoProps, Props } from './types';
-import { debounce, QueryKeyGenerator } from '@utils';
 import { getProducts } from 'react-native-iap';
-import { useFocusEffect } from '@react-navigation/native';
-import {
-  getMetricsFromLabel,
-  getUniqueSkusForFlow,
-} from '../Monetization/utils';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { usePurchaseHandler } from '../Monetization/hooks';
+import { FetchOffersProps } from '../Monetization/hooks/useOfferUtils/types';
 import {
   LoaderModal,
   PaymentErrorModal,
@@ -52,11 +57,12 @@ import {
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
 } from '../Monetization/screens/Pricing/components';
+import {
+  getMetricsFromLabel,
+  getUniqueSkusForFlow,
+} from '../Monetization/utils';
 import styles from './styles';
-import { PurchasableGroupTypes } from '@types';
-import { useQueryClient } from '@providers';
-import { OfferSignatureResponse } from '@api/v1/iap/types';
-import { FetchOffersProps } from '../Monetization/hooks/useOfferUtils/types';
+import { PriceCardInfoProps, Props } from './types';
 
 const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const {
@@ -73,9 +79,37 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     return flowDetails[0] ?? null;
   }, [flowName, screenDetails?.flowDetails]);
 
+  const queryClient = useQueryClient();
+  const openedProfile = queryClient.getQueryData<{
+    name: string;
+    image: string;
+  }>(QueryKeyGenerator.OpenedProfileRec());
+
   const headerText: string = useMemo(() => {
-    return purchaseProducts?.templateDetails?.headerText ?? '';
+    const rawText = purchaseProducts?.templateDetails?.headerText ?? '';
+    return rawText;
   }, [purchaseProducts?.templateDetails?.headerText]);
+  const renderTextWithHighlight = (text: string) => {
+    const parts = text.split(/(\$[^$]+\$)/g);
+    return parts.map((part) => {
+      if (part.match(/\$[^$]+\$/)) {
+        const highlightedText = openedProfile?.name ?? '';
+        return (
+          <StyledText
+            key={`highlight-${part}-${highlightedText}`}
+            style={{ color: colors.background.tidalGreen }}
+          >
+            {` ${highlightedText} `}
+          </StyledText>
+        );
+      }
+      return (
+        <React.Fragment key={`text-${part.length}-${part.slice(0, 15)}`}>
+          {part}
+        </React.Fragment>
+      );
+    });
+  };
 
   const headerBgUrl = purchaseProducts?.templateDetails?.otherMeta?.bgUrl ?? '';
 
@@ -429,13 +463,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   );
 
   // const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
-  const queryClient = useQueryClient();
   const refetchShortcuts = useCallback(() => {
     queryClient.invalidateQueries({
       queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
     });
   }, [queryClient]);
-
   const onSuccess = useCallback(() => {
     purchasedRef.current = true;
     stopLoading();
@@ -473,54 +505,62 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressPurchase = useCallback(() => {
-    const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    const productSkuId = selectedBasePlan?.productSkuId ?? '';
-    setHasInitiatedPurchase(true);
-    setCurrentGroupType(selectedBasePlan?.groupType);
-    const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
-    const offerIdentifier = selectedBasePlan?.offerIdentifier;
-    logScreenEvents(EventEnum.DropOffOfferScreen, 'Buy Button', {
-      groupType: selectedBasePlan?.groupType ?? '',
-      validityCount,
-      validityType,
-      product_sku_id: productSkuId,
-      base_pkan_identifier: basePlanIdentifier,
-    });
-    if (selectedBasePlan?.type === 'SUBSCRIPTION') {
-      const isOffer = selectedBasePlan?.isOffer;
-      if (isOffer && isIosSubscriptionOffersEnabled && Platform.OS === 'ios') {
-        const offerCode = selectedBasePlan?.offerCode;
-        const offerType = selectedBasePlan?.offerType;
-        if (offerType === 'CUSTOM_CODE' && offerCode) {
-          Linking.openURL(
-            `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
-          );
-        } else if (
-          offerType === 'PROMOTIONAL' &&
-          offerIdentifier &&
-          offerSignatures
+    try {
+      const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
+      const productSkuId = selectedBasePlan?.productSkuId ?? '';
+      setHasInitiatedPurchase(true);
+      setCurrentGroupType(selectedBasePlan?.groupType);
+      const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
+      const offerIdentifier = selectedBasePlan?.offerIdentifier;
+      logScreenEvents(EventEnum.DropOffOfferScreen, 'Buy Button', {
+        groupType: selectedBasePlan?.groupType ?? '',
+        validityCount,
+        validityType,
+        product_sku_id: productSkuId,
+        base_pkan_identifier: basePlanIdentifier,
+      });
+      if (selectedBasePlan?.type === 'SUBSCRIPTION') {
+        const isOffer = selectedBasePlan?.isOffer;
+        if (
+          isOffer &&
+          isIosSubscriptionOffersEnabled &&
+          Platform.OS === 'ios'
         ) {
-          const iosOfferDetails = offerSignatures[offerIdentifier];
+          const offerCode = selectedBasePlan?.offerCode;
+          const offerType = selectedBasePlan?.offerType;
+          if (offerType === 'CUSTOM_CODE' && offerCode) {
+            Linking.openURL(
+              `https://apps.apple.com/redeem/?ctx=offercodes&id=1551217274&code=${offerCode}`
+            );
+          } else if (
+            offerType === 'PROMOTIONAL' &&
+            offerIdentifier &&
+            offerSignatures
+          ) {
+            const iosOfferDetails = offerSignatures[offerIdentifier];
+            startLoading();
+            initiateSubscription(
+              productSkuId,
+              basePlanIdentifier,
+              offerIdentifier,
+              iosOfferDetails
+            );
+          }
+        } else {
           startLoading();
           initiateSubscription(
             productSkuId,
             basePlanIdentifier,
             offerIdentifier,
-            iosOfferDetails
+            undefined
           );
         }
       } else {
         startLoading();
-        initiateSubscription(
-          productSkuId,
-          basePlanIdentifier,
-          offerIdentifier,
-          undefined
-        );
+        initiatePurchase(productSkuId);
       }
-    } else {
-      startLoading();
-      initiatePurchase(productSkuId);
+    } catch (e) {
+      console.log('>>e', e);
     }
   }, [
     buttonLabel,
@@ -643,10 +683,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   };
 
   const blueShimmerRef = useRef<AnimatedLottieView>(null);
-  const openedProfile = queryClient.getQueryData<{
-    name: string;
-    image: string;
-  }>(QueryKeyGenerator.OpenedProfileRec());
 
   const flipAnimBgUrl =
     purchaseProducts?.templateDetails?.otherMeta?.flipAnimAssets?.bgUrl ?? '';
@@ -663,15 +699,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const singlePlanPrice = useMemo(() => {
     return baseplans.length > 0 ? baseplans[0].price : 0;
   }, [baseplans]);
-  const singlePlanInfo = useMemo(() => {
-    // `Be the first match ${openedProfile?.name ?? ''} sees. Supervibe now!` //Get 1 Supervibe for ₹29
-    // Grab ${openedProfile?.name ?? ''}’s attention instantly. Send a Poke. //Get 1 Poke for ₹29
-    return `Make ${openedProfile?.name ?? ''} smile, say something sweet!`; //Get 1 Compliment for ₹29
-  }, [openedProfile?.name]);
-
-  const singlePlanInfoHighlight = useMemo(() => {
-    return [''];
-  }, []);
 
   const singlePlanView = (
     <Animated.View style={[styles.singlePlanWrapper, backStyle]}>
@@ -707,15 +734,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           </StyledText>
         </View>
       </View>
-      <HighlightedText
-        color={colors.background.tidalGreen}
-        colorVariant="b-ultra"
-        coloredWords={singlePlanInfoHighlight}
-        normalColor={colors.typography.tDisabled}
-        style={styles.infoText}
-        text={singlePlanInfo}
-        variant="b-ultra"
-      />
+      <StyledText style={styles.infoText} variant="b-ultra">
+        {renderTextWithHighlight(headerText)}
+      </StyledText>
       <View style={styles.singlePlanBottom}>
         <PrimaryButton
           label={buttonLabel}
@@ -733,12 +754,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       </View>
       <View style={styles.specialOfferTag}>
         <StyledText style={styles.specialOfferText} variant="c1-m">
-          SPECIAL OFFER FOR YOU!
+          ONE-TIME OFFER
         </StyledText>
       </View>
     </Animated.View>
   );
-
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgOverelay} onPress={onTapOutside} />
@@ -866,6 +886,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       >
         <PaymentSuccessWithInfoModal
           groupType={currentGroupType ?? ''}
+          title={`You bought ${
+            selectedBasePlan?.labelCount === 'inf'
+              ? ''
+              : selectedBasePlan?.labelCount
+          } ${selectedBasePlan?.label}`}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>

@@ -65,6 +65,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   infoText: {
+    color: colors.typography.typoWhite,
     textAlign: 'center',
   },
   innerWrapper: {
@@ -150,6 +151,7 @@ const styles = StyleSheet.create({
     height: 52,
     position: 'absolute',
     width: '100%',
+    zIndex: -1,
   },
   singlePlanBottom: {
     borderRadius: borderRadii.md,
