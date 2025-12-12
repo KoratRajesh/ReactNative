@@ -1955,7 +1955,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           groupType: 'SUPERLIKE',
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
-          source: 'Shortcut Profile | Supervibe',
+          source: 'Shortcut Profile',
           otherUserId: localMatchData?.otherUserProfile.userId,
         },
       });
