@@ -1,3 +1,5 @@
+import { SaveMatchCityPayloadRaw } from '@api/v2/users/search/types';
+
 export type Props = {
-  onPress: (hometown: string) => void;
+  onPress: (location: SaveMatchCityPayloadRaw) => void;
 };

@@ -1,3 +1,4 @@
+import { SearchResponse } from '@api/v2/users/search/types';
 import {
   IconButton,
   PlusIcon,
@@ -6,33 +7,40 @@ import {
   Show,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { Props } from './types';
+import {
+  useGetNearbyRegion,
+  useSerchMatchCitiesMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
-import FastImage from '@d11/react-native-fast-image';
-import { useHometownSearchQuery, useUserDetailsQuery } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
-import { debounce } from '@utils';
+import { Props } from './types';
 
 const ChangeLocationModal = ({ onClose }: Props) => {
+  const {
+    mutate: matchCitiesMutation,
+    isLoading,
+    isError,
+    data,
+  } = useSerchMatchCitiesMutation({});
+  const { data: nearbyRegions } = useGetNearbyRegion({});
   const title = 'Hyderabad, AP';
   const ref = useRef<SearchBarRef>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const {
-    data: homeTowns,
-    isError,
-    isLoading,
-  } = useHometownSearchQuery({ searchTerm });
 
-  const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 200);
-  const hasSearchResults = !isLoading && !isError && homeTowns.length > 0;
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const matchCities = data?.matchCities;
+  const hasSearchResults =
+    !isLoading && !isError && (matchCities?.length ?? 0) > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
 
   const onSaveHomeTown = (label: string) => {
     console.log(label);
-    onClose();
+    // onClose();
     // mutateAsync({ hometown: label });
     // if (label == '') {
     //   menuSheetRef.current?.dismiss();
@@ -49,25 +57,36 @@ const ChangeLocationModal = ({ onClose }: Props) => {
       ref.current?.focus();
     }, 200);
   }, []);
-  const onPress = (location: string) => {
-    console.log('====>>> onPress', location);
-    addMediaItemAndCloseMenu(location);
+  const onPress = (location: SearchResponse['matchCities'][number]) => {
+    const payload = {
+      match_city: location.label,
+      match_location_lat: location.locationLat,
+      match_location_lon: location.locationLat,
+    };
+    onClose(payload);
   };
 
-  const renderItem = ({ item }) => {
+  const renderItem = ({
+    item,
+  }: {
+    item: SearchResponse['matchCities'][number];
+    index: number;
+  }) => {
     return (
-      <Pressable style={styles.tile} onPress={() => onPress(item)}>
+      <Pressable
+        style={styles.tile}
+        onPress={() => {
+          onPress(item);
+        }}
+      >
         <View style={styles.tileLabelWrapper}>
           <StyledText style={styles.tileLabel} variant="b1-m">
-            {item}
+            {item.label}
           </StyledText>
         </View>
         <IconButton
           icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
           size="sm"
-          onPress={() => {
-            onPress(item);
-          }}
         />
       </Pressable>
     );
@@ -75,14 +94,28 @@ const ChangeLocationModal = ({ onClose }: Props) => {
   const { data: hometown = '' } = useUserDetailsQuery({
     select: (data) => data.hometown,
   });
-
+  const inTextChangeTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const onChangeText = useCallback(
+    (text: string) => {
+      setSearchTerm(text);
+      if (inTextChangeTimeoutRef.current) {
+        clearTimeout(inTextChangeTimeoutRef.current);
+      }
+      inTextChangeTimeoutRef.current = setTimeout(() => {
+        if (text.length) {
+          matchCitiesMutation(text);
+        }
+      }, 200);
+    },
+    [matchCitiesMutation]
+  );
   return (
     <View>
       <SearchBar
         ref={ref}
         defaultValue={hometown}
         placeholder={title}
-        onChangeText={debouncedSetSearchTerm}
+        onChangeText={onChangeText}
       />
       <Show
         when={isSearchResultsVisible}
@@ -102,7 +135,7 @@ const ChangeLocationModal = ({ onClose }: Props) => {
           <FlatList
             ItemSeparatorComponent={() => <View style={styles.divider} />}
             contentContainerStyle={styles.searchMenuList}
-            data={homeTowns ?? []}
+            data={matchCities ?? []}
             keyboardShouldPersistTaps="handled"
             renderItem={renderItem}
           />

@@ -1,8 +1,13 @@
 import {
+  SaveMatchCityPayload,
+  SaveMatchCityPayloadRaw,
+} from '@api/v2/users/search/types';
+import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
   Divider,
+  EditIcon,
   FlightIcon,
   OutlinedText,
   PrimaryButton,
@@ -14,9 +19,14 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useSaveMatchCityMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { convertKeysToCamel } from '@utils/utility';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChangeLocationSheet } from './components';
@@ -24,7 +34,10 @@ import styles from './styles';
 import { Props } from './types';
 
 const MatchLocationScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const [selectedLocation, setSelectedLocation] =
+    useState<SaveMatchCityPayload | null>(null);
+  const { mutateAsync: saveMatchCityMutation } = useSaveMatchCityMutation({});
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(dimensions[12], top),
   };
@@ -35,18 +48,16 @@ const MatchLocationScreen = ({ navigation }: Props) => {
     }
   };
 
-  const onSaveHomeTown = (label: string) => {
-    console.log(label);
-    onPressUseTravelPass();
+  const onSaveHomeTown = (location: SaveMatchCityPayloadRaw) => {
+    setSelectedLocation(convertKeysToCamel(location) as SaveMatchCityPayload);
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
   };
-  const onPressUseTravelPass = () => {
-    // bottomSheetRef.current?.present();
-    console.log('====>>> onPressUseTravelPass');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MatchExhaustionCard,
-    //   eventName: 'Change my preferences',
-    // });
-    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const onPressUseTravelPass = useCallback(() => {
+    bottomSheetRef.current?.present();
+    return;
+
     navigation.navigate('Monetization', {
       screen: 'TravelPassScreen',
       params: {
@@ -54,42 +65,24 @@ const MatchLocationScreen = ({ navigation }: Props) => {
         source: 'Travel Pass',
       },
     });
-  };
+  }, [navigation]);
   const { data } = useUserDetailsQuery();
   const profileImage =
     (data && data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '') ?? '';
   const ref = useRef<SearchBarRef>(null);
 
-  // const onSaveHomeTown = (label: string) => {
-  //   console.log(label);
-  // mutateAsync({ hometown: label });
-  // if (label == '') {
-  //   menuSheetRef.current?.dismiss();
-  // }
-  // };
-
-  // const addMediaItemAndCloseMenu = (item: string) => {
-  //   ref.current?.clear();
-  //   Keyboard.dismiss();
-  //   onSaveHomeTown(item);
-  // };
   useEffect(() => {
     setTimeout(() => {
       ref.current?.focus();
     }, 200);
   }, []);
 
-  // const onPress = (location: string) => {
-  //   console.log('====>>> onPress', location);
-  //   addMediaItemAndCloseMenu(location);
-  // };
-  const isHaveTravelPass = false;
   const pointers = [
     'Start swiping memes to see users from your new location.',
     'Old likes in your Schmoozed you tab will not disappear after changing location.',
   ];
 
-  const renderItem = ({ item }) => {
+  const renderItem = useCallback(({ item }) => {
     return (
       <View
         style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 4 }}
@@ -107,9 +100,8 @@ const MatchLocationScreen = ({ navigation }: Props) => {
         </StyledText>
       </View>
     );
-  };
+  }, []);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -122,7 +114,7 @@ const MatchLocationScreen = ({ navigation }: Props) => {
           <OutlinedText variant="h2-pro">Match location</OutlinedText>
         </View>
         <Show
-          when={!isHaveTravelPass}
+          when={!selectedLocation}
           fallback={
             <View style={styles.travelPassinfoWrap}>
               <View
@@ -147,7 +139,7 @@ const MatchLocationScreen = ({ navigation }: Props) => {
                     textAlign: 'center',
                   }}
                 >
-                  Morbi, GJ, IN
+                  {selectedLocation?.matchCity}
                 </StyledText>
                 <StyledText style={{ textAlign: 'center' }}>
                   You’ll match from this city
@@ -195,85 +187,129 @@ const MatchLocationScreen = ({ navigation }: Props) => {
       >
         <ChangeLocationSheet onPress={onSaveHomeTown} />
       </BottomSheet>
+      {!!selectedLocation && (
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            padding: dimensions[4],
+            backgroundColor: colors.common.white,
+          }}
+        >
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              marginBottom: dimensions[4],
+            }}
+            onPress={onPressUseTravelPass}
+          >
+            <EditIcon size={dimensions[3]} />
+            <StyledText
+              style={{ color: colors.primary.yaleBlue }}
+              variant="b2-m"
+            >
+              Edit location
+            </StyledText>
+          </Pressable>
+          <PrimaryButton
+            icon={<FlightIcon color={colors.common.white} size={16} />}
+            label="Confirm location"
+            size="lg"
+            onPress={() => {
+              saveMatchCityMutation({
+                match_city: selectedLocation.matchCity,
+                match_location_lat: selectedLocation.matchLocationLat,
+                match_location_lon: selectedLocation.matchLocationLon,
+              });
+            }}
+          />
+          <View style={{ height: bottom }} />
+        </View>
+      )}
     </ScreenFrame>
   );
 };
 
-const TravelPass = ({
-  onPressUseTravelPass,
-}: {
-  onPressUseTravelPass: () => void;
-}) => {
-  const { data: availableItems } = useFetchAvailableItems();
-  const isHaveTravelPass =
-    availableItems?.itemsAvailable?.travelPass &&
-    availableItems?.itemsAvailable?.travelPass > 0;
-  const topTagTitle = isHaveTravelPass
-    ? 'Expires on 3 Dec, 03:00 AM'
-    : 'TRAVEL WITH SCHMOOZE';
+const TravelPass = React.memo(
+  ({ onPressUseTravelPass }: { onPressUseTravelPass: () => void }) => {
+    const { data: availableItems } = useFetchAvailableItems();
+    const isHaveTravelPass =
+      availableItems?.itemsAvailable?.travelPass &&
+      availableItems?.itemsAvailable?.travelPass > 0;
+    const topTagTitle = isHaveTravelPass
+      ? 'Expires on 3 Dec, 03:00 AM'
+      : 'TRAVEL WITH SCHMOOZE';
 
-  const buttonTitle = isHaveTravelPass ? 'Use Travel pass' : 'Change location';
-  return (
-    <View style={styles.travelPassWrap}>
-      <FastImage
-        resizeMode="cover"
-        source={require('@assets/images/match-location/travel-pass-star-bg.webp')}
-        style={styles.bgGradient}
-      />
-      <View style={styles.travelPassContentWrap}>
-        <LinearGradient
-          colors={['#084E5B', '#0D1B1C']}
+    const buttonTitle = isHaveTravelPass
+      ? 'Use Travel pass'
+      : 'Change location';
+    return (
+      <View style={styles.travelPassWrap}>
+        <FastImage
+          resizeMode="cover"
+          source={require('@assets/images/match-location/travel-pass-star-bg.webp')}
           style={styles.bgGradient}
         />
-        <FastImage
-          resizeMode="contain"
-          source={require('@assets/images/match-location/travel-with-schmooze.webp')}
-          style={styles.travelPassHeaderImage}
-        />
-        <Pressable onPress={onPressUseTravelPass}>
+        <View style={styles.travelPassContentWrap}>
+          <LinearGradient
+            colors={['#084E5B', '#0D1B1C']}
+            style={styles.bgGradient}
+          />
           <FastImage
             resizeMode="contain"
-            source={require('@assets/images/match-location/travel-pass.webp')}
-            style={styles.travelPassImage}
+            source={require('@assets/images/match-location/travel-with-schmooze.webp')}
+            style={styles.travelPassHeaderImage}
           />
-        </Pressable>
-        <View style={styles.travelPassTextWrap}>
-          <StyledText
-            style={{ color: colors.background.tidalGreen }}
-            variant="b-ultra"
-          >
-            Travel Pass activated
-          </StyledText>
-          <StyledText style={{ color: colors.common.white }}>
-            Change location to discover matches beyond your city
-          </StyledText>
+          <Pressable onPress={onPressUseTravelPass}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/match-location/travel-pass.webp')}
+              style={styles.travelPassImage}
+            />
+          </Pressable>
+          <View style={styles.travelPassTextWrap}>
+            <StyledText
+              style={{ color: colors.background.tidalGreen }}
+              variant="b-ultra"
+            >
+              Travel Pass activated
+            </StyledText>
+            <StyledText style={{ color: colors.common.white }}>
+              Change location to discover matches beyond your city
+            </StyledText>
+          </View>
+          <PrimaryButton
+            borderWidth={0}
+            label={buttonTitle}
+            size="md"
+            variant="white"
+            icon={
+              <View style={{ paddingRight: 4, bottom: 1 }}>
+                <FlightIcon color={colors.primary.blueShadesBlue_4} />
+              </View>
+            }
+            onPress={onPressUseTravelPass}
+          />
         </View>
-        <PrimaryButton
-          borderWidth={0}
-          label={buttonTitle}
-          size="md"
-          variant="white"
-          icon={
-            <View style={{ paddingRight: 4, bottom: 1 }}>
-              <FlightIcon color={colors.primary.blueShadesBlue_4} />
-            </View>
-          }
-          onPress={onPressUseTravelPass}
-        />
-      </View>
-      <View style={styles.travelPassHeaderWrap}>
-        <LinearGradient
-          colors={['#E1F5A2', '#8DCFA3']}
-          style={styles.bgGradient}
-        />
-        <View style={styles.travelPassHeader}>
-          <StyledText style={styles.topTag} variant="c1-m">
-            {topTagTitle}
-          </StyledText>
+        <View style={styles.travelPassHeaderWrap}>
+          <LinearGradient
+            colors={['#E1F5A2', '#8DCFA3']}
+            style={styles.bgGradient}
+          />
+          <View style={styles.travelPassHeader}>
+            <StyledText style={styles.topTag} variant="c1-m">
+              {topTagTitle}
+            </StyledText>
+          </View>
         </View>
       </View>
-    </View>
-  );
-};
+    );
+  }
+);
 
 export default MatchLocationScreen;

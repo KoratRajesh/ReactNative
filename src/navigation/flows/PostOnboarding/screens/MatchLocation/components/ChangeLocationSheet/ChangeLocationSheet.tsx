@@ -2,9 +2,9 @@ import { Keyboard, Pressable } from 'react-native';
 
 import { StyledText } from '@components';
 
-import type { Props } from './types';
-import styles from './styles';
 import ChangeLocationModal from '../ChangeLocationModal';
+import styles from './styles';
+import type { Props } from './types';
 
 const ChangeLocationSheet = ({ onPress }: Props) => {
   const dismissKeyboard = () => Keyboard.dismiss();
@@ -13,7 +13,7 @@ const ChangeLocationSheet = ({ onPress }: Props) => {
       <StyledText style={{ textAlign: 'center' }} variant="h3">
         Change your match location
       </StyledText>
-      <ChangeLocationModal onClose={() => onPress('')} />
+      <ChangeLocationModal onClose={onPress} />
     </Pressable>
   );
 };
