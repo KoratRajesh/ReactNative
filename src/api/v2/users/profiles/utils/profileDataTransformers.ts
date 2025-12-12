@@ -8,6 +8,7 @@ import {
   UserProfile,
   WatchlistItem,
 } from '@types';
+import { getDobString, mapValueToReviewState } from '@utils';
 import {
   ArtistRawData,
   OtherUserProfileRawData,
@@ -17,7 +18,6 @@ import {
   UserProfileRawData,
   WatchlistItemRawData,
 } from '../types';
-import { getDobString, mapValueToReviewState } from '@utils';
 
 function transformRawDataToInterest(interestsList: ArtistRawData[]): Artist[];
 function transformRawDataToInterest(
@@ -162,6 +162,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     obfuscatedReferrerId: data.obfuscated_refferrer_id,
     onboardingCompletedAt: data.onboarding_completed_at,
     profileCreatedAt: data.profile_created_at,
+    matchCity: data.match_city,
   };
 };
 

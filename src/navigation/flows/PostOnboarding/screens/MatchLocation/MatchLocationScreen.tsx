@@ -55,9 +55,6 @@ const MatchLocationScreen = ({ navigation }: Props) => {
     }, 200);
   };
   const onPressUseTravelPass = useCallback(() => {
-    bottomSheetRef.current?.present();
-    return;
-
     navigation.navigate('Monetization', {
       screen: 'TravelPassScreen',
       params: {
@@ -171,7 +168,7 @@ const MatchLocationScreen = ({ navigation }: Props) => {
               />
             </View>
             <View style={styles.infoTextWrap}>
-              <StyledText variant="h2">Banglore, KA, IN</StyledText>
+              <StyledText variant="h2">{data?.matchCity}</StyledText>
               <StyledText style={{ color: colors.typography.onyx }}>
                 Your current match location
               </StyledText>

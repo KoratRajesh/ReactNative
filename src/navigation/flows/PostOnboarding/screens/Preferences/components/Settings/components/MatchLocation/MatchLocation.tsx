@@ -47,7 +47,7 @@ const MatchLocationCard = ({
           </View>
           <View style={styles.locationWrap}>
             <StyledText style={styles.locationName}>
-              {userDetails?.city}
+              {userDetails?.matchCity}
             </StyledText>
             <ArrowIcon color={colors.primary.yaleBlue} />
           </View>

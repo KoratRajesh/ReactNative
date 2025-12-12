@@ -53,6 +53,9 @@ export type AvailableItemRaw = {
     ai_call_second?: number;
     travel_pass?: number;
   };
+  items_expire_at?: {
+    travel_pass?: number;
+  };
   premium_details?: {
     validity_type: string;
     subscription_start_date: string;
@@ -130,6 +133,9 @@ export type AvailableItems = {
     items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
+  itemsExpireAt?: {
+    travelPass?: number;
+  };
   combos?: {
     validityType: string;
     validityCount: number;

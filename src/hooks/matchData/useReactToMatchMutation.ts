@@ -521,11 +521,15 @@ const useReactToMatchMutation = ({
               ? data.premiumDetails?.items
               : oldData.premiumDetails?.items,
           };
+          const itemsExpireAt = {
+            ...(oldData.itemsExpireAt || {}),
+          };
           return {
             ...oldData,
             itemsAvailable: itemsAvailable,
             itemsAllocated: itemsAllocated,
             premiumDetails: premiumDetails,
+            itemsExpireAt: itemsExpireAt,
           };
         }
       );

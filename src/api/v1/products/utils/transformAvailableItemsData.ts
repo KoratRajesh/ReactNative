@@ -71,6 +71,13 @@ const transformAvailableItemsData = (
       validityType: i.validity_type,
     })),
     hasPremium: rawData.premium_details ? true : false,
+    itemsExpireAt: {
+      travelPass:
+        rawData.items_expire_at?.travel_pass &&
+        rawData.items_expire_at.travel_pass > 0
+          ? rawData.items_expire_at.travel_pass
+          : undefined,
+    },
   };
   return transformedData;
 };
