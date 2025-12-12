@@ -217,6 +217,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   obfuscated_refferrer_id?: string;
   onboarding_completed_at?: string;
   profile_created_at?: string;
+  match_city?: string;
 }
 
 interface SeedRaw {
