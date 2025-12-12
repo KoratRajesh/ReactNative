@@ -8,14 +8,14 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useGetNearbyRegion,
   useSerchMatchCitiesMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Keyboard, Pressable, View } from 'react-native';
+import { Dimensions, FlatList, Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
@@ -120,26 +120,71 @@ const ChangeLocationModal = ({ onClose }: Props) => {
       <Show
         when={isSearchResultsVisible}
         fallback={
-          <View style={styles.emptyState}>
-            <View style={styles.matchLocationWrap}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/common/match-location.webp')}
-                style={styles.matchLocation}
-              />
+          <View>
+            {nearbyRegions && nearbyRegions.nearestRegions?.length > 0 ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-evenly',
+                  marginTop: dimensions[4],
+                  marginBottom: dimensions[4],
+                  maxWidth: Dimensions.get('window').width * 0.75,
+                }}
+              >
+                {nearbyRegions.nearestRegions?.map((region) => (
+                  <Pressable
+                    key={region.matchCity}
+                    style={{
+                      paddingHorizontal: dimensions[3],
+                      paddingVertical: dimensions[1],
+                      borderWidth: 1,
+                      borderColor: colors.divider.dividerWhiteDiv,
+                      borderRadius: borderRadii.md,
+                      marginTop: dimensions[2],
+                    }}
+                    onPress={() =>
+                      onPress({
+                        label: region.matchCity,
+                        locationLat: region.matchLocationLat || -1,
+                        locationLon: region.matchLocationLon || -1,
+                      })
+                    }
+                  >
+                    <StyledText
+                      style={{ color: colors.typography.onyx }}
+                      variant="b2-m"
+                    >
+                      {region.matchCity}
+                    </StyledText>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            <View style={styles.emptyState}>
+              <View style={styles.matchLocationWrap}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/common/match-location.webp')}
+                  style={styles.matchLocation}
+                />
+              </View>
             </View>
           </View>
         }
       >
-        <View style={styles.searchResults}>
-          <FlatList
-            ItemSeparatorComponent={() => <View style={styles.divider} />}
-            contentContainerStyle={styles.searchMenuList}
-            data={matchCities ?? []}
-            keyboardShouldPersistTaps="handled"
-            renderItem={renderItem}
-          />
-        </View>
+        {!!matchCities && matchCities?.length > 0 ? (
+          <View style={styles.searchResults}>
+            <FlatList
+              ItemSeparatorComponent={() => <View style={styles.divider} />}
+              contentContainerStyle={styles.searchMenuList}
+              data={matchCities ?? []}
+              keyboardShouldPersistTaps="handled"
+              renderItem={renderItem}
+            />
+          </View>
+        ) : null}
       </Show>
     </View>
   );

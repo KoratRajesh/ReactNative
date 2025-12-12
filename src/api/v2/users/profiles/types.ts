@@ -11,6 +11,8 @@ import type {
 } from '@types';
 
 import { SeedData } from '@api/v3/tags/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { SaveMatchCityPayloadRaw } from '../search/types';
 
 export type VerificationState =
   | 'NA'
@@ -377,12 +379,20 @@ export interface SaveAltEmailApiPayload extends BasePayload {
 export interface SaveAltEmailApiResponse {
   success: boolean;
 }
-
+type NearbyRegionApiResponseRaw = {
+  data: {
+    nearest_regions: SaveMatchCityPayloadRaw[];
+  };
+};
+type NearbyRegionApiResponse =
+  CamelCasedPropertiesDeep<NearbyRegionApiResponseRaw>;
 export type {
   ArtistRawData,
   ArtistsPayloadData,
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
+  NearbyRegionApiResponse,
+  NearbyRegionApiResponseRaw,
   OtherUserProfileRawData,
   SaveUserProfileAPI,
   SaveUserProfileAPIInputData,
