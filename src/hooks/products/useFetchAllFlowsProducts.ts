@@ -51,7 +51,7 @@ export enum ProductFlow {
   TwoXMemesPurchaseDropOffOffer = 'two_x_memes_purchase_drop_off_offer',
   PokePurchaseDropOffOffer = 'poke_purchase_drop_off_offer',
   D10DropOffFlowCompliment = 'd10_drop_off_flow_compliment',
-  D10DropOffFlowSuperlike = 'd10_drop_off_flow_superlike',
+  D10DropOffFlowSuperlike = 'd10_drop_off_flow_supervibe',
   D10DropOffFlowTwoXMemes = 'd10_drop_off_flow_two_x_memes',
   D10DropOffFlowPoke = 'd10_drop_off_flow_poke',
   D10DropOffFlowShortcut = 'd10_drop_off_flow_shortcut',

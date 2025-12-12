@@ -1013,10 +1013,10 @@ const PostOnboardingFlow = () => {
               // option (visible options)
             },
           });
-          const showSurpeise = flow_details?.[flowName]?.[0]?.template_details
-            ?.other_meta?.flip_anim_assets
-            ? false
-            : true;
+          const showSurpeise = Boolean(
+            flow_details?.[flowName]?.[0]?.template_details?.other_meta
+              ?.flip_anim_assets
+          );
           navigation.navigate('DropoffOffers', {
             screenDetails,
             showSurpeise,
