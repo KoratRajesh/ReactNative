@@ -1,21 +1,18 @@
-import * as Haptics from 'expo-haptics';
-import { Pressable, View } from 'react-native';
-import { useCallback, useEffect, useMemo } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
+import { CrossIcon, Divider, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { Image, Pressable, View } from 'react-native';
 import Reanimated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  runOnJS,
 } from 'react-native-reanimated';
 import { styles } from './styles';
-import { CrossIcon, Divider, StyledText } from '@components';
-import { colors } from '@foundation';
 import { Props } from './types';
-import { Image } from 'react-native';
-import React from 'react';
 
 const pendingGradient = [
   'rgba(0, 0, 0, 0)',
@@ -61,10 +58,6 @@ const ShortcutProfileQuickAction = ({
     [onAIComplimentPress, onSchmoozePress, onSupervibePress]
   );
 
-  const setInvisible = useCallback(() => {
-    isVisible.value = false;
-  }, [isVisible]);
-
   const showActionModal = useCallback(() => {
     if (isVisible.value) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -82,21 +75,20 @@ const ShortcutProfileQuickAction = ({
   const hideActionModal = useCallback(() => {
     if (!isVisible.value) return;
 
-    opacity.value = withTiming(
-      0,
-      { duration: 220, easing: Easing.in(Easing.cubic) },
-      (finished) => {
-        if (finished) runOnJS(setInvisible)();
-      }
-    );
+    // Set invisible immediately to disable pointer events
+    isVisible.value = false;
+
+    opacity.value = withTiming(0, {
+      duration: 220,
+      easing: Easing.in(Easing.cubic),
+    });
 
     scale.value = withTiming(1, {
       duration: 220,
       easing: Easing.in(Easing.cubic),
     });
-
-    // setTimeout(() => onClose?.(), 240);
-  }, [isVisible, opacity, scale, setInvisible]);
+    setTimeout(onCloseModal, 240);
+  }, [isVisible, onCloseModal, opacity, scale]);
 
   const overlayStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -106,6 +98,7 @@ const ShortcutProfileQuickAction = ({
   const modalStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
     opacity: opacity.value,
+    pointerEvents: isVisible.value ? 'auto' : 'none',
   }));
 
   const iconOpacity = useAnimatedStyle(() => ({
