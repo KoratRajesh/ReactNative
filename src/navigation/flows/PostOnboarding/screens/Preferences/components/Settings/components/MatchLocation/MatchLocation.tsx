@@ -2,7 +2,10 @@ import { ArrowIcon, FlightIcon, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { EventEnum } from '@managers/types';
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 
@@ -14,10 +17,25 @@ const MatchLocationCard = ({
   isBorderVisible?: boolean;
 }) => {
   const { data: userDetails } = useUserDetailsQuery();
+  const logMatchLocationEvent = useLogMatchLocationEvent();
+
+  useEffect(() => {
+    logMatchLocationEvent(
+      EventEnum.MatchPreferences,
+      'Match Location Card Appeared'
+    );
+  }, [logMatchLocationEvent]);
+
   return (
     <Pressable
       style={[styles.wrapper, isBorderVisible && styles.border]}
-      onPress={onPress}
+      onPress={() => {
+        onPress();
+        logMatchLocationEvent(
+          EventEnum.MatchPreferences,
+          'Match Location Card Clicked'
+        );
+      }}
     >
       <View style={styles.nudgeWrapper}>
         <LinearGradient

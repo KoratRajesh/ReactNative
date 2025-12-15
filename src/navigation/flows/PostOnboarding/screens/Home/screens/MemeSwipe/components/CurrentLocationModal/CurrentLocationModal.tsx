@@ -7,18 +7,35 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { EventEnum } from '@managers';
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
+import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
 const CurrentLocationModal = ({ onDismiss, locationData }: Props) => {
   const { data: userDetails } = useUserDetailsQuery();
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const matchCity = locationData?.matchCity ?? userDetails?.matchCity;
   const title = locationData?.message
     ? `${locationData.message}${matchCity}`
     : matchCity;
   const subTitle = 'Your match location is updated successfully!';
   const buttonLabel = locationData?.message ? 'Contiue' : 'Start swiping';
+  useEffect(() => {
+    if (!locationData?.message) {
+      logMatchLocationEvent(
+        EventEnum.MatchLocationConfirmationModal,
+        'Appeared'
+      );
+    }
+  }, [logMatchLocationEvent, locationData]);
+  useEffect(() => {
+    if (locationData?.message) {
+      logMatchLocationEvent(EventEnum.CurrentMatchLocationModal, 'Appeared');
+    }
+  }, [logMatchLocationEvent, locationData]);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
@@ -55,7 +72,19 @@ const CurrentLocationModal = ({ onDismiss, locationData }: Props) => {
           ) : null}
         </View>
         <View style={{ gap: 12 }}>
-          <PrimaryButton label={buttonLabel} size="lg" onPress={onDismiss} />
+          <PrimaryButton
+            label={buttonLabel}
+            size="lg"
+            onPress={() => {
+              onDismiss();
+              if (!locationData?.message) {
+                logMatchLocationEvent(
+                  EventEnum.CurrentMatchLocationModal,
+                  'Clicked'
+                );
+              }
+            }}
+          />
           <View
             style={{
               flexDirection: 'row',

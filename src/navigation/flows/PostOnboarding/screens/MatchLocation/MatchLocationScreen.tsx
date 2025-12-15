@@ -24,6 +24,8 @@ import {
   useSaveMatchCityMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { EventEnum } from '@managers';
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import { convertKeysToCamel, formatExpiryDate } from '@utils/utility';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -34,7 +36,9 @@ import { ChangeLocationSheet } from './components';
 import styles from './styles';
 import { Props } from './types';
 
-const MatchLocationScreen = ({ navigation }: Props) => {
+const MatchLocationScreen = ({ navigation, route }: Props) => {
+  const { source } = route.params ?? {};
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch: refetchUserDetails } = useUserDetailsQuery();
   const [selectedLocation, setSelectedLocation] =
     useState<SaveMatchCityPayload | null>(null);
@@ -68,21 +72,10 @@ const MatchLocationScreen = ({ navigation }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const onPressUseTravelPass = useCallback(() => {
     bottomSheetRef.current?.present();
-    return;
-    const isHaveTravelPass =
-      availableItems?.itemsExpireAt?.travelPass &&
-      availableItems?.itemsExpireAt?.travelPass > 0;
-    if (!isHaveTravelPass) {
-      navigation.navigate('Monetization', {
-        screen: 'TravelPassScreen',
-        params: {
-          groupType: 'TRAVEL_PASS',
-          source: 'Travel Pass',
-        },
-      });
-      return;
-    }
-  }, [availableItems?.itemsExpireAt?.travelPass, navigation]);
+    logMatchLocationEvent(EventEnum.MatchLocationIntroScreen, 'CTA Clicked', {
+      source,
+    });
+  }, [logMatchLocationEvent, source]);
   const { data } = useUserDetailsQuery();
   const profileImage =
     (data && data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '') ?? '';
@@ -121,6 +114,22 @@ const MatchLocationScreen = ({ navigation }: Props) => {
       </View>
     );
   }, []);
+  useEffect(() => {
+    logMatchLocationEvent(EventEnum.MatchLocationIntroScreen, 'Appeared', {
+      source,
+    });
+  }, [logMatchLocationEvent, selectedLocation, source]);
+  useEffect(() => {
+    if (selectedLocation) {
+      logMatchLocationEvent(
+        EventEnum.MatchLocationConfirmationScreen,
+        'Appeared',
+        {
+          source,
+        }
+      );
+    }
+  }, [logMatchLocationEvent, selectedLocation, source]);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   return (
     <ScreenFrame>
@@ -250,7 +259,17 @@ const MatchLocationScreen = ({ navigation }: Props) => {
               gap: 8,
               marginBottom: dimensions[4],
             }}
-            onPress={onPressUseTravelPass}
+            onPress={() => {
+              logMatchLocationEvent(
+                EventEnum.MatchLocationConfirmationScreen,
+                'CTA Clicked',
+                {
+                  source,
+                  cta_type: 'edit_location',
+                }
+              );
+              onPressUseTravelPass();
+            }}
           >
             <EditIcon size={dimensions[3]} />
             <StyledText
@@ -284,6 +303,14 @@ const MatchLocationScreen = ({ navigation }: Props) => {
                 match_location_lat: selectedLocation.matchLocationLat,
                 match_location_lon: selectedLocation.matchLocationLon,
               });
+              logMatchLocationEvent(
+                EventEnum.MatchLocationConfirmationScreen,
+                'CTA Clicked',
+                {
+                  source,
+                  cta_type: 'confirm_location',
+                }
+              );
             }}
           />
           <View style={{ height: bottom }} />

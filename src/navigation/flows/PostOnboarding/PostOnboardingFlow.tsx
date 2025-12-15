@@ -214,6 +214,7 @@ import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import {
   AISearchScreen,
   SearchHistoryScreen,
@@ -473,6 +474,7 @@ const screenConfig = [
 ] as const;
 
 const PostOnboardingFlow = () => {
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch, data: user } = useUserDetailsQuery();
   const {
     processNextIntervention,
@@ -1242,6 +1244,15 @@ const PostOnboardingFlow = () => {
               };
             }
           );
+          logMatchLocationEvent(
+            EventEnum.TravelPassExpirationPopup,
+            'Appeared'
+          );
+        } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
+          logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
+          interventionRef.current = interventionData;
+          setShowTravelPassIntro(true);
+          consumeCurrentIntervention();
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
@@ -1710,6 +1721,7 @@ const PostOnboardingFlow = () => {
       facebookMutate,
       fetchApiFromIntervention,
       handleChatroomIntervention,
+      logMatchLocationEvent,
       navigation,
       onFreeComplimentAdd,
       peekIntervention,

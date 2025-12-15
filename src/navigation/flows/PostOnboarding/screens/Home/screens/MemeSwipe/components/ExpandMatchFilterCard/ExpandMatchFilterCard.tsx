@@ -8,6 +8,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
@@ -17,6 +18,7 @@ import { Props } from './types';
 
 const duration = 3000;
 const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const progressAnim = useRef(new Animated.Value(100)).current;
   const navigation = useNavigation<NavigationProp>();
 
@@ -45,12 +47,18 @@ const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
       eventType: EventEnum.MatchExhaustionCard,
       eventName: 'Change my preferences',
     });
+    logMatchLocationEvent(EventEnum.MemeCard, 'Travel Pass Nudge Clicked', {});
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('MatchLocation');
+    navigation.navigate('MatchLocation', {
+      source: 'meme_screen_nudge',
+    });
     // navigation.navigate('Preferences', {
     //   preference: PreferenceTypes.MATCH_PREFERENCE,
     // });
   };
+  useEffect(() => {
+    logMatchLocationEvent(EventEnum.MemeCard, 'Travel Pass Nudge Appeared', {});
+  }, [logMatchLocationEvent]);
 
   return (
     <View style={styles.mainWrapper}>

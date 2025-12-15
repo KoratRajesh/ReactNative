@@ -150,7 +150,7 @@ type PostOnboardingFlowStackParamList = {
     userId: number;
     from?: string;
   };
-  MatchLocation: undefined;
+  MatchLocation: { source?: string };
   MatchSuccess: {
     chatRoomId: ChatRoom['chatRoomId'];
     matchId: number;

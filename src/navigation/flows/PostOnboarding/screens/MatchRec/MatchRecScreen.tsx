@@ -1,15 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   BackWithShaftIcon,
   BottomModal,
@@ -24,13 +14,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import type {
-  Gender,
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-} from '@types';
+import { colors, dimensions } from '@foundation';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -54,8 +38,20 @@ import {
   useViewProfileMutation,
   useWidgetEventsMutation,
 } from '@hooks';
-import type { MatchWidget, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type {
+  Gender,
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+} from '@types';
 import React, {
   Suspense,
   lazy,
@@ -65,36 +61,40 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import ReportProfileSheets, {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { colors, dimensions } from '@foundation';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
+import type { MatchWidget, Props } from './types';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
-import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { EVENT_NAME } from '@api/utils';
-import FastImage from '@d11/react-native-fast-image';
-import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
-import { PendingMatchCard } from '../../components';
-import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
+import FastImage from '@d11/react-native-fast-image';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { useQueryClient } from '@providers';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { QueryKeyGenerator } from '@utils';
+import { getPronoun } from '@utils/utility';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PendingMatchCard } from '../../components';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
-import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
-import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
-import Toast from 'react-native-toast-message';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { getPronoun } from '@utils/utility';
-import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useMatchRecEligibleNudgeTrigger } from '../../utils';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -310,6 +310,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
+  const { data: availableItems } = useFetchAvailableItems();
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -1876,6 +1877,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
         properties: {
+          current_location: userDetails?.city,
+          current_match_location: userDetails?.matchCity,
+          used_travel_pass:
+            availableItems?.itemsExpireAt?.travelPass &&
+            availableItems?.itemsExpireAt?.travelPass > 0,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -1886,7 +1892,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
+    [
+      initData?.isAiComplimentEnabled,
+      userDetails?.city,
+      userDetails?.gender,
+      userDetails?.matchCity,
+      userType,
+      availableItems?.itemsExpireAt?.travelPass,
+    ]
   );
 
   const onPressPopularTag = () => {
