@@ -163,6 +163,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     onboardingCompletedAt: data.onboarding_completed_at,
     profileCreatedAt: data.profile_created_at,
     matchCity: data.match_city,
+    matchLocationLat: data.match_location_lat,
+    matchLocationLon: data.match_location_long,
   };
 };
 

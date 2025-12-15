@@ -218,6 +218,8 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   onboarding_completed_at?: string;
   profile_created_at?: string;
   match_city?: string;
+  match_location_lat?: number;
+  match_location_long?: number;
 }
 
 interface SeedRaw {

@@ -108,6 +108,8 @@ interface UserProfile extends BaseProfile {
   memeSeedItems?: MemeSeed[];
   profileCreatedAt?: string;
   matchCity?: string;
+  matchLocationLat?: number;
+  matchLocationLon?: number;
 }
 
 export type { MatchProfile, UserProfile };

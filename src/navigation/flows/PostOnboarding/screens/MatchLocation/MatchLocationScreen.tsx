@@ -37,11 +37,16 @@ import styles from './styles';
 import { Props } from './types';
 
 const MatchLocationScreen = ({ navigation, route }: Props) => {
+  const { data: userData } = useUserDetailsQuery();
   const { source } = route.params ?? {};
   const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch: refetchUserDetails } = useUserDetailsQuery();
   const [selectedLocation, setSelectedLocation] =
-    useState<SaveMatchCityPayload | null>(null);
+    useState<SaveMatchCityPayload | null>({
+      matchCity: userData?.matchCity ?? '',
+      matchLocationLat: userData?.matchLocationLat ?? 0,
+      matchLocationLon: userData?.matchLocationLon ?? 0,
+    });
   const { mutateAsync: saveMatchCityMutation, isLoading } =
     useSaveMatchCityMutation({
       onSuccess: async () => {
