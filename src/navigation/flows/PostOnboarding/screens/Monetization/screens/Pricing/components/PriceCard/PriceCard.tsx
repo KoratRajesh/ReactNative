@@ -213,9 +213,11 @@ const PriceCard = ({
                       ).includes('₹')
                     }
                   >
-                    <StyledText style={styles.originalPriceText} variant="b2">
-                      ₹
-                    </StyledText>
+                    {!plan.pricePerUnitSuffix && (
+                      <StyledText style={styles.originalPriceText} variant="b2">
+                        ₹
+                      </StyledText>
+                    )}
                   </Show>
                 </Show>
                 <Show
@@ -230,7 +232,7 @@ const PriceCard = ({
                     {isOfferActive
                       ? getofferItems()?.priceBeforeDiscount ||
                         discountedPriceToRender
-                      : discountedPriceToRender}
+                      : discountedPriceToRender}{' '}
                     {isOfferActive && !!discountedSuffixToRender ? (
                       <StyledText style={styles.originalPriceText} variant="b2">
                         {` `}

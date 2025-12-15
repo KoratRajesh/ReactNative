@@ -1,19 +1,19 @@
-import * as Haptics from 'expo-haptics';
-import { Animated, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   FlightIcon,
   HighlightedText,
   PrimaryButton,
   StyledText,
 } from '@components';
-import styles from './styles';
-import { useEffect, useRef } from 'react';
-import { Props } from './types';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../../MemeSwipe/types';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef } from 'react';
+import { Animated, View } from 'react-native';
+import { NavigationProp } from '../../../MemeSwipe/types';
+import styles from './styles';
+import { Props } from './types';
 
 const duration = 3000;
 const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
@@ -95,7 +95,7 @@ const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
           <PrimaryButton
             icon={<FlightIcon color={colors.common.white} size={16} />}
             label="Use travel pass"
-            size="lg"
+            size="xl"
             onPress={onPressUseTravelPass}
           />
         </View>

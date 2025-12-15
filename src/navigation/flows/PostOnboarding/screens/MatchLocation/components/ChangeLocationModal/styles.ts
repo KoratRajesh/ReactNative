@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions, stroke } from '@foundation';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgGradient: StyleSheet.absoluteFillObject,
@@ -70,6 +70,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   tile: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    paddingVertical: dimensions[3],
+  },
+  tileDisabled: {
     alignItems: 'center',
     flexDirection: 'row',
     paddingVertical: dimensions[3],

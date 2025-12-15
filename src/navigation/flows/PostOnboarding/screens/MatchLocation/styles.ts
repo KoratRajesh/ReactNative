@@ -88,11 +88,11 @@ const styles = StyleSheet.create({
   travelPassHeaderImage: {
     aspectRatio: 1,
     height: 120,
-    opacity: 0.7,
+    opacity: 0.5,
     position: 'absolute',
     right: -24,
     top: -24,
-    transform: [{ rotate: '-8deg' }],
+    transform: [{ rotate: '10deg' }],
   },
   travelPassHeaderWrap: {
     alignSelf: 'center',

@@ -26,10 +26,11 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[5],
   },
-  locationName: { color: colors.primary.yaleBlue },
+  locationName: { color: colors.primary.yaleBlue, flexShrink: 1 },
   locationWrap: {
     alignItems: 'center',
     flexDirection: 'row',
+    flexShrink: 1,
     gap: dimensions[2],
   },
   matchLocationHeader: {

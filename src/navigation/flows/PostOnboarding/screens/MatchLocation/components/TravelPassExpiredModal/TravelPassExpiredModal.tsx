@@ -1,18 +1,26 @@
-import { View, Animated, Pressable, Platform } from 'react-native';
-import { useEffect, useRef } from 'react';
-import * as Haptics from 'expo-haptics';
-import { colors } from '@foundation';
-import { useBehaviourScore, useInitDataMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Props } from './types';
-import styles from './styles';
 import { HighlightedText, PrimaryButton, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  useBehaviourScore,
+  useInitDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback, useEffect, useRef } from 'react';
+import { Animated, Platform, Pressable, View } from 'react-native';
+import { PostOnboardingNavigationProp } from '../../../../types';
+import styles from './styles';
+import { Props } from './types';
 
 const duration = 600;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const TravelPassExpiredModal = ({ onClose }: Props) => {
+const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
   const { mutate: initMutate } = useInitDataMutation();
   const { data: behaviourScoreData } = useBehaviourScore();
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -23,6 +31,7 @@ const TravelPassExpiredModal = ({ onClose }: Props) => {
   const btnOpacity = useRef(new Animated.Value(0)).current;
   const btnTranslate = useRef(new Animated.Value(-10)).current;
   const containerHeight = useRef(new Animated.Value(0)).current;
+  const { data: userData } = useUserDetailsQuery();
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -124,8 +133,17 @@ const TravelPassExpiredModal = ({ onClose }: Props) => {
     score,
   ]);
 
-  const renewYourPlan = () => {};
-
+  const renewYourPlan = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'TravelPassScreen',
+      params: {
+        groupType: 'TRAVEL_PASS',
+        source: 'Travel Pass',
+      },
+    });
+    onClose();
+  }, [navigation, onClose]);
+  console.log('>>itervention', intervention);
   return (
     <View style={styles.wrapper}>
       <AnimatedPressable
@@ -140,22 +158,23 @@ const TravelPassExpiredModal = ({ onClose }: Props) => {
         />
         <View style={{ gap: 12, paddingVertical: 24 }}>
           <StyledText style={{ textAlign: 'center' }} variant="h3">
-            Your Travel Pass expired
+            {intervention?.modal_meta?.title}
           </StyledText>
           <HighlightedText
             color={colors.primary.blueShadesBlue_4}
-            coloredWords={['Bangalore']}
+            coloredWords={[userData?.matchCity || '']} // todo amir check this
             normalColor={colors.typography.onyx}
             style={{ textAlign: 'center' }}
-            text="Your match location is reset to your current city (Bangalore) since your Travel pass expired"
+            text={intervention?.modal_meta?.body_1 || ''}
           />
         </View>
         <PrimaryButton
-          label="Renew your plan"
+          label={intervention?.modal_meta?.body_2 || ''}
           size="lg"
           onPress={renewYourPlan}
         />
-        <View
+        <LinearGradient
+          colors={['#FCFDFF', '#EDF6FF']}
           style={{
             paddingTop: 16,
             flexDirection: 'row',
@@ -163,7 +182,8 @@ const TravelPassExpiredModal = ({ onClose }: Props) => {
             alignItems: 'center',
             paddingHorizontal: 8,
             paddingVertical: 4,
-            backgroundColor: colors.background.white,
+            borderRadius: borderRadii.md,
+            marginTop: dimensions[4],
           }}
         >
           <FastImage
@@ -175,9 +195,9 @@ const TravelPassExpiredModal = ({ onClose }: Props) => {
             style={{ color: colors.divider.dividerDark }}
             variant="c1-m"
           >
-            Travel Pass got you 5 match in another city!
+            {intervention?.modal_meta?.body_3 || ''}
           </StyledText>
-        </View>
+        </LinearGradient>
       </View>
     </View>
   );

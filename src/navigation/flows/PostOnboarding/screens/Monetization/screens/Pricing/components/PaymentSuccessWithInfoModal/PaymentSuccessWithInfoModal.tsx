@@ -1,18 +1,19 @@
 import { PlusWithBgIcon, PrimaryButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import type { MetaInfoProps, Props } from './types';
-import { Dimensions, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
-import FastImage from '@d11/react-native-fast-image';
+import { Dimensions, View } from 'react-native';
+import type { MetaInfoProps, Props } from './types';
 
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  interpolate,
-} from 'react-native-reanimated';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { PurchasableGroupTypes } from '@types';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import styles from './styles';
 
 const ICON_MAP = {
@@ -26,6 +27,7 @@ const ICON_MAP = {
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   REMATCH: require('@images/common/re-match.webp'),
+  TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -83,6 +85,11 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: `You bought Rocket package`,
     message: `React to profiles from Shortcut, then boost for best results.`,
   },
+  TRAVEL_PASS: {
+    images: [ICON_MAP['TRAVEL_PASS']],
+    title: ``,
+    message: `Explore matches in new locations`,
+  },
 };
 
 //===============================================//
@@ -96,6 +103,7 @@ const PaymentSuccessModal = ({
   message,
   onPressFooterButton,
   title,
+  expiryMessage,
 }: Props) => {
   const isPremiumPurchase = groupType === 'SUBSCRIPTION';
   const info = groupType === '' ? undefined : metaData[groupType];
@@ -241,6 +249,27 @@ const PaymentSuccessModal = ({
                     </View>
                   ))}
                 </View>
+                {!!expiryMessage && (
+                  <View
+                    style={{
+                      paddingHorizontal: 12,
+                      borderWidth: 0.8,
+                      borderColor: colors.greenShades.greenDull2,
+                      borderRadius: borderRadii.md,
+                      backgroundColor: colors.greenShades.gShadesGreen_9,
+                      alignSelf: 'center',
+                      marginTop: dimensions[2],
+                      paddingVertical: dimensions[1],
+                    }}
+                  >
+                    <StyledText
+                      style={{ color: colors.greenShades.gShadesGreen_3 }}
+                      variant="b2-m"
+                    >
+                      {expiryMessage}
+                    </StyledText>
+                  </View>
+                )}
                 {balance && balance > 0 ? (
                   <View style={styles.balanceInfoView}>
                     <StyledText>{`${balance} Left`}</StyledText>

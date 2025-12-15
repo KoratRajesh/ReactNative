@@ -24,19 +24,30 @@ import {
   useSaveMatchCityMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { convertKeysToCamel } from '@utils/utility';
+import { convertKeysToCamel, formatExpiryDate } from '@utils/utility';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChangeLocationSheet } from './components';
 import styles from './styles';
 import { Props } from './types';
 
 const MatchLocationScreen = ({ navigation }: Props) => {
+  const { refetch: refetchUserDetails } = useUserDetailsQuery();
   const [selectedLocation, setSelectedLocation] =
     useState<SaveMatchCityPayload | null>(null);
-  const { mutateAsync: saveMatchCityMutation } = useSaveMatchCityMutation({});
+  const { mutateAsync: saveMatchCityMutation, isLoading } =
+    useSaveMatchCityMutation({
+      onSuccess: async () => {
+        await refetchUserDetails();
+        EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED');
+        setTimeout(() => {
+          navigation.popToTop();
+        }, 500);
+      },
+    });
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -54,15 +65,24 @@ const MatchLocationScreen = ({ navigation }: Props) => {
       bottomSheetRef.current?.dismiss();
     }, 200);
   };
+  const { data: availableItems } = useFetchAvailableItems();
   const onPressUseTravelPass = useCallback(() => {
-    navigation.navigate('Monetization', {
-      screen: 'TravelPassScreen',
-      params: {
-        groupType: 'TRAVEL_PASS',
-        source: 'Travel Pass',
-      },
-    });
-  }, [navigation]);
+    bottomSheetRef.current?.present();
+    return;
+    const isHaveTravelPass =
+      availableItems?.itemsExpireAt?.travelPass &&
+      availableItems?.itemsExpireAt?.travelPass > 0;
+    if (!isHaveTravelPass) {
+      navigation.navigate('Monetization', {
+        screen: 'TravelPassScreen',
+        params: {
+          groupType: 'TRAVEL_PASS',
+          source: 'Travel Pass',
+        },
+      });
+      return;
+    }
+  }, [availableItems?.itemsExpireAt?.travelPass, navigation]);
   const { data } = useUserDetailsQuery();
   const profileImage =
     (data && data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '') ?? '';
@@ -87,12 +107,15 @@ const MatchLocationScreen = ({ navigation }: Props) => {
         <View style={{ padding: 4 }}>
           <StyledText
             style={{ color: colors.typography.onyx, bottom: 8 }}
-            variant="h3"
+            variant="b1-m"
           >
             {'•'}
           </StyledText>
         </View>
-        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+        <StyledText
+          style={{ color: colors.typography.onyx, flexShrink: 1 }}
+          variant="b1-m"
+        >
           {item}
         </StyledText>
       </View>
@@ -141,6 +164,30 @@ const MatchLocationScreen = ({ navigation }: Props) => {
                 <StyledText style={{ textAlign: 'center' }}>
                   You’ll match from this city
                 </StyledText>
+                {!!availableItems?.itemsExpireAt?.travelPass &&
+                  availableItems?.itemsExpireAt?.travelPass > 0 && (
+                    <View
+                      style={{
+                        paddingHorizontal: 12,
+                        borderWidth: 0.8,
+                        borderColor: colors.greenShades.greenDull2,
+                        borderRadius: borderRadii.md,
+                        backgroundColor: colors.greenShades.gShadesGreen_9,
+                        alignSelf: 'center',
+                        marginTop: dimensions[2],
+                        paddingVertical: dimensions[1],
+                      }}
+                    >
+                      <StyledText
+                        style={{ color: colors.greenShades.gShadesGreen_3 }}
+                        variant="b2-m"
+                      >
+                        {formatExpiryDate(
+                          availableItems?.itemsExpireAt?.travelPass ?? 0
+                        )}
+                      </StyledText>
+                    </View>
+                  )}
               </View>
               <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={{ alignItems: 'center', gap: 12 }}>
@@ -208,16 +255,30 @@ const MatchLocationScreen = ({ navigation }: Props) => {
             <EditIcon size={dimensions[3]} />
             <StyledText
               style={{ color: colors.primary.yaleBlue }}
-              variant="b2-m"
+              variant="b1-m"
             >
               Edit location
             </StyledText>
           </Pressable>
           <PrimaryButton
             icon={<FlightIcon color={colors.common.white} size={16} />}
+            isLoading={isLoading}
             label="Confirm location"
-            size="lg"
+            size="xl"
             onPress={() => {
+              const isHaveTravelPass =
+                availableItems?.itemsExpireAt?.travelPass &&
+                availableItems?.itemsExpireAt?.travelPass > 0;
+              if (!isHaveTravelPass) {
+                navigation.navigate('Monetization', {
+                  screen: 'TravelPassScreen',
+                  params: {
+                    groupType: 'TRAVEL_PASS',
+                    source: 'Travel Pass',
+                  },
+                });
+                return;
+              }
               saveMatchCityMutation({
                 match_city: selectedLocation.matchCity,
                 match_location_lat: selectedLocation.matchLocationLat,
@@ -236,13 +297,14 @@ const TravelPass = React.memo(
   ({ onPressUseTravelPass }: { onPressUseTravelPass: () => void }) => {
     const { data: availableItems } = useFetchAvailableItems();
     const isHaveTravelPass =
-      availableItems?.itemsAvailable?.travelPass &&
-      availableItems?.itemsAvailable?.travelPass > 0;
+      availableItems?.itemsExpireAt?.travelPass &&
+      availableItems?.itemsExpireAt?.travelPass > 0;
+
     const topTagTitle = isHaveTravelPass
-      ? 'Expires on 3 Dec, 03:00 AM'
+      ? formatExpiryDate(availableItems?.itemsExpireAt?.travelPass ?? 0)
       : 'TRAVEL WITH SCHMOOZE';
 
-    const buttonTitle = isHaveTravelPass
+    const buttonTitle = !isHaveTravelPass
       ? 'Use Travel pass'
       : 'Change location';
     return (
@@ -271,10 +333,15 @@ const TravelPass = React.memo(
           </Pressable>
           <View style={styles.travelPassTextWrap}>
             <StyledText
-              style={{ color: colors.background.tidalGreen }}
-              variant="b-ultra"
+              variant={!isHaveTravelPass ? 'b1' : 'b-ultra'}
+              style={{
+                color: colors.background.tidalGreen,
+                letterSpacing: !isHaveTravelPass ? 2 : undefined,
+              }}
             >
-              Travel Pass activated
+              {!isHaveTravelPass
+                ? 'INTRODUCING TRAVEL PASS'
+                : 'Travel Pass activated'}
             </StyledText>
             <StyledText style={{ color: colors.common.white }}>
               Change location to discover matches beyond your city

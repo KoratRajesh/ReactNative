@@ -8,12 +8,13 @@ import {
   Show,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+import { useFetchAvailableItems } from '@hooks';
+import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
-import { colors, dimensions } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
-import { useRef } from 'react';
 
 const assetMap = {
   blue: {
@@ -40,7 +41,7 @@ const LocationField = ({
     matchLocationBottomSheetRef.current?.dismiss();
     onTryTravelPass?.();
   };
-
+  const { data: availableItems } = useFetchAvailableItems();
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -52,7 +53,9 @@ const LocationField = ({
   const onPressTravelPass = () => {
     matchLocationBottomSheetRef.current?.present();
   };
-  const isHaveTravelPass = true;
+  const isHaveTravelPass =
+    availableItems?.itemsExpireAt?.travelPass &&
+    availableItems?.itemsExpireAt?.travelPass > 0;
 
   return (
     <>
@@ -90,7 +93,7 @@ const LocationField = ({
                 />
                 <View style={styles.professionTextWrapper}>
                   <StyledText style={styles.professionTitle} variant="b1-m">
-                    From
+                    Hometown
                   </StyledText>
                   <StyledText style={styles.professionText} variant="h4">
                     {showEmptyHometown ? '-' : hometown}
@@ -144,14 +147,15 @@ const LocationField = ({
             style={styles.travelPassWrap}
           />
           <StyledText style={{ textAlign: 'center' }}>
-            {`${userName}’s using Travel pass in Delhi. Lives in Bengaluru, IN`}
+            {`${userName} is using Travel pass in Delhi. Lives in Bengaluru, IN`}
           </StyledText>
-          <Show when={isHaveTravelPass}>
+          <Show when={!isHaveTravelPass}>
             <Pressable
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 6,
+                paddingBottom: dimensions[6],
               }}
               onPress={onPressTryTravelPass}
             >

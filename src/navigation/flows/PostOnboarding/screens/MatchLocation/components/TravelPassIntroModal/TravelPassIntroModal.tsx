@@ -1,19 +1,18 @@
-import { View, Animated, Pressable, Platform } from 'react-native';
-import { useEffect, useRef } from 'react';
-import * as Haptics from 'expo-haptics';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
 import { StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
 import { useBehaviourScore, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Props } from './types';
-import styles from './styles';
-import { MatchLocationCard } from '../../../Preferences/components/Settings/components';
-import Svg, { Polygon } from 'react-native-svg';
-import FastImage from '@d11/react-native-fast-image';
+import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Polygon } from 'react-native-svg';
+import { MatchLocationCard } from '../../../Preferences/components/Settings/components';
+import styles from './styles';
+import { Props } from './types';
 
-const duration = 600;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const TravelPassIntroModal = ({ onClose }: Props) => {
@@ -22,7 +21,7 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[15]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14] + 2) };
 
   const score = behaviourScoreData?.userBehaviourScore ?? 0;
   const logicTextOpacity = useRef(new Animated.Value(0)).current;
@@ -32,11 +31,13 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
   const containerHeight = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 0.7,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
+    setTimeout(() => {
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }, 0);
   }, [fadeAnim]);
 
   useEffect(() => {
@@ -69,18 +70,19 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
 
   useEffect(() => {
     const timeoutReveal = setTimeout(() => {
-      let start = null;
-      const step = (timestamp) => {
-        if (!start) start = timestamp;
-        const progress = timestamp - (start ?? 0);
-        if (Platform.OS === 'ios') {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        } else {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        }
-        if (progress < duration) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      // let start = null;
+      // const step = (timestamp) => {
+      //   if (!start) start = timestamp;
+      //   const progress = timestamp - (start ?? 0);
+      //   if (Platform.OS === 'ios') {
+      //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      //   } else {
+      //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      //   }
+      //   if (progress < duration) requestAnimationFrame(step);
+      // };
+      // requestAnimationFrame(step);
     }, 300);
 
     const timeoutAnim = setTimeout(() => {
@@ -132,16 +134,36 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
   ]);
 
   const onPressMatchLocation = () => {};
-
+  const nudgeopacity = useRef(new Animated.Value(0)).current;
+  const nudgetranslation = useRef(new Animated.Value(20)).current;
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(nudgeopacity, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.spring(nudgetranslation, {
+          toValue: 0,
+          useNativeDriver: true,
+          damping: 12,
+          stiffness: 100,
+        }),
+      ]).start();
+    }, 1000);
+  }, [nudgeopacity, nudgetranslation]);
   return (
     <Pressable style={[styles.wrapper, wrapperStyle]} onPress={onClose}>
-      <AnimatedPressable
-        style={[styles.bgWrapper, { opacity: fadeAnim }]}
-        onPress={onClose}
-      />
-      <View style={styles.insideWrap}>
+      <AnimatedPressable style={styles.bgWrapper} onPress={onClose} />
+      <Animated.View style={[styles.insideWrap, { opacity: fadeAnim }]}>
         <MatchLocationCard isBorderVisible onPress={onPressMatchLocation} />
-        <View>
+        <Animated.View
+          style={{
+            opacity: nudgeopacity,
+            transform: [{ translateY: nudgetranslation }],
+          }}
+        >
           <View style={styles.tooltipIcon}>{<TriangleTip />}</View>
           <View style={styles.progressInfoView}>
             <LinearGradient
@@ -168,8 +190,8 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
               </StyledText>
             </View>
           </View>
-        </View>
-      </View>
+        </Animated.View>
+      </Animated.View>
     </Pressable>
   );
 };

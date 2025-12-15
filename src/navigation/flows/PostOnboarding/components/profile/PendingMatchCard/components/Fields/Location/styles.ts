@@ -46,6 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[3],
+    marginBottom: dimensions[2],
     padding: dimensions[2],
   },
   travelPassWrap: {
@@ -57,7 +58,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   wrapper: {
-    borderRadius: dimensions[3],
+    borderRadius: dimensions[4],
     gap: dimensions[4],
     padding: dimensions[4],
     width: '100%',

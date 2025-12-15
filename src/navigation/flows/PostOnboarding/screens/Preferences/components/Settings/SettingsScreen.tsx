@@ -1,6 +1,6 @@
-import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import { AppState, Modal, ScrollView, View } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
 import {
@@ -16,10 +16,6 @@ import styles from './styles';
 import type { PreferencePayload, Props, SettingsRef } from './types';
 
 import {
-  InviteConnectionsBottomSheet,
-  ReferralCard,
-} from '../../../../components';
-import {
   forwardRef,
   useEffect,
   useImperativeHandle,
@@ -27,17 +23,21 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  InviteConnectionsBottomSheet,
+  ReferralCard,
+} from '../../../../components';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import { dimensions } from '@foundation';
 import {
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
-import { dimensions } from '@foundation';
+import { getAge } from '@utils';
 import { TravelPassIntroModal } from '../../../MatchLocation/components';
 
 const SettingsScreen = forwardRef<SettingsRef, Props>(

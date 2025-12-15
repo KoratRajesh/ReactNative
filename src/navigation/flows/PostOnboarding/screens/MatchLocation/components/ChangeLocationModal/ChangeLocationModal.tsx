@@ -6,6 +6,7 @@ import {
   SearchBarRef,
   Show,
   StyledText,
+  TickIcon,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -14,8 +15,9 @@ import {
   useSerchMatchCitiesMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Dimensions, FlatList, Keyboard, Pressable, View } from 'react-native';
+import { Dimensions, FlatList, Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
@@ -27,7 +29,8 @@ const ChangeLocationModal = ({ onClose }: Props) => {
     data,
   } = useSerchMatchCitiesMutation({});
   const { data: nearbyRegions } = useGetNearbyRegion({});
-  const title = 'Hyderabad, AP';
+  const { data: user } = useUserDetailsQuery({});
+  const title = user?.matchCity || '';
   const ref = useRef<SearchBarRef>(null);
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,20 +41,6 @@ const ChangeLocationModal = ({ onClose }: Props) => {
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
 
-  const onSaveHomeTown = (label: string) => {
-    console.log(label);
-    // onClose();
-    // mutateAsync({ hometown: label });
-    // if (label == '') {
-    //   menuSheetRef.current?.dismiss();
-    // }
-  };
-
-  const addMediaItemAndCloseMenu = (item: string) => {
-    ref.current?.clear();
-    Keyboard.dismiss();
-    onSaveHomeTown(item);
-  };
   useEffect(() => {
     setTimeout(() => {
       ref.current?.focus();
@@ -65,13 +54,39 @@ const ChangeLocationModal = ({ onClose }: Props) => {
     };
     onClose(payload);
   };
-
   const renderItem = ({
     item,
   }: {
     item: SearchResponse['matchCities'][number];
     index: number;
   }) => {
+    if (title === item.label) {
+      return (
+        <Pressable
+          style={styles.tileDisabled}
+          onPress={() => {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+          }}
+        >
+          {' '}
+          <View style={styles.tileLabelWrapper}>
+            <StyledText
+              style={[styles.tileLabel, { color: colors.typography.tDisabled }]}
+              variant="b1-m"
+            >
+              {item.label}
+            </StyledText>
+          </View>
+          <IconButton
+            colorScheme="lightblue"
+            size="sm"
+            icon={
+              <TickIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            }
+          />
+        </Pressable>
+      );
+    }
     return (
       <Pressable
         style={styles.tile}
@@ -91,9 +106,6 @@ const ChangeLocationModal = ({ onClose }: Props) => {
       </Pressable>
     );
   };
-  const { data: hometown = '' } = useUserDetailsQuery({
-    select: (data) => data.hometown,
-  });
   const inTextChangeTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
   const onChangeText = useCallback(
     (text: string) => {
@@ -113,8 +125,7 @@ const ChangeLocationModal = ({ onClose }: Props) => {
     <View>
       <SearchBar
         ref={ref}
-        defaultValue={hometown}
-        placeholder={title}
+        placeholder={'Search a city'}
         onChangeText={onChangeText}
       />
       <Show
@@ -131,6 +142,7 @@ const ChangeLocationModal = ({ onClose }: Props) => {
                   marginTop: dimensions[4],
                   marginBottom: dimensions[4],
                   maxWidth: Dimensions.get('window').width * 0.75,
+                  alignSelf: 'flex-start',
                 }}
               >
                 {nearbyRegions.nearestRegions?.map((region) => (
@@ -139,10 +151,11 @@ const ChangeLocationModal = ({ onClose }: Props) => {
                     style={{
                       paddingHorizontal: dimensions[3],
                       paddingVertical: dimensions[1],
-                      borderWidth: 1,
-                      borderColor: colors.divider.dividerWhiteDiv,
+                      borderWidth: 1.2,
+                      borderColor: colors.divider.dividerBlueDiv,
                       borderRadius: borderRadii.md,
                       marginTop: dimensions[2],
+                      marginRight: dimensions[3],
                     }}
                     onPress={() =>
                       onPress({

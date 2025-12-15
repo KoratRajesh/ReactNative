@@ -218,6 +218,7 @@ import {
   AISearchScreen,
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
+import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -492,6 +493,7 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
+  const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -513,6 +515,7 @@ const PostOnboardingFlow = () => {
   const [invoiceGroupType, setInvoiceGroupType] = useState<
     PurchasableGroupTypes | ''
   >('');
+  const interventionRef = useRef<Intervention | null>(null);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -1223,6 +1226,22 @@ const PostOnboardingFlow = () => {
             );
           }
           consumeCurrentIntervention();
+        } else if (interventionData.type === 'TRAVEL_PASS_EXPIRY') {
+          setShowTravelPassIntro(true);
+          consumeCurrentIntervention();
+          interventionRef.current = interventionData;
+          queryClient.setQueryData(
+            QueryKeyGenerator.AvailableItems(),
+            (prev: AvailableItems) => {
+              return {
+                ...prev,
+                itemsExpireAt: {
+                  ...prev.itemsExpireAt,
+                  travelPass: undefined,
+                },
+              };
+            }
+          );
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
@@ -3615,7 +3634,6 @@ const PostOnboardingFlow = () => {
         >
           {screens}
         </PostOnboardingFlowStack.Navigator>
-
         <Modal
           transparent
           animationType="fade"
@@ -3667,7 +3685,6 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-
         <Modal
           transparent
           animationType="fade"
@@ -3865,7 +3882,6 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-
         {isBlockerModalVisible ? (
           <AnimatedView
             style={{
@@ -3906,6 +3922,19 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showTravelPassIntro}
+        >
+          <TravelPassExpiredModal
+            intervention={interventionRef.current}
+            onClose={() => {
+              setShowTravelPassIntro(false);
+            }}
+          />
+        </Modal>
       </BottomSheetProvider>
     </BehaviorScoreToastProvider>
   );

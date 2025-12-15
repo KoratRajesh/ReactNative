@@ -46,13 +46,13 @@ const MatchLocationCard = ({
             <StyledText variant="h4">Match location</StyledText>
           </View>
           <View style={styles.locationWrap}>
-            <StyledText style={styles.locationName}>
+            <StyledText numberOfLines={1} style={styles.locationName}>
               {userDetails?.matchCity}
             </StyledText>
             <ArrowIcon color={colors.primary.yaleBlue} />
           </View>
         </View>
-        <StyledText variant="b2-m">
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           {`Change your location to find matches from other places`}
         </StyledText>
       </View>

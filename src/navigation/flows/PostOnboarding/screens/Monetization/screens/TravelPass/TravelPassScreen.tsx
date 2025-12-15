@@ -9,12 +9,27 @@ import {
   PrimaryButton,
   ScreenFrame,
   ShareIcon,
+  Show,
+  StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
+import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchSingleFlowProducts,
+  usePurchaseDropOffMutation,
+} from '@hooks';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PauseInfoModal } from '@navigation/flows/Common';
+import { useQueryClient } from '@providers';
+import { useFocusEffect } from '@react-navigation/native';
 import { QueryKeyGenerator, debounce } from '@utils';
-import { useCallback, useRef, useState } from 'react';
+import { formatExpiryDate } from '@utils/utility';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -22,16 +37,13 @@ import {
   Modal,
   Platform,
   Pressable,
+  View,
 } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { getProducts } from 'react-native-iap';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { getSelectedPlanIdsForFlow } from '../../utils';
-import type { SelectedPlan } from './types';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { PauseInfoModal } from '@navigation/flows/Common';
-import { useQueryClient } from '@providers';
-import { useFocusEffect } from '@react-navigation/native';
-import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
 import getUniqueSkusForFlow from '../../utils/getUniqueSkusForFlow';
 import {
   LoaderModal,
@@ -43,20 +55,13 @@ import {
   TermsOfUseModal,
 } from '../Pricing/components';
 import { useSendAdEvents } from '../Pricing/hooks';
-import { Show, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
-import type { Props } from './types';
+import type { Props, SelectedPlan } from './types';
 
 const headerGradient = ['#EDF6FF', '#B8E3FF'];
 
 const TravelPassScreen = ({ navigation, route }: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
   const flowName = ProductFlow.TravelPass;
   // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
@@ -91,7 +96,6 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
-  const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
   const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
   const closeTermsOfUseModal = useCallback(
@@ -366,10 +370,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
 
   const isDataTransformed = useRef(false);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
-  useEffect(() => {
-    console.log(selectedPlans);
-    setHasInitiatedPurchase(false);
-  }, [selectedPlans]);
+  useEffect(() => {}, [selectedPlans]);
 
   useEffect(() => {
     if (purchaseProducts) {
@@ -606,7 +607,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={errorModalVisivle ? hasInitiatedPurchase : false}
+        visible={errorModalVisivle}
       >
         <PaymentFailedModal
           groupType={selectedBasePlan?.groupType ?? 'SUBSCRIPTION'}
@@ -619,10 +620,18 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
+        visible={successModalVisivle}
       >
         <PaymentSuccessWithInfoModal
           groupType={selectedBasePlan?.groupType ?? ''}
+          expiryMessage={formatExpiryDate(
+            availableItems?.itemsExpireAt?.travelPass ?? 0
+          )}
+          title={`You bought Travel pass for ${
+            selectedBasePlan?.labelCount === 'inf'
+              ? ''
+              : selectedBasePlan?.labelCount
+          } ${selectedBasePlan?.label} `}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
