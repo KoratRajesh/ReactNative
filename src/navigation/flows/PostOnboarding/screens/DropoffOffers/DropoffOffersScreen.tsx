@@ -601,15 +601,31 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [flip, showSurpeise]);
 
+  const animationFinishedRef = useRef(false);
   const onAnimationFinish = () => {
-    setTimeout(() => {
-      flip.value = withTiming(flip.value === 0 ? 1 : 0, { duration });
+    if (Platform.OS === 'ios') {
+      // iOS: Use guard to prevent double-flip
+      if (animationFinishedRef.current) return;
+      animationFinishedRef.current = true;
       setTimeout(() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy); //ios me medium
-        introLottieRef.current?.play();
-        surpriseAnimationFinishRef.current = true;
-      }, 600);
-    }, 750);
+        flip.value = withTiming(1, { duration });
+        setTimeout(() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+          introLottieRef.current?.play();
+          surpriseAnimationFinishRef.current = true;
+        }, 600);
+      }, 750);
+    } else {
+      // Android: Original implementation
+      setTimeout(() => {
+        flip.value = withTiming(flip.value === 0 ? 1 : 0, { duration });
+        setTimeout(() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+          introLottieRef.current?.play();
+          surpriseAnimationFinishRef.current = true;
+        }, 600);
+      }, 750);
+    }
   };
 
   const backPointer = useDerivedValue(() =>
@@ -744,6 +760,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           onPress={onPressPurchase}
         />
         <AnimatedLottieView
+          key={Platform.OS === 'ios' ? Date.now() + Math.random() : undefined}
           ref={blueShimmerRef}
           resizeMode="cover"
           source={{ uri: lotties?.blueShimmer ?? '' }}
@@ -777,9 +794,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             <View style={styles.unlockAnimationWrap}>
               <AnimatedLottieView
                 ref={introLottieRef}
+                key={
+                  Platform.OS === 'ios' ? Date.now() + Math.random() : undefined
+                }
                 autoPlay={false}
                 cacheComposition={false}
                 loop={false}
+                renderMode={Platform.OS === 'ios' ? 'SOFTWARE' : 'AUTOMATIC'}
                 source={{ uri: heroLottie }}
                 speed={1.2}
                 style={[
@@ -839,6 +860,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             style={styles.headerBgImage}
           />
           <AnimatedLottieView
+            key={Platform.OS === 'ios' ? Date.now() + Math.random() : undefined}
             ref={surpriseRef}
             autoPlay={false}
             cacheComposition={false}
