@@ -11,11 +11,14 @@ import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
-const CurrentLocationModal = ({ onDismiss }: Props) => {
+const CurrentLocationModal = ({ onDismiss, locationData }: Props) => {
   const { data: userDetails } = useUserDetailsQuery();
-  const title = userDetails?.matchCity;
+  const matchCity = locationData?.matchCity ?? userDetails?.matchCity;
+  const title = locationData?.message
+    ? `${locationData.message}${matchCity}`
+    : matchCity;
   const subTitle = 'Your match location is updated successfully!';
-  const buttonLabel = 'Start swiping';
+  const buttonLabel = locationData?.message ? 'Contiue' : 'Start swiping';
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
@@ -38,7 +41,7 @@ const CurrentLocationModal = ({ onDismiss }: Props) => {
           <HighlightedText
             color={colors.primary.yaleBlue}
             colorVariant="h3"
-            coloredWords={['Bangalore, KA, IN']}
+            coloredWords={matchCity ? [matchCity] : []}
             normalColor={colors.typography.vampireBlack}
             text={title}
             variant="h3"
@@ -47,7 +50,9 @@ const CurrentLocationModal = ({ onDismiss }: Props) => {
               textAlign: 'center',
             }}
           />
-          <StyledText style={{ textAlign: 'center' }}>{subTitle}</StyledText>
+          {!locationData?.message ? (
+            <StyledText style={{ textAlign: 'center' }}>{subTitle}</StyledText>
+          ) : null}
         </View>
         <View style={{ gap: 12 }}>
           <PrimaryButton label={buttonLabel} size="lg" onPress={onDismiss} />

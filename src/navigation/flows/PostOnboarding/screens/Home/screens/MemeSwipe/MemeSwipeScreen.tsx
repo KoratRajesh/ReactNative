@@ -534,11 +534,19 @@ const MemeSwipeScreen = () => {
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
   const [showCurrentLocationModal, setShowCurrentLocationModal] =
     useState(false);
+  const [locationData, setLocationData] = useState<{
+    message?: string;
+    matchCity?: string;
+  }>();
 
   useEffect(() => {
-    EventRegister.addEventListener('SHOW_MATCH_LOACATION_CHANGED', () => {
-      setShowCurrentLocationModal(true);
-    });
+    EventRegister.addEventListener(
+      'SHOW_MATCH_LOACATION_CHANGED',
+      (data?: { message?: string; matchCity?: string }) => {
+        setLocationData(data);
+        setShowCurrentLocationModal(true);
+      }
+    );
     return () => {
       EventRegister.removeEventListener('SHOW_MATCH_LOACATION_CHANGED');
     };
@@ -1020,6 +1028,7 @@ const MemeSwipeScreen = () => {
         visible={showCurrentLocationModal}
       >
         <CurrentLocationModal
+          locationData={locationData}
           onDismiss={() => {
             setShowTwoXMemeModal(false);
             processNextIntervention();
