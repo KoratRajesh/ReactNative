@@ -717,7 +717,13 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   }, [baseplans]);
 
   const singlePlanView = (
-    <Animated.View style={[styles.singlePlanWrapper, backStyle]}>
+    <Animated.View
+      style={[
+        styles.singlePlanWrapper,
+        backStyle,
+        Platform.OS === 'ios' && { zIndex: 10, elevation: 10 },
+      ]}
+    >
       <LinearGradient
         colors={['#000000', '#0A273D']}
         style={styles.singlePlanGradient}
@@ -778,100 +784,122 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   );
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.bgOverelay} onPress={onTapOutside} />
-      <Show fallback={singlePlanView} when={baseplans.length > 1}>
-        <Animated.View style={[styles.innerWrapper, backStyle]}>
-          <View style={styles.headerView}>
+      <Pressable
+        style={[styles.bgOverelay, Platform.OS === 'ios' && { zIndex: 0 }]}
+        onPress={onTapOutside}
+      />
+      <View
+        style={
+          Platform.OS === 'ios'
+            ? { zIndex: 10, position: 'relative' }
+            : undefined
+        }
+      >
+        <Show fallback={singlePlanView} when={baseplans.length > 1}>
+          <Animated.View
+            style={[
+              styles.innerWrapper,
+              backStyle,
+              Platform.OS === 'ios' && { elevation: 10 },
+            ]}
+          >
+            <View style={styles.headerView}>
+              <LinearGradient
+                colors={['#5595C0', '#9AC4E0', '#C9E6FA']}
+                style={styles.gradient}
+              />
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: headerBgUrl }}
+                style={styles.headerBgImage}
+              />
+              <View style={styles.unlockAnimationWrap}>
+                <AnimatedLottieView
+                  ref={introLottieRef}
+                  key={
+                    Platform.OS === 'ios'
+                      ? Date.now() + Math.random()
+                      : undefined
+                  }
+                  autoPlay={false}
+                  cacheComposition={false}
+                  loop={false}
+                  renderMode={Platform.OS === 'ios' ? 'SOFTWARE' : 'AUTOMATIC'}
+                  source={{ uri: heroLottie }}
+                  speed={1.2}
+                  style={[
+                    styles.introLottie,
+                    groupType === 'COMPLIMENT' && { left: 0 - 20 },
+                  ]}
+                />
+              </View>
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: offerSticker }}
+                style={styles.offImage}
+              />
+            </View>
+            <View style={styles.bottomWrapper}>
+              <HighlightedText
+                exactMatch
+                color={colors.primary.blueShadesBlue_4}
+                colorVariant="b1-m"
+                coloredWords={highlightedWords}
+                normalColor={colors.typography.onyx}
+                style={styles.text}
+                text={headerText}
+                variant="b1-m"
+              />
+              <View style={styles.plansWrap}>{renderedProducts}</View>
+              <View style={styles.buttonWrapper}>
+                <PrimaryButton
+                  isDisabled={loading || selectedBasePlan?.isDisabled}
+                  isLoading={loading}
+                  label={buttonLabel}
+                  onPress={onPressPurchase}
+                />
+              </View>
+            </View>
+          </Animated.View>
+        </Show>
+        {showSurpeise ? (
+          <Animated.View
+            style={[
+              styles.card1Wrap,
+              frontStyle,
+              baseplans.length === 1 && { height: 380 },
+              Platform.OS === 'ios' && { elevation: 10 },
+            ]}
+          >
             <LinearGradient
-              colors={['#5595C0', '#9AC4E0', '#C9E6FA']}
               style={styles.gradient}
+              colors={
+                baseplans.length > 1
+                  ? ['#86C6F1', '#A9D2E6', '#E5FFCE']
+                  : ['#030B11', '#071C2C']
+              }
             />
             <FastImage
               resizeMode="cover"
-              source={{ uri: headerBgUrl }}
+              source={{ uri: flipAnimBgUrl }}
               style={styles.headerBgImage}
             />
-            <View style={styles.unlockAnimationWrap}>
-              <AnimatedLottieView
-                ref={introLottieRef}
-                key={
-                  Platform.OS === 'ios' ? Date.now() + Math.random() : undefined
-                }
-                autoPlay={false}
-                cacheComposition={false}
-                loop={false}
-                renderMode={Platform.OS === 'ios' ? 'SOFTWARE' : 'AUTOMATIC'}
-                source={{ uri: heroLottie }}
-                speed={1.2}
-                style={[
-                  styles.introLottie,
-                  groupType === 'COMPLIMENT' && { left: 0 - 20 },
-                ]}
-              />
-            </View>
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: offerSticker }}
-              style={styles.offImage}
+            <AnimatedLottieView
+              ref={surpriseRef}
+              key={
+                Platform.OS === 'ios' ? Date.now() + Math.random() : undefined
+              }
+              autoPlay={false}
+              cacheComposition={false}
+              loop={false}
+              source={{ uri: giftLottie }}
+              speed={2}
+              style={styles.giftLottie}
+              onAnimationFinish={onAnimationFinish}
             />
-          </View>
-          <View style={styles.bottomWrapper}>
-            <HighlightedText
-              exactMatch
-              color={colors.primary.blueShadesBlue_4}
-              colorVariant="b1-m"
-              coloredWords={highlightedWords}
-              normalColor={colors.typography.onyx}
-              style={styles.text}
-              text={headerText}
-              variant="b1-m"
-            />
-            <View style={styles.plansWrap}>{renderedProducts}</View>
-            <View style={styles.buttonWrapper}>
-              <PrimaryButton
-                isDisabled={loading || selectedBasePlan?.isDisabled}
-                isLoading={loading}
-                label={buttonLabel}
-                onPress={onPressPurchase}
-              />
-            </View>
-          </View>
-        </Animated.View>
-      </Show>
-      {showSurpeise ? (
-        <Animated.View
-          style={[
-            styles.card1Wrap,
-            frontStyle,
-            baseplans.length === 1 && { height: 380 },
-          ]}
-        >
-          <LinearGradient
-            style={styles.gradient}
-            colors={
-              baseplans.length > 1
-                ? ['#86C6F1', '#A9D2E6', '#E5FFCE']
-                : ['#030B11', '#071C2C']
-            }
-          />
-          <FastImage
-            resizeMode="cover"
-            source={{ uri: flipAnimBgUrl }}
-            style={styles.headerBgImage}
-          />
-          <AnimatedLottieView
-            key={Platform.OS === 'ios' ? Date.now() + Math.random() : undefined}
-            ref={surpriseRef}
-            autoPlay={false}
-            cacheComposition={false}
-            loop={false}
-            source={{ uri: giftLottie }}
-            speed={2}
-            style={styles.giftLottie}
-            onAnimationFinish={onAnimationFinish}
-          />
-        </Animated.View>
-      ) : null}
+          </Animated.View>
+        ) : null}
+      </View>
       {/* pending modal */}
       <PaymentPendingModal
         ref={pendingLottieRef}
