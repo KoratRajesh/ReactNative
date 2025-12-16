@@ -1652,7 +1652,11 @@ const PostOnboardingFlow = () => {
             );
           }
           consumeCurrentIntervention();
-        } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+        } else if (
+          interventionData.type === 'DROP_OFF_OFFER' &&
+          interventionData.subtype === 'SHORTCUT_PROFILE'
+        ) {
+          console.log('interventionData', interventionData);
           shortcutDropOoffOffer(interventionData);
           consumeCurrentIntervention();
         } else if (
