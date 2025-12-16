@@ -126,7 +126,7 @@ class AiPhotoPickerModule : Module() {
                             // Convert each field from WritableMap to regular Map
                             listOf("providedFacePath", "matchedFacePath", "providedImagePath", 
                                   "matchedImagePath", "score", "timeTakenToProcessEachImageInSec", 
-                                  "photoTimestamp").forEach { key ->
+                                  "photoTimestamp", "datingRankScore").forEach { key ->
                               if (map.hasKey(key)) {
                                 convertedResult[key] = map.getString(key) ?: ""
                               }

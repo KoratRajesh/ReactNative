@@ -1,6 +1,5 @@
 package schmooze.modules.aiphotopicker;
 
-
 import android.content.Context;
 
 import java.util.Date;
@@ -12,7 +11,6 @@ import io.objectbox.annotation.Id;
 import io.objectbox.annotation.Index;
 import io.objectbox.annotation.Unique;
 import io.objectbox.annotation.VectorDistanceType;
-
 
 @Entity
 public class ImageEmbeddingsObjectBox {
@@ -26,7 +24,6 @@ public class ImageEmbeddingsObjectBox {
     public Date createdAt;
     public long timeTakenToProcessEachImage;
     public long photoTimestamp; // Timestamp when the photo was originally taken
+    public float datingRankScore; // Dating app photo ranking score (0.0 - 10.0)
 
 }
-
-

@@ -218,6 +218,7 @@ import {
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
 import { OneDayOffer } from './screens/Monetization/components';
+import AdvancedFiltersScreen from './screens/Home/screens/SchmoozedYouMatches/components/AdvancedFiltersScreen';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -459,6 +460,10 @@ const screenConfig = [
       animationDuration: 300,
       gestureEnabled: false,
     },
+  },
+  {
+    name: 'AdvancedFilters',
+    component: AdvancedFiltersScreen,
   },
   {
     name: 'AISchmoozedYouSearchHistory',

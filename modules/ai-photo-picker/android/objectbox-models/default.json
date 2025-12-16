@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:2502031714516752097",
-      "lastPropertyId": "10:6889561355898764975",
+      "lastPropertyId": "12:6157154950133700407",
       "name": "ImageEmbeddingsObjectBox",
       "properties": [
         {
@@ -47,6 +47,11 @@
           "id": "10:6889561355898764975",
           "name": "photoTimestamp",
           "type": 6
+        },
+        {
+          "id": "12:6157154950133700407",
+          "name": "datingRankScore",
+          "type": 7
         }
       ],
       "relations": []
@@ -65,7 +70,8 @@
   "retiredPropertyUids": [
     8692186798123828665,
     8677420067951727801,
-    7827924598761507530
+    7827924598761507530,
+    1124958510279590675
   ],
   "retiredRelationUids": [],
   "version": 1

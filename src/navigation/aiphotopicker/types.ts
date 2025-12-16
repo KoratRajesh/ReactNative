@@ -10,6 +10,7 @@ export type PhotoData = {
   providedImagePath: string;
   score: string;
   timeTakenToProcessEachImageInSec: string;
+  datingRankScore?: string;
 };
 
 export type Props = NativeStackScreenProps<

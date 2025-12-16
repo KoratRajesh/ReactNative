@@ -1,7 +1,8 @@
-import { MatchRaw } from '@api/v3/matches/types';
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
-import { CamelCasedPropertiesDeep } from 'type-fest';
+
 import { AvailableItemRaw } from '../products/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MatchRaw } from '@api/v3/matches/types';
 
 export interface InviteCrushAPIResponse {
   success: boolean;
@@ -183,6 +184,22 @@ interface MatchFeedbackPayload extends BaseAPIPayload {
   otherUserId: number;
 }
 
+interface SetAdvancedFiltersPayload {
+  payload: {
+    min_age?: number;
+    max_age?: number;
+    min_height_cm?: number;
+    max_height_cm?: number;
+    min_distance_km?: number;
+    max_distance_km?: number;
+    dating_intentions?: string[];
+    smoking_habit?: string[];
+    drinking_habit?: string[];
+    languages?: string[];
+    religious_belief?: string[];
+  };
+}
+
 type GetSyFiltersAPIResponse =
   CamelCasedPropertiesDeep<GetSyFiltersAPIResponseRaw>;
 
@@ -208,5 +225,6 @@ export type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   ReactToMatchData,
+  SetAdvancedFiltersPayload,
   UpdateSyFiltersPayload,
 };

@@ -104,6 +104,19 @@ public class MobileFaceNetModule {
         }
     }
 
+    // Wrapper class to hold face detection results
+    public static class FaceDetectionResult {
+        public final Bitmap croppedFaceBitmap;
+        public final Face selectedFace;
+        public final List<Face> allFaces;
+
+        public FaceDetectionResult(Bitmap croppedFaceBitmap, Face selectedFace, List<Face> allFaces) {
+            this.croppedFaceBitmap = croppedFaceBitmap;
+            this.selectedFace = selectedFace;
+            this.allFaces = allFaces;
+        }
+    }
+
     public static class ProcessingResult {
         public final String imagePath;
         public final int index;
@@ -114,9 +127,11 @@ public class MobileFaceNetModule {
         public final String error;
         public final float similarityScore;
         public final long photoTimestamp;
+        public final float datingRankScore; // Dating app photo ranking score
 
         public ProcessingResult(String imagePath, int index, float[] embeddings, String facePath,
-                long processingTime, boolean success, String error, float similarityScore, long photoTimestamp) {
+                long processingTime, boolean success, String error, float similarityScore, long photoTimestamp,
+                float datingRankScore) {
             this.imagePath = imagePath;
             this.index = index;
             this.embeddings = embeddings;
@@ -126,6 +141,7 @@ public class MobileFaceNetModule {
             this.error = error;
             this.similarityScore = similarityScore;
             this.photoTimestamp = photoTimestamp;
+            this.datingRankScore = datingRankScore;
         }
     }
 
@@ -250,8 +266,9 @@ public class MobileFaceNetModule {
                 if (faceDetector == null) {
                     FaceDetectorOptions options = new FaceDetectorOptions.Builder()
                             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST) // Faster processing
-                            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-                            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+                            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL) // Enable all landmarks
+                            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL) // Enable smile
+                                                                                                // detection
                             .setMinFaceSize(0.15f) // Increased minimum face size
                             .build();
                     faceDetector = FaceDetection.getClient(options);
@@ -383,8 +400,8 @@ public class MobileFaceNetModule {
             permits = new Semaphore(size);
             FaceDetectorOptions options = new FaceDetectorOptions.Builder()
                     .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
-                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL) // Enable all landmarks
+                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL) // Enable smile detection
                     .setMinFaceSize(0.15f)
                     .build();
             for (int i = 0; i < size; i++) {
@@ -692,8 +709,8 @@ public class MobileFaceNetModule {
                 promise.resolve(false);
                 return;
             }
-            Pair<Map<String, String>, Bitmap> providedFaceBitmap = detectAndCropFace(bitmap);
-            if (providedFaceBitmap == null || providedFaceBitmap.second == null) {
+            FaceDetectionResult providedFaceBitmap = detectAndCropFace(bitmap);
+            if (providedFaceBitmap == null || providedFaceBitmap.croppedFaceBitmap == null) {
                 System.out.println(">>isFaceAvailable--No face detected in the provided image");
                 promise.resolve(false);
                 return;
@@ -724,6 +741,8 @@ public class MobileFaceNetModule {
                             String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
                     embeddingsResult.putString("photoTimestamp",
                             String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                    embeddingsResult.putString("datingRankScore",
+                            String.valueOf(imageEmbeddingsObjectBox.datingRankScore));
                     // embeddingsResult.putMap("photoQuality", Arguments.createMap()); //
                     // Placeholder
 
@@ -764,7 +783,11 @@ public class MobileFaceNetModule {
                 return;
             }
 
-            Bitmap providedFaceBitmap = detectAndCropFace(bitmap).second;
+            FaceDetectionResult faceDetectionResult = detectAndCropFace(bitmap);
+            if (faceDetectionResult == null || faceDetectionResult.croppedFaceBitmap == null) {
+                throw new IllegalArgumentException("Could not detect face in provided image");
+            }
+            Bitmap providedFaceBitmap = faceDetectionResult.croppedFaceBitmap;
             providedFaceBitmap = enhanceImage(providedFaceBitmap);
 
             if (providedFaceBitmap == null) {
@@ -892,7 +915,7 @@ public class MobileFaceNetModule {
                     System.out.println(">> All consumers finished. Sending poison pill to result batcher.");
                     try {
                         boolean offered = resultQueue.offer(
-                                new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0), 5,
+                                new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0, 0.0f), 5,
                                 TimeUnit.SECONDS);
                         if (!offered) {
                             System.err.println("Failed to offer poison pill to result batcher");
@@ -969,6 +992,7 @@ public class MobileFaceNetModule {
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec",
                         String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
                 embeddingsResult.putString("photoTimestamp", String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                embeddingsResult.putString("datingRankScore", String.valueOf(imageEmbeddingsObjectBox.datingRankScore));
                 // embeddingsResult.putMap("photoQuality", Arguments.createMap()); //
                 // Placeholder
 
@@ -1124,7 +1148,7 @@ public class MobileFaceNetModule {
                             System.err.println("Consumer " + consumerId + " error processing task " + task.index + ": "
                                     + e.getMessage());
                             result = new ProcessingResult(task.imagePath, task.index, null, null,
-                                    0, false, "Processing error: " + e.getMessage(), 0.0f, task.photoTimestamp);
+                                    0, false, "Processing error: " + e.getMessage(), 0.0f, task.photoTimestamp, 0.0f);
                             tasksProcessed++;
                         }
 
@@ -1202,7 +1226,8 @@ public class MobileFaceNetModule {
                                     result.imagePath, // galleryImagePath
                                     result.embeddings,
                                     result.processingTime,
-                                    result.photoTimestamp);
+                                    result.photoTimestamp,
+                                    result.datingRankScore);
                             newlySavedImages++;
                         }
 
@@ -1241,14 +1266,15 @@ public class MobileFaceNetModule {
             if (matchedImageBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Failed to load image", 0.0f,
-                        task.photoTimestamp);
+                        task.photoTimestamp, 0.0f);
             }
 
             // Early memory check to prevent OOM
             if (matchedImageBitmap.getByteCount() > 50 * 1024 * 1024) { // 50MB limit
                 matchedImageBitmap.recycle();
                 return new ProcessingResult(task.imagePath, task.index, null, null,
-                        System.currentTimeMillis() - startTime, false, "Image too large", 0.0f, task.photoTimestamp);
+                        System.currentTimeMillis() - startTime, false, "Image too large", 0.0f, task.photoTimestamp,
+                        0.0f);
             }
 
             // Step 2: Enhance image with optimized memory usage
@@ -1261,11 +1287,11 @@ public class MobileFaceNetModule {
             if (enhancedBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Failed to enhance image", 0.0f,
-                        task.photoTimestamp);
+                        task.photoTimestamp, 0.0f);
             }
 
             // Step 3: Detect and crop face with timeout protection
-            Pair<Map<String, String>, Bitmap> faceResult;
+            FaceDetectionResult faceResult;
             try {
                 faceResult = detectAndCropFace(enhancedBitmap);
             } catch (Exception e) {
@@ -1273,20 +1299,49 @@ public class MobileFaceNetModule {
                     enhancedBitmap.recycle();
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Face detection error: " + e.getMessage(),
-                        0.0f, task.photoTimestamp);
+                        0.0f, task.photoTimestamp, 0.0f);
+            }
+
+            if (faceResult == null || faceResult.croppedFaceBitmap == null) {
+                if (enhancedBitmap != null) {
+                    enhancedBitmap.recycle();
+                }
+                return new ProcessingResult(task.imagePath, task.index, null, null,
+                        System.currentTimeMillis() - startTime, false, "No face detected", 0.0f, task.photoTimestamp,
+                        0.0f);
+            }
+
+            matchedFaceBitmap = faceResult.croppedFaceBitmap;
+
+            // Step 3.5: Calculate dating rank score using face landmarks
+            float datingRankScore = 0.0f;
+            try {
+                // Reload original image for ranking (ranking needs full image, not cropped
+                // face)
+                Bitmap rankingInputBitmap = getBitmapFromString(task.imagePath);
+                if (rankingInputBitmap != null && faceResult.selectedFace != null) {
+                    try {
+                        datingRankScore = PhotoRankingCalculator.calculateRankingScore(
+                                rankingInputBitmap,
+                                faceResult.allFaces,
+                                faceResult.selectedFace);
+                    } finally {
+                        // Only recycle if it's a different bitmap instance
+                        if (rankingInputBitmap != matchedImageBitmap && !rankingInputBitmap.isRecycled()) {
+                            rankingInputBitmap.recycle();
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println(">>Dating rank scoring error for image " + task.index + ": " + e.getMessage());
+                // Continue without ranking score - it's optional
+                datingRankScore = 0.0f;
             }
 
             if (enhancedBitmap != null) {
                 enhancedBitmap.recycle();
                 enhancedBitmap = null;
             }
-
-            if (faceResult == null || faceResult.second == null) {
-                return new ProcessingResult(task.imagePath, task.index, null, null,
-                        System.currentTimeMillis() - startTime, false, "No face detected", 0.0f, task.photoTimestamp);
-            }
-
-            matchedFaceBitmap = faceResult.second;
 
             // Step 4: Extract embeddings with better concurrency (using a semaphore or
             // pool)
@@ -1297,17 +1352,18 @@ public class MobileFaceNetModule {
             } catch (Exception e) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Embedding extraction error: " + e.getMessage(),
-                        0.0f, task.photoTimestamp);
+                        0.0f, task.photoTimestamp, 0.0f);
             }
 
             if (embeddings == null || embeddings.length == 0) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
-                        System.currentTimeMillis() - startTime, false, "Empty embeddings", 0.0f, task.photoTimestamp);
+                        System.currentTimeMillis() - startTime, false, "Empty embeddings", 0.0f, task.photoTimestamp,
+                        0.0f);
             }
 
             long processingTime = System.currentTimeMillis() - startTime;
             ProcessingResult result = new ProcessingResult(task.imagePath, task.index, embeddings, "",
-                    processingTime, true, null, 0.0f, task.photoTimestamp);
+                    processingTime, true, null, 0.0f, task.photoTimestamp, datingRankScore);
 
             if (task.index % 100 == 0) { // Log every 100th image
                 System.out.println(">>Consumer " + consumerId + " processed image " + task.index +
@@ -1321,7 +1377,7 @@ public class MobileFaceNetModule {
             System.err.println(">>Consumer " + consumerId + " failed to process image " + task.index +
                     " (" + task.imagePath + "): " + e.getMessage());
             return new ProcessingResult(task.imagePath, task.index, null, null,
-                    processingTime, false, e.getMessage(), 0.0f, task.photoTimestamp);
+                    processingTime, false, e.getMessage(), 0.0f, task.photoTimestamp, 0.0f);
         } finally {
             // Aggressive bitmap cleanup
             if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
@@ -1484,7 +1540,8 @@ public class MobileFaceNetModule {
                             result.imagePath,
                             result.embeddings,
                             result.processingTime,
-                            result.photoTimestamp);
+                            result.photoTimestamp,
+                            result.datingRankScore);
                 } catch (Exception e) {
                     System.err.println("Error storing embedding for " + result.imagePath + ": " + e.getMessage());
                 }
@@ -1558,6 +1615,8 @@ public class MobileFaceNetModule {
                             String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
                     embeddingsResult.putString("photoTimestamp",
                             String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                    embeddingsResult.putString("datingRankScore",
+                            String.valueOf(imageEmbeddingsObjectBox.datingRankScore));
                     // embeddingsResult.putMap("photoQuality", Arguments.createMap()); //
                     // Placeholder
 
@@ -1617,7 +1676,7 @@ public class MobileFaceNetModule {
         return nv21;
     }
 
-    private Pair<Map<String, String>, Bitmap> detectAndCropFace(Bitmap bitmap) {
+    private FaceDetectionResult detectAndCropFace(Bitmap bitmap) {
         if (bitmap == null)
             return null;
         FaceDetector detector = null;
@@ -1644,13 +1703,9 @@ public class MobileFaceNetModule {
         }
     }
 
-    private Pair<Map<String, String>, Bitmap> processFaceDetectionResult(List<Face> faces, Bitmap originalBitmap) {
+    private FaceDetectionResult processFaceDetectionResult(List<Face> faces, Bitmap originalBitmap) {
         if (faces == null || faces.isEmpty()) {
             System.out.println("No faces detected in image");
-            return null;
-        }
-        if (faces.size() > 1) {
-            System.out.println("more than one face detected in image" + originalBitmap);
             return null;
         }
 
@@ -1670,12 +1725,9 @@ public class MobileFaceNetModule {
         if (selectedFace == null) {
             return null;
         }
-        // Map<String, String> photoDetailsMap =
-        // getPhototAndBackgroundRanks(originalBitmap, selectedFace, faces.size());
 
         Bitmap croppedFaceBitmap = cropFaceWithPadding(originalBitmap, selectedFace.getBoundingBox());
-        return new Pair<Map<String, String>, Bitmap>(null, croppedFaceBitmap);
-
+        return new FaceDetectionResult(croppedFaceBitmap, selectedFace, faces);
     }
 
     private Bitmap cropFaceWithPadding(Bitmap originalBitmap, Rect faceRect) {
@@ -2522,16 +2574,16 @@ public class MobileFaceNetModule {
             }
 
             // Detect and crop faces
-            Pair<Map<String, String>, Bitmap> faceResult1 = detectAndCropFace(bitmap1);
-            Pair<Map<String, String>, Bitmap> faceResult2 = detectAndCropFace(bitmap2);
+            FaceDetectionResult faceResult1 = detectAndCropFace(bitmap1);
+            FaceDetectionResult faceResult2 = detectAndCropFace(bitmap2);
 
-            if (faceResult1 == null || faceResult1.second == null || faceResult2 == null
-                    || faceResult2.second == null) {
+            if (faceResult1 == null || faceResult1.croppedFaceBitmap == null || faceResult2 == null
+                    || faceResult2.croppedFaceBitmap == null) {
                 throw new IllegalArgumentException("Could not detect face in one of the images");
             }
 
-            Bitmap faceBitmap1 = faceResult1.second;
-            Bitmap faceBitmap2 = faceResult2.second;
+            Bitmap faceBitmap1 = faceResult1.croppedFaceBitmap;
+            Bitmap faceBitmap2 = faceResult2.croppedFaceBitmap;
 
             if (faceBitmap1 == null || faceBitmap2 == null) {
                 throw new IllegalArgumentException("Could not detect face in one of the images");

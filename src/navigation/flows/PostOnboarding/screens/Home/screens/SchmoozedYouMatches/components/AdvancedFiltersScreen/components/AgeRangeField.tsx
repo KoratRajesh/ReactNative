@@ -1,19 +1,41 @@
 import { Dimensions, StyleSheet, View } from 'react-native';
-import { Styled, StyledText, dimensionsText } from '@components';
-import { borderRadii, colors } from '@foundation';
+import { InnerShadowView, StyledText } from '@components';
+import { borderRadii, borderWidths, colors, innerShadows } from '@foundation';
 
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
-import { dimensions } from '@foundation';
 import { useState } from 'react';
 
-const AgeRangeField = () => {
+const thumbShadow = innerShadows.sm;
+const thumbShadowOffset = {
+  x: thumbShadow.x - borderWidths.thicker,
+  y: thumbShadow.y - borderWidths.thicker,
+};
+
+const AgeRangeField = ({
+  onChange,
+}: {
+  onChange: (value: [number, number]) => void;
+}) => {
   const [ageRange, setAgeRange] = useState<[number, number]>([18, 45]);
+
   return (
     <View>
-      <StyledText>Age Range</StyledText>
+      <StyledText>Age range</StyledText>
+      <StyledText
+        variant="b2-m"
+        style={{
+          color: colors.typography.onyx,
+        }}
+      >
+        {ageRange[0] === ageRange[1] ? 'Only ' : 'Between '}
+        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+          {ageRange[0] === ageRange[1]
+            ? ageRange[0]
+            : `${ageRange[0]} & ${ageRange[1]}`}
+        </StyledText>
+      </StyledText>
       <MultiSlider
         allowOverlap
-        enableLabel
         enabledOne
         enabledTwo
         isMarkersSeparated
@@ -71,10 +93,20 @@ const AgeRangeField = () => {
           );
         }}
         customMarkerLeft={() => {
-          return <View style={styles.customMarker} />;
+          return (
+            <InnerShadowView
+              shadowOffset={thumbShadowOffset}
+              style={styles.customMarker}
+            />
+          );
         }}
         customMarkerRight={() => {
-          return <View style={styles.customMarker} />;
+          return (
+            <InnerShadowView
+              shadowOffset={thumbShadowOffset}
+              style={styles.customMarker}
+            />
+          );
         }}
         minMarkerOverlapDistance={
           ageRange[0] === 18 || ageRange[1] === 45 ? 50 : 50
@@ -84,19 +116,16 @@ const AgeRangeField = () => {
         }}
         trackStyle={{
           height: 8,
-          backgroundColor: colors.common.white,
+          backgroundColor: colors.monoVariants.chillGrey_2,
           borderRadius: borderRadii['lg'],
         }}
-        onValuesChangeFinish={() => {
-        //   updateSwipeEnabled(true);
-        //   setIsLabelVisible(false);
-        //   setLow(values[0]);
-        //   setHigh(values[1]);
-        //   onChange(values[0], values[1]);
+        onValuesChange={(values) => {
+          setAgeRange(() => [values[0], values[1]]);
+          onChange([values[0], values[1]]);
         }}
-        onValuesChangeStart={() => {
-        //   updateSwipeEnabled(false);
-        //   setIsLabelVisible(true);
+        onValuesChangeFinish={(values) => {
+          setAgeRange(() => [values[0], values[1]]);
+          onChange([values[0], values[1]]);
         }}
       />
     </View>

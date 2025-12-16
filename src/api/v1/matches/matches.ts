@@ -1,4 +1,3 @@
-import { fetcher, getHeaders } from '../../utils';
 import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
@@ -14,6 +13,7 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  SetAdvancedFiltersPayload,
   UpdateSyFiltersPayload,
 } from './types';
 import {
@@ -21,10 +21,11 @@ import {
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
+import { fetcher, getHeaders } from '../../utils';
 
 import { MatchRaw } from '@api/v3/matches/types';
-import { transformSingleMatch } from '@api/v3/matches/utils';
 import { transformAvailableItemsData } from '../products/utils';
+import { transformSingleMatch } from '@api/v3/matches/utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -228,6 +229,16 @@ const boostProfile = async () => {
   return data;
 };
 
+const setAdvancedFilters = async ({ payload }: SetAdvancedFiltersPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/advanced-filters`,
+    {
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
 export {
   boostProfile,
   getAISearchResults,
@@ -240,5 +251,6 @@ export {
   postAISearchFeedback,
   reactToMatch,
   sendMatchFeedback,
+  setAdvancedFilters,
   updateSyFilters,
 };

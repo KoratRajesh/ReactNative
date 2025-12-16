@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:2502031714516752097",
-      "lastPropertyId": "10:6889561355898764975",
+      "lastPropertyId": "11:1124958510279590675",
       "name": "ImageEmbeddingsObjectBox",
       "properties": [
         {
@@ -46,9 +46,12 @@
         {
           "id": "10:6889561355898764975",
           "name": "photoTimestamp",
-          "indexId": "3:832875066264127974",
-          "type": 6,
-          "flags": 8
+          "type": 6
+        },
+        {
+          "id": "11:1124958510279590675",
+          "name": "nimaScore",
+          "type": 7
         }
       ],
       "relations": []
@@ -61,7 +64,9 @@
   "modelVersion": 5,
   "modelVersionParserMinimum": 5,
   "retiredEntityUids": [],
-  "retiredIndexUids": [],
+  "retiredIndexUids": [
+    832875066264127974
+  ],
   "retiredPropertyUids": [
     8692186798123828665,
     8677420067951727801,

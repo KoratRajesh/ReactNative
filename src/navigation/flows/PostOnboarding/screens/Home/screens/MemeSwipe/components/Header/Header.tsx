@@ -7,6 +7,8 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Pressable, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
@@ -20,13 +22,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
-import { Pressable, View } from 'react-native';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
@@ -46,10 +46,7 @@ const Header = () => {
         params: { openCompletetionModal: true },
       });
     } else {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileOverview',
-        params: { initialCard: 'SUBSCRIPTION' },
-      });
+      navigation.navigate('AdvancedFilters');
     }
   };
 

@@ -224,6 +224,11 @@ public class MobileFaceNet {
 
     public void storeEmbedding(String name, String galleryImagePath, float[] embedding,
             long timeTakenToProcessEachImage, long photoTimestamp) {
+        storeEmbedding(name, galleryImagePath, embedding, timeTakenToProcessEachImage, photoTimestamp, 0.0f);
+    }
+
+    public void storeEmbedding(String name, String galleryImagePath, float[] embedding,
+            long timeTakenToProcessEachImage, long photoTimestamp, float datingRankScore) {
         if (embeddingsBox == null) {
             System.err.println(
                     ">>storeEmbedding - embeddingsBox is null, cannot store embedding for: " + galleryImagePath);
@@ -238,6 +243,7 @@ public class MobileFaceNet {
         embeddingEntity.createdAt = new Date();
         embeddingEntity.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
         embeddingEntity.photoTimestamp = photoTimestamp;
+        embeddingEntity.datingRankScore = datingRankScore;
         try {
             embeddingsBox.put(embeddingEntity);
         } catch (Exception e) {
@@ -263,10 +269,15 @@ public class MobileFaceNet {
                     .findWithScores()
                     .stream()
                     .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
-                                                                                                    // (newest first)
+                    .sorted((a, b) -> {
+                        // Primary sort: Dating rank score (higher is better)
+                        float rankDiff = Float.compare(b.get().datingRankScore, a.get().datingRankScore);
+                        if (rankDiff != 0) {
+                            return (int) rankDiff;
+                        }
+                        // Secondary sort: photoTimestamp (newer first)
+                        return Long.compare(b.get().photoTimestamp, a.get().photoTimestamp);
+                    })
                     .toList();
         } else {
             scoredResults = embeddingsBox.query()
@@ -275,10 +286,15 @@ public class MobileFaceNet {
                     .findWithScores()
                     .stream()
                     .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
-                                                                                                    // (newest first)
+                    .sorted((a, b) -> {
+                        // Primary sort: Dating rank score (higher is better)
+                        float rankDiff = Float.compare(b.get().datingRankScore, a.get().datingRankScore);
+                        if (rankDiff != 0) {
+                            return (int) rankDiff;
+                        }
+                        // Secondary sort: photoTimestamp (newer first)
+                        return Long.compare(b.get().photoTimestamp, a.get().photoTimestamp);
+                    })
                     .collect(Collectors.toList());
         }
 
@@ -309,7 +325,7 @@ public class MobileFaceNet {
                 lastProcessedId = maxId;
                 System.out.println(">>getNewlyStoredEmbeddings - First call, tracked highest ID: " + lastProcessedId);
             }
-            return allResults; // Already sorted by photoTimestamp in getStoredEmbeddings
+            return allResults; // Already sorted by dating rank score and photoTimestamp in getStoredEmbeddings
         }
 
         // Get only newly stored embeddings (ID > lastProcessedId)
@@ -322,9 +338,15 @@ public class MobileFaceNet {
                     .findWithScores()
                     .stream()
                     .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
+                    .sorted((a, b) -> {
+                        // Primary sort: Dating rank score (higher is better)
+                        float rankDiff = Float.compare(b.get().datingRankScore, a.get().datingRankScore);
+                        if (rankDiff != 0) {
+                            return (int) rankDiff;
+                        }
+                        // Secondary sort: photoTimestamp (newer first)
+                        return Long.compare(b.get().photoTimestamp, a.get().photoTimestamp);
+                    })
                     .toList();
         } else {
             newResults = embeddingsBox.query()
@@ -334,9 +356,15 @@ public class MobileFaceNet {
                     .findWithScores()
                     .stream()
                     .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
+                    .sorted((a, b) -> {
+                        // Primary sort: Dating rank score (higher is better)
+                        float rankDiff = Float.compare(b.get().datingRankScore, a.get().datingRankScore);
+                        if (rankDiff != 0) {
+                            return (int) rankDiff;
+                        }
+                        // Secondary sort: photoTimestamp (newer first)
+                        return Long.compare(b.get().photoTimestamp, a.get().photoTimestamp);
+                    })
                     .collect(Collectors.toList());
         }
 
