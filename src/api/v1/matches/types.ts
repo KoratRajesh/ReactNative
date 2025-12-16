@@ -1,7 +1,7 @@
+import { MatchRaw } from '@api/v3/matches/types';
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { AvailableItemRaw } from '../products/types';
-import { MatchRaw } from '@api/v3/matches/types';
 
 export interface InviteCrushAPIResponse {
   success: boolean;
@@ -25,7 +25,8 @@ interface ReactToMatchData {
     | 'SCHMOOZED_YOU'
     | 'PENDING_MATCH'
     | 'PENDING_MATCH_SCM_YOU_REC'
-    | 'SHORTCUT';
+    | 'SHORTCUT'
+    | 'AI_SEARCH';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
     nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
@@ -189,23 +190,23 @@ type GetShowFeedbackAPIResponse =
   CamelCasedPropertiesDeep<GetShowFeedbackAPIResponseRaw>;
 
 export type {
+  BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
-  OtherUserFeedbackPayload,
-  GetShowFeedbackPayload,
   GetShowFeedbackAPIResponse,
   GetShowFeedbackAPIResponseRaw,
+  GetShowFeedbackPayload,
+  GetSingleSchmoozedYouMatchAPIPayload,
+  GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponse,
+  GetSyFiltersAPIResponseRaw,
+  InvitedCrushData,
+  InvitedCrushDataRaw,
+  MatchFeedbackPayload,
+  OtherUserFeedbackPayload,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   ReactToMatchData,
-  InvitedCrushDataRaw,
-  InvitedCrushData,
-  GetSingleSchmoozedYouMatchAPIPayload,
-  GetSingleSchmoozedYouMatchAPIResponse,
-  GetSyFiltersAPIResponseRaw,
-  GetSyFiltersAPIResponse,
   UpdateSyFiltersPayload,
-  MatchFeedbackPayload,
-  BaseAPIResponse,
 };

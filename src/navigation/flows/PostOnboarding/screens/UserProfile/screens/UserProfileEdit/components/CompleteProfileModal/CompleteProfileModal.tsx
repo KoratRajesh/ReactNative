@@ -50,9 +50,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
       title: string,
       type: 'ADD' | 'VERIFY',
       name: string,
-      info = ''
+      info = '',
+      showUpdated = false
     ) => {
-      fields.push({ fieldKey, title, type, name, info });
+      fields.push({ fieldKey, title, type, name, info, showUpdated });
     };
 
     if (profile) {
@@ -98,6 +99,28 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         );
       }
 
+      const extraFields = [
+        profile.datingIntentions,
+        profile.religiousBelief,
+        profile.height,
+        profile.drinkingHabit,
+        profile.smokingHabit,
+      ];
+      const isEmptyReligious = profile.religiousBelief ? false : true;
+      const filledFields = extraFields.filter(
+        (field) => field && field.length > 0
+      );
+      if (filledFields.length < 2) {
+        addProfileField(
+          'more_about_you',
+          'More about me',
+          'ADD',
+          'More',
+          `0 of ${2 - filledFields.length}`,
+          isEmptyReligious
+        );
+      }
+
       if (!(work?.length || school?.length)) {
         addProfileField(
           'work_college',
@@ -122,27 +145,6 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
           'ADD',
           'Prompts',
           `${bioPromptResponses?.length ?? 0} of 2 written prompts`
-        );
-      }
-
-      const extraFields = [
-        profile.datingIntentions,
-        profile.religiousBelief,
-        profile.height,
-        profile.drinkingHabit,
-        profile.smokingHabit,
-      ];
-      const filledFields = extraFields.filter(
-        (field) => field && field.length > 0
-      );
-
-      if (filledFields.length < 2) {
-        addProfileField(
-          'more_about_you',
-          'More about me',
-          'ADD',
-          'More',
-          `0 of ${2 - filledFields.length}`
         );
       }
 
@@ -212,11 +214,18 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                         style={styles.leadingIcon}
                       />
                       <View style={styles.infoWrapper}>
-                        <StyledText
-                          style={{ color: colors.typography.vampireBlack }}
-                        >
-                          {item.title}
-                        </StyledText>
+                        <View style={styles.infoInsideWrap}>
+                          <StyledText style={styles.infoText}>
+                            {item.title}
+                          </StyledText>
+                          {item.showUpdated ? (
+                            <View style={styles.updatedWrap}>
+                              <StyledText style={styles.updated} variant="c1-m">
+                                Updated
+                              </StyledText>
+                            </View>
+                          ) : null}
+                        </View>
                         <Show when={!!item.info}>
                           <StyledText
                             variant="b2"
