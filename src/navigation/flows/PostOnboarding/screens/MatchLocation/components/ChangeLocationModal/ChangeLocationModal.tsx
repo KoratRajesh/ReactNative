@@ -54,7 +54,7 @@ const ChangeLocationModal = ({ onClose }: Props) => {
       const payload = {
         match_city: location.label,
         match_location_lat: location.locationLat,
-        match_location_lon: location.locationLat,
+        match_location_lon: location.locationLon,
       };
       onClose(payload);
     },

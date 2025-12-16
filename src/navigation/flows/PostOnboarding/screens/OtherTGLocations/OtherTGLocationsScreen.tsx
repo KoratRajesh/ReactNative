@@ -7,8 +7,12 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  useFetchAvailableItems,
+  useSaveMatchCityMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { formatExpiryDate } from '@utils/utility';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect } from 'react';
@@ -18,7 +22,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Props } from './types';
 
 const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
-  const { data } = useUserDetailsQuery();
+  const { data, refetch: refetchUserData } = useUserDetailsQuery({
+    enabled: false,
+  });
+  const { mutateAsync: updateLocation } = useSaveMatchCityMutation({
+    onSuccess: async () => {
+      const { data } = await refetchUserData();
+      EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
+        message: 'Your current match location is ',
+        matchCity: data?.matchCity,
+      });
+    },
+  });
   const profileImage =
     (data && data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '') ?? '';
   useEffect(() => {
@@ -38,24 +53,39 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
       ).replace('Expires on', 'Valid till')
     : 'TRAVEL WITH SCHMOOZE';
 
-  const buttonTitle = !isHaveTravelPass ? 'Use Travel pass' : 'Change location';
+  const buttonTitle = isHaveTravelPass
+    ? 'Yes, use Travel pass'
+    : 'Change location';
   const onPressUseTravelPass = useCallback(() => {
-    navigation.navigate('MatchLocation', {
+    navigation.replace('MatchLocation', {
       source: 'OtherTGLocationsScreen',
     });
   }, [navigation]);
   const { top } = useSafeAreaInsets();
-  const onPressSeeProfiles = useCallback(() => {
-    EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
-      message: 'Your current match location is ',
-      matchCity: data?.matchCity,
-    });
+  const onPressSeeProfiles = useCallback(async () => {
     AnalyticsManager.logEvent({
       eventName: 'Get me in',
       eventType: EventEnum.LocationOtherCityScreen,
     });
+    const { latitude, longitude } = await LocationManager.getCoordinates();
+    updateLocation({
+      match_city: route.params.userRegion?.currentCity,
+      match_location_lat: latitude,
+      match_location_lon: longitude,
+    });
     navigation.popToTop();
-  }, [navigation, data?.matchCity]);
+    // const updatedData = await queryClient.fetchQuery({
+    //   queryKey: QueryKeyGenerator.SelfUser(),
+    //   queryFn: async () => {
+    //     const { getUserProfile } = await import('@api');
+    //     if (!authToken) {
+    //       throw new Error('User not authenticated!');
+    //     }
+    //     return await getUserProfile({ authToken });
+    //   },
+    // });
+  }, [navigation, route.params.userRegion?.currentCity, updateLocation]);
+
   return (
     <ScreenFrame>
       <View
@@ -84,7 +114,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
                 style={{ color: colors.primary.yaleBlue }}
                 variant="h2"
               >
-                {data?.matchCity}
+                {route.params?.userRegion?.currentCity || ''}
               </StyledText>
             </StyledText>
 
@@ -166,22 +196,27 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               source={require('@assets/images/match-location/travel-pass.webp')}
               style={_styles.travelPassImage}
             />
-            <View
-              style={{
-                marginTop: dimensions[4],
-                paddingVertical: dimensions[1],
-                backgroundColor: colors.common.white_17,
-                paddingHorizontal: dimensions[2],
-                borderRadius: borderRadii.md,
-              }}
-            >
-              <StyledText style={{ color: colors.common.white }} variant="c1-m">
-                {topTagTitle}
-              </StyledText>
-            </View>
+            {!!isHaveTravelPass && (
+              <View
+                style={{
+                  marginTop: dimensions[4],
+                  paddingVertical: dimensions[1],
+                  backgroundColor: colors.common.white_17,
+                  paddingHorizontal: dimensions[2],
+                  borderRadius: borderRadii.md,
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.common.white }}
+                  variant="c1-m"
+                >
+                  {topTagTitle}
+                </StyledText>
+              </View>
+            )}
           </Pressable>
           <View style={_styles.travelPassTextWrap}>
-            <StyledText
+            {/* <StyledText
               variant={!isHaveTravelPass ? 'b1' : 'b-ultra'}
               style={{
                 color: colors.background.tidalGreen,
@@ -191,9 +226,15 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               {!isHaveTravelPass
                 ? 'INTRODUCING TRAVEL PASS'
                 : 'Travel Pass activated'}
-            </StyledText>
+            </StyledText> */}
+
             <StyledText style={{ color: colors.common.white }}>
-              Change location to discover matches beyond your city
+              {!isHaveTravelPass
+                ? 'Want to match with people from your previous location - '
+                : 'Or continue seeing matches from '}
+              <StyledText style={{ color: colors.background.tidalGreen }}>
+                {data?.matchCity}
+              </StyledText>
             </StyledText>
           </View>
           <PrimaryButton

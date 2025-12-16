@@ -15,7 +15,7 @@ import { Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const TravelPassIntroModal = ({ onClose }: Props) => {
+const TravelPassIntroModal = ({ onClose, onPressMatchLocation }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: behaviourScoreData } = useBehaviourScore();
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -133,7 +133,6 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
     score,
   ]);
 
-  const onPressMatchLocation = () => {};
   const nudgeopacity = useRef(new Animated.Value(0)).current;
   const nudgetranslation = useRef(new Animated.Value(20)).current;
   useEffect(() => {
@@ -157,7 +156,13 @@ const TravelPassIntroModal = ({ onClose }: Props) => {
     <Pressable style={[styles.wrapper, wrapperStyle]} onPress={onClose}>
       <AnimatedPressable style={styles.bgWrapper} onPress={onClose} />
       <Animated.View style={[styles.insideWrap, { opacity: fadeAnim }]}>
-        <MatchLocationCard isBorderVisible onPress={onPressMatchLocation} />
+        <MatchLocationCard
+          isBorderVisible
+          onPress={() => {
+            onClose?.();
+            onPressMatchLocation?.();
+          }}
+        />
         <Animated.View
           style={{
             opacity: nudgeopacity,

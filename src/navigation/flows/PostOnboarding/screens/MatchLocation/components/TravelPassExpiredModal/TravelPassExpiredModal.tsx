@@ -195,7 +195,7 @@ const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
           {!!intervention?.modal_meta?.body_1 && (
             <HighlightedText
               color={colors.primary.blueShadesBlue_4}
-              coloredWords={[userData?.matchCity || '']}
+              coloredWords={[userData?.city || '']}
               text={intervention?.modal_meta?.body_1 || ''}
               normalColor={
                 intervention?.type === 'TRAVEL_PASS_LOCATION_CHANGE'
@@ -238,7 +238,7 @@ const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
               style={styles.userPic}
             />
             <StyledText
-              style={{ color: colors.divider.dividerDark }}
+              style={{ color: colors.divider.dividerDark, flexShrink: 1 }}
               variant="c1-m"
             >
               {intervention?.modal_meta?.body_3 || ''}

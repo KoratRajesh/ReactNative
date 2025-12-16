@@ -221,7 +221,10 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
           animationType="fade"
           visible={showTravelPassIntro}
         >
-          <TravelPassIntroModal onClose={onTapCloseIntro} />
+          <TravelPassIntroModal
+            onClose={onTapCloseIntro}
+            onPressMatchLocation={onPressMatchLocation}
+          />
           {/* <TravelPassExpiredModal onClose={onTapCloseIntro} /> */}
         </Modal>
       </BottomSheetProvider>

@@ -19,6 +19,7 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { WINDOW_WIDTH } from '@gorhom/bottom-sheet';
 import {
   useFetchAvailableItems,
   useSaveMatchCityMutation,
@@ -39,7 +40,7 @@ import { Props } from './types';
 const MatchLocationScreen = ({ navigation, route }: Props) => {
   const { data: userData } = useUserDetailsQuery();
   const { source } = route.params ?? {};
-  console.log('>>source', source);
+
   const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch: refetchUserDetails } = useUserDetailsQuery();
   const [selectedLocation, setSelectedLocation] =
@@ -55,8 +56,16 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
   const { mutateAsync: saveMatchCityMutation, isLoading } =
     useSaveMatchCityMutation({
       onSuccess: async () => {
+        const prevMatchCity = userData?.matchCity;
         await refetchUserDetails();
-        EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED');
+        if (selectedLocation?.matchCity == prevMatchCity) {
+          EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
+            message: 'Continue see matches from ',
+            matchCity: prevMatchCity,
+          });
+        } else {
+          EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED');
+        }
         setTimeout(() => {
           navigation.popToTop();
         }, 500);
@@ -107,17 +116,22 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
       <View
         style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 4 }}
       >
-        <View style={{ padding: 4 }}>
+        <View style={{ padding: 4, alignSelf: 'center' }}>
           <StyledText
-            style={{ color: colors.typography.onyx, bottom: 8 }}
+            style={{ color: colors.typography.onyx, bottom: 8, flexShrink: 1 }}
             variant="b1-m"
           >
             {'•'}
           </StyledText>
         </View>
         <StyledText
-          style={{ color: colors.typography.onyx, flexShrink: 1 }}
           variant="b1-m"
+          style={{
+            color: colors.typography.onyx,
+            flexShrink: 1,
+            flexGrow: 0,
+            maxWidth: WINDOW_WIDTH * 0.75,
+          }}
         >
           {item}
         </StyledText>
@@ -333,6 +347,7 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
 const TravelPass = React.memo(
   ({ onPressUseTravelPass }: { onPressUseTravelPass: () => void }) => {
     const { data: availableItems } = useFetchAvailableItems();
+    const { data: userData } = useUserDetailsQuery();
     const isHaveTravelPass =
       availableItems?.itemsExpireAt?.travelPass &&
       availableItems?.itemsExpireAt?.travelPass > 0;
@@ -378,10 +393,16 @@ const TravelPass = React.memo(
             >
               {!isHaveTravelPass
                 ? 'INTRODUCING TRAVEL PASS'
+                : userData?.city === userData?.matchCity
+                ? 'Travel Pass still active'
                 : 'Travel Pass activated'}
             </StyledText>
-            <StyledText style={{ color: colors.common.white }}>
-              Change location to discover matches beyond your city
+            <StyledText style={{ color: colors.common.white, flexShrink: 1 }}>
+              {!isHaveTravelPass
+                ? 'Change location to discover matches beyond your city'
+                : userData?.city === userData?.matchCity
+                ? 'You’re in the same city as your Travel pass location. We will match you using your current location.'
+                : 'You can change your match location anytime'}
             </StyledText>
           </View>
           <PrimaryButton
