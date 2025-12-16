@@ -970,7 +970,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <PauseModeContent />
           </Show>
         </View>
-        <Show when={hasMatches ? user?.gender === 'Female' : false}>
+        <Show
+          when={
+            hasMatches ? user?.gender === 'Female' && !showSearchNudge : false
+          }
+        >
           <Pressable
             style={{
               position: 'absolute',
@@ -986,6 +990,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }}
             onPress={() => {
               navigation.navigate('AISchmoozedYouSearch');
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouScreen,
+                eventName: 'Search CTA Clicked',
+                properties: {
+                  u2_pokes: u2_pokes_count,
+                  pokeProfiles: pokeProfiles?.length,
+                  syProfiles: syGrid.reduce(
+                    (acc, curr) => acc + (curr?.data?.length || 0),
+                    0
+                  ),
+                },
+              });
             }}
           >
             <View
@@ -1131,6 +1147,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     MetaInfoStorageKeys.SchmoozeYouSearchKey,
                     'true'
                   );
+                  setShowSearchNudge(false);
                   navigation.navigate('AISchmoozedYouSearch');
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.SchmoozedYouScreen,

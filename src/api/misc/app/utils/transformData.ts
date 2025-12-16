@@ -286,6 +286,8 @@ const transformInitData = (rawData: Init_Raw) => {
     userAppConfig: {
       travelPassIntroCardShown:
         rawData.user_app_config.travelPassIntroCardShown ?? false,
+      shownReligiousBelief:
+        rawData.user_app_config.shownReligiousBelief ?? false,
       aiForProfileIntroCardShown:
         rawData.user_app_config.aiForProfileIntroCardShown ?? false,
       aiCompanionIntroCardShown:

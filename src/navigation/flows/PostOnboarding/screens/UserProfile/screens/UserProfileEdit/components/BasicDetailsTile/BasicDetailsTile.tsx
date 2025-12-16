@@ -22,7 +22,12 @@ const assetMapping = {
   'Religious beliefs': require('@images/user-profile-edit-screen/religious-beliefs.webp'),
   'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
 };
-const BasicDetailsTile = ({ onPress, field, value }: Props) => {
+const BasicDetailsTile = ({
+  onPress,
+  field,
+  value,
+  showUpdated = false,
+}: Props) => {
   const isValidValue = value != null && value.length > 0;
   const displayValue = isValidValue ? value : 'Add';
   const valueStyle = isValidValue ? styles.text : styles.placeholderText;
@@ -35,6 +40,13 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
           style={styles.icon}
         />
         <StyledText style={styles.headingText}>{field}</StyledText>
+        {showUpdated ? (
+          <View style={styles.updatedWrap}>
+            <StyledText style={styles.updated} variant="c1-m">
+              Updated
+            </StyledText>
+          </View>
+        ) : null}
       </View>
       <View style={styles.valueWrapper}>
         <StyledText numberOfLines={1} style={[styles.valueText, valueStyle]}>

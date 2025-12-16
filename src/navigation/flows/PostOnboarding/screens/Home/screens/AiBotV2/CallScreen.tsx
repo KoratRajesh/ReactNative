@@ -40,12 +40,14 @@ import {
   CALL_SCREEN_LINEAR_GRADIENT_PROPS,
   LISTNING_LOTTIE,
   RECENTLY_CALLED_KEY,
+  SELECTED_LANDUAGE_AI_COMPANION_KEY,
   SPEAKING_LOTTIE,
 } from './constants';
 
 import FastImage from '@d11/react-native-fast-image';
 import { useSound } from '@hooks/useSound';
 import { queryClient } from '@providers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { QueryKeyGenerator } from '@utils';
@@ -59,14 +61,13 @@ import { CallTimeEnded, TwoLineStreamingText } from './components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
-
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ringingSound = require('@assets/sounds/Ringing.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const connectedSound = require('@assets/sounds/call_connected.mp3');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const disconnectedSound = require('@assets/sounds/call_disconnected.mp3');
-
+let INITIAL_CONTEXT_SENT = false;
 let sessionStarted = false;
 
 const CallTimer = React.memo(
@@ -179,6 +180,17 @@ const CallScreenContent = () => {
   const { play, stop } = useSound({
     enabled: isInternetReachable && !isCallLimitExausted,
   });
+  const selectedLanguageRef = useRef<string>('');
+  useEffect(() => {
+    const handleSelectedLanguage = () => {
+      AsyncStorage.getItem(SELECTED_LANDUAGE_AI_COMPANION_KEY).then((value) => {
+        if (value) {
+          selectedLanguageRef.current = value;
+        }
+      });
+    };
+    handleSelectedLanguage();
+  }, []);
   const handleAgentMessage = useCallback((fullText: string) => {
     if (subtitleTimeoutRef.current) {
       clearTimeout(subtitleTimeoutRef.current);
@@ -291,6 +303,10 @@ const CallScreenContent = () => {
     }
     hasCalledEndCallMutationRef.current = true;
     checkAndUpdateRemainingTime();
+    if (connectionTimeoutRef.current) {
+      clearTimeout(connectionTimeoutRef.current);
+      connectionTimeoutRef.current = null;
+    }
     sessionStarted = false;
     const conversationId =
       primitiveStorage.getString(MetaInfoStorageKeys.CallConversationId) ?? '';
@@ -462,6 +478,7 @@ const CallScreenContent = () => {
             screen_ab_exp_name: 'ai_companion_monetisation_experiment',
             screen_ab_exp_variant: selectedAgent.hasFreeCallSeconds ? 'A' : 'B',
             screen_ab_platform: 'Growthbook',
+            bot_language: selectedLanguageRef.current,
           },
         });
       }
@@ -501,16 +518,30 @@ const CallScreenContent = () => {
   useEffect(() => {
     if (
       conversation.status === 'connected' &&
-      !isSentPreviousContextPromptRef.current
+      !isSentPreviousContextPromptRef.current &&
+      !INITIAL_CONTEXT_SENT
     ) {
+      INITIAL_CONTEXT_SENT = true;
       isSentPreviousContextPromptRef.current = true;
       const context = getContext();
       if (context) {
         setTimeout(() => {
           conversation.sendUserMessage(
-            'just respond on the previous context and continue with previous conversation'
+            `first greet user in ${
+              selectedLanguageRef.current || 'english'
+            } and respond on the previous context and continue with previous conversation in ${
+              selectedLanguageRef.current
+            }`
           );
-        }, 2000);
+        }, 500);
+      } else {
+        setTimeout(() => {
+          conversation.sendUserMessage(
+            `first greet user in ${
+              selectedLanguageRef.current || 'english'
+            } and then continue this conversation like new conversation`
+          );
+        }, 500);
       }
     }
   }, [getContext, conversation]);
@@ -539,10 +570,17 @@ const CallScreenContent = () => {
           //   sessionStarted = false;
           //   return;
           // }
-
+          let language = selectedLanguageRef.current;
+          if (!language) {
+            language =
+              (await AsyncStorage.getItem(
+                SELECTED_LANDUAGE_AI_COMPANION_KEY
+              )) || 'english';
+          }
           const otherOptions = {
             dynamicVariables: {
               previous_context: getContext(),
+              language: language || 'English',
             },
           } as ConversationConfig;
           const options = {
@@ -563,6 +601,7 @@ const CallScreenContent = () => {
                 ? 'A'
                 : 'B',
               screen_ab_platform: 'Growthbook',
+              bot_language: selectedLanguageRef.current,
             },
           });
         } else {
@@ -634,7 +673,6 @@ const CallScreenContent = () => {
     selectedAgent.voiceAgentDetails?.voiceAgentId,
     userData?.userId,
   ]);
-
   useEffect(() => {
     const prevAppState = prevAppStateRef.current;
     const isTransitioningToActive =
@@ -650,6 +688,7 @@ const CallScreenContent = () => {
         const otherOptions = {
           dynamicVariables: {
             previous_context: getContext(),
+            language: selectedLanguageRef.current || 'English',
           },
         } as ConversationConfig;
         const options = {
@@ -706,6 +745,7 @@ const CallScreenContent = () => {
       if (subtitleTimeoutRef.current) {
         clearTimeout(subtitleTimeoutRef.current);
       }
+      INITIAL_CONTEXT_SENT = false;
       console.log('>>Disconnecting call in handleCleanupBeforeRemove');
       conversation.endSession();
       if (isConnectedAtleastOnceRef.current) {
@@ -733,6 +773,7 @@ const CallScreenContent = () => {
           screen_ab_platform: 'Growthbook',
           remaining_balance: availbaleItems?.itemsAvailable?.aiCallSecond ?? 0,
           balance_unit: 'seconds',
+          bot_language: selectedLanguageRef.current,
         },
       });
     } catch (error) {
@@ -957,6 +998,7 @@ const CallScreenContent = () => {
                   ? 'A'
                   : 'B',
                 screen_ab_platform: 'Growthbook',
+                bot_language: selectedLanguageRef.current,
               },
             });
             purchasedProductRef.current = true;
@@ -1017,6 +1059,7 @@ const CallScreenContent = () => {
                         ? 'A'
                         : 'B',
                       screen_ab_platform: 'Growthbook',
+                      bot_language: selectedLanguageRef.current,
                     },
                   });
                 }}
@@ -1087,13 +1130,21 @@ const CallScreenContent = () => {
               return `You recharged for ${formattedTime} ${minText}`;
             })()
           }
-          onClose={() => {
+          onClose={async () => {
             setIsCallLimitExausted(false);
             setIsMicMuted(false);
             conversation.setMicMuted(false);
+            let language = selectedLanguageRef.current;
+            if (!language) {
+              language =
+                (await AsyncStorage.getItem(
+                  SELECTED_LANDUAGE_AI_COMPANION_KEY
+                )) || 'english';
+            }
             const otherOptions = {
               dynamicVariables: {
                 previous_context: getContext(),
+                language: language || 'English',
               },
             } as ConversationConfig;
             const options = {

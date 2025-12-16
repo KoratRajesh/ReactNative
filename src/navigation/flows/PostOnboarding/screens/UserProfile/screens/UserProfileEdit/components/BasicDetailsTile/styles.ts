@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -16,6 +16,16 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.typography.vampireBlack,
+  },
+  updated: {
+    color: colors.greenShades.gShadesGreen_4,
+  },
+  updatedWrap: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: borderRadii.full,
+    borderWidth: 0.8,
+    padding: 4,
   },
   valueText: {
     flex: 1,

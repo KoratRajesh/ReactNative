@@ -118,6 +118,7 @@ const AISearchScreen = ({ navigation }) => {
 
               is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
               action_on_match: action,
+              history_cta_visible: isSearchHistoryAvailable,
             },
           });
 
@@ -171,7 +172,36 @@ const AISearchScreen = ({ navigation }) => {
     onSuccess: (data) => {
       if (data?.sy_matches?.length === 0 || !data?.sy_matches) {
         noSearchResultsBottomSheetRef.current?.present();
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.NoSearchResultsBottomSheet,
+          eventName: 'Appeared',
+          properties: {
+            history_cta_visible: isSearchHistoryAvailable,
+            syProfiles: syGrid.reduce(
+              (acc, curr) => acc + (curr?.data?.length || 0),
+              0
+            ),
+            pokeProfiles: pokeProfiles?.length,
+            search_query: searchTerm,
+            no_of_results: aiSearchResults?.length ?? 0,
+          },
+        });
       }
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AISearchResult,
+        eventName: 'Appeared',
+        properties: {
+          no_of_results: data?.sy_matches?.length ?? 0,
+          search_query: searchTerm,
+          u2_pokes: u2_pokes_count,
+          pokeProfiles: pokeProfiles?.length,
+          history_cta_visible: isSearchHistoryAvailable,
+          syProfiles: syGrid.reduce(
+            (acc, curr) => acc + (curr?.data?.length || 0),
+            0
+          ),
+        },
+      });
     },
   });
   const aiSearchResults = searchData?.sy_matches;
@@ -181,34 +211,13 @@ const AISearchScreen = ({ navigation }) => {
   const handleSearch = (text: string) => {
     setSearchTerm(text);
   };
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AISearchScreen,
-      eventName: 'Search Results Appeared',
-      properties: {
-        no_of_results: searchData?.sy_matches?.length ?? 0,
-        search_query: searchTerm,
-        u2_pokes: u2_pokes_count,
-        pokeProfiles: pokeProfiles?.length,
-        syProfiles: syGrid.reduce(
-          (acc, curr) => acc + (curr?.data?.length || 0),
-          0
-        ),
-      },
-    });
-  }, [
-    searchTerm,
-    u2_pokes_count,
-    pokeProfiles,
-    syGrid,
-    searchData?.sy_matches?.length,
-  ]);
 
   const handleSubmit = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AISearchScreen,
       eventName: 'Search CTA',
       properties: {
+        history_cta_visible: isSearchHistoryAvailable,
         search_query: searchTerm,
         u2_pokes: u2_pokes_count,
         pokeProfiles: pokeProfiles?.length,
@@ -301,13 +310,6 @@ const AISearchScreen = ({ navigation }) => {
         piAccuracyFeedbackSheetRef.current?.dismiss();
       }, 1000);
       feedbackSentRef.current.push(searchId || '');
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchesTab,
-        eventName: 'AI Search',
-        properties: {
-          feedback,
-        },
-      });
       feedbackMutation({
         payload: {
           search_id: searchId || '',
@@ -348,21 +350,19 @@ const AISearchScreen = ({ navigation }) => {
     };
   }, []);
   useEffect(() => {
-    if (isSearchHistoryAvailable) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.AISearchScreen,
-        eventName: 'Appeared',
-        properties: {
-          search_history_count: searchHistory.length,
-          u2_pokes: u2_pokes_count,
-          pokeProfiles: pokeProfiles?.length,
-          syProfiles: syGrid.reduce(
-            (acc, curr) => acc + (curr?.data?.length || 0),
-            0
-          ),
-        },
-      });
-    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AISearchScreen,
+      eventName: 'Appeared',
+      properties: {
+        search_history_count: searchHistory.length,
+        u2_pokes: u2_pokes_count,
+        pokeProfiles: pokeProfiles?.length,
+        syProfiles: syGrid.reduce(
+          (acc, curr) => acc + (curr?.data?.length || 0),
+          0
+        ),
+      },
+    });
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const searchAgain = useCallback(() => {
@@ -400,12 +400,12 @@ const AISearchScreen = ({ navigation }) => {
                 onPress={() => {
                   if (initialSearchView) {
                     navigation.goBack();
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.AISearchScreen,
-                      eventName: 'close',
-                    });
                     return;
                   }
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.AISearchScreen,
+                    eventName: 'close',
+                  });
                   setSearchTerm('');
                   setInitialSearchView(true);
                   setMatchExplored(false);
@@ -444,7 +444,7 @@ const AISearchScreen = ({ navigation }) => {
                           }, 500);
                           AnalyticsManager.logEvent({
                             eventType: EventEnum.AISearchHistory,
-                            eventName: 'History CTA',
+                            eventName: 'search CTA',
                             properties: {
                               query: history,
                               no_of_queries: searchHistory?.length ?? 0,
@@ -454,7 +454,7 @@ const AISearchScreen = ({ navigation }) => {
                         onDeleteHistory: (history: string) => {
                           AnalyticsManager.logEvent({
                             eventType: EventEnum.AISearchHistory,
-                            eventName: 'History Deleted',
+                            eventName: 'Delete CTA',
                             properties: {
                               no_of_queries: searchHistory?.length ?? 0,
                               query: history,
