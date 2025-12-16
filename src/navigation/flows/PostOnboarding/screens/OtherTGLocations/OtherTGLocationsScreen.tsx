@@ -40,7 +40,9 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
 
   const buttonTitle = !isHaveTravelPass ? 'Use Travel pass' : 'Change location';
   const onPressUseTravelPass = useCallback(() => {
-    navigation.navigate('MatchLocation');
+    navigation.navigate('MatchLocation', {
+      source: 'OtherTGLocationsScreen',
+    });
   }, [navigation]);
   const { top } = useSafeAreaInsets();
   const onPressSeeProfiles = useCallback(() => {

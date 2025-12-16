@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt } from '@types';
 
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -193,6 +193,8 @@ export interface MatchDetailsRaw {
   other_user_meta: OtherUserMetaRaw;
   distance?: number;
   location_text: string;
+  is_using_travel_pass: boolean;
+  match_city: string;
 }
 
 export interface OtherUserMetaRaw {

@@ -1229,6 +1229,7 @@ const PostOnboardingFlow = () => {
           }
           consumeCurrentIntervention();
         } else if (interventionData.type === 'TRAVEL_PASS_EXPIRY') {
+          await refetch();
           setShowTravelPassIntro(true);
           consumeCurrentIntervention();
           interventionRef.current = interventionData;
@@ -1726,6 +1727,7 @@ const PostOnboardingFlow = () => {
       onFreeComplimentAdd,
       peekIntervention,
       processNextIntervention,
+      refetch,
       refetchAllProducts,
       refetchInsights,
       renewalOfferIntevation,

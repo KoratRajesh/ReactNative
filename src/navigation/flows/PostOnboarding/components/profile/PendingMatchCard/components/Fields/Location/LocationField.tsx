@@ -36,6 +36,8 @@ const LocationField = ({
   likeSectionButton,
   onTryTravelPass,
   userName = '',
+  isUsingTravelPass,
+  travelPassLocation,
 }: Props) => {
   const onPressTryTravelPass = () => {
     matchLocationBottomSheetRef.current?.dismiss();
@@ -56,33 +58,34 @@ const LocationField = ({
   const isHaveTravelPass =
     availableItems?.itemsExpireAt?.travelPass &&
     availableItems?.itemsExpireAt?.travelPass > 0;
-
   return (
     <>
       <View style={[styles.wrapper, backgroundStyles]}>
-        <Pressable
-          style={[
-            styles.travelPass,
-            {
-              backgroundColor:
-                variant === 'blue'
-                  ? colors.primary.blueShadesBlue_10
-                  : colors.greenShades.gShadesGreen_10,
-            },
-          ]}
-          onPress={onPressTravelPass}
-        >
-          <FastImage
-            source={require('@images/match-location/travel-pass-icon.webp')}
-            style={{ height: 32, aspectRatio: 1 }}
-          />
-          <View style={{ gap: 4 }}>
-            <StyledText style={{ color: colors.typography.onyx }}>
-              Using Travel Pass
-            </StyledText>
-            <StyledText variant="h4">Delhi, IN</StyledText>
-          </View>
-        </Pressable>
+        {!!isUsingTravelPass && (
+          <Pressable
+            style={[
+              styles.travelPass,
+              {
+                backgroundColor:
+                  variant === 'blue'
+                    ? colors.primary.blueShadesBlue_10
+                    : colors.greenShades.gShadesGreen_10,
+              },
+            ]}
+            onPress={onPressTravelPass}
+          >
+            <FastImage
+              source={require('@images/match-location/travel-pass-icon.webp')}
+              style={{ height: 32, aspectRatio: 1 }}
+            />
+            <View style={{ gap: 4 }}>
+              <StyledText style={{ color: colors.typography.onyx }}>
+                Using Travel Pass
+              </StyledText>
+              <StyledText variant="h4">{travelPassLocation}</StyledText>
+            </View>
+          </Pressable>
+        )}
         <Show when={!!hometown || showEmptyHometown}>
           <>
             <View style={styles.topWrapper}>
@@ -147,7 +150,7 @@ const LocationField = ({
             style={styles.travelPassWrap}
           />
           <StyledText style={{ textAlign: 'center' }}>
-            {`${userName} is using Travel pass in Delhi. Lives in Bengaluru, IN`}
+            {`${userName} is using Travel pass in ${travelPassLocation}. Lives in ${location}`}
           </StyledText>
           <Show when={!isHaveTravelPass}>
             <Pressable

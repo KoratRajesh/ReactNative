@@ -1,4 +1,21 @@
+import { BottomSheet, BottomSheetRef, Show } from '@components';
+import {
+  useAiProfileFeatureStatus,
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePromptNudge,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  createContext,
+  JSX,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
 import {
   BingeListField,
   HumorMatchCard,
@@ -11,43 +28,26 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
-import {
-  JSX,
-  createContext,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
-import {
-  useAiProfileFeatureStatus,
-  useFetchAvailableItems,
-  useFetchInitData,
-  usePromptNudge,
-  useUserDetailsQuery,
-} from '@hooks';
 
-import ActionSection from '../ActionSection';
-import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
-import AiIComplimentView from '../AiICompliment';
-import BasicUserDetails from '../../../BasicUserDetails';
+import { SectionType } from '@api/v1';
+import { dimensions } from '@foundation';
 import {
   isMatchRecNudgeShown,
   MatchSuggestionScreenNavigationProp,
   setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import ProfilePicTile from '../../../ProfilePicTile';
-import type { Props } from './types';
-import { SectionType } from '@api/v1';
-import { dimensions } from '@foundation';
-import { getAge } from '@utils';
-import remoteConfig from '@react-native-firebase/remote-config';
-import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
+import { getAge } from '@utils';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import BasicUserDetails from '../../../BasicUserDetails';
+import ProfilePicTile from '../../../ProfilePicTile';
+import ActionSection from '../ActionSection';
+import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+import AiIComplimentView from '../AiICompliment';
+import styles from './styles';
+import type { Props } from './types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -585,7 +585,9 @@ const CardContent = ({
           <PaddedWrapper>
             <LocationField
               hometown={otherUserProfile.hometown}
+              isUsingTravelPass={matchDetails.isUsingTravelPass}
               location={matchDetails.locationText}
+              travelPassLocation={matchDetails.matchCity}
               userName={otherUserProfile.firstName}
               variant={variant}
               onTryTravelPass={onTryTravelPass}

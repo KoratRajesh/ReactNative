@@ -74,6 +74,8 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       },
       otherUserStatus: match_details.other_user_status,
       distance: match_details.distance ?? -1,
+      isUsingTravelPass: match_details.is_using_travel_pass ?? false,
+      matchCity: match_details.match_city,
     },
     otherUserProfile: {
       profileCompletionPercentage:

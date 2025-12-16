@@ -39,14 +39,19 @@ import { Props } from './types';
 const MatchLocationScreen = ({ navigation, route }: Props) => {
   const { data: userData } = useUserDetailsQuery();
   const { source } = route.params ?? {};
+  console.log('>>source', source);
   const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch: refetchUserDetails } = useUserDetailsQuery();
   const [selectedLocation, setSelectedLocation] =
-    useState<SaveMatchCityPayload | null>({
-      matchCity: userData?.matchCity ?? '',
-      matchLocationLat: userData?.matchLocationLat ?? 0,
-      matchLocationLon: userData?.matchLocationLon ?? 0,
-    });
+    useState<SaveMatchCityPayload | null>(
+      source === 'OtherTGLocationsScreen'
+        ? {
+            matchCity: userData?.matchCity ?? '',
+            matchLocationLat: userData?.matchLocationLat ?? 0,
+            matchLocationLon: userData?.matchLocationLon ?? 0,
+          }
+        : null
+    );
   const { mutateAsync: saveMatchCityMutation, isLoading } =
     useSaveMatchCityMutation({
       onSuccess: async () => {
