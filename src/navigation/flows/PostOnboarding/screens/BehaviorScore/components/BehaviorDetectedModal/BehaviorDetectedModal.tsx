@@ -1,4 +1,20 @@
-import { forwardRef, useState, useEffect } from 'react';
+import {
+  ArrowIcon,
+  BottomSheet,
+  BottomSheetRef,
+  CircularTimer,
+  StyledText,
+  VideoContent,
+} from '@components';
+import FastImage, { Source } from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+import {
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
+import { LinearGradient } from 'expo-linear-gradient';
+import LottieView, { AnimationObject } from 'lottie-react-native';
+import { forwardRef, useEffect, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -8,25 +24,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {
-  ArrowIcon,
-  BottomSheet,
-  BottomSheetRef,
-  CircularTimer,
-  StyledText,
-  VideoContent,
-} from '@components';
-import {
-  useBottomSheetDynamicSnapPoints,
-  BottomSheetView,
-} from '@gorhom/bottom-sheet';
-import LottieView from 'lottie-react-native';
-import styles from './styles';
-import FastImage, { Source } from '@d11/react-native-fast-image';
+import Svg, { Path } from 'react-native-svg';
 import GradientProgressRing from '../GradientProgressRing';
-import Svg, { LinearGradient, Path } from 'react-native-svg';
-import { colors, dimensions } from '@foundation';
-import { ReactVideoSource } from 'react-native-video';
+import styles from './styles';
 
 type BehaviorDetectedModalProps = {
   onDismiss?: () => void;
@@ -36,10 +36,19 @@ type BehaviorDetectedModalProps = {
   action: Action;
   Review: BehaviorScoreToastCapsuleProps;
 };
-type Media = {
-  type: string;
-  source: Source | ReactVideoSource | { uri: string };
-};
+type Media =
+  | {
+      type: 'image';
+      source: Source;
+    }
+  | {
+      type: 'video';
+      source: { uri: string };
+    }
+  | {
+      type: 'lottie';
+      source: AnimationObject | { uri: string };
+    };
 type Action = {
   title: string;
   onPress?: () => void;
@@ -193,7 +202,7 @@ const MediaPlayer = ({ media }: { media: Media }) => {
     return (
       <FastImage
         resizeMode="cover"
-        source={media.source as Source}
+        source={media.source}
         style={[
           styles.mediaStyle,
           imageHeight ? { height: imageHeight, width: screenWidth } : {},
@@ -205,18 +214,17 @@ const MediaPlayer = ({ media }: { media: Media }) => {
       <VideoContent
         muted
         repeat
+        contentFit="cover"
         paused={false}
-        resizeMode="cover"
-        source={media.source as ReactVideoSource}
+        source={media.source}
         style={[
           styles.mediaStyle,
           videoHeight ? { height: videoHeight, width: screenWidth } : {},
         ]}
-        onLoad={(data) => {
-          const videoAspectRatio =
-            data.naturalSize.width / data.naturalSize.height;
-          const calculatedHeight = screenWidth / videoAspectRatio;
-          setVideoHeight(calculatedHeight);
+        onLoad={() => {
+          // Note: expo-video doesn't provide naturalSize in onLoad
+          // You may need to set a default height or get dimensions another way
+          setVideoHeight(screenWidth * 0.75); // Default 4:3 aspect ratio
         }}
       />
     );

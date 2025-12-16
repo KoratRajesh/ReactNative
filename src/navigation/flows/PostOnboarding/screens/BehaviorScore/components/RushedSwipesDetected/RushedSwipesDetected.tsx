@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowDownIcon,
   ArrowIcon,
@@ -8,14 +7,15 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { Pressable, View } from 'react-native';
-import styles from './styles';
-import { useEffect, useState } from 'react';
 import { colors } from '@foundation';
-import GradientProgressRing from '../GradientProgressRing';
-import { Props } from './types';
 import { useBehaviourScore } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import GradientProgressRing from '../GradientProgressRing';
+import styles from './styles';
+import { Props } from './types';
 
 const RushedSwipesDetected = ({
   onClose,
@@ -48,8 +48,8 @@ const RushedSwipesDetected = ({
           <VideoContent
             muted
             repeat
+            contentFit="cover"
             paused={false}
-            resizeMode="cover"
             source={require('@assets/videos/behaviour-score/stop-meme.mp4')}
             style={styles.mediaStyle}
           />

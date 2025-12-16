@@ -1,17 +1,17 @@
+import FastImage from '@d11/react-native-fast-image';
+import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
   Platform,
   Pressable,
-  View,
   StyleSheet,
+  View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
-import { ResizeMode } from 'react-native-video';
 
+import { IPov } from '@api/v3/matches/types';
 import {
   MuteIcon,
   Show,
@@ -21,15 +21,14 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVideoPlayQuery } from '@hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { Props } from './types';
-import styles from './styles';
-import { IPov } from '@api/v3/matches/types';
+import { useQueryClient } from '@providers';
 import { Compliment, ComplimentPov } from '@types';
+import { QueryKeyGenerator } from '@utils';
 import { Blurhash } from 'react-native-blurhash';
 import { useUpdateComplimentData } from '../../hooks';
+import styles from './styles';
+import { Props } from './types';
 
 const { width } = Dimensions.get('window');
 
@@ -232,9 +231,9 @@ const Memes = ({ povMemes, index }: Props) => {
               </Animated.View>
               <VideoContent
                 repeat
+                contentFit="contain"
                 muted={isMuted}
                 paused={!shouldPlay}
-                resizeMode={ResizeMode.CONTAIN}
                 source={{ uri: item.contentUrl }}
                 style={{ height: '100%' }}
               />

@@ -1,5 +1,3 @@
-import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ProgressBar,
   ScreenFrame,
@@ -7,24 +5,12 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { View } from 'react-native';
-import styles from './styles';
+import { colors, dimensions, gradients } from '@foundation';
 import {
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  OnLoadData,
-  OnProgressData,
-  ResizeMode,
-  VideoRef,
-} from 'react-native-video';
-import { colors, dimensions, gradients } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
-import { useQueryClient } from '@providers';
-import { useFinishOnboardingHandler } from '../../providers';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -33,9 +19,18 @@ import {
   NotificationManager,
 } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
+import * as Haptics from 'expo-haptics';
+import { VideoPlayer } from 'expo-video';
 import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFinishOnboardingHandler } from '../../providers';
+import styles from './styles';
+import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -51,7 +46,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
 
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0.05);
 
@@ -108,11 +103,18 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const onVideoEnd = () => {
     onSubmit();
   };
-  const onLoadVideo = (data: OnLoadData) => {
-    setDuration(data.duration);
+  const onLoadVideo = () => {
+    // Get duration from the video player ref
+    if (videoRef.current) {
+      setDuration(videoRef.current.duration);
+    }
     setLoading(false);
   };
-  const onPlaybackStatusUpdate = (status: OnProgressData) => {
+  const onPlaybackStatusUpdate = (status: { currentTime: number }) => {
+    // Update duration if not set yet
+    if (duration === 0 && videoRef.current?.duration) {
+      setDuration(videoRef.current.duration);
+    }
     if (duration > 0 && status.currentTime > 0) {
       const currentProgress = status.currentTime / duration;
       setProgress(currentProgress);
@@ -144,9 +146,9 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
           <View style={styles.videoWrap}>
             <VideoContent
               ref={videoRef}
+              contentFit="contain"
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}

@@ -1,3 +1,5 @@
+import { useIsFocused } from '@react-navigation/native';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import {
   forwardRef,
   useCallback,
@@ -5,13 +7,11 @@ import {
   useImperativeHandle,
   useState,
 } from 'react';
-import { useIsFocused } from '@react-navigation/native';
-import Video from 'react-native-video';
 
-import { Props, RNVideoRef } from './types';
-import Show from '../Show';
-import { View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
+import { View } from 'react-native';
+import Show from '../Show';
+import { Props, RNVideoRef } from './types';
 
 const RNVideo = forwardRef<RNVideoRef, Props>(
   (
@@ -19,8 +19,12 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
       videoStyles,
       muted = false,
       paused = false,
-      playInBackground = false,
-      ...props
+      source,
+      repeat = false,
+      contentFit = 'contain',
+      onLoad,
+      onLoadStart,
+      onProgress,
     },
     ref
   ) => {
@@ -28,26 +32,59 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
     const [isMuted, setIsMuted] = useState(muted);
     const [isPaused, setIsPaused] = useState(paused);
     const [loading, setLoading] = useState(false);
-    const onAudioBecomingNoisy = () => {
-      setIsPaused(true);
-    };
+
+    const player = useVideoPlayer(source, (player) => {
+      player.muted = isMuted;
+      player.loop = repeat;
+
+      if (onLoadStart) {
+        setLoading(true);
+        onLoadStart();
+      }
+
+      player.addListener('statusChange', (status) => {
+        if (status.status === 'readyToPlay') {
+          setLoading(false);
+          if (onLoad) {
+            onLoad();
+          }
+        }
+      });
+
+      if (onProgress) {
+        player.addListener('timeUpdate', ({ currentTime }) => {
+          onProgress({ currentTime });
+        });
+      }
+    });
 
     const onMute = useCallback(() => {
       setIsMuted(!isMuted);
-    }, [isMuted]);
+      player.muted = !isMuted;
+    }, [isMuted, player]);
 
     const onPlay = useCallback(() => {
       setIsPaused(false);
-    }, []);
+      player.play();
+    }, [player]);
 
     const onPause = useCallback(() => {
       setIsPaused(true);
-    }, []);
+      player.pause();
+    }, [player]);
 
     useEffect(() => {
       setIsMuted(muted);
-      // setIsPaused(paused);
-    }, [muted, paused]);
+      player.muted = muted;
+    }, [muted, player]);
+
+    useEffect(() => {
+      if (isPaused || !isFocused) {
+        player.pause();
+      } else {
+        player.play();
+      }
+    }, [isPaused, isFocused, player]);
 
     useImperativeHandle(
       ref,
@@ -58,6 +95,7 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
       }),
       [onMute, onPause, onPlay]
     );
+
     return (
       <>
         <Show when={loading}>
@@ -75,21 +113,11 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
             />
           </View>
         </Show>
-        <Video
-          {...props}
-          muted={isMuted}
-          paused={isPaused || !isFocused}
-          playInBackground={playInBackground}
+        <VideoView
+          contentFit={contentFit}
+          nativeControls={false}
+          player={player}
           style={videoStyles}
-          bufferConfig={{
-            minBufferMs: 2500,
-            maxBufferMs: 3000, // default is 50 segundos, 3 seconds
-            bufferForPlaybackMs: 2500,
-            bufferForPlaybackAfterRebufferMs: 2500,
-          }}
-          onAudioBecomingNoisy={onAudioBecomingNoisy}
-          onLoad={() => setLoading(false)}
-          onLoadStart={() => setLoading(true)}
         />
       </>
     );

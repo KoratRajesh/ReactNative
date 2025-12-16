@@ -6,20 +6,20 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { ResizeMode, VideoRef } from 'react-native-video';
-import type { Props } from './types';
 import { dimensions, gradients } from '@foundation';
-import styles from './styles';
-import { useEffect, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
+import { VideoPlayer } from 'expo-video';
+import { useEffect, useRef } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
+import type { Props } from './types';
 
 const OVERLAY = [
   'rgba(0, 0, 0, 0)',
@@ -29,7 +29,7 @@ const OVERLAY = [
 ];
 
 const FUEScreen = ({ navigation }: Props) => {
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
@@ -72,8 +72,8 @@ const FUEScreen = ({ navigation }: Props) => {
           ref={videoRef}
           muted
           repeat
+          contentFit={'cover'}
           paused={false}
-          resizeMode={ResizeMode.COVER}
           source={require('@assets/videos/intro-vibing.mp4')}
           style={styles.videoView}
         />

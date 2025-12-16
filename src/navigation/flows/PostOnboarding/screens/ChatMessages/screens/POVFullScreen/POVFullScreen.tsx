@@ -1,5 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   ColoredText,
   CrossIcon,
@@ -12,6 +10,10 @@ import {
   TopNavIconButton,
   VideoContent,
 } from '@components';
+import { colors, dimensions, gradients } from '@foundation';
+import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, Pressable, StyleSheet } from 'react-native';
 import {
   HandlerStateChangeEvent,
@@ -19,22 +21,19 @@ import {
   LongPressGestureHandlerEventPayload,
   State,
 } from 'react-native-gesture-handler';
-import { colors, dimensions, gradients } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
-import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 
-import { Blurhash } from 'react-native-blurhash';
-import { CompatibleCategories } from './components';
+import Pagination from '@components/oasis/Carousel/Pagination';
 import FastImage from '@d11/react-native-fast-image';
 import { HeartDivider } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories/components';
-import { LinearGradient } from 'expo-linear-gradient';
-import Pagination from '@components/oasis/Carousel/Pagination';
-import { Props } from './types';
-import { ResizeMode } from 'react-native-video';
-import { View } from 'react-native';
 import { convertBase100ToHex } from '@utils';
-import { useReplyDetailsDispatcher } from '../../providers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { View } from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
 import { useSharedValue } from 'react-native-reanimated';
+import { useReplyDetailsDispatcher } from '../../providers';
+import { CompatibleCategories } from './components';
+import { Props } from './types';
 
 const screenWidth = Dimensions.get('window').width;
 const POVFullScreen = ({ navigation, route }: Props) => {
@@ -243,9 +242,9 @@ const POVFullScreen = ({ navigation, route }: Props) => {
             >
               <VideoContent
                 repeat
+                contentFit="contain"
                 muted={isMuted}
                 paused={index !== currentIndex || !play}
-                resizeMode={ResizeMode.CONTAIN}
                 source={{ uri: item.contentUrl }}
                 style={{
                   flex: 1,

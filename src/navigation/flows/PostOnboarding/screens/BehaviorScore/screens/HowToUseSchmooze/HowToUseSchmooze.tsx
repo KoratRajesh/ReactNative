@@ -1,5 +1,3 @@
-import { Props } from './types';
-import { View } from 'react-native';
 import {
   BackWithShaftIcon,
   OutlinedText,
@@ -9,21 +7,22 @@ import {
   TopNavIconButton,
   VideoContent,
 } from '@components';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
-import AnimatedLottieView from 'lottie-react-native';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { VideoPlayer } from 'expo-video';
+import AnimatedLottieView from 'lottie-react-native';
 import { useMemo, useRef, useState } from 'react';
-import { ResizeMode, VideoRef } from 'react-native-video';
-
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
+import { Props } from './types';
 const HowToUseSchmooze = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       matchWithGenders: data.matchWithGenders,
@@ -85,9 +84,9 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
           <View style={styles.videoWrap}>
             <VideoContent
               ref={videoRef}
+              contentFit="contain"
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoadStart={() => setLoading(true)}

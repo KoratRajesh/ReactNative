@@ -1,15 +1,15 @@
-import { VideoRef } from 'react-native-video';
-import { useRef, useState } from 'react';
-import { Pressable, View, Image } from 'react-native';
+import { AnimatedModal, RNVideo, Show, type RNVideoRef } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { AnimatedModal, type RNVideoRef, Show, RNVideo } from '@components';
 import { useMemeTaggingData } from '@hooks';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { VideoPlayer } from 'expo-video';
+import { useRef, useState } from 'react';
+import { Image, Pressable, View } from 'react-native';
 import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
 
 const TopMeme = () => {
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { data } = useMemeTaggingData({});

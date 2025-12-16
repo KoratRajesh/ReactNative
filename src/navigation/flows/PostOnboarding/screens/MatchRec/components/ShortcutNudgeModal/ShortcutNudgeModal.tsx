@@ -1,6 +1,3 @@
-import { View, Pressable } from 'react-native';
-import styles from './styles';
-import { Props } from './types';
 import {
   ComplimentStrokeIcon,
   PrimaryButton,
@@ -10,6 +7,9 @@ import {
   VideoContent,
 } from '@components';
 import { colors } from '@foundation';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const ShortcutNudgeModal = ({
   availableCompliment,
@@ -27,8 +27,8 @@ const ShortcutNudgeModal = ({
         <VideoContent
           muted
           repeat
+          contentFit="cover"
           paused={false}
-          resizeMode="cover"
           source={require('@assets/videos/shortcut/impress.mp4')}
           style={styles.impressVideo}
         />

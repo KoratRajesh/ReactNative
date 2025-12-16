@@ -1,19 +1,18 @@
-import { Pressable, View, ViewStyle, Linking, Dimensions } from 'react-native';
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { Dimensions, Linking, Pressable, View, ViewStyle } from 'react-native';
 
+import FastImage from '@d11/react-native-fast-image';
+import { useAppAssets } from '@hooks';
+import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MessagesPageHeader } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import CommunityBubble from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/CommunityChat/components/CommunityBubble/CommunityBubble';
+import { Media } from '@types';
+import { useCallback } from 'react';
+import { FlatList } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { Props } from './types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppAssets } from '@hooks';
-import FastImage from '@d11/react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
-import { ResizeMode, Video } from 'react-native-video';
-import { useCallback } from 'react';
-import { Media } from '@types';
-import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
-import CommunityBubble from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/CommunityChat/components/CommunityBubble/CommunityBubble';
-import { MessagesPageHeader } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_WIDTH = Dimensions.get('window').width - 40;
 
@@ -82,10 +81,8 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
             }
           >
             <View style={{}}>
-              <Video
-                muted
-                paused
-                resizeMode={ResizeMode.COVER}
+              <FastImage
+                resizeMode="cover"
                 source={{ uri: item.url }}
                 style={styles.messageMedia}
               />

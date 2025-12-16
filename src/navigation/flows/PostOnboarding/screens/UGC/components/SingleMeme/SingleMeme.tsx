@@ -1,8 +1,3 @@
-import { useCallback, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
-import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, VideoRef } from 'react-native-video';
-import FastImage from '@d11/react-native-fast-image';
 import {
   MuteIcon,
   NoAudioIcon,
@@ -11,15 +6,20 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useVideoPlayQuery } from '@hooks';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { VideoPlayer } from 'expo-video';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
-import { Props } from './types';
-import styles from './styles';
 import { Blurhash } from 'react-native-blurhash';
+import styles from './styles';
+import { Props } from './types';
 const SingleMeme = ({
   mediaType,
   contentBlurhash,
@@ -41,7 +41,7 @@ const SingleMeme = ({
   const [isMediaLoading, setIsMediaLoading] = useState(false);
   const [shouldPlay, setShouldPlay] = useState(true);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const convertUrl = url.includes('file://') ? url : url;
 
   const onReplayPress = () => {
@@ -108,9 +108,9 @@ const SingleMeme = ({
           <VideoContent
             ref={videoRef}
             repeat
+            contentFit={'contain'}
             muted={isMuted}
             paused={!playVideo}
-            resizeMode={ResizeMode.CONTAIN}
             source={{ uri: convertUrl }}
             style={styles.image}
             onLoad={() => setIsMediaLoading(false)}

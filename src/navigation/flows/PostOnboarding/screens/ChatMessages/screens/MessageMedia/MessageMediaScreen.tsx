@@ -1,4 +1,3 @@
-import { ResizeMode, Video, VideoRef } from 'react-native-video';
 import {
   CrossIcon,
   MuteIcon,
@@ -9,15 +8,16 @@ import {
   TopNavIconButton,
   UnMuteIcon,
 } from '@components';
-import { Platform, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useRef, useState } from 'react';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import type { Props } from './types';
-import styles from './styles';
 import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
+import type { Props } from './types';
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -39,17 +39,37 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
   console.log('media', media);
 
-  const videoRef = useRef<VideoRef>(null);
+  const player = useVideoPlayer(
+    isVideo ? { uri: media.url } : null,
+    (player) => {
+      if (player) {
+        player.loop = true;
+        player.muted = isMuted;
+        player.play();
+      }
+    }
+  );
 
-  const pauseVideo = async () => {
-    if (videoRef.current) {
-      videoRef.current?.pause();
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  useEffect(() => {
+    if (player) {
+      player.muted = isMuted;
+    }
+  }, [isMuted, player]);
+
+  const pauseVideo = () => {
+    if (player) {
+      player.pause();
       setIsPlaying(false);
     }
   };
+
   const playVideo = () => {
-    videoRef.current?.resume();
-    setIsPlaying(true);
+    if (player) {
+      player.play();
+      setIsPlaying(true);
+    }
   };
 
   const onPressIcon = () => {
@@ -59,8 +79,6 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       pauseVideo();
     }
   };
-
-  const [isPlaying, setIsPlaying] = useState(true);
 
   const touchY = useRef(0);
 
@@ -96,14 +114,10 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           }
         >
           <View />
-          <Video
-            ref={videoRef}
-            repeat
-            muted={isMuted}
-            paused={false}
-            progressUpdateInterval={16}
-            resizeMode={ResizeMode.CONTAIN}
-            source={{ uri: media.url }}
+          <VideoView
+            contentFit="contain"
+            nativeControls={false}
+            player={player}
             style={styles.image}
           />
         </Show>

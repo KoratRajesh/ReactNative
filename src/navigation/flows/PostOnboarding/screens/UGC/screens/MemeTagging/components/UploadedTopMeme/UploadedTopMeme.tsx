@@ -1,20 +1,20 @@
-import { VideoRef } from 'react-native-video';
-import { useRef, useState } from 'react';
-import { View, Image, Pressable, StyleSheet } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { AnimatedModal, RNVideo, RNVideoRef, Show } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { VideoPlayer } from 'expo-video';
+import { useRef, useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
+import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
 import { Props } from './types';
-import { Blurhash } from 'react-native-blurhash';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { MemeTaggingNavigationProp } from '../../types';
 
 const UploadedTopMeme = ({ imageUrl, contentBlurhash, mediaType }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const isVideo = mediaType === 'video';
   const isFocused = useIsFocused();
   const rnvideoRef = useRef<RNVideoRef>(null);
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const navigation = useNavigation<MemeTaggingNavigationProp>();
 
   const onPress = () => {
@@ -49,12 +49,10 @@ const UploadedTopMeme = ({ imageUrl, contentBlurhash, mediaType }: Props) => {
             <RNVideo
               ref={rnvideoRef}
               muted
-              pictureInPicture
               repeat
+              contentFit="cover"
               loaderSize="small"
               paused={!isFocused}
-              playInBackground={false}
-              resizeMode="cover"
               source={{ uri: imageUrl }}
               videoStyles={styles.topMeme}
             />

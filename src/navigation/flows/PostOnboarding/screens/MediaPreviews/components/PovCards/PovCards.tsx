@@ -14,6 +14,7 @@ import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { VideoPlayer } from 'expo-video';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -24,7 +25,6 @@ import {
   View,
 } from 'react-native';
 import { TabView } from 'react-native-tab-view';
-import { ResizeMode, VideoRef } from 'react-native-video';
 
 import FastImage from '@d11/react-native-fast-image';
 import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
@@ -67,7 +67,7 @@ const PovCards = memo(
     const [isPlaying, setIsPlaying] = useState(true);
     const [loading, setLoading] = useState(false);
     const playValueHolder = useMemo(() => new Animated.Value(0), []);
-    const videoRef = useRef<VideoRef>(null);
+    const videoRef = useRef<VideoPlayer>(null);
 
     const listToRender = useMemo(() => {
       const modifiedList = [...povDetails];
@@ -147,7 +147,7 @@ const PovCards = memo(
         useNativeDriver: true,
       }).start((res) => {
         if (res.finished) {
-          videoRef.current?.resume();
+          videoRef.current?.play();
         }
       });
     }, [playValueHolder]);
@@ -236,8 +236,8 @@ const PovCards = memo(
                       <VideoContent
                         ref={videoRef}
                         repeat
+                        contentFit={'contain'}
                         muted={isMuted}
-                        resizeMode={ResizeMode.CONTAIN}
                         source={{ uri: povItem.contentUrl }}
                         onLoad={onVideoLoad}
                         onLoadStart={onVideoLoadStart}

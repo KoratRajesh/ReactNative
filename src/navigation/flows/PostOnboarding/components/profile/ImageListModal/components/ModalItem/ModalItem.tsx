@@ -1,20 +1,20 @@
-import { useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
+import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, VideoRef } from 'react-native-video';
-import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
+import { useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { colors, dimensions } from '@foundation';
 
 import { useVideoPlayQuery } from '@hooks';
-import { QueryKeyGenerator } from '@utils';
 import type { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
-import styles from './styles';
-import { Blurhash } from 'react-native-blurhash';
+import { VideoPlayer } from 'expo-video';
 import { StyleSheet } from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
+import styles from './styles';
 import { Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -24,7 +24,7 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
 
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
 
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
   const queryClient = useQueryClient();
   const contentType = item.uri.slice(-4) === '.mp4' ? 'video' : 'image';
   const { data: isMuted } = useVideoPlayQuery({
@@ -112,9 +112,9 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
           <VideoContent
             ref={videoRef}
             repeat
+            contentFit={'contain'}
             muted={isMuted}
             paused={!shouldPlay}
-            resizeMode={ResizeMode.CONTAIN}
             source={{ uri: item.uri }}
             onLoad={() => setLoading(false)}
             onLoadStart={() => setLoading(true)}

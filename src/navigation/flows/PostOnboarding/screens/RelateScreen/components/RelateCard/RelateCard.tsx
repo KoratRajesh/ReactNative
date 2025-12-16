@@ -1,16 +1,15 @@
-import { Animated, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { Animated, Pressable, View } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
 import { Show, StyledText, VideoContent } from '@components';
+import { colors, dimensions } from '@foundation';
 
-import { Props } from './types';
-import styles from './styles';
-import AvatarList from '../AvatarList';
-import PlatformSection from '../PlatformSection';
 import { useState } from 'react';
 import { Blurhash } from 'react-native-blurhash';
-import { ResizeMode } from 'react-native-video';
+import AvatarList from '../AvatarList';
+import PlatformSection from '../PlatformSection';
+import styles from './styles';
+import { Props } from './types';
 
 const RelateCard = ({ memeInfo, onSharePress }: Props) => {
   const [shouldPlay, setShouldPlay] = useState(false);
@@ -53,8 +52,8 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
               </Animated.View>
               <VideoContent
                 repeat
+                contentFit="contain"
                 paused={!shouldPlay}
-                resizeMode={ResizeMode.CONTAIN}
                 source={{ uri: memeInfo.uri }}
                 style={styles.image}
               />

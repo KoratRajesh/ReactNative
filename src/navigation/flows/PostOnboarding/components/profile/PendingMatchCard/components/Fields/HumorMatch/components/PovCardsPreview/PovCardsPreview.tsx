@@ -1,13 +1,4 @@
 import {
-  Animated,
-  Dimensions,
-  Easing,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
-import type { Props } from './types';
-import {
   ArrowIcon,
   CrossIcon,
   MuteIcon,
@@ -18,25 +9,33 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-import Carousel from 'react-native-reanimated-carousel';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { useMemo, useRef, useState } from 'react';
-import { colors, dimensions } from '@foundation';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BothVibeGradientHeader from '../BothVibeGradientHeader';
-import { Blurhash } from 'react-native-blurhash';
 import FastImage from '@d11/react-native-fast-image';
-import { Image } from 'react-native';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { colors, dimensions } from '@foundation';
 import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
-import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, VideoRef } from 'react-native-video';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { VideoPlayer } from 'expo-video';
+import AnimatedLottieView from 'lottie-react-native';
+import { useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BothVibeGradientHeader from '../BothVibeGradientHeader';
+import styles from './styles';
+import type { Props } from './types';
 
 const BG_COLORS = ['#194649', '#13233B'];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -65,7 +64,7 @@ const PovCardsPreview = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const [loading, setLoading] = useState(false);
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
-  const videoRef = useRef<VideoRef>(null);
+  const videoRef = useRef<VideoPlayer>(null);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -204,11 +203,11 @@ const PovCardsPreview = ({
                     ref={videoRef}
                     repeat
                     muted={isMuted}
-                    resizeMode={ResizeMode.CONTAIN}
-                    // shouldPlay={currentIndex === index} //TODO:
-                    source={{ uri: povItem.contentUrl }}
                     onLoad={() => setLoading(false)}
                     onLoadStart={() => setLoading(true)}
+                    contentFit={'contain'}
+                    // shouldPlay={currentIndex === index} //TODO:
+                    source={{ uri: povItem.contentUrl }}
                   />
 
                   <AnimatedPressable

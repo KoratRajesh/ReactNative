@@ -1,19 +1,19 @@
-import { useRef, useState } from 'react';
-import { ResizeMode, Video } from 'react-native-video';
-import { Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import {
   BottomModal,
   BottomModalRef,
-  PlayIcon,
   PauseIcon,
+  PlayIcon,
   Show,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { colors } from '@foundation';
-import styles from './styles';
 import { useAppAssets } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import styles from './styles';
 
 const VideoModalSection = () => {
   const bottomModalRef = useRef<BottomModalRef>(null);
@@ -43,16 +43,30 @@ const VideoModalSection = () => {
             style={styles.playIcon}
           />
         </View>
-        <Video muted paused source={{ uri: syd_vid }} style={styles.video} />
+        <VideoView
+          contentFit="contain"
+          nativeControls={false}
+          style={styles.video}
+          player={useVideoPlayer({ uri: syd_vid }, (player) => {
+            player.muted = true;
+            player.pause();
+          })}
+        />
       </Pressable>
       <BottomModal ref={bottomModalRef}>
         <View style={styles.modalWrapper}>
-          <Video
-            muted={false}
-            paused={!isPlaying}
-            resizeMode={ResizeMode.COVER}
-            source={{ uri: syd_vid }}
+          <VideoView
+            contentFit="cover"
+            nativeControls={false}
             style={styles.modalVideo}
+            player={useVideoPlayer({ uri: syd_vid }, (player) => {
+              player.muted = false;
+              if (isPlaying) {
+                player.play();
+              } else {
+                player.pause();
+              }
+            })}
           />
           <Pressable style={styles.modalPlayIcon} onPress={togglePlay}>
             <Show

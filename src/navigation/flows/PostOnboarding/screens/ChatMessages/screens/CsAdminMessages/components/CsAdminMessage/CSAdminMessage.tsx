@@ -1,14 +1,14 @@
-import { View, Dimensions, Pressable, ViewStyle } from 'react-native';
-import { Props } from './types';
-import CommunityBubble from '../../../CommunityChat/components/CommunityBubble/CommunityBubble';
-import { useCallback, useMemo } from 'react';
 import { Show, StyledText } from '@components';
-import { ResizeMode, Video } from 'react-native-video';
 import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
-import { Media, CsNotifMedia, CsNotifMediaMessage } from '@types';
 import { useNavigation } from '@react-navigation/native';
+import { CsNotifMedia, CsNotifMediaMessage, Media } from '@types';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import { useCallback, useMemo } from 'react';
+import { Dimensions, Pressable, View, ViewStyle } from 'react-native';
+import CommunityBubble from '../../../CommunityChat/components/CommunityBubble/CommunityBubble';
 import { CsAdminNavProp } from '../../types';
+import styles from './styles';
+import { Props } from './types';
 
 const MAX_WIDTH = Dimensions.get('window').width - 40;
 
@@ -152,12 +152,14 @@ const MediaMessage = ({
         }
       >
         <View style={{}}>
-          <Video
-            muted
-            paused
-            resizeMode={ResizeMode.COVER}
-            source={{ uri: messageContent.url }}
+          <VideoView
+            contentFit="cover"
+            nativeControls={false}
             style={[styles.messageMedia, extraStyle]}
+            player={useVideoPlayer({ uri: messageContent.url }, (player) => {
+              player.muted = true;
+              player.pause();
+            })}
           />
           <View style={styles.playIconWrapper}>
             <FastImage

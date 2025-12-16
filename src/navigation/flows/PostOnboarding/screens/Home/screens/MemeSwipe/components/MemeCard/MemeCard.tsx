@@ -1,5 +1,3 @@
-import * as Haptics from 'expo-haptics';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import {
   ForwardIcon,
   MuteIcon,
@@ -9,33 +7,34 @@ import {
   UnMuteIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import {
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useSwipeableContent,
   useVideoPlayQuery,
 } from '@hooks';
+import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
+import FastImage from '@d11/react-native-fast-image';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import ReAnimated from 'react-native-reanimated';
+import { useCardOffset } from '../../providers';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
 import CardFrame from '../CardFrame';
-import FastImage from '@d11/react-native-fast-image';
 import MemeActionBar from '../MemeActionBar';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import ReAnimated from 'react-native-reanimated';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoRef } from 'react-native-video';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { styles } from './styles';
-import { useCardOffset } from '../../providers';
-import { useQueryClient } from '@providers';
+import type { Props } from './types';
 // import MemeReplayAction from '../MemeReplayAction';
-import MemeReactionsBar from '../MemeReactionsBar';
 import { Blurhash } from 'react-native-blurhash';
 import BookmarkPopupView from '../BookmarkPopupView';
+import MemeReactionsBar from '../MemeReactionsBar';
 
 const ANIMATION_CUTOFF = 10;
 
