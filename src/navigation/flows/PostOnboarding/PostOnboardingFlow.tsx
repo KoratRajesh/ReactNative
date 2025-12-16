@@ -965,7 +965,7 @@ const PostOnboardingFlow = () => {
 
   const showDropoffOfferTrigger = useCallback(
     async (interventionData: Intervention, type: 'normal' | 'd10') => {
-      const dropoffType = interventionData.subtype;
+      const dropoffType = interventionData.subtype?.toLowerCase();
       const flowName =
         type === 'd10'
           ? dropoffConfigD10[dropoffType].flow
@@ -1745,7 +1745,7 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
-        } else if (interventionData.type === 'PURCHASE_DROP_OFF_OFFER') {
+        } else if (interventionData.type === 'DROP_OFF_OFFER') {
           showDropoffOfferTrigger(interventionData, 'normal');
           consumeCurrentIntervention();
         } else if (interventionData.type === 'D10_DROP_OFF_OFFER') {
