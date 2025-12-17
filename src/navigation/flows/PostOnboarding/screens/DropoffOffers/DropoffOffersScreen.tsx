@@ -816,15 +816,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
               <View style={styles.unlockAnimationWrap}>
                 <AnimatedLottieView
                   ref={introLottieRef}
-                  key={
-                    Platform.OS === 'ios'
-                      ? Date.now() + Math.random()
-                      : undefined
-                  }
                   autoPlay={false}
                   cacheComposition={false}
                   loop={false}
-                  renderMode={Platform.OS === 'ios' ? 'SOFTWARE' : 'AUTOMATIC'}
                   source={{ uri: heroLottie }}
                   speed={1.2}
                   style={[
@@ -886,9 +880,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             />
             <AnimatedLottieView
               ref={surpriseRef}
-              key={
-                Platform.OS === 'ios' ? Date.now() + Math.random() : undefined
-              }
+              // key={
+              //   Platform.OS === 'ios' ? Date.now() + Math.random() : undefined
+              // }
               autoPlay={false}
               cacheComposition={false}
               loop={false}
