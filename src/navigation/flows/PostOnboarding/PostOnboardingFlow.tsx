@@ -6,6 +6,7 @@ import {
   MetFeedbackSheet,
   NotMetSheet,
   PauseAccountSheet,
+  WebViewScreen,
   WeMetGuideSheet,
   WeMetQuestionSheet,
 } from '../Common';
@@ -463,6 +464,10 @@ const screenConfig = [
   {
     name: 'AISchmoozedYouSearchHistory',
     component: SearchHistoryScreen,
+  },
+  {
+    name: 'WebView',
+    component: WebViewScreen,
   },
 ] as const;
 
@@ -1652,7 +1657,11 @@ const PostOnboardingFlow = () => {
             );
           }
           consumeCurrentIntervention();
-        } else if (interventionData.type === 'SHORTCUT_DROP_OFF_OFFER') {
+        } else if (
+          interventionData.type === 'DROP_OFF_OFFER' &&
+          interventionData.subtype === 'SHORTCUT_PROFILE'
+        ) {
+          console.log('interventionData', interventionData);
           shortcutDropOoffOffer(interventionData);
           consumeCurrentIntervention();
         } else if (

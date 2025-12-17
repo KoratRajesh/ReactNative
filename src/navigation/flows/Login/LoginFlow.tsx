@@ -10,6 +10,7 @@ import { LoginFlowStackParamList } from './types';
 import { OTPConfirmationProvider } from './providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../navigatorOptions';
+import { WebViewScreen } from '../Common';
 
 const LoginFlowStack = createNativeStackNavigator<LoginFlowStackParamList>();
 
@@ -34,6 +35,7 @@ const LoginFlow = () => {
           component={PhoneNumberScreen}
           name="PhoneNumber"
         />
+        <LoginFlowStack.Screen component={WebViewScreen} name="WebView" />
       </LoginFlowStack.Navigator>
     </OTPConfirmationProvider>
   );

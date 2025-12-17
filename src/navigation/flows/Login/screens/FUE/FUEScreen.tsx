@@ -1,5 +1,4 @@
 import {
-  LinkText,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
@@ -65,6 +64,20 @@ const FUEScreen = ({ navigation }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const onTermsPress = () => {
+    navigation.navigate('WebView', {
+      url: 'https://terms-of-use.schmooze.tech/',
+      showBackButton: true,
+    });
+  };
+
+  const onPrivacyPress = () => {
+    navigation.navigate('WebView', {
+      url: 'https://privacy-policy.schmooze.tech',
+      showBackButton: true,
+    });
+  };
+
   return (
     <ScreenFrame colors={gradients.primaryBlack} screenName="Landing Page">
       <View style={styles.wrapper}>
@@ -125,21 +138,21 @@ const FUEScreen = ({ navigation }: Props) => {
         <PrimaryButton label="Get Started" onPress={onContinue} />
         <StyledText style={styles.tncTitle} variant="b2-m">
           By clicking you accept our{' '}
-          <LinkText
+          <StyledText
             style={styles.underlineText}
-            url={'https://terms-of-use.schmooze.tech/'}
             variant="b2-m"
+            onPress={onTermsPress}
           >
             Terms
-          </LinkText>
+          </StyledText>
           {` & `}
-          <LinkText
+          <StyledText
             style={styles.underlineText}
-            url={'https://privacy-policy.schmooze.tech'}
             variant="b2-m"
+            onPress={onPrivacyPress}
           >
             Privacy policy
-          </LinkText>
+          </StyledText>
         </StyledText>
       </View>
     </ScreenFrame>
