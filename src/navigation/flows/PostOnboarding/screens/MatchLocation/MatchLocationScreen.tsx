@@ -74,6 +74,7 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(dimensions[12], top),
+    paddingBottom: bottom,
   };
 
   const navigateToPrevScreen = () => {

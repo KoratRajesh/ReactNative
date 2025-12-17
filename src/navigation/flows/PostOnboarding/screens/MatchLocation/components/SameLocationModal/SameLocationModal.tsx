@@ -1,13 +1,13 @@
-import { View, Animated, Pressable, Platform } from 'react-native';
-import { useEffect, useRef } from 'react';
-import * as Haptics from 'expo-haptics';
+import { HighlightedText, PrimaryButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useBehaviourScore, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Props } from './types';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef } from 'react';
+import { Animated, Platform, Pressable, View } from 'react-native';
 import styles from './styles';
-import { HighlightedText, PrimaryButton, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
 
 const duration = 600;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -31,13 +31,6 @@ const SameLocationModal = ({ onClose }: Props) => {
       useNativeDriver: true,
     }).start();
   }, [fadeAnim]);
-
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.IntroProfileRating,
-      eventName: 'landing page appeared',
-    });
-  }, []);
 
   useEffect(() => {
     const timeout = setTimeout(() => {

@@ -41,13 +41,6 @@ const TravelPassIntroModal = ({ onClose, onPressMatchLocation }: Props) => {
   }, [fadeAnim]);
 
   useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.IntroProfileRating,
-      eventName: 'landing page appeared',
-    });
-  }, []);
-
-  useEffect(() => {
     const timeout = setTimeout(() => {
       const todayDate = new Date().toISOString().split('T')[0];
       initMutate({

@@ -49,6 +49,7 @@ import {
   ReportPostBottomSheet,
 } from './components';
 
+import FastImage from '@d11/react-native-fast-image';
 import { dimensions } from '@foundation';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
@@ -65,14 +66,13 @@ import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipes
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import BookmarkPopupView from './components/BookmarkPopupView';
 import { useOfferinterventionHandler } from './hooks';
 import { MemeShareSheetProvider } from './providers';
 import styles from './styles';
 import { NavigationProp } from './types';
-import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
-import FastImage from '@d11/react-native-fast-image';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -1096,7 +1096,6 @@ const MemeSwipeScreen = () => {
         <CurrentLocationModal
           locationData={locationData}
           onDismiss={() => {
-            setShowTwoXMemeModal(false);
             processNextIntervention();
             setShowCurrentLocationModal(false);
           }}

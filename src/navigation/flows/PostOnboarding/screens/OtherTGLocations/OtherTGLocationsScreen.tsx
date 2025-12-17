@@ -220,18 +220,6 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
             )}
           </Pressable>
           <View style={_styles.travelPassTextWrap}>
-            {/* <StyledText
-              variant={!isHaveTravelPass ? 'b1' : 'b-ultra'}
-              style={{
-                color: colors.background.tidalGreen,
-                letterSpacing: !isHaveTravelPass ? 2 : undefined,
-              }}
-            >
-              {!isHaveTravelPass
-                ? 'INTRODUCING TRAVEL PASS'
-                : 'Travel Pass activated'}
-            </StyledText> */}
-
             <StyledText style={{ color: colors.common.white }}>
               {!isHaveTravelPass
                 ? 'Want to match with people from your previous location - '

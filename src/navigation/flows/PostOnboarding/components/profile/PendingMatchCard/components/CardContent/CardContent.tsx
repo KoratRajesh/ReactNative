@@ -229,8 +229,7 @@ const CardContent = ({
     markNudgeShown,
   ]);
 
-  const onTryTravelPass = () => {
-    console.log('onTryTravelPass');
+  const onTryTravelPass = useCallback(() => {
     navigation.navigate('Monetization', {
       screen: 'TravelPassScreen',
       params: {
@@ -238,7 +237,7 @@ const CardContent = ({
         source: 'Travel Pass',
       },
     });
-  };
+  }, [navigation]);
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {

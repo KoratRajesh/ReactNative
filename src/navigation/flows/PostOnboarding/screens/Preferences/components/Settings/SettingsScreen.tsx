@@ -225,7 +225,6 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             onClose={onTapCloseIntro}
             onPressMatchLocation={onPressMatchLocation}
           />
-          {/* <TravelPassExpiredModal onClose={onTapCloseIntro} /> */}
         </Modal>
       </BottomSheetProvider>
     );
