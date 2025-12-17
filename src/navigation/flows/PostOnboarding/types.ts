@@ -289,6 +289,10 @@ type PostOnboardingFlowStackParamList = {
     onSearchWithHistory: (history: string) => void;
     onDeleteHistory: (history: string) => void;
   };
+  WebView: {
+    url: string;
+    showBackButton?: boolean;
+  };
 };
 
 type ChatroomInterventionData = {
