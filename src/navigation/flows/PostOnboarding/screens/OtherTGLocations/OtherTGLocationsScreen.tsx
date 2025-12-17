@@ -68,23 +68,27 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.LocationOtherCityScreen,
     });
     const { latitude, longitude } = await LocationManager.getCoordinates();
-    updateLocation({
-      match_city: route.params.userRegion?.currentCity,
-      match_location_lat: latitude,
-      match_location_lon: longitude,
-    });
+    if (isHaveTravelPass) {
+      updateLocation({
+        match_city: route.params.userRegion?.currentCity,
+        match_location_lat: latitude,
+        match_location_lon: longitude,
+      });
+    } else {
+      const { data } = await refetchUserData();
+      EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
+        message: 'Your current match location is ',
+        matchCity: data?.matchCity,
+      });
+    }
     navigation.popToTop();
-    // const updatedData = await queryClient.fetchQuery({
-    //   queryKey: QueryKeyGenerator.SelfUser(),
-    //   queryFn: async () => {
-    //     const { getUserProfile } = await import('@api');
-    //     if (!authToken) {
-    //       throw new Error('User not authenticated!');
-    //     }
-    //     return await getUserProfile({ authToken });
-    //   },
-    // });
-  }, [navigation, route.params.userRegion?.currentCity, updateLocation]);
+  }, [
+    isHaveTravelPass,
+    navigation,
+    refetchUserData,
+    route.params.userRegion?.currentCity,
+    updateLocation,
+  ]);
 
   return (
     <ScreenFrame>
