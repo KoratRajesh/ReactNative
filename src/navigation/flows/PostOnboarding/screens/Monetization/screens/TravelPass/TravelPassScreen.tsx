@@ -371,7 +371,6 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const isDataTransformed = useRef(false);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
   useEffect(() => {}, [selectedPlans]);
-
   useEffect(() => {
     if (purchaseProducts) {
       const { selectedPlanIds } = getSelectedPlanIdsForFlow([
@@ -523,9 +522,10 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
             <View style={styles.innerWrapper}>
               <View style={{ paddingHorizontal: 20 }}>
-                {/* <StyledText variant="h4">
-                  {templateDetails?.otherMeta?.itemSelectorText ?? ''}
-                </StyledText> */}
+                <StyledText variant="h4">
+                  {purchaseProducts?.templateDetails?.otherMeta
+                    ?.itemSelectorText ?? ''}
+                </StyledText>
               </View>
               <ScrollView
                 bounces
