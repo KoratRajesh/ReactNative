@@ -1,31 +1,31 @@
 import {
-  ActivateBoostModal,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '@navigation/flows/PostOnboarding/screens/ProfileBoost';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Modal, StyleSheet, View } from 'react-native';
-import {
-  PrimaryButton,
   OutlinedText,
+  PrimaryButton,
   ProfileBoostIcon,
   StyledText,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '@navigation/flows/PostOnboarding/screens/ProfileBoost';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Modal, StyleSheet, View } from 'react-native';
 
-import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { useNavigation } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationProp } from '../../../MemeSwipe/types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { PurchasableGroupTypes } from '@types';
-import { useNavigation } from '@react-navigation/native';
+import CardFrame from '../CardFrame';
 
 const BoostIntroCard = ({ isFirstCard }: Props) => {
   const { data: photoUrl } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0].photoUrl,
+    select: (data) => data.userMedia[0]?.photoUrl,
   });
   const { data: availableItems } = useFetchAvailableItems({});
   const boostProfileAvailable =

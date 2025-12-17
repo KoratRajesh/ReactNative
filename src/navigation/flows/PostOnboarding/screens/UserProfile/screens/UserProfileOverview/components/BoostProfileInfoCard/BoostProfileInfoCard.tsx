@@ -1,12 +1,12 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { ClockIcon, PrimaryButton, Show, StyledText } from '@components';
-import { useEffect, useState } from 'react';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect, useState } from 'react';
 
-import { BlurView } from 'expo-blur';
 import FastImage from '@d11/react-native-fast-image';
-import { Pressable } from 'react-native';
 import { colors } from '@foundation';
+import { BlurView } from 'expo-blur';
+import { Pressable } from 'react-native';
 import styles from './styles';
 
 const BoostProfileInfoCard = ({
@@ -18,7 +18,7 @@ const BoostProfileInfoCard = ({
 }) => {
   const { data: profileBoostData } = useProfileBoostQuery({});
   const { data: profilePhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0].photoUrl,
+    select: (data) => data.userMedia[0]?.photoUrl,
   });
   const isProfileBoostActive = profileBoostData
     ? profileBoostData.profileBoostEndTs > Date.now()

@@ -1,8 +1,3 @@
-import { AppState, View } from 'react-native';
-import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
-import styles from './styles';
-import { useAuth, useUserDetailsQuery } from '@hooks';
-import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowIcon,
   BaseButton,
@@ -10,13 +5,17 @@ import {
   StyledText,
   TextButton,
 } from '@components';
-import { useNavigation } from '@react-navigation/native';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
-import { Props } from './types';
+import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { Logger } from '@utils';
+import { useAuth, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { openNotificationSettings } from '@utils';
+import { useNavigation } from '@react-navigation/native';
+import { Logger, openNotificationSettings } from '@utils';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState, View } from 'react-native';
+import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
+import styles from './styles';
+import { Props } from './types';
 
 const underReviewStates = [
   'UNDER_REVIEW',
@@ -30,7 +29,7 @@ const VerificationModal = ({ onClose }: Props) => {
   const { data } = useUserDetailsQuery({});
   const profilePhoto = useMemo(() => {
     if (!data) return '';
-    return data.userMedia[0].photoUrl;
+    return data.userMedia[0]?.photoUrl;
   }, [data]);
 
   const modalData: {

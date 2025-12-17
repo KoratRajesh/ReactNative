@@ -1,14 +1,14 @@
-import { Pressable, View } from 'react-native';
-import styles from './styles';
 import { ArrowIcon, Divider, Show, StyledText, TextButton } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
-import React, { useEffect, useMemo, useRef } from 'react';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
-import FastImage from '@d11/react-native-fast-image';
-import { Props } from './types';
 import { EditProfileSectionEnum } from '@navigation/flows/PostOnboarding/screens/UserProfile/types';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
+import styles from './styles';
+import { Props } from './types';
 const initialData = {
   photos: {
     maxCount: 5,
@@ -92,7 +92,7 @@ const EditProfileCard = ({ navigateToEditProfile }: Props) => {
               source={{
                 uri:
                   (profile && profile.userMedia.length > 0
-                    ? profile.userMedia[0].photoUrl
+                    ? profile.userMedia[0]?.photoUrl
                     : '') ?? '',
               }}
             />

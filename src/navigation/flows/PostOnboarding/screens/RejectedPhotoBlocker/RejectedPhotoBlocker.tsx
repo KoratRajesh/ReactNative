@@ -1,5 +1,3 @@
-import { Alert, Pressable, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ForwardIcon,
   PrimaryButton,
@@ -15,14 +13,16 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useRef } from 'react';
+import { Alert, Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import { UserProfile } from '@types';
-import styles from './styles';
 import { useQueryClient } from '@providers';
+import { UserProfile } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import styles from './styles';
+import { Props } from './types';
 
 const photoGuideLines = {
   heading: ':no_entry_sign: Avoid photos like these',
@@ -157,7 +157,7 @@ Props) => {
           <View style={styles.cardWrapper}>
             <FastImage
               source={{
-                uri: user?.userMedia[0].photoUrl ?? '',
+                uri: user?.userMedia[0]?.photoUrl ?? '',
               }}
               style={{
                 borderRadius: borderRadii['full'],
@@ -305,7 +305,7 @@ Props) => {
         <View style={styles.cardWrapper}>
           <FastImage
             source={{
-              uri: user?.userMedia[0].photoUrl ?? '',
+              uri: user?.userMedia[0]?.photoUrl ?? '',
             }}
             style={{
               borderRadius: borderRadii['full'],

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { getAge } from '@utils';
 import { Show } from '@components';
 import { ComplimentCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components';
+import { getAge } from '@utils';
 
 import styles from './styles';
 import { Props } from './types';
@@ -32,7 +32,7 @@ const FirstComplimentModal = ({
           isSuperLiked={false}
           variant={'blue'}
           mediaDetails={{
-            url: otherUserProfile?.userMedia[0].photoUrl ?? '',
+            url: otherUserProfile?.userMedia[0]?.photoUrl ?? '',
             blurHash: otherUserProfile?.userMedia[0].contentBlurhash ?? '',
           }}
           showUGCBadge={

@@ -311,7 +311,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       });
       setMatchFeedbackNudge({
         name: currentMatch?.otherUserProfile.firstName ?? '',
-        photoUrl: currentMatch?.otherUserProfile.userMedia[0].photoUrl ?? '',
+        photoUrl: currentMatch?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
         userId: currentMatch?.otherUserProfile.userId ?? -1,
         itsSchmooze: type !== 'snooze',
       });
@@ -646,7 +646,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             matchName={currentMatch?.otherUserProfile.firstName ?? ''}
             ugcData={currentMatch?.otherUserProfile.ugcUserData}
             imageSource={
-              currentMatch?.otherUserProfile.userMedia[0].photoUrl ?? ''
+              currentMatch?.otherUserProfile.userMedia[0]?.photoUrl ?? ''
             }
             {...props}
           />

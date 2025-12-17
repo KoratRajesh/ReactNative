@@ -1,16 +1,16 @@
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import { Reaction } from '@types';
 import { updateReactionForCommunityMessage } from '@api';
-import { useAuth } from '../auth';
-import { useQueryClient } from '@providers';
 import { useUserDetailsQuery } from '@hooks/userDetails';
+import { useQueryClient } from '@providers';
+import { Reaction } from '@types';
+import { useAuth } from '../auth';
 
 type UpdateReaction = typeof updateReactionForCommunityMessage;
 type ApiParams = Parameters<UpdateReaction>[0];
@@ -32,7 +32,7 @@ const useUpdateCommunityReactionMutation = ({
   const queryClient = useQueryClient();
   const { data: senderMeta } = useUserDetailsQuery({
     select: (data) => ({
-      profilePhotoUrl: data.userMedia[0].photoUrl,
+      profilePhotoUrl: data.userMedia[0]?.photoUrl,
       handleName: data.communityHandleName ?? '',
     }),
   });

@@ -1,18 +1,9 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, View, StyleSheet, TouchableOpacity } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
+import { useCallback, useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { borderWidths, colors } from '@foundation';
-import { UserMedia } from '@types';
-import {
-  useAiProfileFeatureStatus,
-  useAppAssets,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   PlusIcon,
   Show,
@@ -20,25 +11,31 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { borderWidths, colors } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { UserMedia } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { areObjectsEqual } from '@utils';
 
 import { styles } from './styles';
 
+import { Positions } from '@components/shared/SortableList/config';
+import { MainPhotoTag } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import AnimatedLottieView from 'lottie-react-native';
+import Svg, { Path } from 'react-native-svg';
 import type {
   EditButtonProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
 } from './types';
-import { Positions } from '@components/shared/SortableList/config';
-import {
-  MainPhotoTag,
-  // PhotoPlaceHolder,
-} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import Svg, { Path } from 'react-native-svg';
-import AnimatedLottieView from 'lottie-react-native';
 
 const UserMediaGrid = ({
   selectedPhotos,
@@ -119,7 +116,7 @@ const UserMediaGrid = ({
         firstImage?.humanFaceReviewState === 'REJECTED'
       ) {
         positions.value = initialPositionRef.current;
-        presentUnclearPhotoSheet(firstImage.photoUrl, 'non-human');
+        presentUnclearPhotoSheet(firstImage?.photoUrl, 'non-human');
         return;
       }
 
@@ -129,7 +126,7 @@ const UserMediaGrid = ({
           firstImage?.verificationState === 'REJECTED__FACE_NOT_MATCH')
       ) {
         positions.value = initialPositionRef.current;
-        presentUnclearPhotoSheet(firstImage.photoUrl, 'verification');
+        presentUnclearPhotoSheet(firstImage?.photoUrl, 'verification');
         return;
       }
 

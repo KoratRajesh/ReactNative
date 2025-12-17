@@ -1,11 +1,11 @@
-import { Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { Show, StyledText } from '@components';
-import ProgressRing from '../ProgressRing';
+import FastImage from '@d11/react-native-fast-image';
+import { dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
+import { Pressable, View } from 'react-native';
+import ProgressRing from '../ProgressRing';
 import styles from './styles';
-import { dimensions } from '@foundation';
 import type { NameAgeLabelProps, Props } from './types';
 
 const Avatar = ({
@@ -31,7 +31,7 @@ const Avatar = ({
             source={{
               uri:
                 (data && data.userMedia.length > 0
-                  ? data.userMedia[0].photoUrl
+                  ? data.userMedia[0]?.photoUrl
                   : '') ?? '',
             }}
           />

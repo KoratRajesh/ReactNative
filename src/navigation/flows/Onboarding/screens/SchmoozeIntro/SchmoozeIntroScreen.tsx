@@ -1,17 +1,17 @@
-import { Dimensions, Animated as RNAnimated, View } from 'react-native';
 import { ScreenFrame, StyledText } from '@components';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSendFacebookEventMutation, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, Animated as RNAnimated, View } from 'react-native';
 
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AnalyticsManager } from '@managers';
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { AnalyticsManager } from '@managers';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { Gender } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 import { ProgressRing } from './components';
-import { Props } from './types';
 import styles from './styles';
+import { Props } from './types';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/women-intro.json'),
@@ -48,7 +48,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const [count, setCount] = useState(0);
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
-      firstImage: data.userMedia[0].photoUrl,
+      firstImage: data.userMedia[0]?.photoUrl,
       matchWithGenders: data.matchWithGenders,
       gender: data.gender,
     }),
