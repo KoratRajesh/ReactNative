@@ -13,4 +13,8 @@ export type LoginFlowStackParamList = {
     providerMeta: string;
     onSelectUser: (userLoginMethod: string) => void;
   };
+  WebView: {
+    url: string;
+    showBackButton?: boolean;
+  };
 };

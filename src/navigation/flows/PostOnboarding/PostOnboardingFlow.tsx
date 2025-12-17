@@ -6,6 +6,7 @@ import {
   MetFeedbackSheet,
   NotMetSheet,
   PauseAccountSheet,
+  WebViewScreen,
   WeMetGuideSheet,
   WeMetQuestionSheet,
 } from '../Common';
@@ -463,6 +464,10 @@ const screenConfig = [
   {
     name: 'AISchmoozedYouSearchHistory',
     component: SearchHistoryScreen,
+  },
+  {
+    name: 'WebView',
+    component: WebViewScreen,
   },
 ] as const;
 
