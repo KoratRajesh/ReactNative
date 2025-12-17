@@ -1,11 +1,10 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
+import Constants from 'expo-constants';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
+import { useQueryClient } from '@providers';
 import { useSignInStatus } from '@hooks';
-import { MatchProfile } from '@api/v3/matches/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -19,7 +18,7 @@ type QueryData = {
   profileVisitSet: Set<{ userId: number; didTakeAction: boolean }>;
   hasUserDismissedReactionNudge: boolean;
   viewedProfileIds: Set<number>;
-  recentMatches: MatchProfile[];
+  recentMatches: SyMiniViewProfile[];
   isGoingToReactToMatch: boolean;
   currentSyGrid: Set<number>;
 };

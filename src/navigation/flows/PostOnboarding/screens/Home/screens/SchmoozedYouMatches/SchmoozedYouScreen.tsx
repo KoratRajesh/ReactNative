@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -11,44 +12,6 @@ import {
   TopNavIconButton,
   Triangle,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import {
-  SchmoozedYouCacheData,
-  SchmoozedYouFilterFieldFlags,
-  SchmoozedYouMatchesV2QueryData,
-  useFetchInitData,
-  useFetchSyBucketData,
-  useInitDataMutation,
-  useMatchFeedbackNudge,
-  useSchmoozedYouCache,
-  useSchmoozedYouMatchesV2,
-  useShouldShowMatchFeedback,
-  useToPokeProfiles,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import AnimatedLottieView from 'lottie-react-native';
-import React, {
-  JSX,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 import {
   EmptyDatingGoals,
   EmptyFilterData,
@@ -62,28 +25,66 @@ import {
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
 } from './components';
-import { PokedYou, ToPoke } from './components/PokeSection';
-import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import {
   IncognitoModalProvider,
   IncognitoModalSetterContext,
   IncognitoModalValueContext,
 } from './providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { PokedYou, ToPoke } from './components/PokeSection';
+import React, {
+  JSX,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  SchmoozedYouCacheData,
+  SchmoozedYouFilterFieldFlags,
+  SchmoozedYouMatchesV2QueryData,
+  useFetchInitData,
+  useFetchSyBucketData,
+  useGetProfileFullData,
+  useInitDataMutation,
+  useMatchFeedbackNudge,
+  useSchmoozedYouCache,
+  useSchmoozedYouMatchesV2,
+  useShouldShowMatchFeedback,
+  useToPokeProfiles,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 
-import { MatchProfile } from '@api/v3/matches/types';
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { HeaderProfileButton } from '../../components';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
+import { MatchProfile } from '@api/v3/matches/types';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import { HeaderProfileButton } from '../../components';
-import styles from './styles';
 import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -112,6 +113,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const { toggleFilter } = useFetchSyBucketData();
   const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const { data: fullViewData } = useGetProfileFullData();
+
+  console.log('fullViewData', fullViewData);
   const isTapExploreNow = useRef(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
@@ -420,35 +424,35 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           filter.key ===
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchesTab,
-        eventName: 'Match card',
-        properties: {
-          index_of_match: index,
-          screen: 'SchmoozedYou',
-          other_user_id: item.otherUserProfile.userId,
-          action,
-          tag_name: isRecentMatch
-            ? 'new_match'
-            : item.otherUserProfile.activityStatus ?? undefined,
-          profile_verified: item.otherUserProfile.isProfileVerified,
-          premium_interaction: item.matchUserActions.isSuperliked
-            ? 'superliked'
-            : item.matchUserActions.compliments.length > 0
-            ? 'complimented'
-            : item.matchUserActions.pokeNote
-            ? 'poked'
-            : undefined,
-          prompt_count: item.otherUserProfile.bioPromptResponses.length,
-          photo_count: item.otherUserProfile.userMedia.length,
-          profile_completition:
-            item.otherUserProfile.profileCompletionPercentage,
-          filter: mixpanelKey,
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchesTab,
+      //   eventName: 'Match card',
+      //   properties: {
+      //     index_of_match: index,
+      //     screen: 'SchmoozedYou',
+      //     other_user_id: item.otherUserProfile.userId,
+      //     action,
+      //     tag_name: isRecentMatch
+      //       ? 'new_match'
+      //       : item.otherUserProfile.activityStatus ?? undefined,
+      //     profile_verified: item.otherUserProfile.isProfileVerified,
+      //     premium_interaction: item.matchUserActions.isSuperliked
+      //       ? 'superliked'
+      //       : item.matchUserActions.compliments.length > 0
+      //       ? 'complimented'
+      //       : item.matchUserActions.pokeNote
+      //       ? 'poked'
+      //       : undefined,
+      //     prompt_count: item.otherUserProfile.bioPromptResponses.length,
+      //     photo_count: item.otherUserProfile.userMedia.length,
+      //     profile_completition:
+      //       item.otherUserProfile.profileCompletionPercentage,
+      //     filter: mixpanelKey,
 
-          is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
-          action_on_match: action,
-        },
-      });
+      //     is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
+      //     action_on_match: action,
+      //   },
+      // });
       isGoingToReactToMatchRef.current = true;
       navigation.navigate('ReactToMatch', {
         item,
@@ -459,11 +463,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const hasCrushMatches = useMemo(() => {
-    if (!syGrid) return false;
-    return syGrid.some((section) =>
-      section.data.some((match) => !!match.inviteYourCrushDetails)
-    );
-  }, [syGrid]);
+    return false;
+  }, []);
 
   const renderSection = useCallback(
     ({ section, index }) => {

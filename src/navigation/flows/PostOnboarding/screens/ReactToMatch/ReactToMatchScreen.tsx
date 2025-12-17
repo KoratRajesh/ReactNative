@@ -1,6 +1,14 @@
 import * as Haptics from 'expo-haptics';
 
 import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -8,6 +16,12 @@ import {
   CenterModalRef,
   ScreenFrame,
 } from '@components';
+import { Header, MatchSuccessModal } from './components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
@@ -15,51 +29,49 @@ import {
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
+  useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useReactToMatchMutation,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
-import { Header, MatchSuccessModal } from './components';
 
-import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
 import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
-import { ReportProfileSheets } from '@navigation/flows/Common';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchReaction } from '@types';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
 import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
-import { useQueryClient } from '@providers';
-import { useFocusEffect } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { MatchReaction } from '@types';
+import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ReportProfileSheets } from '@navigation/flows/Common';
 import Toast from 'react-native-toast-message';
-import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { colors } from '@foundation';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import styles from './styles';
-import type { Props } from './types';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { useFocusEffect } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch, item: currentMatch, from = '' } = route.params;
+  const { indexOfMatch, from = '' } = route.params;
   const isFromShortcut = from === 'shortcut';
+  let { item: currentMatch } = route.params;
+  const { data: fullViewData } = useGetProfileFullData();
+
+  currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
+
   const isFromAiSearch = from === 'aiSearch';
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -170,7 +182,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     if (actionRef.current === 'snooze') {
       const nextMatch = calculateNextMatch(
         indexOfMatch,
-        currentMatch.otherUserProfile.userId
+        currentMatch?.otherUserProfile?.userId
       );
 
       if (!nextMatch) {
@@ -191,7 +203,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, [
     calculateNextMatch,
     indexOfMatch,
-    currentMatch.otherUserProfile.userId,
+    currentMatch?.otherUserProfile?.userId,
     navigation,
     navigateToPrevScreen,
   ]);
@@ -617,6 +629,23 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       findShortcutProfileIndex();
     }
   }, [findShortcutProfileIndex, isFromShortcut]);
+
+  if (!currentMatch) {
+    return (
+      <ScreenFrame>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.common.transparent,
+          }}
+        >
+          <ActivityIndicator color={colors.common.black} size="large" />
+        </View>
+      </ScreenFrame>
+    );
+  }
 
   return (
     <BottomSheetProvider>

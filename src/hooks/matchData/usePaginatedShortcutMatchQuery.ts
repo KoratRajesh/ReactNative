@@ -4,10 +4,11 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { useAuth, useSignInStatus } from '../auth';
 
 import { getShortcutPendingMatches } from '@api';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useAuth, useSignInStatus } from '../auth';
+import useSchmoozedYouDataHandler from './useSchmoozedYouDataHandler';
 
 type APIResponse = Awaited<ReturnType<typeof getShortcutPendingMatches>>;
 export type ShortcutProfilesQueryData = {
@@ -18,7 +19,7 @@ export type ShortcutProfilesQueryData = {
 const usePaginatedShortcutMatchQuery = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-
+  const { addProfilesToCache } = useSchmoozedYouDataHandler();
   const limit = 50;
   if (!authToken) {
     throw new Error('User not authenticated!');
@@ -32,6 +33,7 @@ const usePaginatedShortcutMatchQuery = () => {
         offset: pageParam ?? undefined,
         limit: limit,
       });
+      addProfilesToCache(response.pendingMatchList);
       return response;
     },
     getNextPageParam: (lastPage, allPages) => {

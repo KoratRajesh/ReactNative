@@ -253,6 +253,7 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   DeeplinkInfo: () => ['deeplink', 'info'],
+  ProfileFullData: () => ['profile', 'full', 'data'],
 } as const;
 
 export default QueryKeyGenerator;
