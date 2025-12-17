@@ -28,6 +28,7 @@ export interface GetPendingMatchAPIResponse {
     pending_matches: MatchRaw[];
     schmoozed_you_matches: MatchRaw[];
     match_equation?: number[];
+    show_travel_pass_card?: boolean;
   };
 }
 export interface GetTwoXMemePendingMatchAPIResponse {

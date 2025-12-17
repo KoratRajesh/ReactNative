@@ -612,7 +612,8 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
-
+  const { data: pendingMatchData } = usePendingMatches();
+  const memeExaustCardInsertedRef = useRef<boolean>(false);
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({
       title: '',
@@ -917,6 +918,15 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
+  useEffect(() => {
+    if (
+      !memeExaustCardInsertedRef.current &&
+      pendingMatchData?.showTravelPassCard
+    ) {
+      memeExaustCardInsertedRef.current = true;
+      addExpandMatchFilterCard();
+    }
+  }, [addExpandMatchFilterCard, pendingMatchData?.showTravelPassCard]);
   const showNudgeShortcutIntervention = useCallback(() => {
     setTimeout(() => {
       client.setQueryData(
