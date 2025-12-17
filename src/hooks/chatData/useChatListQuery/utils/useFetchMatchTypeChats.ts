@@ -1,11 +1,11 @@
-import firestore from '@react-native-firebase/firestore';
-import { useEffect, useMemo, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import { useQueryClient } from '@providers';
 import { useSignInStatus, useUserDetailsQuery } from '@hooks';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
+import firestore from '@react-native-firebase/firestore';
+import { useQuery } from '@tanstack/react-query';
 import { MatchActionType } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
+import Constants from 'expo-constants';
+import { useEffect, useMemo, useRef } from 'react';
 
 type ChatRoomGroup = {
   topThree: string[];
@@ -44,19 +44,21 @@ const useFetchMatchTypeChats = (params?: {
       .orderBy('created_on', 'desc');
 
     const snapshot = await queryRef.get();
-    console.log('=====>>>@=>FETCH Firestore snapshot size:', snapshot.size);
+    console.log('=====>>>>>@=>FETCH Firestore snapshot size:', snapshot.size);
 
     if (snapshot.empty) return [];
 
-    const result = snapshot.docs.map((doc) => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        user_ids: Array.isArray(data.user_ids) ? data.user_ids : [],
-        matchType: data.u1_match_action_type ?? 'NORMAL',
-        users: data.users ?? {},
-      };
-    });
+    const result = (snapshot && snapshot.docs ? snapshot.docs : []).map(
+      (doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          user_ids: Array.isArray(data.user_ids) ? data.user_ids : [],
+          matchType: data.u1_match_action_type ?? 'NORMAL',
+          users: data.users ?? {},
+        };
+      }
+    );
 
     console.log('=====>>>@=>FETCH Mapped chatrooms count:', result.length);
     return result;
@@ -126,17 +128,24 @@ const useFetchMatchTypeChats = (params?: {
       .collection('chatrooms_v2')
       .where('user_ids', 'array-contains', userId)
       .onSnapshot((snapshot) => {
-        console.log('=====>>>@=>LISTENER TRIGGERED Docs count:', snapshot.size);
-        const docs = snapshot.docs.map((doc) => doc.data());
+        console.log(
+          '=====>>>>>@=>LISTENER TRIGGERED Docs count:',
+          snapshot.size
+        );
+        const docs = (snapshot && snapshot.docs ? snapshot.docs : []).map(
+          (doc) => doc.data()
+        );
         const snapshotHash = JSON.stringify(docs);
 
         if (snapshotHash === prevSnapshotRef.current) {
-          console.log('=====>>>@=>LISTENER SKIP No data changes detected');
+          console.log('=====>>>>>@=>LISTENER SKIP No data changes detected');
           return;
         }
         prevSnapshotRef.current = snapshotHash;
 
-        const updatedData = snapshot.docs.map((doc) => {
+        const updatedData = (
+          snapshot && snapshot.docs ? snapshot.docs : []
+        ).map((doc) => {
           const data = doc.data();
           return {
             id: doc.id,

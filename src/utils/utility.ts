@@ -20,7 +20,7 @@ export const convertToProxy = async (url: string) => {
     const localPath = `${FileSystem.cacheDirectory}${fileName}`;
     const fileInfo = await FileSystem.getInfoAsync(localPath);
 
-    if (!fileInfo.exists) {
+    if (!fileInfo || !fileInfo.exists) {
       console.log(`Downloading video: ${url}`);
       await FileSystem.downloadAsync(url, localPath);
     } else {

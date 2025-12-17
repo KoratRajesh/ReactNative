@@ -1,21 +1,21 @@
+import { fetcher, getHeaders } from '../../../utils';
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
+  RegisterProfileViewPayload,
   SaveAltEmailApiPayload,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
   ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
-  RegisterProfileViewPayload,
   ViewProfileApiResponse,
 } from './types';
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
-import { fetcher, getHeaders } from '../../../utils';
 
+import { BasePayload } from '@api/misc/app/types';
 import { OtherProfileRaw } from '@types';
 import { mapValueToReviewState } from '@utils';
 import transformOtherProfile from './utils/otherProfileTransformer';
-import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v3/users/profiles';
 const MY_PROFILE_PREFIX = '/v4/users/profiles';
@@ -139,7 +139,7 @@ const checkHandleAvailable = async ({ handleName, authToken }) => {
   }>(`${PATH_PREFIX}/community-handle-name/available?q=${handleName}`, {
     headers: getHeaders({ authToken }),
   });
-  return { isAvailable: response.data.is_available };
+  return { isAvailable: response?.data?.is_available ?? false };
 };
 
 const submitHandleName = async ({ handleName, authToken }) => {
@@ -151,8 +151,8 @@ const submitHandleName = async ({ handleName, authToken }) => {
     headers: getHeaders({ authToken }),
   });
   return {
-    success: response.data.success,
-    isUpdated: response.data.is_updated,
+    success: response?.data?.success ?? false,
+    isUpdated: response?.data?.is_updated ?? false,
   };
 };
 
@@ -163,7 +163,7 @@ const getHandleNameSuggestions = async ({ authToken }) => {
       headers: getHeaders({ authToken }),
     }
   );
-  return response.data;
+  return response?.data ?? { suggestions: [] };
 };
 
 const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
@@ -173,19 +173,19 @@ const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
       headers: getHeaders({ authToken }),
     }
   );
-  return data.is_eligible;
+  return data?.is_eligible ?? false;
 };
 
 export {
-  getOtherUserProfile,
-  getUserProfile,
-  saveUserProfile,
-  saveAltEmail,
-  toggleEmailNotificationStatus,
-  toggleDatingIntentionsStatus,
-  viewProfile,
   checkHandleAvailable,
-  submitHandleName,
   getHandleNameSuggestions,
+  getOtherUserProfile,
   getProfileReplyEnableForChat,
+  getUserProfile,
+  saveAltEmail,
+  saveUserProfile,
+  submitHandleName,
+  toggleDatingIntentionsStatus,
+  toggleEmailNotificationStatus,
+  viewProfile,
 };

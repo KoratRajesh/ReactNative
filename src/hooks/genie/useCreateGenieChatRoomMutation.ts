@@ -1,6 +1,7 @@
 import { createChatRoom } from '@api';
 import { CreateGenieChatRoomParams } from '@api/v1/chat/send/types';
 import { useAuth, useUserDetailsQuery } from '@hooks';
+import firestore from '@react-native-firebase/firestore';
 import {
   UseMutationOptions,
   useMutation,
@@ -11,7 +12,6 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils/networkErrorMapping';
-import firestore from '@react-native-firebase/firestore';
 
 type MutationArgs = {
   matchChatRoomId: string;
@@ -44,7 +44,11 @@ export default function useCreateGenieChatRoomMutation({
           .where('match_chatroom_id', '==', matchChatRoomId)
           .where('user_id', '==', userData?.userId)
           .get();
-        if (chatRoomQuery.docs.length > 0) {
+        if (
+          chatRoomQuery &&
+          chatRoomQuery.docs &&
+          chatRoomQuery.docs.length > 0
+        ) {
           return {
             chatroom_id: chatRoomQuery.docs[0].id,
           };

@@ -181,7 +181,7 @@ const ChatScreen = () => {
         .collection('ai-companion_chatrooms')
         .doc(chatroomId)
         .onSnapshot((snapshot) => {
-          if (snapshot.exists()) {
+          if (snapshot && snapshot.exists()) {
             const data = snapshot.data();
             if (data) {
               setLastMessageDetails(data.last_message_details);
@@ -1171,7 +1171,7 @@ const FooterComponent = React.memo(
           .collection('ai-companion_chatrooms')
           .doc(chatroomId)
           .onSnapshot((snapshot) => {
-            if (snapshot.exists()) {
+            if (snapshot && snapshot.exists()) {
               const data = snapshot.data();
               if (data) {
                 conversationIdRef.current = data.current_conversation_id;

@@ -1,11 +1,11 @@
-import { Logger, QueryKeyGenerator } from '@utils';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
 
-import Constants from 'expo-constants';
-import { createSingleReadQueryForCommunity } from './utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
-import useCommunityRoomMessageSubscription from './useCommunityRoomMessageSubscription';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import useCommunityRoomMessageSubscription from './useCommunityRoomMessageSubscription';
+import { createSingleReadQueryForCommunity } from './utils';
 // import * as Crypto from 'expo-crypto';
 import { useRef } from 'react';
 import { useSignInStatus } from '../../auth';
@@ -35,16 +35,18 @@ const useCommunityMessagesQuery = ({ chatroomId }: { chatroomId: string }) => {
       const snapshot = await firestoreQuery.get();
       const parsedMessages: Message[] = [];
 
-      for (let index = 0; index < snapshot.docs.length; index++) {
-        const doc = snapshot.docs[index];
-        const messageRaw = doc.data() as MessageRaw;
+      if (snapshot && snapshot.docs) {
+        for (let index = 0; index < snapshot.docs.length; index++) {
+          const doc = snapshot.docs[index];
+          const messageRaw = doc.data() as MessageRaw;
 
-        const parsedMessage = transformRawMessage({
-          rawMessage: messageRaw,
-        });
-        if (parsedMessage) {
-          parsedMessages.push(parsedMessage);
-          messagesRef.current.add(parsedMessage.messageId);
+          const parsedMessage = transformRawMessage({
+            rawMessage: messageRaw,
+          });
+          if (parsedMessage) {
+            parsedMessages.push(parsedMessage);
+            messagesRef.current.add(parsedMessage.messageId);
+          }
         }
       }
 

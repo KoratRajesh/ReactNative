@@ -128,17 +128,19 @@ const PersonaSelectionScreen = () => {
       .where('user_ids', 'array-contains', userData?.userId)
       .onSnapshot(
         (snapshot) => {
-          const chatrooms: AICompanionChatroom[] = snapshot.docs.map((doc) => {
-            const data = doc.data();
-            return {
-              chatroomId: doc.id,
-              persona_id: data.persona_id,
-              user_ids: data.user_ids,
-              current_conversation_id: data.current_conversation_id,
-              last_message_details: data.last_message_details,
-              ...data,
-            } as AICompanionChatroom;
-          });
+          const chatrooms: AICompanionChatroom[] = (snapshot?.docs || []).map(
+            (doc) => {
+              const data = doc.data();
+              return {
+                chatroomId: doc.id,
+                persona_id: data.persona_id,
+                user_ids: data.user_ids,
+                current_conversation_id: data.current_conversation_id,
+                last_message_details: data.last_message_details,
+                ...data,
+              } as AICompanionChatroom;
+            }
+          );
 
           setAllChatrooms(chatrooms);
 
