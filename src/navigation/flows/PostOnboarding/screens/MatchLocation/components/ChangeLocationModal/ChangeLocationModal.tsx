@@ -171,11 +171,11 @@ const ChangeLocationModal = ({ onClose }: Props) => {
                   flexDirection: 'row',
                   flexWrap: 'wrap',
                   alignItems: 'center',
-                  justifyContent: 'space-evenly',
                   marginTop: dimensions[4],
                   marginBottom: dimensions[4],
                   maxWidth: Dimensions.get('window').width * 0.75,
                   alignSelf: 'flex-start',
+                  justifyContent: 'flex-start',
                 }}
               >
                 {nearbyRegions.nearestRegions?.map((region) => (
