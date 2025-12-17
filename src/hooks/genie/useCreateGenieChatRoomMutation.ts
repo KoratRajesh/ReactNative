@@ -50,7 +50,7 @@ export default function useCreateGenieChatRoomMutation({
           chatRoomQuery.docs.length > 0
         ) {
           return {
-            chatroom_id: chatRoomQuery.docs[0].id,
+            chatroom_id: chatRoomQuery.docs[0]?.id,
           };
         }
       } catch (error) {
