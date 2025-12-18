@@ -1264,13 +1264,11 @@ const PostOnboardingFlow = () => {
             EventEnum.TravelPassExpirationPopup,
             'Appeared'
           );
-          processNextIntervention();
         } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
           logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
           interventionRef.current = interventionData;
           setShowTravelPassIntro(true);
           consumeCurrentIntervention();
-          processNextIntervention();
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
           const chatInterventionList = [] as Intervention[];
@@ -3963,6 +3961,7 @@ const PostOnboardingFlow = () => {
             intervention={interventionRef.current}
             onClose={() => {
               setShowTravelPassIntro(false);
+              processNextIntervention();
             }}
           />
         </Modal>
