@@ -5,14 +5,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AIBotFlow,
-  ChatListScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -20,31 +12,13 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import type { HomeScreenTabParamList, Props } from './types';
+import { colors } from '@foundation';
 import {
   InterventionQueryData,
+  useAiProfileFeatureStatus,
   useAuth,
   useChatListQuery,
   useDeeplinkDataQuery,
-  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
@@ -56,28 +30,54 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { navigate } from '@navigation/NavigationService';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { PauseModeModal } from '@navigation/flows/Common';
+import { useQueryClient } from '@providers';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
+import { useIsFocused } from '@react-navigation/native';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Constants from 'expo-constants';
 import { InitData } from '@types';
-import { MemePersonalityInsights } from '..';
-import { Modal } from 'react-native';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
+import Constants from 'expo-constants';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal } from 'react-native';
+import { MemePersonalityInsights } from '..';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { PreferenceTypes } from '../Preferences/types';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
-import { colors } from '@foundation';
-import { navigate } from '@navigation/NavigationService';
-import { useIsFocused } from '@react-navigation/native';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { useQueryClient } from '@providers';
+import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import {
+  AIBotFlow,
+  ChatListScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import type { HomeScreenTabParamList, Props } from './types';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -232,6 +232,9 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [navigation, userAppConfig]);
 
   useEffect(() => {
+    // setTimeout(() => {
+    //   navigation.navigate('OtherTGLocations', {});
+    // }, 1000);
     if (userDetails?.isResetOperationPending) {
       navigation.navigate('Delete', {
         screen: 'FreshStartLoader',

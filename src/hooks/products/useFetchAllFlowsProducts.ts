@@ -46,6 +46,7 @@ export enum ProductFlow {
   AiForProfile = 'ai_for_profile',
   JustForYouOffer = 'just_for_you_offer',
   AICallSecond = 'ai_companion',
+  TravelPass = 'travel_pass',
   SuperlikePurchaseDropOffOffer = 'superlike_purchase_drop_off_offer',
   ComplimentPurchaseDropOffOffer = 'compliment_purchase_drop_off_offer',
   TwoXMemesPurchaseDropOffOffer = 'two_x_memes_purchase_drop_off_offer',
@@ -80,6 +81,7 @@ export enum ProductScreenName {
   POKE_PURCHASE_DROP_OFF_TEMPLATE = 'POKE_PURCHASE_DROP_OFF_TEMPLATE',
   SUPERLIKE_PURCHASE_DROP_OFF_TEMPLATE = 'SUPERLIKE_PURCHASE_DROP_OFF_TEMPLATE',
   COMPLIMENT_PURCHASE_DROP_OFF_TEMPLATE = 'COMPLIMENT_PURCHASE_DROP_OFF_TEMPLATE',
+  PURCHASE_FLOW__TRAVEL_PASS = 'PURCHASE_FLOW__TRAVEL_PASS',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(

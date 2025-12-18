@@ -86,6 +86,7 @@ const PostOnboardingFlowRoutes = [
   'MemePersonalityInsights',
   'MediaPreviews',
   'AiPhotoPickerInstructions',
+  'MatchLocation',
 ] as const;
 
 type ShareableItem = {
@@ -150,6 +151,7 @@ type PostOnboardingFlowStackParamList = {
     userId: number;
     from?: string;
   };
+  MatchLocation: { source?: string };
   MatchSuccess: {
     chatRoomId: ChatRoom['chatRoomId'];
     matchId: number;

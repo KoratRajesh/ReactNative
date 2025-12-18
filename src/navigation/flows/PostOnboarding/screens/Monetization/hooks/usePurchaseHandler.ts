@@ -308,6 +308,7 @@ const usePurchaseHandler = (
           obfuscatedProfileIdAndroid: userUuid,
         });
       } catch (err) {
+        console.log('===>', err);
         handlePaymentError(err);
       }
     } else if (Platform.OS === 'ios') {
@@ -321,6 +322,7 @@ const usePurchaseHandler = (
         }
       } catch (e) {
         handlePaymentError(e);
+        console.log('===>', e);
       }
     }
   };

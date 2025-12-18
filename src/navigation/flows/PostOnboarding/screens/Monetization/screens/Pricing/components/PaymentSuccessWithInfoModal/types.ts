@@ -11,6 +11,7 @@ export type Props = {
   balance?: number;
   footerButtonTitle?: string;
   onPressFooterButton: () => void;
+  expiryMessage?: string;
 };
 
 export type MetaInfoProps = {

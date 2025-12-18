@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
   InsightIcon,
@@ -7,7 +6,7 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
   useFetchInitData,
@@ -15,18 +14,19 @@ import {
   useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useMemo, useState } from 'react';
 
-import { DBNotificationItem } from '@types';
-import { HeaderProfileButton } from '../../../../components';
-import { NavigationProp } from '../../types';
-import { Pressable, View } from 'react-native';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import { DBNotificationItem } from '@types';
+import { Pressable, View } from 'react-native';
+import { HeaderProfileButton } from '../../../../components';
+import { NavigationProp } from '../../types';
+import styles from './styles';
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
@@ -57,6 +57,13 @@ const Header = () => {
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MEME_PREFERENCE,
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preferences,
+      eventName: 'Preferences CTA Clicked',
+      properties: {
+        screen: 'meme_screen',
+      },
+    });
   };
 
   const navigateToInsightsScreen = () => {
@@ -69,6 +76,8 @@ const Header = () => {
   };
 
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+  const travelPassIntroShown =
+    initData?.userAppConfig?.travelPassIntroCardShown ?? true;
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -173,26 +182,7 @@ const Header = () => {
                   <View>
                     <BellIcon color={colors.primary.yaleBlue} size={20} />
                     <Show when={hasUnreadNotifications}>
-                      <View
-                        style={{
-                          aspectRatio: 1,
-                          backgroundColor: colors.background.white,
-                          borderRadius: borderRadii.full,
-                          height: dimensions[3],
-                          padding: 1.5,
-                          position: 'absolute',
-                          right: -3,
-                          top: -3,
-                        }}
-                      >
-                        <View
-                          style={{
-                            backgroundColor: colors.semantics.cinnamonRed,
-                            borderRadius: borderRadii.full,
-                            flex: 1,
-                          }}
-                        />
-                      </View>
+                      <RedDot />
                     </Show>
                   </View>
                 }
@@ -217,14 +207,29 @@ const Header = () => {
             right: dimensions[2],
           }}
           icon={
-            <PreferenceIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[5]}
-            />
+            <View>
+              <PreferenceIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[5]}
+              />
+              <Show when={!travelPassIntroShown}>
+                <View style={{ position: 'absolute', right: -5, top: 0 }}>
+                  <RedDot />
+                </View>
+              </Show>
+            </View>
           }
           onPress={navigateToMemePreferencesScreen}
         />
       </View>
+    </View>
+  );
+};
+
+const RedDot = () => {
+  return (
+    <View style={styles.redDotWrap}>
+      <View style={styles.redDot} />
     </View>
   );
 };

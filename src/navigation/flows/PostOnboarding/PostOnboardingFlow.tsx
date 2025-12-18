@@ -27,8 +27,9 @@ import {
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
-  MatchFUEScreen,
   MatchFeedbackScreen,
+  MatchFUEScreen,
+  MatchLocationScreen,
   MatchProfileScreen,
   MediaPreviewsScreen,
   MemePersonalityInsights,
@@ -135,17 +136,17 @@ import {
 } from '@hooks';
 
 import {
-  MetaInfoStorageKeys,
-  StorageKeys,
   asyncStorage,
+  MetaInfoStorageKeys,
   primitiveStorage,
+  StorageKeys,
 } from '@storage';
 
 import { queryClient, useQueryClient } from '@providers';
 import {
+  checkInstalledApps,
   NotificationHandler,
   QueryKeyGenerator,
-  checkInstalledApps,
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -198,8 +199,8 @@ import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
 import {
-  BehaviorScoreToastProvider,
   behaviorScoreToast,
+  BehaviorScoreToastProvider,
 } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
@@ -211,14 +212,16 @@ import { PreferenceTypes } from './screens/Preferences/types';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
 
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import {
   AISearchScreen,
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
+import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -417,6 +420,10 @@ const screenConfig = [
     component: MatchFeedbackScreen,
   },
   {
+    name: 'MatchLocation',
+    component: MatchLocationScreen,
+  },
+  {
     name: 'MediaPreviews',
     component: MediaPreviewsScreen,
     options: {
@@ -519,6 +526,7 @@ const dropoffConfigD10: Record<
 };
 
 const PostOnboardingFlow = () => {
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch, data: user } = useUserDetailsQuery();
   const {
     processNextIntervention,
@@ -539,6 +547,7 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
+  const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -560,6 +569,7 @@ const PostOnboardingFlow = () => {
   const [invoiceGroupType, setInvoiceGroupType] = useState<
     PurchasableGroupTypes | ''
   >('');
+  const interventionRef = useRef<Intervention | null>(null);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -580,6 +590,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
       ProductFlow.AiForProfile,
       ProductFlow.AICallSecond,
+      ProductFlow.TravelPass,
     ],
   });
 
@@ -590,6 +601,11 @@ const PostOnboardingFlow = () => {
     flowName: ProductFlow.PurchaseFlow,
     enabled: false,
   });
+  useEffect(() => {
+    //refetching this because when user just onboarder it uses old cache data that is cached when photo upload warapper mounts duplicate request handled by api client if this is not the case
+    refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const showDayOfferModal = useCallback(
     async (interventionData: Intervention) => {
       const other_meta = interventionData.modal_meta.other_meta;
@@ -652,7 +668,8 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
-
+  const { data: pendingMatchData } = usePendingMatches();
+  const memeExaustCardInsertedRef = useRef<boolean>(false);
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({
       title: '',
@@ -954,6 +971,15 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
+  useEffect(() => {
+    if (
+      !memeExaustCardInsertedRef.current &&
+      pendingMatchData?.showTravelPassCard
+    ) {
+      memeExaustCardInsertedRef.current = true;
+      addExpandMatchFilterCard();
+    }
+  }, [addExpandMatchFilterCard, pendingMatchData?.showTravelPassCard]);
   const showNudgeShortcutIntervention = useCallback(() => {
     setTimeout(() => {
       client.setQueryData(
@@ -1333,6 +1359,32 @@ const PostOnboardingFlow = () => {
               }
             );
           }
+          consumeCurrentIntervention();
+        } else if (interventionData.type === 'TRAVEL_PASS_EXPIRY') {
+          await refetch();
+          interventionRef.current = interventionData;
+          setShowTravelPassIntro(true);
+          consumeCurrentIntervention();
+          queryClient.setQueryData(
+            QueryKeyGenerator.AvailableItems(),
+            (prev: AvailableItems) => {
+              return {
+                ...prev,
+                itemsExpireAt: {
+                  ...prev.itemsExpireAt,
+                  travelPass: undefined,
+                },
+              };
+            }
+          );
+          logMatchLocationEvent(
+            EventEnum.TravelPassExpirationPopup,
+            'Appeared'
+          );
+        } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
+          logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
+          interventionRef.current = interventionData;
+          setShowTravelPassIntro(true);
           consumeCurrentIntervention();
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
@@ -1750,6 +1802,12 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.type === 'USER_BEHAVIOUR') {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
+        } else if (
+          interventionData.type === 'DROP_OFF_OFFER' &&
+          interventionData.subtype === 'SHORTCUT_PROFILE'
+        ) {
+          shortcutDropOoffOffer(interventionData);
+          consumeCurrentIntervention();
         } else if (interventionData.type === 'DROP_OFF_OFFER') {
           showDropoffOfferTrigger(interventionData, 'normal');
           consumeCurrentIntervention();
@@ -1774,13 +1832,6 @@ const PostOnboardingFlow = () => {
               }
             );
           }
-          consumeCurrentIntervention();
-        } else if (
-          interventionData.type === 'DROP_OFF_OFFER' &&
-          interventionData.subtype === 'SHORTCUT_PROFILE'
-        ) {
-          console.log('interventionData', interventionData);
-          shortcutDropOoffOffer(interventionData);
           consumeCurrentIntervention();
         } else if (
           interventionData.type === 'RATING_PROMPT' &&
@@ -1812,10 +1863,12 @@ const PostOnboardingFlow = () => {
       facebookMutate,
       fetchApiFromIntervention,
       handleChatroomIntervention,
+      logMatchLocationEvent,
       navigation,
       onFreeComplimentAdd,
       peekIntervention,
       processNextIntervention,
+      refetch,
       refetchAllProducts,
       refetchInsights,
       renewalOfferIntevation,
@@ -3771,7 +3824,6 @@ const PostOnboardingFlow = () => {
         >
           {screens}
         </PostOnboardingFlowStack.Navigator>
-
         <Modal
           transparent
           animationType="fade"
@@ -3823,7 +3875,6 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-
         <Modal
           transparent
           animationType="fade"
@@ -4021,7 +4072,6 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-
         {isBlockerModalVisible ? (
           <AnimatedView
             style={{
@@ -4062,6 +4112,20 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showTravelPassIntro}
+        >
+          <TravelPassExpiredModal
+            intervention={interventionRef.current}
+            onClose={() => {
+              setShowTravelPassIntro(false);
+              processNextIntervention();
+            }}
+          />
+        </Modal>
       </BottomSheetProvider>
     </BehaviorScoreToastProvider>
   );

@@ -30,6 +30,7 @@ const metaData = {
   CMB__SCP_BSP: 'Rocket package',
   AI_PROFILE_ASSISTANT: 'AI for profile',
   AI_CALL_SECOND: 'AI call',
+  TRAVEL_PASS: 'Travel pass',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

@@ -1,13 +1,13 @@
 import type { Artist, WatchlistItem } from './interests';
 
+import { VerificationState } from '@api/v2/users/profiles/types';
+import type { MatchReason } from '../Match';
 import Badge from './Badge';
 import type { Gender } from './Gender';
-import type { MatchReason } from '../Match';
 import type MemeSeed from './MemeSeed';
 import { Prompt } from './Prompt';
 import type ReviewState from './ReviewState';
 import UserMedia from './UserMedia';
-import { VerificationState } from '@api/v2/users/profiles/types';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -107,6 +107,9 @@ interface UserProfile extends BaseProfile {
   onboardingCompletedAt?: string;
   memeSeedItems?: MemeSeed[];
   profileCreatedAt?: string;
+  matchCity?: string;
+  matchLocationLat?: number;
+  matchLocationLon?: number;
 }
 
 export type { MatchProfile, UserProfile };

@@ -1,3 +1,4 @@
+import { fetcher, getHeaders } from '../../utils';
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
@@ -10,7 +11,6 @@ import type {
   GetTwoXMemePendingMatchAPIResponse,
   MatchRaw,
 } from './types';
-import { fetcher, getHeaders } from '../../utils';
 import { transformMatchList, transformWidgetState } from './utils';
 
 import { BasePayload } from '@api/misc/app/types';
@@ -84,6 +84,7 @@ const getPendingMatches = async ({
     pendingMatchList: transformMatchList(data.pending_matches),
     schmoozedYouList: transformMatchList(data.schmoozed_you_matches),
     matchEquation: data.match_equation,
+    showTravelPassCard: data.show_travel_pass_card,
   };
 };
 
@@ -187,11 +188,11 @@ const sendPoke = async ({
 };
 export {
   getAllMatches,
-  getSchmoozedYouMatches,
   getPendingMatches,
-  getTwoXMemePendingMatches,
-  getShortcutPendingMatches,
-  sendShortcutsNotifyMe,
   getPokeProfiles,
+  getSchmoozedYouMatches,
+  getShortcutPendingMatches,
+  getTwoXMemePendingMatches,
   sendPoke,
+  sendShortcutsNotifyMe,
 };
