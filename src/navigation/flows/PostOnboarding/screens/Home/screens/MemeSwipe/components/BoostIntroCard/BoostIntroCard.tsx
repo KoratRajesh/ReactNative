@@ -6,8 +6,8 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 import {
-  PrimaryButton,
   OutlinedText,
+  PrimaryButton,
   ProfileBoostIcon,
   StyledText,
 } from '@components';
