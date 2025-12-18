@@ -34,7 +34,6 @@ export { default as UserProfileScreen } from './UserProfile';
 export { default as UnderageScreen } from './UnderageScreen';
 export { default as CameraCaptureScreen } from './CameraCapture';
 
-export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
 export { default as PreferencesScreen } from './Preferences';
@@ -44,6 +43,7 @@ export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as MediaPreviewsScreen } from './MediaPreviews';
 export { default as BehaviorScoreScreen } from './BehaviorScore';
 export { default as PokeComplimentScreen } from './PokeCompliment';
+export { default as DropoffOffersScreen } from './DropoffOffers';
 
 export * from './AllChats';
 export * from './ArchivedChats';
@@ -64,3 +64,4 @@ export * from './Preferences';
 export * from './MemePersonalityInsights';
 export * from './BehaviorScore';
 export * from './PokeCompliment';
+export * from './DropoffOffers';

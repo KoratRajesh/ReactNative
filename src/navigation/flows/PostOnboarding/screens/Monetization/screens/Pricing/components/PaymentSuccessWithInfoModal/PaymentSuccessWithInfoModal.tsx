@@ -73,7 +73,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   POKE: {
     images: [ICON_MAP['POKE']],
     title: ``,
-    message: ``,
+    message: `Poke her with a special message by Schmooze AI`,
   },
   READ_RECEIPT: {
     images: [ICON_MAP['READ_RECEIPT']],

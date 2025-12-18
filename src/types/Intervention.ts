@@ -59,6 +59,8 @@ export interface ModalMeta {
     flow_details: {
       [key: string]: FlowScreenProductsResponseRaw[] | null;
     };
+    ai_profile_assistant_available?: boolean;
+    free_bio_assistant_available?: boolean;
     price?: number;
     seconds_available?: number;
   };

@@ -163,6 +163,16 @@ export type FetchOneDayOfferResponse = {
   };
 };
 
+export type DropoffTiggerPayload = {
+  authToken: string;
+  product_name:
+    | 'shortcut_profile'
+    | 'superlike'
+    | 'compliment'
+    | 'two_x_memes'
+    | 'poke';
+};
+
 export type FetchAvailableItemsResponse = {
   success: boolean;
   data: AvailableItemRaw;
@@ -193,19 +203,19 @@ export type PostPurchaseDropOffPayload = BaseFetchPayload & {
 };
 export type PurchaseDropOffPayload = {
   drop_off_type: number;
-  flow_name: string;
+  flow_name: string | null;
   other_user_id?: number;
   product_details: {
-    base_plan_identifier: string;
-    is_offer: boolean;
-    offer_identifier: string;
-    price: number;
-    product_group_type: string;
-    product_sku_id: string;
-    product_type: string;
-    validity_type: string;
+    base_plan_identifier: string | null;
+    is_offer: boolean | null;
+    offer_identifier: string | null;
+    price: number | null;
+    product_group_type: string | null;
+    product_sku_id: string | null;
+    product_type: string | null;
+    validity_type: string | null;
   };
-  screen_name: string;
+  screen_name: string | null;
   source_name: string;
   time_spent_ms: number;
 };
@@ -300,6 +310,8 @@ export type TemplateDetailsRaw = {
   other_meta: {
     body?: string;
     bg_url?: string;
+    hero_lottie?: string;
+    offer_sticker?: string;
     highlighted_words?: string[];
     item_selector_text?: string;
     item_description_text?: string;
@@ -312,6 +324,10 @@ export type TemplateDetailsRaw = {
     product_asset_url?: string;
     offer_details_text?: string;
     offer_expires_at?: number;
+    flip_anim_assets?: {
+      bg_url: string;
+      gift_lottie: string;
+    };
   };
   products?: TemplateProductsDetailsRaw[];
 };

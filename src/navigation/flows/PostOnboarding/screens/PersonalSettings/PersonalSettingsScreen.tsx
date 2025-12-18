@@ -1,12 +1,6 @@
 import * as Application from 'expo-application';
 
-import {
-  ActivityIndicator,
-  Linking,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
@@ -139,10 +133,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
 
   const openTermsAndConditions = async () => {
     const uri = assets?.tnc ?? '';
-    const canOpenLink = await Linking.canOpenURL(uri);
-    if (canOpenLink) {
-      Linking.openURL(uri);
-    }
+    navigation.navigate('WebView', {
+      url: uri,
+      showBackButton: true,
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
       eventName: 'Pressed Terms and condition',
@@ -151,10 +145,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
 
   const openPrivacyPolicy = async () => {
     const uri = assets?.privacyPolicy ?? '';
-    const canOpenLink = await Linking.canOpenURL(uri);
-    if (canOpenLink) {
-      Linking.openURL(uri);
-    }
+    navigation.navigate('WebView', {
+      url: uri,
+      showBackButton: true,
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
       eventName: 'Pressed Privacy policy',
