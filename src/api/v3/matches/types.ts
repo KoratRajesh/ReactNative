@@ -195,7 +195,6 @@ export interface MatchDetailsRaw {
   distance?: number;
   location_text: string;
   is_using_travel_pass: boolean;
-  match_city: string;
 }
 
 export interface OtherUserMetaRaw {
@@ -242,6 +241,7 @@ export interface OtherUserProfileRaw {
   likeability_percentage?: number;
   match_action_on_user_count?: number;
   best_match_text?: string;
+  match_city: string;
 }
 
 export interface ArtistRaw {

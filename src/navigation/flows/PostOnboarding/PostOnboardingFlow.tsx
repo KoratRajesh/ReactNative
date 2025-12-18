@@ -550,6 +550,11 @@ const PostOnboardingFlow = () => {
     flowName: ProductFlow.PurchaseFlow,
     enabled: false,
   });
+  useEffect(() => {
+    //refetching this because when user just onboarder it uses old cache data that is cached when photo upload warapper mounts duplicate request handled by api client if this is not the case
+    refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const showDayOfferModal = useCallback(
     async (interventionData: Intervention) => {
       const other_meta = interventionData.modal_meta.other_meta;
