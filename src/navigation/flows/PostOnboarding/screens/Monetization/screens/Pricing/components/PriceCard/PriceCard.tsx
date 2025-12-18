@@ -23,7 +23,6 @@ const PriceCard = ({
     return type === 'CONSUMABLE';
   }, [type]);
 
-  const isPremiumDiscount = flow === 'premium-discount';
   const isPricingFlow = flow === 'pricing';
 
   const { label, validityCount } = generatePlanLabelInfoForFlow(
@@ -262,29 +261,27 @@ const PriceCard = ({
           </Show>
         </View>
       </View>
-      <Show when={!isPremiumDiscount}>
-        <View
-          style={[
-            styles.discountWrapper,
-            bottomBorderStyles,
-            isPricingFlow
-              ? matchChances === undefined && emptyDiscount
-              : discountedInfo === '' && emptyDiscount,
-          ]}
+      <View
+        style={[
+          styles.discountWrapper,
+          bottomBorderStyles,
+          isPricingFlow
+            ? matchChances === undefined && emptyDiscount
+            : discountedInfo === '' && emptyDiscount,
+        ]}
+      >
+        <StyledText
+          variant="c1-m"
+          style={{
+            color: isSelected
+              ? colors.background.tidalGreen
+              : colors.typography.onyx,
+          }}
         >
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: isSelected
-                ? colors.background.tidalGreen
-                : colors.typography.onyx,
-            }}
-          >
-            {isPricingFlow ? matchChances : discountedInfo}
-          </StyledText>
-          {offerTextComponent}
-        </View>
-      </Show>
+          {isPricingFlow ? matchChances : discountedInfo}
+        </StyledText>
+        {offerTextComponent}
+      </View>
     </Pressable>
   );
 };

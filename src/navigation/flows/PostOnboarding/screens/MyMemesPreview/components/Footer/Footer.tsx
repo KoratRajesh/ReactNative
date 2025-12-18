@@ -32,6 +32,9 @@ const Footer = ({
       flow: 'normal',
       startTime: 0,
       fromAICompliment: false,
+      sourceName: profileNudgePrompted
+        ? 'U1 Profile | Popular Nudge'
+        : 'U1 Profile',
     });
   };
   const shouldRenderDivider = showDivider.includes(footerType);

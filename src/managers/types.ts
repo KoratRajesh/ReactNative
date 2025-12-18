@@ -370,6 +370,9 @@ export enum EventEnum {
   GratificationNudge = 'Gratification Nudge',
   KEYBOARD_VISIBILITY = 'keyboard visibility',
 
+  //Drop Off Offer
+  DropOffOffer = 'Drop Off Offer',
+  DropOffOfferScreen = 'Drop Off Offer Screen ',
   AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
 
   AISearchScreen = 'AI Search Screen',

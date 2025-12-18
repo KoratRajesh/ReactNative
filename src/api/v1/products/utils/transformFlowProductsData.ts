@@ -37,11 +37,18 @@ export const transformFlowDetailItems = (
           item.template_details?.other_meta?.offer_expiry_position,
         body: item.template_details?.other_meta?.body,
         bgUrl: item.template_details?.other_meta?.bg_url,
+        heroLottie: item.template_details?.other_meta?.hero_lottie,
+        offerSticker: item.template_details?.other_meta?.offer_sticker,
         headerUrl: item.template_details?.other_meta?.header_url,
         highlightedWords: item.template_details?.other_meta?.highlighted_words,
         productAssetUrl: item.template_details?.other_meta?.product_asset_url,
         offerDetailsText: item.template_details?.other_meta?.offer_details_text,
         offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
+        flipAnimAssets: {
+          bgUrl: item.template_details?.other_meta?.flip_anim_assets?.bg_url,
+          giftLottie:
+            item.template_details?.other_meta?.flip_anim_assets?.gift_lottie,
+        },
       },
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({

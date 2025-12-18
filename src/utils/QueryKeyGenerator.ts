@@ -253,6 +253,8 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   DeeplinkInfo: () => ['deeplink', 'info'],
+  DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
+  OpenedProfileRec: () => ['opened', 'profile', 'rec'],
 } as const;
 
 export default QueryKeyGenerator;
