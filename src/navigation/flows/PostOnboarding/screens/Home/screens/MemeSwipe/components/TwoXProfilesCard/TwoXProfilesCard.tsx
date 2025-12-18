@@ -96,7 +96,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'TwoX Profiles Card',
+        source: 'Memes Exhaustion',
       },
     });
   };

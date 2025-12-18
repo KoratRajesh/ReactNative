@@ -405,7 +405,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onOpen2xModal = useCallback(() => {
     log2xProfileEvent('Paywall BS Opened');
   }, [log2xProfileEvent]);
-
+  const [action, setAction] = useState<MatchReaction | ''>('');
   const onPressGetTwoXProfiles = useCallback(() => {
     log2xProfileEvent('Clicked Buy CTA on Paywall BS');
     setIsGet2xModalVisible(false);
@@ -415,10 +415,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'Memes Exhaustion',
+        source: `Memes Exhaustion | ${'U1 Profile' + alternateSource.current}`,
         otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
+    alternateSource.current = '';
   }, [
     localMatchData?.otherUserProfile.userId,
     log2xProfileEvent,
@@ -525,7 +526,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const [action, setAction] = useState<MatchReaction | ''>('');
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const navigateBack = useCallback(() => {
@@ -1191,9 +1191,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       saveIncreaseChanceMeta();
     }
   }, [showIncreaseYourChance]);
-
+  const alternateSource = useRef<string>('');
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
+      alternateSource.current = '';
       if (show2XBlocker) {
         log2xProfileEvent('React button on profile', {
           reaction: type,
@@ -1581,6 +1582,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onPressComplimentButton = useCallback(() => {
     if (show2XBlocker) {
+      alternateSource.current = ' | compliment';
       setIsGet2xModalVisible(true);
       return;
     }
@@ -1588,6 +1590,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onSupervibePress = useCallback(() => {
     if (show2XBlocker) {
+      alternateSource.current = ' | supervibe';
       setIsGet2xModalVisible(true);
       return;
     }
