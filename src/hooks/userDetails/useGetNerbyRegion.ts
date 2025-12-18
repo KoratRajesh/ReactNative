@@ -18,7 +18,7 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
 }
 
-const useOtherUserReplyOnProfileQuery = <T = QueryData>({
+const useGetNearbyRegion = <T = QueryData>({
   onError,
   ...options
 }: Options<T>) => {
@@ -57,4 +57,4 @@ const useOtherUserReplyOnProfileQuery = <T = QueryData>({
   return replyOnProfileQuery;
 };
 
-export default useOtherUserReplyOnProfileQuery;
+export default useGetNearbyRegion;

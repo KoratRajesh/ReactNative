@@ -2,7 +2,6 @@ import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useBehaviourScore, useInitDataMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
@@ -54,13 +53,6 @@ const TravelPassIntroModal = ({ onClose, onPressMatchLocation }: Props) => {
     return () => clearTimeout(timeout);
   }, [initMutate]);
 
-  const sendEventIntroFinish = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.IntroProfileRating,
-      eventName: 'intro finished',
-    });
-  };
-
   useEffect(() => {
     const timeoutReveal = setTimeout(() => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -86,8 +78,6 @@ const TravelPassIntroModal = ({ onClose, onPressMatchLocation }: Props) => {
       }).start();
 
       setTimeout(() => {
-        sendEventIntroFinish();
-
         Animated.parallel([
           Animated.timing(logicTextOpacity, {
             toValue: 1,

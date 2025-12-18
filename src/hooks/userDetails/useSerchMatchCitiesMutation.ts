@@ -12,7 +12,7 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useGetMatchCitiesMutation = ({
+const useSearchMatchCitiesMutation = ({
   onError,
   onSuccess,
   onMutate,
@@ -55,4 +55,4 @@ const useGetMatchCitiesMutation = ({
   return mutation;
 };
 
-export default useGetMatchCitiesMutation;
+export default useSearchMatchCitiesMutation;

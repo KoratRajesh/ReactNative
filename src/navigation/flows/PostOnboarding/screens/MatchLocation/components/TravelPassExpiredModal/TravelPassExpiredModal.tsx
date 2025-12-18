@@ -63,13 +63,6 @@ const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
     return () => clearTimeout(timeout);
   }, [initMutate]);
 
-  const sendEventIntroFinish = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.IntroProfileRating,
-      eventName: 'intro finished',
-    });
-  };
-
   useEffect(() => {
     const timeoutReveal = setTimeout(() => {
       let start = null;
@@ -94,8 +87,6 @@ const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
       }).start();
 
       setTimeout(() => {
-        sendEventIntroFinish();
-
         Animated.parallel([
           Animated.timing(logicTextOpacity, {
             toValue: 1,
