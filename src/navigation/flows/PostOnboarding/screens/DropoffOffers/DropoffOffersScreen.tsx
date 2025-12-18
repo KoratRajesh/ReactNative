@@ -258,9 +258,8 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, string | number>
     ) => {
-      const screen = purchaseProducts?.templateDetails?.headerText ?? '';
       const commonProps = {
-        screen,
+        screen: flowName,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
@@ -298,7 +297,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       offerType,
-      purchaseProducts?.templateDetails?.headerText,
+      flowName,
       selectedBasePlan?.abExperiment?.abExpName,
       selectedBasePlan?.abExperiment?.abExpVariant,
       selectedBasePlan?.abExperiment?.abPlatform,
@@ -662,6 +661,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       product_sku_id: plan.productSkuId,
       base_pkan_identifier: plan.basePlanIdentifier,
       price: plan?.price ?? 0,
+      product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
+      product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
+      product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
+      option: `${plan?.labelCount ?? ''} ${plan?.label ?? ''}`,
+      groupType: plan?.groupType ?? '',
     });
     setSelectedBasePlan(plan);
   };
