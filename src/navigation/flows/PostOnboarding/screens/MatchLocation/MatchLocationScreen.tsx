@@ -318,7 +318,7 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
                   screen: 'TravelPassScreen',
                   params: {
                     groupType: 'TRAVEL_PASS',
-                    source: 'Travel Pass',
+                    source: 'Match Location Screen',
                   },
                 });
                 return;

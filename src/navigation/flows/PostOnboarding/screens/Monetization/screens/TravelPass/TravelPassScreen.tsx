@@ -110,13 +110,20 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
-      const screen = purchaseProducts.templateDetails?.headerText ?? '';
+      const screen = 'Travel pass';
+      const currentGroupType = selectedBasePlan?.groupType;
       const commonProps = {
         screen,
         source: route.params.source,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        base_plan_identifier: selectedBasePlan?.basePlanIdentifier ?? '',
+        product_sku_id: selectedBasePlan?.productSkuId ?? '',
+        validityCount: selectedBasePlan?.validityCount,
+        validityType: selectedBasePlan?.validityType,
+        groupType: currentGroupType,
+        price: selectedBasePlan?.price ?? 0,
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
@@ -128,8 +135,13 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpName,
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
-      purchaseProducts,
       route.params.source,
+      selectedBasePlan?.basePlanIdentifier,
+      selectedBasePlan?.groupType,
+      selectedBasePlan?.price,
+      selectedBasePlan?.productSkuId,
+      selectedBasePlan?.validityCount,
+      selectedBasePlan?.validityType,
     ]
   );
 
@@ -138,6 +150,9 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+  useEffect(() => {
+    logPurchaseScreenEvents('opened');
+  }, [logPurchaseScreenEvents]);
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -190,6 +205,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
             )
           : 0;
       const planDetails = selectedBasePlan;
+
       if (planDetails) {
         // const otherUserId = route.params.otherUserId;
         const dropOffPayload: PurchaseDropOffPayload = {
@@ -394,6 +410,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
 
   const onPressBuyButton = async () => {
     // callBuyButtonEvent();
+    logPurchaseScreenEvents('Buy Button');
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
     console.log('====>>>', productSkuId);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
@@ -474,7 +491,9 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           // }
           setButtonLabel={(plan, label) => {
             setSelectedBasePlan(plan);
-            console.log(label);
+            logPurchaseScreenEvents('Option Selected', {
+              option: label,
+            });
           }}
         />
         <Show when={item.discountPercentage > 0}>
