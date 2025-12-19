@@ -1,5 +1,5 @@
 import { StyleSheet, Dimensions } from 'react-native';
-import { dimensions, gridSystem, colors } from '@foundation';
+import { dimensions, gridSystem, colors, borderRadii } from '@foundation';
 
 const windowWidth = Dimensions.get('window').width;
 const indicatorWidth = windowWidth / 4;
@@ -21,6 +21,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.typography.onyx,
+  },
+  redDot: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    height: dimensions[2],
+    width: dimensions[2],
   },
   selectedLabel: {
     color: colors.primary.yaleBlue,

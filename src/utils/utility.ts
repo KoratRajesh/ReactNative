@@ -296,3 +296,29 @@ export function convertKeysToCamel<T>(obj: T): unknown {
   }
   return obj;
 }
+// Format timestamp to "Expires on 3 Dec, 03:00 AM"
+export const formatExpiryDate = (timestamp: number) => {
+  const date = new Date(timestamp);
+
+  // Get month (short format)
+  const month = date.toLocaleDateString('en-US', {
+    month: 'short',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  // Get day
+  const day = date.toLocaleDateString('en-US', {
+    day: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  // Get time in 12-hour format with AM/PM
+  const time = date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  });
+
+  return `Expires on ${day} ${month}, ${time}`;
+};

@@ -229,6 +229,16 @@ const CardContent = ({
     markNudgeShown,
   ]);
 
+  const onTryTravelPass = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'TravelPassScreen',
+      params: {
+        groupType: 'TRAVEL_PASS',
+        source: 'Travel Pass',
+      },
+    });
+  }, [navigation]);
+
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
@@ -251,6 +261,13 @@ const CardContent = ({
         userProfile: forShortcut ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
+        sourceName: profileNudgePrompted
+          ? forShortcut
+            ? 'Shortcut Profile | Popular Nudge'
+            : 'U1 Profile | Popular Nudge'
+          : forShortcut
+          ? 'Shortcut Profile'
+          : 'U1 Profile',
       });
     },
     [
@@ -303,6 +320,13 @@ const CardContent = ({
       profileID,
       userProfile: forShortcut ? data : undefined,
       isPokeProfile,
+      sourceName: profileNudgePrompted
+        ? forShortcut
+          ? 'Shortcut Profile | Popular Nudge'
+          : 'U1 Profile | Popular Nudge'
+        : forShortcut
+        ? 'Shortcut Profile'
+        : 'U1 Profile',
     });
   };
 
@@ -574,8 +598,12 @@ const CardContent = ({
           <PaddedWrapper>
             <LocationField
               hometown={otherUserProfile.hometown}
+              isUsingTravelPass={matchDetails.isUsingTravelPass}
               location={matchDetails.locationText}
+              travelPassLocation={otherUserProfile.matchCity}
+              userName={otherUserProfile.firstName}
               variant={variant}
+              onTryTravelPass={onTryTravelPass}
             />
           </PaddedWrapper>
         </Show>

@@ -132,3 +132,5 @@ export { default as RatingStar2Icon } from './RatingStar2Icon';
 export { default as RatingStar3Icon } from './RatingStar3Icon';
 export { default as RatingStar4Icon } from './RatingStar4Icon';
 export { default as RatingStar5Icon } from './RatingStar5Icon';
+
+export { default as FlightIcon } from './Flight';

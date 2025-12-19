@@ -4,6 +4,7 @@ import {
   ExhaustionFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
+  TravelPassFlowSourceName,
 } from '@types';
 
 import { IOfferFlow } from '@api/v1/products/types';
@@ -55,6 +56,10 @@ type MonetizationFlowStackParamList = {
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
     source?: AiPurchaseFlowSourceName;
+  };
+  TravelPassScreen: {
+    groupType: PurchasableGroupTypes;
+    source?: TravelPassFlowSourceName;
   };
 };
 

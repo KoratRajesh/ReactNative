@@ -1,4 +1,5 @@
 import { SectionType } from '@api/v1';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import { colors, gradients } from '@foundation';
 import {
@@ -7,6 +8,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
+  usePurchaseDropOffMutation,
   useSendPoke,
   useUserDetailsQuery,
 } from '@hooks';
@@ -46,18 +48,60 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
 
+  const localMatch = useMemo(() => {
+    return userProfile ?? null;
+  }, [userProfile]);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  const pokeScreenStartTime = useRef<number>(Date.now());
+  const isOpenPurchaseScreen = useRef(false);
+  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
+  const callPurchaseDropOffAPI = useCallback(() => {
+    const time_spent_ms = Math.floor(
+      Math.max(
+        Date.now() - pokeScreenStartTime.current - totalBackgroundTime,
+        0
+      ) / 1000
+    );
+    const other_user_id = localMatch?.otherUserProfile.userId;
+    const dropOffPayload: PurchaseDropOffPayload = {
+      drop_off_type: 4,
+      flow_name: null,
+      product_details: {
+        base_plan_identifier: null,
+        is_offer: null,
+        offer_identifier: null,
+        price: null,
+        product_group_type: 'POKE',
+        product_sku_id: null,
+        product_type: null,
+        validity_type: null,
+      },
+      screen_name: null,
+      source_name: 'Profilerec Poke',
+      time_spent_ms,
+    };
+    if (other_user_id) dropOffPayload.other_user_id = other_user_id;
+    markPurchaseDropoff({ payload: dropOffPayload });
+  }, [
+    localMatch?.otherUserProfile.userId,
+    markPurchaseDropoff,
+    totalBackgroundTime,
+  ]);
+
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (!isOpenPurchaseScreen.current) {
+        callPurchaseDropOffAPI();
+      }
       if (e.data.action.type === 'GO_BACK') {
         route.params?.onClose?.();
       }
     });
     return unsubscribe;
-  }, [navigation, route.params]);
+  }, [callPurchaseDropOffAPI, navigation, route.params]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
-  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -89,9 +133,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
 
   const { data: userDetails } = useUserDetailsQuery({});
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const localMatch = useMemo(() => {
-    return userProfile ?? null;
-  }, [userProfile]);
 
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
@@ -228,6 +269,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           section: 'Balance',
         },
       });
+      isOpenPurchaseScreen.current = true;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -332,6 +374,7 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           isHidden: false,
         });
       } else {
+        isOpenPurchaseScreen.current = true;
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {

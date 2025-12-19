@@ -89,7 +89,6 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  // const { data: offerLimits } = useFetchOfferLimits();
   // const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
   // const onOfferPaymentSuccess = (
   //   type: PurchasableGroupTypes | '',
@@ -119,24 +118,6 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
       queryClient.invalidateQueries({
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
-    } else {
-      // const isEligible = checkForSubscriptionOfferEligibility();
-      // if (
-      //   (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-      //   isEligible &&
-      //   Platform.OS !== 'ios'
-      // ) {
-      //   setTimeout(() => {
-      //     navigation.navigate('PremiumDiscount', {
-      //       groupType: 'TWO_X_MEMES',
-      //       fromScreen: OfferVisibleOn.MEME_SWIPE,
-      //       matchId: -1,
-      //       onSuccess: onOfferPaymentSuccess,
-      //       source:
-      //         'Subscription Offer Bottom Sheet (Meme Exhaustion drop off)',
-      //     });
-      //   }, 1000);
-      // }
     }
   };
 

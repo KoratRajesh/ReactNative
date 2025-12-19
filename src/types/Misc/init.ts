@@ -357,6 +357,7 @@ interface UserAppConfig {
   aiForProfileIntroCardShown: boolean;
   aiCompanionIntroCardShown: boolean;
   shownReligiousBelief: boolean;
+  travelPassIntroCardShown: boolean;
 }
 
 interface Chat {

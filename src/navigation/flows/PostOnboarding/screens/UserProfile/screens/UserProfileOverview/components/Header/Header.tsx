@@ -1,6 +1,3 @@
-import { Animated, Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 import {
   BackWithShaftIcon,
   BookmarkIcon,
@@ -9,15 +6,18 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { Animated, Modal, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NavigationProp } from '../../types';
+import styles from './styles';
 
+import Tip from '@components/oasis/Tooltip/Tip';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
-import { Props } from './types';
 import { useCallback, useEffect, useState } from 'react';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
-import Tip from '@components/oasis/Tooltip/Tip';
+import { Props } from './types';
 
 const Header = ({ opacity }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -79,6 +79,13 @@ const Header = ({ opacity }: Props) => {
     // });
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MATCH_PREFERENCE,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preferences,
+      eventName: 'Preferences screen',
+      properties: {
+        screen: 'profile_landing_screen',
+      },
     });
   };
 

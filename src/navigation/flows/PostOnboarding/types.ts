@@ -6,9 +6,9 @@ import type {
   Intervention,
   MatchActionType,
   Message,
-  OfferVisibleOn,
-  PremiumDiscountFlowSourceName,
   PurchasableGroupTypes,
+  DropoffOffersSourceName,
+  PurchaseFlowSourceName,
 } from '@types';
 import type {
   BehaviorScoreScreenStackParamList,
@@ -24,11 +24,11 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
-
 import { SectionType } from '@api/v1';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { PreferenceTypes } from './screens/Preferences/types';
 
@@ -86,6 +86,7 @@ const PostOnboardingFlowRoutes = [
   'MemePersonalityInsights',
   'MediaPreviews',
   'AiPhotoPickerInstructions',
+  'MatchLocation',
 ] as const;
 
 type ShareableItem = {
@@ -119,6 +120,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
+    sourceName: PurchaseFlowSourceName;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -149,6 +151,7 @@ type PostOnboardingFlowStackParamList = {
     userId: number;
     from?: string;
   };
+  MatchLocation: { source?: string };
   MatchSuccess: {
     chatRoomId: ChatRoom['chatRoomId'];
     matchId: number;
@@ -232,14 +235,16 @@ type PostOnboardingFlowStackParamList = {
   };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
-  PremiumDiscount: {
-    groupType: PurchasableGroupTypes;
-    fromScreen: OfferVisibleOn;
-    matchId: number;
-    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
-    source?: PremiumDiscountFlowSourceName;
-  };
 
+  DropoffOffers: {
+    flowName: string;
+    groupType: string;
+    showSurpeise: boolean;
+    screenDetails?: FetchFlowProductsResponse;
+    source: DropoffOffersSourceName;
+    otherUserId?: number;
+    offerType: 'normal' | 'd10';
+  };
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
@@ -268,6 +273,7 @@ type PostOnboardingFlowStackParamList = {
     isPokeProfile?: boolean;
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
+    sourceName?: PurchaseFlowSourceName;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

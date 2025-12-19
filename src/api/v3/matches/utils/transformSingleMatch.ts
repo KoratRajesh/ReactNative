@@ -74,6 +74,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       },
       otherUserStatus: match_details.other_user_status,
       distance: match_details.distance ?? -1,
+      isUsingTravelPass: match_details.is_using_travel_pass ?? false,
     },
     otherUserProfile: {
       profileCompletionPercentage:
@@ -190,6 +191,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       likeabilityPercentage: other_user_profile?.likeability_percentage,
       matchActionOnUserCount: other_user_profile?.match_action_on_user_count,
       bestMatchText: other_user_profile?.best_match_text,
+      matchCity: other_user_profile.match_city,
     },
     matchUserActions: match_user_actions
       ? {

@@ -1,10 +1,14 @@
-import fetcher from '../../../utils/fetcher';
+import { convertKeysToCamel } from '@utils/utility';
 import { getHeaders } from '../../../utils';
+import fetcher from '../../../utils/fetcher';
 import type {
-  SearchLanguagesPayload,
-  SearchLanguagesResponse,
+  SaveMatchCityPayloadRaw,
   SearchHometownPayload,
   SearchHometownResponse,
+  SearchLanguagesPayload,
+  SearchLanguagesResponse,
+  SearchResponse,
+  SearchResponseRaw,
 } from './types';
 
 const PATH_PREFIX = '/v2/users/search';
@@ -51,4 +55,23 @@ export const searchHometown = async ({
     }
   );
   return data.hometowns;
+};
+
+export const getMatchCities = async (searchTerm: string) => {
+  const { data } = await fetcher<{
+    data: SearchResponseRaw;
+  }>(`${PATH_PREFIX}/match-cities?query=${searchTerm}`, {
+    method: 'GET',
+  });
+  return convertKeysToCamel(data) as SearchResponse;
+};
+
+export const saveMatchCity = async (payload: SaveMatchCityPayloadRaw) => {
+  const response = await fetcher<{
+    success: boolean;
+  }>(`/v4/users/profiles/me/match-location`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return response;
 };

@@ -23,7 +23,6 @@ const PriceCard = ({
     return type === 'CONSUMABLE';
   }, [type]);
 
-  const isPremiumDiscount = flow === 'premium-discount';
   const isPricingFlow = flow === 'pricing';
 
   const { label, validityCount } = generatePlanLabelInfoForFlow(
@@ -213,9 +212,11 @@ const PriceCard = ({
                       ).includes('₹')
                     }
                   >
-                    <StyledText style={styles.originalPriceText} variant="b2">
-                      ₹
-                    </StyledText>
+                    {!plan.pricePerUnitSuffix && (
+                      <StyledText style={styles.originalPriceText} variant="b2">
+                        ₹
+                      </StyledText>
+                    )}
                   </Show>
                 </Show>
                 <Show
@@ -230,7 +231,7 @@ const PriceCard = ({
                     {isOfferActive
                       ? getofferItems()?.priceBeforeDiscount ||
                         discountedPriceToRender
-                      : discountedPriceToRender}
+                      : discountedPriceToRender}{' '}
                     {isOfferActive && !!discountedSuffixToRender ? (
                       <StyledText style={styles.originalPriceText} variant="b2">
                         {` `}
@@ -262,29 +263,27 @@ const PriceCard = ({
           </Show>
         </View>
       </View>
-      <Show when={!isPremiumDiscount}>
-        <View
-          style={[
-            styles.discountWrapper,
-            bottomBorderStyles,
-            isPricingFlow
-              ? matchChances === undefined && emptyDiscount
-              : discountedInfo === '' && emptyDiscount,
-          ]}
+      <View
+        style={[
+          styles.discountWrapper,
+          bottomBorderStyles,
+          isPricingFlow
+            ? matchChances === undefined && emptyDiscount
+            : discountedInfo === '' && emptyDiscount,
+        ]}
+      >
+        <StyledText
+          variant="c1-m"
+          style={{
+            color: isSelected
+              ? colors.background.tidalGreen
+              : colors.typography.onyx,
+          }}
         >
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: isSelected
-                ? colors.background.tidalGreen
-                : colors.typography.onyx,
-            }}
-          >
-            {isPricingFlow ? matchChances : discountedInfo}
-          </StyledText>
-          {offerTextComponent}
-        </View>
-      </Show>
+          {isPricingFlow ? matchChances : discountedInfo}
+        </StyledText>
+        {offerTextComponent}
+      </View>
     </Pressable>
   );
 };

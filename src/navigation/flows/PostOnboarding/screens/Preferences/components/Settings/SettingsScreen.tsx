@@ -1,11 +1,12 @@
-import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
-import { AppState, ScrollView, View } from 'react-native';
+import { AppState, Modal, ScrollView, View } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
+  MatchLocationCard,
   MiscSettingsCard,
   PermissionsCard,
 } from './components';
@@ -15,10 +16,6 @@ import styles from './styles';
 import type { PreferencePayload, Props, SettingsRef } from './types';
 
 import {
-  InviteConnectionsBottomSheet,
-  ReferralCard,
-} from '../../../../components';
-import {
   forwardRef,
   useEffect,
   useImperativeHandle,
@@ -26,20 +23,31 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  InviteConnectionsBottomSheet,
+  ReferralCard,
+} from '../../../../components';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import { dimensions } from '@foundation';
 import {
   useFetchInitData,
+  useInitDataMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
-import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import { TravelPassIntroModal } from '../../../MatchLocation/components';
 
 const SettingsScreen = forwardRef<SettingsRef, Props>(
   (
-    { scrollToPauseAccount = false, setSwipeEnabled, setMatchWithGenders },
+    {
+      scrollToPauseAccount = false,
+      setSwipeEnabled,
+      setMatchWithGenders,
+      onPressMatchLocation,
+    },
     ref
   ) => {
     const scrollRef = useRef<ScrollView>(null);
@@ -148,6 +156,24 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       });
     };
 
+    const { data: config } = useFetchInitData();
+    const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
+    const introShown = !!config?.userAppConfig?.travelPassIntroCardShown;
+    const { mutate: initMutate } = useInitDataMutation();
+
+    const onTapCloseIntro = () => {
+      setShowTravelPassIntro(false);
+      initMutate({
+        travelPassIntroCardShown: true,
+      });
+    };
+
+    useEffect(() => {
+      if (!introShown) {
+        setShowTravelPassIntro(true);
+      }
+    }, [introShown]);
+
     return (
       <BottomSheetProvider>
         <View style={{ marginTop: dimensions[4] }}>
@@ -158,7 +184,10 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.innerScrollWrapper}>
-              {/* Match Preferences Card */}
+              {/* Match location Card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <MatchLocationCard onPress={onPressMatchLocation} />
+              </View>
               <Show when={!isUnderage}>
                 <View style={{ paddingHorizontal: 20 }}>
                   <Form
@@ -186,6 +215,17 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
           </ScrollView>
           <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
         </View>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showTravelPassIntro}
+        >
+          <TravelPassIntroModal
+            onClose={onTapCloseIntro}
+            onPressMatchLocation={onPressMatchLocation}
+          />
+        </Modal>
       </BottomSheetProvider>
     );
   }

@@ -310,6 +310,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
+  const { data: availableItems } = useFetchAvailableItems();
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -1072,7 +1073,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'COMPLIMENT',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'Shortcut Nudge',
+        source: 'Shortcut Profile',
         otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
@@ -1093,7 +1094,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'SUPERLIKE',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'Shortcut Nudge',
+        source: 'Shortcut Profile',
         otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
@@ -1419,7 +1420,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     ]
   );
   const navigateToCompliment = useCallback(
-    (from: 'FREE_MODAL' | 'POPULAR_MODAL') => {
+    (
+      from: 'FREE_MODAL' | 'POPULAR_MODAL',
+      sourceName: PurchaseFlowSourceName
+    ) => {
       if (!config) return;
       if (localMatchData) {
         setTimeout(() => {
@@ -1435,6 +1439,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             profileID: profileId,
             userProfile: shortcutProfile,
             fromAICompliment: false,
+            sourceName,
           });
         }, 100);
       }
@@ -1489,6 +1494,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         profileID: profileId,
         userProfile: shortcutProfile,
         fromAICompliment: false,
+        sourceName:
+          shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
       });
     }
   }, [
@@ -1517,8 +1524,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPressUseFreeCompliment = useCallback(() => {
     logEvent(EventEnum.FreeComplimentNudge, 'Clicked Use Free Compliment');
     closeFreeCompModal();
-    navigateToCompliment('FREE_MODAL');
-  }, [closeFreeCompModal, logEvent, navigateToCompliment]);
+    navigateToCompliment(
+      'FREE_MODAL',
+      shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile'
+    );
+  }, [closeFreeCompModal, logEvent, navigateToCompliment, shortcutProfile]);
 
   //Popular profile
   const onDismissPopularProfileModal = useCallback(() => {
@@ -1531,14 +1541,30 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       has_balance: complimentCount > 0,
     });
     closePopularModal();
-    navigateToCompliment('POPULAR_MODAL');
-  }, [closePopularModal, complimentCount, logEvent, navigateToCompliment]);
+    navigateToCompliment(
+      'POPULAR_MODAL',
+      shortcutProfile !== undefined
+        ? 'Shortcut Profile | Popular Nudge'
+        : 'U1 Profile | Popular Nudge'
+    );
+  }, [
+    closePopularModal,
+    complimentCount,
+    logEvent,
+    navigateToCompliment,
+    shortcutProfile,
+  ]);
 
   const onPressFreeCompliment = useCallback(() => {
     logEvent(EventEnum.PopularProfile, 'Use Free Compliment');
     closePopularModal();
-    navigateToCompliment('POPULAR_MODAL');
-  }, [closePopularModal, logEvent, navigateToCompliment]);
+    navigateToCompliment(
+      'POPULAR_MODAL',
+      shortcutProfile !== undefined
+        ? 'Shortcut Profile | Popular Nudge'
+        : 'U1 Profile | Popular Nudge'
+    );
+  }, [closePopularModal, logEvent, navigateToCompliment, shortcutProfile]);
 
   const onPressSupervibe = useCallback(() => {
     logEvent(EventEnum.PopularProfile, 'superlike', {
@@ -1729,6 +1755,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       profileID: profileId,
       userProfile: shortcutProfile,
       fromAICompliment: true,
+      sourceName:
+        shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
     });
   };
 
@@ -1781,6 +1809,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           userProfile: shortcutProfile,
           onClose: onCloseComplimentScreen,
           fromAICompliment: false,
+          sourceName:
+            shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -1876,6 +1906,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
         properties: {
+          current_location: userDetails?.city,
+          current_match_location: userDetails?.matchCity,
+          used_travel_pass:
+            availableItems?.itemsExpireAt?.travelPass &&
+            availableItems?.itemsExpireAt?.travelPass > 0,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -1886,7 +1921,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
+    [
+      initData?.isAiComplimentEnabled,
+      userDetails?.city,
+      userDetails?.gender,
+      userDetails?.matchCity,
+      userType,
+      availableItems?.itemsExpireAt?.travelPass,
+    ]
   );
 
   const onPressPopularTag = () => {
@@ -1925,7 +1967,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           groupType: 'SUPERLIKE',
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
-          source: 'Shortcut Nudge',
+          source: 'Shortcut Profile',
           otherUserId: localMatchData?.otherUserProfile.userId,
         },
       });
@@ -1981,6 +2023,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             profileID: profileId,
             userProfile: shortcutProfile,
             fromAICompliment: true,
+            sourceName: 'Shortcut Profile',
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2008,6 +2051,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     superLikeCount,
     totalBackgroundTime,
   ]);
+
+  useEffect(() => {
+    if (!localMatchData) return;
+    queryClient.setQueryData(QueryKeyGenerator.OpenedProfileRec(), {
+      name: localMatchData?.otherUserProfile?.firstName ?? '',
+      image: localMatchData?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+    });
+  }, [localMatchData, queryClient]);
 
   useEffect(() => {
     if (pokeProfile) {
