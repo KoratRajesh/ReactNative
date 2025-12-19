@@ -63,6 +63,7 @@
     "@react-native-firebase/crashlytics": "22.1.0",
     "@react-native-firebase/firestore": "22.1.0",
     "@react-native-firebase/messaging": "22.1.0",
+    "@react-native-firebase/perf": "^23.7.0",
     "@react-native-firebase/remote-config": "22.1.0",
     "@react-native-google-signin/google-signin": "^11.0.0",
     "@react-navigation/bottom-tabs": "^7.3.12",
