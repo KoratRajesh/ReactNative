@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { Intervention } from '@types';
+import { useQueryClient } from '@providers';
 import firestore from '@react-native-firebase/firestore';
 import { useQuery } from '@tanstack/react-query';
-import { useQueryClient } from '@providers';
+import { Intervention } from '@types';
 import { useUserDetailsQuery } from './userDetails';
 
 // Queue management utilities
@@ -393,7 +393,7 @@ export const useCurrentIntervention = () => {
   return {
     currentIntervention: data?.currentIntervention || null,
     isProcessing: data?.isProcessing || false,
-    queueSize: data?.queue.length || 0,
+    queueSize: data?.queue?.length || 0,
   };
 };
 

@@ -1,15 +1,16 @@
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useRatingReviewMutation } from '@hooks';
 import { useState } from 'react';
 import { View } from 'react-native';
 import TextArea from '../../screens/UserProfile/screens/UserProfileEdit/components/TextArea';
+import Toast from 'react-native-toast-message';
 
 const RatingReviewAnswerContent = ({
   onPressBack,
@@ -37,6 +38,10 @@ const RatingReviewAnswerContent = ({
       status: 'NO',
       reason: reason,
     });
+    Toast.show({
+      type: 'successToast',
+      text1: 'Feedback received! we’re on it.',
+    });
     onPressBack(true);
   };
 
@@ -60,14 +65,15 @@ const RatingReviewAnswerContent = ({
           icon={<BackWithShaftIcon />}
           onPress={() => onPressBack(false)}
         />
-        <StyledText variant="h4">{`What didn't work for you?`}</StyledText>
+        <StyledText variant="h3">{`Your feedback matters`}</StyledText>
       </View>
       <TextArea
         autoFocus
         multiline
         blurOnSubmit={false}
         numberOfLines={3}
-        placeholder={`Help us improve`}
+        placeholder={`Help us to improve`}
+        placeholderTextColor={colors.typography.onyx}
         onBlur={blurHandler}
         onChangeText={handleTextChange}
         onFocus={focusHandler}
@@ -77,10 +83,9 @@ const RatingReviewAnswerContent = ({
           width: '100%',
         }}
       >
-        <BaseButton
+        <PrimaryButton
           isDisabled={answer.length === 0}
           label="Submit"
-          size="lg"
           onPress={onSubmit}
         />
       </View>

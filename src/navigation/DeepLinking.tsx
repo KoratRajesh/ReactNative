@@ -12,6 +12,7 @@ import {
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
+import { setNavigationRef } from './NavigationService';
 
 import { AnalyticsManager } from '@managers';
 import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
@@ -64,6 +65,12 @@ const DeepLinking = ({ children }: Props) => {
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+
+  // Set the navigation reference for global navigation
+  useEffect(() => {
+    setNavigationRef(navigationRefVal);
+  }, [navigationRefVal]);
+
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);

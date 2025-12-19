@@ -1,0 +1,88 @@
+diff --git a/node_modules/@livekit/react-native/ios/LiveKitReactNativeModule.swift b/node_modules/@livekit/react-native/ios/LiveKitReactNativeModule.swift
+index b3c3ef4..62b0048 100644
+--- a/node_modules/@livekit/react-native/ios/LiveKitReactNativeModule.swift
++++ b/node_modules/@livekit/react-native/ios/LiveKitReactNativeModule.swift
+@@ -140,41 +140,49 @@ public class LivekitReactNativeModule: RCTEventEmitter {
+         resolve(nil)
+     }
+ 
+-    @objc(setAppleAudioConfiguration:withResolver:withRejecter:)
+-    public func setAppleAudioConfiguration(_ configuration: NSDictionary, resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
+-        let session = RTCAudioSession.sharedInstance()
+-        let config = RTCAudioSessionConfiguration.webRTC()
+-
+-        let appleAudioCategory = configuration["audioCategory"] as? String
+-        let appleAudioCategoryOptions = configuration["audioCategoryOptions"] as? [String]
+-        let appleAudioMode = configuration["audioMode"] as? String
+-
+-        session.lockForConfiguration()
+-        defer {
+-            session.unlockForConfiguration()
+-        }
+-
+-        if let appleAudioCategory = appleAudioCategory {
+-            config.category = AudioUtils.audioSessionCategoryFromString(appleAudioCategory).rawValue
+-        }
+-
+-        if let appleAudioCategoryOptions = appleAudioCategoryOptions {
+-            config.categoryOptions = AudioUtils.audioSessionCategoryOptionsFromStrings(appleAudioCategoryOptions)
+-        }
+-
+-        if let appleAudioMode = appleAudioMode {
+-            config.mode = AudioUtils.audioSessionModeFromString(appleAudioMode).rawValue
+-        }
+-
+-        do {
+-            try session.setConfiguration(config)
+-            resolve(nil)
+-        } catch {
+-            reject("setAppleAudioConfiguration", "Error setting category: \(error.localizedDescription)", error)
+-            return
+-        }
+-
++@objc(setAppleAudioConfiguration:withResolver:withRejecter:)
++  public func setAppleAudioConfiguration(_ configuration: NSDictionary, resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
++    let session = RTCAudioSession.sharedInstance()
++    let config = RTCAudioSessionConfiguration.webRTC()
++    let appleAudioCategory = configuration["audioCategory"] as? String
++    let appleAudioCategoryOptions = configuration["audioCategoryOptions"] as? [String]
++    let appleAudioMode = configuration["audioMode"] as? String
++    // Update configuration from parameters
++    if let appleAudioCategory = appleAudioCategory {
++      config.category = AudioUtils.audioSessionCategoryFromString(appleAudioCategory).rawValue
++    }
++    if let appleAudioCategoryOptions = appleAudioCategoryOptions {
++      config.categoryOptions = AudioUtils.audioSessionCategoryOptionsFromStrings(appleAudioCategoryOptions)
++    } else if appleAudioCategory == "playAndRecord" {
++      // Provide default options for playAndRecord if not specified
++      config.categoryOptions = [.allowAirPlay, .allowBluetooth, .allowBluetoothA2DP, .defaultToSpeaker]
++    }
++    if let appleAudioMode = appleAudioMode {
++      config.mode = AudioUtils.audioSessionModeFromString(appleAudioMode).rawValue
++    } else if appleAudioCategory == "playAndRecord" {
++      // Provide default mode for playAndRecord if not specified
++      config.mode = AVAudioSession.Mode.videoChat.rawValue
++    }
++    // Use setWebRTC to update the configuration instead of setConfiguration
++    // This is the same approach used in init() and configureAudio()
++    RTCAudioSessionConfiguration.setWebRTC(config)
++    // Now apply the configuration to the active session
++    session.lockForConfiguration()
++    defer {
++      session.unlockForConfiguration()
++    }
++    do {
++      // Always try to set configuration - it will be applied when session activates if not active
++      try session.setConfiguration(config)
++      resolve(nil)
++    } catch {
++      // If setting configuration fails, the WebRTC config is still updated
++      // so it will be used when the session is next activated
++      // This is acceptable - the config will be applied when startAudioSession is called
++      print("Warning: Could not apply audio configuration immediately: \(error.localizedDescription). Configuration will be applied when session starts.")
++      resolve(nil)
+     }
++  }
+ 
+     @objc(createAudioSinkListener:trackId:)
+     public func createAudioSinkListener(_ pcId: NSNumber, trackId: String) -> String {

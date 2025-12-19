@@ -4,6 +4,8 @@ import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   InterventionQueryData,
   LocalIntervention,
+  SchmoozedYouFilterFieldFlags,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -16,6 +18,7 @@ import {
   useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
+  useUserDetailsMutation,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
@@ -48,12 +51,16 @@ import {
 
 import { dimensions } from '@foundation';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { CurrentLocationModal } from './components';
+
+import FastImage from '@d11/react-native-fast-image';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import type { MemeSwipeableItem } from '@types';
 import Constants from 'expo-constants';
+import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
@@ -61,6 +68,7 @@ import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipes
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
 import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import BookmarkPopupView from './components/BookmarkPopupView';
 import { useOfferinterventionHandler } from './hooks';
@@ -529,6 +537,25 @@ const MemeSwipeScreen = () => {
     otherUserId: selectedUserId,
   });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
+  const [showCurrentLocationModal, setShowCurrentLocationModal] =
+    useState(false);
+  const [locationData, setLocationData] = useState<{
+    message?: string;
+    matchCity?: string;
+  }>();
+
+  useEffect(() => {
+    EventRegister.addEventListener(
+      'SHOW_MATCH_LOACATION_CHANGED',
+      (data?: { message?: string; matchCity?: string }) => {
+        setLocationData(data);
+        setShowCurrentLocationModal(true);
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener('SHOW_MATCH_LOACATION_CHANGED');
+    };
+  }, []);
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -678,6 +705,57 @@ const MemeSwipeScreen = () => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);
 
+  const { aiProfileAssistantAvailable, isAiProfileLifetime } =
+    useAiProfileFeatureStatus();
+  const addAiForProfileIntroCard = useCallback(() => {
+    if (
+      aiProfileAssistantAvailable &&
+      appconfig &&
+      !(appconfig?.userAppConfig?.aiForProfileIntroCardShown ?? false) &&
+      !isAiProfileLifetime
+    ) {
+      const aiProfileCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'ai_for_profile_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData?.list) return oldData;
+          const filteredList = oldData.list.filter(
+            (item) => item.bucket !== 'ai_for_profile_card'
+          );
+          const insertAt = 4; // 5th position
+          const safeIndex = Math.min(insertAt, filteredList.length);
+          return {
+            ...oldData,
+            list: [
+              ...filteredList.slice(0, safeIndex),
+              aiProfileCard,
+              ...filteredList.slice(safeIndex),
+            ],
+          };
+        }
+      );
+    }
+  }, [aiProfileAssistantAvailable, client, appconfig, isAiProfileLifetime]);
+
+  useEffect(() => {
+    addAiForProfileIntroCard();
+  }, [addAiForProfileIntroCard]);
+
   //Shortcut Tab Introduction
   const shortcutTabVisible = useShortcutTabVisible();
   const { memeSwipeCountAfterShortcut } = useShortcutTooltipNudge();
@@ -728,6 +806,68 @@ const MemeSwipeScreen = () => {
     return !shortcutTabVisible && showInsightIntroduction;
   }, [shortcutTabVisible, showInsightIntroduction]);
   const [showBookmarkAdded, setShowBookmarkAdded] = useState(false);
+
+  // Religious Belief Logic
+  const religiousBeliefSheetRef = useRef<BottomSheetRef>(null);
+  const { data: religiousBelief } = useUserDetailsQuery({
+    select: (data) => data.religiousBelief,
+  });
+  const { data: profileCreatedAt } = useUserDetailsQuery({
+    select: (data) => data.profileCreatedAt,
+  });
+
+  const shouldShowReligiousBelief = useMemo(() => {
+    if (!appconfig) return false;
+    // Don't show if already shown before
+    if (appconfig?.userAppConfig?.shownReligiousBelief ?? false) return false;
+    // Check if profile was created before Dec 5, 2025 UTC
+    if (!profileCreatedAt) return false;
+    const createdTimestamp = Date.parse(profileCreatedAt);
+    if (isNaN(createdTimestamp)) return false;
+    const isCreatedBeforeDec5 = createdTimestamp < Date.UTC(2025, 11, 5);
+    if (!isCreatedBeforeDec5) return false;
+
+    // Show modal if: religiousBelief is not set (empty or null or old option)
+    const religiousBeliefChoices = appconfig?.religiousBeliefChoices ?? [];
+    const isNotSet = !religiousBelief || religiousBelief.length === 0;
+    const isAlreadyNew = religiousBeliefChoices.includes(religiousBelief ?? '');
+    return isNotSet || !isAlreadyNew;
+  }, [appconfig, profileCreatedAt, religiousBelief]);
+
+  useEffect(() => {
+    if (shouldShowReligiousBelief) {
+      religiousBeliefSheetRef.current?.present();
+      initData({ shownReligiousBelief: true });
+    }
+  }, [shouldShowReligiousBelief, initData]);
+
+  const { mutateAsync, isLoading: isReligiousBeliefLoading } =
+    useUserDetailsMutation({
+      onSuccess: () => {
+        religiousBeliefSheetRef.current?.dismiss();
+        updateQueryData();
+      },
+      onError: () => {
+        Toast.show({
+          text1: 'Failed to save religious beliefs. Please try again later.',
+          type: 'warningToast',
+        });
+      },
+    });
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isReligiousBeliefChange: true,
+        };
+      }
+    );
+  };
+  const onSaveBelief = (label: string) => {
+    mutateAsync({ religiousBelief: label });
+  };
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -948,6 +1088,38 @@ const MemeSwipeScreen = () => {
           }}
         />
       </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showCurrentLocationModal}
+      >
+        <CurrentLocationModal
+          locationData={locationData}
+          onDismiss={() => {
+            processNextIntervention();
+            setShowCurrentLocationModal(false);
+          }}
+        />
+      </Modal>
+      <BottomSheet ref={religiousBeliefSheetRef} name="religionSheet">
+        <MoreSectionSheet
+          field="Religion"
+          initialData={religiousBelief}
+          isLoading={isReligiousBeliefLoading}
+          source="meme_screen"
+          subtitle="We’ve update the list of Religious beliefs, add yours"
+          title="My Religious Belief"
+          icon={
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/user-profile/religious-beliefs.webp')}
+              style={styles.religiousBeliefs}
+            />
+          }
+          onPress={onSaveBelief}
+        />
+      </BottomSheet>
     </MemeShareSheetProvider>
   );
 };

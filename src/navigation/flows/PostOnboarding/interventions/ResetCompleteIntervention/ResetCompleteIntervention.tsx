@@ -76,7 +76,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
           }}
         >
           <BaseButton
-            icon={<EditIcon />}
+            icon={<EditIcon color={colors.common.white} />}
             label="Select meme vibe"
             onPress={onPressSelectVibe}
           />

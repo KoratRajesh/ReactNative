@@ -1,6 +1,7 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
+const { height } = Dimensions.get('screen');
 
 const styles = StyleSheet.create({
   csQueryInitiationWrapper: {
@@ -21,6 +22,10 @@ const styles = StyleSheet.create({
     right: 10,
   },
   otherUserWrapper: { alignSelf: 'flex-start' },
+  povWrap: {
+    height: height * 0.65,
+    justifyContent: 'center',
+  },
   rematchInfo: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,

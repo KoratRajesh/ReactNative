@@ -351,10 +351,46 @@ export enum EventEnum {
   //Rocket
   RocketPackage = 'Rocket Package',
   RocketPackageGuideModal = 'Rocket Package Guide Modal',
+  //AI Photo Picker
+  AIPhotoPicker = 'AI Photo Picker',
+  LessPhotosNudge = 'Less Photos Nudge',
+  AIPhotoPickerFeedback = 'AI Photo Picker Feedback',
+  UploadSamplePhoto = 'Upload Sample Photo',
+  SamplePhotoError = 'Sample Photo Error',
+  ProfileRatingModal = 'Profile Rating Modal',
+  PickingYourPhotos = 'Picking your Photos',
+  SelectFromGallery = 'Select from Gallery',
+
   //widgets meme screen
   MemeScreenWidget = 'Meme Screen Widget',
   //temprory debugging events
   API_CALL = 'API CALL',
   MEMES_IN_CACHE = 'MEMES IN CACHE',
+  MatchCard = 'Match Card',
+  GratificationNudge = 'Gratification Nudge',
   KEYBOARD_VISIBILITY = 'keyboard visibility',
+
+  //Drop Off Offer
+  DropOffOffer = 'Drop Off Offer',
+  DropOffOfferScreen = 'Drop Off Offer Screen ',
+  AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
+
+  AISearchScreen = 'AI Search Screen',
+  AISearchResult = 'AI Search Result',
+  NoSearchResultsBottomSheet = 'No Search Results Bottom Sheet',
+  AISearchHistory = 'AI Search History',
+
+  MatchPreferences = 'Match Preferences',
+
+  MatchLocationIntroScreen = 'Match Location Intro Screen',
+  ChangeMatchLocationBS = 'Change Match Location BS',
+
+  MatchLocationConfirmationScreen = 'Match Location Confirmation Screen',
+  MatchLocationConfirmationModal = 'Match Location Confirmation Modal',
+
+  CurrentMatchLocationModal = 'Current Match Location Modal',
+  SameMatchLocationModal = 'Same Match Location Modal',
+  TravelPassExpirationPopup = 'Travel Pass Expiration Popup',
+  ReligiousBeliefsBS = 'Religious Beliefs BS',
+  EditProfileMore = 'Edit Profile - More',
 }

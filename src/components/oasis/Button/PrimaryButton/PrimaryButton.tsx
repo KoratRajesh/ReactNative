@@ -1,18 +1,14 @@
 import { ActivityIndicator, Pressable } from 'react-native';
-import Animated from 'react-native-reanimated';
-
-import { AnimatedShadowView } from '../shared/components';
-
-import { AnimatedIconColorProvider } from '@providers';
-
-import { useBouncyButtonAnimation } from '../shared/hooks';
-
+import { Show, StyledText } from '@components';
 import { borderRadii, borderWidths } from '@foundation';
+
+import Animated from 'react-native-reanimated';
+import { AnimatedIconColorProvider } from '@providers';
+import { AnimatedShadowView } from '../shared/components';
+import type { Props } from './types';
 import colorSchemes from './colorSchemes';
 import styles from './styles';
-
-import { Show, StyledText } from '@components';
-import type { Props } from './types';
+import { useBouncyButtonAnimation } from '../shared/hooks';
 import useButtonStyleProps from './useButtonStyleProps';
 
 const PrimaryButton = ({
@@ -28,6 +24,7 @@ const PrimaryButton = ({
   textColor,
   borderWidth,
   customChild,
+  style = {},
   wrapperStyle,
   ...props
 }: Props) => {
@@ -128,6 +125,7 @@ const PrimaryButton = ({
               gap: size === 'sm' ? 4 : size === 'm2' ? 6 : 8,
               paddingHorizontal: size === 'm2' || size === 'mdStreach' ? 8 : 12,
             },
+            style,
           ]}
         >
           <Show

@@ -14,6 +14,7 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
+  useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -21,7 +22,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MemeSwipeAction, NavigationProp } from '../../types';
 
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
@@ -37,8 +38,17 @@ import CardStack from '../CardStack';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import Header from './Header';
+// import Header from './Header';
 import { Props } from './types';
+import ShortcutWidget from '../ShortcutWidget';
+import BoostProfileWidget from '../BoostProfileWidget';
+import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
+import MatchWidget from '../MatchWidget';
+import LockedInsightsWidget from '../LockedInsightsWidget';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
+
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
@@ -156,7 +166,7 @@ const ContentContainer = ({
   const isCreatedAfterNov18 = (profileCreatedAt: string): boolean => {
     const createdTimestamp = Date.parse(profileCreatedAt);
     if (isNaN(createdTimestamp)) return false;
-    const NOV_18_2025_UTC = Date.UTC(2025, 11, 18);
+    const NOV_18_2025_UTC = Date.UTC(2025, 10, 18);
     return createdTimestamp > NOV_18_2025_UTC;
   };
 
@@ -463,6 +473,10 @@ const ContentContainer = ({
         //
       } else if (bucket === 'boost_intro_card') {
         //
+      } else if (bucket === 'ai_for_profile_card') {
+        initData({
+          aiForProfileIntroCardShown: true,
+        });
       } else if (bucket === 'ai_companion_intro_card') {
         //
       }
@@ -480,7 +494,7 @@ const ContentContainer = ({
         }
       );
     },
-    [queryClient]
+    [initData, queryClient]
   );
 
   const swipeHandler = useCallback(
@@ -508,6 +522,7 @@ const ContentContainer = ({
           args.data.bucket === 'expand_match_filter_card' ||
           args.data.bucket === 'poke_intro_card' ||
           args.data.bucket === 'boost_intro_card' ||
+          args.data.bucket === 'ai_for_profile_card' ||
           args.data.bucket === 'ai_companion_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
@@ -616,9 +631,91 @@ const ContentContainer = ({
   const onPressRetry = useCallback(() => {
     refetch();
   }, [refetch]);
+
+  const [hidePokeHeader, setHidePokeHeader] = useState(false);
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions,
+    [pokeProfilesData]
+  );
+
+  const onPressShortcutWidget = useCallback(() => {
+    const variant = remoteConfig().getString('shortcut_widget_variant');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Shortcut Widget Clicked',
+      properties: {
+        variant: variant === 'A' ? 'Shortcut Screen' : 'Pricing Screen',
+      },
+    });
+    if (variant === 'A') {
+      navigation.navigate('Home', {
+        screen: 'Shortcut',
+        params: {},
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SHORTCUT_PROFILE',
+          isSwipeable: true,
+          source: 'Feed Screen Widget',
+        },
+      });
+    }
+  }, [navigation]);
+
+  const onPressInsightWidget = useCallback(() => {
+    lockedInsightsBottomSheetRef.current?.present();
+  }, []);
+
+  const onPressBoostProfileWidget = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ProfileBoostWidget,
+      eventName: 'Clicked CTA',
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
+  }, [navigation]);
+
+  const { sections: syGrid } = useCalculateSyGrid();
+
+  const u2_pokes_count = useMemo(() => {
+    return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
+  }, [syGrid]);
+
+  const onPokeHeaderPress = useCallback(() => {
+    navigation.navigate('SchmoozedYou');
+    setHidePokeHeader(true);
+  }, [navigation]);
+
   return (
     <>
-      <Header ref={headerRef} />
+      {/* <Header ref={headerRef} /> */}
+      {/* <PiHeaderView /> */}
+      {!hidePokeHeader &&
+        (pokeProfiles?.length ? (
+          <PokeHeader
+            source="meme-swipe"
+            u2_pokes_count={u2_pokes_count}
+            onPress={onPokeHeaderPress}
+          />
+        ) : (
+          <>
+            <MatchWidgetVisibilityDetector>
+              <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+            </MatchWidgetVisibilityDetector>
+            <LockedInsightsWidget onPress={onPressInsightWidget} />
+            <BoostProfileWidget
+              onPressBoostProfileWidget={onPressBoostProfileWidget}
+            />
+            <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
+          </>
+        ))}
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
         when={!isError}

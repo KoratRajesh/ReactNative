@@ -1,18 +1,24 @@
-import * as Haptics from 'expo-haptics';
-import { Animated, View } from 'react-native';
+import {
+  FlightIcon,
+  HighlightedText,
+  PrimaryButton,
+  StyledText,
+} from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { PreferenceIcon, PrimaryButton, StyledText } from '@components';
-import styles from './styles';
-import { useEffect, useRef } from 'react';
-import { Props } from './types';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../../MemeSwipe/types';
 import { colors } from '@foundation';
-import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef } from 'react';
+import { Animated, View } from 'react-native';
+import { NavigationProp } from '../../../MemeSwipe/types';
+import styles from './styles';
+import { Props } from './types';
 
 const duration = 3000;
 const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const progressAnim = useRef(new Animated.Value(100)).current;
   const navigation = useNavigation<NavigationProp>();
 
@@ -36,16 +42,23 @@ const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
     }
   }, [isFirstCard]);
 
-  const onPressChangePreference = () => {
+  const onPressUseTravelPass = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchExhaustionCard,
       eventName: 'Change my preferences',
     });
+    logMatchLocationEvent(EventEnum.MemeCard, 'Travel Pass Nudge Clicked', {});
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('Preferences', {
-      preference: PreferenceTypes.MATCH_PREFERENCE,
+    navigation.navigate('MatchLocation', {
+      source: 'meme_screen_nudge',
     });
+    // navigation.navigate('Preferences', {
+    //   preference: PreferenceTypes.MATCH_PREFERENCE,
+    // });
   };
+  useEffect(() => {
+    logMatchLocationEvent(EventEnum.MemeCard, 'Travel Pass Nudge Appeared', {});
+  }, [logMatchLocationEvent]);
 
   return (
     <View style={styles.mainWrapper}>
@@ -74,18 +87,24 @@ const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
             style={styles.noPeopleIcon}
           />
           <View style={styles.infoWrap}>
-            <StyledText style={styles.title} variant={'h2'}>
+            <StyledText style={styles.title} variant={'h3'}>
               {`That's everyone!`}
             </StyledText>
-            <StyledText style={styles.infoText}>
-              {`You've seen all the people nearby. Adjust the age filters or check later.`}
-            </StyledText>
+            <HighlightedText
+              color={colors.background.tidalGreen}
+              colorVariant="b-ultra"
+              coloredWords={['Travel Pass']}
+              normalColor={colors.common.white}
+              style={styles.infoText}
+              text={`You've seen all people nearby. Change your city with Travel Pass and meet new people`}
+              variant="b-ultra"
+            />
           </View>
           <PrimaryButton
-            icon={<PreferenceIcon color={colors.common.white} />}
-            label="Change my preference"
-            size="lg"
-            onPress={onPressChangePreference}
+            icon={<FlightIcon color={colors.common.white} size={16} />}
+            label="Use travel pass"
+            size="xl"
+            onPress={onPressUseTravelPass}
           />
         </View>
       </View>

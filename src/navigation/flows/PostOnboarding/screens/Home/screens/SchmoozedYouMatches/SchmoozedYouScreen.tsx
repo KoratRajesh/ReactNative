@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -10,45 +9,9 @@ import {
   Show,
   StyledText,
   TopNavIconButton,
+  Triangle,
 } from '@components';
-import {
-  EmptyDatingGoals,
-  EmptyFilterData,
-  EmptyHometown,
-  EmptyReligiousBelief,
-  FilterList,
-  FirstMatchTip,
-  MatchItem,
-  MatchLoadingFallback,
-  MoreMatchesSheet,
-  NoSchmoozedYouMatchesLayer,
-  PauseModeContent,
-} from './components';
-import {
-  IncognitoModalProvider,
-  IncognitoModalSetterContext,
-  IncognitoModalValueContext,
-} from './providers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { PokedYou, ToPoke } from './components/PokeSection';
-import React, {
-  JSX,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -65,25 +28,74 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import AnimatedLottieView from 'lottie-react-native';
+import React, {
+  JSX,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  EmptyDatingGoals,
+  EmptyFilterData,
+  EmptyHometown,
+  EmptyReligiousBelief,
+  FilterList,
+  FirstMatchTip,
+  MatchItem,
+  MatchLoadingFallback,
+  MoreMatchesSheet,
+  NoSchmoozedYouMatchesLayer,
+  PauseModeContent,
+} from './components';
+import { PokedYou, ToPoke } from './components/PokeSection';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
 
-import FastImage from '@d11/react-native-fast-image';
-import { HeaderProfileButton } from '../../components';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
+import FastImage from '@d11/react-native-fast-image';
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
+import { HeaderProfileButton } from '../../components';
 import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Props } from './types';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const [showSearchNudge, setShowSearchNudge] = useState(false);
+  useEffect(() => {
+    const searchKey = primitiveStorage.getString(
+      MetaInfoStorageKeys.SchmoozeYouSearchKey
+    );
+    if (!searchKey) {
+      setShowSearchNudge(true);
+    }
+  }, []);
   const { data: pokeProfilesData } = useToPokeProfiles();
   const { data: initData } = useFetchInitData();
   const { mutate: initMutate } = useInitDataMutation();
@@ -356,6 +368,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preferences,
+      eventName: 'Preferences CTA Clicked',
+      properties: {
+        screen: 'schmoozed_you',
+      },
     });
   }, [navigation]);
 
@@ -918,6 +937,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                             <PokeHeader
                               source="schmoozed-you"
                               u2_pokes_count={u2_pokes_count}
+                              is_ai_match_search_eligible={
+                                hasMatches ? user?.gender === 'Female' : false
+                              }
                               onPress={onPokeHeaderPress}
                             />
                           )}
@@ -948,6 +970,65 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             <PauseModeContent />
           </Show>
         </View>
+        <Show
+          when={
+            hasMatches ? user?.gender === 'Female' && !showSearchNudge : false
+          }
+        >
+          <Pressable
+            style={{
+              position: 'absolute',
+              bottom: dimensions[4],
+              right: dimensions[4],
+              backgroundColor: colors.background.arcticBlue,
+              alignContent: 'center',
+              justifyContent: 'center',
+              borderTopLeftRadius: 12,
+              borderBottomLeftRadius: 12,
+              padding: dimensions[1.5],
+              alignSelf: 'flex-end',
+            }}
+            onPress={() => {
+              navigation.navigate('AISchmoozedYouSearch');
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouScreen,
+                eventName: 'Search CTA Clicked',
+                properties: {
+                  u2_pokes: u2_pokes_count,
+                  pokeProfiles: pokeProfiles?.length,
+                  syProfiles: syGrid.reduce(
+                    (acc, curr) => acc + (curr?.data?.length || 0),
+                    0
+                  ),
+                },
+              });
+            }}
+          >
+            <View
+              style={{
+                height: 52,
+                width: 52,
+                borderTopLeftRadius: 12,
+                borderBottomLeftRadius: 12,
+                borderTopRightRadius: 12,
+                borderBottomRightRadius: 12,
+                padding: dimensions[4],
+                backgroundColor: colors.primary.blueShadesBlue_1,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition
+                loop={false}
+                resizeMode="cover"
+                source={require('@lottie/common/ai-search-icon.json')}
+                style={{ width: dimensions[10], height: dimensions[10] }}
+              />
+            </View>
+          </Pressable>
+        </Show>
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
@@ -975,6 +1056,140 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }
           }}
         />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={
+          hasMatches ? showSearchNudge && user?.gender === 'Female' : false
+        }
+      >
+        <Pressable
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+          }}
+          onPress={() => {
+            setShowSearchNudge(false);
+            primitiveStorage.set(
+              MetaInfoStorageKeys.SchmoozeYouSearchKey,
+              'true'
+            );
+          }}
+        >
+          <LinearGradient
+            end={{ x: 0, y: 1 }}
+            locations={[0, 0.5, 0.7519, 1]}
+            start={{ x: 0, y: 0 }}
+            colors={[
+              'rgba(102, 102, 102, 0)',
+              'rgba(0, 0, 0, 0.48)',
+              'rgba(0, 0, 0, 0.72)',
+              'rgba(0, 0, 0, 0.8)',
+            ]}
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          >
+            <View
+              style={{
+                position: 'absolute',
+                bottom: dimensions[20],
+                right: 0,
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: colors.greenShades.gShadesGreen_10,
+                  borderRadius: borderRadii.sm,
+                  paddingHorizontal: dimensions[3],
+                  paddingVertical: dimensions[2],
+                  marginRight: dimensions[4],
+                }}
+              >
+                <StyledText variant="b2-m">
+                  Search all your matches instantly
+                </StyledText>
+              </View>
+              <View
+                style={{
+                  alignSelf: 'flex-end',
+                  marginRight: dimensions[9],
+                  marginBottom: dimensions[4],
+                }}
+              >
+                <Triangle
+                  color={colors.background.white}
+                  position="down"
+                  size={dimensions[1.5]}
+                />
+              </View>
+              <Pressable
+                style={{
+                  backgroundColor: colors.background.arcticBlue,
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  borderTopLeftRadius: 12,
+                  borderBottomLeftRadius: 12,
+                  padding: dimensions[1.5],
+                  alignSelf: 'flex-end',
+                  paddingRight: dimensions[5],
+                }}
+                onPress={() => {
+                  primitiveStorage.set(
+                    MetaInfoStorageKeys.SchmoozeYouSearchKey,
+                    'true'
+                  );
+                  setShowSearchNudge(false);
+                  navigation.navigate('AISchmoozedYouSearch');
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.SchmoozedYouScreen,
+                    eventName: 'Search CTA Clicked',
+                    properties: {
+                      u2_pokes: u2_pokes_count,
+                      pokeProfiles: pokeProfiles?.length,
+                      syProfiles: syGrid.reduce(
+                        (acc, curr) => acc + (curr?.data?.length || 0),
+                        0
+                      ),
+                    },
+                  });
+                }}
+              >
+                <View
+                  style={{
+                    height: 52,
+                    width: 52,
+                    borderTopLeftRadius: 12,
+                    borderBottomLeftRadius: 12,
+                    borderTopRightRadius: 12,
+                    borderBottomRightRadius: 12,
+                    padding: dimensions[4],
+                    backgroundColor: colors.primary.blueShadesBlue_1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <AnimatedLottieView
+                    autoPlay
+                    cacheComposition
+                    loop={false}
+                    resizeMode="cover"
+                    source={require('@lottie/common/ai-search-icon.json')}
+                    style={{ width: dimensions[10], height: dimensions[10] }}
+                  />
+                </View>
+              </Pressable>
+            </View>
+          </LinearGradient>
+        </Pressable>
       </Modal>
     </>
   );
@@ -1074,10 +1289,12 @@ export const PokeHeader = React.memo(
     onPress,
     source,
     u2_pokes_count,
+    is_ai_match_search_eligible,
   }: {
     onPress: () => void;
     source?: 'meme-swipe' | 'schmoozed-you';
     u2_pokes_count: number;
+    is_ai_match_search_eligible: boolean;
   }) => {
     const { data: pokeProfilesData } = useToPokeProfiles();
     const { sections: syGrid } = useCalculateSyGrid();
@@ -1147,13 +1364,19 @@ export const PokeHeader = React.memo(
         properties: {
           u2_pokes: u2_pokes_count,
           pokeProfiles: pokeProfiles?.length,
+          is_ai_match_search_eligible: is_ai_match_search_eligible,
           syProfiles: syGrid.reduce(
             (acc, curr) => acc + (curr?.data?.length || 0),
             0
           ),
         },
       });
-    }, [pokeProfiles?.length, syGrid, u2_pokes_count]);
+    }, [
+      is_ai_match_search_eligible,
+      pokeProfiles?.length,
+      syGrid,
+      u2_pokes_count,
+    ]);
     const firstUserName = useMemo(() => {
       if (!profiles?.length) return '';
       return profiles[0].otherUserProfile?.firstName ?? '';

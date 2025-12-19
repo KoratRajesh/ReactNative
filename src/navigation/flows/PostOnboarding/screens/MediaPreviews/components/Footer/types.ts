@@ -5,4 +5,6 @@ export type Props = {
   showCompliment: boolean;
   currentIndex: number;
   totalItem: number;
+  showSendMessage?: boolean;
+  onTapSendReply?: () => void;
 };

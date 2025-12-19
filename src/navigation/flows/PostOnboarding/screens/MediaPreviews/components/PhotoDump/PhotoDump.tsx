@@ -21,7 +21,7 @@ const { width } = Dimensions.get('window');
 const itemWidth = width - 40;
 const gap = 12;
 
-const ZoomableImage = ({ uri, style }) => {
+export const ZoomableImage = ({ uri, style }) => {
   const scale = useSharedValue(1);
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -112,6 +112,8 @@ const PhotoDump = ({
   onTapClose,
   showCompliment,
   onTapCompliment,
+  showSendMessage,
+  onTapSendReply,
 }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
@@ -206,10 +208,12 @@ const PhotoDump = ({
       <Footer
         currentIndex={selectedIndex}
         showCompliment={showCompliment}
+        showSendMessage={showSendMessage}
         totalItem={photos.length}
         onTapBackward={onTapBackward}
         onTapCompliment={onClickcompliment}
         onTapForward={onTapForward}
+        onTapSendReply={() => onTapSendReply?.(selectedIndex)}
       />
     </View>
   );

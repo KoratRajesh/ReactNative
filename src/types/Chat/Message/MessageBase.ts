@@ -30,7 +30,8 @@ interface MessageBase extends BaseAttributes {
     | 'bffMatch'
     | 'povReply'
     | 'csQueryInitiation'
-    | 'paywall';
+    | 'paywall'
+    | 'profileSectionReply';
   senderMeta?: {
     handle: string;
     profilePhoto: string;

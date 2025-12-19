@@ -4,6 +4,7 @@ import type {
   MediaMessage,
   MemeDropMessage,
   POVReplyMessage,
+  ProfileSectionReplyMessage,
   ReplyMediaMessage,
   ReplyTextMessage,
   TextMessage,
@@ -32,6 +33,7 @@ interface FriendChatRoom extends ChatRoomBase {
     | TextMessage
     | ReplyTextMessage
     | POVReplyMessage
+    | ProfileSectionReplyMessage
     | null;
 }
 

@@ -1,5 +1,5 @@
 export interface Props {
-  position: number;
+  // position: number;
   onPress: () => void;
   onClose: () => void;
 }

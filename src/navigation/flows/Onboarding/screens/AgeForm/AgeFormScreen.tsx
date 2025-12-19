@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
+  useSendFacebookEventMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -43,6 +44,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     },
   });
   const { data: config } = useFetchInitData();
+  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   const { data: userData } = useUserDetailsQuery();
 
   const ageRef = useRef<AgeRefProps>(null);
@@ -144,6 +146,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
       });
       if (age && age < 18) {
         const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
+        facebookMutate({
+          eventName: 'underage_user',
+        });
         navigation.navigate('AgeBlocker', {
           dobTs: dob.toISOString(),
           isUnderageFlowActive,
@@ -159,6 +164,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     }
   }, [
     config?.isUnderageFlowActive,
+    facebookMutate,
     getFailedKeysWithValues,
     increaseProgress,
     mutateAsync,

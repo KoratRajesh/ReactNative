@@ -167,7 +167,12 @@ const Form = ({
         <GenderList value={selectedGenders} onToggle={toggleGender} />
         <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
-      <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
         <PrimaryButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}

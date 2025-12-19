@@ -354,7 +354,10 @@ interface UserAppConfig {
     tooltipShown: boolean;
   };
   boostProfileIntroCardShown: boolean;
+  aiForProfileIntroCardShown: boolean;
   aiCompanionIntroCardShown: boolean;
+  shownReligiousBelief: boolean;
+  travelPassIntroCardShown: boolean;
 }
 
 interface Chat {

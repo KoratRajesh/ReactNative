@@ -1,10 +1,10 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchFlowProducts } from '@api';
@@ -36,14 +36,26 @@ export enum ProductFlow {
   SexualWellnessAiGift = 'sexual_wellness_ai_gift',
   ExhaustionFlowSupervibe = 'exhaustion_supervibe',
   ExhaustionFlowCompliment = 'exhaustion_compliment',
-  PurchaseDropOffFlow = 'purchase_drop_off_flow',
+  PurchaseDropOffFlow = 'purchase_drop_off_flow', //TODO:==> update this
   WelcomeOffer = 'welcome_offer',
   WeekendOffer = 'weekend_offer',
   SinglesDayOffer = 'singles_day_offer',
   RenewalOffer = 'renewal_offer',
   ShortcutDropOffFlow = 'shortcut_purchase_drop_off_offer',
   ComboOffer = 'combo_offer',
+  AiForProfile = 'ai_for_profile',
   JustForYouOffer = 'just_for_you_offer',
+  AICallSecond = 'ai_companion',
+  TravelPass = 'travel_pass',
+  SuperlikePurchaseDropOffOffer = 'superlike_purchase_drop_off_offer',
+  ComplimentPurchaseDropOffOffer = 'compliment_purchase_drop_off_offer',
+  TwoXMemesPurchaseDropOffOffer = 'two_x_memes_purchase_drop_off_offer',
+  PokePurchaseDropOffOffer = 'poke_purchase_drop_off_offer',
+  D10DropOffFlowCompliment = 'd10_drop_off_flow_compliment',
+  D10DropOffFlowSuperlike = 'd10_drop_off_flow_supervibe',
+  D10DropOffFlowTwoXMemes = 'd10_drop_off_flow_two_x_memes',
+  D10DropOffFlowPoke = 'd10_drop_off_flow_poke',
+  D10DropOffFlowShortcut = 'd10_drop_off_flow_shortcut',
 }
 export enum ProductScreenName {
   PURCHASE_FLOW__SUBSCRIPTION = 'PURCHASE_FLOW__SUBSCRIPTION',
@@ -63,7 +75,13 @@ export enum ProductScreenName {
   RENEWAL_OFFER = 'RENEWAL_OFFER',
   SINGLES_DAY_OFFER = 'SINGLES_DAY_OFFER',
   COMBO_OFFER__ROCKET = 'COMBO_OFFER__ROCKET',
+  PURCHASE_FLOW__AI_FOR_PROFILE = 'PURCHASE_FLOW__AI_FOR_PROFILE',
   JUST_FOR_YOU_OFFER__BOOST_ONE_DAY = 'JUST_FOR_YOU_OFFER__BOOST_ONE_DAY',
+  TWO_X_MEMES_PURCHASE_DROP_OFF_TEMPLATE = 'TWO_X_MEMES_PURCHASE_DROP_OFF_TEMPLATE',
+  POKE_PURCHASE_DROP_OFF_TEMPLATE = 'POKE_PURCHASE_DROP_OFF_TEMPLATE',
+  SUPERLIKE_PURCHASE_DROP_OFF_TEMPLATE = 'SUPERLIKE_PURCHASE_DROP_OFF_TEMPLATE',
+  COMPLIMENT_PURCHASE_DROP_OFF_TEMPLATE = 'COMPLIMENT_PURCHASE_DROP_OFF_TEMPLATE',
+  PURCHASE_FLOW__TRAVEL_PASS = 'PURCHASE_FLOW__TRAVEL_PASS',
 }
 
 const useFetchAllFlowsProducts = <T = QueryData>(
@@ -81,6 +99,7 @@ const useFetchAllFlowsProducts = <T = QueryData>(
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      console.log('useFetchAllFlowsProducts');
       const data = await fetchFlowProducts({ flowNames });
       Object.entries(data.data.flowDetails).forEach(([flowName, details]) => {
         queryClient.setQueryData<QueryData>(

@@ -19,7 +19,10 @@ const BoostProfileWidget = ({
   onPressBoostProfileWidget: () => void;
 }) => {
   const { data: userDetails } = useUserDetailsQuery({});
-  const isFemale = userDetails?.gender === 'Female';
+  const souldBeMaleAndMatchWithFemaleOnly =
+    userDetails?.gender === 'Male' &&
+    userDetails?.matchWithGenders?.includes('Female') &&
+    userDetails?.matchWithGenders?.length === 1;
   const ref = useRef(false);
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -46,10 +49,11 @@ const BoostProfileWidget = ({
     ? data.pages[data.pages.length - 1]
     : undefined;
 
+  const isIsnsightVisible =
+    !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0;
   const isNotVisible =
-    (lastPage?.remainingSwipeCount ?? 0) > 0 ||
+    !isIsnsightVisible ||
     isProfileBoostActive ||
-    isFemale ||
     (isShortcutAvailable && !isShortcutPurchased);
 
   useEffect(() => {
@@ -62,7 +66,7 @@ const BoostProfileWidget = ({
     }
   }, [isNotVisible]);
 
-  if (isNotVisible) return null;
+  if (isNotVisible || !souldBeMaleAndMatchWithFemaleOnly) return null;
 
   return (
     <Pressable

@@ -1,8 +1,10 @@
 import {
+  AiPurchaseFlowSourceName,
   ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
+  TravelPassFlowSourceName,
 } from '@types';
 
 import { IOfferFlow } from '@api/v1/products/types';
@@ -42,6 +44,22 @@ type MonetizationFlowStackParamList = {
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
     source?: ComboOfferFlowSourceName;
+  };
+  AIPlansScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: AiPurchaseFlowSourceName;
+  };
+  AICallTemplateScreen: {
+    groupType: PurchasableGroupTypes;
+    isSwipeable: boolean;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: AiPurchaseFlowSourceName;
+  };
+  TravelPassScreen: {
+    groupType: PurchasableGroupTypes;
+    source?: TravelPassFlowSourceName;
   };
 };
 

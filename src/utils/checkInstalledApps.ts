@@ -49,7 +49,14 @@ const APP_CONFIG = {
     ios: 'com.amazon.mobile.shopping://',
     android: 'in.amazon.mShop.android.shopping',
   },
-  // snapchat: { ios: 'snapchat://', android: 'com.snapchat.android' },
+  snapchat: { ios: '', android: 'com.snapchat.android' },
+  reddit: { ios: '', android: 'com.reddit.frontpage' },
+  rumik: { ios: '', android: 'ai.rumik.ira.twa' },
+  characterAi: {
+    ios: '',
+    android: 'ai.character.app',
+  },
+  mello: { ios: '', android: 'com.ajitpol.indiancharai' },
 };
 
 const checkAppInstalled = async (app: string): Promise<boolean> => {
@@ -57,6 +64,9 @@ const checkAppInstalled = async (app: string): Promise<boolean> => {
   if (!config) return false;
 
   if (Platform.OS === 'ios') {
+    if (config.ios === '') {
+      return false;
+    }
     return await Linking.canOpenURL(config.ios);
   } else {
     try {

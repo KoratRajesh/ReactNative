@@ -11,6 +11,7 @@ export type Props = {
     uri: string,
     flow: 'verification' | 'non-human'
   ) => void;
+  onPressAddQuickly: () => void;
 };
 
 export type CrossButtonProps = {
@@ -35,4 +36,8 @@ export type RenderCardProps = {
   id?: string;
   index: number;
   isMainTagVisible: boolean;
+  showAiMode: boolean;
+  onPressAddQuickly: () => void;
+  is_profile_verified: boolean;
+  is_ai_for_profile_purchased: boolean;
 };

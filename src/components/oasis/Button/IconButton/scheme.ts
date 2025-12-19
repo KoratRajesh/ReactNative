@@ -18,7 +18,10 @@ const colorSchemes = {
     disabledLoaderColor: colors.primary.yaleBlue,
   },
   blue: {
-    backgroundGradientColor: [colors.primary.yaleBlue, colors.primary.yaleBlue],
+    backgroundGradientColor: [
+      colors.primary.yaleBlue,
+      colors.primary.yaleBlue,
+    ] as string[],
     contentColor: colors.monoVariants.chillGrey_1,
     disabledContentColor: colors.background.blueDisabled,
     disabledBackgroundColor: colors.primary.blueShadesBlue_10,
@@ -29,7 +32,7 @@ const colorSchemes = {
     backgroundGradientColor: [
       colors.background.tidalGreen,
       colors.background.tidalGreen,
-    ],
+    ] as string[],
     contentColor: colors.typography.vampireBlack,
     disabledContentColor: colors.typography.tDisabled,
     disabledBackgroundColor: colors.background.tidalGreen,
@@ -45,6 +48,17 @@ const colorSchemes = {
     disabledContentColor: '#D6DCE1',
     disabledBackgroundColor: colors.typography.tDisabled,
     loaderColor: colors.common.white,
+    disabledLoaderColor: colors.primary.yaleBlue,
+  },
+  lightblue: {
+    backgroundGradientColor: [
+      colors.primary.blueShadesBlue_9,
+      colors.primary.blueShadesBlue_9,
+    ] as string[],
+    contentColor: colors.primary.yaleBlue,
+    disabledContentColor: colors.typography.blueDisabled,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    loaderColor: colors.primary.yaleBlue,
     disabledLoaderColor: colors.primary.yaleBlue,
   },
 } as const satisfies Record<string, ColorSchemeColors>;

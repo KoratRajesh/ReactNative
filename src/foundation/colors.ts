@@ -14,6 +14,7 @@ const colors = {
     black_20: '#05050515',
     whiteLight: '#DEEDF73D',
     whiteLightAndroid: '#DEEDF752',
+    white_17: 'rgba(255, 255, 255, 0.17)',
   },
   others: {
     paleBlue: '#D9EEFB',
@@ -32,6 +33,7 @@ const colors = {
     tidalGreen: '#EBFFAF',
     green: '#0E393C',
     blueDisabled: '#D6E5EF',
+    lightBlack: '#00000099',
     iconBackgorundPrimary: '#083858',
     modalBackground: '#000000B3',
     greyish: '#C0D8E7',
@@ -39,6 +41,9 @@ const colors = {
     lightBlue: '#DEEEFE',
     greenOpaque: '#EBFFAF14',
     iconGreyBackground: '#C9E6FA1F',
+    shimmerInnerBackground: '#EEF6F8',
+    shimmerInnerBackground2: '#F2F8FA',
+    shimmerBackground: '#E3F0F4',
   },
   typography: {
     vampireBlack: '#050505',

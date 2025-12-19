@@ -7,8 +7,9 @@ export type Props = {
   setButtonLabel: (plan: ProductDetails, label: string) => void;
   isSelected: boolean;
   groupType: PurchasableGroupTypes;
-  flow: 'pricing' | 'premium-discount' | 'offer' | 'offer-new';
+  flow: 'pricing' | 'offer' | 'offer-new';
   offerTextComponent?: React.ReactNode;
   discountPercentage?: number;
   isOfferActive?: boolean;
+  discountText?: string;
 };

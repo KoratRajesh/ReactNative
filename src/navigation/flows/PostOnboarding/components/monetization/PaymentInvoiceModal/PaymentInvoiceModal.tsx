@@ -5,16 +5,16 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Pressable, View } from 'react-native';
 import React, { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { InfoSheet } from '../SubscriptionInfo/components';
-import { LinearGradient } from 'expo-linear-gradient';
-import type { Props } from './types';
-import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
 import { colors } from '@foundation';
+import { LinearGradient } from 'expo-linear-gradient';
+import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
+import { InfoSheet } from '../SubscriptionInfo/components';
 import { styles } from './styles';
+import type { Props } from './types';
 
 const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
@@ -59,6 +59,14 @@ const metaData = {
   BOOST_PROFILE_1_DAY: {
     source: require('@images/profile-boost/profile-boost-icon.webp'),
     metaText: `You can use boost now to get more views on your profile`,
+  },
+  AI_PROFILE_ASSISTANT: {
+    source: require('@images/common/schmooze-ai.webp'),
+    metaText: `You can use this for picking your photos & writing prompts`,
+  },
+  AI_CALL_SECOND: {
+    source: require('@images/call_with_gradient.webp'),
+    metaText: `Have a great conversation with your favourite AI companion.`,
   },
 };
 const PaymentInvoiceModal = ({

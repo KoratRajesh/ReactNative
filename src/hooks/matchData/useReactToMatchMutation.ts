@@ -1,10 +1,4 @@
-import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
-import {
-  Logger,
-  QueryKeyGenerator,
-  retryCondition,
-  retryDelayCondition,
-} from '@utils';
+import { fetchAvailableItems, reactToMatch } from '@api';
 import {
   PendingMatchQueryData,
   SYFiltersData,
@@ -17,21 +11,26 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-import { fetchAvailableItems, reactToMatch } from '@api';
+import { InitData, MemeSwipeableItem, UserAppConfig } from '@types';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AnalyticsManager } from '@managers';
-import { MetaInfoStorageKeys } from '@storage';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { ReactToMatchData } from '@api/v1/matches/types';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager } from '@managers';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback } from 'react';
+import Toast from 'react-native-toast-message';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import Toast from 'react-native-toast-message';
-import { primitiveStorage } from '@storage';
-import { useCallback } from 'react';
-import { useQueryClient } from '@providers';
 
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
@@ -167,6 +166,24 @@ const useReactToMatchMutation = ({
     });
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const updateSchmoozedYouAISearchData = (matchId: number) => {
+    return;
+    // Invalidate all AI search results across all search terms
+    // This ensures the profile is removed from all cached search results
+    queryClient.invalidateQueries({
+      predicate: (query) => {
+        const queryKey = query.queryKey as string[];
+        return (
+          queryKey.length >= 3 &&
+          queryKey[0] === 'ai' &&
+          queryKey[1] === 'search' &&
+          queryKey[2] === 'results'
+        );
+      },
+    });
+  };
+
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -270,7 +287,7 @@ const useReactToMatchMutation = ({
         updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId, variables.isVerified);
-
+        updateSchmoozedYouAISearchData(variables.matchId);
         // Store the first schmoozed you match id in the user config
         if (
           !userConfig?.firstSchmoozedYou.matchId &&
@@ -316,11 +333,13 @@ const useReactToMatchMutation = ({
       if (payload.payload.screenType === 'SHORTCUT') {
         checkIfEmptyThenRefetch();
       }
+      // this is very bad practice todo amir migrate it
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
           const itemsAllocated = {
+            ...oldData.itemsAllocated,
             poke:
               data.itemsAllocated?.poke >= 0
                 ? data.itemsAllocated?.poke
@@ -389,8 +408,13 @@ const useReactToMatchMutation = ({
               data.itemsAllocated?.rose >= 0
                 ? data.itemsAllocated?.rose
                 : oldData.itemsAllocated?.rose,
+            aiCallSecond:
+              data.itemsAllocated?.aiCallSecond >= 0
+                ? data.itemsAllocated?.aiCallSecond
+                : oldData.itemsAllocated?.aiCallSecond,
           };
           const itemsAvailable = {
+            ...oldData.itemsAvailable,
             poke:
               data.itemsAvailable?.poke >= 0
                 ? data.itemsAvailable?.poke
@@ -459,8 +483,13 @@ const useReactToMatchMutation = ({
               data.itemsAvailable?.rose >= 0
                 ? data.itemsAvailable?.rose
                 : oldData.itemsAvailable?.rose,
+            aiCallSecond:
+              data.itemsAvailable?.aiCallSecond >= 0
+                ? data.itemsAllocated?.aiCallSecond
+                : oldData.itemsAllocated?.aiCallSecond,
           };
           const premiumDetails = {
+            ...oldData.premiumDetails,
             availableOn: data.premiumDetails?.availableOn
               ? data.premiumDetails?.availableOn
               : oldData.premiumDetails?.availableOn,
@@ -492,11 +521,15 @@ const useReactToMatchMutation = ({
               ? data.premiumDetails?.items
               : oldData.premiumDetails?.items,
           };
+          const itemsExpireAt = {
+            ...(oldData.itemsExpireAt || {}),
+          };
           return {
             ...oldData,
             itemsAvailable: itemsAvailable,
             itemsAllocated: itemsAllocated,
             premiumDetails: premiumDetails,
+            itemsExpireAt: itemsExpireAt,
           };
         }
       );

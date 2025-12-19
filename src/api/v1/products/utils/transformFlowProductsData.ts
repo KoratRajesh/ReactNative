@@ -23,6 +23,8 @@ export const transformFlowDetailItems = (
       headerText: item.template_details.header_text,
       otherMeta: {
         itemSelectorText: item.template_details?.other_meta?.item_selector_text,
+        itemDescriptionText:
+          item.template_details?.other_meta?.item_description_text,
         footerMeta: item.template_details?.other_meta?.footer_meta
           ? {
               text: item.template_details?.other_meta?.footer_meta.text,
@@ -35,11 +37,18 @@ export const transformFlowDetailItems = (
           item.template_details?.other_meta?.offer_expiry_position,
         body: item.template_details?.other_meta?.body,
         bgUrl: item.template_details?.other_meta?.bg_url,
+        heroLottie: item.template_details?.other_meta?.hero_lottie,
+        offerSticker: item.template_details?.other_meta?.offer_sticker,
         headerUrl: item.template_details?.other_meta?.header_url,
         highlightedWords: item.template_details?.other_meta?.highlighted_words,
         productAssetUrl: item.template_details?.other_meta?.product_asset_url,
         offerDetailsText: item.template_details?.other_meta?.offer_details_text,
         offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
+        flipAnimAssets: {
+          bgUrl: item.template_details?.other_meta?.flip_anim_assets?.bg_url,
+          giftLottie:
+            item.template_details?.other_meta?.flip_anim_assets?.gift_lottie,
+        },
       },
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({
@@ -83,6 +92,7 @@ export const transformFlowDetailItems = (
         offerIdentifier: product.offer_identifier,
         offerCode: product.offer_code,
         availableOn: product.available_on,
+        lastPurchasedText: product.last_purchased_text,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,
@@ -103,6 +113,8 @@ const transformFlowProducts = (
   const transformedData: FetchFlowProductsResponse = {
     isIosSubscriptionOffersEnabled:
       data.is_ios_subscription_offers_enabled ?? false,
+    aiProfileAssistantAvailable: data.ai_profile_assistant_available ?? false,
+    freeBioAssistantAvailable: data.free_bio_assistant_available ?? false,
     profileLandingConfig: {
       premiumOfferBubbleMeta: premium_offer_bubble_meta
         ? {

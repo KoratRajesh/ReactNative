@@ -1,11 +1,11 @@
 import { CrossIcon, HighlightedText, InfoIcon, StyledText } from '@components';
-import { Platform, Pressable, View } from 'react-native';
 import { useEffect, useRef } from 'react';
+import { Platform, Pressable, View } from 'react-native';
 
-import AnimatedLottieView from 'lottie-react-native';
-import type { Props } from './types';
 import { colors } from '@foundation';
+import AnimatedLottieView from 'lottie-react-native';
 import { styles } from './styles';
+import type { Props } from './types';
 
 const metaData = {
   COMPLIMENT: 'Compliments',
@@ -28,6 +28,9 @@ const metaData = {
   AI_MESSAGE: 'Ai message',
   POKE: 'Poke',
   CMB__SCP_BSP: 'Rocket package',
+  AI_PROFILE_ASSISTANT: 'AI for profile',
+  AI_CALL_SECOND: 'AI call',
+  TRAVEL_PASS: 'Travel pass',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

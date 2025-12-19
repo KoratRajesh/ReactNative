@@ -1,4 +1,7 @@
 import { StyledText } from '@components';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import * as Haptics from 'expo-haptics';
+import { useMemo, useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
@@ -6,12 +9,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import styles from './styles';
-import { useMemo, useRef, useState } from 'react';
-import PagerView from 'react-native-pager-view';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import * as Haptics from 'expo-haptics';
+import { TabView } from 'react-native-tab-view';
 import { AnswerFormProps } from '../../types';
+import styles from './styles';
 
 const AllPrompts = ({
   onSelectPrompt,
@@ -36,15 +36,22 @@ const AllPrompts = ({
   }, [allPrompts, userPrompts]);
 
   const [selectedTab, setSelectedTab] = useState(0);
-  const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
   const keysArray = Array.from(promptsMap.keys());
+
+  const routes = useMemo(
+    () =>
+      keysArray.map((key, index) => ({
+        key: `prompt-${index}`,
+        title: key,
+      })),
+    [keysArray]
+  );
 
   const onTabPress = (index: number) => {
     if (selectedTab !== index) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setSelectedTab(index);
-      pagerRef.current?.setPage(index);
       scrollToTab(index);
       onSelectCategory?.(keysArray[index]);
     }
@@ -130,18 +137,17 @@ const AllPrompts = ({
             showsHorizontalScrollIndicator={false}
           />
         </View>
-        <PagerView
-          ref={pagerRef}
-          initialPage={0}
-          style={styles.pagerView}
-          onPageSelected={(e) => onPageChange(e.nativeEvent.position)}
-        >
-          {Array.from(promptsMap.keys()).map((title, index) => (
-            <View key={title} style={styles.page}>
-              {renderList(index)}
-            </View>
-          ))}
-        </PagerView>
+        <View style={styles.pagerView}>
+          <TabView
+            navigationState={{ index: selectedTab, routes }}
+            renderTabBar={() => null}
+            renderScene={({ route }) => {
+              const tabIndex = routes.findIndex((r) => r.key === route.key);
+              return <View style={styles.page}>{renderList(tabIndex)}</View>;
+            }}
+            onIndexChange={onPageChange}
+          />
+        </View>
       </View>
     </View>
   );

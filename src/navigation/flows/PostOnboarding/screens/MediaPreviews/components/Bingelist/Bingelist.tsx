@@ -21,6 +21,8 @@ const Bingelist = ({
   onTapClose,
   showCompliment,
   onTapCompliment,
+  showSendMessage,
+  onTapSendReply,
 }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const firstTimeRef = useRef(true);
@@ -105,10 +107,12 @@ const Bingelist = ({
       <Footer
         currentIndex={selectedIndex}
         showCompliment={showCompliment}
+        showSendMessage={showSendMessage}
         totalItem={bingeList.length}
         onTapBackward={onTapBackward}
         onTapCompliment={onClickcompliment}
         onTapForward={onTapForward}
+        onTapSendReply={() => onTapSendReply?.(selectedIndex)}
       />
     </View>
   );

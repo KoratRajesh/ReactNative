@@ -1,4 +1,21 @@
+import { BottomSheet, BottomSheetRef, Show } from '@components';
+import {
+  useAiProfileFeatureStatus,
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePromptNudge,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  createContext,
+  JSX,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
 import {
   BingeListField,
   HumorMatchCard,
@@ -11,41 +28,26 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
-import {
-  JSX,
-  createContext,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  usePromptNudge,
-  useUserDetailsQuery,
-} from '@hooks';
 
-import ActionSection from '../ActionSection';
-import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
-import AiIComplimentView from '../AiICompliment';
-import BasicUserDetails from '../../../BasicUserDetails';
+import { SectionType } from '@api/v1';
+import { dimensions } from '@foundation';
 import {
   isMatchRecNudgeShown,
   MatchSuggestionScreenNavigationProp,
   setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import ProfilePicTile from '../../../ProfilePicTile';
-import type { Props } from './types';
-import { SectionType } from '@api/v1';
-import { dimensions } from '@foundation';
-import { getAge } from '@utils';
-import remoteConfig from '@react-native-firebase/remote-config';
-import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
+import { getAge } from '@utils';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import BasicUserDetails from '../../../BasicUserDetails';
+import ProfilePicTile from '../../../ProfilePicTile';
+import ActionSection from '../ActionSection';
+import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
+import AiIComplimentView from '../AiICompliment';
+import styles from './styles';
+import type { Props } from './types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -56,6 +58,9 @@ export const ComplimentSectionContext =
   createContext<(section: SectionType, meta?: { index?: number }) => void>(
     dummyHandlePress
   );
+export const ReplyOnSectionContext = createContext<
+  (meta: ProfileSectionReplyMeta) => void
+>((meta) => console.log(meta));
 const CardContent = ({
   data,
   matchType,
@@ -224,6 +229,16 @@ const CardContent = ({
     markNudgeShown,
   ]);
 
+  const onTryTravelPass = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'TravelPassScreen',
+      params: {
+        groupType: 'TRAVEL_PASS',
+        source: 'Travel Pass',
+      },
+    });
+  }, [navigation]);
+
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
@@ -246,6 +261,13 @@ const CardContent = ({
         userProfile: forShortcut ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
+        sourceName: profileNudgePrompted
+          ? forShortcut
+            ? 'Shortcut Profile | Popular Nudge'
+            : 'U1 Profile | Popular Nudge'
+          : forShortcut
+          ? 'Shortcut Profile'
+          : 'U1 Profile',
       });
     },
     [
@@ -298,6 +320,13 @@ const CardContent = ({
       profileID,
       userProfile: forShortcut ? data : undefined,
       isPokeProfile,
+      sourceName: profileNudgePrompted
+        ? forShortcut
+          ? 'Shortcut Profile | Popular Nudge'
+          : 'U1 Profile | Popular Nudge'
+        : forShortcut
+        ? 'Shortcut Profile'
+        : 'U1 Profile',
     });
   };
 
@@ -319,6 +348,40 @@ const CardContent = ({
   const onTapPhotos = (index: number) => {
     openPreviewScreen(index, 'PHOTO_DUMP');
   };
+
+  const onSuccessAIPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      if (didBuyAnything) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: { openCompletetionModal: true },
+        });
+      }
+    },
+    [navigation]
+  );
+
+  const { isAiProfileLifetime } = useAiProfileFeatureStatus();
+  const onAddPhotosQuickly = useCallback(() => {
+    if (isAiProfileLifetime) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          openCompletetionModal: true,
+        },
+      });
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'AIPlansScreen',
+        params: {
+          groupType: 'AI_PROFILE_ASSISTANT',
+          isSwipeable: false,
+          source: 'Matchrec Success Nudge',
+          onSuccess: onSuccessAIPlans,
+        },
+      });
+    }
+  }, [isAiProfileLifetime, navigation, onSuccessAIPlans]);
 
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
@@ -419,6 +482,7 @@ const CardContent = ({
               isPokeProfile={isPokeProfile}
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
+              otherUserName={otherUserProfile.firstName}
               ownerName={otherUserProfile.firstName}
               variant={variant}
               data={otherUserProfile.userMedia.slice(1).map((media) => ({
@@ -426,6 +490,7 @@ const CardContent = ({
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
               }))}
+              onAddPhotosQuickly={onAddPhotosQuickly}
               onPressPhoto={(index) => onTapPhotos(index + 1)}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />
@@ -533,8 +598,12 @@ const CardContent = ({
           <PaddedWrapper>
             <LocationField
               hometown={otherUserProfile.hometown}
+              isUsingTravelPass={matchDetails.isUsingTravelPass}
               location={matchDetails.locationText}
+              travelPassLocation={otherUserProfile.matchCity}
+              userName={otherUserProfile.firstName}
               variant={variant}
+              onTryTravelPass={onTryTravelPass}
             />
           </PaddedWrapper>
         </Show>

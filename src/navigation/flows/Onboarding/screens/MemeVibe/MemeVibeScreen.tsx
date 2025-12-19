@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-import type { Props } from './types';
 import { MemevibeWrapper } from '@navigation/flows/Common';
+import type { Props } from './types';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const navigateToLanguageScreen = () => {
@@ -14,7 +14,6 @@ const MemeVibeScreen = ({ navigation }: Props) => {
     });
     return listener;
   }, [navigation]);
-
   return (
     <MemevibeWrapper
       hideLoading

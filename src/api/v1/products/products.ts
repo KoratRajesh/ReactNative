@@ -1,19 +1,22 @@
+import * as DeviceInfo from 'react-native-device-info';
+
 import {
   BaseFetchPayload,
   BaseSuccessResponse,
   CancelSubscriptionPayload,
+  DropoffTiggerPayload,
   FetchAvailableItemsResponse,
   FetchConsumedAIProductsResponse,
   FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
+  FetchOneDayOfferResponse,
   PostOfferLimitsPayload,
   PostOfferLimitsResponse,
   PostPurchaseDropOffPayload,
   PostPurchaseDropOffResponse,
-  SaveOfferInteractionPayload,
   PostResetRenewalOfferPayload,
-  FetchOneDayOfferResponse,
+  SaveOfferInteractionPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import {
@@ -22,6 +25,7 @@ import {
   transformFlowProducts,
   transformOfferLimits,
 } from './utils';
+import { BaseResponse } from '../auth/types';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
@@ -177,9 +181,16 @@ const postOfferTriggerLimits = async ({
 
 const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
   const queryParams = flowNames.map((f) => `flow_name=${f}`).join('&');
+  const totalMemory = await DeviceInfo.getTotalMemory();
+  const brandName = DeviceInfo.getBrand();
   const data = await fetcher<FetchFlowProductsRawResponse>(
     `${PATH_PREFIX}/screens?${queryParams}`,
-    {},
+    {
+      headers: {
+        'device-ram': totalMemory,
+        'device-brand': brandName,
+      },
+    },
     API_ORIGIN
   );
   return {
@@ -239,6 +250,36 @@ const getBoostOfferOneDay = async ({ authToken }: { authToken: string }) => {
   return transformFlowProducts(data.data);
 };
 
+const getPurchaseDropOffTrigger = async ({
+  authToken,
+  product_name,
+}: DropoffTiggerPayload) => {
+  const data = await fetcher<BaseResponse>(
+    `${PATH_PREFIX}/purchase-drop-off/trigger/${product_name}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return data;
+};
+
+const getPurchaseDropOffD10 = async ({
+  authToken,
+  product_name,
+}: DropoffTiggerPayload) => {
+  const data = await fetcher<BaseResponse>(
+    `${PATH_PREFIX}/offers/d10-drop-off/${product_name}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return data;
+};
+
 export {
   getBoostOfferOneDay,
   cancelSubscription,
@@ -250,4 +291,6 @@ export {
   fetchFlowProducts,
   postpurchaseDropOff,
   postResetRenewalOffer,
+  getPurchaseDropOffTrigger,
+  getPurchaseDropOffD10,
 };

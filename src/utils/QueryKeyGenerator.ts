@@ -115,6 +115,7 @@ const QueryKeyGenerator = {
     'hometownList',
     searchTerm,
   ],
+  SearchCity: (searchTerm: string) => ['profile', 'cityList', searchTerm],
   UniversitySearch: (searchTerm: string) => [
     'profile',
     'universityList',
@@ -244,6 +245,18 @@ const QueryKeyGenerator = {
   ProfileBoost: () => ['profile', 'boost'],
   OneDayOffer: () => ['one', 'day', 'offer'],
   SessionLevelInfo: () => ['session', 'level', 'info'],
+  MatchTypeBasedChats: () => ['match', 'type', 'based', 'chats'],
+  OtherUserReplyOnProfile: () => ['other', 'user', 'reply', 'profile'],
+  NearbyRegion: () => ['nearby', 'region'],
+  AISearchResults: (searchTerm: string) => [
+    'ai',
+    'search',
+    'results',
+    searchTerm,
+  ],
+  DeeplinkInfo: () => ['deeplink', 'info'],
+  DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
+  OpenedProfileRec: () => ['opened', 'profile', 'rec'],
 } as const;
 
 export default QueryKeyGenerator;

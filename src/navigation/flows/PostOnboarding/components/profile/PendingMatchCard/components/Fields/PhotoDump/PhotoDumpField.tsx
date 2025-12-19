@@ -1,12 +1,14 @@
 import { Dimensions, View } from 'react-native';
 import { InteractiveCarousel, Show, StyledText } from '@components';
+import { useMemo, useState } from 'react';
 
-import styles from './styles';
-
-import type { Props } from './types';
-import { dimensions } from '@foundation';
 // import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import type { Props } from './types';
+import { ReplyButtonView } from '../..';
+import { dimensions } from '@foundation';
+import styles from './styles';
 
 const PhotoDumpField = ({
   data,
@@ -16,7 +18,10 @@ const PhotoDumpField = ({
   matchType,
   likeSectionButton,
   onPressPhoto,
-  isPokeProfile
+  isPokeProfile,
+  onAddPhotosQuickly,
+  otherUserName,
+  showReplyButton = false,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -26,7 +31,8 @@ const PhotoDumpField = ({
     photoId: pic.photoId,
   }));
 
-  const showComplimentSection = variant == 'green' && matchType === 'pending' && !isPokeProfile;
+  const showComplimentSection =
+    variant == 'green' && matchType === 'pending' && !isPokeProfile;
 
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
@@ -53,6 +59,34 @@ const PhotoDumpField = ({
       // });
     }
   };
+
+  const onIndexChange = (index: number) => {
+    setCurrentIndex(index);
+    if (photos.length > index) {
+      if (onSnapToIndex) onSnapToIndex(index);
+    }
+  };
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const metaData = useMemo<ProfileSectionReplyMeta | undefined>(() => {
+    if (photos.length === 0) return undefined;
+    const itemIndex = photos.length > currentIndex ? currentIndex : 0;
+    const { uri, photoId } = photos[itemIndex];
+    return {
+      complimentedOnAsset: {
+        id: photoId ?? 0,
+        url: uri ?? '',
+      },
+      section: 'PHOTO_DUMP',
+      meta: {
+        photoDump: {
+          id: photoId ?? 0,
+          url: uri ?? '',
+        },
+      },
+    };
+  }, [currentIndex, photos]);
+
   return (
     <View>
       <View style={styles.contentWrapper}>
@@ -66,12 +100,26 @@ const PhotoDumpField = ({
           imageWidth={imageWidth}
           likeSectionButton={likeSectionButton}
           modalTitle={modalTitle}
-          showComplimentSection={showComplimentSection}
+          otherUserName={otherUserName}
+          showComplimentSection={showComplimentSection || showReplyButton}
+          onAddPhotosQuickly={onAddPhotosQuickly}
           onPressPhoto={onPressPhoto}
-          onSnapToIndex={onSnapToIndex}
+          onSnapToIndex={onIndexChange}
         />
       </View>
-      <Show when={showComplimentSection}>
+      <Show
+        when={showComplimentSection}
+        fallback={
+          <Show when={showReplyButton}>
+            <ReplyButtonView
+              borderRadius={12}
+              meta={metaData}
+              section="PHOTO_DUMP"
+              variant={variant}
+            />
+          </Show>
+        }
+      >
         <ComplimentSection
           borderRadius={12}
           section="PHOTO_DUMP"

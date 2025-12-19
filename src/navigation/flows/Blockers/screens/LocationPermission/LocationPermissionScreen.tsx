@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { Logger } from '@utils';
 import styles from './styles';
 import type { Props } from './types';
@@ -46,7 +46,7 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
       </View>
       <View style={styles.bottomWrapper}>
         <View style={styles.buttonWrapper}>
-          <BaseButton
+          <PrimaryButton
             isLoading={isLoading}
             label="Turn on location"
             onPress={onPressTurnOnLocation}

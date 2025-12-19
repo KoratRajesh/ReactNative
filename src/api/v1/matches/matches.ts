@@ -1,3 +1,4 @@
+import { fetcher, getHeaders } from '../../utils';
 import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
@@ -20,10 +21,10 @@ import {
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
-import { fetcher, getHeaders } from '../../utils';
 
-import { transformAvailableItemsData } from '../products/utils';
+import { MatchRaw } from '@api/v3/matches/types';
 import { transformSingleMatch } from '@api/v3/matches/utils';
+import { transformAvailableItemsData } from '../products/utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -144,6 +145,42 @@ const updateSyFilters = async ({
   );
 };
 
+const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
+  const response = await fetcher<{
+    data: {
+      sy_matches: MatchRaw[];
+      search_id: string;
+    };
+  }>(`${PATH_PREFIX}/schmoozed-you/nls?query_text=${searchTerm}`, {
+    method: 'GET',
+  });
+  return {
+    sy_matches: response.data.sy_matches.map((match) =>
+      transformSingleMatch(match)
+    ),
+    search_id: response.data.search_id,
+  };
+};
+const postAISearchFeedback = async ({
+  authToken,
+  payload,
+}: {
+  authToken: string;
+  payload: {
+    search_id: string;
+    feedback_text: string;
+  };
+}) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/schmoozed-you/nls/feedback`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload || '{}'),
+    }
+  );
+  return success;
+};
 const getShouldShowMatchFeedback = async ({
   authToken,
   otherUserId,
@@ -192,14 +229,16 @@ const boostProfile = async () => {
 };
 
 export {
-  getMatchEquation,
-  reactToMatch,
+  boostProfile,
+  getAISearchResults,
   getInvitedCrushes,
-  inviteCrush,
+  getMatchEquation,
+  getShouldShowMatchFeedback,
   getSingleSchmoozedYouMatch,
   getSyFilters,
-  updateSyFilters,
-  getShouldShowMatchFeedback,
+  inviteCrush,
+  postAISearchFeedback,
+  reactToMatch,
   sendMatchFeedback,
-  boostProfile,
+  updateSyFilters,
 };

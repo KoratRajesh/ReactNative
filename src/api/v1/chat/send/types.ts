@@ -3,26 +3,36 @@ import type {
   AskAQuestionMessage,
   IceBreakerMessage,
   MediaRaw,
+  ProfileSectionReplyMessage,
   UserSentMessage,
 } from '@types';
+import { SectionType } from '@api/v1/match-assistant';
 
 import type { EmptyObject } from 'type-fest';
 
 /********************** SEND MESSAGE API **********************/
 
-type ContentTypeRaw = 'media' | 'text' | 'NA' | 'pov_reply';
+type ContentTypeRaw =
+  | 'media'
+  | 'text'
+  | 'NA'
+  | 'pov_reply'
+  | 'profile_section_reply';
+
 type MetaTypeRaw =
   | 'ask_a_question'
   | 'icebreaker'
   | 'reply'
   | 'ai_gift'
-  | 'pov_reply';
+  | 'pov_reply'
+  | 'profile_section_reply';
 
 type SendMessageAPIMessage =
   | UserSentMessage
   | AskAQuestionMessage
   | IceBreakerMessage
-  | AIGiftMessage;
+  | AIGiftMessage
+  | ProfileSectionReplyMessage;
 
 interface SendMessageAPIRawPayload {
   chatroom_id: string;
@@ -50,11 +60,85 @@ interface SendMessageAPIRawPayload {
       content_url: string;
       prediction_text: string;
     };
+    profile_section_reply: ProfileSectionReplyMetaRaw;
   }>;
   meta_type?: MetaTypeRaw;
   type: ContentTypeRaw | MetaTypeRaw;
   conversation_id?: string;
   bot_type?: string;
+}
+
+export interface ProfileSectionReplyMetaRaw {
+  section: SectionType;
+  complimented_on_asset: {
+    id: number;
+    url?: string;
+    thumbnail_url?: string;
+    content_type?: string;
+    meta?: {
+      prompt: string;
+      bio: string;
+    };
+  };
+  meta?: {
+    pov_memes?: {
+      card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+      compatible_tags?: {
+        tags: string[];
+        header: string;
+      };
+      common_insights?: {
+        id: number;
+        url?: string;
+        thumbnail_url?: string;
+        prompt: string;
+        content_type?: string;
+      };
+      schmooze_predicts?: {
+        id: number;
+        url?: string;
+        thumbnail_url?: string;
+        prompt: string;
+        prompt_header: string;
+        content_type?: string;
+      };
+    };
+    photo_dump?: {
+      id?: number;
+      url: string;
+      thumbnail_url?: string;
+    };
+    prompts?: {
+      prompt: string;
+      bio: string;
+    };
+    watchlist?: {
+      id?: number;
+      url: string;
+      name?: string;
+    };
+    artists?: {
+      id?: number;
+      url: string;
+      name?: string;
+    };
+    ugc_memes?: {
+      id?: number;
+      url: string;
+      thumbnail_url?: string;
+      content_type?: string;
+    };
+    user_meme_insights?: {
+      insight_text: string;
+      highlight_words: string[];
+      pattern: string;
+      graphic: string;
+      gradient: string[];
+      id: number;
+      is_mothers_day_insight?: boolean;
+      prompt_id?: number;
+    };
+  };
 }
 
 type SendMessageAPIPayload = {
