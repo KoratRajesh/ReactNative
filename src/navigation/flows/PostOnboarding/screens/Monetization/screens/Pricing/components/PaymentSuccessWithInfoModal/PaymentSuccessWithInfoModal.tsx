@@ -28,6 +28,8 @@ const ICON_MAP = {
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   REMATCH: require('@images/common/re-match.webp'),
   TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
+  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -38,7 +40,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SHORTCUT_PROFILE: {
     images: [ICON_MAP['SHORTCUT_PROFILE']],
     title: ``,
-    message: ``,
+    message: `You can now see your Shortcut profiles. Go ahead and explore them.`,
   },
   SUPERLIKE: {
     images: [ICON_MAP['SUPERLIKE']],
@@ -53,22 +55,22 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   TWO_X_MEMES: {
     images: [ICON_MAP['TWO_X_MEMES']],
     title: ``,
-    message: ``,
+    message: `Swipe double the memes everyday & see more profiles`,
   },
   REMATCH: {
     images: [ICON_MAP['REMATCH']],
     title: ``,
-    message: ``,
+    message: `Use Rematch to message your expired matches`,
   },
   BOOST_PROFILE: {
     images: [ICON_MAP['BOOST_PROFILE']],
-    title: `You bought Profile Boost`,
-    message: `You can activate it anytime from the profile page.`,
+    title: ``,
+    message: `You can activate it anytime from the profile page`,
   },
   BOOST_PROFILE_1_DAY: {
     images: [ICON_MAP['BOOST_PROFILE']],
     title: `You bought Profile Boost`,
-    message: `You can activate it anytime from the profile page.`,
+    message: `You can activate it anytime from the profile page`,
   },
   POKE: {
     images: [ICON_MAP['POKE']],
@@ -77,7 +79,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   },
   READ_RECEIPT: {
     images: [ICON_MAP['READ_RECEIPT']],
-    title: `You bought Read receipts`,
+    title: ``,
     message: `Activate Read Receipts to know when your messages are seen`,
   },
   CMB__SCP_BSP: {
@@ -90,10 +92,20 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: ``,
     message: `Explore matches in new locations`,
   },
+  AI_PROFILE_ASSISTANT: {
+    images: [ICON_MAP['AI_MESSAGE']],
+    title: `You bought AI for profile for lifetime`,
+    message: `You can use this for picking your photos & writing prompts`,
+  },
+  AI_CALL_SECOND: {
+    images: [ICON_MAP['AI_CALL_SECOND']],
+    title: ``,
+    message: `Have a great conversation with your favourite AI companion`,
+  },
 };
 
 //===============================================//
-const PaymentSuccessModal = ({
+const PaymentSuccessWithInfoModal = ({
   buttonTitle,
   infoText,
   infoTitle,
@@ -104,6 +116,7 @@ const PaymentSuccessModal = ({
   onPressFooterButton,
   title,
   expiryMessage,
+  showBottomInfo = true,
 }: Props) => {
   const isPremiumPurchase = groupType === 'SUBSCRIPTION';
   const info = groupType === '' ? undefined : metaData[groupType];
@@ -128,13 +141,17 @@ const PaymentSuccessModal = ({
 
   const gradientColors = isPremiumPurchase
     ? (['#0C6267', '#05252C'] as const)
-    : (['#CDE7F9', '#9FD2F4'] as const);
+    : ([colors.background.arcticBlue, colors.background.arcticBlue] as const);
 
   useEffect(() => {
     lottieRef.current?.play();
   }, []);
 
   const onAnimationFinish = () => {
+    if (!showBottomInfo) {
+      onPressFooterButton?.();
+      return;
+    }
     setShowSuccessCard(true);
   };
 
@@ -305,4 +322,4 @@ const PaymentSuccessModal = ({
   );
 };
 
-export default PaymentSuccessModal;
+export default PaymentSuccessWithInfoModal;

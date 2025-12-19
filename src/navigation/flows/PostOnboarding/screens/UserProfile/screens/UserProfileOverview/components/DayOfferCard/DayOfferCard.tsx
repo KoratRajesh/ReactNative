@@ -23,7 +23,7 @@ import LoaderModal from '@navigation/flows/PostOnboarding/screens/Monetization/s
 import PaymentPendingModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentPendingModal/PaymentPendingModal';
 import PaymentFailedModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentFailedModal/PaymentFailedModal';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { PaymentSuccessModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { PaymentSuccessWithInfoModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 
 const DayOfferCard = ({
   dismissModal,
@@ -58,7 +58,6 @@ const DayOfferCard = ({
 
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
-  const successLottieRef = useRef<AnimatedLottieView>(null);
 
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
@@ -69,10 +68,15 @@ const DayOfferCard = ({
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const purchaseTrackerRef = useRef(false);
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  const closeSuccessModal = useCallback(
-    () => setSuccessModalVisivle(false),
+
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
@@ -86,7 +90,7 @@ const DayOfferCard = ({
   const [remainingTime, setRemainingTime] = useState(
     offerExpiresAt * 1000 - Date.now()
   );
-  const intervalRef = useRef<number | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasEnded = useRef(false);
 
   useEffect(() => {
@@ -99,7 +103,7 @@ const DayOfferCard = ({
   const onSuccess = useCallback(() => {
     stopLoading();
     purchaseTrackerRef.current = true;
-    openSuccessModal();
+    openWithInfoSuccessModal();
     AnalyticsManager.logEvent({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
@@ -127,7 +131,7 @@ const DayOfferCard = ({
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
     flowName,
-    openSuccessModal,
+    openWithInfoSuccessModal,
     selectedBasePlan?.abExperiment?.abExpName,
     selectedBasePlan?.abExperiment?.abExpVariant,
     selectedBasePlan?.abExperiment?.abPlatform,
@@ -376,8 +380,8 @@ const DayOfferCard = ({
     }
   }, [callOpenPurchaseFlow, openPurchaseFlow, selectedBasePlan]);
 
-  const onSuccessAnimationFinish = () => {
-    closeSuccessModal();
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
     if (selectedBasePlan) {
       setTimeout(() => {
         onPaymentSuccess(
@@ -459,14 +463,14 @@ const DayOfferCard = ({
       </Modal>
       {/* success modal */}
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
-        onShow={() => successLottieRef.current?.play()}
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
+        <PaymentSuccessWithInfoModal
+          groupType={currentGroupType ?? ''}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
       {/* loader modal */}

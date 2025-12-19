@@ -52,7 +52,6 @@ import { usePurchaseHandler } from '../Monetization/hooks';
 import { FetchOffersProps } from '../Monetization/hooks/useOfferUtils/types';
 import {
   LoaderModal,
-  PaymentErrorModal,
   PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
@@ -170,9 +169,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
-  // Reference to the error animation
-  const errorLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -192,8 +188,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [errorCode, setErrorCode] = useState<string>();
 
   const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
     useState(false);
@@ -443,8 +437,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         return;
       }
 
-      setErrorMessage(error);
-      setErrorCode(errorCode);
       logScreenEvents(EventEnum.PaymentFailedPopup, 'Appeared', {
         reason: error ?? '',
         errorCode,
@@ -455,8 +447,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         purchasedRef.current = true;
       } else {
         setErrorModalVisivle(false);
-        setErrorMessage(undefined);
-        setErrorCode(undefined);
       }
     },
     [debouncedDropOff, logScreenEvents, stopLoading]
@@ -902,23 +892,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         onClose={() => {
           logScreenEvents(EventEnum.PaymentFailedPopup, 'Pending, okay button');
           setPendingModalVisivle(false);
-          setErrorMessage(undefined);
-        }}
-      />
-      {/* error modal */}
-      <PaymentErrorModal
-        ref={errorLottieRef}
-        errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
-        label="Retry"
-        onShow={() => errorLottieRef.current?.play()}
-        onClose={() => {
-          logScreenEvents(EventEnum.PaymentFailedPopup, 'Retry Button', {
-            reason: errorMessage as string,
-            errorCode: errorCode ?? '',
-          });
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
         }}
       />
       {/* success modal */}

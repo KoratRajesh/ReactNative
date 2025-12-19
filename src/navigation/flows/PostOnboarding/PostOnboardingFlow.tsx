@@ -3907,10 +3907,6 @@ const PostOnboardingFlow = () => {
                       showBoostPurchaseSuccess: true,
                     },
                   });
-                } else {
-                  setInvoiceGroupType(type);
-                  setInvoiceTitle(label);
-                  setIsInvoiceModalVisible(true);
                 }
               }
             }}
@@ -3929,15 +3925,6 @@ const PostOnboardingFlow = () => {
           <ShortcutDropOff
             screenDetails={shortcutDropOffData}
             source="Shortcut drop off"
-            onPaymentSuccess={(type, label, didBuyAnything) => {
-              setPurchaseDropoffModalVisible(false);
-              processNextIntervention();
-              if (didBuyAnything) {
-                setInvoiceGroupType(type);
-                setInvoiceTitle(label);
-                setIsInvoiceModalVisible(true);
-              }
-            }}
             onTapClose={() => {
               setPurchaseDropoffModalVisible(false);
               processNextIntervention();

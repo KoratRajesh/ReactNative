@@ -69,7 +69,6 @@ import {
   ProfileBoostActivationScreen,
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 const height = 20;
@@ -199,17 +198,11 @@ const ShortcutScreen = ({ route }: Props) => {
     }
   };
 
-  //boost payment success
-  const [
-    isPaymentSuccessInfoModalVisible,
-    setIsPaymentSuccessInfoModalVisible,
-  ] = useState(false);
-  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
-
   useEffect(() => {
     if (route.params?.paymentSuccessGroupType) {
-      setGroupType(route.params?.paymentSuccessGroupType);
-      setIsPaymentSuccessInfoModalVisible(true);
+      if (route.params?.paymentSuccessGroupType === 'CMB__SCP_BSP') {
+        setIsRocketPackageGuideModalVisible(true);
+      }
     }
   }, [route.params?.paymentSuccessGroupType]);
 
@@ -242,13 +235,6 @@ const ShortcutScreen = ({ route }: Props) => {
 
   const onTapCloseRocketPackageGuide = () => {
     setIsRocketPackageGuideModalVisible(false);
-  };
-
-  const onTapClosePaymentSuccessInfoModal = () => {
-    setIsPaymentSuccessInfoModalVisible(false);
-    if (groupType === 'CMB__SCP_BSP') {
-      setIsRocketPackageGuideModalVisible(true);
-    }
   };
 
   useEffect(() => {
@@ -310,17 +296,6 @@ const ShortcutScreen = ({ route }: Props) => {
           <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
         ) : null}
       </Show>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessInfoModalVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={groupType}
-          onClose={onTapClosePaymentSuccessInfoModal}
-        />
-      </Modal>
       <Modal
         statusBarTranslucent
         transparent

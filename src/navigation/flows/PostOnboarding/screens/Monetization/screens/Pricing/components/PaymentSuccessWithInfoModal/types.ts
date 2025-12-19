@@ -12,6 +12,7 @@ export type Props = {
   footerButtonTitle?: string;
   onPressFooterButton: () => void;
   expiryMessage?: string;
+  showBottomInfo?: boolean;
 };
 
 export type MetaInfoProps = {

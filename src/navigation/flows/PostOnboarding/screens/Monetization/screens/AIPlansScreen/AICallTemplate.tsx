@@ -46,7 +46,7 @@ import {
   Pagination,
   PaymentFailedModal,
   PaymentPendingModal,
-  PaymentSuccessModal,
+  PaymentSuccessWithInfoModal,
   TermsOfUseModal,
 } from '../Pricing/components';
 import { useSendAdEvents } from '../Pricing/hooks';
@@ -91,16 +91,21 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  const closeSuccessModal = useCallback(
-    () => setSuccessModalVisivle(false),
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
 
   const { sendEvents } = useSendAdEvents();
-  const onSuccessAnimationFinish = () => {
-    closeSuccessModal();
+
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
       refetchAvailableItems();
@@ -125,8 +130,6 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   // Reference to the carousel component
   const carouselRef = useRef<ICarouselInstance>(null);
 
-  // Reference to the success animation
-  const successLottieRef = useRef<AnimatedLottieView>(null);
   const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
     route.params.isSwipeable
   );
@@ -205,11 +208,11 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
         selectedPlans[index]?.productDetails?.basePlanIdentifier,
       price: selectedPlans[index]?.productDetails?.price ?? 0,
     });
-    openSuccessModal();
+    openWithInfoSuccessModal();
   }, [
     index,
     logScreenEvents,
-    openSuccessModal,
+    openWithInfoSuccessModal,
     selectedPlans,
     sendEvents,
     stopLoading,
@@ -567,6 +570,23 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
   const setHeight = useCallback((height: number) => {
     setBulletYOffset(height);
   }, []);
+
+  const { data: availableItems } = useFetchAvailableItems({});
+  const availableCallDuration =
+    availableItems?.itemsAvailable?.aiCallSecond ?? 0;
+  const paymentSuccessInfoTitle = useMemo(() => {
+    if (availableCallDuration <= 0) {
+      return 'You recharged for 00:00 min';
+    }
+    const minutes = Math.floor(availableCallDuration / 60);
+    const seconds = availableCallDuration % 60;
+    const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds
+      .toString()
+      .padStart(2, '0')}`;
+    const minText = minutes === 1 ? 'min' : 'mins';
+    return `You recharged for ${formattedTime} ${minText}`;
+  }, [availableCallDuration]);
+
   return (
     <ScreenFrame
       colors={['#C8E9FF', colors.common.white]}
@@ -684,16 +704,17 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
+      {/* success modal */}
       <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
-        onShow={() => successLottieRef.current?.play()}
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
+        <PaymentSuccessWithInfoModal
+          groupType={currentGroupType ?? ''}
+          title={paymentSuccessInfoTitle}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
       <Modal

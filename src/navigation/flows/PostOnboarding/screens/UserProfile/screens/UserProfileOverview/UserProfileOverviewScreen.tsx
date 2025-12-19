@@ -72,7 +72,6 @@ import { createSelector } from 'reselect';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
 import type { Props, SessionLevelInfo } from './types';
@@ -287,9 +286,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               },
             });
           }, 100);
-        } else if (groupType === 'AI_PROFILE_ASSISTANT') {
-          setGroupType(groupType);
-          setIsPaymentSuccessInfoModalVisible(true);
         } else {
           setType(groupType);
           setInvoiceTitle(label);
@@ -304,27 +300,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const isProfileBoostActive =
     profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
 
-  const [
-    isPaymentSuccessInfoModalVisible,
-    setIsPaymentSuccessInfoModalVisible,
-  ] = useState(false);
-  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
-
-  const onTapClosePaymentSuccessInfoModal = () => {
-    setIsPaymentSuccessInfoModalVisible(false);
-    if (groupType === 'BOOST_PROFILE' || groupType === 'BOOST_PROFILE_1_DAY') {
+  useEffect(() => {
+    if (showBoostPurchaseSuccess) {
       if (!isProfileBoostActive) {
         setIsActivateBoostModalVisible(true);
       }
     }
-  };
-
-  useEffect(() => {
-    if (showBoostPurchaseSuccess) {
-      setGroupType('BOOST_PROFILE');
-      setIsPaymentSuccessInfoModalVisible(true);
-    }
-  }, [groupType, showBoostPurchaseSuccess]);
+  }, [isProfileBoostActive, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -719,8 +701,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       if (didBuyAnything) {
         if (type === 'BOOST_PROFILE_1_DAY') {
           reloadProducts();
-          setGroupType(type);
-          setIsPaymentSuccessInfoModalVisible(true);
+          if (!isProfileBoostActive) {
+            setIsActivateBoostModalVisible(true);
+          }
         } else {
           setType(type);
           setInvoiceTitle(label);
@@ -728,7 +711,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [reloadProducts]
+    [isProfileBoostActive, reloadProducts]
   );
 
   useEffect(() => {
@@ -766,6 +749,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
     );
   }, [queryClient]);
+
+  const shouldShowBoostProfileInfoCard =
+    totalBoost > 0 ||
+    total1DayBoost > 0 ||
+    (profileBoostData && profileBoostData.profileBoostEndTs > Date.now());
 
   return (
     <BottomSheetProvider>
@@ -830,17 +818,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             }}
           />
         </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isPaymentSuccessInfoModalVisible}
-        >
-          <PaymentSuccessInfoModal
-            groupType={groupType}
-            onClose={onTapClosePaymentSuccessInfoModal}
-          />
-        </Modal>
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}
@@ -854,13 +831,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-      {totalBoost > 0 ||
-      total1DayBoost > 0 ||
-      (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
+      {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
       <Show when={showDiscountOfferCard}>
-        <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
+        <Pressable
+          style={[
+            styles.offerWrapper,
+            shouldShowBoostProfileInfoCard && { bottom: 100 },
+          ]}
+          onPress={onPressOffers}
+        >
           <DiscountOfferCard
             bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}
