@@ -7,6 +7,7 @@ import {
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   sortChatRoomList,
+  useFetchInitData,
   useJoinedCommunitiesQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -86,6 +87,10 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       };
     }, [realm, userId]);
 
+    const { data: initData } = useFetchInitData();
+    const hideReferCard =
+      initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
+
     return (
       <>
         <BottomSheet
@@ -96,7 +101,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           snapPoints={[
             (chatList?.length ?? 0) === 0 &&
             (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
-              ? '25'
+              ? hideReferCard
+                ? '25'
+                : '45'
               : (chatList?.length ?? 0) < 4
               ? '70%'
               : '90%',

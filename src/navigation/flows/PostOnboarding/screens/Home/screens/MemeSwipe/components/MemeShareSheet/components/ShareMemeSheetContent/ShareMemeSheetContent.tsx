@@ -13,7 +13,12 @@ import { AnalyticsManager } from '@managers';
 import { colors, dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
-import { useAuth, useShareShortcodeMutation } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useInitDataMutation,
+  useShareShortcodeMutation,
+} from '@hooks';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 import { ReferEarnView } from '@navigation/flows/PostOnboarding/components/common/ReferralCard/components';
 const ShareMemeSheetContent = ({
@@ -27,7 +32,17 @@ const ShareMemeSheetContent = ({
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
-  const [showCard, setShowCard] = useState(true);
+  const { data: initData } = useFetchInitData();
+  const hideReferCard =
+    initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
+  const [showReferCardCard, setShowReferCardCard] = useState(!hideReferCard);
+  const { mutate: initMutate } = useInitDataMutation();
+  const onTapCloseReferWidget = () => {
+    setShowReferCardCard(false);
+    initMutate({
+      hideReferEarnInShareMeme: true,
+    });
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -85,14 +100,12 @@ const ShareMemeSheetContent = ({
           onPlatformPress={onSubmit}
         />
       </View>
-      <Show when={showCard}>
+      <Show when={showReferCardCard}>
         <View style={styles.refferCardWrapper}>
           <ReferEarnView />
           <Pressable
             style={styles.closeIconWrapper}
-            onPress={() => {
-              setShowCard(false);
-            }}
+            onPress={onTapCloseReferWidget}
           >
             <CrossIcon color={colors.common.white} size={12} strokeWidth={2} />
           </Pressable>

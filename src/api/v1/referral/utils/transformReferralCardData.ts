@@ -16,6 +16,7 @@ const transformReferralCardData = (rawData: ReferralRaw): Referral => {
     premiumBoughtUserCount: rawData.premium_bought_user_count,
     ctaText: rawData.cta_text,
     shareMessage: rawData.share_message,
+    isUserEligibleForReferralCard: rawData.is_user_eligible_for_referral_card,
   };
 };
 

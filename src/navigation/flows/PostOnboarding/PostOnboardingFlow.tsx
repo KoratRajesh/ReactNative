@@ -1429,6 +1429,7 @@ const PostOnboardingFlow = () => {
             case 'TWO_X_MEMES':
             case 'SUBSCRIPTION':
             case 'READ_RECEIPT':
+            case 'POKE':
               fetchApiFromIntervention({ api_type, fetch_api });
               setPaymentSuccessData({
                 body: interventionData.modal_meta.body_1,

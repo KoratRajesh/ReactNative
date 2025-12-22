@@ -9,9 +9,10 @@ import { ReferEarnView } from './components';
 
 const ReferralCard = ({ onPressInvite, forProfileLanding = false }: Props) => {
   const { data } = useFetchReferralCard();
-  if (!data) return null;
+  const showCard = data?.isUserEligibleForReferralCard ?? false;
+  if (!showCard) return null;
   return (
-    <View style={styles.wrapper}>
+    <Pressable style={styles.wrapper} onPress={onPressInvite}>
       <Show when={forProfileLanding}>
         <StyledText variant="h4">Invite & earn poke</StyledText>
       </Show>
@@ -20,11 +21,11 @@ const ReferralCard = ({ onPressInvite, forProfileLanding = false }: Props) => {
           <ReferEarnView />
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
-        <Pressable style={styles.footerWrap} onPress={onPressInvite}>
+        <View style={styles.footerWrap}>
           <StyledText style={styles.footer}>Get free poke</StyledText>
-        </Pressable>
+        </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

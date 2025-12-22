@@ -14,6 +14,7 @@ export type ReferralRaw = {
   premium_bought_user_count: number;
   cta_text: string;
   share_message: string;
+  is_user_eligible_for_referral_card: boolean;
 };
 
 export type FetchReferralCardResponse = {

@@ -358,6 +358,7 @@ interface UserAppConfig {
   aiCompanionIntroCardShown: boolean;
   shownReligiousBelief: boolean;
   travelPassIntroCardShown: boolean;
+  hideReferEarnInShareMeme: boolean;
 }
 
 interface Chat {

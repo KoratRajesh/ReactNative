@@ -6,10 +6,17 @@ const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   icon: {
     aspectRatio: 1,
-    width: 62,
+    left: 8,
+    position: 'absolute',
+    top: 8,
+    width: 64,
+  },
+  infoText: {
+    color: colors.typography.onyx,
   },
   textWrapper: {
     gap: 4,
+    marginLeft: 80,
   },
   wrapper: {
     backgroundColor: colors.common.white,

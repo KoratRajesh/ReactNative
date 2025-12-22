@@ -1,5 +1,4 @@
 import { StyledText } from '@components';
-import { colors } from '@foundation';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
@@ -14,12 +13,7 @@ const InviteRewardCard = () => {
       />
       <View style={styles.textWrapper}>
         <StyledText variant="h4">How to Claim?</StyledText>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.typography.onyx,
-          }}
-        >
+        <StyledText style={styles.infoText} variant="b2-m">
           You get your reward one friend installed and start swiping memes.
         </StyledText>
       </View>

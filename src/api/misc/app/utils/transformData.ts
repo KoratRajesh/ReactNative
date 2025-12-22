@@ -415,6 +415,8 @@ const transformInitData = (rawData: Init_Raw) => {
         tooltipShown:
           rawData.user_app_config?.bookmarkIntro?.tooltipShown ?? false,
       },
+      hideReferEarnInShareMeme:
+        rawData.user_app_config.hideReferEarnInShareMeme ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
