@@ -1,22 +1,22 @@
 import * as Crypto from 'expo-crypto';
 import * as RNUxcam from 'react-native-ux-cam';
 
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { checkInstalledApps, getDeviceKey } from '@utils';
+import { AppState, Platform } from 'react-native';
 import { Adjust, AdjustEvent } from 'react-native-adjust';
 import {
   AnalyticsUserProperties,
   AppsFlyerCampaignEnum,
   MixpanelProperties,
 } from './types';
-import { AppState, Platform } from 'react-native';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { checkInstalledApps, getDeviceKey } from '@utils';
 
+import analytics from '@react-native-firebase/analytics';
 import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
-import analytics from '@react-native-firebase/analytics';
 // import appsFlyer from 'react-native-appsflyer';
-import crashlytics from '@react-native-firebase/crashlytics';
 import { setUserIdentifier } from '@embrace-io/react-native';
+import crashlytics from '@react-native-firebase/crashlytics';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -31,6 +31,7 @@ class AnalyticsManager {
   static eventCount = 0;
   static startedRecording = false;
   static deviceKey = '';
+  static userId = '';
   static adjustInviteUrl = 'https://schmooze.go.link?adj_t=1kqbdl6e';
   static adjustURLMap = {
     [AppsFlyerCampaignEnum.ReferToWinInvite]: 'adj_label',
@@ -81,6 +82,14 @@ class AnalyticsManager {
     }
     setUserIdentifier(user_id.toString());
     this.webEngage.user.login(user_id.toString());
+    // Store user ID for Firebase Performance tracking
+    AnalyticsManager.userId = user_id.toString();
+    // Set user ID in Firebase Analytics for correlation with Performance metrics
+    analytics()
+      .setUserId(user_id.toString())
+      .catch((error) => {
+        console.error('Failed to set Firebase Analytics user ID:', error);
+      });
   };
 
   static logEvent = async ({
