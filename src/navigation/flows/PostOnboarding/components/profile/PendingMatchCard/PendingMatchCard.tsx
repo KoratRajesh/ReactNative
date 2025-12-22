@@ -32,7 +32,6 @@ import {
 } from 'react';
 import {
   LayoutChangeEvent,
-  Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -66,7 +65,6 @@ import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboardin
 import { useNavigation } from '@react-navigation/native';
 import { EventEmitter } from 'events';
 import { ScrollView } from 'react-native-gesture-handler';
-import { PaymentInvoiceModal } from '../../monetization';
 import { ActionModal } from './components';
 import styles from './styles';
 
@@ -99,12 +97,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const scrollRef = useRef<ScrollView>(null);
     const matchRecBottomSheetRef = useRef<BottomSheetRef>(null);
 
-    const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     const [yOffset, setYOffset] = useState(0);
-
-    const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-    const [invoiceTitle, setInvoiceTitle] = useState('');
-
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
@@ -201,19 +194,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =
       useMatchRecEligibleNudgeTrigger();
-    const onPaymentSuccess = useCallback(
-      (
-        type: PurchasableGroupTypes | '',
-        label: string,
-        didBuyAnything: boolean
-      ) => {
-        if (didBuyAnything) {
-          setType(type);
-          setInvoiceTitle(label);
-        }
-      },
-      []
-    );
 
     const floatingButtonOpacity = useSharedValue(1);
     const actionModalOpacity = useSharedValue(0);
@@ -257,7 +237,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           params: {
             groupType,
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: profileNudgePrompted
               ? forShortcut
                 ? 'Shortcut Profile | Popular Nudge'
@@ -273,7 +252,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         data.otherUserProfile.userId,
         forShortcut,
         navigate,
-        onPaymentSuccess,
         profileNudgePrompted,
       ]
     );
@@ -431,12 +409,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       data.matchUserActions.pokeNote,
       scrollToTop,
     ]);
-
-    useEffect(() => {
-      if (!!type && !!invoiceTitle) {
-        setIsInvoiceModalVisible(true);
-      }
-    }, [invoiceTitle, type]);
 
     useImperativeHandle(
       ref,
@@ -692,13 +664,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             onSupervibePress={() => superVibeMatch(true)}
           />
         </Reanimated.View>
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Modal>
         <BottomSheet ref={matchRecBottomSheetRef}>
           <View style={styles.bottomSheetContent}>
             <FastImage

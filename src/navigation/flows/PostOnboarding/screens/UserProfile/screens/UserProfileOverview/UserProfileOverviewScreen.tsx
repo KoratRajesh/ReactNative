@@ -20,7 +20,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
-  PaymentInvoiceModal,
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import {
@@ -147,9 +146,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const paymentCardsRef = useRef<ScrollView>(null);
 
   const [reason, setReason] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isDiscountOfferVisible, setIsDiscountOfferVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -270,6 +266,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [initData?.config?.ugcTncAccepted, navigateToMemeProfile, navigation]);
 
+  //boost payment success
+  const isProfileBoostActive =
+    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
   const onPaymentSuccess = useCallback(
     (
       groupType: PurchasableGroupTypes | '',
@@ -286,19 +285,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               },
             });
           }, 100);
-        } else {
-          setType(groupType);
-          setInvoiceTitle(label);
-          setIsInvoiceModalVisible(true);
+        } else if (groupType === 'BOOST_PROFILE') {
+          if (!isProfileBoostActive) {
+            setIsActivateBoostModalVisible(true);
+          }
         }
       }
     },
-    [navigation]
+    [isProfileBoostActive, navigation]
   );
-
-  //boost payment success
-  const isProfileBoostActive =
-    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
 
   useEffect(() => {
     if (showBoostPurchaseSuccess) {
@@ -704,10 +699,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           if (!isProfileBoostActive) {
             setIsActivateBoostModalVisible(true);
           }
-        } else {
-          setType(type);
-          setInvoiceTitle(label);
-          setIsInvoiceModalVisible(true);
         }
       }
     },
@@ -803,21 +794,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           showRewardCard
           onClose={() => referralSheetRef.current?.dismiss()}
         />
-
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => {
-              setIsInvoiceModalVisible(false);
-              if (type === 'BOOST_PROFILE') {
-                if (!isProfileBoostActive) {
-                  setIsActivateBoostModalVisible(true);
-                }
-              }
-            }}
-          />
-        </Modal>
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}

@@ -23,7 +23,7 @@ const ICON_MAP = {
   POKE: require('@images/common/poke.webp'),
   SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
   SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
+  TWO_X_MEMES: require('@images/match-recommendation-screen/two-x-profile.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   REMATCH: require('@images/common/re-match.webp'),

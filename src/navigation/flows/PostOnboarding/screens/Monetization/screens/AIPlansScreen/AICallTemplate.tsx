@@ -571,21 +571,12 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
     setBulletYOffset(height);
   }, []);
 
-  const { data: availableItems } = useFetchAvailableItems({});
-  const availableCallDuration =
-    availableItems?.itemsAvailable?.aiCallSecond ?? 0;
   const paymentSuccessInfoTitle = useMemo(() => {
-    if (availableCallDuration <= 0) {
-      return 'You recharged for 00:00 min';
-    }
-    const minutes = Math.floor(availableCallDuration / 60);
-    const seconds = availableCallDuration % 60;
-    const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds
-      .toString()
-      .padStart(2, '0')}`;
-    const minText = minutes === 1 ? 'min' : 'mins';
-    return `You recharged for ${formattedTime} ${minText}`;
-  }, [availableCallDuration]);
+    const productDetails = selectedPlans[index]?.productDetails;
+    if (!productDetails) return '';
+    const minText = productDetails.label === 'min' ? 'minute' : 'minutes';
+    return `You recharged for ${productDetails.labelCount} ${minText}`;
+  }, [index, selectedPlans]);
 
   return (
     <ScreenFrame

@@ -5,7 +5,6 @@ import {
   AppState,
   AppStateStatus,
   Keyboard,
-  Modal,
   Platform,
   View,
 } from 'react-native';
@@ -35,13 +34,11 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from './components/Compliment';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-
-import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 import { RenderedCompliment } from './components';
 
 import { SectionType } from '@api/v1';
-import { Compliment, PurchasableGroupTypes } from '@types';
+import { Compliment } from '@types';
 import { Props } from './types';
 
 import { EVENT_NAME } from '@api/utils';
@@ -74,7 +71,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
@@ -241,7 +237,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();
   const normalizedWordSimilarity = (str1: string, str2: string): number => {
     const normalize = (str: string) =>
@@ -381,7 +376,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     );
   }, [localMatch, povList.length, queryClient, route.params.section]);
 
-  const [invoiceTitle, setInvoiceTitle] = useState('');
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatch?.otherUserProfile;
     if (!profileData) return {};
@@ -455,21 +449,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const onPaymentSuccess = useCallback(
-    (
-      type: PurchasableGroupTypes | '',
-      label: string,
-      didBuyAnything?: boolean
-    ) => {
-      if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
-      }
-    },
-    []
-  );
-
   const onPressSwipeMemes = () => {
     primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
     primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
@@ -510,7 +489,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           params: {
             groupType: 'COMPLIMENT',
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: sourceName,
             forAiCompliment:
               localMatch?.otherUserProfile?.gender === 'Female' &&
@@ -563,7 +541,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       localMatch?.otherUserProfile.userId,
       logComplementEvents,
       navigation,
-      onPaymentSuccess,
       queryClient,
       sourceName,
       userDetails?.gender,
@@ -594,7 +571,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         params: {
           groupType: 'COMPLIMENT',
           isSwipeable: false,
-          onSuccess: onPaymentSuccess,
           source: sourceName,
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
@@ -866,13 +842,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           }
         />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
     </ScreenFrame>
   );
 };
