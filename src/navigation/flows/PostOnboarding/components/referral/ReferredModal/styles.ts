@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[7],
     justifyContent: 'flex-end',
+    paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
   },
 });

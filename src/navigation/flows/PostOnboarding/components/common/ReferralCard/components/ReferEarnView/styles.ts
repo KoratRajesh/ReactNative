@@ -1,0 +1,47 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  freePoke: {
+    bottom: 0,
+    position: 'absolute',
+    right: -1,
+    top: 0,
+    width: 122,
+  },
+  giftIcon: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 20,
+    position: 'absolute',
+  },
+  giftIconWrap: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    height: 40,
+    justifyContent: 'center',
+  },
+  gradientBg: StyleSheet.absoluteFillObject,
+  info: { color: colors.typography.onyx },
+  progressWrapper: {
+    borderRadius: borderRadii.full,
+    height: dimensions[10],
+    overflow: 'hidden',
+  },
+  titleTextContainer: {
+    gap: dimensions[1],
+  },
+  wrapper: {
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.md,
+    borderWidth: 1,
+    height: 106,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    padding: dimensions[2],
+  },
+});
+
+export default styles;

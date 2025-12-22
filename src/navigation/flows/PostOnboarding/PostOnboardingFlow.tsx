@@ -3849,7 +3849,11 @@ const PostOnboardingFlow = () => {
             onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
           }
         />
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          visible={isReferralModalVisible.showModal}
+        >
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}

@@ -513,10 +513,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     list.push(yourProfileRating);
 
     list.push(spacingView);
+    list.push(referralCard);
+
+    list.push(spacingView);
     list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
-      list.push(spacingView);
-      list.push(referralCard);
       if (initData?.isInviteYourCrushFlowEnabled) {
         list.push(spacingView);
         list.push(inviteCrushCard);
@@ -530,8 +531,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
       list.push(spacingView);
       list.push(ugcCard);
-      list.push(spacingView);
-      list.push(referralCard);
     }
 
     if (initData?.showRatingCard) {

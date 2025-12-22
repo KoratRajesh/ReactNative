@@ -23,6 +23,7 @@ import AnimatedLottieView from 'lottie-react-native';
 
 import React, {
   forwardRef,
+  JSX,
   useCallback,
   useEffect,
   useRef,
@@ -250,9 +251,14 @@ const InviteConnectionsBottomSheet = forwardRef<
                     >
                       <TextButton
                         colorScheme="blue"
-                        icon={<ForwardIcon size={dimensions[3]} />}
                         label={isPrompted ? 'Open settings' : 'Allow access'}
                         size="lg"
+                        icon={
+                          <ForwardIcon
+                            color={colors.primary.yaleBlue}
+                            size={dimensions[3]}
+                          />
+                        }
                         onPress={onAllowAccess}
                       />
                     </View>

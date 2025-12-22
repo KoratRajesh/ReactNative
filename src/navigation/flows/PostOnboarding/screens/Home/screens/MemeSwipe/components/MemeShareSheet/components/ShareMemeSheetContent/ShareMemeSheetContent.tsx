@@ -1,20 +1,21 @@
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
-import { StyledText } from '@components';
+import { CrossIcon, Show, StyledText } from '@components';
 import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 
 import styles from './styles';
 import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnalyticsManager } from '@managers';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
 import { useAuth, useShareShortcodeMutation } from '@hooks';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { ReferEarnView } from '@navigation/flows/PostOnboarding/components/common/ReferralCard/components';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
@@ -26,6 +27,8 @@ const ShareMemeSheetContent = ({
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
+  const [showCard, setShowCard] = useState(true);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
@@ -82,6 +85,19 @@ const ShareMemeSheetContent = ({
           onPlatformPress={onSubmit}
         />
       </View>
+      <Show when={showCard}>
+        <View style={styles.refferCardWrapper}>
+          <ReferEarnView />
+          <Pressable
+            style={styles.closeIconWrapper}
+            onPress={() => {
+              setShowCard(false);
+            }}
+          >
+            <CrossIcon color={colors.common.white} size={12} strokeWidth={2} />
+          </Pressable>
+        </View>
+      </Show>
       <PeopleSectionGroup
         data={data}
         onContactsOpen={onContactsOpen}
