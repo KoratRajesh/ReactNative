@@ -17,7 +17,12 @@ const getDistributedSlots = (
   for (const bucket of buckets) {
     const availableMatches = bucket.matches.length;
     totalMatchesCount += availableMatches;
-    const itemsToPick = Math.min(bucket.slotLimit, availableMatches);
+    // For POKE bucket, add 1 extra slot
+    const effectiveSlotLimit =
+      bucket.name === 'POKE' && availableMatches > bucket.slotLimit
+        ? bucket.slotLimit + 1
+        : bucket.slotLimit;
+    const itemsToPick = Math.min(effectiveSlotLimit, availableMatches);
 
     // Fill slots directly from the bucket
     for (let i = 0; i < itemsToPick; i++) {
@@ -25,17 +30,17 @@ const getDistributedSlots = (
     }
 
     // Collect remaining items for round-robin filling
-    if (availableMatches > bucket.slotLimit) {
+    if (availableMatches > effectiveSlotLimit) {
       const targetBuckets = specialBucketsNames.includes(bucket.name)
         ? specialBuckets
         : bucketsToFillOthers;
       targetBuckets.push({
         ...bucket,
-        matches: bucket.matches.slice(bucket.slotLimit),
+        matches: bucket.matches.slice(effectiveSlotLimit),
       });
     }
 
-    bucketStartIndex += bucket.slotLimit;
+    bucketStartIndex += effectiveSlotLimit;
   }
 
   const remainingSlotIndices = slots.reduce<number[]>(
