@@ -638,6 +638,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       >
         <PaymentSuccessWithInfoModal
           groupType={selectedBasePlan?.groupType ?? ''}
+          title={`You bought ${selectedBasePlan?.labelCount} ${selectedBasePlan?.label}`}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>

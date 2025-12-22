@@ -498,9 +498,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     //EVENT
     closeWithInfoSuccessModal();
     setTimeout(() => {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
+      navigateToPrevScreen();
     }, 200);
   };
 

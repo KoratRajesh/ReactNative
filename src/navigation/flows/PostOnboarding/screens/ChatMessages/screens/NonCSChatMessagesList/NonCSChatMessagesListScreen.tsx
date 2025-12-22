@@ -62,7 +62,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Clipboard from '@react-native-clipboard/clipboard';
 import firestore from '@react-native-firebase/firestore';
 import { StackActions } from '@react-navigation/native';
-import { Message as ChatMessage, ChatRoomUser } from '@types';
+import {
+  Message as ChatMessage,
+  ChatRoomUser,
+  PurchasableGroupTypes,
+} from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
@@ -1046,6 +1050,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (didBuyAnything) {
+        setActivateReadReceiptsVisible(true);
+      }
+    },
+    []
+  );
+
   const onTapActivateReadReceipt = useCallback(async () => {
     if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
@@ -1059,11 +1076,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
             source: 'Match Chatroom',
+            onSuccess: onPaymentSuccess,
           },
         });
       }
     }
-  }, [canBuyReadReceipt, isReadReceiptEnabled, navigation, readReceiptBalance]);
+  }, [
+    canBuyReadReceipt,
+    isReadReceiptEnabled,
+    navigation,
+    onPaymentSuccess,
+    readReceiptBalance,
+  ]);
 
   const onPressActivateReadReceipt = useCallback(async () => {
     if (isReadReceiptEnabled) return;
@@ -1093,6 +1117,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
             source: 'Match Chatroom',
+            onSuccess: onPaymentSuccess,
           },
         });
       }
@@ -1110,6 +1135,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     isReadReceiptEnabled,
     logChatroomEvents,
     navigation,
+    onPaymentSuccess,
     readReceiptBalance,
   ]);
 
@@ -1280,11 +1306,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
             source: 'Match Chatroom',
+            onSuccess: onPaymentSuccess,
           },
         });
       }
     },
-    [isReadReceiptEnabled, logChatroomEvents, navigation, readReceiptBalance]
+    [
+      isReadReceiptEnabled,
+      logChatroomEvents,
+      navigation,
+      onPaymentSuccess,
+      readReceiptBalance,
+    ]
   );
 
   const onActiveReadReceipt = useCallback(async () => {
@@ -1316,6 +1349,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           groupType: 'READ_RECEIPT',
           isSwipeable: false,
           source: 'Match Chatroom',
+          onSuccess: onPaymentSuccess,
         },
       });
     }
@@ -1325,6 +1359,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     isReadReceiptEnabled,
     logChatroomEvents,
     navigation,
+    onPaymentSuccess,
     readReceiptBalance,
   ]);
 
