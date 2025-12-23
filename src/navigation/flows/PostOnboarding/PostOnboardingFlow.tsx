@@ -203,7 +203,6 @@ import {
   BehaviorScoreToastProvider,
 } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
-import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
@@ -564,11 +563,6 @@ const PostOnboardingFlow = () => {
   const [shortcutDropOffData, setShortcutDropOffData] = useState<
     FetchFlowProductsResponse | undefined
   >(undefined);
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [invoiceGroupType, setInvoiceGroupType] = useState<
-    PurchasableGroupTypes | ''
-  >('');
   const interventionRef = useRef<Intervention | null>(null);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
@@ -3912,10 +3906,6 @@ const PostOnboardingFlow = () => {
                       showBoostPurchaseSuccess: true,
                     },
                   });
-                } else {
-                  setInvoiceGroupType(type);
-                  setInvoiceTitle(label);
-                  setIsInvoiceModalVisible(true);
                 }
               }
             }}
@@ -3934,39 +3924,11 @@ const PostOnboardingFlow = () => {
           <ShortcutDropOff
             screenDetails={shortcutDropOffData}
             source="Shortcut drop off"
-            onPaymentSuccess={(type, label, didBuyAnything) => {
-              setPurchaseDropoffModalVisible(false);
-              processNextIntervention();
-              if (didBuyAnything) {
-                setInvoiceGroupType(type);
-                setInvoiceTitle(label);
-                setIsInvoiceModalVisible(true);
-              }
-            }}
             onTapClose={() => {
               setPurchaseDropoffModalVisible(false);
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isInvoiceModalVisible}
-        >
-          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
-            <ShortcutPurchaseSuccess
-              label={invoiceTitle}
-              onDismiss={() => setIsInvoiceModalVisible(false)}
-            />
-          ) : (
-            <PaymentInvoiceModal
-              title={invoiceTitle}
-              type={invoiceGroupType}
-              onClose={() => setIsInvoiceModalVisible(false)}
-            />
-          )}
         </Modal>
         <Modal
           transparent

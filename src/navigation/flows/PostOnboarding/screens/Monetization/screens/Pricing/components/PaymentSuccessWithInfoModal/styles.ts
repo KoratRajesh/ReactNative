@@ -75,9 +75,10 @@ const styles = StyleSheet.create({
   },
   infoWrap: { alignItems: 'center', gap: dimensions[6] },
   innerWrapper: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
     bottom: 0,
+    gap: dimensions[2],
     left: 0,
     marginHorizontal: dimensions[5],
     marginVertical: dimensions[8],

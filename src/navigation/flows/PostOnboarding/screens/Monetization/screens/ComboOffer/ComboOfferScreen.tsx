@@ -46,7 +46,7 @@ import {
   LoaderModal,
   PaymentFailedModal,
   PaymentPendingModal,
-  PaymentSuccessModal,
+  PaymentSuccessWithInfoModal,
   TermsOfUseModal,
 } from '../Pricing/components';
 import { useSendAdEvents } from '../Pricing/hooks';
@@ -86,16 +86,21 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  const closeSuccessModal = useCallback(
-    () => setSuccessModalVisivle(false),
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
 
   const { sendEvents } = useSendAdEvents();
-  const onSuccessAnimationFinish = () => {
-    closeSuccessModal();
+
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
     }, 200);
@@ -113,8 +118,6 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
   // Reference to the carousel component
   const carouselRef = useRef<ICarouselInstance>(null);
 
-  // Reference to the success animation
-  const successLottieRef = useRef<AnimatedLottieView>(null);
   const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
     route.params.isSwipeable
   );
@@ -201,11 +204,11 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         selectedPlans[index]?.productDetails?.basePlanIdentifier,
       price: selectedPlans[index]?.productDetails?.price ?? 0,
     });
-    openSuccessModal();
+    openWithInfoSuccessModal();
   }, [
     index,
     logScreenEvents,
-    openSuccessModal,
+    openWithInfoSuccessModal,
     refetchProfiles,
     selectedPlans,
     sendEvents,
@@ -632,12 +635,11 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
-        onShow={() => successLottieRef.current?.play()}
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
+        <PaymentSuccessWithInfoModal
+          groupType={currentGroupType ?? ''}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
       {/* loader modal */}

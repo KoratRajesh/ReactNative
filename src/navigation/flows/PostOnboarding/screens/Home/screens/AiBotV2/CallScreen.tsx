@@ -56,7 +56,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import PaymentSuccessInfoModal from '../../../Monetization/screens/Pricing/components/PaymentSuccessInfoModal/PaymentSuccessInfoModal';
 import { CallTimeEnded, TwoLineStreamingText } from './components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import { styles } from './styles';
@@ -119,7 +118,6 @@ CallTimer.displayName = 'CallTimer';
 
 const CallScreenContent = () => {
   const purchasedProductRef = useRef<boolean>(false);
-  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [appState, setAppState] = useState<AppStateStatus>('active');
   const prevAppStateRef = useRef<AppStateStatus>('active');
@@ -158,9 +156,6 @@ const CallScreenContent = () => {
     });
   }, [availableCallDuration]);
 
-  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
-    null
-  );
   // const [language, setLanguage] = useState<string | null>(null);
   const { data: userData } = useUserDetailsQuery({});
   const { mutate: startCallMutation } = useStartAIBotCallMutation({});
@@ -909,18 +904,46 @@ const CallScreenContent = () => {
       );
     }
   }, [conversation.status, isCallLimitExausted, isMicMuted, toggleMicrophone]);
+
   const onSuccessAIPlans = useCallback(
     (type: string, label: string, didBuyAnything?: boolean) => {
       if (didBuyAnything) {
-        setTimeout(() => {
-          setPaymentSuccessLabel(label);
-          setIsPaymentSuccessVisible(true);
+        setTimeout(async () => {
+          setIsCallLimitExausted(false);
+          setIsMicMuted(false);
+          conversation.setMicMuted(false);
+          let language = selectedLanguageRef.current;
+          if (!language) {
+            language =
+              (await AsyncStorage.getItem(
+                SELECTED_LANDUAGE_AI_COMPANION_KEY
+              )) || 'english';
+          }
+          const otherOptions = {
+            dynamicVariables: {
+              previous_context: getContext(),
+              language: language || 'English',
+            },
+          } as ConversationConfig;
+          const options = {
+            agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
+            userId: userData?.userId?.toString() ?? '',
+            ...otherOptions,
+          } as ConversationConfig;
+          conversation.startSession(options);
+          purchasedProductRef.current = false;
         }, 1000);
       } else {
         navigation.goBack();
       }
     },
-    [navigation]
+    [
+      conversation,
+      getContext,
+      navigation,
+      selectedAgent?.voiceAgentDetails?.voiceAgentId,
+      userData?.userId,
+    ]
   );
 
   return (
@@ -1105,56 +1128,6 @@ const CallScreenContent = () => {
             // setLanguage(language);
             console.log('=> language =>', language);
             setIsLanguageSelectionModalVisible(false);
-          }}
-        />
-      </Modal>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={'AI_CALL_SECOND'}
-          message={`Have a great conversation with your favourite AI companion.`}
-          title={
-            paymentSuccessLabel ||
-            (() => {
-              const minutes = Math.floor(availableCallDuration / 60);
-              const seconds = availableCallDuration % 60;
-              const formattedTime = `${String(minutes).padStart(
-                2,
-                '0'
-              )}:${String(seconds).padStart(2, '0')}`;
-              const minText = minutes > 1 ? 'mins' : 'min';
-              return `You recharged for ${formattedTime} ${minText}`;
-            })()
-          }
-          onClose={async () => {
-            setIsCallLimitExausted(false);
-            setIsMicMuted(false);
-            conversation.setMicMuted(false);
-            let language = selectedLanguageRef.current;
-            if (!language) {
-              language =
-                (await AsyncStorage.getItem(
-                  SELECTED_LANDUAGE_AI_COMPANION_KEY
-                )) || 'english';
-            }
-            const otherOptions = {
-              dynamicVariables: {
-                previous_context: getContext(),
-                language: language || 'English',
-              },
-            } as ConversationConfig;
-            const options = {
-              agentId: selectedAgent?.voiceAgentDetails?.voiceAgentId,
-              userId: userData?.userId?.toString() ?? '',
-              ...otherOptions,
-            } as ConversationConfig;
-            conversation.startSession(options);
-            purchasedProductRef.current = false;
-            setIsPaymentSuccessVisible(false);
           }}
         />
       </Modal>
