@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import styles from './styles';
 import { colors } from '@foundation';
 import Svg, { Circle } from 'react-native-svg';
+import { useFetchReferralCard } from '@hooks';
 
 const size = 40;
 const strokeWidth = 4;
@@ -12,7 +13,10 @@ const radius = (size - strokeWidth) / 2;
 const circumference = 2 * Math.PI * radius;
 
 const ReferEarnView = () => {
-  const progress = 14;
+  const { data } = useFetchReferralCard();
+  const maxCount = data?.progressBarDetails?.maxCount ?? 0;
+  const invitedCount = data?.progressBarDetails?.invitedCount ?? 0;
+  const progress = maxCount > 1 && invitedCount > 0 ? 50 : 10;
 
   return (
     <View style={styles.wrapper}>
@@ -50,19 +54,21 @@ const ReferEarnView = () => {
         </View>
         <FastImage
           resizeMode="contain"
-          source={require('@images/ai-bot-screen/gift-icon.webp')}
+          source={require('@images/user-profile/reward.webp')}
           style={styles.giftIcon}
         />
       </View>
       <View style={styles.titleTextContainer}>
-        <StyledText variant="h4">Refer & earn</StyledText>
+        {data?.title ? (
+          <StyledText variant="h4">{data?.title ?? ''}</StyledText>
+        ) : null}
         <StyledText style={styles.info} variant="b2-m">
-          Invite 2 friend to claim
+          {data?.subtitle ?? ''}
         </StyledText>
       </View>
       <FastImage
         resizeMode="contain"
-        source={require('@images/user-profile/free-poke.webp')}
+        source={{ uri: data?.giftImageUrl ?? '' }}
         style={styles.freePoke}
       />
     </View>

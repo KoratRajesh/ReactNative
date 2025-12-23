@@ -8,11 +8,14 @@ const styles = StyleSheet.create({
   },
   footerWrap: {
     alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
   },
   innerWrapper: {
     margin: dimensions[2],
   },
-  plInsideWrapper: {
+  insideWrapper: {
     backgroundColor: newColors.background.backgroundWhite,
     borderRadius: borderRadii.md,
   },

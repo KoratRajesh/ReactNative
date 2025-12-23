@@ -92,12 +92,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 
-import {
-  ForceVerificationModal,
-  PaymentInvoiceModal,
-  ReferredModal,
-  SchmoozedYouIntroduction,
-} from './components';
+import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
 
 import {
   LocalIntervention,
@@ -148,7 +143,7 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
 } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -231,6 +226,16 @@ const hideSYSuccessToast = [
   'RelateMeme',
 ];
 
+const ReferredModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ReferredModal,
+  }))
+);
+const ReferrelRewardsModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ReferrelRewardsModal,
+  }))
+);
 const notShowAnyModal = ['MatchSuggestion'];
 const AnimatedView = RNAnimated.createAnimatedComponent(View);
 
@@ -3820,15 +3825,15 @@ const PostOnboardingFlow = () => {
           {screens}
         </PostOnboardingFlowStack.Navigator>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={paymentSuccessData.showModal}
         >
-          <PaymentInvoiceModal
-            body={paymentSuccessData.body}
-            body2={paymentSuccessData.body2}
+          <ReferrelRewardsModal
+            body={paymentSuccessData.body2}
+            subtitle={paymentSuccessData.body}
             title={paymentSuccessData.title}
-            type={paymentSuccessData.item_type}
             onClose={() =>
               setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
             }

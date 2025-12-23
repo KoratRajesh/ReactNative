@@ -7,28 +7,47 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     opacity: 0.6,
   },
+  image: {
+    alignSelf: 'center',
+    height: 60,
+    width: 55,
+  },
   modalWrapper: {
-    alignItems: 'center',
     backgroundColor: colors.common.white,
     borderRadius: 20,
-    gap: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 24,
+    gap: dimensions[6],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[5],
+  },
+  progressBar: {
+    flex: 1,
   },
   progressBarWrapper: {
     alignItems: 'center',
     backgroundColor: colors.monoVariants.chillGrey_2,
     borderRadius: dimensions[2],
-    flex: 1,
     flexDirection: 'row',
     gap: dimensions[3],
+    height: 30,
     padding: dimensions[3],
+  },
+  progressCount: {
+    height: 15,
+  },
+  subtitle: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  textWrapper: {
+    alignItems: 'center',
+    flexDirection: 'column',
+    gap: 8,
   },
   wrapper: {
     flex: 1,
     gap: dimensions[7],
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[5],
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
   },
 });

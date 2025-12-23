@@ -2,19 +2,22 @@ import { StyledText } from '@components';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
+import { useFetchReferralCard } from '@hooks';
 
 const InviteRewardCard = () => {
+  const { data } = useFetchReferralCard();
+
   return (
     <View style={styles.wrapper}>
       <FastImage
         resizeMode="contain"
-        source={require('@images/user-profile/free-item.webp')}
+        source={{ uri: data?.bottomSheetGift }}
         style={styles.icon}
       />
       <View style={styles.textWrapper}>
-        <StyledText variant="h4">How to Claim?</StyledText>
+        <StyledText variant="h4">{data?.bottomSheetTitle ?? ''}</StyledText>
         <StyledText style={styles.infoText} variant="b2-m">
-          You get your reward one friend installed and start swiping memes.
+          {data?.bottomSheetSubtitle ?? ''}
         </StyledText>
       </View>
     </View>

@@ -37,10 +37,11 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.md,
     borderWidth: 1,
-    height: 106,
+    gap: dimensions[2],
     justifyContent: 'space-between',
     overflow: 'hidden',
     padding: dimensions[2],
+    // height: 106,
   },
 });
 

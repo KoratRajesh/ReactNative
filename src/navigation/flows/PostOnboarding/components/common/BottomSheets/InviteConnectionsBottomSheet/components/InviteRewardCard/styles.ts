@@ -6,24 +6,22 @@ const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   icon: {
     aspectRatio: 1,
-    left: 8,
-    position: 'absolute',
-    top: 8,
     width: 64,
   },
   infoText: {
     color: colors.typography.onyx,
+    textAlign: 'center',
   },
   textWrapper: {
-    gap: 4,
-    marginLeft: 80,
+    alignItems: 'center',
+    gap: dimensions[2],
   },
   wrapper: {
-    backgroundColor: colors.common.white,
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
     borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: 16,
     borderWidth: 1.2,
-    flexDirection: 'row',
     gap: 8,
     padding: 8,
     width: screenWidth - dimensions[5],

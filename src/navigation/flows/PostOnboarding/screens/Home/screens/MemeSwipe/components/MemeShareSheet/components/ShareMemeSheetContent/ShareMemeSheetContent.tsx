@@ -26,6 +26,7 @@ const ShareMemeSheetContent = ({
   onContactsOpen,
   onSubmit,
   onSearchOpen,
+  onTapReferEarn,
 }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
@@ -102,7 +103,9 @@ const ShareMemeSheetContent = ({
       </View>
       <Show when={showReferCardCard}>
         <View style={styles.refferCardWrapper}>
-          <ReferEarnView />
+          <Pressable onPress={onTapReferEarn}>
+            <ReferEarnView />
+          </Pressable>
           <Pressable
             style={styles.closeIconWrapper}
             onPress={onTapCloseReferWidget}

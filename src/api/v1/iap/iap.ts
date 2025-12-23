@@ -14,7 +14,7 @@ import { fetcher, getHeaders } from '@api/utils';
 import { transformAvailableItemsData } from '../products/utils';
 import { transformOfferDetails } from './utils';
 
-const API_ORIGIN = 'https://iron-bank.schmooze.tech';
+const API_ORIGIN = 'https://vhagar.schmooze.tech';
 const PATH_PREFIX = '/v1/iap';
 
 const verifyPurchaseAppstore = async ({
