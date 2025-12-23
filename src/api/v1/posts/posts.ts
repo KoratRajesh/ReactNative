@@ -25,6 +25,7 @@ import type {
   ScreenshotMemeInteractionAPI,
   ShareUrlAPIPayload,
   ShareUrlAPIRawResponse,
+  MemeRawItem,
 } from './types';
 import transformNotificationMessage from '@hooks/notificationCenter/useNotificationCenterQuery/utils/transformNotificationMessage';
 
@@ -420,9 +421,83 @@ const deleteBookMarkInteraction = async ({
   return data;
 };
 
+const getPostById = async ({ postId }: { postId: number }) => {
+  try {
+    const { data: item } = await fetcher<{ data: MemeRawItem }>(
+      `${PATH_PREFIX}/fetch/post/${postId}`,
+      {
+        method: 'GET',
+      }
+    );
+
+    const transformBulkNotificationMessages = (
+      messages?: CsNotifMessageRaw[]
+    ): CsNotifMessage[] | undefined => {
+      if (!messages) return undefined;
+      const transformedData = messages.map((item) =>
+        transformNotificationMessage(item)
+      );
+      return transformedData.filter((item) => item !== undefined);
+    };
+    return {
+      blurhash: item.content_blurhash,
+      bucket: item.bucket,
+      contentUrl: item.content_url,
+      id: item.id,
+      isLastItem: item.is_last_post,
+      meta: item.meta,
+      shareUrl: item.share_url,
+      shareThumbnailUrl: item.share_thumbnail_url,
+      type: item.type,
+      tags: item.tags,
+      score: item.score,
+      isBookmarked: false,
+      platformUrl: item.platform_url,
+      platformMemeCardUrl: item.platform_meme_card_url,
+      platformName: item.platform_name,
+      platformInfo: item.platform_info,
+      handleName: item.handle_name,
+      creatorDetails: item.creator_details
+        ? {
+            bio: item.creator_details?.bio,
+            handleName: item.creator_details?.handle_name,
+            linkedPlatformHandleName:
+              item.creator_details?.linked_platform_handle_name,
+            linkedPlatformId: item.creator_details?.linked_platform_id,
+            linkedPlatformRedirectUrl:
+              item.creator_details?.linked_platform_redirect_url,
+            profilePhoto: item.creator_details?.profile_photo,
+            rightSwipes: item.creator_details?.right_swipes,
+            totalMemes: item.creator_details?.total_memes,
+          }
+        : undefined,
+      actionMeta: item.action_meta
+        ? {
+            csMessages: transformBulkNotificationMessages(
+              item.action_meta.cs_messages
+            ),
+          }
+        : undefined,
+      promoMeta: item.promo_meta
+        ? {
+            exhaustionLimit: item.promo_meta.exhaustion_limit,
+          }
+        : undefined,
+      isPromo: false,
+      hasAudio: 'has_audio' in item && !!item.has_audio,
+      autoplayVideo: 'autoplay_video' in item && !!item.autoplay_video,
+      thumbnailUrl: 'thumbnail_url' in item ? item.thumbnail_url : '',
+      playbackDuration:
+        'playback_duration' in item ? item.playback_duration : undefined,
+    } satisfies MemeSwipeableItem;
+  } catch (error) {
+    return undefined;
+  }
+};
 export {
   deleteBookMarkInteraction,
   fetchBookmarks,
+  getPostById,
   getShareUrl,
   getSwipeableContent,
   saveBookMarkInteraction,
