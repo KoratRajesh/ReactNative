@@ -422,6 +422,20 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     [navigateToAiFlow]
   );
 
+  const onSuccessAIBioPlans = useCallback(
+    (type: string, label: string, didBuyAnything?: boolean) => {
+      setTimeout(() => {
+        if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: { incognitoStatus: false, scrollToSection: 'prompts' },
+          });
+        }
+      }, 500);
+    },
+    [navigation]
+  );
+
   const navigateToBehaviorScore = () => {
     setShowIntroModal(false);
     scrollBsSection();
@@ -517,7 +531,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           groupType: 'AI_PROFILE_ASSISTANT',
           isSwipeable: false,
           source: 'My Profile Nudge',
-          onSuccess: onSuccessAIPlans,
+          onSuccess: onSuccessAIBioPlans,
         },
       });
     }

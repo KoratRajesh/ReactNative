@@ -88,7 +88,6 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import {
   CALL_ENDED_FEEDBACK_TOAST_EVENT,
@@ -107,7 +106,6 @@ if (
 
 const ChatScreen = () => {
   const selectedStars = useRef(0);
-  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const { data: userData } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
   const selfId = userData?.userId;
@@ -137,9 +135,6 @@ const ChatScreen = () => {
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
   const suggestionList = []; //removed suggestion list as asked by asif selectedAgent?.messageSuggestions ?? [];
-  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
-    null
-  );
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
   const availableCallDuration =
@@ -729,16 +724,6 @@ const ChatScreen = () => {
                 params: {
                   groupType: 'AI_CALL_SECOND',
                   isSwipeable: false,
-                  onSuccess: (
-                    type: string,
-                    label: string,
-                    didBuyAnything?: boolean
-                  ) => {
-                    if (didBuyAnything) {
-                      setPaymentSuccessLabel(label);
-                      setIsPaymentSuccessVisible(true);
-                    }
-                  },
                   source: 'AI Bot Chat Screen',
                 },
               });
@@ -961,33 +946,6 @@ const ChatScreen = () => {
           />
         </ImageBackground>
       </KeyboardAdjustableFrame>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={'AI_CALL_SECOND'}
-          message={`Have a great conversation with your favourite AI companion.`}
-          title={
-            paymentSuccessLabel ||
-            (() => {
-              const minutes = Math.floor(availableCallDuration / 60);
-              const seconds = availableCallDuration % 60;
-              const formattedTime = `${String(minutes).padStart(
-                2,
-                '0'
-              )}:${String(seconds).padStart(2, '0')}`;
-              const minText = minutes > 1 ? 'mins' : 'min';
-              return `You recharged for ${formattedTime} ${minText}`;
-            })()
-          }
-          onClose={() => {
-            setIsPaymentSuccessVisible(false);
-          }}
-        />
-      </Modal>
       <BottomSheet ref={feedbackBottomSheetRef}>
         <FeedbackBottomSheet onSubmitFeedback={handleSubmitFeedback} />
       </BottomSheet>

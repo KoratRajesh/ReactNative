@@ -22,7 +22,7 @@ import {
 } from '@api/v1/products/types';
 import {
   PaymentPendingModal,
-  PaymentSuccessModal,
+  PaymentSuccessWithInfoModal,
 } from '../Pricing/components';
 import { PriceCardInfoProps, Props } from './types';
 import { colors, dimensions } from '@foundation';
@@ -91,7 +91,6 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
-  const successLottieRef = useRef<AnimatedLottieView>(null);
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
   const { data: products } = useFetchSingleFlowProducts({
@@ -116,9 +115,14 @@ const OffersScreen = ({ navigation, route }: Props) => {
   }, [purchaseProducts?.abExperiment]);
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const closeSuccessModal = useCallback(
-    () => setSuccessModalVisivle(false),
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
   const [loading, setLoading] = useState(false);
@@ -126,7 +130,6 @@ const OffersScreen = ({ navigation, route }: Props) => {
 
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
@@ -172,14 +175,14 @@ const OffersScreen = ({ navigation, route }: Props) => {
         price: selectedBasePlan?.price ?? 0,
       },
     });
-    openSuccessModal();
+    openWithInfoSuccessModal();
   }, [
     abExperiment?.abExpName,
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
     flowName,
     isTimerOnTop,
-    openSuccessModal,
+    openWithInfoSuccessModal,
     selectedBasePlan?.abExperiment?.abExpName,
     selectedBasePlan?.abExperiment?.abExpVariant,
     selectedBasePlan?.abExperiment?.abPlatform,
@@ -335,10 +338,12 @@ const OffersScreen = ({ navigation, route }: Props) => {
     return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
   }, [purchaseProducts?.offerExpiresAt]);
 
-  const onSuccessAnimationFinish = () => {
-    closeSuccessModal();
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
     setTimeout(() => {
-      navigation.canGoBack() && navigation.goBack();
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
     }, 200);
   };
 
@@ -706,12 +711,11 @@ const OffersScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle}
-        onShow={() => successLottieRef.current?.play()}
+        visible={successWithInfoModalVisible}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
+        <PaymentSuccessWithInfoModal
+          groupType={selectedBasePlan?.groupType ?? ''}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
     </ScreenFrame>

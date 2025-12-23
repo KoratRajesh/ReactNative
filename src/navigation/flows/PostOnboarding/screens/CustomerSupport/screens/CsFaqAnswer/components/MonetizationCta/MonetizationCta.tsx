@@ -1,11 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ArrowIcon, StyledText } from '@components';
-import { Modal, Pressable, View } from 'react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useCallback, useMemo } from 'react';
 
 import { CsFaqAnswerNavigationProp } from '../../types';
 import FastImage from '@d11/react-native-fast-image';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { Props } from './types';
 import { PurchasableGroupTypes } from '@types';
 import { colors } from '@foundation';
@@ -14,23 +13,6 @@ import { useNavigation } from '@react-navigation/native';
 
 const MonetizationCta = ({ type: ctaType }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
-
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-
-  const onPaymentSuccess = (
-    groupType: PurchasableGroupTypes | '',
-    label: string,
-    didBuySomething: boolean
-  ) => {
-    if (didBuySomething) {
-      setType(groupType);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
-  };
-
   const navigateToMonetization = useCallback(
     (type: PurchasableGroupTypes) => {
       AnalyticsManager.logEvent({
@@ -45,7 +27,6 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
         params: {
           groupType: type,
           isSwipeable: true,
-          onSuccess: onPaymentSuccess,
           source: 'FAQ',
         },
       });
@@ -106,13 +87,6 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
   return (
     <Pressable onPress={() => navigateToMonetization(ctaType)}>
       {renderedCta}
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible((prev) => !prev)}
-        />
-      </Modal>
     </Pressable>
   );
 };
