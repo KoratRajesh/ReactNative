@@ -37,6 +37,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { PurchasableGroupTypes } from '@types';
+import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
 import { colors } from '@foundation';
@@ -212,6 +213,16 @@ const NoSchmoozedYouMatchesLayer = () => {
   const onPressSwipeMemes = () => {
     logActionEvent('Swipe memes');
     navigation.navigate('Home', { screen: 'MemeSwipe' });
+  };
+
+  const onPressBoost = () => {
+    logActionEvent('Boost profile v2 Card');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
   };
 
   const logActionEvent = (
@@ -403,7 +414,8 @@ const NoSchmoozedYouMatchesLayer = () => {
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-          <Animated.View style={styles.cardWrapper}>
+          <SYEmptyBoostCard onPressBoost={onPressBoost} />
+          {/* <Animated.View style={styles.cardWrapper}>
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
@@ -440,7 +452,7 @@ const NoSchmoozedYouMatchesLayer = () => {
                 ))}
               </View>
             )}
-          </Animated.View>
+          </Animated.View> */}
         </View>
       </Show>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>

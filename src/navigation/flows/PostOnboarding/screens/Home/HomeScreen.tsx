@@ -5,6 +5,14 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
+  AIBotFlow,
+  ChatListScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -12,7 +20,26 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import { colors } from '@foundation';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAiProfileFeatureStatus,
@@ -30,54 +57,30 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { navigate } from '@navigation/NavigationService';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { useQueryClient } from '@providers';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-import { useIsFocused } from '@react-navigation/native';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { InitData } from '@types';
-import { QueryKeyGenerator } from '@utils';
-import Constants from 'expo-constants';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal } from 'react-native';
-import { MemePersonalityInsights } from '..';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
-import { PreferenceTypes } from '../Preferences/types';
-import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
-import {
-  AIBotFlow,
-  ChatListScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import type { HomeScreenTabParamList, Props } from './types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import Constants from 'expo-constants';
+import { InitData } from '@types';
+import { MemePersonalityInsights } from '..';
+import { Modal } from 'react-native';
+import { PauseModeModal } from '@navigation/flows/Common';
+import { PreferenceTypes } from '../Preferences/types';
+import { QueryKeyGenerator } from '@utils';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { colors } from '@foundation';
+import { getPostById } from '@api';
+import { navigate } from '@navigation/NavigationService';
+import { useIsFocused } from '@react-navigation/native';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { useQueryClient } from '@providers';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -99,6 +102,7 @@ const HomeScreen = ({ navigation }: Props) => {
     },
     debounceMs: 50, // Prevent duplicate calls within 50ms
   });
+
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
@@ -821,9 +825,50 @@ const HomeScreen = ({ navigation }: Props) => {
     if (!deeplinkNavigated && tabName) {
       handleDeeplinkNavigation(tabName);
     }
+    if (deeplinkData?.otherData?.postId && deeplinkData?.readData) {
+      getPostById({ postId: deeplinkData?.otherData?.postId }).then((post) => {
+        if (post) {
+          client.setQueryData(
+            QueryKeyGenerator.SwipeableMemes(),
+            (data: SwipeableContentQueryData) => {
+              return {
+                ...data,
+                list: [post, ...data.list],
+              };
+            }
+          );
+        }
+      });
+      client.setQueryData(
+        QueryKeyGenerator.DeeplinkInfo(),
+        (data: DeeplinkQueryData) => {
+          if (!data) return data;
+          return {
+            ...data,
+            otherData: data.otherData
+              ? {
+                  ...data.otherData,
+                  postId: undefined,
+                }
+              : { postId: undefined },
+          };
+        }
+      );
+    }
+    client.setQueryData(
+      QueryKeyGenerator.DeeplinkInfo(),
+      (data: DeeplinkQueryData) => {
+        return {
+          ...data,
+          readData: true,
+        };
+      }
+    );
   }, [
     client,
     deeplinkData?.navigated,
+    deeplinkData?.otherData?.postId,
+    deeplinkData?.readData,
     deeplinkData?.screen,
     handleDeeplinkNavigation,
     navigation,
