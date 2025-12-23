@@ -62,7 +62,8 @@ import { useSendAdEvents } from './hooks';
 import styles from './styles';
 
 const PricingScreen = ({ navigation, route }: Props) => {
-  const { data: nudgeData } = useFetchMatchTypeChats();
+  const { data: nudgeData, isLoading: gratificationDataLoading } =
+    useFetchMatchTypeChats();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -262,7 +263,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const logPurchaseScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, string | number>) => {
+    (
+      eventName: string,
+      properties?: Record<string, string | number | boolean>,
+      includeGratification: boolean = true
+    ) => {
       const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
       const commonProps = {
         screen,
@@ -271,8 +276,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
-        gratification_visible: groupTypeChatCount > 0,
-        match_count: groupTypeChatCount,
+        ...(includeGratification && {
+          gratification_visible: groupTypeChatCount > 0,
+          match_count: groupTypeChatCount,
+        }),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
@@ -541,14 +548,84 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [index, navigation, route.params, selectedPlans]);
 
+  const callGratificationEvent = useCallback(
+    (screen: string, screenName: string) => {
+      const isEligible =
+        screenName == 'PURCHASE_FLOW__COMPLIMENT' ||
+        screenName == 'PURCHASE_FLOW__SUPERLIKE' ||
+        screenName == 'PURCHASE_FLOW__POKE';
+      if (!isEligible) return;
+      const match_count =
+        screenName === 'PURCHASE_FLOW__POKE'
+          ? nudgeData?.Poke?.count ?? 0
+          : screenName === 'PURCHASE_FLOW__COMPLIMENT'
+          ? nudgeData?.Compliment?.count ?? 0
+          : nudgeData?.Superlike?.count ?? 0;
+      const gratification_visible = match_count > 0;
+      logPurchaseScreenEvents('Gratification Event', {
+        screen,
+        match_count,
+        gratification_visible,
+        gratification_type:
+          screenName === 'PURCHASE_FLOW__COMPLIMENT'
+            ? 'compliment'
+            : screenName === 'PURCHASE_FLOW__POKE'
+            ? 'poke'
+            : 'superlike',
+      });
+    },
+    [
+      logPurchaseScreenEvents,
+      nudgeData?.Compliment?.count,
+      nudgeData?.Poke?.count,
+      nudgeData?.Superlike?.count,
+    ]
+  );
+
   const onIndexChange = (i: number) => {
     if (index !== i) {
       const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
-      logPurchaseScreenEvents('Scroll through Options', {
-        screen,
-      });
+      callGratificationEvent(screen, purchaseProducts[i].screenName);
+      logPurchaseScreenEvents(
+        'Scroll through Options',
+        {
+          screen,
+        },
+        false
+      );
     }
   };
+
+  const gratificationEventRef = useRef(false);
+  useEffect(() => {
+    if (gratificationEventRef.current) return;
+    if (gratificationDataLoading || !nudgeData) return;
+    const groupType = route.params.groupType;
+    const isEligible =
+      groupType === 'POKE' ||
+      groupType === 'COMPLIMENT' ||
+      groupType === 'SUPERLIKE';
+    if (!isEligible) return;
+    gratificationEventRef.current = true;
+    const match_count =
+      groupType === 'POKE'
+        ? nudgeData.Poke.count
+        : groupType === 'COMPLIMENT'
+        ? nudgeData.Compliment.count
+        : nudgeData.Superlike.count;
+    const gratification_visible = match_count > 0;
+    logPurchaseScreenEvents('Gratification Event', {
+      gratification_type: groupType.toLowerCase(),
+      match_count,
+      gratification_visible,
+    });
+  }, [
+    gratificationDataLoading,
+    logPurchaseScreenEvents,
+    nudgeData,
+    route.params.groupType,
+    shortcutScreenOptions,
+  ]);
 
   const calledOpenEven = useRef(false);
   const callOpenEvent = useCallback(
@@ -560,10 +637,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
           purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
         calledOpenEven.current = true;
         setTimeout(() => {
-          logPurchaseScreenEvents('Opened', {
-            screen,
-            ...(isShortcut && { option: shortcutScreenOptions }),
-          });
+          logPurchaseScreenEvents(
+            'Opened',
+            {
+              screen,
+              ...(isShortcut && { option: shortcutScreenOptions }),
+            },
+            false
+          );
         }, 300);
       }
     },

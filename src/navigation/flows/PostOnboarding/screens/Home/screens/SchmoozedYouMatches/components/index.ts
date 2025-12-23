@@ -14,3 +14,4 @@ export { default as EmptyHometown } from './EmptyHometown';
 export { default as EmptyDatingGoals } from './EmptyDatingGoals';
 export { default as EmptyReligiousBelief } from './EmptyReligiousBelief';
 export { default as EmptyFilterData } from './EmptyFilterData';
+export { default as SYEmptyBoostCard } from './SYEmptyBoostCard';

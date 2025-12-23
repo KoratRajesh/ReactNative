@@ -3,6 +3,7 @@ import {
   Animated,
   Dimensions,
   LayoutChangeEvent,
+  Modal,
   Pressable,
   View,
 } from 'react-native';
@@ -34,6 +35,9 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { PurchasableGroupTypes } from '@types';
+import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
 import { colors } from '@foundation';
@@ -87,6 +91,22 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
+
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+
+  const onPaymentSuccess = (
+    type: PurchasableGroupTypes | '',
+    label: string,
+    ifDidBuySomething: boolean
+  ) => {
+    if (ifDidBuySomething) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+    }
+  };
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
@@ -195,6 +215,16 @@ const NoSchmoozedYouMatchesLayer = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
+  const onPressBoost = () => {
+    logActionEvent('Boost profile v2 Card');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
+  };
+
   const logActionEvent = (
     eventName: string,
     properties?: Record<string, unknown>
@@ -225,6 +255,7 @@ const NoSchmoozedYouMatchesLayer = () => {
         params: {
           groupType: 'ALL',
           isSwipeable: true,
+          onSuccess: onPaymentSuccess,
           source: 'Empty Schmoozed You Tab',
         },
       });
@@ -239,6 +270,7 @@ const NoSchmoozedYouMatchesLayer = () => {
       params: {
         groupType: 'SHORTCUT_PROFILE',
         isSwipeable: true,
+        onSuccess: onPaymentSuccess,
         source: 'Empty Schmoozed You Tab',
       },
     });
@@ -326,101 +358,111 @@ const NoSchmoozedYouMatchesLayer = () => {
     [fallbackViewWrapperHeight, pokeProfilesAvailable]
   );
   return (
-    <Show
-      when={nudgeCards.length > 0 && !pokeProfiles?.length}
-      fallback={
-        <View style={{ flex: 1 }} onLayout={onLayoutWrapper}>
-          <Animated.View
-            style={[
-              styles.cardWrapper,
-              pokeProfilesAvailable &&
-              animatedBottomSheetWrapperHeight &&
-              fallbackViewWrapperHeight
-                ? {
-                    maxHeight:
-                      fallbackViewWrapperHeight -
-                      animatedBottomSheetWrapperHeight,
-                    alignSelf: 'center',
-                  }
-                : {},
-            ]}
-          >
-            <FallbackEmptyState
-              isConditionsChecked={isConditionsChecked.current}
-              isFemale={isFemale}
-              pokeProfilesAvailable={pokeProfilesAvailable}
-              onPressSwipeMemes={onPressSwipeMemes}
-            />
-          </Animated.View>
-          {!!pokeProfilesAvailable && (
+    <>
+      <Show
+        when={nudgeCards.length > 0 && !pokeProfiles?.length}
+        fallback={
+          <View style={{ flex: 1 }} onLayout={onLayoutWrapper}>
             <Animated.View
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                transform: [{ translateY }],
-              }}
-              onLayout={onLayout}
+              style={[
+                styles.cardWrapper,
+                pokeProfilesAvailable &&
+                animatedBottomSheetWrapperHeight &&
+                fallbackViewWrapperHeight
+                  ? {
+                      maxHeight:
+                        fallbackViewWrapperHeight -
+                        animatedBottomSheetWrapperHeight,
+                      alignSelf: 'center',
+                    }
+                  : {},
+              ]}
             >
-              <Pressable
-                style={{
-                  flex: 1,
-                  alignItems: 'flex-end',
-                  zIndex: -1,
-                }}
-              >
-                <Pressable>
-                  <ToPoke />
-                </Pressable>
-              </Pressable>
+              <FallbackEmptyState
+                isConditionsChecked={isConditionsChecked.current}
+                isFemale={isFemale}
+                pokeProfilesAvailable={pokeProfilesAvailable}
+                onPressSwipeMemes={onPressSwipeMemes}
+              />
             </Animated.View>
-          )}
+            {!!pokeProfilesAvailable && (
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  transform: [{ translateY }],
+                }}
+                onLayout={onLayout}
+              >
+                <Pressable
+                  style={{
+                    flex: 1,
+                    alignItems: 'flex-end',
+                    zIndex: -1,
+                  }}
+                >
+                  <Pressable>
+                    <ToPoke />
+                  </Pressable>
+                </Pressable>
+              </Animated.View>
+            )}
+          </View>
+        }
+      >
+        <View style={styles.noMatchesWrapper}>
+          <NoProfileYetHeader />
+          <SYEmptyBoostCard onPressBoost={onPressBoost} />
+          {/* <Animated.View style={styles.cardWrapper}>
+            <Carousel
+              ref={carouselRef}
+              autoPlay={nudgeCards.length > 1}
+              autoPlayInterval={5000}
+              data={nudgeCards}
+              enabled={nudgeCards.length > 1}
+              height={320}
+              renderItem={renderInfoCardItem}
+              width={Dimensions.get('screen').width}
+              containerStyle={{
+                alignContent: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              onProgressChange={onProgressChange}
+            />
+            {nudgeCards?.length > 1 && (
+              <View style={styles.bulletsWrap}>
+                {nudgeCards.map((item, i) => (
+                  <View
+                    key={item}
+                    style={[
+                      styles.bullet,
+                      {
+                        backgroundColor:
+                          i === index
+                            ? colors.primary.yaleBlue
+                            : colors.typography.vampireBlack,
+                        opacity: i === index ? 1 : 0.2,
+                        width: i === index ? 6 : 4,
+                      },
+                    ]}
+                  />
+                ))}
+              </View>
+            )}
+          </Animated.View> */}
         </View>
-      }
-    >
-      <View style={styles.noMatchesWrapper}>
-        <NoProfileYetHeader />
-        <Animated.View style={styles.cardWrapper}>
-          <Carousel
-            ref={carouselRef}
-            autoPlay={nudgeCards.length > 1}
-            autoPlayInterval={5000}
-            data={nudgeCards}
-            enabled={nudgeCards.length > 1}
-            height={320}
-            renderItem={renderInfoCardItem}
-            width={Dimensions.get('screen').width}
-            containerStyle={{
-              alignContent: 'center',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-            onProgressChange={onProgressChange}
-          />
-          {nudgeCards?.length > 1 && (
-            <View style={styles.bulletsWrap}>
-              {nudgeCards.map((item, i) => (
-                <View
-                  key={item}
-                  style={[
-                    styles.bullet,
-                    {
-                      backgroundColor:
-                        i === index
-                          ? colors.primary.yaleBlue
-                          : colors.typography.vampireBlack,
-                      opacity: i === index ? 1 : 0.2,
-                      width: i === index ? 6 : 4,
-                    },
-                  ]}
-                />
-              ))}
-            </View>
-          )}
-        </Animated.View>
-      </View>
-    </Show>
+      </Show>
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
+    </>
   );
 };
 
