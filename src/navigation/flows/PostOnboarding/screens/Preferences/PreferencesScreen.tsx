@@ -17,7 +17,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -152,9 +152,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
-  const onPressMatchLocation = () => {
-    navigation.navigate('MatchLocation');
-  };
+  const onPressMatchLocation = useCallback(() => {
+    navigation.navigate('MatchLocation', {
+      source: 'Preference',
+    });
+  }, [navigation]);
 
   const renderScene = ({ route }) => {
     switch (route.key) {

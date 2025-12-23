@@ -109,7 +109,11 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const logPurchaseScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, string | number>) => {
+    (
+      eventName: string,
+      properties?: Record<string, string | number>,
+      eventType?: EventEnum
+    ) => {
       const screen = 'Travel pass';
       const currentGroupType = selectedBasePlan?.groupType;
       const commonProps = {
@@ -126,7 +130,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
         price: selectedBasePlan?.price ?? 0,
       };
       AnalyticsManager.logEvent({
-        eventType: EventEnum.PurchaseOptionsScreen,
+        eventType: eventType || EventEnum.PurchaseOptionsScreen,
         eventName,
         properties: { ...commonProps, ...(properties ?? {}) },
       });
@@ -151,8 +155,9 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
   useEffect(() => {
-    logPurchaseScreenEvents('opened');
-  }, [logPurchaseScreenEvents]);
+    logPurchaseScreenEvents('Opened');
+    //eslint-disable-next-line
+  }, []);
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -270,20 +275,28 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
-          logPurchaseScreenEvents('Payment pending', {
-            // groupType: selectedBasePlan?.groupType,
-            reason: error ?? '',
-            errorCode,
-          });
+          logPurchaseScreenEvents(
+            'Payment pending',
+            {
+              // groupType: selectedBasePlan?.groupType,
+              reason: error ?? '',
+              errorCode,
+            },
+            EventEnum.PaymentFailedPopup
+          );
           return;
         }
         // setErrorMessage(error);
         // setErrorCode(errorCode);
-        logPurchaseScreenEvents('Appeared', {
-          // groupType: selectedBasePlan?.groupType,
-          reason: error ?? '',
-          errorCode,
-        });
+        logPurchaseScreenEvents(
+          'Appeared',
+          {
+            // groupType: selectedBasePlan?.groupType,
+            reason: error ?? '',
+            errorCode,
+          },
+          EventEnum.PaymentFailedPopup
+        );
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
         } else {
