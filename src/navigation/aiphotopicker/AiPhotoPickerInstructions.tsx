@@ -53,10 +53,7 @@ import { navigate } from '@navigation/NavigationService';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import {
-  LoaderModal,
-  PaymentSuccessInfoModal,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useUserDetailsQuery } from '@hooks';
 
@@ -89,25 +86,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
   const [askConfirmation, setAskConfirmation] = useState<boolean>(false);
   const [showConfirmation, setShowConfirmation] = useState(true);
-  const {
-    maxLimit,
-    openMediaPicker,
-    isOnboarding,
-    showSuccess = false,
-  } = route.params as {
+  const { maxLimit, openMediaPicker, isOnboarding } = route.params as {
     maxLimit: number;
     openMediaPicker: () => void;
     isOnboarding?: boolean;
-    showSuccess?: boolean;
   };
-
-  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
-  const showModalRef = useRef(false);
-  useEffect(() => {
-    if (!showModalRef.current && showSuccess) {
-      setIsPaymentSuccessVisible(true);
-    }
-  }, [showSuccess]);
 
   const cachedReferencePhotoSource = useRef<string>('');
   useEffect(() => {
@@ -563,17 +546,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
             onClose={() => setIsTakeSelfiModalVisible(false)}
           />
         ) : null}
-      </Modal>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={'AI_PROFILE_ASSISTANT'}
-          onClose={() => setIsPaymentSuccessVisible(false)}
-        />
       </Modal>
       <Modal
         statusBarTranslucent

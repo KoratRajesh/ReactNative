@@ -373,6 +373,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preferences,
+      eventName: 'Preferences CTA Clicked',
+      properties: {
+        screen: 'schmoozed_you',
+      },
+    });
   }, [navigation]);
 
   const checkIfIsRecentMatch = useCallback(

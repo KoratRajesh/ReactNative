@@ -47,7 +47,6 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
 import { BlurView } from 'expo-blur';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import LanguageSelectionModal from './components/LanguageSelectionModal';
 import {
   RECENTLY_CALLED_KEY,
@@ -100,11 +99,6 @@ const PersonaSelectionScreen = () => {
   const { data: availableItems } = useFetchAvailableItems({});
   const availableCallDuration =
     availableItems?.itemsAvailable?.aiCallSecond ?? 0;
-  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
-    null
-  );
-  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] =
-    useState<boolean>(false);
   const selectedLanguageRef = useRef<string>('');
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
@@ -493,8 +487,7 @@ const PersonaSelectionScreen = () => {
             didBuyAnything?: boolean
           ) => {
             if (didBuyAnything) {
-              setPaymentSuccessLabel(label);
-              setIsPaymentSuccessVisible(true);
+              handleCalling();
             }
           },
           source: 'AI Bot Chat Screen',
@@ -694,34 +687,6 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
       </View>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={'AI_CALL_SECOND'}
-          message={`Have a great conversation with your favourite AI companion.`}
-          title={
-            paymentSuccessLabel ||
-            (() => {
-              const minutes = Math.floor(availableCallDuration / 60);
-              const seconds = availableCallDuration % 60;
-              const formattedTime = `${String(minutes).padStart(
-                2,
-                '0'
-              )}:${String(seconds).padStart(2, '0')}`;
-              const minText = minutes > 1 ? 'mins' : 'min';
-              return `You recharged for ${formattedTime} ${minText}`;
-            })()
-          }
-          onClose={() => {
-            setIsPaymentSuccessVisible(false);
-            handleCalling();
-          }}
-        />
-      </Modal>
       <Modal transparent visible={isLanguageSelectionModalVisible}>
         <LanguageSelectionModal
           onSelectLanguage={(language) => {

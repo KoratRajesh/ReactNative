@@ -32,6 +32,7 @@ import {
   RatingReviewInterventionContent,
   UpdateProfileIntervention,
 } from '../../interventions';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
 import {
   EmailSuccessSheet,
   MailNotificationPromptSheet,
@@ -41,10 +42,10 @@ import {
 import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
+  useAiProfileFeatureStatus,
   useAuth,
   useChatListQuery,
   useDeeplinkDataQuery,
-  useAiProfileFeatureStatus,
   useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
@@ -64,6 +65,7 @@ import {
 } from '@storage';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import Constants from 'expo-constants';
 import { InitData } from '@types';
 import { MemePersonalityInsights } from '..';
@@ -71,9 +73,10 @@ import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
 import { colors } from '@foundation';
+import { getPostById } from '@api';
 import { navigate } from '@navigation/NavigationService';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
@@ -99,6 +102,7 @@ const HomeScreen = ({ navigation }: Props) => {
     },
     debounceMs: 50, // Prevent duplicate calls within 50ms
   });
+
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
@@ -232,6 +236,9 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [navigation, userAppConfig]);
 
   useEffect(() => {
+    // setTimeout(() => {
+    //   navigation.navigate('OtherTGLocations', {});
+    // }, 1000);
     if (userDetails?.isResetOperationPending) {
       navigation.navigate('Delete', {
         screen: 'FreshStartLoader',
@@ -818,9 +825,50 @@ const HomeScreen = ({ navigation }: Props) => {
     if (!deeplinkNavigated && tabName) {
       handleDeeplinkNavigation(tabName);
     }
+    if (deeplinkData?.otherData?.postId && deeplinkData?.readData) {
+      getPostById({ postId: deeplinkData?.otherData?.postId }).then((post) => {
+        if (post) {
+          client.setQueryData(
+            QueryKeyGenerator.SwipeableMemes(),
+            (data: SwipeableContentQueryData) => {
+              return {
+                ...data,
+                list: [post, ...data.list],
+              };
+            }
+          );
+        }
+      });
+      client.setQueryData(
+        QueryKeyGenerator.DeeplinkInfo(),
+        (data: DeeplinkQueryData) => {
+          if (!data) return data;
+          return {
+            ...data,
+            otherData: data.otherData
+              ? {
+                  ...data.otherData,
+                  postId: undefined,
+                }
+              : { postId: undefined },
+          };
+        }
+      );
+    }
+    client.setQueryData(
+      QueryKeyGenerator.DeeplinkInfo(),
+      (data: DeeplinkQueryData) => {
+        return {
+          ...data,
+          readData: true,
+        };
+      }
+    );
   }, [
     client,
     deeplinkData?.navigated,
+    deeplinkData?.otherData?.postId,
+    deeplinkData?.readData,
     deeplinkData?.screen,
     handleDeeplinkNavigation,
     navigation,

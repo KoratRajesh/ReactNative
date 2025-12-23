@@ -24,6 +24,7 @@ const transformAvailableItemsData = (
       boostProfile: rawData.items_allocated?.boost_profile ?? -1,
       boostProfile1Day: rawData.items_allocated?.boost_profile_1_day ?? -1,
       aiCallSecond: rawData.items_allocated?.ai_call_second ?? -1,
+      travelPass: rawData.items_allocated?.travel_pass ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -45,6 +46,7 @@ const transformAvailableItemsData = (
       boostProfile: rawData.items_available?.boost_profile ?? -1,
       boostProfile1Day: rawData.items_available?.boost_profile_1_day ?? -1,
       aiCallSecond: rawData.items_available?.ai_call_second ?? -1,
+      travelPass: rawData.items_available?.travel_pass ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',
@@ -69,6 +71,13 @@ const transformAvailableItemsData = (
       validityType: i.validity_type,
     })),
     hasPremium: rawData.premium_details ? true : false,
+    itemsExpireAt: {
+      travelPass:
+        rawData.items_expire_at?.travel_pass &&
+        rawData.items_expire_at.travel_pass > 0
+          ? rawData.items_expire_at.travel_pass
+          : undefined,
+    },
   };
   return transformedData;
 };

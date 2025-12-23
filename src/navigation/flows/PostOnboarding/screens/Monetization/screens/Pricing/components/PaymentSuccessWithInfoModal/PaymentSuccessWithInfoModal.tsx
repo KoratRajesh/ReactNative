@@ -1,18 +1,19 @@
 import { PlusWithBgIcon, PrimaryButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import type { MetaInfoProps, Props } from './types';
-import { Dimensions, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
-import FastImage from '@d11/react-native-fast-image';
+import { Dimensions, View } from 'react-native';
+import type { MetaInfoProps, Props } from './types';
 
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  interpolate,
-} from 'react-native-reanimated';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { PurchasableGroupTypes } from '@types';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import styles from './styles';
 
 const ICON_MAP = {
@@ -22,10 +23,13 @@ const ICON_MAP = {
   POKE: require('@images/common/poke.webp'),
   SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
   SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
+  TWO_X_MEMES: require('@images/match-recommendation-screen/two-x-profile.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   REMATCH: require('@images/common/re-match.webp'),
+  TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
+  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -36,7 +40,7 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SHORTCUT_PROFILE: {
     images: [ICON_MAP['SHORTCUT_PROFILE']],
     title: ``,
-    message: ``,
+    message: `You can now see your Shortcut profiles. Go ahead and explore them.`,
   },
   SUPERLIKE: {
     images: [ICON_MAP['SUPERLIKE']],
@@ -51,31 +55,31 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   TWO_X_MEMES: {
     images: [ICON_MAP['TWO_X_MEMES']],
     title: ``,
-    message: ``,
+    message: `Swipe double the memes everyday & see more profiles`,
   },
   REMATCH: {
     images: [ICON_MAP['REMATCH']],
     title: ``,
-    message: ``,
+    message: `Use Rematch to message your expired matches`,
   },
   BOOST_PROFILE: {
     images: [ICON_MAP['BOOST_PROFILE']],
-    title: `You bought Profile Boost`,
-    message: `You can activate it anytime from the profile page.`,
+    title: ``,
+    message: `You can activate it anytime from the profile page`,
   },
   BOOST_PROFILE_1_DAY: {
     images: [ICON_MAP['BOOST_PROFILE']],
     title: `You bought Profile Boost`,
-    message: `You can activate it anytime from the profile page.`,
+    message: `You can activate it anytime from the profile page`,
   },
   POKE: {
     images: [ICON_MAP['POKE']],
     title: ``,
-    message: ``,
+    message: `Poke her with a special message by Schmooze AI`,
   },
   READ_RECEIPT: {
     images: [ICON_MAP['READ_RECEIPT']],
-    title: `You bought Read receipts`,
+    title: ``,
     message: `Activate Read Receipts to know when your messages are seen`,
   },
   CMB__SCP_BSP: {
@@ -83,10 +87,25 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: `You bought Rocket package`,
     message: `React to profiles from Shortcut, then boost for best results.`,
   },
+  TRAVEL_PASS: {
+    images: [ICON_MAP['TRAVEL_PASS']],
+    title: ``,
+    message: `Explore matches in new locations`,
+  },
+  AI_PROFILE_ASSISTANT: {
+    images: [ICON_MAP['AI_MESSAGE']],
+    title: `You bought AI for profile for lifetime`,
+    message: `You can use this for picking your photos & writing prompts`,
+  },
+  AI_CALL_SECOND: {
+    images: [ICON_MAP['AI_CALL_SECOND']],
+    title: ``,
+    message: `Have a great conversation with your favourite AI companion`,
+  },
 };
 
 //===============================================//
-const PaymentSuccessModal = ({
+const PaymentSuccessWithInfoModal = ({
   buttonTitle,
   infoText,
   infoTitle,
@@ -96,6 +115,8 @@ const PaymentSuccessModal = ({
   message,
   onPressFooterButton,
   title,
+  expiryMessage,
+  showBottomInfo = true,
 }: Props) => {
   const isPremiumPurchase = groupType === 'SUBSCRIPTION';
   const info = groupType === '' ? undefined : metaData[groupType];
@@ -120,13 +141,17 @@ const PaymentSuccessModal = ({
 
   const gradientColors = isPremiumPurchase
     ? (['#0C6267', '#05252C'] as const)
-    : (['#CDE7F9', '#9FD2F4'] as const);
+    : ([colors.background.arcticBlue, colors.background.arcticBlue] as const);
 
   useEffect(() => {
     lottieRef.current?.play();
   }, []);
 
   const onAnimationFinish = () => {
+    if (!showBottomInfo) {
+      onPressFooterButton?.();
+      return;
+    }
     setShowSuccessCard(true);
   };
 
@@ -241,6 +266,27 @@ const PaymentSuccessModal = ({
                     </View>
                   ))}
                 </View>
+                {!!expiryMessage && (
+                  <View
+                    style={{
+                      paddingHorizontal: 12,
+                      borderWidth: 0.8,
+                      borderColor: colors.greenShades.greenDull2,
+                      borderRadius: borderRadii.md,
+                      backgroundColor: colors.greenShades.gShadesGreen_9,
+                      alignSelf: 'center',
+                      marginTop: dimensions[2],
+                      paddingVertical: dimensions[1],
+                    }}
+                  >
+                    <StyledText
+                      style={{ color: colors.greenShades.gShadesGreen_3 }}
+                      variant="b2-m"
+                    >
+                      {expiryMessage}
+                    </StyledText>
+                  </View>
+                )}
                 {balance && balance > 0 ? (
                   <View style={styles.balanceInfoView}>
                     <StyledText>{`${balance} Left`}</StyledText>
@@ -276,4 +322,4 @@ const PaymentSuccessModal = ({
   );
 };
 
-export default PaymentSuccessModal;
+export default PaymentSuccessWithInfoModal;

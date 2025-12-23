@@ -3,7 +3,6 @@ import {
   AppState,
   AppStateStatus,
   Keyboard,
-  Modal,
   Platform,
   View,
 } from 'react-native';
@@ -20,10 +19,10 @@ import {
   useSendPoke,
   useInitDataMutation,
   useFetchInitData,
+  usePurchaseDropOffMutation,
 } from '@hooks';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
-import { PurchasableGroupTypes } from '@types';
 import { SectionType } from '@api/v1';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { useQueryClient } from '@providers';
@@ -33,9 +32,9 @@ import {
   ComplimentSection,
   RenderedCompliment,
 } from '../Compliment/components';
-import { PaymentSuccessInfoModal } from '../Monetization/screens/Pricing/components';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 
 const PokeComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -43,21 +42,62 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const totalPoke = availableItems?.itemsAvailable?.poke ?? 0;
   const successSheetRef = useRef<BottomSheetRef>(null);
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
+
+  const localMatch = useMemo(() => {
+    return userProfile ?? null;
+  }, [userProfile]);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  const pokeScreenStartTime = useRef<number>(Date.now());
+  const isOpenPurchaseScreen = useRef(false);
+  const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
+  const callPurchaseDropOffAPI = useCallback(() => {
+    const time_spent_ms = Math.floor(
+      Math.max(
+        Date.now() - pokeScreenStartTime.current - totalBackgroundTime,
+        0
+      ) / 1000
+    );
+    const other_user_id = localMatch?.otherUserProfile.userId;
+    const dropOffPayload: PurchaseDropOffPayload = {
+      drop_off_type: 4,
+      flow_name: null,
+      product_details: {
+        base_plan_identifier: null,
+        is_offer: null,
+        offer_identifier: null,
+        price: null,
+        product_group_type: 'POKE',
+        product_sku_id: null,
+        product_type: null,
+        validity_type: null,
+      },
+      screen_name: null,
+      source_name: 'Profilerec Poke',
+      time_spent_ms,
+    };
+    if (other_user_id) dropOffPayload.other_user_id = other_user_id;
+    markPurchaseDropoff({ payload: dropOffPayload });
+  }, [
+    localMatch?.otherUserProfile.userId,
+    markPurchaseDropoff,
+    totalBackgroundTime,
+  ]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (!isOpenPurchaseScreen.current) {
+        callPurchaseDropOffAPI();
+      }
       if (e.data.action.type === 'GO_BACK') {
         route.params?.onClose?.();
       }
     });
     return unsubscribe;
-  }, [navigation, route.params]);
+  }, [callPurchaseDropOffAPI, navigation, route.params]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
-  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -88,10 +128,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
   }, [totalBackgroundTime]);
 
   const { data: userDetails } = useUserDetailsQuery({});
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const localMatch = useMemo(() => {
-    return userProfile ?? null;
-  }, [userProfile]);
 
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
@@ -196,22 +232,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
     setInitialData();
   }, [setInitialData]);
 
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const onPaymentSuccess = useCallback(
-    (
-      type: PurchasableGroupTypes | '',
-      label: string,
-      didBuyAnything?: boolean
-    ) => {
-      if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
-      }
-    },
-    []
-  );
-
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -228,12 +248,12 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           section: 'Balance',
         },
       });
+      isOpenPurchaseScreen.current = true;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
           groupType: 'POKE',
           isSwipeable: false,
-          onSuccess: onPaymentSuccess,
           source: 'Profilerec Poke',
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
@@ -332,12 +352,12 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           isHidden: false,
         });
       } else {
+        isOpenPurchaseScreen.current = true;
         navigation.navigate('Monetization', {
           screen: 'Pricing',
           params: {
             groupType: 'POKE',
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: 'Profilerec Poke',
             otherUserId: localMatch?.otherUserProfile.userId,
           },
@@ -348,7 +368,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
       initDataMutation,
       localMatch?.otherUserProfile.userId,
       navigation,
-      onPaymentSuccess,
       pokeInfo,
       previousPokeDate,
       sendPokeMutation,
@@ -450,18 +469,6 @@ const PokeComplimentScreen = ({ navigation, route }: Props) => {
           }
         />
       </BottomSheet>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isInvoiceModalVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={type}
-          message={`${invoiceTitle}. Start sending now`}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
     </ScreenFrame>
   );
 };

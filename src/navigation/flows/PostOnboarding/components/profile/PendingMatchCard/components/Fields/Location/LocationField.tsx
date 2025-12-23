@@ -1,9 +1,20 @@
-import { Divider, IconButton, PlusIcon, Show, StyledText } from '@components';
-import { View } from 'react-native';
+import {
+  ArrowIcon,
+  BottomSheet,
+  BottomSheetRef,
+  Divider,
+  IconButton,
+  PlusIcon,
+  Show,
+  StyledText,
+} from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+import { useFetchAvailableItems } from '@hooks';
+import { useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
-import { colors, dimensions } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
 
 const assetMap = {
   blue: {
@@ -23,71 +34,147 @@ const LocationField = ({
   showEmptyHometown = false,
   onAddHometown,
   likeSectionButton,
+  onTryTravelPass,
+  userName = '',
+  isUsingTravelPass,
+  travelPassLocation,
 }: Props) => {
+  const onPressTryTravelPass = () => {
+    matchLocationBottomSheetRef.current?.dismiss();
+    onTryTravelPass?.();
+  };
+  const { data: availableItems } = useFetchAvailableItems();
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
         ? colors.common.white
         : colors.greenShades.matchRecCard,
   };
+
+  const matchLocationBottomSheetRef = useRef<BottomSheetRef>(null);
+  const onPressTravelPass = () => {
+    matchLocationBottomSheetRef.current?.present();
+  };
+  const isHaveTravelPass =
+    availableItems?.itemsExpireAt?.travelPass &&
+    availableItems?.itemsExpireAt?.travelPass > 0;
   return (
-    <View style={[styles.wrapper, backgroundStyles]}>
-      <Show when={!!hometown || showEmptyHometown}>
-        <>
-          <View style={styles.topWrapper}>
-            <View style={styles.profession}>
-              <FastImage
-                source={assetMap[variant]['hometown']}
-                style={styles.fieldIcon}
-              />
-              <View style={styles.professionTextWrapper}>
-                <StyledText style={styles.professionTitle} variant="b1-m">
-                  From
-                </StyledText>
-                <StyledText style={styles.professionText} variant="h4">
-                  {showEmptyHometown ? '-' : hometown}
-                </StyledText>
-              </View>
-              <Show when={showEmptyHometown}>
-                <IconButton
-                  icon={<PlusIcon size={dimensions[4]} />}
-                  size="md"
-                  onPress={onAddHometown}
+    <>
+      <View style={[styles.wrapper, backgroundStyles]}>
+        {!!isUsingTravelPass && (
+          <Pressable
+            style={[
+              styles.travelPass,
+              {
+                backgroundColor:
+                  variant === 'blue'
+                    ? colors.primary.blueShadesBlue_10
+                    : colors.greenShades.gShadesGreen_10,
+              },
+            ]}
+            onPress={onPressTravelPass}
+          >
+            <FastImage
+              source={require('@images/match-location/travel-pass-icon.webp')}
+              style={{ height: 32, aspectRatio: 1 }}
+            />
+            <View style={{ gap: 4 }}>
+              <StyledText style={{ color: colors.typography.onyx }}>
+                Using Travel Pass
+              </StyledText>
+              <StyledText variant="h4">{travelPassLocation}</StyledText>
+            </View>
+          </Pressable>
+        )}
+        <Show when={!!hometown || showEmptyHometown}>
+          <>
+            <View style={styles.topWrapper}>
+              <View style={styles.profession}>
+                <FastImage
+                  source={assetMap[variant]['hometown']}
+                  style={styles.fieldIcon}
                 />
+                <View style={styles.professionTextWrapper}>
+                  <StyledText style={styles.professionTitle} variant="b1-m">
+                    Hometown
+                  </StyledText>
+                  <StyledText style={styles.professionText} variant="h4">
+                    {showEmptyHometown ? '-' : hometown}
+                  </StyledText>
+                </View>
+                <Show when={showEmptyHometown}>
+                  <IconButton
+                    icon={<PlusIcon size={dimensions[4]} />}
+                    size="md"
+                    onPress={onAddHometown}
+                  />
+                </Show>
+              </View>
+              <Show when={!!likeSectionButton}>
+                <View>{likeSectionButton}</View>
               </Show>
             </View>
-            <Show when={!!likeSectionButton}>
-              <View>{likeSectionButton}</View>
+            <Show when={!!location}>
+              <Divider
+                color={
+                  variant === 'blue'
+                    ? colors.divider.dividerWhiteDiv
+                    : colors.background.tidalGreen
+                }
+              />
             </Show>
-          </View>
-          <Show when={!!location}>
-            <Divider
-              color={
-                variant === 'blue'
-                  ? colors.divider.dividerWhiteDiv
-                  : colors.background.tidalGreen
-              }
+          </>
+        </Show>
+        <Show when={!!location}>
+          <View style={styles.profession}>
+            <FastImage
+              source={assetMap[variant]['location']}
+              style={{ height: dimensions[5], aspectRatio: 1 }}
             />
-          </Show>
-        </>
-      </Show>
-      <Show when={!!location}>
-        <View style={styles.profession}>
-          <FastImage
-            source={assetMap[variant]['location']}
-            style={{ height: dimensions[5], aspectRatio: 1 }}
-          />
-          <View style={styles.professionTextWrapper}>
-            <StyledText style={styles.professionTitle} variant="b1-m">
-              Lives in
-            </StyledText>
-            <StyledText style={styles.professionText} variant="h4">
-              {location}
-            </StyledText>
+            <View style={styles.professionTextWrapper}>
+              <StyledText style={styles.professionTitle} variant="b1-m">
+                Lives in
+              </StyledText>
+              <StyledText style={styles.professionText} variant="h4">
+                {location}
+              </StyledText>
+            </View>
           </View>
+        </Show>
+      </View>
+      <BottomSheet ref={matchLocationBottomSheetRef}>
+        <View style={styles.bottomSheetContent}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/match-location/travel-pass-green.webp')}
+            style={styles.travelPassWrap}
+          />
+          <StyledText style={{ textAlign: 'center' }}>
+            {`${userName} is using Travel pass in ${travelPassLocation}. Lives in ${location}`}
+          </StyledText>
+          <Show when={!isHaveTravelPass}>
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                paddingBottom: dimensions[6],
+              }}
+              onPress={onPressTryTravelPass}
+            >
+              <StyledText style={styles.tryTravelPass}>
+                Try Travel pass
+              </StyledText>
+              <ArrowIcon
+                color={colors.primary.yaleBlue}
+                size={14}
+                strokeWidth={2.2}
+              />
+            </Pressable>
+          </Show>
         </View>
-      </Show>
-    </View>
+      </BottomSheet>
+    </>
   );
 };
 

@@ -1,16 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  AiComplimentNudgeSheet,
-  CardContent,
-  Fab,
-  FreeComplimentSheet,
-} from './components';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import AnimatedPicTileHeader, {
-  AnimatedPicTileStickyHeader,
-} from '../AnimatedPicTileHeader';
-import {
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
@@ -18,24 +8,18 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  LayoutChangeEvent,
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import type { PendingMatchRef, Props } from './types';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useInitDataMutation,
+  useSchmoozedYouCache,
+  useScrollPercent,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { PurchasableGroupTypes } from '@types';
 import {
   forwardRef,
   useCallback,
@@ -47,32 +31,42 @@ import {
   useState,
 } from 'react';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useFetchSingleFlowProducts,
-  useInitDataMutation,
-  useSchmoozedYouCache,
-  useScrollPercent,
-  useUserDetailsQuery,
-} from '@hooks';
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import AnimatedPicTileHeader, {
+  AnimatedPicTileStickyHeader,
+} from '../AnimatedPicTileHeader';
+import {
+  AiComplimentNudgeSheet,
+  CardContent,
+  Fab,
+  FreeComplimentSheet,
+} from './components';
+import type { PendingMatchRef, Props } from './types';
 
-import { ActionModal } from './components';
-import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
+import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
+import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import {
   isMatchRecNudgeShown,
   MatchSuggestionScreenNavigationProp,
   setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PaymentInvoiceModal } from '../../monetization';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
-import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
 import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
 import { useNavigation } from '@react-navigation/native';
+import { EventEmitter } from 'events';
+import { ScrollView } from 'react-native-gesture-handler';
+import { ActionModal } from './components';
+import styles from './styles';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -103,33 +97,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const scrollRef = useRef<ScrollView>(null);
     const matchRecBottomSheetRef = useRef<BottomSheetRef>(null);
 
-    const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     const [yOffset, setYOffset] = useState(0);
-
-    const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-    const [invoiceTitle, setInvoiceTitle] = useState('');
-
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
-    const { data: offerLimits } = useFetchOfferLimits();
-    const { data: dropoffProducts } = useFetchSingleFlowProducts({
-      flowName: ProductFlow.PurchaseDropOffFlow,
-    });
-    const isIosSubscriptionOffersEnabled = useMemo(() => {
-      if (Platform.OS === 'android') return true;
-      return dropoffProducts?.data.isIosSubscriptionOffersEnabled ?? false;
-    }, [dropoffProducts?.data.isIosSubscriptionOffersEnabled]);
-
     const { data: purchasedItemsDetails } = useFetchAvailableItems();
-    const checkForSubscriptionOfferEligibility = useCallback(() => {
-      const flowDetails =
-        dropoffProducts?.data?.flowDetails?.[ProductFlow.PurchaseDropOffFlow] ??
-        [];
-      return flowDetails.some(
-        (item) => item?.productDetails?.some((plan) => plan?.isOffer) ?? false
-      );
-    }, [dropoffProducts?.data?.flowDetails]);
 
     const { data: syCacheData } = useSchmoozedYouCache({
       select: (data) => ({
@@ -220,77 +192,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       forShortcut,
     ]);
 
-    const onOfferPaymentSuccess = useCallback(
-      (
-        type: PurchasableGroupTypes | '',
-        label: string,
-        didBuyAnything: boolean
-      ) => {
-        if (didBuyAnything) {
-          setType(type);
-          setInvoiceTitle(label);
-        }
-      },
-      []
-    );
-
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =
       useMatchRecEligibleNudgeTrigger();
-    const onPaymentSuccess = useCallback(
-      (
-        type: PurchasableGroupTypes | '',
-        label: string,
-        didBuyAnything: boolean
-      ) => {
-        if (didBuyAnything) {
-          setType(type);
-          setInvoiceTitle(label);
-        } else {
-          const isEligible = checkForSubscriptionOfferEligibility();
-          const canShowSupervibeDropOffer =
-            !isMatchRecNudgeShown &&
-            isNudgeEligible(
-              'DROP_OFF_OFFER_SUPERVIBE',
-              data.otherUserProfile.userId
-            );
-          if (
-            canShowSupervibeDropOffer &&
-            (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-            !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
-            !purchasedItemsDetails?.hasPremium &&
-            isIosSubscriptionOffersEnabled &&
-            isEligible
-          ) {
-            setMatchRecNudgeShown(true);
-            markNudgeShown(
-              'DROP_OFF_OFFER_SUPERVIBE',
-              data.otherUserProfile.userId
-            );
-            setTimeout(() => {
-              navigate('PremiumDiscount', {
-                groupType: 'SUPERLIKE',
-                fromScreen: OfferVisibleOn.MATCH_REC,
-                matchId: data.otherUserProfile.userId,
-                onSuccess: onOfferPaymentSuccess,
-                source: 'Subscription Offer Bottom Sheet (Supervibe drop off)',
-              });
-            }, 1000);
-          }
-        }
-      },
-      [
-        checkForSubscriptionOfferEligibility,
-        data.otherUserProfile.userId,
-        isIosSubscriptionOffersEnabled,
-        isNudgeEligible,
-        markNudgeShown,
-        navigate,
-        offerLimits?.availableTriggerLimits?.premiumOffers,
-        offerLimits?.idsRef,
-        onOfferPaymentSuccess,
-        purchasedItemsDetails?.hasPremium,
-      ]
-    );
 
     const floatingButtonOpacity = useSharedValue(1);
     const actionModalOpacity = useSharedValue(0);
@@ -334,16 +237,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           params: {
             groupType,
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
-            source:
-              groupType === 'SUPERLIKE'
-                ? 'Profilerec Supervibes'
-                : 'Profilerec Compliments',
+            source: profileNudgePrompted
+              ? forShortcut
+                ? 'Shortcut Profile | Popular Nudge'
+                : 'U1 Profile | Popular Nudge'
+              : forShortcut
+              ? 'Shortcut Profile'
+              : 'U1 Profile',
             otherUserId: data.otherUserProfile.userId,
           },
         });
       },
-      [data.otherUserProfile.userId, navigate, onPaymentSuccess]
+      [
+        data.otherUserProfile.userId,
+        forShortcut,
+        navigate,
+        profileNudgePrompted,
+      ]
     );
 
     const logMatchEvent = useCallback(
@@ -452,6 +362,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           userProfile: forShortcut ? data : undefined,
           onClose: onCloseComplimentScreen,
           fromAICompliment: fromAi,
+          sourceName: profileNudgePrompted
+            ? forShortcut
+              ? 'Shortcut Profile | Popular Nudge'
+              : 'U1 Profile | Popular Nudge'
+            : forShortcut
+            ? 'Shortcut Profile'
+            : 'U1 Profile',
         });
       }
     };
@@ -492,12 +409,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       data.matchUserActions.pokeNote,
       scrollToTop,
     ]);
-
-    useEffect(() => {
-      if (!!type && !!invoiceTitle) {
-        setIsInvoiceModalVisible(true);
-      }
-    }, [invoiceTitle, type]);
 
     useImperativeHandle(
       ref,
@@ -753,13 +664,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             onSupervibePress={() => superVibeMatch(true)}
           />
         </Reanimated.View>
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Modal>
         <BottomSheet ref={matchRecBottomSheetRef}>
           <View style={styles.bottomSheetContent}>
             <FastImage

@@ -370,6 +370,9 @@ export enum EventEnum {
   GratificationNudge = 'Gratification Nudge',
   KEYBOARD_VISIBILITY = 'keyboard visibility',
 
+  //Drop Off Offer
+  DropOffOffer = 'Drop Off Offer',
+  DropOffOfferScreen = 'Drop Off Offer Screen ',
   AIBotLimitExhaustion = 'AI Bot Limit Exhaustion',
 
   AISearchScreen = 'AI Search Screen',
@@ -377,6 +380,17 @@ export enum EventEnum {
   NoSearchResultsBottomSheet = 'No Search Results Bottom Sheet',
   AISearchHistory = 'AI Search History',
 
+  MatchPreferences = 'Match Preferences',
+
+  MatchLocationIntroScreen = 'Match Location Intro Screen',
+  ChangeMatchLocationBS = 'Change Match Location BS',
+
+  MatchLocationConfirmationScreen = 'Match Location Confirmation Screen',
+  MatchLocationConfirmationModal = 'Match Location Confirmation Modal',
+
+  CurrentMatchLocationModal = 'Current Match Location Modal',
+  SameMatchLocationModal = 'Same Match Location Modal',
+  TravelPassExpirationPopup = 'Travel Pass Expiration Popup',
   ReligiousBeliefsBS = 'Religious Beliefs BS',
   EditProfileMore = 'Edit Profile - More',
 }

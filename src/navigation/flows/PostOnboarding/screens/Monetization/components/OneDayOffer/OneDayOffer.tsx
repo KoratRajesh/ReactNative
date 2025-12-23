@@ -27,7 +27,7 @@ import {
   LoaderModal,
   PaymentFailedModal,
   PaymentPendingModal,
-  PaymentSuccessModal,
+  PaymentSuccessWithInfoModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
 import { PurchasableGroupTypes } from '@types';
@@ -62,7 +62,7 @@ const OneDayOffer = ({
   }, []);
 
   const [remainingTime, setRemainingTime] = useState(offerEndTime);
-  const intervalRef = useRef<number | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasEnded = useRef(false);
 
   useEffect(() => {
@@ -112,13 +112,16 @@ const OneDayOffer = ({
 
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
-  const successLottieRef = useRef<AnimatedLottieView>(null);
 
   const purchaseTrackerRef = useRef(false);
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  const closeSuccessModal = useCallback(
-    () => setSuccessModalVisivle(false),
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
 
@@ -149,7 +152,7 @@ const OneDayOffer = ({
     stopLoading();
     purchaseTrackerRef.current = true;
     reloadProducts();
-    openSuccessModal();
+    openWithInfoSuccessModal();
     AnalyticsManager.logEvent({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
@@ -177,7 +180,7 @@ const OneDayOffer = ({
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
     flowName,
-    openSuccessModal,
+    openWithInfoSuccessModal,
     reloadProducts,
     selectedBasePlan?.abExperiment?.abExpName,
     selectedBasePlan?.abExperiment?.abExpVariant,
@@ -290,8 +293,8 @@ const OneDayOffer = ({
     [callPurchaseDropOffAPI]
   );
 
-  const onSuccessAnimationFinish = () => {
-    closeSuccessModal();
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
     if (selectedBasePlan) {
       setTimeout(() => {
         onPaymentSuccess(
@@ -531,14 +534,14 @@ const OneDayOffer = ({
       </Modal>
       {/* success modal */}
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
-        onShow={() => successLottieRef.current?.play()}
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
+        <PaymentSuccessWithInfoModal
+          groupType={currentGroupType ?? ''}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
 

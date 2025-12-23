@@ -1,15 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   BackWithShaftIcon,
   BottomModal,
@@ -24,13 +14,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import type {
-  Gender,
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-} from '@types';
+import { colors, dimensions } from '@foundation';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -54,8 +38,21 @@ import {
   useViewProfileMutation,
   useWidgetEventsMutation,
 } from '@hooks';
-import type { MatchWidget, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type {
+  Gender,
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
 import React, {
   Suspense,
   lazy,
@@ -65,36 +62,40 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import ReportProfileSheets, {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { colors, dimensions } from '@foundation';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
+import type { MatchWidget, Props } from './types';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
-import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { EVENT_NAME } from '@api/utils';
-import FastImage from '@d11/react-native-fast-image';
-import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
-import { PendingMatchCard } from '../../components';
-import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
+import FastImage from '@d11/react-native-fast-image';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { useQueryClient } from '@providers';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { QueryKeyGenerator } from '@utils';
+import { getPronoun } from '@utils/utility';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { PendingMatchCard } from '../../components';
+import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
-import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
-import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
-import Toast from 'react-native-toast-message';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { getPronoun } from '@utils/utility';
-import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useMatchRecEligibleNudgeTrigger } from '../../utils';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -114,11 +115,7 @@ const Get2xprofilesModal = lazy(() =>
     default: module.Get2xprofilesModal,
   }))
 );
-const TwoxProfilePurchaseSuccessModal = lazy(() =>
-  import('./components').then((module) => ({
-    default: module.TwoxProfilePurchaseSuccessModal,
-  }))
-);
+
 const UgcProfileSheet = lazy(() =>
   import('./components').then((module) => ({ default: module.UgcProfileSheet }))
 );
@@ -149,11 +146,7 @@ const ComplimentNudgeSheet = lazy(() =>
     default: module.ComplimentNudgeSheet,
   }))
 );
-const PaymentInvoiceModal = lazy(() =>
-  import('../../components').then((module) => ({
-    default: module.PaymentInvoiceModal,
-  }))
-);
+
 const MatchSuccessModal = lazy(() =>
   import('../ReactToMatch/components').then((module) => ({
     default: module.MatchSuccessModal,
@@ -281,9 +274,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [localMatchData]);
 
   //2X Meme Profile logic
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const pokeProfile = route.params.pokeProfile;
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
@@ -294,9 +284,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       didBuyAnything: boolean
     ) => {
       if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -310,6 +297,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
+  const { data: availableItems } = useFetchAvailableItems();
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -1072,7 +1060,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'COMPLIMENT',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'Shortcut Nudge',
+        source: 'Shortcut Profile',
         otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
@@ -1093,7 +1081,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'SUPERLIKE',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'Shortcut Nudge',
+        source: 'Shortcut Profile',
         otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
@@ -1419,7 +1407,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     ]
   );
   const navigateToCompliment = useCallback(
-    (from: 'FREE_MODAL' | 'POPULAR_MODAL') => {
+    (
+      from: 'FREE_MODAL' | 'POPULAR_MODAL',
+      sourceName: PurchaseFlowSourceName
+    ) => {
       if (!config) return;
       if (localMatchData) {
         setTimeout(() => {
@@ -1435,6 +1426,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             profileID: profileId,
             userProfile: shortcutProfile,
             fromAICompliment: false,
+            sourceName,
           });
         }, 100);
       }
@@ -1489,6 +1481,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         profileID: profileId,
         userProfile: shortcutProfile,
         fromAICompliment: false,
+        sourceName:
+          shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
       });
     }
   }, [
@@ -1517,8 +1511,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPressUseFreeCompliment = useCallback(() => {
     logEvent(EventEnum.FreeComplimentNudge, 'Clicked Use Free Compliment');
     closeFreeCompModal();
-    navigateToCompliment('FREE_MODAL');
-  }, [closeFreeCompModal, logEvent, navigateToCompliment]);
+    navigateToCompliment(
+      'FREE_MODAL',
+      shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile'
+    );
+  }, [closeFreeCompModal, logEvent, navigateToCompliment, shortcutProfile]);
 
   //Popular profile
   const onDismissPopularProfileModal = useCallback(() => {
@@ -1531,14 +1528,30 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       has_balance: complimentCount > 0,
     });
     closePopularModal();
-    navigateToCompliment('POPULAR_MODAL');
-  }, [closePopularModal, complimentCount, logEvent, navigateToCompliment]);
+    navigateToCompliment(
+      'POPULAR_MODAL',
+      shortcutProfile !== undefined
+        ? 'Shortcut Profile | Popular Nudge'
+        : 'U1 Profile | Popular Nudge'
+    );
+  }, [
+    closePopularModal,
+    complimentCount,
+    logEvent,
+    navigateToCompliment,
+    shortcutProfile,
+  ]);
 
   const onPressFreeCompliment = useCallback(() => {
     logEvent(EventEnum.PopularProfile, 'Use Free Compliment');
     closePopularModal();
-    navigateToCompliment('POPULAR_MODAL');
-  }, [closePopularModal, logEvent, navigateToCompliment]);
+    navigateToCompliment(
+      'POPULAR_MODAL',
+      shortcutProfile !== undefined
+        ? 'Shortcut Profile | Popular Nudge'
+        : 'U1 Profile | Popular Nudge'
+    );
+  }, [closePopularModal, logEvent, navigateToCompliment, shortcutProfile]);
 
   const onPressSupervibe = useCallback(() => {
     logEvent(EventEnum.PopularProfile, 'superlike', {
@@ -1729,6 +1742,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       profileID: profileId,
       userProfile: shortcutProfile,
       fromAICompliment: true,
+      sourceName:
+        shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
     });
   };
 
@@ -1781,6 +1796,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           userProfile: shortcutProfile,
           onClose: onCloseComplimentScreen,
           fromAICompliment: false,
+          sourceName:
+            shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -1876,6 +1893,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
         properties: {
+          current_location: userDetails?.city,
+          current_match_location: userDetails?.matchCity,
+          used_travel_pass:
+            availableItems?.itemsExpireAt?.travelPass &&
+            availableItems?.itemsExpireAt?.travelPass > 0,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -1886,7 +1908,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [initData?.isAiComplimentEnabled, userDetails?.gender, userType]
+    [
+      initData?.isAiComplimentEnabled,
+      userDetails?.city,
+      userDetails?.gender,
+      userDetails?.matchCity,
+      userType,
+      availableItems?.itemsExpireAt?.travelPass,
+    ]
   );
 
   const onPressPopularTag = () => {
@@ -1925,7 +1954,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           groupType: 'SUPERLIKE',
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
-          source: 'Shortcut Nudge',
+          source: 'Shortcut Profile',
           otherUserId: localMatchData?.otherUserProfile.userId,
         },
       });
@@ -1981,6 +2010,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             profileID: profileId,
             userProfile: shortcutProfile,
             fromAICompliment: true,
+            sourceName: 'Shortcut Profile',
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2008,6 +2038,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     superLikeCount,
     totalBackgroundTime,
   ]);
+
+  useEffect(() => {
+    if (!localMatchData) return;
+    queryClient.setQueryData(QueryKeyGenerator.OpenedProfileRec(), {
+      name: localMatchData?.otherUserProfile?.firstName ?? '',
+      image: localMatchData?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+    });
+  }, [localMatchData, queryClient]);
 
   useEffect(() => {
     if (pokeProfile) {
@@ -2203,22 +2241,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         <ModalProvider
           complimentCount={complimentCount}
           increaseYourChance={increaseYourChanceModal}
-          invoiceTitle={invoiceTitle}
           isFreeComModalVisible={isFreeComModalVisible}
           isFreeComplimentAvailable={isFreeComplimentAvailable}
           isGet2xModalVisible={isGet2xModalVisible}
-          isInvoiceModalVisible={isInvoiceModalVisible}
           isPopularModalVisible={isPopularModalVisible}
           isTheOne={isTheOne}
           localMatchData={localMatchData}
           selfProfilePhoto={selfProfilePhoto}
           superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
-          type={type}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
           onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
-          onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
           onOpen2xModal={onOpen2xModal}
@@ -2555,7 +2589,6 @@ const ModalProvider = React.memo(
     isPopularModalVisible,
     isFreeComModalVisible,
     isGet2xModalVisible,
-    isInvoiceModalVisible,
     isFreeComplimentAvailable,
     onDismissPopularProfileModal,
     onDismissFreeComplimentModal,
@@ -2567,11 +2600,8 @@ const ModalProvider = React.memo(
     onPressSupervibe,
     localMatchData,
     selfProfilePhoto,
-    invoiceTitle,
-    type,
     onPressSchmoozeAnyway,
     onPressUseFreeCompliment,
-    onDismissInvoiceModal,
     twoXMemeProfile,
     isTheOne,
     increaseYourChance,
@@ -2587,7 +2617,6 @@ const ModalProvider = React.memo(
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
     isGet2xModalVisible: boolean;
-    isInvoiceModalVisible: boolean;
     isFreeComplimentAvailable: boolean;
     onDismissPopularProfileModal: () => void;
     onDismissFreeComplimentModal: () => void;
@@ -2599,11 +2628,8 @@ const ModalProvider = React.memo(
     onPressSupervibe: () => void;
     localMatchData: MatchProfile | undefined;
     selfProfilePhoto: string;
-    invoiceTitle: string;
-    type: PurchasableGroupTypes | '';
     onPressSchmoozeAnyway: () => void;
     onPressUseFreeCompliment: () => void;
-    onDismissInvoiceModal: () => void;
     twoXMemeProfile: MatchProfile | undefined;
     isTheOne: boolean;
     increaseYourChance: boolean;
@@ -2671,26 +2697,6 @@ const ModalProvider = React.memo(
               onOpenModal={onOpen2xModal}
               onPressGetTwoXProfiles={onPressGetTwoXProfiles}
             />
-          </Suspense>
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isInvoiceModalVisible}
-        >
-          <Suspense fallback={<View />}>
-            {type === 'TWO_X_MEMES' ? (
-              <TwoxProfilePurchaseSuccessModal
-                onDismiss={onDismissInvoiceModal}
-              />
-            ) : (
-              <PaymentInvoiceModal
-                title={invoiceTitle}
-                type={type}
-                onClose={onDismissInvoiceModal}
-              />
-            )}
           </Suspense>
         </Modal>
         <Modal

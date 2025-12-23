@@ -28,6 +28,7 @@ export type AvailableItemRaw = {
     ai_profile_assistant?: number;
     boost_profile_1_day: number;
     ai_call_second?: number;
+    travel_pass?: number;
   };
   items_available?: {
     superlike: number;
@@ -50,6 +51,10 @@ export type AvailableItemRaw = {
     ai_profile_assistant?: number;
     boost_profile_1_day: number;
     ai_call_second?: number;
+    travel_pass?: number;
+  };
+  items_expire_at?: {
+    travel_pass?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -91,6 +96,7 @@ export type AvailableItems = {
     boostProfile: number;
     boostProfile1Day: number;
     aiCallSecond: number;
+    travelPass: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -112,6 +118,7 @@ export type AvailableItems = {
     boostProfile: number;
     boostProfile1Day: number;
     aiCallSecond: number;
+    travelPass: number;
   };
   premiumDetails: {
     validityType: string;
@@ -126,6 +133,9 @@ export type AvailableItems = {
     items?: { itemLimitType: string; itemLimit: number; name: string }[];
   };
   hasPremium: boolean;
+  itemsExpireAt?: {
+    travelPass?: number;
+  };
   combos?: {
     validityType: string;
     validityCount: number;
@@ -151,6 +161,16 @@ export type FetchOneDayOfferResponse = {
       [key: string]: FlowScreenProductsResponseRaw[] | null;
     };
   };
+};
+
+export type DropoffTiggerPayload = {
+  authToken: string;
+  product_name:
+    | 'shortcut_profile'
+    | 'superlike'
+    | 'compliment'
+    | 'two_x_memes'
+    | 'poke';
 };
 
 export type FetchAvailableItemsResponse = {
@@ -183,19 +203,19 @@ export type PostPurchaseDropOffPayload = BaseFetchPayload & {
 };
 export type PurchaseDropOffPayload = {
   drop_off_type: number;
-  flow_name: string;
+  flow_name: string | null;
   other_user_id?: number;
   product_details: {
-    base_plan_identifier: string;
-    is_offer: boolean;
-    offer_identifier: string;
-    price: number;
-    product_group_type: string;
-    product_sku_id: string;
-    product_type: string;
-    validity_type: string;
+    base_plan_identifier: string | null;
+    is_offer: boolean | null;
+    offer_identifier: string | null;
+    price: number | null;
+    product_group_type: string | null;
+    product_sku_id: string | null;
+    product_type: string | null;
+    validity_type: string | null;
   };
-  screen_name: string;
+  screen_name: string | null;
   source_name: string;
   time_spent_ms: number;
 };
@@ -290,6 +310,8 @@ export type TemplateDetailsRaw = {
   other_meta: {
     body?: string;
     bg_url?: string;
+    hero_lottie?: string;
+    offer_sticker?: string;
     highlighted_words?: string[];
     item_selector_text?: string;
     item_description_text?: string;
@@ -302,6 +324,10 @@ export type TemplateDetailsRaw = {
     product_asset_url?: string;
     offer_details_text?: string;
     offer_expires_at?: number;
+    flip_anim_assets?: {
+      bg_url: string;
+      gift_lottie: string;
+    };
   };
   products?: TemplateProductsDetailsRaw[];
 };

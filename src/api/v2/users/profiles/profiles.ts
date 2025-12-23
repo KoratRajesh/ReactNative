@@ -1,21 +1,24 @@
+import { fetcher, getHeaders } from '../../../utils';
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
+  NearbyRegionApiResponse,
+  NearbyRegionApiResponseRaw,
+  RegisterProfileViewPayload,
   SaveAltEmailApiPayload,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
   ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
-  RegisterProfileViewPayload,
   ViewProfileApiResponse,
 } from './types';
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
-import { fetcher, getHeaders } from '../../../utils';
 
+import { BasePayload } from '@api/misc/app/types';
 import { OtherProfileRaw } from '@types';
 import { mapValueToReviewState } from '@utils';
+import { convertKeysToCamel } from '@utils/utility';
 import transformOtherProfile from './utils/otherProfileTransformer';
-import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v3/users/profiles';
 const MY_PROFILE_PREFIX = '/v4/users/profiles';
@@ -175,17 +178,23 @@ const getProfileReplyEnableForChat = async ({ authToken, userId }) => {
   );
   return data.is_eligible;
 };
-
+const getNearbyRegions = async () => {
+  const response = await fetcher<NearbyRegionApiResponseRaw>(
+    `/v2/users/profiles/me/nearby-regions`
+  );
+  return convertKeysToCamel(response.data) as NearbyRegionApiResponse['data'];
+};
 export {
-  getOtherUserProfile,
-  getUserProfile,
-  saveUserProfile,
-  saveAltEmail,
-  toggleEmailNotificationStatus,
-  toggleDatingIntentionsStatus,
-  viewProfile,
   checkHandleAvailable,
-  submitHandleName,
   getHandleNameSuggestions,
+  getNearbyRegions,
+  getOtherUserProfile,
   getProfileReplyEnableForChat,
+  getUserProfile,
+  saveAltEmail,
+  saveUserProfile,
+  submitHandleName,
+  toggleDatingIntentionsStatus,
+  toggleEmailNotificationStatus,
+  viewProfile,
 };

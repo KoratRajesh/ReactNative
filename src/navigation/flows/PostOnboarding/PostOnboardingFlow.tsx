@@ -6,6 +6,7 @@ import {
   MetFeedbackSheet,
   NotMetSheet,
   PauseAccountSheet,
+  WebViewScreen,
   WeMetGuideSheet,
   WeMetQuestionSheet,
 } from '../Common';
@@ -22,12 +23,13 @@ import {
   ComplimentScreen,
   CustomerSupportScreen,
   DeleteScreen,
-  DiscountModalScreen,
+  DropoffOffersScreen,
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
-  MatchFUEScreen,
   MatchFeedbackScreen,
+  MatchFUEScreen,
+  MatchLocationScreen,
   MatchProfileScreen,
   MediaPreviewsScreen,
   MemePersonalityInsights,
@@ -66,7 +68,6 @@ import {
   Intervention,
   MemeSwipeableItem,
   PurchasableGroupTypes,
-  // PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -118,6 +119,8 @@ import {
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
   usePendingMatches,
+  usePurchaseDropOffTriggerMutation,
+  // usePurchaseDropOffD10Mutation,
   useResetRenewalOffer,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
@@ -133,17 +136,17 @@ import {
 } from '@hooks';
 
 import {
-  MetaInfoStorageKeys,
-  StorageKeys,
   asyncStorage,
+  MetaInfoStorageKeys,
   primitiveStorage,
+  StorageKeys,
 } from '@storage';
 
 import { queryClient, useQueryClient } from '@providers';
 import {
+  checkInstalledApps,
   NotificationHandler,
   QueryKeyGenerator,
-  checkInstalledApps,
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -196,11 +199,10 @@ import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
 import {
-  BehaviorScoreToastProvider,
   behaviorScoreToast,
+  BehaviorScoreToastProvider,
 } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
-import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
@@ -209,14 +211,16 @@ import { PreferenceTypes } from './screens/Preferences/types';
 import { ProfileBoostEndedModal } from './screens/ProfileBoost';
 
 import { ShortcutConfigInfo } from '@hooks/useShortcutConfigInfo';
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
+import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import {
   AISearchScreen,
   SearchHistoryScreen,
 } from './screens/Home/screens/SchmoozedYouMatches/components/AISearchScreen';
+import { TravelPassExpiredModal } from './screens/MatchLocation/components';
 import { OneDayOffer } from './screens/Monetization/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -260,8 +264,8 @@ const screenConfig = [
     component: HomeScreen,
   },
   {
-    name: 'PremiumDiscount',
-    component: DiscountModalScreen,
+    name: 'DropoffOffers',
+    component: DropoffOffersScreen,
     options: { presentation: 'transparentModal', animation: 'fade' },
   },
   {
@@ -415,6 +419,10 @@ const screenConfig = [
     component: MatchFeedbackScreen,
   },
   {
+    name: 'MatchLocation',
+    component: MatchLocationScreen,
+  },
+  {
     name: 'MediaPreviews',
     component: MediaPreviewsScreen,
     options: {
@@ -464,9 +472,60 @@ const screenConfig = [
     name: 'AISchmoozedYouSearchHistory',
     component: SearchHistoryScreen,
   },
+  {
+    name: 'WebView',
+    component: WebViewScreen,
+  },
 ] as const;
 
+const dropoffConfig: Record<
+  string,
+  { flow: string; group: PurchasableGroupTypes }
+> = {
+  superlike: {
+    flow: ProductFlow.SuperlikePurchaseDropOffOffer,
+    group: 'SUPERLIKE',
+  },
+  shortcut_profile: {
+    flow: ProductFlow.ShortcutDropOffFlow,
+    group: 'SHORTCUT_PROFILE',
+  },
+  compliment: {
+    flow: ProductFlow.ComplimentPurchaseDropOffOffer,
+    group: 'COMPLIMENT',
+  },
+  two_x_memes: {
+    flow: ProductFlow.TwoXMemesPurchaseDropOffOffer,
+    group: 'TWO_X_MEMES',
+  },
+  poke: { flow: ProductFlow.PokePurchaseDropOffOffer, group: 'POKE' },
+};
+
+const dropoffConfigD10: Record<
+  string,
+  { flow: string; group: PurchasableGroupTypes }
+> = {
+  superlike: {
+    flow: ProductFlow.D10DropOffFlowSuperlike,
+    group: 'SUPERLIKE',
+  },
+  shortcut_profile: {
+    flow: ProductFlow.D10DropOffFlowShortcut,
+    group: 'SHORTCUT_PROFILE',
+  },
+  compliment: {
+    flow: ProductFlow.D10DropOffFlowCompliment,
+    group: 'COMPLIMENT',
+  },
+  two_x_memes: {
+    flow: ProductFlow.D10DropOffFlowTwoXMemes,
+    group: 'TWO_X_MEMES',
+  },
+  poke: { flow: ProductFlow.D10DropOffFlowPoke, group: 'POKE' },
+};
+
 const PostOnboardingFlow = () => {
+  const logMatchLocationEvent = useLogMatchLocationEvent();
   const { refetch, data: user } = useUserDetailsQuery();
   const {
     processNextIntervention,
@@ -487,6 +546,7 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
+  const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -503,11 +563,7 @@ const PostOnboardingFlow = () => {
   const [shortcutDropOffData, setShortcutDropOffData] = useState<
     FetchFlowProductsResponse | undefined
   >(undefined);
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [invoiceGroupType, setInvoiceGroupType] = useState<
-    PurchasableGroupTypes | ''
-  >('');
+  const interventionRef = useRef<Intervention | null>(null);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -521,7 +577,6 @@ const PostOnboardingFlow = () => {
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
       ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.PurchaseDropOffFlow,
       ProductFlow.PurchaseFlow,
       ProductFlow.RantAiGift,
       ProductFlow.RoastAiGift,
@@ -529,6 +584,7 @@ const PostOnboardingFlow = () => {
       ProductFlow.ComboOffer,
       ProductFlow.AiForProfile,
       ProductFlow.AICallSecond,
+      ProductFlow.TravelPass,
     ],
   });
 
@@ -539,6 +595,11 @@ const PostOnboardingFlow = () => {
     flowName: ProductFlow.PurchaseFlow,
     enabled: false,
   });
+  useEffect(() => {
+    //refetching this because when user just onboarder it uses old cache data that is cached when photo upload warapper mounts duplicate request handled by api client if this is not the case
+    refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const showDayOfferModal = useCallback(
     async (interventionData: Intervention) => {
       const other_meta = interventionData.modal_meta.other_meta;
@@ -601,7 +662,8 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
-
+  const { data: pendingMatchData } = usePendingMatches();
+  const memeExaustCardInsertedRef = useRef<boolean>(false);
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({
       title: '',
@@ -796,11 +858,8 @@ const PostOnboardingFlow = () => {
     ]
   );
 
-  const {
-    refetch: refetchAvailableItems,
-    data: availableItems,
-    // checkForSubscriptionOfferEligibility,
-  } = useFetchAvailableItems();
+  const { refetch: refetchAvailableItems, data: availableItems } =
+    useFetchAvailableItems();
   const client = useQueryClient();
 
   const camalize = function camalize(str: string) {
@@ -906,6 +965,15 @@ const PostOnboardingFlow = () => {
       }
     );
   }, [client]);
+  useEffect(() => {
+    if (
+      !memeExaustCardInsertedRef.current &&
+      pendingMatchData?.showTravelPassCard
+    ) {
+      memeExaustCardInsertedRef.current = true;
+      addExpandMatchFilterCard();
+    }
+  }, [addExpandMatchFilterCard, pendingMatchData?.showTravelPassCard]);
   const showNudgeShortcutIntervention = useCallback(() => {
     setTimeout(() => {
       client.setQueryData(
@@ -919,6 +987,75 @@ const PostOnboardingFlow = () => {
       );
     }, 8000);
   }, [client]);
+
+  const showDropoffOfferTrigger = useCallback(
+    async (interventionData: Intervention, type: 'normal' | 'd10') => {
+      const dropoffType = interventionData.subtype?.toLowerCase();
+      const flowName =
+        type === 'd10'
+          ? dropoffConfigD10[dropoffType].flow
+          : dropoffConfig[dropoffType].flow;
+      const groupType =
+        type === 'd10'
+          ? dropoffConfigD10[dropoffType].group
+          : dropoffConfig[dropoffType].group;
+      const other_meta = interventionData?.modal_meta?.other_meta;
+      if (other_meta) {
+        if (
+          dropoffType === 'superlike' ||
+          dropoffType === 'shortcut_profile' ||
+          dropoffType === 'compliment' ||
+          dropoffType === 'two_x_memes' ||
+          dropoffType === 'poke'
+        ) {
+          const {
+            flow_details,
+            is_ios_subscription_offers_enabled,
+            profile_landing_config,
+            ai_profile_assistant_available,
+            free_bio_assistant_available,
+          } = other_meta;
+          const screenDetails = transformFlowProducts({
+            flow_details,
+            is_ios_subscription_offers_enabled,
+            profile_landing_config,
+            ai_profile_assistant_available,
+            free_bio_assistant_available,
+          });
+          const abExperiment = flow_details?.[flowName]?.[0]?.ab_experiment;
+          const products = flow_details?.[flowName]?.[0]?.product_details;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DropOffOffer,
+            eventName: 'Offer Triggered',
+            properties: {
+              screen_ab_exp_variant: abExperiment?.ab_exp_variant ?? '',
+              screen_ab_exp_name: abExperiment?.ab_exp_name ?? '',
+              screen_ab_platform: abExperiment?.ab_platform ?? '',
+              offer_type: type === 'd10' ? 'd10_offer' : 'abandon_cart',
+              no_of_options: products?.length ?? 0,
+              product_type: dropoffType, // Supervibe / Compliment / Poke / Shortcut / 2x Memes
+              // drop_off_type : purchase_screen / popular_profile_clicked / ai_compliment_generated / send_poke_clicked / 2x_profiles_exhaustion_card
+              // option (visible options)
+            },
+          });
+          const showSurpeise = Boolean(
+            flow_details?.[flowName]?.[0]?.template_details?.other_meta
+              ?.flip_anim_assets
+          );
+          navigation.navigate('DropoffOffers', {
+            screenDetails,
+            showSurpeise,
+            source: 'Dropoff interventions',
+            flowName,
+            groupType,
+            offerType: type,
+          });
+        }
+      }
+    },
+    [navigation]
+  );
+
   const showBehaviourScoreToast = useCallback(
     async (interventionData: Intervention) => {
       const oldScore =
@@ -1216,6 +1353,32 @@ const PostOnboardingFlow = () => {
               }
             );
           }
+          consumeCurrentIntervention();
+        } else if (interventionData.type === 'TRAVEL_PASS_EXPIRY') {
+          await refetch();
+          interventionRef.current = interventionData;
+          setShowTravelPassIntro(true);
+          consumeCurrentIntervention();
+          queryClient.setQueryData(
+            QueryKeyGenerator.AvailableItems(),
+            (prev: AvailableItems) => {
+              return {
+                ...prev,
+                itemsExpireAt: {
+                  ...prev.itemsExpireAt,
+                  travelPass: undefined,
+                },
+              };
+            }
+          );
+          logMatchLocationEvent(
+            EventEnum.TravelPassExpirationPopup,
+            'Appeared'
+          );
+        } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
+          logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
+          interventionRef.current = interventionData;
+          setShowTravelPassIntro(true);
           consumeCurrentIntervention();
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
@@ -1634,6 +1797,18 @@ const PostOnboardingFlow = () => {
           showBehaviourScoreToast(interventionData);
           consumeCurrentIntervention();
         } else if (
+          interventionData.type === 'DROP_OFF_OFFER' &&
+          interventionData.subtype === 'SHORTCUT_PROFILE'
+        ) {
+          shortcutDropOoffOffer(interventionData);
+          consumeCurrentIntervention();
+        } else if (interventionData.type === 'DROP_OFF_OFFER') {
+          showDropoffOfferTrigger(interventionData, 'normal');
+          consumeCurrentIntervention();
+        } else if (interventionData.type === 'D10_DROP_OFF_OFFER') {
+          showDropoffOfferTrigger(interventionData, 'd10');
+          consumeCurrentIntervention();
+        } else if (
           interventionData.type === 'BOOST_1_DAY_OFFER' &&
           interventionData.subtype === 'DAY_10_ACTIVITY'
         ) {
@@ -1651,13 +1826,6 @@ const PostOnboardingFlow = () => {
               }
             );
           }
-          consumeCurrentIntervention();
-        } else if (
-          interventionData.type === 'DROP_OFF_OFFER' &&
-          interventionData.subtype === 'SHORTCUT_PROFILE'
-        ) {
-          console.log('interventionData', interventionData);
-          shortcutDropOoffOffer(interventionData);
           consumeCurrentIntervention();
         } else if (
           interventionData.type === 'RATING_PROMPT' &&
@@ -1689,16 +1857,19 @@ const PostOnboardingFlow = () => {
       facebookMutate,
       fetchApiFromIntervention,
       handleChatroomIntervention,
+      logMatchLocationEvent,
       navigation,
       onFreeComplimentAdd,
       peekIntervention,
       processNextIntervention,
+      refetch,
       refetchAllProducts,
       refetchInsights,
       renewalOfferIntevation,
       shortcutActivity,
       shortcutDropOoffOffer,
       showBehaviourScoreToast,
+      showDropoffOfferTrigger,
       showDayOfferModal,
       snapchatMutate,
       user?.gender,
@@ -2864,6 +3035,18 @@ const PostOnboardingFlow = () => {
     ]
   );
 
+  const { mutate: purchaseDropOffTrigger } =
+    usePurchaseDropOffTriggerMutation();
+
+  //TODO: remove purchaseDropOffD10Trigger
+  // const { mutate: purchaseDropOffD10Trigger } = usePurchaseDropOffD10Mutation();
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     console.log('===>');
+  //     purchaseDropOffD10Trigger('superlike');
+  //   }, 5000);
+  // }, [purchaseDropOffD10Trigger]);
+
   const handleGetInitialNotification = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;
@@ -2882,6 +3065,16 @@ const PostOnboardingFlow = () => {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
             handleFreeComplimentNotifKilledMode();
             break;
+          case 'purchase-dropoff-trigger': {
+            const productName = message.data['product-name'] as
+              | 'shortcut_profile'
+              | 'superlike'
+              | 'compliment'
+              | 'two_x_memes'
+              | 'poke';
+            purchaseDropOffTrigger(productName);
+            break;
+          }
           case 'chat':
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
@@ -2936,6 +3129,7 @@ const PostOnboardingFlow = () => {
       notificationMutate,
       refetchAvailableCommunities,
       refetchPokeProfiles,
+      purchaseDropOffTrigger,
     ]
   );
 
@@ -2958,6 +3152,16 @@ const PostOnboardingFlow = () => {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
             handleFreeComplimentNotifTap();
             break;
+          case 'purchase-dropoff-trigger': {
+            const productName = message.data['product-name'] as
+              | 'shortcut_profile'
+              | 'superlike'
+              | 'compliment'
+              | 'two_x_memes'
+              | 'poke';
+            purchaseDropOffTrigger(productName);
+            break;
+          }
           case 'schmoozed-you-match': {
             showMatchToastRef.current = true;
             const userId = message.data['other_user_id'] as string;
@@ -3026,7 +3230,7 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      availableCommunities?.data.length,
+      availableCommunities?.data?.length,
       checkForSchmoozedYouMatches,
       handleChatRouting,
       handleCommunityChatRouting,
@@ -3037,6 +3241,7 @@ const PostOnboardingFlow = () => {
       navigateToSchmoozedYouMatches,
       navigation,
       notificationMutate,
+      purchaseDropOffTrigger,
       refetch,
       refetchAvailableCommunities,
       refetchPokeProfiles,
@@ -3613,7 +3818,6 @@ const PostOnboardingFlow = () => {
         >
           {screens}
         </PostOnboardingFlowStack.Navigator>
-
         <Modal
           transparent
           animationType="fade"
@@ -3665,7 +3869,6 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-
         <Modal
           transparent
           animationType="fade"
@@ -3698,10 +3901,6 @@ const PostOnboardingFlow = () => {
                       showBoostPurchaseSuccess: true,
                     },
                   });
-                } else {
-                  setInvoiceGroupType(type);
-                  setInvoiceTitle(label);
-                  setIsInvoiceModalVisible(true);
                 }
               }
             }}
@@ -3720,39 +3919,11 @@ const PostOnboardingFlow = () => {
           <ShortcutDropOff
             screenDetails={shortcutDropOffData}
             source="Shortcut drop off"
-            onPaymentSuccess={(type, label, didBuyAnything) => {
-              setPurchaseDropoffModalVisible(false);
-              processNextIntervention();
-              if (didBuyAnything) {
-                setInvoiceGroupType(type);
-                setInvoiceTitle(label);
-                setIsInvoiceModalVisible(true);
-              }
-            }}
             onTapClose={() => {
               setPurchaseDropoffModalVisible(false);
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isInvoiceModalVisible}
-        >
-          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
-            <ShortcutPurchaseSuccess
-              label={invoiceTitle}
-              onDismiss={() => setIsInvoiceModalVisible(false)}
-            />
-          ) : (
-            <PaymentInvoiceModal
-              title={invoiceTitle}
-              type={invoiceGroupType}
-              onClose={() => setIsInvoiceModalVisible(false)}
-            />
-          )}
         </Modal>
         <Modal
           transparent
@@ -3863,7 +4034,6 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-
         {isBlockerModalVisible ? (
           <AnimatedView
             style={{
@@ -3904,6 +4074,20 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showTravelPassIntro}
+        >
+          <TravelPassExpiredModal
+            intervention={interventionRef.current}
+            onClose={() => {
+              setShowTravelPassIntro(false);
+              processNextIntervention();
+            }}
+          />
+        </Modal>
       </BottomSheetProvider>
     </BehaviorScoreToastProvider>
   );

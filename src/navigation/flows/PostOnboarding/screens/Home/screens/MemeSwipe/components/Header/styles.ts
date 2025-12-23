@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
@@ -20,6 +20,22 @@ const styles = StyleSheet.create({
     height: dimensions[4.5],
   },
   headerText: { flex: 1 },
+  redDot: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii.full,
+    height: '100%',
+    width: '100%',
+  },
+  redDotWrap: {
+    backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    height: dimensions[3],
+    padding: 1.6,
+    position: 'absolute',
+    right: -3,
+    top: -3,
+    width: dimensions[3],
+  },
   unreadDot: {
     backgroundColor: colors.red,
     borderRadius: 100,

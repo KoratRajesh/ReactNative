@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt } from '@types';
 
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -28,6 +28,7 @@ export interface GetPendingMatchAPIResponse {
     pending_matches: MatchRaw[];
     schmoozed_you_matches: MatchRaw[];
     match_equation?: number[];
+    show_travel_pass_card?: boolean;
   };
 }
 export interface GetTwoXMemePendingMatchAPIResponse {
@@ -213,6 +214,7 @@ export interface MatchDetailsRaw {
   other_user_meta: OtherUserMetaRaw;
   distance?: number;
   location_text: string;
+  is_using_travel_pass: boolean;
 }
 
 export interface OtherUserMetaRaw {
@@ -259,6 +261,7 @@ export interface OtherUserProfileRaw {
   likeability_percentage?: number;
   match_action_on_user_count?: number;
   best_match_text?: string;
+  match_city: string;
 }
 
 export interface ArtistRaw {
