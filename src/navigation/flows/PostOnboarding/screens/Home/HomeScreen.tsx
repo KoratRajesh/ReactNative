@@ -75,6 +75,7 @@ import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { colors } from '@foundation';
 import { getPostById } from '@api';
 import { navigate } from '@navigation/NavigationService';
@@ -834,6 +835,16 @@ const HomeScreen = ({ navigation }: Props) => {
               return {
                 ...data,
                 list: [post, ...data.list],
+              };
+            }
+          );
+          client.setQueryData(
+            QueryKeyGenerator.MemeVideoPlay(),
+            (prev: VideoPlayQueryData) => {
+              if (!prev) return { playVideo: true };
+              return {
+                ...prev,
+                playVideo: true,
               };
             }
           );

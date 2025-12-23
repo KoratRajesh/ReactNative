@@ -12,6 +12,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import Constants from 'expo-constants';
 import { DeeplinkQueryData } from '@hooks/useDeeplinkData';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { primitiveStorage } from '@storage';
 import { useDeeplinkDataQuery } from '@hooks';
 import { useMemo } from 'react';
@@ -78,6 +79,16 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
               list = [];
               const postData = await getPostById({ postId: postId ?? 0 });
               if (postData) {
+                queryClient.setQueryData(
+                  QueryKeyGenerator.MemeVideoPlay(),
+                  (prev: VideoPlayQueryData) => {
+                    if (!prev) return { playVideo: true };
+                    return {
+                      ...prev,
+                      playVideo: true,
+                    };
+                  }
+                );
                 list.push(postData);
               }
             }
@@ -98,6 +109,16 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
           if (shouldShowPost) {
             const postData = await getPostById({ postId: postId ?? 0 });
             if (postData) {
+              queryClient.setQueryData(
+                QueryKeyGenerator.MemeVideoPlay(),
+                (prev: VideoPlayQueryData) => {
+                  if (!prev) return { playVideo: true };
+                  return {
+                    ...prev,
+                    playVideo: true,
+                  };
+                }
+              );
               list = [postData, ...data.list];
             } else {
               list = data.list;
