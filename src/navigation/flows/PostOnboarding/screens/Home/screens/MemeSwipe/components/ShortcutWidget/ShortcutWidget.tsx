@@ -23,6 +23,7 @@ const ShortcutWidget = ({
   const { data: availableItems } = useFetchAvailableItems();
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
+    enabled: false,
   });
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',

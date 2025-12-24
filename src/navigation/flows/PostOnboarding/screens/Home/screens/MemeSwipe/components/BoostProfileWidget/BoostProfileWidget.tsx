@@ -1,3 +1,6 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Pressable, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   useFetchAvailableItems,
   usePaginatedMemeInsightsQuery,
@@ -6,12 +9,9 @@ import {
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useEffect, useMemo, useRef } from 'react';
-import { Pressable, View } from 'react-native';
 
-import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { StyledText } from '@components';
 import { colors } from '@foundation';
 
 const BoostProfileWidget = ({
@@ -21,6 +21,7 @@ const BoostProfileWidget = ({
 }) => {
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
+    enabled: false,
   });
 
   const { data: userDetails } = useUserDetailsQuery({});

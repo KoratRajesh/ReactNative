@@ -2,18 +2,20 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Pressable, View } from 'react-native';
 import { ProgressBar, StyledText } from '@components';
+import { borderRadii, colors } from '@foundation';
 import { useEffect, useRef, useState } from 'react';
 import {
   usePaginatedMemeInsightsQuery,
   usePendingMatches,
   useSwipeableContent,
 } from '@hooks';
+
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors } from '@foundation';
 
 const LockedInsightsWidget = ({ onPress }) => {
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
+    enabled: false,
   });
   const { data, refetch } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',

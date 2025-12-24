@@ -28,6 +28,7 @@ const RenderedComponent = ({
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
+    enabled: false,
   });
 
   const localMatch = useMemo(() => {

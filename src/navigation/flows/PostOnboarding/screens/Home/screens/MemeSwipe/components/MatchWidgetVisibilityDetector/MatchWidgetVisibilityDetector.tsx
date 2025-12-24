@@ -6,6 +6,7 @@ const MatchWidgetVisibilityDetector = ({ children }: Props) => {
   const { data: isWidgetVisible = false } = usePendingMatches({
     select: (data) => data.matchWidget.showWidget,
     notifyOnChangeProps: ['data'],
+    enabled: false,
   });
 
   return <Show when={isWidgetVisible}>{children}</Show>;
