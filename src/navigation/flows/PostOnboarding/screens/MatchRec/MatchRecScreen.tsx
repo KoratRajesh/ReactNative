@@ -163,6 +163,12 @@ const IncreaseYourChanceModal = lazy(() =>
   }))
 );
 
+const UndoYourSnoozeModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
+
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
@@ -258,6 +264,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const pengingMatchRef = useRef<PendingMatchRef>(null);
   const complimentNudgeRef = useRef<BottomModalRef>(null);
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -2250,11 +2260,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           selfProfilePhoto={selfProfilePhoto}
           superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
+          undoYourSnooze={isUndoInfoModalVisible}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
           onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
+          onDismissUndoInfo={onDismissUndoInfo}
           onOpen2xModal={onOpen2xModal}
           onPressCompliment={onPressCompliment}
           onPressFreeCompliment={onPressFreeCompliment}
@@ -2612,8 +2624,9 @@ const ModalProvider = React.memo(
     onPressIncreaseChanceSend,
     complimentCount,
     superLikeCount,
-  }: // increaseChanceType,
-  {
+    undoYourSnooze,
+    onDismissUndoInfo,
+  }: {
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
     isGet2xModalVisible: boolean;
@@ -2640,7 +2653,8 @@ const ModalProvider = React.memo(
     onPressIncreaseChanceSend: () => void;
     complimentCount: number;
     superLikeCount: number;
-    // increaseChanceType: 'Supervibe' | 'Compliment';
+    undoYourSnooze: boolean;
+    onDismissUndoInfo: () => void;
   }) => {
     return (
       <>
@@ -2732,6 +2746,16 @@ const ModalProvider = React.memo(
               onPressIncreaseChanceSend={onPressIncreaseChanceSend}
               onPressSchmoozeAnyway={onPressIncreaseChanceSchmooze}
             />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={undoYourSnooze}
+        >
+          <Suspense fallback={<View />}>
+            <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
           </Suspense>
         </Modal>
       </>

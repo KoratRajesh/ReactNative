@@ -1,0 +1,41 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  bgGradient: StyleSheet.absoluteFillObject,
+  image: {
+    aspectRatio: 1,
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    height: 40,
+    top: -2,
+  },
+  title: { color: colors.background.white },
+  undoIconWrap: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.primary.blueShadesBlue_2,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    bottom: -6,
+    height: 20,
+    justifyContent: 'center',
+    position: 'absolute',
+  },
+  wrapper: {
+    alignItems: 'center',
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.md,
+    borderWidth: 0.8,
+    flexDirection: 'row',
+    gap: 8,
+    height: 70,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    padding: dimensions[2],
+  },
+});
+
+export default styles;

@@ -11,6 +11,7 @@ import {
   StyledText,
   TopNavIconButton,
   Triangle,
+  UndoIcon,
 } from '@components';
 import {
   EmptyDatingGoals,
@@ -43,6 +44,8 @@ import {
 import { PokedYou, ToPoke } from './components/PokeSection';
 import React, {
   JSX,
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -84,6 +87,12 @@ import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const UndoYourSnoozeModal = lazy(() =>
+  import('../../../MatchRec/components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -849,6 +858,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const totalSyProfiles = useMemo(() => {
     return syGrid?.reduce((acc, item) => acc + item.data.length, 0) ?? 0;
   }, [syGrid]);
+
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+  const isEnabled = false;
+  const onPressUndoSnooze = () => {
+    console.log('onPressUndoSnooze');
+    setIsUndoInfoModalVisible(true);
+  };
+
   return (
     <>
       <ScreenFrame>
@@ -859,6 +879,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <View style={styles.headingWrapper}>
                 <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
               </View>
+              <Pressable
+                style={{ justifyContent: 'center' }}
+                onPress={onPressUndoSnooze}
+              >
+                <UndoIcon
+                  size={20}
+                  color={
+                    isEnabled
+                      ? colors.primary.yaleBlue
+                      : colors.typography.blueDisabled
+                  }
+                />
+              </Pressable>
               <TopNavIconButton
                 size="md"
                 hitSlop={{
@@ -1190,6 +1223,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </View>
           </LinearGradient>
         </Pressable>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
       </Modal>
     </>
   );

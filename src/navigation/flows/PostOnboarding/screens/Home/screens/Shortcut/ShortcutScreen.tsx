@@ -11,10 +11,19 @@ import {
   LockIcon,
   OutlinedText,
   PlusWithBgIcon,
+  UndoIcon,
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import {
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+  useEffect,
+  Suspense,
+  lazy,
+} from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -76,6 +85,12 @@ const gradientColors = [
   'rgba(5, 5, 5, 0.90)',
   'rgba(5, 5, 5, 1)',
 ] as const;
+
+const UndoYourSnoozeModal = lazy(() =>
+  import('../../../MatchRec/components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
 
 const ShortcutScreen = ({ route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -1033,6 +1048,16 @@ const ShortcutProfilesScreen = ({
     </Pressable>
   );
 
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+  const isEnabled = false;
+  const onPressUndoSnooze = () => {
+    console.log('onPressUndoSnooze');
+    setIsUndoInfoModalVisible(true);
+  };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -1056,6 +1081,16 @@ const ShortcutProfilesScreen = ({
                 } left`}</StyledText>
               </View>
             </Show>
+            <Pressable onPress={onPressUndoSnooze}>
+              <UndoIcon
+                size={20}
+                color={
+                  isEnabled
+                    ? colors.primary.yaleBlue
+                    : colors.typography.blueDisabled
+                }
+              />
+            </Pressable>
           </View>
         </Show>
         <Show
@@ -1149,6 +1184,16 @@ const ShortcutProfilesScreen = ({
           />
         </Show>
       </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
+      </Modal>
     </ScreenFrame>
   );
 };

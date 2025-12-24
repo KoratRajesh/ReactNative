@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { BottomSheetRef, Show } from '@components';
+import { BottomSheetRef, Show, StyledText, UndoIcon } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
@@ -26,11 +26,11 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AppState } from 'react-native';
 import BoostProfileWidget from '../BoostProfileWidget';
-import CardStack from '../CardStack';
-import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import Constants from 'expo-constants';
+import { AppState, View } from 'react-native';
+import CardStack from '../CardStack';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
@@ -48,6 +48,10 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import { borderRadii, colors } from '@foundation';
+import { LinearGradient } from 'expo-linear-gradient';
+import styles from './styles';
+import UndoSnoozeWidget from '../UndoSnoozeWidget';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -694,6 +698,7 @@ const ContentContainer = ({
     setHidePokeHeader(true);
   }, [navigation]);
 
+  // const showPokeWidget = !hidePokeHeader && pokeProfiles?.length;
   return (
     <>
       {/* <Header ref={headerRef} /> */}
@@ -717,6 +722,34 @@ const ContentContainer = ({
             <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
           </>
         ))}
+      <UndoSnoozeWidget />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View
+          style={{
+            borderRadius: borderRadii.sm,
+            borderWidth: 0.8,
+            borderColor: colors.divider.dividerBlueDiv,
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 70,
+            aspectRatio: 1,
+            gap: 8,
+            overflow: 'hidden',
+          }}
+        >
+          <LinearGradient
+            colors={['#0E5E91', '#0D3B5C']}
+            style={styles.bgGradient}
+          />
+          <UndoIcon color={colors.background.tidalGreen} size={16} />
+          <StyledText
+            style={{ color: colors.common.white, textAlign: 'center' }}
+            variant="c1-m"
+          >
+            {`Undo \nsnooze`}
+          </StyledText>
+        </View>
+      </View>
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
         when={!isError}

@@ -82,7 +82,8 @@ export type NormalPurchasableGroupTypes =
   | 'AI_PROFILE_ASSISTANT'
   | 'BOOST_PROFILE_1_DAY'
   | 'AI_CALL_SECOND'
-  | 'TRAVEL_PASS';
+  | 'TRAVEL_PASS'
+  | 'UNDO';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;
