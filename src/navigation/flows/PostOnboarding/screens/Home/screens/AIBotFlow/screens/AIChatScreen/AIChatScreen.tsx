@@ -36,8 +36,8 @@ import {
 } from '@components';
 import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import {
-  PaymentErrorModal,
-  PaymentSuccessModal,
+  PaymentFailedModal,
+  PaymentSuccessWithInfoModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
@@ -52,7 +52,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AiInputRef } from './components/InputBox/types';
 import { Alert } from 'react-native';
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import LottieView from 'lottie-react-native';
@@ -92,11 +91,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const { data: availableItems, refetch: refetchAvailableItems } =
     useFetchAvailableItems({});
 
-  // Reference to the success animation
-  const successLottieRef = useRef<AnimatedLottieView>(null);
-
-  // Reference to the error animation
-  const errorLottieRef = useRef<AnimatedLottieView>(null);
+  const [currentGroupType, setCurrentGroupType] =
+    useState<PurchasableGroupTypes>();
 
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
@@ -145,7 +141,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const handledAvailableItemsRef = useRef<boolean>(false);
   const personaSelectionSheetRef = useRef<BottomSheetRef>(null);
   const purchasesSheetRef = useRef<BottomSheetRef>(null);
-  const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
@@ -349,7 +344,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       return;
     }
     setErrorCode(errorCode);
-    setErrorMessage(error);
     setErrorModalVisivle(true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIGiftOption,
@@ -411,6 +405,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   ]);
   const onPurchaseSuccess = async (groupType: PurchasableGroupTypes | '') => {
     if (!groupType) return;
+    setCurrentGroupType(groupType);
     setShowLoading(false);
     openSuccessModal();
     if (groupType === 'AI_MESSAGE') {
@@ -696,27 +691,30 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       </Modal>
 
       {/* error modal */}
-      <PaymentErrorModal
-        ref={errorLottieRef}
-        errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
-        label="Retry"
-        onShow={() => errorLottieRef.current?.play()}
-        onClose={() => {
-          setErrorModalVisivle(false);
-        }}
-      />
-
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={errorModalVisivle}
+      >
+        <PaymentFailedModal
+          groupType={currentGroupType ?? 'SUBSCRIPTION'}
+          onClose={() => {
+            setErrorModalVisivle(false);
+          }}
+        />
+      </Modal>
       {/* success modal */}
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={successModalVisivle}
-        onShow={() => successLottieRef.current?.play()}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={closeSuccessModal}
+        <PaymentSuccessWithInfoModal
+          groupType={currentGroupType ?? ''}
+          showBottomInfo={false}
+          onPressFooterButton={closeSuccessModal}
         />
       </Modal>
     </ScreenFrame>

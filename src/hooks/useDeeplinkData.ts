@@ -1,8 +1,9 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { useSignInStatus } from './auth';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
 import Constants from 'expo-constants';
+import { useQueryClient } from '@providers';
+import { useSignInStatus } from './auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -33,10 +34,14 @@ export const isValidDeeplinkScreen = (
 };
 
 export type QueryData = {
-  screen: DeeplinkScreenNames;
+  screen?: DeeplinkScreenNames;
   url: string;
   personaId?: number;
   navigated: boolean;
+  otherData?: {
+    postId?: number;
+  };
+  readData?: boolean;
 };
 interface Options<TData>
   extends Omit<

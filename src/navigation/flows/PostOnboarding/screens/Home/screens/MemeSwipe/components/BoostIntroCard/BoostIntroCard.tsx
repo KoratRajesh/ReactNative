@@ -6,8 +6,8 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 import {
-  PrimaryButton,
   OutlinedText,
+  PrimaryButton,
   ProfileBoostIcon,
   StyledText,
 } from '@components';
@@ -19,7 +19,6 @@ import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationProp } from '../../../MemeSwipe/types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { PurchasableGroupTypes } from '@types';
 import { useNavigation } from '@react-navigation/native';
 
@@ -39,10 +38,6 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
   const [isActivateBoostModalVisible, setIsActivateBoostModalVisible] =
     useState(false);
 
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-
   const onPaymentSuccess = useCallback(
     (
       groupType: PurchasableGroupTypes | '',
@@ -50,9 +45,9 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
       didBuySomething: boolean
     ) => {
       if (didBuySomething) {
-        setType(groupType);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
+        if (groupType === 'BOOST_PROFILE') {
+          setIsActivateBoostModalVisible(true);
+        }
       }
     },
     []
@@ -229,18 +224,6 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
             setIsBoostActivationModalVisible(true);
-          }}
-        />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => {
-            setIsInvoiceModalVisible(false);
-            if (type === 'BOOST_PROFILE') {
-              setIsActivateBoostModalVisible(true);
-            }
           }}
         />
       </Modal>

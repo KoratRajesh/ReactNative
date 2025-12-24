@@ -1,18 +1,22 @@
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
-import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { getPostById, getSwipeableContent } from '@api';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getSwipeableContent } from '@api';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
-import { primitiveStorage } from '@storage';
 import Constants from 'expo-constants';
+import { DeeplinkQueryData } from '@hooks/useDeeplinkData';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { primitiveStorage } from '@storage';
+import { useDeeplinkDataQuery } from '@hooks';
+import { useMemo } from 'react';
+import { useQueryClient } from '@providers';
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
 
@@ -40,6 +44,11 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
   const clearAuthData = useAuth((auth) => auth.clearAuthData);
+  const { data: deeplinkData } = useDeeplinkDataQuery();
+  const postId = deeplinkData?.otherData?.postId;
+  const shouldShowPost = useMemo(() => {
+    return !!postId;
+  }, [postId]);
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SwipeableMemes(),
     queryFn: async ({ queryKey }) => {
@@ -50,8 +59,8 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         if (!authToken) {
           throw new Error('User not authenticated!');
         }
-        let isLastBatch: boolean,
-          list: (MemeSwipeableItem | PromoSwipeableItem)[];
+        let isLastBatch: boolean = false,
+          list: (MemeSwipeableItem | PromoSwipeableItem)[] = [];
         let shouldMakeApiCall = false;
         const cachedDataString = primitiveStorage.getString(
           'SWIPEABLE_MEMES_DATA'
@@ -65,7 +74,25 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
               EXHAUST_BUCKET_SET.includes(item?.bucket)
             ) === -1
           ) {
-            list = cachedData.list;
+            list = [];
+            if (shouldShowPost) {
+              list = [];
+              const postData = await getPostById({ postId: postId ?? 0 });
+              if (postData) {
+                queryClient.setQueryData(
+                  QueryKeyGenerator.MemeVideoPlay(),
+                  (prev: VideoPlayQueryData) => {
+                    if (!prev) return { playVideo: true };
+                    return {
+                      ...prev,
+                      playVideo: true,
+                    };
+                  }
+                );
+                list.push(postData);
+              }
+            }
+            list.push(...cachedData.list);
             isLastBatch = cachedData.isLastBatch;
           } else {
             primitiveStorage.delete('SWIPEABLE_MEMES_DATA');
@@ -79,7 +106,26 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
             authToken,
             memesInCache,
           });
-          list = data.list;
+          if (shouldShowPost) {
+            const postData = await getPostById({ postId: postId ?? 0 });
+            if (postData) {
+              queryClient.setQueryData(
+                QueryKeyGenerator.MemeVideoPlay(),
+                (prev: VideoPlayQueryData) => {
+                  if (!prev) return { playVideo: true };
+                  return {
+                    ...prev,
+                    playVideo: true,
+                  };
+                }
+              );
+              list = [postData, ...data.list];
+            } else {
+              list = data.list;
+            }
+          } else {
+            list = data.list;
+          }
           isLastBatch = data.isLastBatch;
         } else {
           AnalyticsManager.logEvent({
@@ -118,7 +164,8 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
                   'exhaustion_with_enough_profiles',
                   'exhaustion_without_profiles',
                   'user_per_day_exhaustion',
-                ].includes(item.bucket)
+                ].includes(item.bucket) ||
+                item.id === postId
               ) {
                 newList.push(item);
               }
@@ -143,6 +190,21 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
               },
             });
           }
+          queryClient.setQueryData(
+            QueryKeyGenerator.DeeplinkInfo(),
+            (data: DeeplinkQueryData) => {
+              if (!data) return data;
+              return {
+                ...data,
+                otherData: data.otherData
+                  ? {
+                      ...data.otherData,
+                      postId: undefined,
+                    }
+                  : { postId: undefined },
+              };
+            }
+          );
           return result;
         } else {
           const finalList = [] as SwipeableItem[];
@@ -184,6 +246,21 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
               },
             });
           }
+          queryClient.setQueryData(
+            QueryKeyGenerator.DeeplinkInfo(),
+            (data: DeeplinkQueryData) => {
+              if (!data) return data;
+              return {
+                ...data,
+                otherData: data.otherData
+                  ? {
+                      ...data.otherData,
+                      postId: undefined,
+                    }
+                  : { postId: undefined },
+              };
+            }
+          );
           return result;
         }
       } catch (err) {

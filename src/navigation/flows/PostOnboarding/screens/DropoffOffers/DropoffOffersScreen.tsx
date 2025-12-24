@@ -52,7 +52,6 @@ import { usePurchaseHandler } from '../Monetization/hooks';
 import { FetchOffersProps } from '../Monetization/hooks/useOfferUtils/types';
 import {
   LoaderModal,
-  PaymentErrorModal,
   PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
@@ -171,9 +170,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     return purchaseProducts?.abExperiment;
   }, [purchaseProducts?.abExperiment]);
 
-  // Reference to the error animation
-  const errorLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -193,8 +189,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [errorCode, setErrorCode] = useState<string>();
 
   const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
     useState(false);
@@ -259,9 +253,8 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, string | number>
     ) => {
-      const screen = purchaseProducts?.templateDetails?.headerText ?? '';
       const commonProps = {
-        screen,
+        screen: flowName,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
@@ -299,7 +292,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
       offerType,
-      purchaseProducts?.templateDetails?.headerText,
+      flowName,
       selectedBasePlan?.abExperiment?.abExpName,
       selectedBasePlan?.abExperiment?.abExpVariant,
       selectedBasePlan?.abExperiment?.abPlatform,
@@ -444,8 +437,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         return;
       }
 
-      setErrorMessage(error);
-      setErrorCode(errorCode);
       logScreenEvents(EventEnum.PaymentFailedPopup, 'Appeared', {
         reason: error ?? '',
         errorCode,
@@ -456,8 +447,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         purchasedRef.current = true;
       } else {
         setErrorModalVisivle(false);
-        setErrorMessage(undefined);
-        setErrorCode(undefined);
       }
     },
     [debouncedDropOff, logScreenEvents, stopLoading]
@@ -598,7 +587,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     if (!showSurpeise) {
       surpriseAnimationFinishRef.current = true;
       flip.value = 1;
-      introLottieRef.current?.play();
+      setTimeout(() => {
+        introLottieRef.current?.play();
+      }, 500);
     }
   }, [flip, showSurpeise]);
 
@@ -663,6 +654,11 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       product_sku_id: plan.productSkuId,
       base_pkan_identifier: plan.basePlanIdentifier,
       price: plan?.price ?? 0,
+      product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
+      product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
+      product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
+      option: `${plan?.labelCount ?? ''} ${plan?.label ?? ''}`,
+      groupType: plan?.groupType ?? '',
     });
     setSelectedBasePlan(plan);
   };
@@ -709,7 +705,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (baseplans.length === 1) {
-      blueShimmerRef.current?.play();
+      setTimeout(() => {
+        blueShimmerRef.current?.play();
+      }, 500);
     }
   }, [baseplans.length]);
 
@@ -767,7 +765,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           onPress={onPressPurchase}
         />
         <AnimatedLottieView
-          key={Platform.OS === 'ios' ? Date.now() + Math.random() : undefined}
           ref={blueShimmerRef}
           resizeMode="cover"
           source={{ uri: lotties?.blueShimmer ?? '' }}
@@ -953,23 +950,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         onClose={() => {
           logScreenEvents(EventEnum.PaymentFailedPopup, 'Pending, okay button');
           setPendingModalVisivle(false);
-          setErrorMessage(undefined);
-        }}
-      />
-      {/* error modal */}
-      <PaymentErrorModal
-        ref={errorLottieRef}
-        errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
-        label="Retry"
-        onShow={() => errorLottieRef.current?.play()}
-        onClose={() => {
-          logScreenEvents(EventEnum.PaymentFailedPopup, 'Retry Button', {
-            reason: errorMessage as string,
-            errorCode: errorCode ?? '',
-          });
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
         }}
       />
       {/* success modal */}

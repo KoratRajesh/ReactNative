@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -11,7 +12,44 @@ import {
   TopNavIconButton,
   Triangle,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  EmptyDatingGoals,
+  EmptyFilterData,
+  EmptyHometown,
+  EmptyReligiousBelief,
+  FilterList,
+  FirstMatchTip,
+  MatchItem,
+  MatchLoadingFallback,
+  MoreMatchesSheet,
+  NoSchmoozedYouMatchesLayer,
+  PauseModeContent,
+} from './components';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { PokedYou, ToPoke } from './components/PokeSection';
+import React, {
+  JSX,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -28,62 +66,24 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import AnimatedLottieView from 'lottie-react-native';
-import React, {
-  JSX,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
-  EmptyDatingGoals,
-  EmptyFilterData,
-  EmptyHometown,
-  EmptyReligiousBelief,
-  FilterList,
-  FirstMatchTip,
-  MatchItem,
-  MatchLoadingFallback,
-  MoreMatchesSheet,
-  NoSchmoozedYouMatchesLayer,
-  PauseModeContent,
-} from './components';
-import { PokedYou, ToPoke } from './components/PokeSection';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import {
-  IncognitoModalProvider,
-  IncognitoModalSetterContext,
-  IncognitoModalValueContext,
-} from './providers';
 
-import { MatchProfile } from '@api/v3/matches/types';
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { HeaderProfileButton } from '../../components';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
+import { MatchProfile } from '@api/v3/matches/types';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import { HeaderProfileButton } from '../../components';
-import styles from './styles';
 import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {

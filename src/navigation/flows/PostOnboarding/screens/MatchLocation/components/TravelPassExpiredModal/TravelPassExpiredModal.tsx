@@ -49,7 +49,6 @@ const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
     });
     onClose();
   }, [intervention?.type, navigation, onClose]);
-  console.log('>>itervention', intervention?.type);
   return (
     <View style={styles.wrapper}>
       <AnimatedPressable

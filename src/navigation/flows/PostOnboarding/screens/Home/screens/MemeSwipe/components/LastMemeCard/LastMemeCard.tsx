@@ -1,15 +1,13 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PrimaryButton, StyledText, UnlockIcon } from '@components';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 import type { NavigationProp, Props } from './types';
 import { PurchasableGroupTypes } from '@types';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { useEffect, useMemo, useState } from 'react';
-
+import { useEffect, useMemo } from 'react';
 import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { QueryKeyGenerator } from '@utils';
 import { colors, gradients } from '@foundation';
 import styles from './styles';
@@ -86,34 +84,12 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
   const { metaText, title, gradientColors } = MEMEDATA[variantKey];
   const navigation = useNavigation<NavigationProp>();
 
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  // const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
-  // const onOfferPaymentSuccess = (
-  //   type: PurchasableGroupTypes | '',
-  //   label: string,
-  //   didBuyAnything: boolean
-  // ) => {
-  //   if (!didBuyAnything) return;
-  //   setIsInvoiceModalVisible(true);
-  //   setType(type);
-  //   setInvoiceTitle(label);
-  //   queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-  //   queryClient.invalidateQueries({
-  //     queryKey: QueryKeyGenerator.SwipeableMemes(),
-  //   });
-  // };
-
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
     didBuyAnything: boolean
   ) => {
     if (didBuyAnything) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
       queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
       queryClient.invalidateQueries({
         queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -175,51 +151,37 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
     }
   }, [buttonTitle, exhaustionEnoughProfiles, exhaustionLimit, isFirstCard]);
 
-  useEffect(() => {
-    if (!!type && !!invoiceTitle) {
-      setIsInvoiceModalVisible(true);
-    }
-  }, [invoiceTitle, type, variant]);
   return (
-    <>
-      <CardFrame extraStyles={{ borderWidth: 0 }}>
-        <LinearGradient colors={gradientColors} style={{ flex: 1 }}>
-          <View style={styles.sectionWrapper}>
-            <FastImage source={{ uri: assetUri }} style={styles.genderImage} />
-          </View>
-          <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/two-x-profile.webp')}
-              style={styles.logo}
-            />
-            <View style={styles.bottomContentWrapper}>
-              <View style={styles.textContainer}>
-                <StyledText style={styles.bottomTitle} variant="h3">
-                  {title}
-                </StyledText>
-                <StyledText style={styles.metaText} variant="b1-m">
-                  {metaText}
-                </StyledText>
-              </View>
-              <PrimaryButton
-                icon={<UnlockIcon color={colors.primary.yaleBlue} size={16} />}
-                label={buttonTitle}
-                variant="white"
-                onPress={onPressHandler}
-              />
+    <CardFrame extraStyles={{ borderWidth: 0 }}>
+      <LinearGradient colors={gradientColors} style={{ flex: 1 }}>
+        <View style={styles.sectionWrapper}>
+          <FastImage source={{ uri: assetUri }} style={styles.genderImage} />
+        </View>
+        <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/match-recommendation-screen/two-x-profile.webp')}
+            style={styles.logo}
+          />
+          <View style={styles.bottomContentWrapper}>
+            <View style={styles.textContainer}>
+              <StyledText style={styles.bottomTitle} variant="h3">
+                {title}
+              </StyledText>
+              <StyledText style={styles.metaText} variant="b1-m">
+                {metaText}
+              </StyledText>
             </View>
+            <PrimaryButton
+              icon={<UnlockIcon color={colors.primary.yaleBlue} size={16} />}
+              label={buttonTitle}
+              variant="white"
+              onPress={onPressHandler}
+            />
           </View>
-        </LinearGradient>
-      </CardFrame>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
-    </>
+        </View>
+      </LinearGradient>
+    </CardFrame>
   );
 };
 
