@@ -19,7 +19,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { MatchProfile, SyMiniViewProfile } from '@api/v3/matches/types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   useCallback,
@@ -37,7 +36,6 @@ import {
 } from '@foundation';
 import {
   useSchmoozedYouAISearch,
-  useSchmoozedYouDataHandler,
   useSchmoozedYouMatchesV2,
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
@@ -50,6 +48,7 @@ import { default as LottieView } from 'lottie-react-native';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
 import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
 import { TextInput } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { useCalculateSyGrid } from '../../hooks';
@@ -62,7 +61,6 @@ const AISearchScreen = ({ navigation }) => {
   const [initialSearchView, setInitialSearchView] = useState(true);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { sections: syGrid } = useCalculateSyGrid();
-  const { getDataForUserIds } = useSchmoozedYouDataHandler();
   const u2_pokes_count = useMemo(() => {
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
@@ -215,7 +213,6 @@ const AISearchScreen = ({ navigation }) => {
   const handleSearch = (text: string) => {
     setSearchTerm(text);
   };
-
 
   const handleSubmit = () => {
     AnalyticsManager.logEvent({
