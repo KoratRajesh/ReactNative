@@ -431,35 +431,35 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           filter.key ===
           primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
       )?.mixpanelKey;
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MatchesTab,
-      //   eventName: 'Match card',
-      //   properties: {
-      //     index_of_match: index,
-      //     screen: 'SchmoozedYou',
-      //     other_user_id: item.otherUserProfile.userId,
-      //     action,
-      //     tag_name: isRecentMatch
-      //       ? 'new_match'
-      //       : item.otherUserProfile.activityStatus ?? undefined,
-      //     profile_verified: item.otherUserProfile.isProfileVerified,
-      //     premium_interaction: item.matchUserActions.isSuperliked
-      //       ? 'superliked'
-      //       : item.matchUserActions.compliments.length > 0
-      //       ? 'complimented'
-      //       : item.matchUserActions.pokeNote
-      //       ? 'poked'
-      //       : undefined,
-      //     prompt_count: item.otherUserProfile.bioPromptResponses.length,
-      //     photo_count: item.otherUserProfile.userMedia.length,
-      //     profile_completition:
-      //       item.otherUserProfile.profileCompletionPercentage,
-      //     filter: mixpanelKey,
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          index_of_match: index,
+          screen: 'SchmoozedYou',
+          other_user_id: item.otherUserProfile.userId,
+          action,
+          tag_name: isRecentMatch
+            ? 'new_match'
+            : item.otherUserProfile.activityStatus ?? undefined,
+          profile_verified: item.otherUserProfile.isProfileVerified,
+          premium_interaction: item.matchUserActions.isSuperliked
+            ? 'superliked'
+            : item.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : item.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          // prompt_count: item.otherUserProfile.bioPromptResponses.length,
+          // photo_count: item.otherUserProfile.userMedia.length,
+          // profile_completition:
+          //   item.otherUserProfile.profileCompletionPercentage,
+          filter: mixpanelKey,
 
-      //     is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
-      //     action_on_match: action,
-      //   },
-      // });
+          is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+        },
+      });
       isGoingToReactToMatchRef.current = true;
       navigation.navigate('ReactToMatch', {
         item,
