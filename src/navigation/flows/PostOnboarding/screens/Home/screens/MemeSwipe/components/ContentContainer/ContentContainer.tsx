@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { BottomSheetRef, Show, StyledText, UndoIcon } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
@@ -16,7 +16,8 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
-  useToPokeProfiles,
+  useUndoProfileQuery,
+  // useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
@@ -26,21 +27,27 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import BoostProfileWidget from '../BoostProfileWidget';
+// import BoostProfileWidget from '../BoostProfileWidget';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import Constants from 'expo-constants';
-import { AppState, View } from 'react-native';
+import {
+  Animated,
+  AppState,
+  Dimensions,
+  PanResponder,
+  View,
+} from 'react-native';
 import CardStack from '../CardStack';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
-import LockedInsightsWidget from '../LockedInsightsWidget';
-import MatchWidget from '../MatchWidget';
-import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
+// import LockedInsightsWidget from '../LockedInsightsWidget';
+// import MatchWidget from '../MatchWidget';
+// import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+// import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
 // import Header from './Header';
 import { Props } from './types';
-import ShortcutWidget from '../ShortcutWidget';
+// import ShortcutWidget from '../ShortcutWidget';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
@@ -48,10 +55,9 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import { borderRadii, colors } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
-import styles from './styles';
 import UndoSnoozeWidget from '../UndoSnoozeWidget';
+import FeedHeaderWidget from '../FeedHeaderWidget';
+import { colors } from '@foundation';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -637,12 +643,12 @@ const ContentContainer = ({
     refetch();
   }, [refetch]);
 
-  const [hidePokeHeader, setHidePokeHeader] = useState(false);
-  const { data: pokeProfilesData } = useToPokeProfiles();
-  const pokeProfiles = useMemo(
-    () => pokeProfilesData?.suggestions,
-    [pokeProfilesData]
-  );
+  // const [hidePokeHeader, setHidePokeHeader] = useState(false);
+  // const { data: pokeProfilesData } = useToPokeProfiles();
+  // const pokeProfiles = useMemo(
+  //   () => pokeProfilesData?.suggestions,
+  //   [pokeProfilesData]
+  // );
 
   const onPressShortcutWidget = useCallback(() => {
     const variant = remoteConfig().getString('shortcut_widget_variant');
@@ -695,15 +701,134 @@ const ContentContainer = ({
 
   const onPokeHeaderPress = useCallback(() => {
     navigation.navigate('SchmoozedYou');
-    setHidePokeHeader(true);
+    // setHidePokeHeader(true);
   }, [navigation]);
 
-  // const showPokeWidget = !hidePokeHeader && pokeProfiles?.length;
+  const [isHeaderVisible, setIsHeaderVisible] = useState(false);
+  const [showUndo, setShowUndo] = useState(false);
+  const screenWidth = Dimensions.get('window').width;
+  const undoSlideAnim = useRef(new Animated.Value(screenWidth)).current;
+  const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { data: undoProfile } = useUndoProfileQuery({ flow: 'PENDING_MATCH' });
+
+  const onHeaderVisible = useCallback((visible: boolean) => {
+    setIsHeaderVisible(visible);
+  }, []);
+
+  const hideUndoWidget = useCallback(() => {
+    if (undoTimeoutRef.current) {
+      clearTimeout(undoTimeoutRef.current);
+    }
+    Animated.timing(undoSlideAnim, {
+      toValue: screenWidth,
+      duration: 400,
+      useNativeDriver: true,
+    }).start(() => setShowUndo(false));
+  }, [screenWidth, undoSlideAnim]);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 5;
+      },
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dx > 0) {
+          undoSlideAnim.setValue(gestureState.dx);
+        }
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx > screenWidth * 0.5) {
+          hideUndoWidget();
+        } else {
+          Animated.spring(undoSlideAnim, {
+            toValue: 0,
+            useNativeDriver: true,
+            tension: 50,
+            friction: 8,
+          }).start();
+        }
+      },
+    })
+  ).current;
+
+  const triggerUndoAnimation = useCallback(() => {
+    if (!isHeaderVisible) return;
+    if (undoTimeoutRef.current) {
+      clearTimeout(undoTimeoutRef.current);
+    }
+    undoSlideAnim.setValue(screenWidth);
+    setShowUndo(true);
+    Animated.timing(undoSlideAnim, {
+      toValue: 0,
+      duration: 600,
+      useNativeDriver: true,
+    }).start(() => {
+      undoTimeoutRef.current = setTimeout(() => {
+        hideUndoWidget();
+      }, 4000);
+    });
+  }, [isHeaderVisible, screenWidth, undoSlideAnim, hideUndoWidget]);
+
+  useEffect(() => {
+    if (undoProfile) {
+      triggerUndoAnimation();
+    }
+  }, [triggerUndoAnimation, undoProfile]);
+
   return (
     <>
       {/* <Header ref={headerRef} /> */}
       {/* <PiHeaderView /> */}
-      {!hidePokeHeader &&
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 4,
+          paddingHorizontal: 8,
+          backgroundColor: colors.red,
+        }}
+      >
+        <FeedHeaderWidget
+          memeSwipeCount={MemeSwipeCountManager.swipeCount}
+          u2PokesCount={u2_pokes_count}
+          onPokeHeaderPress={onPokeHeaderPress}
+          onPressBoostProfileWidget={onPressBoostProfileWidget}
+          onPressInsightWidget={onPressInsightWidget}
+          onPressShortcutWidget={onPressShortcutWidget}
+          onWidgetVisible={onHeaderVisible}
+        />
+        {showUndo ? (
+          <Animated.View
+            {...panResponder.panHandlers}
+            style={{
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              bottom: 0,
+              left: 20,
+              minHeight: 50,
+              justifyContent: 'center',
+              transform: [{ translateX: undoSlideAnim }],
+            }}
+          >
+            <UndoSnoozeWidget
+              isHeaderVisible={!isHeaderVisible}
+              showUndoWidget={false}
+              style={{
+                borderTopRightRadius: 0,
+                borderBottomRightRadius: 0,
+                borderRightWidth: 0,
+                flex: 1,
+              }}
+            />
+          </Animated.View>
+        ) : null}
+        {!showUndo && (
+          <UndoSnoozeWidget showUndoWidget isHeaderVisible={!isHeaderVisible} />
+        )}
+      </View>
+      {/* <UndoSnoozeWidget showUndoWidget={false} /> */}
+      {/* {!hidePokeHeader &&
         (pokeProfiles?.length ? (
           <PokeHeader
             source="meme-swipe"
@@ -721,35 +846,7 @@ const ContentContainer = ({
             />
             <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
           </>
-        ))}
-      <UndoSnoozeWidget />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <View
-          style={{
-            borderRadius: borderRadii.sm,
-            borderWidth: 0.8,
-            borderColor: colors.divider.dividerBlueDiv,
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 70,
-            aspectRatio: 1,
-            gap: 8,
-            overflow: 'hidden',
-          }}
-        >
-          <LinearGradient
-            colors={['#0E5E91', '#0D3B5C']}
-            style={styles.bgGradient}
-          />
-          <UndoIcon color={colors.background.tidalGreen} size={16} />
-          <StyledText
-            style={{ color: colors.common.white, textAlign: 'center' }}
-            variant="c1-m"
-          >
-            {`Undo \nsnooze`}
-          </StyledText>
-        </View>
-      </View>
+        ))} */}
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
         when={!isError}

@@ -35,3 +35,4 @@ export { default as useShouldShowMatchFeedback } from './useShouldShowMatchFeedb
 export { default as useSubmitAiSearchFeedbackMutation } from './useSubmitAiSearchFeeedbackMutation';
 export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatches';
 export { default as useUpdateSYFilters } from './useUpdateSYFilters';
+export { default as useUndoProfileQuery } from './useUndoProfileQuery';

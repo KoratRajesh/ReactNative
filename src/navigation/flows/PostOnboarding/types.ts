@@ -67,6 +67,7 @@ const PostOnboardingFlowRoutes = [
   'MatchSuccess',
   'MatchSuggestion',
   'ShortcutMatch',
+  'UndoMatch',
   'PokeProfile',
   'Shared',
   'UserProfile',
@@ -171,6 +172,15 @@ type PostOnboardingFlowStackParamList = {
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
   };
   ShortcutMatch: {
+    type: 'pending' | 'schmooze';
+    parent: 'meme-swipe' | 'match-fue';
+    exhaustionProfileId?: number;
+    onPressSnooze?: () => void;
+    userProfile?: MatchProfile;
+    showPopularModal?: boolean;
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+  };
+  UndoMatch: {
     type: 'pending' | 'schmooze';
     parent: 'meme-swipe' | 'match-fue';
     exhaustionProfileId?: number;

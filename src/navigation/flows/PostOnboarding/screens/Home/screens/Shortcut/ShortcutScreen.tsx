@@ -54,6 +54,7 @@ import {
   useShortcutBluredInfo,
   useShortcutConfigInfo,
   useShortcutNotifyMe,
+  useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
@@ -627,7 +628,9 @@ const ShortcutProfilesScreen = ({
             source={require('@images/shortcut/shortcut-heading-icon.webp')}
             style={styles.listHeaderIcon}
           />
-          <StyledText variant="h4">Your shortcut profiles</StyledText>
+          <StyledText variant="h4">{`${totalProfiles} shortcut profile${
+            totalProfiles > 1 ? 's' : ''
+          } left`}</StyledText>
         </View>
       </>
     );
@@ -1052,10 +1055,17 @@ const ShortcutProfilesScreen = ({
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const isEnabled = false;
+  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SHORTCUT' });
   const onPressUndoSnooze = () => {
-    console.log('onPressUndoSnooze');
-    setIsUndoInfoModalVisible(true);
+    if (undoProfile) {
+      navigation.navigate('UndoMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: undoProfile,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
   };
 
   return (
@@ -1071,7 +1081,7 @@ const ShortcutProfilesScreen = ({
             >
               <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
             </View>
-            <Show when={totalProfiles > 0}>
+            {/* <Show when={totalProfiles > 0}>
               <View style={styles.profileLeftChip}>
                 <StyledText
                   style={styles.profileLeftText}
@@ -1080,12 +1090,12 @@ const ShortcutProfilesScreen = ({
                   totalProfiles > 1 ? 's' : ''
                 } left`}</StyledText>
               </View>
-            </Show>
+            </Show> */}
             <Pressable onPress={onPressUndoSnooze}>
               <UndoIcon
                 size={20}
                 color={
-                  isEnabled
+                  undoProfile !== null
                     ? colors.primary.yaleBlue
                     : colors.typography.blueDisabled
                 }

@@ -13,6 +13,7 @@ import {
   ScreenFrame,
   Show,
   StyledText,
+  UndoIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -34,6 +35,7 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useSendPoke,
+  useUndoProfileQuery,
   useUserDetailsQuery,
   useViewProfileMutation,
   useWidgetEventsMutation,
@@ -485,6 +487,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [localMatchData, route.params.type]);
 
   const { mutate } = useReactToMatchMutation({
+    onError: () => {
+      onSetUndoProfile(false);
+    },
     onSuccess: () => {
       if (canShowMemeSwipeEditProfile()) {
         queryClient.setQueryData(
@@ -1059,6 +1064,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     closeShortcutModal();
   }, [logEvent]);
 
+  const onSetUndoProfile = useCallback(
+    (set: boolean) => {
+      const flow = shortcutProfile ? 'SHORTCUT' : 'PENDING_MATCH';
+      queryClient.setQueryData(QueryKeyGenerator.UndoProfiles(flow), () => {
+        return set ? localMatchData : null;
+      });
+    },
+    [localMatchData, queryClient, shortcutProfile]
+  );
+
   const onPressSendCompliment = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
       action: 'Compliment',
@@ -1340,6 +1355,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         } else if (type === 'superlike') {
           callSupervibeEvent();
         }
+        onSetUndoProfile(true);
         mutate({
           matchId: localMatchData?.otherUserProfile?.userId ?? -1,
           isVerified:
@@ -1384,6 +1400,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      onSetUndoProfile,
       show2XBlocker,
       config,
       checkShortcutNudgeLogic,
@@ -2209,6 +2226,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigateToShortcutNextProfile,
     sendPokeMutation,
   ]);
+
+  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SHORTCUT' });
+  const onTapUndo = useCallback(() => {
+    if (undoProfile) {
+      navigation.navigate('UndoMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: undoProfile,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  }, [navigation, undoProfile]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
@@ -2217,7 +2248,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             isPokeProfile={!!pokeProfile}
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
             showCloseButton={showCloseButton}
+            showUndoButton={!!undoProfile}
             onTapClose={onTapClose}
+            onTapUndo={onTapUndo}
           />
           {localMatchData ? (
             <PendingMatchCard
@@ -2495,12 +2528,16 @@ const Header = React.memo(
   ({
     showCloseButton,
     onTapClose,
+    onTapUndo,
     isPokeProfile,
+    showUndoButton,
     pronoun = '',
   }: {
     showCloseButton: boolean;
     onTapClose: () => void;
+    onTapUndo: () => void;
     isPokeProfile: boolean;
+    showUndoButton: boolean;
     pronoun?: string;
   }) => {
     const { top } = useSafeAreaInsets();
@@ -2523,6 +2560,11 @@ const Header = React.memo(
           <OutlinedText variant="h2-pro">
             {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
           </OutlinedText>
+          <Show when={showUndoButton}>
+            <Pressable style={styles.undoButton} onPress={onTapUndo}>
+              <UndoIcon color={colors.primary.yaleBlue} size={20} />
+            </Pressable>
+          </Show>
         </View>
       </View>
     );

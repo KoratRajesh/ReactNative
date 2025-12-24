@@ -65,6 +65,7 @@ import {
   useSchmoozedYouMatchesV2,
   useShouldShowMatchFeedback,
   useToPokeProfiles,
+  useUndoProfileQuery,
   useUserDetailsMutation,
   useUserDetailsQuery,
   useViewProfileMutation,
@@ -863,7 +864,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const isEnabled = false;
+  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SHORTCUT' });
   const onPressUndoSnooze = () => {
     console.log('onPressUndoSnooze');
     setIsUndoInfoModalVisible(true);
@@ -886,7 +887,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 <UndoIcon
                   size={20}
                   color={
-                    isEnabled
+                    undoProfile !== null
                       ? colors.primary.yaleBlue
                       : colors.typography.blueDisabled
                   }

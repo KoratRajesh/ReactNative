@@ -154,6 +154,14 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
   otherUserId: number;
 }
 
+interface GetUndoProfilesAPIPayload extends BaseAPIPayload {
+  flow: string;
+}
+
+interface GetUndoProfilesAPIResponse extends BaseAPIResponse {
+  data: MatchRaw;
+}
+
 interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
   data: MatchRaw;
 }
@@ -191,6 +199,8 @@ type GetShowFeedbackAPIResponse =
 
 export type {
   BaseAPIResponse,
+  GetUndoProfilesAPIPayload,
+  GetUndoProfilesAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
   GetShowFeedbackAPIResponse,

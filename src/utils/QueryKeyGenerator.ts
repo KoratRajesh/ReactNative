@@ -257,6 +257,11 @@ const QueryKeyGenerator = {
   DeeplinkInfo: () => ['deeplink', 'info'],
   DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
   OpenedProfileRec: () => ['opened', 'profile', 'rec'],
+  UndoProfiles: (flow: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'SHORTCUT') => [
+    'undo',
+    'profiles',
+    flow,
+  ],
 } as const;
 
 export default QueryKeyGenerator;

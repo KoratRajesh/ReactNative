@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { useFetchAvailableItems } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 
-import { Show, StyledText, TrapezoidButton } from '@components';
+import { CrossIcon, Show, StyledText, TrapezoidButton } from '@components';
 
 import styles from './styles';
 import { colors } from '@foundation';
@@ -14,10 +14,12 @@ const ActionSection = ({
   onSnooze,
   onSuperVibe,
   onReportPress,
+  onClosePress,
   variant,
   fromGuideModal,
   matchType,
   show2xBlocker = false,
+  showClose = false,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const totalSupervibes = availableItems?.itemsAvailable.superlike ?? 0;
@@ -41,23 +43,38 @@ const ActionSection = ({
           when={isAMatchRec}
           fallback={
             <TrapezoidButton
-              colorScheme="red"
-              label="SNOOZE"
+              colorScheme={showClose ? 'light-red' : 'red'}
+              label={showClose ? 'CLOSE' : 'SNOOZE'}
               style={{ flex: 1 }}
               icon={
-                <FastImage
-                  source={require('@images/common/snooze.webp')}
-                  style={{ width: 28, aspectRatio: 1 }}
-                />
+                showClose ? (
+                  <CrossIcon
+                    color={colors.semantics.cinnamonRed}
+                    size={24}
+                    strokeWidth={1.4}
+                  />
+                ) : (
+                  <FastImage
+                    source={require('@images/common/snooze.webp')}
+                    style={{ width: 28, aspectRatio: 1 }}
+                  />
+                )
               }
               onPress={onSnooze}
             />
           }
         >
-          <Pressable style={styles.button} onPress={onSnooze}>
+          <Pressable
+            style={styles.button}
+            onPress={showClose ? onClosePress : onSnooze}
+          >
             <FastImage
-              source={require('@images/match-recommendation-screen/snooze.webp')}
               style={{ width: 80, aspectRatio: 1 }}
+              source={
+                showClose
+                  ? require('@images/match-recommendation-screen/close-circle.webp')
+                  : require('@images/match-recommendation-screen/snooze.webp')
+              }
             />
           </Pressable>
         </Show>

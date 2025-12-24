@@ -8,6 +8,8 @@ import type {
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponseRaw,
+  GetUndoProfilesAPIPayload,
+  // GetUndoProfilesAPIResponse,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   MatchFeedbackPayload,
@@ -228,7 +230,23 @@ const boostProfile = async () => {
   return data;
 };
 
+const getUndoProfiles = async ({
+  authToken,
+  flow,
+}: GetUndoProfilesAPIPayload) => {
+  console.log(authToken, flow);
+  // const { data } = await fetcher<GetUndoProfilesAPIResponse>(
+  //   `${PATH_PREFIX}/schmoozed-you/details/${flow}`,
+  //   {
+  //     headers: getHeaders({ authToken }),
+  //   }
+  // );
+  // return transformSingleMatch(data);
+  return null;
+};
+
 export {
+  getUndoProfiles,
   boostProfile,
   getAISearchResults,
   getInvitedCrushes,
