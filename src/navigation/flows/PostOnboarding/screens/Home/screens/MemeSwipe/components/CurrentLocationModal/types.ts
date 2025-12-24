@@ -3,5 +3,6 @@ export type Props = {
   locationData?: {
     message?: string;
     matchCity?: string;
+    source?: string;
   };
 };

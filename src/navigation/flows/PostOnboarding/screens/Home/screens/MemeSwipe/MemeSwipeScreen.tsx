@@ -546,7 +546,7 @@ const MemeSwipeScreen = () => {
   useEffect(() => {
     EventRegister.addEventListener(
       'SHOW_MATCH_LOACATION_CHANGED',
-      (data?: { message?: string; matchCity?: string }) => {
+      (data?: { message?: string; matchCity?: string; source?: string }) => {
         setLocationData(data);
         setShowCurrentLocationModal(true);
       }

@@ -454,6 +454,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
           action_on_match: action,
+          used_travel_pass: item.matchDetails.isUsingTravelPass,
         },
       });
       isGoingToReactToMatchRef.current = true;
