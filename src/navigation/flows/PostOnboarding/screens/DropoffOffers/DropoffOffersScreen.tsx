@@ -9,6 +9,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import {
   useAppAssets,
+  useFetchAvailableItems,
   useInterventionQueue,
   useOfferSignatureMutation,
   usePurchaseDropOffMutation,
@@ -193,6 +194,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     useState(false);
   const { processNextIntervention } = useInterventionQueue();
   const onPressSuccessModalActionButton = () => {
+    if (selectedBasePlan?.groupType === 'TWO_X_MEMES') {
+      queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SwipeableMemes(),
+      });
+    }
     setSuccessWithInfoModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
@@ -662,6 +669,38 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     setSelectedBasePlan(plan);
   };
 
+  const { data: purchasedItemsDetails } = useFetchAvailableItems();
+  const paymentSuccessBalance = useMemo(() => {
+    if (!selectedBasePlan) return undefined;
+    const { groupType } = selectedBasePlan;
+    const itemsAvailable = purchasedItemsDetails?.itemsAvailable;
+    switch (groupType) {
+      case 'TWO_X_MEMES':
+        return itemsAvailable?.twoXMemes ?? 0;
+      case 'READ_RECEIPT':
+        return itemsAvailable?.readReceipt ?? 0;
+      default:
+        return undefined;
+    }
+  }, [purchasedItemsDetails?.itemsAvailable, selectedBasePlan]);
+
+  const paymentSuccessInfoTitle = useMemo(() => {
+    if (!selectedBasePlan) return '';
+    const { labelCount, label, groupType } = selectedBasePlan;
+    switch (groupType) {
+      case 'TWO_X_MEMES':
+        return `You bought 2x Memes for ${labelCount} ${label}`;
+      case 'READ_RECEIPT':
+        return `You bought ${labelCount} Read receipts`;
+      case 'SHORTCUT_PROFILE':
+        return `You bought ${labelCount} Shortcut profiles`;
+      case 'BOOST_PROFILE':
+        return `You bought ${labelCount} Profile Boost`;
+      default:
+        return `You bought ${labelCount} ${label}`;
+    }
+  }, [selectedBasePlan]);
+
   const renderedProducts = baseplans?.map((plan) => {
     return (
       <PriceInfoCard
@@ -906,15 +945,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successWithInfoModalVisible}
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
         <PaymentSuccessWithInfoModal
+          balance={paymentSuccessBalance}
           groupType={currentGroupType ?? ''}
-          title={`You bought ${
-            selectedBasePlan?.labelCount === 'inf'
-              ? ''
-              : selectedBasePlan?.labelCount
-          } ${selectedBasePlan?.label}`}
+          title={paymentSuccessInfoTitle}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
