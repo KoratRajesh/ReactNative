@@ -313,6 +313,14 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
               const isHaveTravelPass =
                 availableItems?.itemsExpireAt?.travelPass &&
                 availableItems?.itemsExpireAt?.travelPass > 0;
+              logMatchLocationEvent(
+                EventEnum.MatchLocationConfirmationScreen,
+                'CTA Clicked',
+                {
+                  source,
+                  cta_type: 'confirm_location',
+                }
+              );
               if (!isHaveTravelPass) {
                 navigation.navigate('Monetization', {
                   screen: 'TravelPassScreen',
@@ -328,14 +336,6 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
                 match_location_lat: selectedLocation.matchLocationLat,
                 match_location_lon: selectedLocation.matchLocationLon,
               });
-              logMatchLocationEvent(
-                EventEnum.MatchLocationConfirmationScreen,
-                'CTA Clicked',
-                {
-                  source,
-                  cta_type: 'confirm_location',
-                }
-              );
             }}
           />
           <View style={{ height: bottom }} />

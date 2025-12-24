@@ -189,6 +189,7 @@ import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
 import AnimatedLottieView from 'lottie-react-native';
+
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
@@ -211,6 +212,8 @@ import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
 import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
+import { EventRegister } from 'react-native-event-listeners';
+import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
 import {
   AISearchScreen,
   SearchHistoryScreen,
@@ -552,6 +555,16 @@ const PostOnboardingFlow = () => {
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
+  const [showCurrentLocationModal, setShowCurrentLocationModal] =
+    useState(false);
+  const [locationData, setLocationData] = useState<{
+    message?: string;
+    matchCity?: string;
+  }>();
+
+  // Refs to track modal visibility synchronously (prevent race conditions from batched state updates)
+  const showTravelPassIntroRef = useRef(false);
+  const showCurrentLocationModalRef = useRef(false);
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -1360,9 +1373,14 @@ const PostOnboardingFlow = () => {
           }
           consumeCurrentIntervention();
         } else if (interventionData.type === 'TRAVEL_PASS_EXPIRY') {
+          // Check ref for synchronous state check
+          if (showCurrentLocationModalRef.current) {
+            return;
+          }
           await refetch();
           interventionRef.current = interventionData;
           setShowTravelPassIntro(true);
+          showTravelPassIntroRef.current = true;
           consumeCurrentIntervention();
           queryClient.setQueryData(
             QueryKeyGenerator.AvailableItems(),
@@ -1382,8 +1400,14 @@ const PostOnboardingFlow = () => {
           );
         } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
           logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
+          // Check ref for synchronous state check
+          if (showCurrentLocationModalRef.current) {
+            return;
+          }
+
           interventionRef.current = interventionData;
           setShowTravelPassIntro(true);
+          showTravelPassIntroRef.current = true;
           consumeCurrentIntervention();
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
@@ -3686,6 +3710,25 @@ const PostOnboardingFlow = () => {
     */
   }, [mutate]);
 
+  // Event listener for CurrentLocationModal
+  useEffect(() => {
+    EventRegister.addEventListener(
+      'SHOW_MATCH_LOACATION_CHANGED',
+      (data?: { message?: string; matchCity?: string }) => {
+        // Don't show CurrentLocationModal if TravelPassIntro is already showing (using ref for synchronous check)
+        if (showTravelPassIntroRef.current) {
+          return;
+        }
+        setLocationData(data);
+        setShowCurrentLocationModal(true);
+        showCurrentLocationModalRef.current = true;
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener('SHOW_MATCH_LOACATION_CHANGED');
+    };
+  }, []);
+
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
     onClick(data) {
       const type = data['type'];
@@ -4094,7 +4137,23 @@ const PostOnboardingFlow = () => {
             intervention={interventionRef.current}
             onClose={() => {
               setShowTravelPassIntro(false);
+              showTravelPassIntroRef.current = false;
               processNextIntervention();
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showCurrentLocationModal}
+        >
+          <CurrentLocationModal
+            locationData={locationData}
+            onDismiss={() => {
+              processNextIntervention();
+              setShowCurrentLocationModal(false);
+              showCurrentLocationModalRef.current = false;
             }}
           />
         </Modal>
