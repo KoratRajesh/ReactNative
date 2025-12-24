@@ -586,7 +586,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     if (!showSurpeise) {
       surpriseAnimationFinishRef.current = true;
       flip.value = 1;
-      introLottieRef.current?.play();
+      setTimeout(() => {
+        introLottieRef.current?.play();
+      }, 500);
     }
   }, [flip, showSurpeise]);
 
@@ -702,7 +704,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (baseplans.length === 1) {
-      blueShimmerRef.current?.play();
+      setTimeout(() => {
+        blueShimmerRef.current?.play();
+      }, 500);
     }
   }, [baseplans.length]);
 
@@ -760,7 +764,6 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           onPress={onPressPurchase}
         />
         <AnimatedLottieView
-          key={Platform.OS === 'ios' ? Date.now() + Math.random() : undefined}
           ref={blueShimmerRef}
           resizeMode="cover"
           source={{ uri: lotties?.blueShimmer ?? '' }}
