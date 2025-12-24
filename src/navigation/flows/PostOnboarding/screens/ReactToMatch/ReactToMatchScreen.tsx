@@ -33,6 +33,7 @@ import {
   useInitDataMutation,
   useMatchFeedbackNudge,
   useReactToMatchMutation,
+  useSchmoozedYouDataHandler,
   useViewProfileMutation,
 } from '@hooks';
 import {
@@ -69,7 +70,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const isFromShortcut = from === 'shortcut';
   let { item: currentMatch } = route.params;
   const { data: fullViewData } = useGetProfileFullData();
+  const { getDataForUserIds } = useSchmoozedYouDataHandler();
 
+  const userId = currentMatch?.otherUserProfile?.userId;
   currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
 
   const isFromAiSearch = from === 'aiSearch';
@@ -629,6 +632,22 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       findShortcutProfileIndex();
     }
   }, [findShortcutProfileIndex, isFromShortcut]);
+
+  // Force refetch if currentMatch is null after 30 seconds
+  useEffect(() => {
+    if (currentMatch) return;
+
+    const timeoutId = setTimeout(async () => {
+      // Check again if currentMatch is still null after 30 seconds
+      if (!currentMatch) {
+        getDataForUserIds([userId ?? -1]);
+      }
+    }, 5000); // 30 seconds
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [currentMatch, getDataForUserIds, userId]);
 
   if (!currentMatch) {
     return (
