@@ -6,7 +6,6 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   EditIcon,
   PremiumIcon,
@@ -33,6 +32,7 @@ import {
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import FastImage from '@d11/react-native-fast-image';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
 import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';

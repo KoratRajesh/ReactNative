@@ -8,11 +8,11 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
+import { useMemo, useRef } from 'react';
 
 import { SyBucket } from '@api/v5/matches/types';
 import { getSchmoozedYouBucketedMatches } from '@api';
 import { useQueryClient } from '@providers';
-import { useMemo, useRef } from 'react';
 import { useToPokeProfiles } from '@hooks/poke';
 
 export type SchmoozedYouFilterFieldFlags = {
@@ -139,6 +139,10 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       }
 
       updateQuery();
+      // const userIds = data.bucketedSyMatches.flatMap((bucket) =>
+      //   bucket.matches.map((match) => match.otherUserProfile.userId)
+      // );
+      // await getDataForUserIds(Array.from(new Set(userIds)));
       return data;
     },
 

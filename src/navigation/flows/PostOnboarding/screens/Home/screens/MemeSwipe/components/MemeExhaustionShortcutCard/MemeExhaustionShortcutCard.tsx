@@ -10,15 +10,20 @@ import { useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { usePaginatedMemeInsightsQuery } from '@hooks';
+import {
+  useDailyLimitExhaustedMutation,
+  usePaginatedMemeInsightsQuery,
+} from '@hooks';
 
 const MemeExhaustionShortcutCard = ({
   isFirstCard,
   exhaustionLimit,
+  bucket_name,
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const lottieRef = useRef<AnimatedLottieView>(null);
   const [isSecondPlay, setIsSecondPlay] = useState(false);
+  const { mutateAsync: memeExhaust } = useDailyLimitExhaustedMutation({});
 
   useEffect(() => {
     if (isFirstCard) {
@@ -34,6 +39,7 @@ const MemeExhaustionShortcutCard = ({
     );
     const isNewDay = todayDate !== eventDate;
     if (isNewDay) {
+      memeExhaust({ bucket_name });
       primitiveStorage.set(
         MetaInfoStorageKeys.Memes2xExhaustedShortcutDate,
         todayDate
@@ -44,7 +50,7 @@ const MemeExhaustionShortcutCard = ({
         properties: { exhaustion_limit: exhaustionLimit },
       });
     }
-  }, [exhaustionLimit, isFirstCard]);
+  }, [bucket_name, exhaustionLimit, isFirstCard, memeExhaust]);
 
   const onTapInsight = () => {
     navigation.navigate('MemePersonalityInsights', {
