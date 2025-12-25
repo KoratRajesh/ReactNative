@@ -278,11 +278,13 @@ const MemoizedCard = memo(
           {
             renderedCard = isShortcutPlanAvailable ? (
               <MemeExhaustionShortcutCard
+                bucket_name={itemData.bucket}
                 exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
                 isFirstCard={isFirstCard}
               />
             ) : (
               <TwoXExhaustedCard
+                bucket_name={itemData.bucket}
                 exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
                 isFirstCard={isFirstCard}
               />
@@ -292,6 +294,7 @@ const MemoizedCard = memo(
         case 'exhaustion_with_enough_profiles':
           renderedCard = (
             <TwoXProfilesCard
+              bucket_name={itemData.bucket}
               exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
               isFirstCard={isFirstCard}
             />
@@ -303,6 +306,7 @@ const MemoizedCard = memo(
           renderedCard = (
             <LastMemeCard
               key={itemData.id}
+              bucket_name={itemData.bucket}
               exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
               isFirstCard={isFirstCard}
               variant={itemData.bucket}

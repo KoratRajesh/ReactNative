@@ -8,6 +8,7 @@ export type Props = {
   variant: string;
   isFirstCard: boolean;
   exhaustionLimit?: number;
+  bucket_name: string;
 };
 
 export type Navigation = CompositeScreenProps<
