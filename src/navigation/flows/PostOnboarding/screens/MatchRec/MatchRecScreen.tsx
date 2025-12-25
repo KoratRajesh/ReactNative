@@ -56,6 +56,7 @@ import type {
   PurchaseFlowSourceName,
 } from '@types';
 import React, {
+  JSX,
   Suspense,
   lazy,
   useCallback,
@@ -287,6 +288,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   //2X Meme Profile logic
   const pokeProfile = route.params.pokeProfile;
+  const undoProfile = route.params.undoProfile;
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const onPaymentSuccess = useCallback(
@@ -488,7 +490,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onError: () => {
-      onSetUndoProfile(false);
+      onSetUndoProfile();
     },
     onSuccess: () => {
       if (canShowMemeSwipeEditProfile()) {
@@ -1065,10 +1067,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [logEvent]);
 
   const onSetUndoProfile = useCallback(
-    (set: boolean) => {
+    (action?: MatchReaction) => {
       const flow = shortcutProfile ? 'SHORTCUT' : 'PENDING_MATCH';
       queryClient.setQueryData(QueryKeyGenerator.UndoProfiles(flow), () => {
-        return set ? localMatchData : null;
+        return action ? (action === 'snooze' ? localMatchData : null) : null;
       });
     },
     [localMatchData, queryClient, shortcutProfile]
@@ -1355,7 +1357,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         } else if (type === 'superlike') {
           callSupervibeEvent();
         }
-        onSetUndoProfile(true);
+        onSetUndoProfile(type);
         mutate({
           matchId: localMatchData?.otherUserProfile?.userId ?? -1,
           isVerified:
@@ -2075,7 +2077,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [localMatchData, queryClient]);
 
   useEffect(() => {
-    if (pokeProfile) {
+    if (undoProfile) {
+      setLocalMatchData(undoProfile);
+    } else if (pokeProfile) {
       setLocalMatchData(pokeProfile);
       setAction('poke');
     } else if (profileId && twoXMemeProfile) {
@@ -2088,6 +2092,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       isNormalMatchRecRef.current = true;
     }
   }, [
+    undoProfile,
     matchProfileData,
     profileId,
     pokeProfile,
@@ -2170,8 +2175,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   ]);
 
   const showCloseButton = useMemo(
-    () => shortcutProfile !== undefined || !!profileId || !!pokeProfile,
-    [profileId, shortcutProfile, pokeProfile]
+    () =>
+      shortcutProfile !== undefined ||
+      !!profileId ||
+      !!pokeProfile ||
+      !!undoProfile,
+    [profileId, shortcutProfile, pokeProfile, undoProfile]
   );
 
   const onPokePress = useCallback(() => {
@@ -2227,18 +2236,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     sendPokeMutation,
   ]);
 
-  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SHORTCUT' });
+  const { data: currentUndoProfile } = useUndoProfileQuery({
+    flow: 'SHORTCUT',
+  });
   const onTapUndo = useCallback(() => {
-    if (undoProfile) {
-      navigation.navigate('UndoMatch', {
+    if (currentUndoProfile) {
+      navigation.replace('UndoMatch', {
         type: 'pending',
         parent: 'meme-swipe',
-        userProfile: undoProfile,
+        undoProfile: currentUndoProfile,
       });
     } else {
       setIsUndoInfoModalVisible(true);
     }
-  }, [navigation, undoProfile]);
+  }, [currentUndoProfile, navigation]);
 
   return (
     <BottomSheetProvider>
@@ -2248,7 +2259,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             isPokeProfile={!!pokeProfile}
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
             showCloseButton={showCloseButton}
-            showUndoButton={!!undoProfile}
+            showUndoButton={shortcutProfile !== undefined}
+            undoAvailable={!!currentUndoProfile}
+            customTitle={
+              undoProfile ? (
+                <StyledText variant="h3">Your chance to Undo</StyledText>
+              ) : undefined
+            }
             onTapClose={onTapClose}
             onTapUndo={onTapUndo}
           />
@@ -2260,6 +2277,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               data={localMatchData}
               forShortcut={shortcutProfile !== undefined}
               isPokeProfile={!!pokeProfile}
+              isUndoProfile={!!undoProfile}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
@@ -2272,6 +2290,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
               onAction={(type) => reactToMatch(type)}
+              onClosePress={onTapClose}
               onPressPopularTag={onPressPopularTag}
               onReportPress={onReportPress}
               onSupervibePress={onSupervibePress}
@@ -2531,14 +2550,18 @@ const Header = React.memo(
     onTapUndo,
     isPokeProfile,
     showUndoButton,
+    undoAvailable,
     pronoun = '',
+    customTitle,
   }: {
     showCloseButton: boolean;
     onTapClose: () => void;
     onTapUndo: () => void;
     isPokeProfile: boolean;
     showUndoButton: boolean;
+    undoAvailable: boolean;
     pronoun?: string;
+    customTitle?: JSX.Element;
   }) => {
     const { top } = useSafeAreaInsets();
     const wrapperStyles = useMemo(() => {
@@ -2557,12 +2580,23 @@ const Header = React.memo(
               <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
             </Pressable>
           </Show>
-          <OutlinedText variant="h2-pro">
-            {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
-          </OutlinedText>
+          {customTitle ? (
+            customTitle
+          ) : (
+            <OutlinedText variant="h2-pro">
+              {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
+            </OutlinedText>
+          )}
           <Show when={showUndoButton}>
             <Pressable style={styles.undoButton} onPress={onTapUndo}>
-              <UndoIcon color={colors.primary.yaleBlue} size={20} />
+              <UndoIcon
+                size={20}
+                color={
+                  undoAvailable
+                    ? colors.primary.yaleBlue
+                    : colors.typography.blueDisabled
+                }
+              />
             </Pressable>
           </Show>
         </View>

@@ -25,6 +25,7 @@ const useUndoProfileQuery = <T = QueryData>({
   ...options
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
+  const isEnabled = false;
   const authToken = useAuth((auth) => auth.token);
 
   const undoProfileQuery = useQuery({
@@ -39,7 +40,7 @@ const useUndoProfileQuery = <T = QueryData>({
       });
       return data;
     },
-    enabled: isSignedIn,
+    enabled: isSignedIn && isEnabled,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {

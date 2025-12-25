@@ -1,13 +1,23 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { TopNavIconButton, OutlinedText, BackWithShaftIcon } from '@components';
+import {
+  TopNavIconButton,
+  OutlinedText,
+  BackWithShaftIcon,
+  UndoIcon,
+} from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const Header = ({ onBackPress }: Props) => {
+const Header = ({
+  onBackPress,
+  onPressUndoSnooze,
+  isUndoAvailable,
+  customTitle,
+}: Props) => {
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
@@ -15,7 +25,21 @@ const Header = ({ onBackPress }: Props) => {
         size="md"
         onPress={onBackPress}
       />
-      <OutlinedText variant="h2">Profile</OutlinedText>
+      {customTitle ? (
+        customTitle
+      ) : (
+        <OutlinedText variant="h2">Profile</OutlinedText>
+      )}
+      <Pressable style={styles.undoIconWrap} onPress={onPressUndoSnooze}>
+        <UndoIcon
+          size={20}
+          color={
+            isUndoAvailable
+              ? colors.primary.yaleBlue
+              : colors.typography.blueDisabled
+          }
+        />
+      </Pressable>
     </View>
   );
 };

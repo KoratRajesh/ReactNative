@@ -1,4 +1,4 @@
-import { Animated, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import { useEffect, useRef } from 'react';
 import styles from './styles';
 import { Props } from './types';
@@ -7,16 +7,26 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 const UndoSnoozeWidget = ({
-  name = 'Ritvik',
+  name,
+  photoUrl,
   showUndoWidget,
   style,
   isHeaderVisible,
+  onPressUndo,
 }: Props) => {
   if (showUndoWidget)
-    return <UndoWidget isHeaderVisible={isHeaderVisible} name={name} />;
+    return (
+      <UndoWidget
+        isHeaderVisible={isHeaderVisible}
+        name={name}
+        onPressUndo={onPressUndo}
+      />
+    );
   return (
-    <View style={[styles.wrapper, style]}>
+    <Pressable style={[styles.wrapper, style]} onPress={onPressUndo}>
       <LinearGradient
         colors={['#0E5E91', '#0D3B5C']}
         style={styles.bgGradient}
@@ -34,25 +44,25 @@ const UndoSnoozeWidget = ({
       <View>
         <FastImage
           resizeMode="cover"
+          source={{ uri: photoUrl }}
           style={styles.image}
-          source={{
-            uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_5302beb3-88be-4522-9579-fe1f72f1ad84.jpg',
-          }}
         />
         <View style={styles.undoIconWrap}>
           <UndoIcon size={10} />
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
 const UndoWidget = ({
   isHeaderVisible,
   name,
+  onPressUndo,
 }: {
   isHeaderVisible: boolean;
   name: string;
+  onPressUndo: () => void;
 }) => {
   const slideAnim = useRef(new Animated.Value(70)).current;
   useEffect(() => {
@@ -65,7 +75,7 @@ const UndoWidget = ({
 
   if (isHeaderVisible)
     return (
-      <View style={styles.undoFullWidth}>
+      <Pressable style={styles.undoFullWidth} onPress={onPressUndo}>
         <View style={styles.undoTitleWrap}>
           <StyledText style={styles.undoTitle} variant="b2-m">
             🩵 Undo Snooze?
@@ -94,12 +104,13 @@ const UndoWidget = ({
             {`Undo \nsnooze`}
           </StyledText>
         </View>
-      </View>
+      </Pressable>
     );
 
   return (
-    <Animated.View
+    <AnimatedPressable
       style={[styles.undoWidget, { transform: [{ translateX: slideAnim }] }]}
+      onPress={onPressUndo}
     >
       <LinearGradient
         colors={['#0E5E91', '#0D3B5C']}
@@ -112,7 +123,7 @@ const UndoWidget = ({
       >
         {`Undo \nsnooze`}
       </StyledText>
-    </Animated.View>
+    </AnimatedPressable>
   );
 };
 

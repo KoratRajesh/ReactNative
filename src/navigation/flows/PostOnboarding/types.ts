@@ -170,6 +170,7 @@ type PostOnboardingFlowStackParamList = {
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -179,6 +180,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
   };
   UndoMatch: {
     type: 'pending' | 'schmooze';
@@ -188,6 +190,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -197,6 +200,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
+    undoProfile?: MatchProfile;
   };
 
   MatchFUE: undefined;
@@ -233,7 +237,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: {
     item: MatchProfile;
     indexOfMatch: number;
-    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch';
+    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch' | 'undo';
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };

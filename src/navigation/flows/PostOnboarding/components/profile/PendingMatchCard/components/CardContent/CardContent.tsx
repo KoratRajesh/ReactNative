@@ -85,6 +85,8 @@ const CardContent = ({
   forShortcut = false,
   isPokeProfile = false,
   onPressPopularTag,
+  onClosePress,
+  forUndo = false,
 }: Props) => {
   const {
     matchDetails,
@@ -620,7 +622,9 @@ const CardContent = ({
               <ActionSection
                 matchType={matchType}
                 show2xBlocker={show2xBlocker}
+                showClose={forUndo}
                 variant={variant}
+                onClosePress={onClosePress}
                 onReportPress={onReportPress}
                 onSchmooze={schmoozeMatch}
                 onSnooze={snoozeMatch}

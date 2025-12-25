@@ -864,10 +864,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SHORTCUT' });
+  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SCHMOOZED_YOU' });
   const onPressUndoSnooze = () => {
-    console.log('onPressUndoSnooze');
-    setIsUndoInfoModalVisible(true);
+    if (undoProfile) {
+      navigation.navigate('UndoMatch', {
+        type: 'schmooze',
+        parent: 'meme-swipe',
+        undoProfile: undoProfile,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
   };
 
   return (
@@ -887,7 +894,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 <UndoIcon
                   size={20}
                   color={
-                    undoProfile !== null
+                    undoProfile
                       ? colors.primary.yaleBlue
                       : colors.typography.blueDisabled
                   }

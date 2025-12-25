@@ -7,6 +7,7 @@ import {
   CenterModal,
   CenterModalRef,
   ScreenFrame,
+  StyledText,
 } from '@components';
 import {
   SchmoozedYouCacheData,
@@ -18,6 +19,7 @@ import {
   useInitDataMutation,
   useMatchFeedbackNudge,
   useReactToMatchMutation,
+  useUndoProfileQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -29,8 +31,22 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Modal,
+  View,
+} from 'react-native';
 import { Header, MatchSuccessModal } from './components';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -53,6 +69,14 @@ import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import styles from './styles';
 import type { Props } from './types';
 
+const UndoYourSnoozeModal = lazy(() =>
+  import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
+    (module) => ({
+      default: module.UndoYourSnoozeModal,
+    })
+  )
+);
+
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
 
@@ -61,6 +85,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { indexOfMatch, item: currentMatch, from = '' } = route.params;
   const isFromShortcut = from === 'shortcut';
   const isFromAiSearch = from === 'aiSearch';
+  const isFromUndo = from === 'undo';
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
@@ -618,22 +643,56 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }
   }, [findShortcutProfileIndex, isFromShortcut]);
 
+  const onPressClose = useCallback(() => {
+    navigateToPrevScreen();
+  }, [navigateToPrevScreen]);
+
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+  const { data: undoProfile } = useUndoProfileQuery({
+    flow: 'SHORTCUT',
+  });
+  const onPressUndoSnooze = () => {
+    if (undoProfile) {
+      navigation.replace('ReactToMatch', {
+        from: 'undo',
+        item: undoProfile,
+        indexOfMatch: indexOfMatch,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={[styles.wrapper, { paddingTop: Math.max(48, top) }]}>
           <View style={{ paddingHorizontal: 20 }}>
-            <Header onBackPress={navigateToPrevScreen} />
+            <Header
+              isUndoAvailable={!!undoProfile}
+              customTitle={
+                undoProfile ? (
+                  <StyledText variant="h3">Your chance to Undo</StyledText>
+                ) : undefined
+              }
+              onBackPress={navigateToPrevScreen}
+              onPressUndoSnooze={onPressUndoSnooze}
+            />
           </View>
           <PendingMatchCard
             ref={pendingMatchRef}
             data={currentMatch}
             isOnTop={false}
+            isUndoProfile={isFromUndo}
             matchType="schmooze"
             openUgcSheet={() => ugcRef.current?.present()}
             openVerifiedSheet={openVerifiedSheet}
             variant="blue"
             onAction={onActionPress}
+            onClosePress={onPressClose}
             onReportPress={onReportPress}
           />
         </View>
@@ -723,6 +782,16 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           onConfirm={onPressConfirm}
         />
       </CenterModal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
+      </Modal>
     </BottomSheetProvider>
   );
 };

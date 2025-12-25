@@ -16,27 +16,20 @@ import {
   useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
-  useUndoProfileQuery,
   // useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
 import { MemeSwipeAction, NavigationProp } from '../../types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 // import BoostProfileWidget from '../BoostProfileWidget';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import Constants from 'expo-constants';
-import {
-  Animated,
-  AppState,
-  Dimensions,
-  PanResponder,
-  View,
-} from 'react-native';
+import { AppState } from 'react-native';
 import CardStack from '../CardStack';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 // import LockedInsightsWidget from '../LockedInsightsWidget';
@@ -55,9 +48,8 @@ import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import UndoSnoozeWidget from '../UndoSnoozeWidget';
+// import UndoSnoozeWidget from '../UndoSnoozeWidget';
 import FeedHeaderWidget from '../FeedHeaderWidget';
-import { colors } from '@foundation';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -680,18 +672,18 @@ const ContentContainer = ({
     lockedInsightsBottomSheetRef.current?.present();
   }, []);
 
-  const onPressBoostProfileWidget = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ProfileBoostWidget,
-      eventName: 'Clicked CTA',
-    });
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: {
-        openBoostProfile: true,
-      },
-    });
-  }, [navigation]);
+  // const onPressBoostProfileWidget = useCallback(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.ProfileBoostWidget,
+  //     eventName: 'Clicked CTA',
+  //   });
+  //   navigation.navigate('UserProfile', {
+  //     screen: 'UserProfileOverview',
+  //     params: {
+  //       openBoostProfile: true,
+  //     },
+  //   });
+  // }, [navigation]);
 
   const { sections: syGrid } = useCalculateSyGrid();
 
@@ -699,134 +691,21 @@ const ContentContainer = ({
     return syGrid?.find((item) => item.title == 'Poked you')?.data?.length ?? 0;
   }, [syGrid]);
 
-  const onPokeHeaderPress = useCallback(() => {
-    navigation.navigate('SchmoozedYou');
-    // setHidePokeHeader(true);
-  }, [navigation]);
-
-  const [isHeaderVisible, setIsHeaderVisible] = useState(false);
-  const [showUndo, setShowUndo] = useState(false);
-  const screenWidth = Dimensions.get('window').width;
-  const undoSlideAnim = useRef(new Animated.Value(screenWidth)).current;
-  const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { data: undoProfile } = useUndoProfileQuery({ flow: 'PENDING_MATCH' });
-
-  const onHeaderVisible = useCallback((visible: boolean) => {
-    setIsHeaderVisible(visible);
-  }, []);
-
-  const hideUndoWidget = useCallback(() => {
-    if (undoTimeoutRef.current) {
-      clearTimeout(undoTimeoutRef.current);
-    }
-    Animated.timing(undoSlideAnim, {
-      toValue: screenWidth,
-      duration: 400,
-      useNativeDriver: true,
-    }).start(() => setShowUndo(false));
-  }, [screenWidth, undoSlideAnim]);
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 5;
-      },
-      onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dx > 0) {
-          undoSlideAnim.setValue(gestureState.dx);
-        }
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dx > screenWidth * 0.5) {
-          hideUndoWidget();
-        } else {
-          Animated.spring(undoSlideAnim, {
-            toValue: 0,
-            useNativeDriver: true,
-            tension: 50,
-            friction: 8,
-          }).start();
-        }
-      },
-    })
-  ).current;
-
-  const triggerUndoAnimation = useCallback(() => {
-    if (!isHeaderVisible) return;
-    if (undoTimeoutRef.current) {
-      clearTimeout(undoTimeoutRef.current);
-    }
-    undoSlideAnim.setValue(screenWidth);
-    setShowUndo(true);
-    Animated.timing(undoSlideAnim, {
-      toValue: 0,
-      duration: 600,
-      useNativeDriver: true,
-    }).start(() => {
-      undoTimeoutRef.current = setTimeout(() => {
-        hideUndoWidget();
-      }, 4000);
-    });
-  }, [isHeaderVisible, screenWidth, undoSlideAnim, hideUndoWidget]);
-
-  useEffect(() => {
-    if (undoProfile) {
-      triggerUndoAnimation();
-    }
-  }, [triggerUndoAnimation, undoProfile]);
+  // const onPokeHeaderPress = useCallback(() => {
+  //   navigation.navigate('SchmoozedYou');
+  //   setHidePokeHeader(true);
+  // }, [navigation]);
 
   return (
     <>
       {/* <Header ref={headerRef} /> */}
       {/* <PiHeaderView /> */}
-      <View
-        style={{
-          flexDirection: 'row',
-          gap: 4,
-          paddingHorizontal: 8,
-          backgroundColor: colors.red,
-        }}
-      >
-        <FeedHeaderWidget
-          memeSwipeCount={MemeSwipeCountManager.swipeCount}
-          u2PokesCount={u2_pokes_count}
-          onPokeHeaderPress={onPokeHeaderPress}
-          onPressBoostProfileWidget={onPressBoostProfileWidget}
-          onPressInsightWidget={onPressInsightWidget}
-          onPressShortcutWidget={onPressShortcutWidget}
-          onWidgetVisible={onHeaderVisible}
-        />
-        {showUndo ? (
-          <Animated.View
-            {...panResponder.panHandlers}
-            style={{
-              position: 'absolute',
-              right: 0,
-              top: 0,
-              bottom: 0,
-              left: 20,
-              minHeight: 50,
-              justifyContent: 'center',
-              transform: [{ translateX: undoSlideAnim }],
-            }}
-          >
-            <UndoSnoozeWidget
-              isHeaderVisible={!isHeaderVisible}
-              showUndoWidget={false}
-              style={{
-                borderTopRightRadius: 0,
-                borderBottomRightRadius: 0,
-                borderRightWidth: 0,
-                flex: 1,
-              }}
-            />
-          </Animated.View>
-        ) : null}
-        {!showUndo && (
-          <UndoSnoozeWidget showUndoWidget isHeaderVisible={!isHeaderVisible} />
-        )}
-      </View>
+      <FeedHeaderWidget
+        memeSwipeCount={MemeSwipeCountManager.swipeCount}
+        u2PokesCount={u2_pokes_count}
+        onPressInsightWidget={onPressInsightWidget}
+        onPressShortcutWidget={onPressShortcutWidget}
+      />
       {/* <UndoSnoozeWidget showUndoWidget={false} /> */}
       {/* {!hidePokeHeader &&
         (pokeProfiles?.length ? (

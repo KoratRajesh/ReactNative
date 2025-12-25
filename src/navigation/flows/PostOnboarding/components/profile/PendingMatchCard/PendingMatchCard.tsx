@@ -91,6 +91,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       forShortcut = false,
       isPokeProfile,
       onPressPopularTag,
+      isUndoProfile,
+      onClosePress,
     },
     ref
   ) => {
@@ -620,6 +622,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             backgroundTime={backgroundTime}
             data={data}
             forShortcut={forShortcut}
+            forUndo={isUndoProfile}
             isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
@@ -636,6 +639,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
+            onClosePress={onClosePress}
             onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
             onPressPopularTag={onPressPopularTag}

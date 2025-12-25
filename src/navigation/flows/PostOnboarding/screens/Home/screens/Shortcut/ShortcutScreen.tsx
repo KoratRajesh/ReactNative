@@ -138,11 +138,13 @@ const ShortcutScreen = ({ route }: Props) => {
     [eligiblePlans]
   );
 
-  const showListState = useMemo(
+  const showListState = useMemo<boolean>(
     () =>
-      isShortcutMinPostsInteracted &&
-      showShortcutIntro &&
-      (isShortcutMatchAvailable || totalProfiles > 0),
+      !!(
+        isShortcutMinPostsInteracted &&
+        showShortcutIntro &&
+        (isShortcutMatchAvailable || totalProfiles > 0)
+      ),
     [
       isShortcutMinPostsInteracted,
       isShortcutMatchAvailable,
@@ -1061,7 +1063,7 @@ const ShortcutProfilesScreen = ({
       navigation.navigate('UndoMatch', {
         type: 'pending',
         parent: 'meme-swipe',
-        userProfile: undoProfile,
+        undoProfile: undoProfile,
       });
     } else {
       setIsUndoInfoModalVisible(true);
@@ -1081,21 +1083,11 @@ const ShortcutProfilesScreen = ({
             >
               <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
             </View>
-            {/* <Show when={totalProfiles > 0}>
-              <View style={styles.profileLeftChip}>
-                <StyledText
-                  style={styles.profileLeftText}
-                  variant="c1-m"
-                >{`${totalProfiles} profile${
-                  totalProfiles > 1 ? 's' : ''
-                } left`}</StyledText>
-              </View>
-            </Show> */}
             <Pressable onPress={onPressUndoSnooze}>
               <UndoIcon
                 size={20}
                 color={
-                  undoProfile !== null
+                  undoProfile
                     ? colors.primary.yaleBlue
                     : colors.typography.blueDisabled
                 }
