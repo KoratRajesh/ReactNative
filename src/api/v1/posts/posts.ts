@@ -26,6 +26,7 @@ import type {
   ShareUrlAPIPayload,
   ShareUrlAPIRawResponse,
   MemeRawItem,
+  MemeExhaustPayload,
 } from './types';
 import transformNotificationMessage from '@hooks/notificationCenter/useNotificationCenterQuery/utils/transformNotificationMessage';
 
@@ -494,7 +495,26 @@ const getPostById = async ({ postId }: { postId: number }) => {
     return undefined;
   }
 };
+
+const dailyLimitExhausted = async ({
+  authToken,
+  bucket_name,
+}: MemeExhaustPayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/daily-limit-exhausted`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        bucket_name,
+      }),
+    }
+  );
+  return success;
+};
+
 export {
+  dailyLimitExhausted,
   deleteBookMarkInteraction,
   fetchBookmarks,
   getPostById,

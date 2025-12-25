@@ -17,7 +17,11 @@ import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Blurhash } from 'react-native-blurhash';
 import { MatchProfile } from '@api/v3/matches/types';
 import { useNavigation } from '@react-navigation/native';
-import { useTwoXMemePendingMatches, useUserDetailsQuery } from '@hooks';
+import {
+  useDailyLimitExhaustedMutation,
+  useTwoXMemePendingMatches,
+  useUserDetailsQuery,
+} from '@hooks';
 import { getAge, QueryKeyGenerator } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedRunningGradientBorder from './AnimatedBorder';
@@ -35,13 +39,18 @@ const gradientColors = [
   'rgba(0, 0, 0, 0)',
 ] as const;
 
-const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
+const TwoXProfilesCard = ({
+  isFirstCard,
+  exhaustionLimit,
+  bucket_name,
+}: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const ref = useRef<ICarouselInstance>(null);
   const { data: pendingMatchList = [] } = useTwoXMemePendingMatches({
     select: (data) => data.pendingMatchList,
   });
+  const { mutateAsync: memeExhaust } = useDailyLimitExhaustedMutation({});
 
   const initialAutoScroll = useRef(false);
   useEffect(() => {
@@ -52,6 +61,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
     );
     const isNewDay = todayDate !== eventDate;
     if (isNewDay) {
+      memeExhaust({ bucket_name });
       primitiveStorage.set(
         MetaInfoStorageKeys.Memes2xProfileExhaustedEventDate,
         todayDate
@@ -66,7 +76,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         },
       });
     }
-  }, [exhaustionLimit, isFirstCard]);
+  }, [bucket_name, exhaustionLimit, isFirstCard, memeExhaust]);
 
   useEffect(() => {
     if (!isFirstCard || initialAutoScroll.current) return;
@@ -93,7 +103,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'TwoX Profiles Card',
+        source: 'Memes Exhaustion',
       },
     });
   };

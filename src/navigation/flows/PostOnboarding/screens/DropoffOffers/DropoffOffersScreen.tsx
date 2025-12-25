@@ -9,6 +9,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import {
   useAppAssets,
+  useFetchAvailableItems,
   useInterventionQueue,
   useOfferSignatureMutation,
   usePurchaseDropOffMutation,
@@ -62,6 +63,7 @@ import {
 } from '../Monetization/utils';
 import styles from './styles';
 import { PriceCardInfoProps, Props } from './types';
+import Svg, { Path } from 'react-native-svg';
 
 const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const {
@@ -193,6 +195,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     useState(false);
   const { processNextIntervention } = useInterventionQueue();
   const onPressSuccessModalActionButton = () => {
+    if (selectedBasePlan?.groupType === 'TWO_X_MEMES') {
+      queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SwipeableMemes(),
+      });
+    }
     setSuccessWithInfoModalVisible(false);
     setTimeout(() => {
       if (navigation.canGoBack()) {
@@ -662,6 +670,38 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
     setSelectedBasePlan(plan);
   };
 
+  const { data: purchasedItemsDetails } = useFetchAvailableItems();
+  const paymentSuccessBalance = useMemo(() => {
+    if (!selectedBasePlan) return undefined;
+    const { groupType } = selectedBasePlan;
+    const itemsAvailable = purchasedItemsDetails?.itemsAvailable;
+    switch (groupType) {
+      case 'TWO_X_MEMES':
+        return itemsAvailable?.twoXMemes ?? 0;
+      case 'READ_RECEIPT':
+        return itemsAvailable?.readReceipt ?? 0;
+      default:
+        return undefined;
+    }
+  }, [purchasedItemsDetails?.itemsAvailable, selectedBasePlan]);
+
+  const paymentSuccessInfoTitle = useMemo(() => {
+    if (!selectedBasePlan) return '';
+    const { labelCount, label, groupType } = selectedBasePlan;
+    switch (groupType) {
+      case 'TWO_X_MEMES':
+        return `You bought 2x Memes for ${labelCount} ${label}`;
+      case 'READ_RECEIPT':
+        return `You bought ${labelCount} Read receipts`;
+      case 'SHORTCUT_PROFILE':
+        return `You bought ${labelCount} Shortcut profiles`;
+      case 'BOOST_PROFILE':
+        return `You bought ${labelCount} Profile Boost`;
+      default:
+        return `You bought ${labelCount} ${label}`;
+    }
+  }, [selectedBasePlan]);
+
   const renderedProducts = baseplans?.map((plan) => {
     return (
       <PriceInfoCard
@@ -779,6 +819,25 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
       </View>
     </Animated.View>
   );
+
+  const { data: userInfo } = useUserDetailsQuery();
+  const pronouns =
+    userInfo?.gender === 'Non-Binary'
+      ? 'THEM'
+      : userInfo?.gender === 'Male'
+      ? 'HER'
+      : 'HIM';
+  const notchTitle =
+    groupType === 'TWO_X_MEMES'
+      ? '2X PROFILES'
+      : groupType === 'SUPERLIKE'
+      ? 'SUPERVIBE'
+      : groupType === 'SHORTCUT_PROFILE'
+      ? 'SHORTCUT'
+      : groupType === 'COMPLIMENT'
+      ? 'COMPLIMENTS'
+      : `POKE ${pronouns}`;
+
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -800,35 +859,66 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
               Platform.OS === 'ios' && { elevation: 10 },
             ]}
           >
-            <View style={styles.headerView}>
-              <LinearGradient
-                colors={['#5595C0', '#9AC4E0', '#C9E6FA']}
-                style={styles.gradient}
-              />
-              <FastImage
-                resizeMode="cover"
-                source={{ uri: headerBgUrl }}
-                style={styles.headerBgImage}
-              />
-              <View style={styles.unlockAnimationWrap}>
-                <AnimatedLottieView
-                  ref={introLottieRef}
-                  autoPlay={false}
-                  cacheComposition={false}
-                  loop={false}
-                  source={{ uri: heroLottie }}
-                  speed={1.2}
-                  style={[
-                    styles.introLottie,
-                    groupType === 'COMPLIMENT' && { left: 0 - 20 },
-                  ]}
+            <View style={styles.headerViewWrap}>
+              <View style={styles.headerView}>
+                <LinearGradient
+                  colors={['#EBFFAF', '#98C2DF', '#C8E5F9']}
+                  style={styles.gradientBorder}
                 />
+                <View style={styles.headerInsideView}>
+                  <LinearGradient
+                    colors={['#5595C0', '#9AC4E0', '#C9E6FA']}
+                    style={styles.gradientBorder}
+                  />
+                  <FastImage
+                    resizeMode="cover"
+                    source={{ uri: headerBgUrl }}
+                    style={styles.headerBgImageWrap}
+                  />
+                  <View style={styles.unlockAnimationWrap}>
+                    <AnimatedLottieView
+                      ref={introLottieRef}
+                      autoPlay={false}
+                      cacheComposition={false}
+                      loop={false}
+                      source={{ uri: heroLottie }}
+                      speed={1.2}
+                      style={[
+                        styles.introLottie,
+                        groupType === 'COMPLIMENT' && { left: 0 - 20 },
+                      ]}
+                    />
+                  </View>
+                  <FastImage
+                    resizeMode="contain"
+                    source={{ uri: offerSticker }}
+                    style={styles.offImage}
+                  />
+                </View>
               </View>
-              <FastImage
-                resizeMode="contain"
-                source={{ uri: offerSticker }}
-                style={styles.offImage}
-              />
+              <View style={styles.topNotchWrap}>
+                <View style={styles.topNotch}>
+                  <StyledText style={styles.topNotchText} variant="b2-b">
+                    {notchTitle}
+                  </StyledText>
+                </View>
+                <View style={{ position: 'absolute', bottom: 0 }}>
+                  <View style={styles.leftArcGreen}>
+                    <TriangleCurve color={colors.background.tidalGreen} />
+                  </View>
+                  <View style={styles.leftArcBlue}>
+                    <TriangleCurve color={'#5595C0'} />
+                  </View>
+                </View>
+                <View style={{ position: 'absolute', bottom: 0, right: 0 }}>
+                  <View style={styles.rightArcGreen}>
+                    <TriangleCurve color={colors.background.tidalGreen} />
+                  </View>
+                  <View style={styles.rightArcBlue}>
+                    <TriangleCurve color={'#5595C0'} />
+                  </View>
+                </View>
+              </View>
             </View>
             <View style={styles.bottomWrapper}>
               <HighlightedText
@@ -906,15 +996,12 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successWithInfoModalVisible}
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
         <PaymentSuccessWithInfoModal
+          balance={paymentSuccessBalance}
           groupType={currentGroupType ?? ''}
-          title={`You bought ${
-            selectedBasePlan?.labelCount === 'inf'
-              ? ''
-              : selectedBasePlan?.labelCount
-          } ${selectedBasePlan?.label}`}
+          title={paymentSuccessInfoTitle}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
@@ -943,6 +1030,24 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
     </View>
+  );
+};
+
+const TriangleCurve = ({ color }: { color: string }) => {
+  return (
+    <Svg height="100%" viewBox="0 0 200 200" width="100%">
+      <Path
+        fill={color}
+        d="
+          M0 185
+          C110 185, 180 180, 188 18  
+          C190 10, 190 6, 190 2
+          L190 198                  
+          C180 198, 110 198, 0 185  
+          Z
+        "
+      />
+    </Svg>
   );
 };
 

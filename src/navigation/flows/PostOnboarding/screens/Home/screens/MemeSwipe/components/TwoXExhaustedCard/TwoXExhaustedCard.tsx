@@ -5,7 +5,12 @@ import FastImage from '@d11/react-native-fast-image';
 
 import { ArrowIcon, BellIcon, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useAppAssets, useAuth, usePaginatedMemeInsightsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useAuth,
+  useDailyLimitExhaustedMutation,
+  usePaginatedMemeInsightsQuery,
+} from '@hooks';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
@@ -21,9 +26,14 @@ import useSendNotifyOnLimitsRenewal from '@hooks/userDetails/useNotifyOnLimitsRe
  3. Common case for exhaustion_with_enough_profiles,exhaustion_with_enough_profiles,user_per_day_exhaustion,exhaustion_prompt_for_purchase
  */
 
-const TwoXExhaustedCard = ({ isFirstCard, exhaustionLimit }: Props) => {
+const TwoXExhaustedCard = ({
+  isFirstCard,
+  exhaustionLimit,
+  bucket_name,
+}: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const { mutateAsync } = useSendNotifyOnLimitsRenewal({});
+  const { mutateAsync: memeExhaust } = useDailyLimitExhaustedMutation({});
 
   const { data: assets } = useAppAssets({ select: (data) => data.other });
   const assetMap = useMemo(() => {
@@ -72,6 +82,7 @@ const TwoXExhaustedCard = ({ isFirstCard, exhaustionLimit }: Props) => {
     );
     const isNewDay = todayDate !== eventDate;
     if (isNewDay) {
+      memeExhaust({ bucket_name });
       primitiveStorage.set(
         MetaInfoStorageKeys.Memes2xExhaustedEventDate,
         todayDate
@@ -82,7 +93,7 @@ const TwoXExhaustedCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         properties: { exhaustion_limit: exhaustionLimit },
       });
     }
-  }, [exhaustionLimit, isFirstCard]);
+  }, [bucket_name, exhaustionLimit, isFirstCard, memeExhaust]);
 
   const onTapInsight = () => {
     navigation.navigate('MemePersonalityInsights', {
