@@ -1,41 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
-import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
-import {
-  InterventionQueryData,
-  LocalIntervention,
-  SchmoozedYouFilterFieldFlags,
-  useAiProfileFeatureStatus,
-  useFetchInitData,
-  useInitDataMutation,
-  useInterventionDataQuery,
-  useInterventionQueue,
-  useMatchEquationQuery,
-  useMatchFeedbackNudge,
-  useShortcutTabVisible,
-  useShortcutTooltipNudge,
-  useShouldShowMatchFeedback,
-  useSwipeContentMutation,
-  useSwipeableContent,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-} from '@hooks';
 import {
   AnalyticsManager,
   EventEnum,
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import {
-  InsightIntroTooltip,
-  InsightIntroduction,
-} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
+import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   ContentContainer,
   Header,
@@ -47,30 +19,59 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
+import {
+  InsightIntroTooltip,
+  InsightIntroduction,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
+  InterventionQueryData,
+  LocalIntervention,
+  SchmoozedYouFilterFieldFlags,
+  useAiProfileFeatureStatus,
+  useFetchInitData,
+  useInitDataMutation,
+  useInterventionDataQuery,
+  useInterventionQueue,
+  useMatchEquationQuery,
+  useMatchFeedbackNudge,
+  usePendingMatches,
+  useShortcutTabVisible,
+  useShortcutTooltipNudge,
+  useShouldShowMatchFeedback,
+  useSwipeContentMutation,
+  useSwipeableContent,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
-import FastImage from '@d11/react-native-fast-image';
-import { dimensions } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import type { MemeSwipeableItem } from '@types';
-import Constants from 'expo-constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
-import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import BookmarkPopupView from './components/BookmarkPopupView';
-import { useOfferinterventionHandler } from './hooks';
+import Constants from 'expo-constants';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
-import styles from './styles';
+import type { MemeSwipeableItem } from '@types';
+import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
 import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import Toast from 'react-native-toast-message';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useOfferinterventionHandler } from './hooks';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -401,6 +402,7 @@ const MemeSwipeScreen = () => {
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
+  const { refetch: refetchPendingMatches } = usePendingMatches({});
   const dataList = useMemo(() => {
     if (!data) return [];
     return data.list;
@@ -429,10 +431,7 @@ const MemeSwipeScreen = () => {
           eventType: EventEnum.MemeFeed,
           eventName: 'Match Condition Hit',
         });
-        queryClient.invalidateQueries({
-          exact: true,
-          queryKey: QueryKeyGenerator.PendingMatches(),
-        });
+        refetchPendingMatches();
       }
 
       MemeSwipeCountManager.increment();
