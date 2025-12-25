@@ -135,6 +135,26 @@ export interface MatchRaw {
   };
 }
 
+export interface OtherUserMiniProfileRaw {
+  user_id: number;
+  first_name: string;
+  gender: Gender;
+  dob: Date;
+  profile_photo_url: string;
+  is_profile_verified: boolean;
+  activity_status: string | null;
+}
+
+export interface SyMiniViewRaw {
+  match_created_at: number; // epoch millis
+  other_user_profile: OtherUserMiniProfileRaw;
+  match_details: MatchDetailsRaw;
+  match_user_actions: MatchUserActionsRaw;
+  match_profile_highlights: { icon_url: string; text: string }[];
+  slot_limit: number;
+  slot_priority: number;
+}
+
 export interface PokeSuggestionMetaRaw {
   last_viewed_str: string;
   profile_highlights: { icon_url: string; text: string }[];
@@ -296,6 +316,7 @@ export interface WatchlistRaw {
 export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+export type SyMiniViewProfile = CamelCasedPropertiesDeep<SyMiniViewRaw>;
 export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
 export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
