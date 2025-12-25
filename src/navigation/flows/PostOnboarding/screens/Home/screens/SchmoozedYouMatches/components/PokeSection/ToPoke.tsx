@@ -4,6 +4,7 @@ import {
   ArrowIcon,
   CenterModal,
   CenterModalRef,
+  CrossIcon,
   EyeIcon,
   PrimaryButton,
   StyledText,
@@ -18,8 +19,9 @@ import {
 } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { gradientColors, gradientProps, styles } from './styles';
+import { useSendPoke, useToPokeProfiles } from '@hooks/poke';
 
 import AboutPoke from './AboutPoke';
 import { AnalyticsManager } from '@managers';
@@ -34,7 +36,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { getAge } from '@utils';
 import { useSchmoozedYouMatchesV2 } from '@hooks/matchData';
-import { useToPokeProfiles } from '@hooks/poke';
 import { useViewProfileMutation } from '@hooks/userDetails';
 
 type Props = CompositeScreenProps<
@@ -49,6 +50,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
     useViewProfileMutation({});
   const navigation = useNavigation<NavigationProp>();
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const { mutate: sendPokeMutate } = useSendPoke();
   const pokeProfiles = useMemo(
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
@@ -108,9 +110,21 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
       ? 'him'
       : 'them';
   }, []);
+
+  const onPressDismiss = useCallback(
+    (item: MatchProfile) => {
+      sendPokeMutate({
+        otherUserId: item.otherUserProfile.userId,
+        isHidden: true,
+      });
+    },
+    [sendPokeMutate]
+  );
+
   if (isLoading || !pokeProfiles?.length) {
     return null;
   }
+
   return (
     <View>
       <HeaderBackgroundSvg />
@@ -261,6 +275,20 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                   </ImageBackground>
                   <View style={styles.footerSection}>
                     <View style={styles.buttonContainer}>
+                      <Pressable
+                        style={{
+                          padding: 4,
+                          borderRadius: borderRadii.full,
+                          borderColor: colors.divider.dividerWhiteDiv,
+                          borderWidth: 1.35,
+                        }}
+                        onPress={() => onPressDismiss(item)}
+                      >
+                        <CrossIcon
+                          color={colors.semantics.cinnamonRed}
+                          size={18}
+                        />
+                      </Pressable>
                       <PrimaryButton
                         size={'lg'}
                         icon={

@@ -67,6 +67,7 @@ export const styles = StyleSheet.create({
   buttonContainer: {
     padding: dimensions[3],
     paddingTop: 0,
+    flexDirection: 'row',
     width: '100%',
   },
 
