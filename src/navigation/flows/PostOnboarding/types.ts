@@ -119,6 +119,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    undoProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
@@ -284,6 +285,7 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    undoProfile?: MatchProfile;
     isPokeProfile?: boolean;
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;

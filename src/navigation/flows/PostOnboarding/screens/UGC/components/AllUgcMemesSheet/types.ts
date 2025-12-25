@@ -11,4 +11,5 @@ export type Props = {
   show2xBlocker?: boolean;
   profileID?: number;
   userProfile?: MatchProfile;
+  undoProfile?: MatchProfile;
 };

@@ -16,27 +16,25 @@ interface Options<TData>
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: QueryData) => TData;
-  flow: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'SHORTCUT';
 }
 
 const useUndoProfileQuery = <T = QueryData>({
-  flow,
   onError,
   ...options
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
-  const isEnabled = false;
+  const isEnabled = true;
   const authToken = useAuth((auth) => auth.token);
+  const varient: 'A' | 'B' = 'A';
 
   const undoProfileQuery = useQuery({
-    queryKey: QueryKeyGenerator.UndoProfiles(flow),
+    queryKey: QueryKeyGenerator.UndoProfiles(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const data = await getUndoProfiles({
         authToken,
-        flow,
       });
       return data;
     },
@@ -61,7 +59,11 @@ const useUndoProfileQuery = <T = QueryData>({
     },
     ...options,
   });
-  return undoProfileQuery;
+
+  return {
+    data: undoProfileQuery.data,
+    undoVariant: varient,
+  };
 };
 
 export default useUndoProfileQuery;

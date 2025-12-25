@@ -51,6 +51,9 @@ const styles = StyleSheet.create({
     marginLeft: dimensions[5],
     marginTop: dimensions[4],
   },
+  undoIcon: {
+    justifyContent: 'center',
+  },
   wrapper: {
     flex: 1,
   },

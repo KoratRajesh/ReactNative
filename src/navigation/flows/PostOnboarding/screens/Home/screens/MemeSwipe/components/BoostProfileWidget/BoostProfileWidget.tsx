@@ -84,7 +84,6 @@ const BoostProfileWidget = ({
         flexDirection: 'row',
         gap: 12,
         alignItems: 'center',
-        marginBottom: 8,
       }}
       onPress={() => {
         onPressBoostProfileWidget();

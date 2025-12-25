@@ -64,6 +64,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    undoProfile,
     fromAICompliment,
     sourceName,
   } = route.params;
@@ -96,7 +97,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const localMatch = useMemo(() => {
-    if (userProfile) {
+    if (undoProfile) {
+      return undoProfile;
+    } else if (userProfile) {
       return userProfile;
     } else if (profileID) {
       const twoXMemePendingMatchs =
@@ -112,7 +115,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return matchList[0];
     }
     return null;
-  }, [matchList, userProfile, profileID, queryClient]);
+  }, [undoProfile, matchList, userProfile, profileID, queryClient]);
 
   const isOpenPurchaseScreen = useRef(false);
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
@@ -395,6 +398,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
       from_shortcut: userProfile !== undefined,
+      //
       has_compliment_balance:
         (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
       has_supervibe_balance:
@@ -788,6 +792,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           >
             <RenderedCompliment
               profileID={profileID}
+              undoProfile={undoProfile}
               userProfile={userProfile}
               initialParams={{
                 index,

@@ -99,6 +99,7 @@ import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
 import styles from './styles';
+import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -234,6 +235,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
   const shortcutProfile = route.params.userProfile;
   const profileId = route.params.exhaustionProfileId;
+  const undoProfile = route.params.undoProfile;
 
   const matchProfileData = useMemo(() => {
     if (matchList.length > 0) {
@@ -245,6 +247,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (
       shortcutProfile === undefined &&
+      undoProfile === undefined &&
       profileId === undefined &&
       matchList.length > 0 &&
       route.params.type === 'pending'
@@ -255,7 +258,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       );
       primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
     }
-  }, [matchList, profileId, route.params.type, shortcutProfile]);
+  }, [matchList, profileId, route.params.type, shortcutProfile, undoProfile]);
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
@@ -288,7 +291,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   //2X Meme Profile logic
   const pokeProfile = route.params.pokeProfile;
-  const undoProfile = route.params.undoProfile;
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
   const onPaymentSuccess = useCallback(
@@ -345,6 +347,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onTapClose = useCallback(() => {
+    allowBackActionRef.current = true;
     navigation.goBack();
   }, [navigation]);
 
@@ -885,6 +888,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       from_shortcut: shortcutProfile !== undefined,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      //ADD UNDO INFO
       ...(shortcutProfile !== undefined && {
         screen_ab_exp_variant: shortcutUserVarient,
         screen_ab_exp_name: 'shortcut_quick_action_variant',
@@ -1068,10 +1072,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onSetUndoProfile = useCallback(
     (action?: MatchReaction) => {
-      const flow = shortcutProfile ? 'SHORTCUT' : 'PENDING_MATCH';
-      queryClient.setQueryData(QueryKeyGenerator.UndoProfiles(flow), () => {
-        return action ? (action === 'snooze' ? localMatchData : null) : null;
-      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.UndoProfiles(),
+        (oldData: UndoProfileQueryData | undefined) => {
+          const profile = action === 'snooze' ? localMatchData : undefined;
+          if (shortcutProfile) {
+            return { ...oldData, shortcut: profile };
+          } else {
+            return { ...oldData, pendingMatch: profile };
+          }
+        }
+      );
     },
     [localMatchData, queryClient, shortcutProfile]
   );
@@ -1454,6 +1465,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            undoProfile: undoProfile,
             fromAICompliment: false,
             sourceName,
           });
@@ -1461,6 +1473,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      undoProfile,
       config,
       localMatchData,
       navigation,
@@ -1509,12 +1522,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         nudgePrompted,
         profileID: profileId,
         userProfile: shortcutProfile,
+        undoProfile: undoProfile,
         fromAICompliment: false,
         sourceName:
           shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
       });
     }
   }, [
+    undoProfile,
     navigation,
     nudgePrompted,
     profileId,
@@ -1770,6 +1785,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       nudgePrompted,
       profileID: profileId,
       userProfile: shortcutProfile,
+      undoProfile: undoProfile,
       fromAICompliment: true,
       sourceName:
         shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
@@ -1823,6 +1839,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ),
           profileID: profileId,
           userProfile: shortcutProfile,
+          undoProfile: undoProfile,
           onClose: onCloseComplimentScreen,
           fromAICompliment: false,
           sourceName:
@@ -1833,6 +1850,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }, 500);
   }, [
+    undoProfile,
     complimentCount,
     localComplimentMeta?.complimentSection,
     navigation,
@@ -2038,6 +2056,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            undoProfile: undoProfile,
             fromAICompliment: true,
             sourceName: 'Shortcut Profile',
           });
@@ -2053,6 +2072,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [
+    undoProfile,
     localMatchData,
     markNudgeShown,
     navigation,
@@ -2236,20 +2256,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     sendPokeMutation,
   ]);
 
-  const { data: currentUndoProfile } = useUndoProfileQuery({
-    flow: 'SHORTCUT',
+  const { data: latestUndoProfile, undoVariant } = useUndoProfileQuery({
+    select: (data) => data.shortcut,
   });
   const onTapUndo = useCallback(() => {
-    if (currentUndoProfile) {
+    if (latestUndoProfile) {
       navigation.replace('UndoMatch', {
         type: 'pending',
         parent: 'meme-swipe',
-        undoProfile: currentUndoProfile,
+        undoProfile: latestUndoProfile,
       });
     } else {
       setIsUndoInfoModalVisible(true);
     }
-  }, [currentUndoProfile, navigation]);
+  }, [latestUndoProfile, navigation]);
 
   return (
     <BottomSheetProvider>
@@ -2260,7 +2280,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
             showCloseButton={showCloseButton}
             showUndoButton={shortcutProfile !== undefined}
-            undoAvailable={!!currentUndoProfile}
+            undoAvailable={!!latestUndoProfile}
             customTitle={
               undoProfile ? (
                 <StyledText variant="h3">Your chance to Undo</StyledText>

@@ -198,7 +198,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         currentMatch.otherUserProfile.userId
       );
 
-      if (!nextMatch) {
+      if (!nextMatch || isFromUndo) {
         navigateToPrevScreen();
         return;
       }
@@ -214,6 +214,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       return;
     }
   }, [
+    isFromUndo,
     calculateNextMatch,
     indexOfMatch,
     currentMatch.otherUserProfile.userId,
@@ -651,8 +652,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({
-    flow: 'SHORTCUT',
+  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+    select: (data) => data.shortcut,
   });
   const onPressUndoSnooze = () => {
     if (undoProfile) {

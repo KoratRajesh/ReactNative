@@ -154,12 +154,13 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
   otherUserId: number;
 }
 
-interface GetUndoProfilesAPIPayload extends BaseAPIPayload {
-  flow: string;
-}
-
+type GetUndoProfilesAPIPayload = BaseAPIPayload;
 interface GetUndoProfilesAPIResponse extends BaseAPIResponse {
-  data: MatchRaw;
+  data: {
+    SCHMOOZED_YOU: MatchRaw;
+    PENDING_MATCH: MatchRaw;
+    SHORTCUT: MatchRaw;
+  };
 }
 
 interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {

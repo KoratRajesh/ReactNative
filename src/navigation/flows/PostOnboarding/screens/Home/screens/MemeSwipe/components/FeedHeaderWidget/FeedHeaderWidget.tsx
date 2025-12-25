@@ -72,10 +72,11 @@ const FeedHeaderWidget = ({
     ? insightsData.pages[insightsData.pages.length - 1]
     : undefined;
 
+  const isInsightRevealed =
+    !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0;
+
   const showLockedInsightsWidget =
-    (lastPage?.remainingSwipeCount != null ||
-      (lastPage?.remainingSwipeCount ?? 0) === 0) &&
-    !widgetDetails?.showWidget;
+    !isInsightRevealed && !widgetDetails?.showWidget;
 
   // ---- Logic from BoostProfileWidget ---- //
   const { data: userDetails } = useUserDetailsQuery({});
@@ -98,17 +99,12 @@ const FeedHeaderWidget = ({
   const isProfileBoostActive =
     profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
 
-  const isIsnsightVisible =
-    !lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0;
-
-  const isBoostNotVisible =
-    !isIsnsightVisible ||
-    isProfileBoostActive ||
-    widgetDetails?.showWidget ||
-    (isShortcutAvailable && !isShortcutPurchased);
-
   const showBoostWidget =
-    !isBoostNotVisible && souldBeMaleAndMatchWithFemaleOnly;
+    isInsightRevealed &&
+    !isProfileBoostActive &&
+    !widgetDetails?.showWidget &&
+    !(isShortcutAvailable && !isShortcutPurchased) &&
+    souldBeMaleAndMatchWithFemaleOnly;
 
   // ---- Logic from ShortcutWidget ---- //
   const isShortcutNotVisible =
@@ -122,24 +118,12 @@ const FeedHeaderWidget = ({
   // ---- Logic from PokeHeader ---- //
   const showPokeHeader = !hidePokeHeader && (pokeProfiles?.length ?? 0) > 0;
 
-  // ---- Priority Selection ---- //
-  const activeWidget = useMemo(() => {
-    if (showPokeHeader) return 'POKE';
-    if (showMatchWidget) return 'MATCH';
-    if (showLockedInsightsWidget) return 'LOCKED';
-    if (showBoostWidget) return 'BOOST';
-    if (showShortcutWidget) return 'SHORTCUT';
-    return null;
-  }, [
-    showPokeHeader,
-    showMatchWidget,
-    showLockedInsightsWidget,
-    showBoostWidget,
-    showShortcutWidget,
-  ]);
-
-  // Use activeWidget directly instead of synced state to avoid update delays
-  const displayedWidget = activeWidget;
+  const isAnyWidgetVisible =
+    showPokeHeader ||
+    showMatchWidget ||
+    showLockedInsightsWidget ||
+    showBoostWidget ||
+    showShortcutWidget;
 
   const onPokeHeaderPress = useCallback(() => {
     setHidePokeHeader(true);
@@ -163,17 +147,23 @@ const FeedHeaderWidget = ({
   const screenWidth = Dimensions.get('window').width;
   const undoSlideAnim = useRef(new Animated.Value(screenWidth)).current;
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { data: undoProfile } = useUndoProfileQuery({ flow: 'PENDING_MATCH' });
-
+  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+    select: (data) => data.pendingMatch,
+  });
   const onPressUndo = useCallback(() => {
     if (undoProfile) {
+      if ((availableItems?.itemsAvailable.undoSnooze ?? 0) > 0) {
+        //
+      } else {
+        //
+      }
       navigation.navigate('UndoMatch', {
         type: 'pending',
         parent: 'meme-swipe',
         undoProfile: undoProfile,
       });
     }
-  }, [navigation, undoProfile]);
+  }, [availableItems?.itemsAvailable.undoSnooze, navigation, undoProfile]);
 
   const hideUndoWidget = useCallback(() => {
     if (undoTimeoutRef.current) {
@@ -198,7 +188,7 @@ const FeedHeaderWidget = ({
         }
       },
       onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dx > screenWidth * 0.5) {
+        if (gestureState.dx > screenWidth * 0.2 || gestureState.vx > 0.5) {
           hideUndoWidget();
         } else {
           Animated.spring(undoSlideAnim, {
@@ -220,7 +210,7 @@ const FeedHeaderWidget = ({
     setShowUndo(true);
     Animated.timing(undoSlideAnim, {
       toValue: 0,
-      duration: 600,
+      duration: 800,
       useNativeDriver: true,
     }).start(() => {
       undoTimeoutRef.current = setTimeout(() => {
@@ -230,6 +220,7 @@ const FeedHeaderWidget = ({
   }, [screenWidth, undoSlideAnim, hideUndoWidget]);
 
   const isFocused = useIsFocused();
+  console.log('---->', undoProfile);
   useEffect(() => {
     if (isFocused && undoProfile) {
       triggerUndoAnimation();
@@ -239,28 +230,26 @@ const FeedHeaderWidget = ({
   return (
     <View style={styles.wrapper}>
       <View style={{ flex: 1 }}>
-        {displayedWidget === 'POKE' && (
+        {showPokeHeader ? (
           <PokeHeader
+            is_ai_match_search_eligible={userDetails?.gender === 'Female'}
             source="meme-swipe"
             u2_pokes_count={u2PokesCount}
             onPress={onPokeHeaderPress}
           />
-        )}
-        {displayedWidget === 'MATCH' && (
-          <MatchWidgetVisibilityDetector>
-            <MatchWidget memeSwipeCount={memeSwipeCount} />
-          </MatchWidgetVisibilityDetector>
-        )}
-        {displayedWidget === 'LOCKED' && (
-          <LockedInsightsWidget onPress={onPressInsightWidget} />
-        )}
-        {displayedWidget === 'BOOST' && (
-          <BoostProfileWidget
-            onPressBoostProfileWidget={onPressBoostProfileWidget}
-          />
-        )}
-        {displayedWidget === 'SHORTCUT' && (
-          <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
+        ) : (
+          <>
+            {showMatchWidget ? (
+              <MatchWidgetVisibilityDetector>
+                <MatchWidget memeSwipeCount={memeSwipeCount} />
+              </MatchWidgetVisibilityDetector>
+            ) : null}
+            <LockedInsightsWidget onPress={onPressInsightWidget} />
+            <BoostProfileWidget
+              onPressBoostProfileWidget={onPressBoostProfileWidget}
+            />
+            <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
+          </>
         )}
       </View>
       {undoProfile && showUndo ? (
@@ -272,7 +261,7 @@ const FeedHeaderWidget = ({
           ]}
         >
           <UndoSnoozeWidget
-            isHeaderVisible={!activeWidget}
+            isHeaderVisible={!isAnyWidgetVisible}
             name={undoProfile?.otherUserProfile?.firstName ?? ''}
             showUndoWidget={false}
             style={styles.undoWidget}
@@ -286,7 +275,7 @@ const FeedHeaderWidget = ({
       {undoProfile && !showUndo ? (
         <UndoSnoozeWidget
           showUndoWidget
-          isHeaderVisible={!activeWidget}
+          isHeaderVisible={!isAnyWidgetVisible}
           name={undoProfile?.otherUserProfile?.firstName ?? ''}
           photoUrl={undoProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''}
           onPressUndo={onPressUndo}

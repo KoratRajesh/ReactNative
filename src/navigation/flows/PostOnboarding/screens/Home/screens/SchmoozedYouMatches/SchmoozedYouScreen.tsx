@@ -864,13 +864,24 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SCHMOOZED_YOU' });
+  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+    select: (data) => data.schmoozedYou,
+  });
   const onPressUndoSnooze = () => {
+    // navigation.navigate('Monetization', {
+    //   screen: 'Pricing',
+    //   params: {
+    //     groupType: 'SHORTCUT_PROFILE',
+    //     isSwipeable: false,
+    //     source: 'Shortcut screen',
+    //   },
+    // });
+
     if (undoProfile) {
-      navigation.navigate('UndoMatch', {
-        type: 'schmooze',
-        parent: 'meme-swipe',
-        undoProfile: undoProfile,
+      navigation.navigate('ReactToMatch', {
+        from: 'undo',
+        item: undoProfile,
+        indexOfMatch: 0,
       });
     } else {
       setIsUndoInfoModalVisible(true);
@@ -887,10 +898,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <View style={styles.headingWrapper}>
                 <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
               </View>
-              <Pressable
-                style={{ justifyContent: 'center' }}
-                onPress={onPressUndoSnooze}
-              >
+              <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
                 <UndoIcon
                   size={20}
                   color={

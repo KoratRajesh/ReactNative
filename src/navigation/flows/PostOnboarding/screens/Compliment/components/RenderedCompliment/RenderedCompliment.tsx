@@ -22,6 +22,7 @@ const RenderedComponent = ({
   initialParams,
   profileID,
   userProfile,
+  undoProfile,
 }: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: localComplimentData } = useLocalComplimentData();
@@ -32,6 +33,7 @@ const RenderedComponent = ({
 
   const localMatch = useMemo(() => {
     if (userProfile) return userProfile;
+    if (undoProfile) return undoProfile;
     if (profileID) {
       const twoXMemePendingMatches =
         queryClient.getQueryData<TwoXMemeMatchQueryData>(
@@ -49,7 +51,7 @@ const RenderedComponent = ({
       return matchList[0];
     }
     return null;
-  }, [matchList, userProfile, profileID]);
+  }, [undoProfile, matchList, userProfile, profileID]);
 
   const selectedSection = useMemo(
     () => localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP',

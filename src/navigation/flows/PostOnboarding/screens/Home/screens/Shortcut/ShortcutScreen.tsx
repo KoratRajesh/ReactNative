@@ -1057,14 +1057,25 @@ const ShortcutProfilesScreen = ({
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({ flow: 'SHORTCUT' });
+  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+    select: (data) => data.shortcut,
+  });
   const onPressUndoSnooze = () => {
+    const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
     if (undoProfile) {
-      navigation.navigate('UndoMatch', {
-        type: 'pending',
-        parent: 'meme-swipe',
-        undoProfile: undoProfile,
-      });
+      if (isSchmooze) {
+        navigation.navigate('ReactToMatch', {
+          from: 'undo',
+          item: undoProfile,
+          indexOfMatch: 0,
+        });
+      } else {
+        navigation.navigate('UndoMatch', {
+          type: 'pending',
+          parent: 'meme-swipe',
+          undoProfile: undoProfile,
+        });
+      }
     } else {
       setIsUndoInfoModalVisible(true);
     }

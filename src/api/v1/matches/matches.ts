@@ -232,16 +232,20 @@ const boostProfile = async () => {
 
 const getUndoProfiles = async ({
   authToken,
-  flow,
+  abortSignal,
 }: GetUndoProfilesAPIPayload) => {
-  console.log(authToken, flow);
   const { data } = await fetcher<GetUndoProfilesAPIResponse>(
-    `${PATH_PREFIX}/${flow}`,
-    {
-      headers: getHeaders({ authToken }),
-    }
+    `${PATH_PREFIX}/last-snoozed-profile`,
+    { headers: getHeaders({ authToken }), signal: abortSignal }
   );
-  return transformSingleMatch(data);
+
+  const format = (match?: MatchRaw) =>
+    match?.other_user_profile ? transformSingleMatch(match) : undefined;
+  return {
+    schmoozedYou: format(data.SCHMOOZED_YOU),
+    pendingMatch: format(data.PENDING_MATCH),
+    shortcut: format(data.SHORTCUT),
+  };
 };
 
 export {

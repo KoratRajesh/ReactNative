@@ -30,6 +30,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    undoProfile,
     isPokeProfile = false,
     showSendMessage = false,
     onPressSendReply,
@@ -121,7 +122,8 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         userProfile: userProfile,
         onClose: onCloseComplimentScreen,
         fromAICompliment: false,
-        sourceName,
+        undoProfile: undoProfile,
+        sourceName: sourceName ?? 'U1 Profile',
       });
     },
     [
@@ -134,6 +136,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       userProfile,
       onCloseComplimentScreen,
       sourceName,
+      undoProfile,
     ]
   );
 

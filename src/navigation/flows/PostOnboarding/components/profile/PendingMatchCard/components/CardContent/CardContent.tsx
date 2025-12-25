@@ -261,6 +261,7 @@ const CardContent = ({
         flow: 'normal',
         profileID,
         userProfile: forShortcut ? data : undefined,
+        undoProfile: forUndo ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
         sourceName: profileNudgePrompted
@@ -276,6 +277,7 @@ const CardContent = ({
       backgroundTime,
       data,
       forShortcut,
+      forUndo,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -321,6 +323,7 @@ const CardContent = ({
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,
       userProfile: forShortcut ? data : undefined,
+      undoProfile: forUndo ? data : undefined,
       isPokeProfile,
       sourceName: profileNudgePrompted
         ? forShortcut

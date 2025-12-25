@@ -706,7 +706,6 @@ const ContentContainer = ({
         onPressInsightWidget={onPressInsightWidget}
         onPressShortcutWidget={onPressShortcutWidget}
       />
-      {/* <UndoSnoozeWidget showUndoWidget={false} /> */}
       {/* {!hidePokeHeader &&
         (pokeProfiles?.length ? (
           <PokeHeader
