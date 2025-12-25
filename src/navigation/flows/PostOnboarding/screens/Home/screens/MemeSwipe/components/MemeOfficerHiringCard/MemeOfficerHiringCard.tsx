@@ -13,7 +13,6 @@ const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
   const { data: isWidgetVisible = false } = usePendingMatches({
     select: (data) => data.matchWidget.showWidget,
     notifyOnChangeProps: ['data'],
-    enabled: false,
   });
 
   const progressAnim = useRef(new Animated.Value(100)).current;

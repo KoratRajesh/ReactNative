@@ -199,7 +199,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       matchWidget: data.matchWidget,
     }),
     notifyOnChangeProps: ['data'],
-    enabled: false,
   });
   const matchList = useMemo(() => data?.matchList ?? [], [data]);
   const widgetState: MatchWidget | undefined = useMemo(

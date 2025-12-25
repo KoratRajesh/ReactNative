@@ -402,9 +402,7 @@ const MemeSwipeScreen = () => {
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
-  const { refetch: refetchPendingMatches } = usePendingMatches({
-    enabled: false,
-  });
+  const { refetch: refetchPendingMatches } = usePendingMatches({});
   const dataList = useMemo(() => {
     if (!data) return [];
     return data.list;

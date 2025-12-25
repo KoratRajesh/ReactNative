@@ -73,7 +73,6 @@ const ContentContainer = ({
   const { data: pendingMatchData, refetch: refetchPendingMatches } =
     usePendingMatches({
       select: (data) => data.pendingMatchList,
-      enabled: false,
     });
   const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {

@@ -3,12 +3,7 @@ import {
   useLocalComplimentData,
   usePendingMatches,
 } from '@hooks';
-import { useMemo } from 'react';
 
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { queryClient } from '@providers';
-import { RegisteredWatchlistItem } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import Bingelist from '../Bingelist';
 import Memes from '../Memes';
 import PersonalityInsight from '../PersonalityInsight';
@@ -17,6 +12,11 @@ import Playlist from '../Playlist';
 import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { RegisteredWatchlistItem } from '@types';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { queryClient } from '@providers';
+import { useMemo } from 'react';
 
 const RenderedComponent = ({
   initialParams,
@@ -28,7 +28,6 @@ const RenderedComponent = ({
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
-    enabled: false,
   });
 
   const localMatch = useMemo(() => {

@@ -21,7 +21,6 @@ const BoostProfileWidget = ({
 }) => {
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
-    enabled: false,
   });
 
   const { data: userDetails } = useUserDetailsQuery({});

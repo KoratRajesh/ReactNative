@@ -15,7 +15,6 @@ import FastImage from '@d11/react-native-fast-image';
 const LockedInsightsWidget = ({ onPress }) => {
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
-    enabled: false,
   });
   const { data, refetch } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',

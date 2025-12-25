@@ -1,6 +1,6 @@
-import { StackActions } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppState,
   AppStateStatus,
@@ -8,12 +8,7 @@ import {
   Platform,
   View,
 } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import { colors } from '@foundation';
 import {
   ComplimentItemData,
   LocalComplimentData,
@@ -30,29 +25,33 @@ import {
   useUserDetailsQuery,
   useWidgetEventsMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import ComplimentSection from './components/Compliment';
-
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
-import { RenderedCompliment } from './components';
-
-import { SectionType } from '@api/v1';
-import { Compliment } from '@types';
-import { Props } from './types';
-
-import { EVENT_NAME } from '@api/utils';
-import { ReactToMatchData } from '@api/v1/matches/types';
-import { PurchaseDropOffPayload } from '@api/v1/products/types';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { useQueryClient } from '@providers';
-import remoteConfig from '@react-native-firebase/remote-config';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { Compliment } from '@types';
+import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
+import ComplimentSection from './components/Compliment';
+import { EVENT_NAME } from '@api/utils';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { Props } from './types';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 import { QueryKeyGenerator } from '@utils';
-import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { ReactToMatchData } from '@api/v1/matches/types';
+import { RenderedCompliment } from './components';
 import { SchmoozedYouSheet } from '../MatchRec/components';
+import { ScrollView } from 'react-native-gesture-handler';
+import { SectionType } from '@api/v1';
+import { StackActions } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { colors } from '@foundation';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const { mutateAsync: mutateWidgetEvents } = useWidgetEventsMutation({});
@@ -93,7 +92,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
-    enabled: false,
   });
 
   const localMatch = useMemo(() => {
