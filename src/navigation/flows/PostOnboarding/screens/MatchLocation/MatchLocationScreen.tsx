@@ -62,9 +62,12 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
           EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
             message: 'Continue see matches from ',
             matchCity: prevMatchCity,
+            source: 'MatchLocationScreen',
           });
         } else {
-          EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED');
+          EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
+            source: 'MatchLocationScreen',
+          });
         }
         setTimeout(() => {
           navigation.popToTop();
@@ -310,6 +313,15 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
             label="Confirm location"
             size="xl"
             onPress={() => {
+              logMatchLocationEvent(
+                EventEnum.MatchLocationConfirmationScreen,
+                'CTA Clicked',
+                {
+                  source,
+                  cta_type: 'confirm_location',
+                }
+              );
+
               const isHaveTravelPass =
                 availableItems?.itemsExpireAt?.travelPass &&
                 availableItems?.itemsExpireAt?.travelPass > 0;
@@ -328,14 +340,6 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
                 match_location_lat: selectedLocation.matchLocationLat,
                 match_location_lon: selectedLocation.matchLocationLon,
               });
-              logMatchLocationEvent(
-                EventEnum.MatchLocationConfirmationScreen,
-                'CTA Clicked',
-                {
-                  source,
-                  cta_type: 'confirm_location',
-                }
-              );
             }}
           />
           <View style={{ height: bottom }} />
