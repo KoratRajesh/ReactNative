@@ -22,9 +22,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: 40,
     justifyContent: 'center',
+    marginBottom: 8,
   },
   gradientBg: StyleSheet.absoluteFillObject,
   info: { color: colors.typography.onyx },
+  insideWrap: {
+    paddingRight: 130,
+  },
   progressWrapper: {
     borderRadius: borderRadii.full,
     height: dimensions[10],
