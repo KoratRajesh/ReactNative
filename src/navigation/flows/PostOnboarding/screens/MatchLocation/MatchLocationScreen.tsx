@@ -325,6 +325,14 @@ const MatchLocationScreen = ({ navigation, route }: Props) => {
               const isHaveTravelPass =
                 availableItems?.itemsExpireAt?.travelPass &&
                 availableItems?.itemsExpireAt?.travelPass > 0;
+              logMatchLocationEvent(
+                EventEnum.MatchLocationConfirmationScreen,
+                'CTA Clicked',
+                {
+                  source,
+                  cta_type: 'confirm_location',
+                }
+              );
               if (!isHaveTravelPass) {
                 navigation.navigate('Monetization', {
                   screen: 'TravelPassScreen',

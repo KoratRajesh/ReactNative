@@ -1,5 +1,15 @@
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   BackWithShaftIcon,
   BottomModal,
@@ -14,7 +24,14 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import type {
+  Gender,
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -38,20 +55,8 @@ import {
   useViewProfileMutation,
   useWidgetEventsMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import ReportProfileSheets, {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { StackActions, useFocusEffect } from '@react-navigation/native';
+import type { MatchWidget, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type {
-  Gender,
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-} from '@types';
 import React, {
   Suspense,
   lazy,
@@ -61,40 +66,36 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
-import type { MatchWidget, Props } from './types';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
-import { EVENT_NAME } from '@api/utils';
-import { MatchProfile } from '@api/v3/matches/types';
-import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
-import FastImage from '@d11/react-native-fast-image';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { useQueryClient } from '@providers';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { QueryKeyGenerator } from '@utils';
-import { getPronoun } from '@utils/utility';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { PendingMatchCard } from '../../components';
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import { EVENT_NAME } from '@api/utils';
+import FastImage from '@d11/react-native-fast-image';
+import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
+import { MatchProfile } from '@api/v3/matches/types';
+import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import { useMatchRecEligibleNudgeTrigger } from '../../utils';
-import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { QueryKeyGenerator } from '@utils';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
 import { ShortcutNudgeModal } from './components';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
+import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
+import Toast from 'react-native-toast-message';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { getPronoun } from '@utils/utility';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useMatchRecEligibleNudgeTrigger } from '../../utils';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -114,11 +115,7 @@ const Get2xprofilesModal = lazy(() =>
     default: module.Get2xprofilesModal,
   }))
 );
-const TwoxProfilePurchaseSuccessModal = lazy(() =>
-  import('./components').then((module) => ({
-    default: module.TwoxProfilePurchaseSuccessModal,
-  }))
-);
+
 const UgcProfileSheet = lazy(() =>
   import('./components').then((module) => ({ default: module.UgcProfileSheet }))
 );
@@ -149,11 +146,7 @@ const ComplimentNudgeSheet = lazy(() =>
     default: module.ComplimentNudgeSheet,
   }))
 );
-const PaymentInvoiceModal = lazy(() =>
-  import('../../components').then((module) => ({
-    default: module.PaymentInvoiceModal,
-  }))
-);
+
 const MatchSuccessModal = lazy(() =>
   import('../ReactToMatch/components').then((module) => ({
     default: module.MatchSuccessModal,
@@ -281,9 +274,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [localMatchData]);
 
   //2X Meme Profile logic
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const pokeProfile = route.params.pokeProfile;
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
 
@@ -294,9 +284,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       didBuyAnything: boolean
     ) => {
       if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -404,7 +391,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onOpen2xModal = useCallback(() => {
     log2xProfileEvent('Paywall BS Opened');
   }, [log2xProfileEvent]);
-
+  const [action, setAction] = useState<MatchReaction | ''>('');
   const onPressGetTwoXProfiles = useCallback(() => {
     log2xProfileEvent('Clicked Buy CTA on Paywall BS');
     setIsGet2xModalVisible(false);
@@ -414,10 +401,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'Memes Exhaustion',
+        source: `Memes Exhaustion | ${'U1 Profile' + alternateSource.current}`,
         otherUserId: localMatchData?.otherUserProfile.userId,
       },
     });
+    alternateSource.current = '';
   }, [
     localMatchData?.otherUserProfile.userId,
     log2xProfileEvent,
@@ -524,7 +512,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const [action, setAction] = useState<MatchReaction | ''>('');
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const navigateBack = useCallback(() => {
@@ -1190,9 +1177,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       saveIncreaseChanceMeta();
     }
   }, [showIncreaseYourChance]);
-
+  const alternateSource = useRef<string>('');
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
+      alternateSource.current = '';
       if (show2XBlocker) {
         log2xProfileEvent('React button on profile', {
           reaction: type,
@@ -1580,6 +1568,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onPressComplimentButton = useCallback(() => {
     if (show2XBlocker) {
+      alternateSource.current = ' | compliment';
       setIsGet2xModalVisible(true);
       return;
     }
@@ -1587,6 +1576,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const onSupervibePress = useCallback(() => {
     if (show2XBlocker) {
+      alternateSource.current = ' | supervibe';
       setIsGet2xModalVisible(true);
       return;
     }
@@ -2251,22 +2241,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         <ModalProvider
           complimentCount={complimentCount}
           increaseYourChance={increaseYourChanceModal}
-          invoiceTitle={invoiceTitle}
           isFreeComModalVisible={isFreeComModalVisible}
           isFreeComplimentAvailable={isFreeComplimentAvailable}
           isGet2xModalVisible={isGet2xModalVisible}
-          isInvoiceModalVisible={isInvoiceModalVisible}
           isPopularModalVisible={isPopularModalVisible}
           isTheOne={isTheOne}
           localMatchData={localMatchData}
           selfProfilePhoto={selfProfilePhoto}
           superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
-          type={type}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
           onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
-          onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
           onOpen2xModal={onOpen2xModal}
@@ -2603,7 +2589,6 @@ const ModalProvider = React.memo(
     isPopularModalVisible,
     isFreeComModalVisible,
     isGet2xModalVisible,
-    isInvoiceModalVisible,
     isFreeComplimentAvailable,
     onDismissPopularProfileModal,
     onDismissFreeComplimentModal,
@@ -2615,11 +2600,8 @@ const ModalProvider = React.memo(
     onPressSupervibe,
     localMatchData,
     selfProfilePhoto,
-    invoiceTitle,
-    type,
     onPressSchmoozeAnyway,
     onPressUseFreeCompliment,
-    onDismissInvoiceModal,
     twoXMemeProfile,
     isTheOne,
     increaseYourChance,
@@ -2635,7 +2617,6 @@ const ModalProvider = React.memo(
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
     isGet2xModalVisible: boolean;
-    isInvoiceModalVisible: boolean;
     isFreeComplimentAvailable: boolean;
     onDismissPopularProfileModal: () => void;
     onDismissFreeComplimentModal: () => void;
@@ -2647,11 +2628,8 @@ const ModalProvider = React.memo(
     onPressSupervibe: () => void;
     localMatchData: MatchProfile | undefined;
     selfProfilePhoto: string;
-    invoiceTitle: string;
-    type: PurchasableGroupTypes | '';
     onPressSchmoozeAnyway: () => void;
     onPressUseFreeCompliment: () => void;
-    onDismissInvoiceModal: () => void;
     twoXMemeProfile: MatchProfile | undefined;
     isTheOne: boolean;
     increaseYourChance: boolean;
@@ -2719,26 +2697,6 @@ const ModalProvider = React.memo(
               onOpenModal={onOpen2xModal}
               onPressGetTwoXProfiles={onPressGetTwoXProfiles}
             />
-          </Suspense>
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isInvoiceModalVisible}
-        >
-          <Suspense fallback={<View />}>
-            {type === 'TWO_X_MEMES' ? (
-              <TwoxProfilePurchaseSuccessModal
-                onDismiss={onDismissInvoiceModal}
-              />
-            ) : (
-              <PaymentInvoiceModal
-                title={invoiceTitle}
-                type={type}
-                onClose={onDismissInvoiceModal}
-              />
-            )}
           </Suspense>
         </Modal>
         <Modal

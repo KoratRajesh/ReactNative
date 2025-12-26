@@ -8,6 +8,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
+import { MemeSwipeCountManager } from '@managers';
 import { getPendingMatches } from '@api';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
@@ -40,12 +41,6 @@ const usePendingMatches = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
-      const { pendingMatchList, schmoozedYouList, ...data } =
-        await getPendingMatches({
-          authToken,
-        });
-
       const oldPendingMatchList = primitiveStorage.getString(
         MetaInfoStorageKeys.MatchRecData
       );
@@ -58,8 +53,10 @@ const usePendingMatches = <T = QueryData>({
           Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4
         ) {
           return {
-            ...data,
-            schmoozedYouList,
+            showTravelPassCard: false,
+            matchEquation: [0, 0],
+            matchWidget: null,
+            schmoozedYouList: [],
             pendingMatchList: JSON.parse(oldPendingMatchList),
           };
         } else {
@@ -67,6 +64,20 @@ const usePendingMatches = <T = QueryData>({
           primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
         }
       }
+      if (MemeSwipeCountManager.swipeCount <= 0) {
+        return {
+          showTravelPassCard: false,
+          matchEquation: [0, 0],
+          matchWidget: null,
+          schmoozedYouList: [],
+          pendingMatchList: [],
+        };
+      }
+      const { pendingMatchList, schmoozedYouList, ...data } =
+        await getPendingMatches({
+          authToken,
+        });
+
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
       if (data.matchEquation) {

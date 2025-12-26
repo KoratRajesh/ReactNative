@@ -12,6 +12,7 @@ import {
   useInterventionQueue,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
+  usePendingMatches,
   useShortcutTabVisible,
   useShortcutTooltipNudge,
   useShouldShowMatchFeedback,
@@ -38,7 +39,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
 import {
   ContentContainer,
-  CurrentLocationModal,
   Header,
   InsightTooltip,
   MemeCreatorInfoBottomSheet,
@@ -58,7 +58,6 @@ import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/component
 import { useQueryClient } from '@providers';
 import type { MemeSwipeableItem } from '@types';
 import Constants from 'expo-constants';
-import { EventRegister } from 'react-native-event-listeners';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
@@ -403,6 +402,7 @@ const MemeSwipeScreen = () => {
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
+  const { refetch: refetchPendingMatches } = usePendingMatches({});
   const dataList = useMemo(() => {
     if (!data) return [];
     return data.list;
@@ -431,10 +431,7 @@ const MemeSwipeScreen = () => {
           eventType: EventEnum.MemeFeed,
           eventName: 'Match Condition Hit',
         });
-        queryClient.invalidateQueries({
-          exact: true,
-          queryKey: QueryKeyGenerator.PendingMatches(),
-        });
+        refetchPendingMatches();
       }
 
       MemeSwipeCountManager.increment();
@@ -536,25 +533,6 @@ const MemeSwipeScreen = () => {
     otherUserId: selectedUserId,
   });
   const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
-  const [showCurrentLocationModal, setShowCurrentLocationModal] =
-    useState(false);
-  const [locationData, setLocationData] = useState<{
-    message?: string;
-    matchCity?: string;
-  }>();
-
-  useEffect(() => {
-    EventRegister.addEventListener(
-      'SHOW_MATCH_LOACATION_CHANGED',
-      (data?: { message?: string; matchCity?: string; source?: string }) => {
-        setLocationData(data);
-        setShowCurrentLocationModal(true);
-      }
-    );
-    return () => {
-      EventRegister.removeEventListener('SHOW_MATCH_LOACATION_CHANGED');
-    };
-  }, []);
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -1084,20 +1062,6 @@ const MemeSwipeScreen = () => {
           onDismiss={() => {
             setShowTwoXMemeModal(false);
             processNextIntervention();
-          }}
-        />
-      </Modal>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={showCurrentLocationModal}
-      >
-        <CurrentLocationModal
-          locationData={locationData}
-          onDismiss={() => {
-            processNextIntervention();
-            setShowCurrentLocationModal(false);
           }}
         />
       </Modal>

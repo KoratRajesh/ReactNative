@@ -30,13 +30,10 @@ import {
   RefreshControl,
 } from 'react-native';
 import { getAge, openNotificationSettings } from '@utils';
-import { PurchasableGroupTypes } from '@types';
 import {
   RocketPackageGuideModal,
   ShortcutProfileQuickAction,
-  ShortcutPurchaseSuccess,
 } from './components';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import {
   useAuth,
   useBoostProfileMutation,
@@ -69,7 +66,6 @@ import {
   ProfileBoostActivationScreen,
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 const height = 20;
@@ -199,17 +195,11 @@ const ShortcutScreen = ({ route }: Props) => {
     }
   };
 
-  //boost payment success
-  const [
-    isPaymentSuccessInfoModalVisible,
-    setIsPaymentSuccessInfoModalVisible,
-  ] = useState(false);
-  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
-
   useEffect(() => {
     if (route.params?.paymentSuccessGroupType) {
-      setGroupType(route.params?.paymentSuccessGroupType);
-      setIsPaymentSuccessInfoModalVisible(true);
+      if (route.params?.paymentSuccessGroupType === 'CMB__SCP_BSP') {
+        setIsRocketPackageGuideModalVisible(true);
+      }
     }
   }, [route.params?.paymentSuccessGroupType]);
 
@@ -242,13 +232,6 @@ const ShortcutScreen = ({ route }: Props) => {
 
   const onTapCloseRocketPackageGuide = () => {
     setIsRocketPackageGuideModalVisible(false);
-  };
-
-  const onTapClosePaymentSuccessInfoModal = () => {
-    setIsPaymentSuccessInfoModalVisible(false);
-    if (groupType === 'CMB__SCP_BSP') {
-      setIsRocketPackageGuideModalVisible(true);
-    }
   };
 
   useEffect(() => {
@@ -310,17 +293,6 @@ const ShortcutScreen = ({ route }: Props) => {
           <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
         ) : null}
       </Show>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessInfoModalVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={groupType}
-          onClose={onTapClosePaymentSuccessInfoModal}
-        />
-      </Modal>
       <Modal
         statusBarTranslucent
         transparent
@@ -581,9 +553,6 @@ const ShortcutProfilesScreen = ({
 }) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
 
   const { data: availableItems } = useFetchAvailableItems();
@@ -706,22 +675,9 @@ const ShortcutProfilesScreen = ({
       params: {
         groupType: 'SHORTCUT_PROFILE',
         isSwipeable: false,
-        onSuccess: onPaymentSuccess,
         source: 'Shortcut screen',
       },
     });
-  };
-
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    ifDidBuySomething: boolean
-  ) => {
-    if (ifDidBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
   };
 
   const onPressProfile = ({
@@ -1193,25 +1149,6 @@ const ShortcutProfilesScreen = ({
           />
         </Show>
       </View>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isInvoiceModalVisible}
-      >
-        {type === 'SHORTCUT_PROFILE' ? (
-          <ShortcutPurchaseSuccess
-            label={invoiceTitle}
-            onDismiss={() => setIsInvoiceModalVisible(false)}
-          />
-        ) : (
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        )}
-      </Modal>
     </ScreenFrame>
   );
 };

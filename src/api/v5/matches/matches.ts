@@ -6,7 +6,7 @@ import { fetcher, getHeaders } from '../../utils';
 
 import { transformSchmoozedYouData } from './utils';
 
-const PATH_PREFIX = '/v5/matches';
+const PATH_PREFIX = '/v6/matches';
 
 const getSchmoozedYouBucketedMatches = async ({
   authToken,

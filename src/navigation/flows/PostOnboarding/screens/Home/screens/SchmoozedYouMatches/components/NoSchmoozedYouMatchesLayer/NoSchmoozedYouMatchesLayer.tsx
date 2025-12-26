@@ -1,54 +1,36 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  LayoutChangeEvent,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import {
-  EditIcon,
-  PremiumIcon,
-  PrimaryButton,
-  Show,
-  StyledText,
-  VerifyIcon,
-} from '@components';
-import {
-  SYCommonEmptyProps,
-  SYEditProfileNudgeProps,
-  SYFallbackStateProps,
-  SYUpgradeNudgeProps,
-  SYVerifyProfileNudgeProps,
-  SyEmptySectionEnum,
-} from './types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PrimaryButton, Show, StyledText } from '@components';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
   useShortcutConfigInfo,
   useUserDetailsQuery,
 } from '@hooks';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import { SYFallbackStateProps, SyEmptySectionEnum } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
+import { useToPokeProfiles } from '@hooks/poke';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { PurchasableGroupTypes } from '@types';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
-import { colors } from '@foundation';
+import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import styles from './styles';
-import { useToPokeProfiles } from '@hooks/poke';
 
-const disablePressStates = new Set([
+/*const disablePressStates = new Set([
   'UNDER_REVIEW',
   'UNDER_REVIEW__FACE_NOT_MATCH',
   'UNDER_REVIEW__POSE_NOT_MATCH',
   'VERIFIED',
-]);
+]);*/
 
 const NoSchmoozedYouMatchesLayer = () => {
   const [
@@ -62,8 +44,6 @@ const NoSchmoozedYouMatchesLayer = () => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
-  const carouselRef = useRef<ICarouselInstance>(null);
-  const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
   const { data: hasPremium = false } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
@@ -91,24 +71,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
 
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    ifDidBuySomething: boolean
-  ) => {
-    if (ifDidBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
-  };
-
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
-  const isFocused = useIsFocused();
   useEffect(() => {
     if (pokeProfiles?.length && !isLoading) {
       setPokeProfilesAvailable(true);
@@ -179,39 +142,19 @@ const NoSchmoozedYouMatchesLayer = () => {
     pokeProfiles?.length,
   ]);
 
-  const imageUrl = useMemo(() => {
-    return userData?.userMedia?.[0]?.photoUrl ?? '';
-  }, [userData?.userMedia]);
-
-  const onPressVerify = (from: 'button' | 'graphic') => {
-    logActionEvent('Verify yourself', { from });
-    const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
-    const verificationState = userData?.verificationState ?? 'NA';
-    const hasVerified = userData?.hasAnySuccessfulProfileVerification;
-    const shouldBlockVerification =
-      (retryVerificationAfterTs > Date.now() &&
-        ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)) ||
-      hasVerified ||
-      ['REJECTED__POSE_NOT_MATCH', 'REJECTED__FACE_NOT_MATCH'].includes(
-        verificationState
-      );
-    if (shouldBlockVerification || disablePressStates.has(verificationState)) {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: {
-          scrollToSection: 'verify',
-        },
-      });
-    } else {
-      navigation.navigate('ProfileVerification', {
-        screen: 'VerificationTodos',
-      });
-    }
-  };
-
   const onPressSwipeMemes = () => {
     logActionEvent('Swipe memes');
     navigation.navigate('Home', { screen: 'MemeSwipe' });
+  };
+
+  const onPressBoost = () => {
+    logActionEvent('Boost profile v2 Card');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
   };
 
   const logActionEvent = (
@@ -225,101 +168,6 @@ const NoSchmoozedYouMatchesLayer = () => {
     });
   };
 
-  const onPressEditProfile = useCallback(
-    (from: 'button' | 'graphic') => {
-      logActionEvent('Edit profile', { from });
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: { incognitoStatus: false, openCompletetionModal: true },
-      });
-    },
-    [navigation]
-  );
-
-  const onPressUpgrade = useCallback(
-    (from: 'button' | 'graphic') => {
-      logActionEvent('Upgrade to premium', { from });
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: 'ALL',
-          isSwipeable: true,
-          onSuccess: onPaymentSuccess,
-          source: 'Empty Schmoozed You Tab',
-        },
-      });
-    },
-    [navigation]
-  );
-
-  const onPressShortcut = () => {
-    logActionEvent('Get Shortcut');
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: {
-        groupType: 'SHORTCUT_PROFILE',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
-        source: 'Empty Schmoozed You Tab',
-      },
-    });
-  };
-
-  const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
-    return item === 'upgrade' ? (
-      <UpgradeNudgeView onPressUpgrade={onPressUpgrade} />
-    ) : item === 'edit profile' ? (
-      <EditProfileNudgeView
-        imageUrl={imageUrl}
-        isFemale={isFemale}
-        onPressEditProfile={onPressEditProfile}
-      />
-    ) : item === 'verify yourself' ? (
-      <VerifyProfileNudgeView
-        imageUrl={imageUrl}
-        isFemale={isFemale}
-        onPressVerify={onPressVerify}
-      />
-    ) : item === 'shortcut' ? (
-      <NoShortcutCard onPressShortcut={onPressShortcut} />
-    ) : (
-      <View />
-    );
-  };
-
-  const logEmptyStateEvent = (cta_shown: string) => {
-    if (isFocused) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.SchmoozedYouScreen,
-        eventName: 'Empty state opened',
-        properties: {
-          cta_shown,
-        },
-      });
-    }
-  };
-
-  const prevIndexRef = useRef(-1);
-  const onProgressChange = (_, absoluteProgress: number) => {
-    const rawIndex = carouselRef.current?.getCurrentIndex?.();
-    if (rawIndex === undefined || nudgeCards.length === 0) return;
-    const currentIndex = rawIndex % nudgeCards.length;
-    if (
-      absoluteProgress > 0.5 &&
-      currentIndex !== undefined &&
-      currentIndex !== prevIndexRef.current
-    ) {
-      prevIndexRef.current = currentIndex;
-      setIndex(currentIndex);
-
-      if (currentIndex < nudgeCards.length) {
-        const item = nudgeCards[currentIndex];
-        if (item === 'edit profile') logEmptyStateEvent('Edit profile');
-        if (item === 'upgrade') logEmptyStateEvent('Upgrade to premium');
-        if (item === 'verify yourself') logEmptyStateEvent('Verify yourself');
-      }
-    }
-  };
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
       if (!pokeProfilesAvailable) {
@@ -403,7 +251,8 @@ const NoSchmoozedYouMatchesLayer = () => {
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-          <Animated.View style={styles.cardWrapper}>
+          <SYEmptyBoostCard onPressBoost={onPressBoost} />
+          {/* <Animated.View style={styles.cardWrapper}>
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
@@ -440,16 +289,16 @@ const NoSchmoozedYouMatchesLayer = () => {
                 ))}
               </View>
             )}
-          </Animated.View>
+          </Animated.View> */}
         </View>
       </Show>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+      {/* <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal
           title={invoiceTitle}
           type={type}
           onClose={() => setIsInvoiceModalVisible(false)}
         />
-      </Modal>
+      </Modal> */}
     </>
   );
 };
@@ -473,7 +322,7 @@ const NoProfileYetHeader = () => {
   );
 };
 
-const VerifyProfileNudgeView = ({
+/*const VerifyProfileNudgeView = ({
   isFemale,
   imageUrl,
   onPressVerify,
@@ -622,7 +471,7 @@ const NoShortcutCard = ({
       }
     />
   );
-};
+};*/
 
 const FallbackEmptyState = ({
   isFemale,
@@ -688,7 +537,7 @@ const FallbackEmptyState = ({
   );
 };
 
-const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
+/*const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
   return (
     <View style={styles.emptyCardWrap}>
       {header}
@@ -705,6 +554,6 @@ const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
       </View>
     </View>
   );
-};
+};*/
 
 export default NoSchmoozedYouMatchesLayer;

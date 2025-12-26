@@ -1,5 +1,6 @@
+import { SyMiniViewRaw } from '../../v3/matches/types';
+
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { MatchRaw } from '../../v3/matches/types';
 
 export type GetSchmoozedYouAPIPayload = {
   authToken: string;
@@ -45,7 +46,7 @@ export type SyBucketRaw = {
   name: string;
   id: number;
   remaining_count: number;
-  matches: MatchRaw[];
+  matches: SyMiniViewRaw[];
   slot_limit: number;
   slot_priority: number;
 };
@@ -56,15 +57,15 @@ export type SyMatchesResponse = {
     totalVerifiedProfiles: number;
     totalSyMatchesCount: number;
     bucketedSyMatches: SyBucket[];
-    totalCounts: {
-      totalVerifiedProfiles: number;
-      totalSyMatchesCount: number;
-      totalActiveTodayCount: number;
-      totalWithDatingIntentionsCount: number;
-      totalWithPromptsCount: number;
-      totalWithHometownCount: number;
-      totalWithReligiousBeliefCount: number;
-    };
+    // totalCounts: {
+    //   totalVerifiedProfiles: number;
+    //   totalSyMatchesCount: number;
+    //   totalActiveTodayCount: number;
+    //   totalWithDatingIntentionsCount: number;
+    //   totalWithPromptsCount: number;
+    //   totalWithHometownCount: number;
+    //   totalWithReligiousBeliefCount: number;
+    // };
     filterConfig: {
       countDisplayThreshold: number;
       filters: {

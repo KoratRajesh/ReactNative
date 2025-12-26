@@ -1,4 +1,6 @@
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -17,37 +19,35 @@ import {
   useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { MemeSwipeAction, NavigationProp } from '../../types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MemeSwipeAction, NavigationProp } from '../../types';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@tanstack/react-query';
-import Constants from 'expo-constants';
 import { AppState } from 'react-native';
-import { addScreenshotListener } from 'react-native-detector';
-import { useMemeShareSheet } from '../../providers';
+import BoostProfileWidget from '../BoostProfileWidget';
 import CardStack from '../CardStack';
+import Constants from 'expo-constants';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
+import LockedInsightsWidget from '../LockedInsightsWidget';
+import MatchWidget from '../MatchWidget';
+import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
+import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
 // import Header from './Header';
 import { Props } from './types';
 import ShortcutWidget from '../ShortcutWidget';
-import BoostProfileWidget from '../BoostProfileWidget';
-import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
-import MatchWidget from '../MatchWidget';
-import LockedInsightsWidget from '../LockedInsightsWidget';
-import { PokeHeader } from '../../../SchmoozedYouMatches/SchmoozedYouScreen';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { addScreenshotListener } from 'react-native-detector';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useCalculateSyGrid } from '../../../SchmoozedYouMatches/hooks';
+import { useMemeShareSheet } from '../../providers';
+import { useQueryClient } from '@tanstack/react-query';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -70,14 +70,16 @@ const ContentContainer = ({
   const checkedForStoragePendingMatch = useRef(false);
   const { mutateAsync } = useInitDataMutation();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const { data: pendingMatchData } = usePendingMatches({
-    select: (data) => data.pendingMatchList,
-  });
+  const { data: pendingMatchData, refetch: refetchPendingMatches } =
+    usePendingMatches({
+      select: (data) => data.pendingMatchList,
+    });
   const { processNextIntervention } = useInterventionQueue();
   const dataList = useMemo(() => {
     if (!data || !data.list) return [];
     return data.list;
   }, [data]);
+
   const queryClient = useQueryClient();
 
   const { updateMemeSwipeShortcutCount, memeSwipeCountAfterShortcut } =
@@ -272,10 +274,7 @@ const ContentContainer = ({
           eventType: EventEnum.MemeFeed,
           eventName: 'Match Condition Hit',
         });
-        queryClient.invalidateQueries({
-          exact: true,
-          queryKey: QueryKeyGenerator.PendingMatches(),
-        });
+        refetchPendingMatches();
       }
 
       MemeSwipeCountManager.increment();
