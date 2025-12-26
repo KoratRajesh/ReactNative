@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   freePoke: {
     bottom: 0,
     position: 'absolute',
-    right: -1,
+    right: 0,
     top: 0,
     width: 122,
   },
@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
   },
   gradientBg: StyleSheet.absoluteFillObject,
   info: { color: colors.typography.onyx },
+  info1: { color: colors.typography.vampireBlack },
   insideWrap: {
     paddingRight: 130,
   },

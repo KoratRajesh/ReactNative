@@ -6,16 +6,20 @@ import { useFetchReferralCard } from '@hooks';
 
 const InviteRewardCard = () => {
   const { data } = useFetchReferralCard();
+  const title = data?.bottomSheetTitle ?? '';
+  const isEligible = data?.isEligible ?? false;
 
   return (
     <View style={styles.wrapper}>
       <FastImage
         resizeMode="contain"
         source={{ uri: data?.bottomSheetGift }}
-        style={styles.icon}
+        style={isEligible ? styles.icon1 : styles.icon2}
       />
       <View style={styles.textWrapper}>
-        <StyledText variant="h4">{data?.bottomSheetTitle ?? ''}</StyledText>
+        {title.length > 0 ? (
+          <StyledText variant="h4">{title}</StyledText>
+        ) : null}
         <StyledText style={styles.infoText} variant="b2-m">
           {data?.bottomSheetSubtitle ?? ''}
         </StyledText>

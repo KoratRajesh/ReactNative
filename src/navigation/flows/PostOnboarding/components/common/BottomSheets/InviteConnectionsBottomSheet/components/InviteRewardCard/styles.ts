@@ -4,9 +4,13 @@ import { Dimensions, StyleSheet } from 'react-native';
 const screenWidth = Dimensions.get('window').width;
 
 const styles = StyleSheet.create({
-  icon: {
-    aspectRatio: 1,
+  icon1: {
+    height: 60,
     width: 64,
+  },
+  icon2: {
+    height: 60,
+    width: 55,
   },
   infoText: {
     color: colors.typography.onyx,
@@ -22,8 +26,8 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: 16,
     borderWidth: 1.2,
-    gap: 8,
-    padding: 8,
+    gap: 16,
+    padding: 12,
     width: screenWidth - dimensions[5],
   },
 });

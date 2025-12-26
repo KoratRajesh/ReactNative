@@ -69,7 +69,10 @@ const ReferEarnView = () => {
             <StyledText variant="h4">{title}</StyledText>
           ) : null}
           {subtitle.length > 0 ? (
-            <StyledText style={styles.info} variant="b2-m">
+            <StyledText
+              style={isEligible ? styles.info : styles.info1}
+              variant="b2-m"
+            >
               {subtitle}
             </StyledText>
           ) : null}
@@ -78,7 +81,7 @@ const ReferEarnView = () => {
       {data?.giftImageUrl ? (
         <FastImage
           key={data.giftImageUrl}
-          resizeMode="contain"
+          resizeMode="cover"
           style={styles.freePoke}
           source={{
             priority: FastImage.priority.high,
