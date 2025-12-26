@@ -1,4 +1,3 @@
-import { fetcher, getHeaders } from '../../utils';
 import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
@@ -18,15 +17,17 @@ import type {
   ReactToMatchAPIResponse,
   UpdateSyFiltersPayload,
 } from './types';
+import { MatchProfile, MatchRaw, SyMiniViewRaw } from '@api/v3/matches/types';
 import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
+import { fetcher, getHeaders } from '../../utils';
 
-import { MatchRaw } from '@api/v3/matches/types';
-import { transformSingleMatch } from '@api/v3/matches/utils';
 import { transformAvailableItemsData } from '../products/utils';
+import { transformSingleMatch } from '@api/v3/matches/utils';
+import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -150,15 +151,15 @@ const updateSyFilters = async ({
 const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
   const response = await fetcher<{
     data: {
-      sy_matches: MatchRaw[];
+      sy_matches: SyMiniViewRaw[];
       search_id: string;
     };
-  }>(`${PATH_PREFIX}/schmoozed-you/nls?query_text=${searchTerm}`, {
+  }>(`/v2/matches/schmoozed-you/nls?query_text=${searchTerm}`, {
     method: 'GET',
   });
   return {
     sy_matches: response.data.sy_matches.map((match) =>
-      transformSingleMatch(match)
+      transformSyMiniView(match)
     ),
     search_id: response.data.search_id,
   };
@@ -248,6 +249,20 @@ const getUndoProfiles = async ({
   };
 };
 
+const getFullViewForUserIds = async (
+  userIds: number[]
+): Promise<MatchProfile[]> => {
+  const queryString = userIds.map((userId) => `user_id=${userId}`).join('&');
+  const response = await fetcher<{
+    data: {
+      sy_matches: MatchRaw[];
+    };
+  }>(`${PATH_PREFIX}/schmoozed-you/full-view?${queryString}`, {
+    method: 'GET',
+  });
+  return response.data.sy_matches.map((match) => transformSingleMatch(match));
+};
+
 export {
   getUndoProfiles,
   boostProfile,
@@ -262,4 +277,5 @@ export {
   reactToMatch,
   sendMatchFeedback,
   updateSyFilters,
+  getFullViewForUserIds,
 };

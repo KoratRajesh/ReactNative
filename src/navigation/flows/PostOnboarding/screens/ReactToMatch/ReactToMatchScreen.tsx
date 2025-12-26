@@ -1,6 +1,15 @@
 import * as Haptics from 'expo-haptics';
 
 import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  View,
+  Modal,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -9,6 +18,12 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
+import { Header, MatchSuccessModal } from './components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
@@ -16,17 +31,14 @@ import {
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
+  useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useReactToMatchMutation,
   useUndoProfileQuery,
+  useSchmoozedYouDataHandler,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   UgcProfileSheet,
   VerifiedBottomSheet,
@@ -40,34 +52,24 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Modal,
-  View,
-} from 'react-native';
-import { Header, MatchSuccessModal } from './components';
-
-import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
 import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
-import { ReportProfileSheets } from '@navigation/flows/Common';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchReaction } from '@types';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
 import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
-import { useQueryClient } from '@providers';
-import { useFocusEffect } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { MatchReaction } from '@types';
+import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ReportProfileSheets } from '@navigation/flows/Common';
 import Toast from 'react-native-toast-message';
-import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { colors } from '@foundation';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import styles from './styles';
-import type { Props } from './types';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { useFocusEffect } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
@@ -82,8 +84,15 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch, item: currentMatch, from = '' } = route.params;
+  const { indexOfMatch, from = '' } = route.params;
   const isFromShortcut = from === 'shortcut';
+  let { item: currentMatch } = route.params;
+  const { data: fullViewData } = useGetProfileFullData();
+  const { getDataForUserIds } = useSchmoozedYouDataHandler();
+
+  const userId = currentMatch?.otherUserProfile?.userId;
+  currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
+
   const isFromAiSearch = from === 'aiSearch';
   const isFromUndo = from === 'undo';
   const ugcRef = useRef<BottomSheetRef>(null);
@@ -195,7 +204,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     if (actionRef.current === 'snooze') {
       const nextMatch = calculateNextMatch(
         indexOfMatch,
-        currentMatch.otherUserProfile.userId
+        currentMatch?.otherUserProfile?.userId
       );
 
       if (!nextMatch || isFromUndo) {
@@ -217,7 +226,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     isFromUndo,
     calculateNextMatch,
     indexOfMatch,
-    currentMatch.otherUserProfile.userId,
+    currentMatch?.otherUserProfile?.userId,
     navigation,
     navigateToPrevScreen,
   ]);
@@ -666,6 +675,39 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   };
+
+  // Force refetch if currentMatch is null after 30 seconds
+  useEffect(() => {
+    if (currentMatch) return;
+
+    const timeoutId = setTimeout(async () => {
+      // Check again if currentMatch is still null after 30 seconds
+      if (!currentMatch) {
+        getDataForUserIds([userId ?? -1]);
+      }
+    }, 5000); // 30 seconds
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [currentMatch, getDataForUserIds, userId]);
+
+  if (!currentMatch) {
+    return (
+      <ScreenFrame>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.common.transparent,
+          }}
+        >
+          <ActivityIndicator color={colors.common.black} size="large" />
+        </View>
+      </ScreenFrame>
+    );
+  }
 
   return (
     <BottomSheetProvider>

@@ -711,7 +711,7 @@ const FallbackEmptyState = ({
     if (!schmoozedYouList) return [];
     return schmoozedYouList?.bucketedSyMatches?.flatMap((bucket) =>
       bucket?.matches?.map((match) => {
-        return match?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
+        return match?.otherUserProfile?.profilePhotoUrl ?? '';
       })
     );
   }, [schmoozedYouList]);
