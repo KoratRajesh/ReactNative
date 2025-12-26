@@ -56,6 +56,7 @@ import {
   SchmoozedYouMatchesV2QueryData,
   useFetchInitData,
   useFetchSyBucketData,
+  useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useSchmoozedYouCache,
@@ -112,6 +113,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const { toggleFilter } = useFetchSyBucketData();
   const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const { data: fullViewData } = useGetProfileFullData();
+
+  console.log('fullViewData', fullViewData);
   const isTapExploreNow = useRef(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
@@ -446,10 +450,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             : item.matchUserActions.pokeNote
             ? 'poked'
             : undefined,
-          prompt_count: item.otherUserProfile.bioPromptResponses.length,
-          photo_count: item.otherUserProfile.userMedia.length,
-          profile_completition:
-            item.otherUserProfile.profileCompletionPercentage,
+          // prompt_count: item.otherUserProfile.bioPromptResponses.length,
+          // photo_count: item.otherUserProfile.userMedia.length,
+          // profile_completition:
+          //   item.otherUserProfile.profileCompletionPercentage,
           filter: mixpanelKey,
 
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
@@ -466,11 +470,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const hasCrushMatches = useMemo(() => {
-    if (!syGrid) return false;
-    return syGrid.some((section) =>
-      section.data.some((match) => !!match.inviteYourCrushDetails)
-    );
-  }, [syGrid]);
+    return false;
+  }, []);
 
   const renderSection = useCallback(
     ({ section, index }) => {

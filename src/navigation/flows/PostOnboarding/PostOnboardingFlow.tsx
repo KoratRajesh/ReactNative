@@ -680,7 +680,7 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
-  const { data: pendingMatchData } = usePendingMatches();
+  const { data: pendingMatchData } = usePendingMatches({});
   const memeExaustCardInsertedRef = useRef<boolean>(false);
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({

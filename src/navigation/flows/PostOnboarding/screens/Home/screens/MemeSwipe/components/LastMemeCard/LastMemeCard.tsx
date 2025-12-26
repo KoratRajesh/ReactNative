@@ -3,7 +3,12 @@ import { PrimaryButton, StyledText, UnlockIcon } from '@components';
 import { View } from 'react-native';
 import type { NavigationProp, Props } from './types';
 import { PurchasableGroupTypes } from '@types';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useDailyLimitExhaustedMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useEffect, useMemo } from 'react';
 import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
@@ -61,7 +66,12 @@ const genderMap = {
   'Non-Binary': 'two-x-nb',
 };
 
-const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
+const LastMemeCard = ({
+  variant,
+  isFirstCard,
+  exhaustionLimit,
+  bucket_name,
+}: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
@@ -74,6 +84,7 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
     return assets[genderMap[gender]];
   }, [assets, gender]);
   const queryClient = useQueryClient();
+  const { mutateAsync: memeExhaust } = useDailyLimitExhaustedMutation({});
 
   const userType = remoteConfig().getString('meme_exhaustion_variation') || 'A';
   const exhaustionEnoughProfiles =
@@ -135,6 +146,7 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
     );
     const isNewDay = todayDate !== eventDate;
     if (isNewDay) {
+      memeExhaust({ bucket_name });
       primitiveStorage.set(
         MetaInfoStorageKeys.MemesExhaustedEventDate,
         todayDate
@@ -149,7 +161,14 @@ const LastMemeCard = ({ variant, isFirstCard, exhaustionLimit }: Props) => {
         },
       });
     }
-  }, [buttonTitle, exhaustionEnoughProfiles, exhaustionLimit, isFirstCard]);
+  }, [
+    bucket_name,
+    buttonTitle,
+    exhaustionEnoughProfiles,
+    exhaustionLimit,
+    isFirstCard,
+    memeExhaust,
+  ]);
 
   return (
     <CardFrame extraStyles={{ borderWidth: 0 }}>

@@ -3,16 +3,18 @@ import {
   useFetchInitData,
   useReactedMatchesCache,
   useSchmoozedYouCache,
+  useSchmoozedYouDataHandler,
   useSchmoozedYouMatchesV2,
   useViewProfileMutation,
 } from '@hooks';
 import { useCallback, useMemo, useState } from 'react';
 
-import { MatchProfile } from '@api/v3/matches/types';
 import { MatchReaction } from '@types';
 import { QueryKeyGenerator } from '@utils';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
 import { getGridMatches } from '../../utils';
 import { useQueryClient } from '@providers';
+
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -24,6 +26,7 @@ const hasMatchId = (
 const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
   const { data: initData } = useFetchInitData({});
+  const { getDataForUserIds } = useSchmoozedYouDataHandler();
   const schmoozedYouConfig = initData?.schmoozedYouConfig;
   const queryClient = useQueryClient();
 
@@ -59,7 +62,7 @@ const useCalculateSyGrid = () => {
     if (!data) return { result: [], lockedMatches: [] };
 
     const uniqueMatches = new Set();
-    const result: MatchProfile[] = [];
+    const result: SyMiniViewProfile[] = [];
 
     const { data: topMatches, totalMatchesCount } = getGridMatches(
       data.bucketedSyMatches,
@@ -83,7 +86,7 @@ const useCalculateSyGrid = () => {
       }
     });
 
-    const lockedMatches: MatchProfile[] = [];
+    const lockedMatches: SyMiniViewProfile[] = [];
 
     const gridSet = new Set(result.map((item) => item.otherUserProfile.userId));
     for (const item of data.bucketedSyMatches.flatMap((item) => item.matches)) {
@@ -99,11 +102,11 @@ const useCalculateSyGrid = () => {
   }, [MATCHES_PER_PAGE, data, reactedMatchesCache]);
 
   const dataToRender = useMemo(() => {
-    const compliments: MatchProfile[] = [];
-    const superliked: MatchProfile[] = [];
-    const poke: MatchProfile[] = [];
-    const others: MatchProfile[] = [];
-    const lockedMatches: MatchProfile[] = [];
+    const compliments: SyMiniViewProfile[] = [];
+    const superliked: SyMiniViewProfile[] = [];
+    const poke: SyMiniViewProfile[] = [];
+    const others: SyMiniViewProfile[] = [];
+    const lockedMatches: SyMiniViewProfile[] = [];
     // Classify the matchList into categories
     matchList.result.forEach((item) => {
       const isPokeMatch = !!item.matchUserActions.pokeNote;
@@ -172,10 +175,10 @@ const useCalculateSyGrid = () => {
 
   const calculateGrid = useCallback(() => {
     // Recreate the compliments, poke, and others arrays based on dataToRender
-    const compliments: MatchProfile[] = [];
-    const poke: MatchProfile[] = [];
-    const others: MatchProfile[] = [];
-    const lockedMatches: MatchProfile[] = [];
+    const compliments: SyMiniViewProfile[] = [];
+    const poke: SyMiniViewProfile[] = [];
+    const others: SyMiniViewProfile[] = [];
+    const lockedMatches: SyMiniViewProfile[] = [];
 
     dataToRender.unlockedMatches.forEach((item) => {
       if (item.matchUserActions.compliments.length > 0) {
@@ -191,7 +194,7 @@ const useCalculateSyGrid = () => {
 
     const results: {
       title: string;
-      data: MatchProfile[];
+      data: SyMiniViewProfile[];
       startIndex: number;
     }[] = [];
     let startIndex = 0;
@@ -278,7 +281,7 @@ const useCalculateSyGrid = () => {
   );
 
   const calculateNextMatch = useCallback(
-    (initialIndex: number, itemId: number): MatchProfile | null => {
+    (initialIndex: number, itemId: number): SyMiniViewProfile | null => {
       if (!syCacheData?.currentSyGrid || !data?.bucketedSyMatches) {
         return null;
       }
@@ -321,6 +324,12 @@ const useCalculateSyGrid = () => {
       dataToRender.unlockedMatches.length,
       syCacheData,
     ]
+  );
+
+  getDataForUserIds(
+    sections.flatMap((section) =>
+      section.data.map((item) => item.otherUserProfile.userId)
+    )
   );
 
   return {

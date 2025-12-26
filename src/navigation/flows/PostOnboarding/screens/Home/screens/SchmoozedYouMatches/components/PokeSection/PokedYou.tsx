@@ -1,18 +1,19 @@
-import FastImage from '@d11/react-native-fast-image';
-import {
-  View,
-  ScrollView,
-  ImageBackground,
-  TouchableOpacity,
-  Pressable,
-} from 'react-native';
-import { styles, gradientColors, gradientProps } from './styles';
-import { colors, dimensions } from '@foundation';
 import { ArrowIcon, Show, StyledText } from '@components';
-import React from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { MatchProfile, SyMiniViewProfile } from '@api/v3/matches/types';
+import { colors, dimensions } from '@foundation';
+import { gradientColors, gradientProps, styles } from './styles';
+
 import { BlurView } from 'expo-blur';
-import { MatchProfile } from '@api/v3/matches/types';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
 import { getAge } from '@utils';
 
 const PokedYou = ({
@@ -20,7 +21,7 @@ const PokedYou = ({
   seeAllPokedYou,
   navigateToMatchScreen,
 }: {
-  data: MatchProfile[];
+  data: SyMiniViewProfile[];
   seeAllPokedYou: () => void;
   navigateToMatchScreen: (index: number, item?: MatchProfile) => void;
 }) => {
@@ -73,7 +74,7 @@ const PokedYou = ({
                   imageStyle={styles.pokedYouImageStyle}
                   style={styles.pokedYouImageBackground}
                   source={{
-                    uri: item.otherUserProfile.userMedia?.[0]?.photoUrl,
+                    uri: item.otherUserProfile.profilePhotoUrl,
                   }}
                 >
                   <Show fallback={null} when={shouldRenderBlurView}>

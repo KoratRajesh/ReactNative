@@ -14,4 +14,5 @@ export type NavigationProp = Navigation['navigation'];
 export interface Props {
   isFirstCard: boolean;
   exhaustionLimit?: number;
+  bucket_name: string;
 }

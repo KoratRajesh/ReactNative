@@ -37,13 +37,11 @@ const MatchItem = ({
     ? item.matchUserActions.compliments[0].message
     : item.matchUserActions.pokeNote || ''; //ui of poke is same as complement so using the same variable
   const isVerified = item.otherUserProfile.isProfileVerified;
-  const isCrushMatch = !!item.inviteYourCrushDetails;
 
-  const hasUserAction =
-    (isSuperliked || isComplimented || isCrushMatch || isPoke) && !isLocked;
+  const hasUserAction = (isSuperliked || isComplimented || isPoke) && !isLocked;
 
   const imageSource: FastImageProps['source'] = useMemo(() => {
-    return { uri: item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '' };
+    return { uri: item?.otherUserProfile?.profilePhotoUrl ?? '' };
   }, [item]);
 
   const animatedStyles = useAnimatedStyle(
@@ -105,7 +103,7 @@ const MatchItem = ({
             fallback={
               <BlurredPhoto
                 hasUserAction={hasUserAction}
-                url={item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? ''}
+                url={item?.otherUserProfile?.profilePhotoUrl ?? ''}
               />
             }
           >
