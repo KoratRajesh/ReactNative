@@ -1125,7 +1125,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         QueryKeyGenerator.UndoSnoozeProfiles(),
         (oldData: UndoProfileQueryData | undefined) => {
           const profile = action === 'snooze' ? localMatchData : undefined;
-          if (shortcutProfile) {
+          if (route.params.undoFrom === 'shortcut') {
             return { ...oldData, shortcut: profile };
           } else {
             return { ...oldData, pendingMatch: profile };
@@ -1133,7 +1133,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       );
     },
-    [localMatchData, queryClient, shortcutProfile]
+    [localMatchData, queryClient, route.params.undoFrom]
   );
 
   const onPressSendCompliment = useCallback(() => {
