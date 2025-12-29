@@ -399,6 +399,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             ? 'SHORTCUT'
             : 'SCHMOOZED_YOU',
           status: type,
+          extendedFeature: isFromUndo ? 1 : undefined,
           userActions: { isSuperliked: type === 'superlike' },
           screenTimeMs: timeSpent,
         },
@@ -416,6 +417,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       queryClient,
       setMatchFeedbackNudge,
       totalBackgroundTime,
+      isFromUndo,
     ]
   );
   const { data: availableItems } = useFetchAvailableItems();
@@ -709,6 +711,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }
   }, [findShortcutProfileIndex, isFromShortcut]);
 
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+
   const onPressClose = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -727,10 +733,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-
-  const undoInfo = useUndoProfileQuery({});
-  const undoProfile = undoInfo?.schmoozedYou;
-  const undoVariant = undoInfo?.userVariant;
 
   const onPressUndoSnooze = () => {
     if (undoProfile) {

@@ -706,8 +706,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       complimentBuyDropOffNudgeMeta: {
         nudgeShown: compData?.meta?.nudgeShown ?? false,
       },
-
-      screenType: userProfile !== undefined ? 'SHORTCUT' : 'PENDING_MATCH',
+      extendedFeature: undoProfile ? 1 : undefined,
+      screenType:
+        userProfile !== undefined || undoFrom === 'shortcut'
+          ? 'SHORTCUT'
+          : 'PENDING_MATCH',
       screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',

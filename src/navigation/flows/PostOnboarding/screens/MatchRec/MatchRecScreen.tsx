@@ -1447,7 +1447,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             matchReaction: type,
             screenType:
               route.params.type === 'pending'
-                ? shortcutProfile
+                ? shortcutProfile || route.params.undoFrom === 'shortcut'
                   ? 'SHORTCUT'
                   : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
