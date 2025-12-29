@@ -1073,7 +1073,6 @@ const ShortcutProfilesScreen = ({
         // undoVariant: ''
       },
     });
-    const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
     if (undoProfile) {
       if (undoVariant === 'B' && totalUndosLeft < 1) {
         navigation.navigate('Monetization', {
@@ -1086,6 +1085,7 @@ const ShortcutProfilesScreen = ({
         });
         return;
       }
+      const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
       if (isSchmooze) {
         navigation.navigate('ReactToMatch', {
           from: 'undo_snooze',
@@ -1093,11 +1093,12 @@ const ShortcutProfilesScreen = ({
           indexOfMatch: 0,
         });
       } else {
-        navigation.navigate('UndoMatch', {
+        navigation.navigate('MatchSuggestion', {
           type: 'pending',
           parent: 'meme-swipe',
           undoFrom: 'shortcut',
           undoProfile: undoProfile,
+          animation: 'slide_from_left',
         });
       }
     } else {

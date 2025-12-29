@@ -34,6 +34,7 @@ export interface Props {
   isUndoProfile?: boolean;
   onClosePress?: () => void;
   onPressPopularTag?: () => void;
+  undoFrom?: 'shortcut' | 'meme-swipe';
 }
 
 export type PendingMatchRef = {

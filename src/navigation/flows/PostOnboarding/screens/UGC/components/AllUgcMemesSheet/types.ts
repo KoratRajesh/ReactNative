@@ -12,4 +12,5 @@ export type Props = {
   profileID?: number;
   userProfile?: MatchProfile;
   undoProfile?: MatchProfile;
+  undoFrom?: 'shortcut' | 'meme-swipe';
 };

@@ -93,6 +93,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onPressPopularTag,
       isUndoProfile,
       onClosePress,
+      undoFrom,
     },
     ref
   ) => {
@@ -371,6 +372,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             : forShortcut
             ? 'Shortcut Profile'
             : 'U1 Profile',
+          undoFrom: undoFrom,
         });
       }
     };
@@ -638,6 +640,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             snoozeMatch={() => snoozeMatch(false)}
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
+            undoFrom={undoFrom}
             variant={variant}
             onClosePress={onClosePress}
             onPressCompliment={onPressCompliment}

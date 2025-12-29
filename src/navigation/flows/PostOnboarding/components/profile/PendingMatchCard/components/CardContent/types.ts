@@ -28,4 +28,5 @@ export interface Props {
   onPressPopularTag?: () => void;
   onClosePress?: () => void;
   forUndo?: boolean;
+  undoFrom?: 'shortcut' | 'meme-swipe';
 }

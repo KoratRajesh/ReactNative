@@ -20,6 +20,7 @@ interface BaseAPIResponse {
 }
 
 interface ReactToMatchData {
+  extendedFeature?: number;
   status: MatchReaction;
   screenType:
     | 'SCHMOOZED_YOU'

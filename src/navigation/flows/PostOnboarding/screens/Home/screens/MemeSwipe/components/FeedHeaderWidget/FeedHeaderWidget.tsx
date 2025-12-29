@@ -153,7 +153,7 @@ const FeedHeaderWidget = ({
   const triggerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const undoInfo = useUndoProfileQuery({});
   const undoProfile = undoInfo?.pendingMatch;
-  const undoVariant = undoInfo?.userVariant;
+  const undoVariant = undoInfo?.userVariant ?? 'A';
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
 
   const onPressUndo = useCallback(() => {
@@ -164,12 +164,12 @@ const FeedHeaderWidget = ({
           params: {
             groupType: 'UNDO_SNOOZE',
             isSwipeable: false,
-            source: 'Schmoozed You Screen',
+            source: 'Meme Card',
           },
         });
         return;
       }
-      navigation.navigate('UndoMatchRec', {
+      navigation.navigate('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
         undoFrom: 'meme-swipe',
@@ -371,6 +371,8 @@ const FeedHeaderWidget = ({
             name={undoProfile?.otherUserProfile?.firstName ?? ''}
             showUndoWidget={false}
             style={styles.undoWidget}
+            undos={totalUndosLeft}
+            variant={undoVariant}
             photoUrl={
               undoProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
             }
@@ -384,6 +386,8 @@ const FeedHeaderWidget = ({
             showUndoWidget
             isShowFullWidget={!isAnyWidgetVisible}
             name={undoProfile?.otherUserProfile?.firstName ?? ''}
+            undos={totalUndosLeft}
+            variant={undoVariant}
             photoUrl={
               undoProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
             }

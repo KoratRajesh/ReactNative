@@ -27,6 +27,7 @@ const AllUgcMemesSheet = ({
   profileID,
   userProfile,
   undoProfile,
+  undoFrom,
 }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -83,10 +84,12 @@ const AllUgcMemesSheet = ({
             : userProfile
             ? 'Shortcut Profile'
             : 'U1 Profile',
+          undoFrom: undoFrom,
         });
       }
     },
     [
+      undoFrom,
       undoProfile,
       backgroundTime,
       flow,

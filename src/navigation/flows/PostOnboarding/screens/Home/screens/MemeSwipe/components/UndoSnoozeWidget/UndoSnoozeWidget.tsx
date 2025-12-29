@@ -5,7 +5,8 @@ import { HighlightedText, StyledText, UndoIcon } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UndoSnoozeWidget = ({
   name,
@@ -14,24 +15,41 @@ const UndoSnoozeWidget = ({
   style,
   isShowFullWidget,
   onPressUndo,
+  undos,
+  variant,
 }: Props) => {
   const nudgeAppearedEventRef = useRef(false);
+  const callEvent = useCallback(
+    ({ forClick }: { forClick: boolean }) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeScreen,
+        eventName: forClick
+          ? 'Undo Snooze Nudge Clicked'
+          : 'Undo Snooze Nudge Appeared',
+        properties: {
+          undo_balance: undos,
+          screen_ab_exp_variant: variant,
+        },
+      });
+    },
+    [undos, variant]
+  );
+
+  const handleUndoClick = () => {
+    callEvent({ forClick: true });
+    onPressUndo();
+  };
+
   useEffect(() => {
     if (!nudgeAppearedEventRef.current) {
       nudgeAppearedEventRef.current = true;
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MemeScreen,
-      //   eventName: 'Undo Snooze Nudge Appeared',
-      //   properties: {
-      //     undo_balance: 0,
-      //   },
-      // });
+      callEvent({ forClick: false });
     }
-  }, [isShowFullWidget]);
+  }, [callEvent]);
 
   if (isShowFullWidget)
     return (
-      <Pressable style={styles.undoFullWidth} onPress={onPressUndo}>
+      <Pressable style={styles.undoFullWidth} onPress={handleUndoClick}>
         <View style={styles.undoTitleWrap}>
           <StyledText style={styles.undoTitle} variant="b2-m">
             🩵 Undo Snooze?
@@ -65,7 +83,7 @@ const UndoSnoozeWidget = ({
 
   if (showUndoWidget)
     return (
-      <Pressable style={styles.undoWidget} onPress={onPressUndo}>
+      <Pressable style={styles.undoWidget} onPress={handleUndoClick}>
         <LinearGradient
           colors={['#0E5E91', '#0D3B5C']}
           style={styles.bgGradient}
@@ -81,7 +99,7 @@ const UndoSnoozeWidget = ({
     );
 
   return (
-    <Pressable style={[styles.wrapper, style]} onPress={onPressUndo}>
+    <Pressable style={[styles.wrapper, style]} onPress={handleUndoClick}>
       <LinearGradient
         colors={['#0E5E91', '#0D3B5C']}
         style={styles.bgGradient}

@@ -737,6 +737,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   };
 
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const undoFrom = route.params.undoFrom ?? 'meme-swipe';
   const onPressCompliment = useCallback(
     (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -746,7 +747,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           params: {
             groupType: 'UNDO_SNOOZE',
             isSwipeable: false,
-            source: 'Schmoozed You Screen',
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
           },
         });
         return;
@@ -762,7 +763,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         message: message.replaceAll('\n', ' '),
       });
     },
-    [localComplimentData, navigation, reactToMatch, totalUndosLeft, undoProfile]
+    [
+      localComplimentData,
+      navigation,
+      reactToMatch,
+      totalUndosLeft,
+      undoFrom,
+      undoProfile,
+    ]
   );
 
   useEffect(() => {

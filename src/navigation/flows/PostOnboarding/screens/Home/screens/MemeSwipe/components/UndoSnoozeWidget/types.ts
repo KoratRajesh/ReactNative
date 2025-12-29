@@ -7,4 +7,6 @@ export interface Props {
   style?: StyleProp<ViewStyle>;
   isShowFullWidget: boolean;
   onPressUndo: () => void;
+  undos: number;
+  variant: string;
 }

@@ -68,8 +68,6 @@ const PostOnboardingFlowRoutes = [
   'MatchSuccess',
   'MatchSuggestion',
   'ShortcutMatch',
-  'UndoMatch',
-  'UndoMatchRec',
   'PokeProfile',
   'Shared',
   'UserProfile',
@@ -125,6 +123,7 @@ type PostOnboardingFlowStackParamList = {
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -175,30 +174,9 @@ type PostOnboardingFlowStackParamList = {
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
     undoFrom?: 'shortcut' | 'meme-swipe';
+    animation?: 'slide_from_bottom' | 'slide_from_left';
   };
   ShortcutMatch: {
-    type: 'pending' | 'schmooze';
-    parent: 'meme-swipe' | 'match-fue';
-    exhaustionProfileId?: number;
-    onPressSnooze?: () => void;
-    userProfile?: MatchProfile;
-    showPopularModal?: boolean;
-    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
-    undoProfile?: MatchProfile;
-    undoFrom?: 'shortcut' | 'meme-swipe';
-  };
-  UndoMatch: {
-    type: 'pending' | 'schmooze';
-    parent: 'meme-swipe' | 'match-fue';
-    exhaustionProfileId?: number;
-    onPressSnooze?: () => void;
-    userProfile?: MatchProfile;
-    showPopularModal?: boolean;
-    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
-    undoProfile?: MatchProfile;
-    undoFrom?: 'shortcut' | 'meme-swipe';
-  };
-  UndoMatchRec: {
     type: 'pending' | 'schmooze';
     parent: 'meme-swipe' | 'match-fue';
     exhaustionProfileId?: number;
@@ -306,6 +284,7 @@ type PostOnboardingFlowStackParamList = {
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
     sourceName?: PurchaseFlowSourceName;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

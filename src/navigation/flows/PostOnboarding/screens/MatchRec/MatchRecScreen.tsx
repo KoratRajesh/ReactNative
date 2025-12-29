@@ -1426,6 +1426,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 ? { boostNudgeFlag: true }
                 : undefined,
             status: type,
+            extendedFeature: undoProfile ? 1 : undefined,
             userActions: { isSuperliked: type === 'superlike' },
             nudge_to_verify_meta: shouldNudgeToVerify
               ? {
@@ -1510,11 +1511,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             undoProfile: undoProfile,
             fromAICompliment: false,
             sourceName,
+            undoFrom: route.params.undoFrom,
           });
         }, 100);
       }
     },
     [
+      route.params.undoFrom,
       undoProfile,
       config,
       localMatchData,
@@ -1568,9 +1571,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         fromAICompliment: false,
         sourceName:
           shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+        undoFrom: route.params.undoFrom,
       });
     }
   }, [
+    route.params.undoFrom,
     undoProfile,
     navigation,
     nudgePrompted,
@@ -1833,6 +1838,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       fromAICompliment: true,
       sourceName:
         shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+      undoFrom: route.params.undoFrom,
     });
   };
 
@@ -1888,12 +1894,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           fromAICompliment: false,
           sourceName:
             shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+          undoFrom: route.params.undoFrom,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
   }, [
+    route.params.undoFrom,
     undoProfile,
     complimentCount,
     localComplimentMeta?.complimentSection,
@@ -2103,6 +2111,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             undoProfile: undoProfile,
             fromAICompliment: true,
             sourceName: 'Shortcut Profile',
+            undoFrom: route.params.undoFrom,
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2116,6 +2125,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [
+    route.params.undoFrom,
     undoProfile,
     localMatchData,
     markNudgeShown,
@@ -2310,10 +2320,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         openUndoPurchase();
         return;
       }
-      navigation.replace('UndoMatch', {
+      navigation.replace('MatchSuggestion', {
         type: 'pending',
         parent: 'meme-swipe',
         undoProfile: latestUndoProfile,
+        animation: 'slide_from_left',
       });
     } else {
       setIsUndoInfoModalVisible(true);
@@ -2366,6 +2377,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               profileNudgePrompted={nudgePrompted}
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
+              undoFrom={route.params.undoFrom}
               variant="green"
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState

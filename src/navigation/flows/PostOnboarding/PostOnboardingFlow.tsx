@@ -310,24 +310,6 @@ const screenConfig = [
     },
   },
   {
-    name: 'UndoMatch',
-    component: SuggestionScreen,
-    options: {
-      animation: 'slide_from_left',
-      animationDuration: 300,
-      gestureEnabled: false,
-    },
-  },
-  {
-    name: 'UndoMatchRec',
-    component: SuggestionScreen,
-    options: {
-      animation: 'slide_from_bottom',
-      animationDuration: 300,
-      gestureEnabled: false,
-    },
-  },
-  {
     name: 'ShortcutMatch',
     component: SuggestionScreen,
     options: {
@@ -3856,7 +3838,13 @@ const PostOnboardingFlow = () => {
           key={name}
           component={component}
           name={name}
-          options={options}
+          options={({ route }) => {
+            if (route.name !== 'MatchSuggestion') return options;
+            return {
+              ...options,
+              animation: route.params?.animation ?? 'slide_from_bottom',
+            };
+          }}
         />
       )),
     []

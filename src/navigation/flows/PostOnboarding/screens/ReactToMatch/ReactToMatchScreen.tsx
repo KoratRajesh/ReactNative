@@ -72,6 +72,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
@@ -208,6 +209,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         }, 1000);
       }
     },
+    onError: () => {
+      onSetUndoProfile();
+    },
   });
 
   const checkSchmoozeNudge = useCallback(
@@ -338,6 +342,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     };
   }, [totalBackgroundTime]);
 
+  const onSetUndoProfile = useCallback(
+    (action?: MatchReaction) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.UndoSnoozeProfiles(),
+        (oldData: UndoProfileQueryData | undefined) => {
+          const profile = action === 'snooze' ? currentMatch : undefined;
+          return { ...oldData, schmoozedYou: profile };
+        }
+      );
+    },
+    [currentMatch, queryClient]
+  );
+
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
       const rawTimeSpent =
@@ -370,6 +387,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         userId: currentMatch?.otherUserProfile.userId ?? -1,
         itsSchmooze: type !== 'snooze',
       });
+      onSetUndoProfile(type);
       mutate({
         matchId: currentMatch?.otherUserProfile.userId ?? -1,
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
@@ -394,6 +412,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       isFromAiSearch,
       isFromShortcut,
       mutate,
+      onSetUndoProfile,
       queryClient,
       setMatchFeedbackNudge,
       totalBackgroundTime,
@@ -402,23 +421,27 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
 
+  const openUndoPurchase = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'UNDO_SNOOZE',
+        isSwipeable: false,
+        source: 'Schmoozed You Screen',
+      },
+    });
+  }, [navigation]);
+
   const onActionPress = useCallback(
     async (type: MatchReaction) => {
       if (isFromUndo && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Schmoozed You Screen',
-          },
-        });
+        openUndoPurchase();
         return;
       }
       shouldShowModal.current = false;
       await fireReactMutation(type);
     },
-    [fireReactMutation, isFromUndo, navigation, totalUndosLeft]
+    [fireReactMutation, isFromUndo, openUndoPurchase, totalUndosLeft]
   );
 
   const openVerifiedSheet = () => {
@@ -489,7 +512,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         e.preventDefault();
         openTimesVisitModal();
       } else {
-        console.log('=====>>>>');
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchesTab,
           eventName: 'Back Button',
@@ -703,14 +725,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onPressUndoSnooze = () => {
     if (undoProfile) {
       if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Schmoozed You Screen',
-          },
-        });
+        openUndoPurchase();
         return;
       }
       navigation.replace('ReactToMatch', {

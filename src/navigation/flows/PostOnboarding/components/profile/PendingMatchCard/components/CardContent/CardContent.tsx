@@ -87,6 +87,7 @@ const CardContent = ({
   onPressPopularTag,
   onClosePress,
   forUndo = false,
+  undoFrom,
 }: Props) => {
   const {
     matchDetails,
@@ -271,9 +272,11 @@ const CardContent = ({
           : forShortcut
           ? 'Shortcut Profile'
           : 'U1 Profile',
+        undoFrom: undoFrom,
       });
     },
     [
+      undoFrom,
       backgroundTime,
       data,
       forShortcut,
@@ -332,6 +335,7 @@ const CardContent = ({
         : forShortcut
         ? 'Shortcut Profile'
         : 'U1 Profile',
+      undoFrom: undoFrom,
     });
   };
 
@@ -551,6 +555,7 @@ const CardContent = ({
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}
+              undoFrom={undoFrom}
               userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={

@@ -124,9 +124,11 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         fromAICompliment: false,
         undoProfile: undoProfile,
         sourceName: sourceName ?? 'U1 Profile',
+        undoFrom: route.params.undoFrom,
       });
     },
     [
+      route.params.undoFrom,
       field,
       navigation,
       profileNudgePrompted,
