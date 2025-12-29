@@ -1,9 +1,6 @@
 import * as Updates from 'expo-updates';
 
-import { colors, dimensions } from '@foundation';
-import { useInit, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
@@ -12,12 +9,15 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import React, { useEffect } from 'react';
+import { colors, dimensions } from '@foundation';
+import { useInit, useServerTimestampQuery, useUserDetailsQuery } from '@hooks';
 
-import DeepLinking from '@navigation/DeepLinking';
 import AnimatedLottieView from 'lottie-react-native';
+import DeepLinking from '@navigation/DeepLinking';
+import { Navigator } from '@navigation';
 // import { GrowthBookProvider } from '@growthbook/growthbook-react';
 import { Show } from '@components';
-import { Navigator } from '@navigation';
 import crashlytics from '@react-native-firebase/crashlytics';
 
 // import growthbook from '@api/utils/GrowthBook';
@@ -29,7 +29,7 @@ if (__DEV__) {
 const App = () => {
   const isInitComplete = useInit();
   const { data: userData } = useUserDetailsQuery();
-
+  useServerTimestampQuery();
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();

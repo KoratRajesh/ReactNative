@@ -125,6 +125,7 @@ import {
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
+  useServerTimestampQuery,
   useSessionStartMutation,
   useShortcutTooltipNudge,
   useToPokeProfiles,
@@ -2391,6 +2392,8 @@ const PostOnboardingFlow = () => {
     // });
   };
 
+  const { refetch: refetchServerTimestamp } = useServerTimestampQuery();
+
   useEffect(() => {
     const listener = AppState.addEventListener('memoryWarning', () => {
       // FastImage.clearMemoryCache();
@@ -3625,6 +3628,7 @@ const PostOnboardingFlow = () => {
         appState.current.match(/inactive|background/) &&
         nextAppState === 'active'
       ) {
+        refetchServerTimestamp();
         checkedForUXCam.current = false;
         startUxCamRecordingIfEligible();
         const today = new Date().toISOString().split('T')[0];
@@ -3680,6 +3684,7 @@ const PostOnboardingFlow = () => {
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
+    refetchServerTimestamp,
     startUxCamRecordingIfEligible,
   ]);
   // const timeout = useRef<number | undefined>(undefined);

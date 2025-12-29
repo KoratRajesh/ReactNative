@@ -21,4 +21,5 @@ const getNetworkErrorMapping = async () => {
 
   return response.data;
 };
+
 export { getErrorCode, getNetworkErrorMapping };
