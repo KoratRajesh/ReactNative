@@ -170,7 +170,6 @@ const LastMemeCard = ({
     memeExhaust,
   ]);
 
-  return <View />;
   return (
     <CardFrame extraStyles={{ borderWidth: 0 }}>
       <LinearGradient colors={gradientColors} style={{ flex: 1 }}>
