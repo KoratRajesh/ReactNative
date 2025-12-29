@@ -57,6 +57,7 @@ import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
   SchmoozedYouMatchesV2QueryData,
+  useFetchAvailableItems,
   useFetchInitData,
   useFetchSyBucketData,
   useGetProfileFullData,
@@ -865,20 +866,26 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({
-    select: (data) => data.schmoozedYou,
-  });
-  const onPressUndoSnooze = () => {
-    // navigation.navigate('Monetization', {
-    //   screen: 'Pricing',
-    //   params: {
-    //     groupType: 'UNDO_SNOOZE',
-    //     isSwipeable: false,
-    //     source: 'Schmoozed You Screen',
-    //   },
-    // });
+
+  const { data: availableItems } = useFetchAvailableItems();
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
+  const onPressUndoSnooze = useCallback(() => {
     if (undoProfile) {
-      console.log('====>>', JSON.stringify(undoProfile));
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
+      }
       navigation.navigate('ReactToMatch', {
         from: 'undo_snooze',
         item: undoProfile,
@@ -887,7 +894,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     } else {
       setIsUndoInfoModalVisible(true);
     }
-  };
+  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
 
   return (
     <>

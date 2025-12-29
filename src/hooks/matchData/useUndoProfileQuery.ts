@@ -26,7 +26,6 @@ const useUndoProfileQuery = <T = QueryData>({
   const { isSignedIn } = useSignInStatus();
   const isEnabled = true;
   const authToken = useAuth((auth) => auth.token);
-  const varient: 'A' | 'B' = 'A';
   const { addProfilesToCache } = useSchmoozedYouDataHandler();
 
   const undoProfileQuery = useQuery({
@@ -66,10 +65,7 @@ const useUndoProfileQuery = <T = QueryData>({
     ...options,
   });
 
-  return {
-    data: undoProfileQuery.data,
-    undoVariant: varient,
-  };
+  return undoProfileQuery.data;
 };
 
 export default useUndoProfileQuery;

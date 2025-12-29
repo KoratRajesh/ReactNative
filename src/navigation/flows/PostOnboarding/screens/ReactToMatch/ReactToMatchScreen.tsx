@@ -38,6 +38,7 @@ import {
   useUndoProfileQuery,
   useSchmoozedYouDataHandler,
   useViewProfileMutation,
+  useFetchAvailableItems,
 } from '@hooks';
 import {
   UgcProfileSheet,
@@ -662,11 +663,26 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({
-    select: (data) => data.shortcut,
-  });
+
+  const { data: availableItems } = useFetchAvailableItems();
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
   const onPressUndoSnooze = () => {
     if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
+      }
       navigation.replace('ReactToMatch', {
         from: 'undo_snooze',
         item: undoProfile,

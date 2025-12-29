@@ -2260,11 +2260,24 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     sendPokeMutation,
   ]);
 
-  const { data: latestUndoProfile } = useUndoProfileQuery({
-    select: (data) => data.shortcut,
-  });
+  const undoInfo = useUndoProfileQuery({});
+  const latestUndoProfile = undoInfo?.shortcut;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
   const onTapUndo = useCallback(() => {
     if (latestUndoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Shortcut Profile',
+          },
+        });
+        return;
+      }
       navigation.replace('UndoMatch', {
         type: 'pending',
         parent: 'meme-swipe',
@@ -2273,7 +2286,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     } else {
       setIsUndoInfoModalVisible(true);
     }
-  }, [latestUndoProfile, navigation]);
+  }, [latestUndoProfile, navigation, totalUndosLeft, undoVariant]);
 
   return (
     <BottomSheetProvider>

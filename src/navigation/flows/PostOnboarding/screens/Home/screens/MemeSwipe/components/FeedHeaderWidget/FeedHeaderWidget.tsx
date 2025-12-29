@@ -148,15 +148,23 @@ const FeedHeaderWidget = ({
   const undoSlideAnim = useRef(new Animated.Value(screenWidth)).current;
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const triggerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { data: undoProfile } = useUndoProfileQuery({
-    select: (data) => data.pendingMatch,
-  });
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.pendingMatch;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
   const onPressUndo = useCallback(() => {
     if (undoProfile) {
-      if ((availableItems?.itemsAvailable.undoSnooze ?? 0) > 0) {
-        //
-      } else {
-        //
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
       }
       navigation.navigate('UndoMatchRec', {
         type: 'pending',
@@ -165,7 +173,7 @@ const FeedHeaderWidget = ({
         undoProfile: undoProfile,
       });
     }
-  }, [availableItems?.itemsAvailable.undoSnooze, navigation, undoProfile]);
+  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
 
   const slideAnim = useRef(new Animated.Value(70)).current;
   const hideUndoWidget = useCallback(() => {
@@ -264,7 +272,12 @@ const FeedHeaderWidget = ({
 
   return (
     <View style={styles.wrapper}>
-      <View style={{ flex: 1 }}>
+      <View
+        style={{
+          flex: 1,
+          minHeight: undoProfile || isAnyWidgetVisible ? 62 : 0,
+        }}
+      >
         {showPokeHeader ? (
           <PokeHeader
             is_ai_match_search_eligible={userDetails?.gender === 'Female'}

@@ -1057,9 +1057,11 @@ const ShortcutProfilesScreen = ({
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile } = useUndoProfileQuery({
-    select: (data) => data.shortcut,
-  });
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.shortcut;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
   const onPressUndoSnooze = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ShortcutScreen,
@@ -1072,7 +1074,17 @@ const ShortcutProfilesScreen = ({
     });
     const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
     if (undoProfile) {
-      //for payment screen source : Shortcut screen
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Shortcut screen',
+          },
+        });
+        return;
+      }
       if (isSchmooze) {
         navigation.navigate('ReactToMatch', {
           from: 'undo_snooze',
