@@ -1,6 +1,19 @@
+import { borderRadii } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  blurView: {
+    flex: 1,
+  },
+  blurViewWrap: {
+    borderRadius: borderRadii.sm,
+    bottom: 0,
+    left: 0,
+    overflow: 'hidden',
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   fullWidthWidget: {
     height: 70,
   },

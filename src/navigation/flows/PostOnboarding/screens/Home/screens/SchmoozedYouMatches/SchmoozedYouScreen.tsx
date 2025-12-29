@@ -1,3 +1,4 @@
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
@@ -40,8 +41,10 @@ import {
   SectionList,
   TouchableOpacity,
   View,
+  ViewStyle,
 } from 'react-native';
 import { PokedYou, ToPoke } from './components/PokeSection';
+import { useIsFocused } from '@react-navigation/native';
 import React, {
   JSX,
   lazy,
@@ -90,6 +93,7 @@ import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Tip from '@components/oasis/Tooltip/Tip';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
@@ -1087,6 +1091,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </View>
           </Pressable>
         </Show>
+        <TooltipUndoTips isAvailable={!!undoProfile} />
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
@@ -1626,3 +1631,53 @@ export const PokeHeader = React.memo(
     );
   }
 );
+
+export const TooltipUndoTips = ({
+  wrapperStyle,
+  isAvailable,
+}: {
+  wrapperStyle?: ViewStyle;
+  isAvailable: boolean;
+}) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    let timeout1: ReturnType<typeof setTimeout>;
+    let timeout2: ReturnType<typeof setTimeout>;
+    const undoTipsShown =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
+    if (isAvailable && !undoTipsShown && isFocused) {
+      timeout1 = setTimeout(() => {
+        setIsVisible(true);
+      }, 1000);
+      timeout2 = setTimeout(() => {
+        primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
+        setIsVisible(false);
+      }, 3000);
+    }
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
+  }, [isAvailable, isFocused]);
+
+  if (!isVisible) return null;
+
+  return (
+    <Animated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(150)}
+      style={[styles.tooltipWrapper, wrapperStyle]}
+    >
+      <View style={styles.tipWrapper}>
+        <Tip color={colors.common.black} />
+      </View>
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={styles.tooltipText} variant="b2-m">
+          Undo your last snooze to see again
+        </StyledText>
+      </View>
+    </Animated.View>
+  );
+};

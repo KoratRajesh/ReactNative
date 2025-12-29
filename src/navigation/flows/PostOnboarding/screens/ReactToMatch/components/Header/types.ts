@@ -5,6 +5,5 @@ export interface Props {
   onPressUndoSnooze: () => void;
   isUndoAvailable: boolean;
   customTitle?: JSX.Element;
-  tipsShown: boolean;
   showUndo: boolean;
 }

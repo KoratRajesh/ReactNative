@@ -71,6 +71,7 @@ import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
 import { useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
@@ -187,10 +188,28 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         handlePostMatchAction();
       }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       checkForRefetch();
+      if (isFromUndo) {
+        const undosLeft = data?.itemsAvailable?.undoSnooze ?? 0;
+        setTimeout(() => {
+          Toast.show({
+            topOffset: top * 2,
+            type: 'infoToast',
+            props: {
+              text1: `${undosLeft} Undo snooze left`,
+              bgColor: colors.common.black,
+              text1Color: colors.common.white,
+              text1Style: {
+                fontSize: 10,
+              },
+            },
+          });
+        }, 1000);
+      }
     },
   });
+
   const checkSchmoozeNudge = useCallback(
     (list: Record<string, number>) => {
       const userId = route?.params?.item?.otherUserProfile?.userId;
@@ -380,13 +399,26 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       totalBackgroundTime,
     ]
   );
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
 
   const onActionPress = useCallback(
     async (type: MatchReaction) => {
+      if (isFromUndo && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
+      }
       shouldShowModal.current = false;
       await fireReactMutation(type);
     },
-    [fireReactMutation]
+    [fireReactMutation, isFromUndo, navigation, totalUndosLeft]
   );
 
   const openVerifiedSheet = () => {
@@ -664,11 +696,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
-  const { data: availableItems } = useFetchAvailableItems();
   const undoInfo = useUndoProfileQuery({});
   const undoProfile = undoInfo?.schmoozedYou;
   const undoVariant = undoInfo?.userVariant;
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
 
   const onPressUndoSnooze = () => {
     if (undoProfile) {
@@ -692,27 +722,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   };
-
-  const [tipsShown, setTipsShown] = useState(true);
-  useEffect(() => {
-    let timeout1: ReturnType<typeof setTimeout>;
-    let timeout2: ReturnType<typeof setTimeout>;
-    const undoTipsShown =
-      primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
-    if (undoProfile && !undoTipsShown) {
-      timeout1 = setTimeout(() => {
-        setTipsShown(false);
-      }, 300);
-      timeout2 = setTimeout(() => {
-        primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
-        setTipsShown(true);
-      }, 4000);
-    }
-    return () => {
-      clearTimeout(timeout1);
-      clearTimeout(timeout2);
-    };
-  }, [undoProfile]);
 
   // Force refetch if currentMatch is null after 30 seconds
   useEffect(() => {
@@ -755,7 +764,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             <Header
               isUndoAvailable={!!undoProfile}
               showUndo={!isFromUndo && !!undoProfile}
-              tipsShown={tipsShown}
               customTitle={
                 isFromUndo ? (
                   <StyledText variant="h3">Your chance to Undo</StyledText>
@@ -779,6 +787,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             onReportPress={onReportPress}
           />
         </View>
+        <TooltipUndoTips
+          isAvailable={!!undoProfile}
+          wrapperStyle={{ right: 8 }}
+        />
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}

@@ -5,20 +5,16 @@ import {
   BackWithShaftIcon,
   UndoIcon,
   Show,
-  StyledText,
 } from '@components';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
-import Tip from '@components/oasis/Tooltip/Tip';
 
 const Header = ({
   onBackPress,
   onPressUndoSnooze,
   isUndoAvailable,
   customTitle,
-  tipsShown,
   showUndo = false,
 }: Props) => {
   return (
@@ -45,29 +41,7 @@ const Header = ({
           />
         </Pressable>
       </Show>
-      <Show when={!tipsShown}>
-        <TooltipUndoTips />
-      </Show>
     </View>
-  );
-};
-
-const TooltipUndoTips = () => {
-  return (
-    <Animated.View
-      entering={FadeIn.duration(500)}
-      exiting={FadeOut.duration(150)}
-      style={styles.tooltipWrapper}
-    >
-      <View style={styles.tipWrapper}>
-        <Tip color={colors.common.black} />
-      </View>
-      <View style={styles.toolTipTextWrapper}>
-        <StyledText style={styles.tooltipText} variant="b2-m">
-          Undo your last snooze to see again
-        </StyledText>
-      </View>
-    </Animated.View>
   );
 };
 

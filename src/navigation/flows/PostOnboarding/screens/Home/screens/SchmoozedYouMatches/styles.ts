@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -52,6 +52,15 @@ const styles = StyleSheet.create({
     marginLeft: dimensions[5],
     marginTop: dimensions[4],
   },
+  tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.full,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  tooltipText: { color: colors.common.white },
+  tooltipWrapper: { position: 'absolute', right: 44, top: 92, zIndex: 4 },
   undoIcon: {
     bottom: 2,
     justifyContent: 'center',

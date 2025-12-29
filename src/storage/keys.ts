@@ -107,4 +107,6 @@ export enum MetaInfoStorageKeys {
   PreviousConversationKey = 'meta.previousConversationKey',
   LastAiCallDuration = 'meta.lastAiCallDuration',
   UndoTipsShown = 'meta.undoTipsShown',
+  UndoTriggerCount = 'meta.undoTriggerCount',
+  UndoTriggerDate = 'meta.undoTriggerDate',
 }

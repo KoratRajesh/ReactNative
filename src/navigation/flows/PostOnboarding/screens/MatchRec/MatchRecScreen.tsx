@@ -101,6 +101,7 @@ import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -200,6 +201,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: userDetails } = useUserDetailsQuery({});
   const { addIntervention } = useInterventionQueue();
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const { top } = useSafeAreaInsets();
 
   const { data } = usePendingMatches({
     select: (data) => ({
@@ -497,7 +499,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     onError: () => {
       onSetUndoProfile();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
       if (canShowMemeSwipeEditProfile()) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
@@ -530,6 +533,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             showIntervention: true,
           },
         } as LocalIntervention);
+      }
+      if (undoProfile) {
+        setTimeout(() => {
+          Toast.show({
+            topOffset: top * 2,
+            type: 'infoToast',
+            props: {
+              text1: `${undoLeft} Undo snooze left`,
+              bgColor: colors.common.black,
+              text1Color: colors.common.white,
+              text1Style: {
+                fontSize: 10,
+              },
+            },
+          });
+        }, 1000);
       }
     },
   });
@@ -1153,6 +1172,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const todayDate = new Date().toISOString().split('T')[0];
 
   const showIncreaseYourChance = useMemo(() => {
+    if (undoProfile) return false;
     const raw = primitiveStorage.getString(
       MetaInfoStorageKeys.MatchIncreaseChanceMeta
     );
@@ -1182,7 +1202,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       effectiveWeeklyCount < 2 &&
       eligibleForContent
     );
-  }, [todayDate, superLikeCount, complimentCount]);
+  }, [undoProfile, superLikeCount, complimentCount, todayDate]);
 
   const saveIncreaseChanceMeta = () => {
     const now = new Date();
@@ -1210,7 +1230,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const openIcreaseChanceModal = useCallback(() => {
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const openUndoPurchase = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'UNDO_SNOOZE',
+        isSwipeable: false,
+        source: 'Shortcut Profile',
+      },
+    });
+  }, [navigation]);
+
+  const openIncreaseChanceModal = useCallback(() => {
     if (showIncreaseYourChance) {
       shownIncreaseYourChanceModal.current = true;
       setIncreaseYourChanceModal(true);
@@ -1233,13 +1265,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           return;
         }
       }
+      if (undoProfile && totalUndosLeft < 1) {
+        openUndoPurchase();
+        return;
+      }
       if (!config) return;
       if (
         type === 'schmooze' &&
         showIncreaseYourChance &&
         !shownIncreaseYourChanceModal.current
       ) {
-        openIcreaseChanceModal();
+        openIncreaseChanceModal();
         return;
       }
       checkShortcutNudgeLogic(type);
@@ -1267,6 +1303,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
         shortcutProfile === undefined &&
+        undoProfile === undefined &&
         type === 'schmooze' &&
         !shownIncreaseYourChanceModal.current
       ) {
@@ -1415,6 +1452,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      totalUndosLeft,
+      openUndoPurchase,
+      undoProfile,
       onSetUndoProfile,
       show2XBlocker,
       config,
@@ -1445,7 +1485,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       callSupervibeEvent,
       openSchmoozedYouWithAIProfilModal,
       showIncreaseYourChance,
-      openIcreaseChanceModal,
+      openIncreaseChanceModal,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -2263,19 +2303,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const undoInfo = useUndoProfileQuery({});
   const latestUndoProfile = undoInfo?.shortcut;
   const undoVariant = undoInfo?.userVariant;
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
 
   const onTapUndo = useCallback(() => {
     if (latestUndoProfile) {
       if (undoVariant === 'B' && totalUndosLeft < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'UNDO_SNOOZE',
-            isSwipeable: false,
-            source: 'Shortcut Profile',
-          },
-        });
+        openUndoPurchase();
         return;
       }
       navigation.replace('UndoMatch', {
@@ -2286,7 +2318,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     } else {
       setIsUndoInfoModalVisible(true);
     }
-  }, [latestUndoProfile, navigation, totalUndosLeft, undoVariant]);
+  }, [
+    latestUndoProfile,
+    navigation,
+    openUndoPurchase,
+    totalUndosLeft,
+    undoVariant,
+  ]);
 
   return (
     <BottomSheetProvider>
@@ -2643,12 +2681,16 @@ const Header = React.memo(
                 color={
                   undoAvailable
                     ? colors.primary.yaleBlue
-                    : colors.typography.blueDisabled
+                    : colors.greenShades.greenDull2
                 }
               />
             </Pressable>
           </Show>
         </View>
+        <TooltipUndoTips
+          isAvailable={undoAvailable}
+          wrapperStyle={{ right: 14, top: 104 }}
+        />
       </View>
     );
   }

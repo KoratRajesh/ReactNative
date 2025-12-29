@@ -77,6 +77,7 @@ import {
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
 
 const height = 20;
 const gradientColors = [
@@ -1220,6 +1221,10 @@ const ShortcutProfilesScreen = ({
           />
         </Show>
       </View>
+      <TooltipUndoTips
+        isAvailable={!!undoProfile}
+        wrapperStyle={{ right: 8 }}
+      />
       <Modal
         statusBarTranslucent
         transparent

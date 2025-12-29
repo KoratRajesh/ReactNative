@@ -22,6 +22,8 @@ import styles from './styles';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { BlurView } from 'expo-blur';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 interface Props {
   u2PokesCount: number;
@@ -146,6 +148,7 @@ const FeedHeaderWidget = ({
   const [showUndo, setShowUndo] = useState(false);
   const screenWidth = Dimensions.get('window').width;
   const undoSlideAnim = useRef(new Animated.Value(screenWidth)).current;
+  const blurOpacityAnim = useRef(new Animated.Value(0)).current;
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const triggerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const undoInfo = useUndoProfileQuery({});
@@ -180,11 +183,18 @@ const FeedHeaderWidget = ({
     if (undoTimeoutRef.current) {
       clearTimeout(undoTimeoutRef.current);
     }
-    Animated.timing(undoSlideAnim, {
-      toValue: screenWidth,
-      duration: 400,
-      useNativeDriver: false,
-    }).start(() => {
+    Animated.parallel([
+      Animated.timing(undoSlideAnim, {
+        toValue: screenWidth,
+        duration: 400,
+        useNativeDriver: false,
+      }),
+      Animated.timing(blurOpacityAnim, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: false,
+      }),
+    ]).start(() => {
       setShowUndo(false);
       slideAnim.setValue(70);
       Animated.timing(slideAnim, {
@@ -193,7 +203,16 @@ const FeedHeaderWidget = ({
         useNativeDriver: false,
       }).start();
     });
-  }, [screenWidth, slideAnim, undoSlideAnim]);
+  }, [screenWidth, slideAnim, undoSlideAnim, blurOpacityAnim]);
+
+  const showMiniUndoWidget = useCallback(() => {
+    slideAnim.setValue(70);
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 250,
+      useNativeDriver: false,
+    }).start();
+  }, [slideAnim]);
 
   const animatedUndoStyle = useMemo(
     () => ({
@@ -238,37 +257,64 @@ const FeedHeaderWidget = ({
       clearTimeout(undoTimeoutRef.current);
     }
     undoSlideAnim.setValue(screenWidth);
+    blurOpacityAnim.setValue(0);
     setShowUndo(true);
-    Animated.timing(undoSlideAnim, {
-      toValue: 0,
-      duration: 800,
-      useNativeDriver: false,
-    }).start(() => {
+    Animated.parallel([
+      Animated.timing(undoSlideAnim, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: false,
+      }),
+      Animated.timing(blurOpacityAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: false,
+      }),
+    ]).start(() => {
       undoTimeoutRef.current = setTimeout(() => {
         hideUndoWidget();
       }, 2000);
     });
-  }, [screenWidth, undoSlideAnim, hideUndoWidget]);
+  }, [screenWidth, undoSlideAnim, hideUndoWidget, blurOpacityAnim]);
 
   const isFocused = useIsFocused();
   const shownAnimation = useRef(false);
   useEffect(() => {
-    if (
-      isFocused &&
-      undoProfile &&
-      isAnyWidgetVisible &&
-      !shownAnimation.current
-    ) {
-      if (triggerTimeoutRef.current) clearTimeout(triggerTimeoutRef.current);
-      triggerTimeoutRef.current = setTimeout(() => {
+    if (!isFocused || !undoProfile) return;
+    if (triggerTimeoutRef.current) clearTimeout(triggerTimeoutRef.current);
+    triggerTimeoutRef.current = setTimeout(() => {
+      const today = new Date().toDateString();
+      const lastTriggerDate = primitiveStorage.getString(
+        MetaInfoStorageKeys.UndoTriggerDate
+      );
+      let triggerCount =
+        primitiveStorage.getNumber(MetaInfoStorageKeys.UndoTriggerCount) ?? 0;
+      if (lastTriggerDate !== today) {
+        triggerCount = 0;
+        primitiveStorage.set(MetaInfoStorageKeys.UndoTriggerDate, today);
+      }
+
+      if (triggerCount < 20 && isAnyWidgetVisible) {
         triggerUndoAnimation();
-        shownAnimation.current = true;
-      }, 500);
-    }
+        primitiveStorage.set(
+          MetaInfoStorageKeys.UndoTriggerCount,
+          triggerCount + 1
+        );
+      } else {
+        showMiniUndoWidget();
+      }
+      shownAnimation.current = true;
+    }, 500);
     return () => {
       if (triggerTimeoutRef.current) clearTimeout(triggerTimeoutRef.current);
     };
-  }, [isAnyWidgetVisible, isFocused, triggerUndoAnimation, undoProfile]);
+  }, [
+    isAnyWidgetVisible,
+    isFocused,
+    triggerUndoAnimation,
+    undoProfile,
+    showMiniUndoWidget,
+  ]);
 
   return (
     <View style={styles.wrapper}>
@@ -299,6 +345,18 @@ const FeedHeaderWidget = ({
             <ShortcutWidget onPressShortcutWidget={onPressShortcutWidget} />
           </>
         )}
+        {undoProfile && showUndo ? (
+          <Animated.View
+            style={[styles.blurViewWrap, { opacity: blurOpacityAnim }]}
+          >
+            <BlurView
+              experimentalBlurMethod="dimezisBlurView"
+              intensity={10}
+              style={styles.blurView}
+              tint="light"
+            />
+          </Animated.View>
+        ) : null}
       </View>
       {undoProfile && showUndo ? (
         <Animated.View

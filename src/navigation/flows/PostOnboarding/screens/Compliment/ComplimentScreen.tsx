@@ -199,18 +199,28 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime]);
 
+  const showToast = ({ title }: { title: string }) => {
+    Toast.show({
+      topOffset: top * 2,
+      type: 'infoToast',
+      props: {
+        text1: title,
+        bgColor: colors.common.black,
+        text1Color: colors.common.white,
+        text1Style: {
+          fontSize: 10,
+        },
+      },
+    });
+  };
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
-      const complimentsLeft = data.itemsAvailable.compliment;
+      const complimentsLeft = data?.itemsAvailable?.compliment ?? 0;
+      const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
       updateFreeComplimentState();
       setTimeout(() => {
-        Toast.show({
-          topOffset: top * 2,
-          type: 'infoToast',
-          props: {
-            text1: `${complimentsLeft} Compliments left`,
-          },
-        });
+        showToast({ title: `${complimentsLeft} Compliments left` });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           isOpenPurchaseScreen.current = true;
           navigation.navigate('Monetization', {
@@ -224,6 +234,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           });
         }
       }, 1500);
+      if (undoProfile) {
+        setTimeout(() => {
+          showToast({ title: `${undoLeft} Undo snooze left` });
+        }, 2500);
+      }
     },
   });
 
@@ -721,9 +736,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const onPressCompliment = useCallback(
     (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      if (undoProfile && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
+      }
       if (
         !localComplimentData ||
         !localComplimentData.currentCompliment.complimentData
@@ -735,7 +762,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         message: message.replaceAll('\n', ' '),
       });
     },
-    [localComplimentData, reactToMatch]
+    [localComplimentData, navigation, reactToMatch, totalUndosLeft, undoProfile]
   );
 
   useEffect(() => {
