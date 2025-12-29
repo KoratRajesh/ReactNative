@@ -38,6 +38,7 @@ import {
   LocalIntervention,
   PendingMatchQueryData,
   ShortcutProfilesQueryData,
+  TimeTrackerQueryData,
   useAiProfileFeatureStatus,
   useBlockUserMutation,
   useFetchAvailableItems,
@@ -71,10 +72,12 @@ import ReportProfileSheets, {
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import AnimatedLottieView from 'lottie-react-native';
+import DismissPokeModal from '../Home/screens/SchmoozedYouMatches/components/PokeSection/DismissPokeModal/DismissPokeModal';
 import { EVENT_NAME } from '@api/utils';
 import FastImage from '@d11/react-native-fast-image';
 import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
@@ -171,10 +174,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       schmoozedYouRef.current?.present();
     },
   });
-  const noPokeConfirmationRef = useRef<CenterModalRef>(null);
+
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
-
+  const [isDismissPokeModalOpen, setIsDismissPokeModalOpen] = useState(false);
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
@@ -2085,7 +2088,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           flow_name:
             route.params.type === 'pending'
               ? pokeProfile
-                ? 'POKE_FULL_VIEW'
+                ? 'POKE_SUGGESTION_FULL_VIEW'
                 : shortcutProfile
                 ? 'SHORTCUT_FULL_VIEW'
                 : 'MATCH_REC_VIEW'
@@ -2169,7 +2172,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const dismissNoPokeConfirmationModal = useCallback(
     (confirm: 'confirm' | 'cancel') => {
-      noPokeConfirmationRef.current?.dismiss();
+      setIsDismissPokeModalOpen(false);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Donot Poke Confirmation',
@@ -2181,7 +2184,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     []
   );
   const openNoPokeConfirmationModal = useCallback(() => {
-    noPokeConfirmationRef.current?.present();
+    setIsDismissPokeModalOpen(true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
       eventName: 'Do not Poke',
@@ -2211,6 +2214,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
             showCloseButton={showCloseButton}
             onTapClose={onTapClose}
+            pokeProfile={pokeProfile}
           />
           {localMatchData ? (
             <PendingMatchCard
@@ -2269,17 +2273,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressSupervibe={onPressSupervibe}
           onPressUseFreeCompliment={onPressUseFreeCompliment}
         />
-        {!!pokeProfile && (
-          <GenericCenterModal
-            ref={noPokeConfirmationRef}
-            imageSource={selfProfilePhoto}
-            primaryCtaAction={removeFromPokeList}
-            primaryCtaTitle="Remove profile"
-            secondaryCTATitle="Cancel"
-            secondaryCtaAction={() => dismissNoPokeConfirmationModal('cancel')}
-            title="This profile will be removed from your list permanently"
-          />
-        )}
 
         <Modal
           statusBarTranslucent
@@ -2476,6 +2469,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onTapUseAiCompliment={onTapUseAiCompliment}
         />
       </BottomSheet>
+      {!!pokeProfile && (
+        <Modal transparent visible={isDismissPokeModalOpen}>
+          <DismissPokeModal
+            onDismiss={() => dismissNoPokeConfirmationModal('cancel')}
+            onPressNo={() => dismissNoPokeConfirmationModal('cancel')}
+            onPressYes={removeFromPokeList}
+          />
+        </Modal>
+      )}
     </BottomSheetProvider>
   );
 };
@@ -2488,13 +2490,27 @@ const Header = React.memo(
     onTapClose,
     isPokeProfile,
     pronoun = '',
+    pokeProfile,
   }: {
     showCloseButton: boolean;
     onTapClose: () => void;
     isPokeProfile: boolean;
     pronoun?: string;
+    pokeProfile?: MatchProfile;
   }) => {
     const { top } = useSafeAreaInsets();
+    const [totalTime, setTotalTime] = useState(0);
+
+    useFocusEffect(
+      useCallback(() => {
+        const prevData =
+          primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ??
+          '{}';
+        const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+        const prevTime = prevDataObj.totalTime;
+        setTotalTime(prevTime ?? 0);
+      }, [setTotalTime])
+    );
     const wrapperStyles = useMemo(() => {
       return { paddingTop: Math.max(top, dimensions[14]) };
     }, [top]);
@@ -2511,9 +2527,45 @@ const Header = React.memo(
               <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
             </Pressable>
           </Show>
-          <OutlinedText variant="h2-pro">
-            {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
-          </OutlinedText>
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <OutlinedText variant="h2-pro">
+              {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
+            </OutlinedText>
+          </View>
+
+          {isPokeProfile ? (
+            <View
+              style={{
+                paddingVertical: dimensions[1],
+                paddingHorizontal: dimensions[2],
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: dimensions[1],
+                backgroundColor: '#093B5D',
+
+                borderRadius: borderRadii.md,
+              }}
+            >
+              <AnimatedLottieView
+                autoPlay
+                loop
+                resizeMode="cover"
+                source={require('@assets/lottie/match-recommendation/sy-timer.json')}
+                style={{ height: 20, width: 20 }}
+              />
+              <StyledText
+                style={{ color: colors.background.tidalGreen }}
+                variant="c1-m"
+              >
+                Expires in{' '}
+                {Math.floor(
+                  (pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                    0 - totalTime / 1000) / 3600
+                )}{' '}
+                hrs
+              </StyledText>
+            </View>
+          ) : null}
         </View>
       </View>
     );

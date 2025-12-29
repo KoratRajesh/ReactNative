@@ -23,6 +23,9 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                 text: text.text,
               }))
             : [],
+          fomoTimerRemainingSeconds:
+            match.poke_suggestion_meta?.fomo_timer_remaining_seconds ??
+            6 * 60 * 60 * 1000,
         }
       : undefined,
     matchProfileHighlights: match.match_profile_highlights?.length

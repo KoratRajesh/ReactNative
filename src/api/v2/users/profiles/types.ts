@@ -10,9 +10,9 @@ import type {
   UserProfile,
 } from '@types';
 
-import { SeedData } from '@api/v3/tags/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { SaveMatchCityPayloadRaw } from '../search/types';
+import { SeedData } from '@api/v3/tags/types';
 
 export type VerificationState =
   | 'NA'
@@ -150,7 +150,9 @@ export type RegisterProfileViewPayload = {
       | 'POKE_MINI_VIEW'
       | 'POKE_FULL_VIEW'
       | 'AI_SEARCH_FULL_VIEW'
-      | 'AI_SEARCH_MINI_VIEW';
+      | 'AI_SEARCH_MINI_VIEW'
+      | 'POKE_SUGGESTION_MINI_VIEW'
+      | 'POKE_SUGGESTION_FULL_VIEW';
     other_user_ids: number[];
   };
 };

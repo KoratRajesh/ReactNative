@@ -22,6 +22,7 @@ import {
   SYVerifyProfileNudgeProps,
   SyEmptySectionEnum,
 } from './types';
+import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
@@ -37,7 +38,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
-import { colors } from '@foundation';
 import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
 
@@ -345,24 +345,13 @@ const NoSchmoozedYouMatchesLayer = () => {
             <Animated.View
               style={[
                 styles.cardWrapper,
-                pokeProfilesAvailable &&
-                animatedBottomSheetWrapperHeight &&
-                fallbackViewWrapperHeight
-                  ? {
-                      maxHeight:
-                        fallbackViewWrapperHeight -
-                        animatedBottomSheetWrapperHeight,
-                      alignSelf: 'center',
-                    }
-                  : {},
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
               ]}
             >
-              <FallbackEmptyState
-                isConditionsChecked={isConditionsChecked.current}
-                isFemale={isFemale}
-                pokeProfilesAvailable={pokeProfilesAvailable}
-                onPressSwipeMemes={onPressSwipeMemes}
-              />
+              <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (
               <Animated.View

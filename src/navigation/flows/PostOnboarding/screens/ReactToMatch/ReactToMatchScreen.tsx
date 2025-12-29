@@ -499,11 +499,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           ? 'SHORTCUT_FULL_VIEW'
           : isFromAiSearch
           ? 'AI_SEARCH_FULL_VIEW'
+          : currentMatch.matchUserActions.pokeNote
+          ? 'POKE_FULL_VIEW'
           : 'SY_FULL_VIEW',
         other_user_ids: [route.params.item.otherUserProfile.userId],
       },
     });
-  }, [isFromAiSearch, isFromShortcut, route.params, viewProfileMutate]);
+  }, [
+    currentMatch.matchUserActions.pokeNote,
+    isFromAiSearch,
+    isFromShortcut,
+    route.params,
+    viewProfileMutate,
+  ]);
 
   //Shortcut Continuous Flow
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<

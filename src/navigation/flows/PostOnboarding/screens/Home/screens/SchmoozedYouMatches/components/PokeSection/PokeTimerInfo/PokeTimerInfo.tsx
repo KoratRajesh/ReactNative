@@ -1,8 +1,10 @@
-import { BaseButton, StyledText } from '@components';
+import { ClockIcon, PrimaryButton, StyledText } from '@components';
+import { StyleSheet, View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import FastImage from '@d11/react-native-fast-image';
-import { View } from 'react-native';
 
+const COLOR = '#093B5D';
 const PokeTimerInfo = ({
   profilePicUrl,
   name,
@@ -15,27 +17,67 @@ const PokeTimerInfo = ({
   onOpenProfile: () => void;
 }) => {
   return (
-    <View style={{ gap: 10, alignItems: 'center' }}>
-      <FastImage
-        source={{ uri: profilePicUrl }}
-        style={{
-          height: 120,
-          width: 120,
-          borderRadius: 60,
-        }}
-      />
-      <StyledText>
-        {name}&apos;s profile will expire in {timeLeft} minutes. Poke her before
-        she disappears!
+    <View style={styles.container}>
+      <FastImage source={{ uri: profilePicUrl }} style={styles.profilePic} />
+      <View style={styles.timerContainer}>
+        <ClockIcon
+          color={colors.background.tidalGreen}
+          isWithGradient={false}
+          size={12}
+          strokeWidth={2}
+        />
+
+        <StyledText
+          style={{ color: colors.background.tidalGreen }}
+          variant="c1-m"
+        >
+          Expires in {timeLeft} hrs
+        </StyledText>
+      </View>
+
+      <StyledText style={styles.nameText} variant="b-ultra">
+        {name}&apos;s profile will expire in {timeLeft} hrs. Poke her before she
+        disappears!
       </StyledText>
-      <BaseButton
-        label="Open profile"
-        onPress={() => {
-          onOpenProfile();
-        }}
-      />
+      <View style={{ width: '100%' }}>
+        <PrimaryButton
+          label="Open profile"
+          size="lg"
+          onPress={() => {
+            onOpenProfile();
+          }}
+        />
+      </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    gap: 16,
+    paddingHorizontal: 20,
+  },
+  nameText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  profilePic: {
+    borderRadius: 60,
+    height: 120,
+    width: 120,
+  },
+  timerContainer: {
+    alignItems: 'center',
+    backgroundColor: COLOR,
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[0.5],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[1],
+    position: 'absolute',
+    top: 100,
+  },
+});
 
 export default PokeTimerInfo;

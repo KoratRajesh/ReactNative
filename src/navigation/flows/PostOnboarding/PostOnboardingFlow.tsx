@@ -546,6 +546,8 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
+  console.log('data', user?.userId);
+
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
