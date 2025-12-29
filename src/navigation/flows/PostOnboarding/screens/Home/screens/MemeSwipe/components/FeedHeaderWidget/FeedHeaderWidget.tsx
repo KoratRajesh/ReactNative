@@ -206,6 +206,7 @@ const FeedHeaderWidget = ({
   }, [screenWidth, slideAnim, undoSlideAnim, blurOpacityAnim]);
 
   const showMiniUndoWidget = useCallback(() => {
+    console.log('showMiniUndoWidget');
     slideAnim.setValue(70);
     Animated.timing(slideAnim, {
       toValue: 0,
@@ -280,7 +281,7 @@ const FeedHeaderWidget = ({
   const isFocused = useIsFocused();
   const shownAnimation = useRef(false);
   useEffect(() => {
-    if (!isFocused || !undoProfile) return;
+    if (!isFocused || !undoProfile || shownAnimation.current) return;
     if (triggerTimeoutRef.current) clearTimeout(triggerTimeoutRef.current);
     triggerTimeoutRef.current = setTimeout(() => {
       const today = new Date().toDateString();
@@ -294,7 +295,7 @@ const FeedHeaderWidget = ({
         primitiveStorage.set(MetaInfoStorageKeys.UndoTriggerDate, today);
       }
 
-      if (triggerCount < 20 && isAnyWidgetVisible) {
+      if (triggerCount < 2 && isAnyWidgetVisible) {
         triggerUndoAnimation();
         primitiveStorage.set(
           MetaInfoStorageKeys.UndoTriggerCount,

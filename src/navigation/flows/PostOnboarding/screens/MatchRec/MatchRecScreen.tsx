@@ -349,10 +349,31 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsGet2xModalVisible(false);
   }, []);
 
-  const onTapClose = useCallback(() => {
+  const onTapHeaderClose = useCallback(() => {
     allowBackActionRef.current = true;
     navigation.goBack();
   }, [navigation]);
+
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const undoInfo = useUndoProfileQuery({});
+  const latestUndoProfile = undoInfo?.shortcut;
+  const undoVariant = undoInfo?.userVariant;
+
+  const onTapClose = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Close Button',
+      properties: {
+        is_snoozed_profile: !!undoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        screen: 'MatchRec Screen',
+        undo_variant: undoVariant,
+      },
+    });
+    allowBackActionRef.current = true;
+    navigation.goBack();
+  }, [latestUndoProfile, navigation, totalUndosLeft, undoProfile, undoVariant]);
 
   const common2xProfileEventProperties = useMemo(() => {
     const profileData =
@@ -914,6 +935,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         screen_ab_exp_name: 'shortcut_quick_action_variant',
         screen_ab_platform: 'Firebase',
       }),
+      is_snoozed_profile: !!undoProfile,
+      undo_balance: totalUndosLeft,
+      undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+      undoVariant: undoVariant,
     };
   }, [
     complimentCount,
@@ -922,6 +947,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     shortcutProfile,
     shortcutUserVarient,
     superLikeCount,
+    totalUndosLeft,
+    latestUndoProfile,
+    undoProfile,
+    undoVariant,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -1230,17 +1259,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const openUndoPurchase = useCallback(() => {
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
         groupType: 'UNDO_SNOOZE',
         isSwipeable: false,
-        source: 'Shortcut Profile',
+        source:
+          route.params.undoFrom === 'shortcut'
+            ? 'Shortcut screen'
+            : 'Meme Card',
       },
     });
-  }, [navigation]);
+  }, [navigation, route.params.undoFrom]);
 
   const openIncreaseChanceModal = useCallback(() => {
     if (showIncreaseYourChance) {
@@ -2310,11 +2341,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     sendPokeMutation,
   ]);
 
-  const undoInfo = useUndoProfileQuery({});
-  const latestUndoProfile = undoInfo?.shortcut;
-  const undoVariant = undoInfo?.userVariant;
-
   const onTapUndo = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Undo Button',
+      properties: {
+        is_snoozed_profile: !!undoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undoVariant: undoVariant,
+      },
+    });
     if (latestUndoProfile) {
       if (undoVariant === 'B' && totalUndosLeft < 1) {
         openUndoPurchase();
@@ -2330,6 +2367,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    undoProfile,
     latestUndoProfile,
     navigation,
     openUndoPurchase,
@@ -2358,7 +2396,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 <StyledText variant="h3">Your chance to Undo</StyledText>
               ) : undefined
             }
-            onTapClose={onTapClose}
+            onTapClose={onTapHeaderClose}
             onTapUndo={onTapUndo}
           />
           {localMatchData ? (

@@ -412,6 +412,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return syGrid.some((section) => section.title === 'locked-matches');
   }, [syGrid]);
 
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
       if (!item || index < 0) return;
@@ -473,6 +479,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
           action_on_match: action,
+          undo_balance: totalUndosLeft,
+          screen_ab_exp_variant: undoVariant,
+          undo_button_state: undoProfile ? 'enabled' : 'disabled',
+          // is_snoozed_profile: !!undoProfile,
+          // screen : Schmoozed You / Match Rec"
         },
       });
       isGoingToReactToMatchRef.current = true;
@@ -481,7 +492,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         indexOfMatch: index,
       });
     },
-    [calculateNextNMatches, checkIfIsRecentMatch, navigation, queryClient]
+    [
+      calculateNextNMatches,
+      checkIfIsRecentMatch,
+      navigation,
+      queryClient,
+      totalUndosLeft,
+      undoProfile,
+      undoVariant,
+    ]
   );
 
   const hasCrushMatches = useMemo(() => {
@@ -871,13 +890,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
-  const { data: availableItems } = useFetchAvailableItems();
-  const undoInfo = useUndoProfileQuery({});
-  const undoProfile = undoInfo?.schmoozedYou;
-  const undoVariant = undoInfo?.userVariant;
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
-
   const onPressUndoSnooze = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Undo Button Clicked',
+      properties: {
+        undo_balance: totalUndosLeft,
+        screen_ab_exp_variant: undoVariant,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+      },
+    });
     if (undoProfile) {
       if (undoVariant === 'B' && totalUndosLeft < 1) {
         navigation.navigate('Monetization', {

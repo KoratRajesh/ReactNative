@@ -1068,9 +1068,9 @@ const ShortcutProfilesScreen = ({
       eventType: EventEnum.ShortcutScreen,
       eventName: 'Undo Button Clicked',
       properties: {
-        undo_balance: 0,
+        undo_balance: totalUndosLeft,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
-        // undoVariant: ''
+        undoVariant: undoVariant,
       },
     });
     if (undoProfile) {

@@ -15,6 +15,7 @@ import {
   useInitDataMutation,
   useSchmoozedYouCache,
   useScrollPercent,
+  useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -142,6 +143,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       complimentMatch(true);
     };
 
+    const totalUndosLeft =
+      purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
+    const undoInfo = useUndoProfileQuery({});
+    const latestUndoProfile = undoInfo?.shortcut;
+    const undoVariant = undoInfo?.userVariant;
+
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
         (match) =>
@@ -181,8 +188,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ? 'match_rec'
             : 'u1_match_rec',
         from_shortcut: forShortcut,
+        is_snoozed_profile: isUndoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undoVariant: undoVariant,
       };
     }, [
+      isUndoProfile,
       recentMatches,
       data.otherUserProfile,
       data?.matchUserActions?.isSuperliked,
@@ -193,6 +205,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileNudgePrompted,
       matchType,
       forShortcut,
+      totalUndosLeft,
+      latestUndoProfile,
+      undoVariant,
     ]);
 
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =

@@ -710,8 +710,18 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, [findShortcutProfileIndex, isFromShortcut]);
 
   const onPressClose = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Close Button',
+      properties: {
+        is_snoozed_profile: isFromUndo,
+        undo_balance: totalUndosLeft,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        screen: 'Schmoozed you screen',
+      },
+    });
     navigateToPrevScreen();
-  }, [navigateToPrevScreen]);
+  }, [isFromUndo, navigateToPrevScreen, totalUndosLeft, undoProfile]);
 
   const onDismissUndoInfo = useCallback(() => {
     setIsUndoInfoModalVisible(false);
