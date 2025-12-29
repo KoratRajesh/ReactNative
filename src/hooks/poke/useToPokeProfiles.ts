@@ -81,7 +81,8 @@ const useToPokeProfiles = () => {
       );
       if (
         suggestions.length > 0 &&
-        !config.userAppConfig?.poke?.showPokeIntro
+        config &&
+        !config?.userAppConfig?.poke?.showPokeIntro
       ) {
         addPokeIntroCard();
         initData({

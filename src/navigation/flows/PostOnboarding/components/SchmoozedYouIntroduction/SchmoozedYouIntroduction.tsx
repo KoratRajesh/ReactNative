@@ -1,12 +1,13 @@
-import { StyledText } from '@components';
-import { useSchmoozedYouMatchesV2, useShortcutTabVisible } from '@hooks';
-import { getAge } from '@utils';
-import FastImage from '@d11/react-native-fast-image';
 import { Dimensions, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HeartIcon } from '../../screens/Home/components';
 import React, { useMemo } from 'react';
+import { useSchmoozedYouMatchesV2, useShortcutTabVisible } from '@hooks';
+
+import FastImage from '@d11/react-native-fast-image';
+import { HeartIcon } from '../../screens/Home/components';
+import { StyledText } from '@components';
+import { getAge } from '@utils';
 import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 const SIZE = (width - 64) / 5;
@@ -45,7 +46,9 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
           <View style={styles.imageWrapper}>
             <FastImage
               source={{
-                uri: schmoozedYouMatchList[0].otherUserProfile.profilePhotoUrl,
+                uri:
+                  schmoozedYouMatchList[0].otherUserProfile.profilePhotoUrl ??
+                  '',
               }}
               style={{
                 aspectRatio: 1,

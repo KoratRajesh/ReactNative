@@ -17,16 +17,24 @@ import type {
   ReactToMatchAPIResponse,
   UpdateSyFiltersPayload,
 } from './types';
-import { MatchProfile, MatchRaw, SyMiniViewRaw } from '@api/v3/matches/types';
+import {
+  MatchProfile,
+  MatchRaw,
+  SyMiniViewRaw,
+  WidgetDetailsRaw,
+} from '@api/v3/matches/types';
 import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
 import { fetcher, getHeaders } from '../../utils';
+import {
+  transformSingleMatch,
+  transformWidgetState,
+} from '@api/v3/matches/utils';
 
 import { transformAvailableItemsData } from '../products/utils';
-import { transformSingleMatch } from '@api/v3/matches/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 
 const PATH_PREFIX = '/v1/matches';
@@ -264,6 +272,21 @@ const getFullViewForUserIds = async (
   return response.data.sy_matches.map((match) => transformSingleMatch(match));
 };
 
+const getWidget = async () => {
+  const response = await fetcher<{
+    data: {
+      show_widget: boolean;
+      widget_details: WidgetDetailsRaw;
+    };
+  }>(`${PATH_PREFIX}/widget`, {
+    method: 'GET',
+  });
+  return transformWidgetState({
+    show_widget: response.data.show_widget,
+    widget_details: response.data.widget_details,
+  });
+};
+
 export {
   getUndoSnoozeProfiles,
   boostProfile,
@@ -276,6 +299,7 @@ export {
   inviteCrush,
   postAISearchFeedback,
   reactToMatch,
+  getWidget,
   sendMatchFeedback,
   updateSyFilters,
   getFullViewForUserIds,
