@@ -28,7 +28,8 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     justifyContent: 'space-between',
     marginBottom: dimensions[2],
-    paddingHorizontal: dimensions[5],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[3],
     width: '100%',
   },
   headingWrapper: {
@@ -52,6 +53,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[4],
   },
   undoIcon: {
+    bottom: 2,
     justifyContent: 'center',
   },
   wrapper: {

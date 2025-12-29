@@ -6,9 +6,10 @@ import {
 } from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import { getUndoProfiles } from '@api';
+import { getUndoSnoozeProfiles } from '@api';
+import useSchmoozedYouDataHandler from './useSchmoozedYouDataHandler';
 
-type APIResponse = Awaited<ReturnType<typeof getUndoProfiles>>;
+type APIResponse = Awaited<ReturnType<typeof getUndoSnoozeProfiles>>;
 type QueryData = APIResponse;
 interface Options<TData>
   extends Omit<
@@ -26,16 +27,21 @@ const useUndoProfileQuery = <T = QueryData>({
   const isEnabled = true;
   const authToken = useAuth((auth) => auth.token);
   const varient: 'A' | 'B' = 'A';
+  const { addProfilesToCache } = useSchmoozedYouDataHandler();
 
   const undoProfileQuery = useQuery({
-    queryKey: QueryKeyGenerator.UndoProfiles(),
+    queryKey: QueryKeyGenerator.UndoSnoozeProfiles(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const data = await getUndoProfiles({
+      const data = await getUndoSnoozeProfiles({
         authToken,
       });
+      const syProfile = data.schmoozedYou;
+      if (syProfile) {
+        addProfilesToCache([syProfile]);
+      }
       return data;
     },
     enabled: isSignedIn && isEnabled,

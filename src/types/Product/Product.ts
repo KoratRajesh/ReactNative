@@ -83,7 +83,7 @@ export type NormalPurchasableGroupTypes =
   | 'BOOST_PROFILE_1_DAY'
   | 'AI_CALL_SECOND'
   | 'TRAVEL_PASS'
-  | 'UNDO';
+  | 'UNDO_SNOOZE';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

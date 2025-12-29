@@ -319,6 +319,15 @@ const screenConfig = [
     },
   },
   {
+    name: 'UndoMatchRec',
+    component: SuggestionScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
     name: 'ShortcutMatch',
     component: SuggestionScreen,
     options: {
@@ -2686,7 +2695,7 @@ const PostOnboardingFlow = () => {
                 : [];
               const route = routes[routes.length - 1];
               if (!notShowAnyModal.includes(route.name)) {
-                setShowSchmoozedYouIntroduction(true);
+                // setShowSchmoozedYouIntroduction(true);
                 initMutate({
                   schmoozedYouIntroductionShown: true,
                 });

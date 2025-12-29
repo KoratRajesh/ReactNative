@@ -94,7 +94,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
 
   const isFromAiSearch = from === 'aiSearch';
-  const isFromUndo = from === 'undo';
+  const isFromUndo = from === 'undo_snooze';
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
@@ -456,6 +456,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         e.preventDefault();
         openTimesVisitModal();
       } else {
+        console.log('=====>>>>');
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchesTab,
           eventName: 'Back Button',
@@ -661,13 +662,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+  const { data: undoProfile } = useUndoProfileQuery({
     select: (data) => data.shortcut,
   });
   const onPressUndoSnooze = () => {
     if (undoProfile) {
       navigation.replace('ReactToMatch', {
-        from: 'undo',
+        from: 'undo_snooze',
         item: undoProfile,
         indexOfMatch: indexOfMatch,
       });
@@ -675,6 +676,27 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       setIsUndoInfoModalVisible(true);
     }
   };
+
+  const [tipsShown, setTipsShown] = useState(true);
+  useEffect(() => {
+    let timeout1: ReturnType<typeof setTimeout>;
+    let timeout2: ReturnType<typeof setTimeout>;
+    const undoTipsShown =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
+    if (undoProfile && !undoTipsShown) {
+      timeout1 = setTimeout(() => {
+        setTipsShown(false);
+      }, 300);
+      timeout2 = setTimeout(() => {
+        primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
+        setTipsShown(true);
+      }, 4000);
+    }
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
+  }, [undoProfile]);
 
   // Force refetch if currentMatch is null after 30 seconds
   useEffect(() => {
@@ -716,8 +738,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <View style={{ paddingHorizontal: 20 }}>
             <Header
               isUndoAvailable={!!undoProfile}
+              showUndo={!isFromUndo && !!undoProfile}
+              tipsShown={tipsShown}
               customTitle={
-                undoProfile ? (
+                isFromUndo ? (
                   <StyledText variant="h3">Your chance to Undo</StyledText>
                 ) : undefined
               }

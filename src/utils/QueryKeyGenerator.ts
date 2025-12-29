@@ -258,7 +258,7 @@ const QueryKeyGenerator = {
   ProfileFullData: () => ['profile', 'full', 'data'],
   DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
   OpenedProfileRec: () => ['opened', 'profile', 'rec'],
-  UndoProfiles: () => ['undo', 'profiles'],
+  UndoSnoozeProfiles: () => ['undo', 'snooze', 'profiles'],
 } as const;
 
 export default QueryKeyGenerator;

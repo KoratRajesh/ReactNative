@@ -30,7 +30,7 @@ const ICON_MAP = {
   TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
   AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
-  UNDO: require('@assets/images/common/undo.webp'),
+  UNDO_SNOOZE: require('@assets/images/common/undo.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
@@ -103,8 +103,8 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
     title: ``,
     message: `Have a great conversation with your favourite AI companion`,
   },
-  UNDO: {
-    images: [ICON_MAP['UNDO']],
+  UNDO_SNOOZE: {
+    images: [ICON_MAP['UNDO_SNOOZE']],
     title: ``,
     message: `Snoozed someone by mistake? Undo to see them again!`,
   },

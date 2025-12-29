@@ -5,7 +5,6 @@ const styles = StyleSheet.create({
   bgGradient: StyleSheet.absoluteFillObject,
   image: {
     aspectRatio: 1,
-    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     height: 40,
     top: -2,
@@ -45,6 +44,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     borderWidth: 0.8,
     gap: 8,
+    height: '100%',
     justifyContent: 'center',
     overflow: 'hidden',
     width: 70,
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: borderRadii.md,
+    borderRadius: borderRadii.sm,
     borderWidth: 0.8,
     flexDirection: 'row',
     gap: 8,

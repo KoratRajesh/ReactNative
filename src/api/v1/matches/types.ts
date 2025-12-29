@@ -154,12 +154,15 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
   otherUserId: number;
 }
 
-type GetUndoProfilesAPIPayload = BaseAPIPayload;
-interface GetUndoProfilesAPIResponse extends BaseAPIResponse {
+type GetUndoSnoozeProfilesAPIPayload = BaseAPIPayload;
+interface GetUndoSnoozeProfilesAPIResponse extends BaseAPIResponse {
   data: {
-    SCHMOOZED_YOU: MatchRaw;
-    PENDING_MATCH: MatchRaw;
-    SHORTCUT: MatchRaw;
+    user_variant: string;
+    profiles: {
+      SCHMOOZED_YOU: MatchRaw;
+      PENDING_MATCH: MatchRaw;
+      SHORTCUT: MatchRaw;
+    };
   };
 }
 
@@ -200,8 +203,8 @@ type GetShowFeedbackAPIResponse =
 
 export type {
   BaseAPIResponse,
-  GetUndoProfilesAPIPayload,
-  GetUndoProfilesAPIResponse,
+  GetUndoSnoozeProfilesAPIPayload,
+  GetUndoSnoozeProfilesAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
   GetShowFeedbackAPIResponse,

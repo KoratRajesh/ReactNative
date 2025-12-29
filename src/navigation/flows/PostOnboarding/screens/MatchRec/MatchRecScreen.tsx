@@ -18,6 +18,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   CenterModalRef,
+  CrossIcon,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
@@ -1073,7 +1074,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onSetUndoProfile = useCallback(
     (action?: MatchReaction) => {
       queryClient.setQueryData(
-        QueryKeyGenerator.UndoProfiles(),
+        QueryKeyGenerator.UndoSnoozeProfiles(),
         (oldData: UndoProfileQueryData | undefined) => {
           const profile = action === 'snooze' ? localMatchData : undefined;
           if (shortcutProfile) {
@@ -2259,7 +2260,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     sendPokeMutation,
   ]);
 
-  const { data: latestUndoProfile, undoVariant } = useUndoProfileQuery({
+  const { data: latestUndoProfile } = useUndoProfileQuery({
     select: (data) => data.shortcut,
   });
   const onTapUndo = useCallback(() => {
@@ -2281,9 +2282,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <Header
             isPokeProfile={!!pokeProfile}
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
-            showCloseButton={showCloseButton}
             showUndoButton={shortcutProfile !== undefined}
             undoAvailable={!!latestUndoProfile}
+            croseClose={
+              route.params.undoFrom === 'meme-swipe'
+                ? 'cross'
+                : showCloseButton
+                ? 'back'
+                : undefined
+            }
             customTitle={
               undoProfile ? (
                 <StyledText variant="h3">Your chance to Undo</StyledText>
@@ -2568,7 +2575,6 @@ export default MatchSuggestionsScreen;
 
 const Header = React.memo(
   ({
-    showCloseButton,
     onTapClose,
     onTapUndo,
     isPokeProfile,
@@ -2576,8 +2582,8 @@ const Header = React.memo(
     undoAvailable,
     pronoun = '',
     customTitle,
+    croseClose,
   }: {
-    showCloseButton: boolean;
     onTapClose: () => void;
     onTapUndo: () => void;
     isPokeProfile: boolean;
@@ -2585,6 +2591,7 @@ const Header = React.memo(
     undoAvailable: boolean;
     pronoun?: string;
     customTitle?: JSX.Element;
+    croseClose?: 'back' | 'cross' | undefined;
   }) => {
     const { top } = useSafeAreaInsets();
     const wrapperStyles = useMemo(() => {
@@ -2592,15 +2599,21 @@ const Header = React.memo(
     }, [top]);
     return (
       <View>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/match-recommendation-screen/hearts-header.webp')}
-          style={[styles.image, { top: 20 }]}
-        />
+        {croseClose ? null : (
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/match-recommendation-screen/hearts-header.webp')}
+            style={[styles.image, { top: 20 }]}
+          />
+        )}
         <View style={[styles.headerWrapper, wrapperStyles]}>
-          <Show when={showCloseButton}>
+          <Show when={croseClose !== undefined}>
             <Pressable style={styles.closeButton} onPress={onTapClose}>
-              <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
+              {croseClose === 'back' ? (
+                <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
+              ) : (
+                <CrossIcon color={colors.primary.yaleBlue} size={20} />
+              )}
             </Pressable>
           </Show>
           {customTitle ? (

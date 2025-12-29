@@ -80,7 +80,7 @@ const BoostProfileWidget = ({
         paddingHorizontal: 12,
         paddingVertical: 8,
         backgroundColor: colors.common.white,
-        borderRadius: 16,
+        borderRadius: 12,
         flexDirection: 'row',
         gap: 12,
         alignItems: 'center',
@@ -91,10 +91,8 @@ const BoostProfileWidget = ({
     >
       <View style={{ gap: 4, flexDirection: 'column', flexShrink: 1 }}>
         <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.divider.dividerDark,
-          }}
+          style={{ letterSpacing: 1, color: colors.divider.dividerDark }}
+          variant="c1-m"
         >
           {'🚀 PROFILE BOOST'}
         </StyledText>
@@ -102,7 +100,7 @@ const BoostProfileWidget = ({
           style={{ flexShrink: 1, color: colors.primary.blueShadesBlue_1 }}
           variant="b2-m"
         >
-          Boost to increase your chances of getting more likes
+          Boost to increase your chances of likes
         </StyledText>
       </View>
       <FastImage

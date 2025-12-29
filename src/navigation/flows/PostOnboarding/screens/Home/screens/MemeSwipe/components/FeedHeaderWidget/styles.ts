@@ -1,6 +1,9 @@
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  fullWidthWidget: {
+    height: 70,
+  },
   undoWidget: {
     borderBottomRightRadius: 0,
     borderRightWidth: 0,

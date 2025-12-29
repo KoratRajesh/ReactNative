@@ -7,8 +7,8 @@ import type {
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponseRaw,
-  GetUndoProfilesAPIPayload,
-  GetUndoProfilesAPIResponse,
+  GetUndoSnoozeProfilesAPIPayload,
+  GetUndoSnoozeProfilesAPIResponse,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   MatchFeedbackPayload,
@@ -231,11 +231,11 @@ const boostProfile = async () => {
   return data;
 };
 
-const getUndoProfiles = async ({
+const getUndoSnoozeProfiles = async ({
   authToken,
   abortSignal,
-}: GetUndoProfilesAPIPayload) => {
-  const { data } = await fetcher<GetUndoProfilesAPIResponse>(
+}: GetUndoSnoozeProfilesAPIPayload) => {
+  const { data } = await fetcher<GetUndoSnoozeProfilesAPIResponse>(
     `${PATH_PREFIX}/last-snoozed-profile`,
     { headers: getHeaders({ authToken }), signal: abortSignal }
   );
@@ -243,9 +243,10 @@ const getUndoProfiles = async ({
   const format = (match?: MatchRaw) =>
     match?.other_user_profile ? transformSingleMatch(match) : undefined;
   return {
-    schmoozedYou: format(data.SCHMOOZED_YOU),
-    pendingMatch: format(data.PENDING_MATCH),
-    shortcut: format(data.SHORTCUT),
+    userVariant: data.user_variant,
+    schmoozedYou: format(data.profiles.SCHMOOZED_YOU),
+    pendingMatch: format(data.profiles.PENDING_MATCH),
+    shortcut: format(data.profiles.SHORTCUT),
   };
 };
 
@@ -264,7 +265,7 @@ const getFullViewForUserIds = async (
 };
 
 export {
-  getUndoProfiles,
+  getUndoSnoozeProfiles,
   boostProfile,
   getAISearchResults,
   getInvitedCrushes,

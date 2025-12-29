@@ -1057,15 +1057,25 @@ const ShortcutProfilesScreen = ({
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+  const { data: undoProfile } = useUndoProfileQuery({
     select: (data) => data.shortcut,
   });
   const onPressUndoSnooze = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutScreen,
+      eventName: 'Undo Button Clicked',
+      properties: {
+        undo_balance: 0,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        // undoVariant: ''
+      },
+    });
     const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
     if (undoProfile) {
+      //for payment screen source : Shortcut screen
       if (isSchmooze) {
         navigation.navigate('ReactToMatch', {
-          from: 'undo',
+          from: 'undo_snooze',
           item: undoProfile,
           indexOfMatch: 0,
         });
@@ -1073,6 +1083,7 @@ const ShortcutProfilesScreen = ({
         navigation.navigate('UndoMatch', {
           type: 'pending',
           parent: 'meme-swipe',
+          undoFrom: 'shortcut',
           undoProfile: undoProfile,
         });
       }

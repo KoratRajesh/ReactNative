@@ -147,7 +147,8 @@ const FeedHeaderWidget = ({
   const screenWidth = Dimensions.get('window').width;
   const undoSlideAnim = useRef(new Animated.Value(screenWidth)).current;
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+  const triggerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { data: undoProfile } = useUndoProfileQuery({
     select: (data) => data.pendingMatch,
   });
   const onPressUndo = useCallback(() => {
@@ -157,14 +158,16 @@ const FeedHeaderWidget = ({
       } else {
         //
       }
-      navigation.navigate('UndoMatch', {
+      navigation.navigate('UndoMatchRec', {
         type: 'pending',
         parent: 'meme-swipe',
+        undoFrom: 'meme-swipe',
         undoProfile: undoProfile,
       });
     }
   }, [availableItems?.itemsAvailable.undoSnooze, navigation, undoProfile]);
 
+  const slideAnim = useRef(new Animated.Value(70)).current;
   const hideUndoWidget = useCallback(() => {
     if (undoTimeoutRef.current) {
       clearTimeout(undoTimeoutRef.current);
@@ -172,9 +175,29 @@ const FeedHeaderWidget = ({
     Animated.timing(undoSlideAnim, {
       toValue: screenWidth,
       duration: 400,
-      useNativeDriver: true,
-    }).start(() => setShowUndo(false));
-  }, [screenWidth, undoSlideAnim]);
+      useNativeDriver: false,
+    }).start(() => {
+      setShowUndo(false);
+      slideAnim.setValue(70);
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+    });
+  }, [screenWidth, slideAnim, undoSlideAnim]);
+
+  const animatedUndoStyle = useMemo(
+    () => ({
+      width: slideAnim.interpolate({
+        inputRange: [0, 70],
+        outputRange: [isAnyWidgetVisible ? 70 : screenWidth - 16, 0],
+      }),
+      transform: [{ translateX: slideAnim }],
+      overflow: 'hidden' as const,
+    }),
+    [isAnyWidgetVisible, screenWidth, slideAnim]
+  );
 
   const panResponder = useRef(
     PanResponder.create({
@@ -193,7 +216,7 @@ const FeedHeaderWidget = ({
         } else {
           Animated.spring(undoSlideAnim, {
             toValue: 0,
-            useNativeDriver: true,
+            useNativeDriver: false,
             tension: 50,
             friction: 8,
           }).start();
@@ -211,21 +234,33 @@ const FeedHeaderWidget = ({
     Animated.timing(undoSlideAnim, {
       toValue: 0,
       duration: 800,
-      useNativeDriver: true,
+      useNativeDriver: false,
     }).start(() => {
       undoTimeoutRef.current = setTimeout(() => {
         hideUndoWidget();
-      }, 4000);
+      }, 2000);
     });
   }, [screenWidth, undoSlideAnim, hideUndoWidget]);
 
   const isFocused = useIsFocused();
-  console.log('---->', undoProfile);
+  const shownAnimation = useRef(false);
   useEffect(() => {
-    if (isFocused && undoProfile) {
-      triggerUndoAnimation();
+    if (
+      isFocused &&
+      undoProfile &&
+      isAnyWidgetVisible &&
+      !shownAnimation.current
+    ) {
+      if (triggerTimeoutRef.current) clearTimeout(triggerTimeoutRef.current);
+      triggerTimeoutRef.current = setTimeout(() => {
+        triggerUndoAnimation();
+        shownAnimation.current = true;
+      }, 500);
     }
-  }, [isFocused, triggerUndoAnimation, undoProfile]);
+    return () => {
+      if (triggerTimeoutRef.current) clearTimeout(triggerTimeoutRef.current);
+    };
+  }, [isAnyWidgetVisible, isFocused, triggerUndoAnimation, undoProfile]);
 
   return (
     <View style={styles.wrapper}>
@@ -261,7 +296,7 @@ const FeedHeaderWidget = ({
           ]}
         >
           <UndoSnoozeWidget
-            isHeaderVisible={!isAnyWidgetVisible}
+            isShowFullWidget={false}
             name={undoProfile?.otherUserProfile?.firstName ?? ''}
             showUndoWidget={false}
             style={styles.undoWidget}
@@ -273,13 +308,17 @@ const FeedHeaderWidget = ({
         </Animated.View>
       ) : null}
       {undoProfile && !showUndo ? (
-        <UndoSnoozeWidget
-          showUndoWidget
-          isHeaderVisible={!isAnyWidgetVisible}
-          name={undoProfile?.otherUserProfile?.firstName ?? ''}
-          photoUrl={undoProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''}
-          onPressUndo={onPressUndo}
-        />
+        <Animated.View style={[animatedUndoStyle, styles.fullWidthWidget]}>
+          <UndoSnoozeWidget
+            showUndoWidget
+            isShowFullWidget={!isAnyWidgetVisible}
+            name={undoProfile?.otherUserProfile?.firstName ?? ''}
+            photoUrl={
+              undoProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
+            }
+            onPressUndo={onPressUndo}
+          />
+        </Animated.View>
       ) : null}
     </View>
   );

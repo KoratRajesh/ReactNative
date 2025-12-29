@@ -69,6 +69,7 @@ const PostOnboardingFlowRoutes = [
   'MatchSuggestion',
   'ShortcutMatch',
   'UndoMatch',
+  'UndoMatchRec',
   'PokeProfile',
   'Shared',
   'UserProfile',
@@ -173,6 +174,7 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -183,6 +185,7 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   UndoMatch: {
     type: 'pending' | 'schmooze';
@@ -193,6 +196,18 @@ type PostOnboardingFlowStackParamList = {
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
     undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
+  };
+  UndoMatchRec: {
+    type: 'pending' | 'schmooze';
+    parent: 'meme-swipe' | 'match-fue';
+    exhaustionProfileId?: number;
+    onPressSnooze?: () => void;
+    userProfile?: MatchProfile;
+    showPopularModal?: boolean;
+    quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -239,7 +254,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: {
     item: MatchProfile;
     indexOfMatch: number;
-    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch' | 'undo';
+    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch' | 'undo_snooze';
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };

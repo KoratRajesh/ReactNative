@@ -5,6 +5,6 @@ export interface Props {
   name: string;
   photoUrl: string;
   style?: StyleProp<ViewStyle>;
-  isHeaderVisible: boolean;
+  isShowFullWidget: boolean;
   onPressUndo: () => void;
 }

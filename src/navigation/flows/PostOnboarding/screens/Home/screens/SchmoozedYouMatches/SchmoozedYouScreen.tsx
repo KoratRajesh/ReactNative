@@ -19,7 +19,7 @@ import {
   EmptyHometown,
   EmptyReligiousBelief,
   FilterList,
-  FirstMatchTip,
+  // FirstMatchTip,
   MatchItem,
   MatchLoadingFallback,
   MoreMatchesSheet,
@@ -865,22 +865,22 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     setIsUndoInfoModalVisible(false);
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
-  const { data: undoProfile, undoVariant } = useUndoProfileQuery({
+  const { data: undoProfile } = useUndoProfileQuery({
     select: (data) => data.schmoozedYou,
   });
   const onPressUndoSnooze = () => {
     // navigation.navigate('Monetization', {
     //   screen: 'Pricing',
     //   params: {
-    //     groupType: 'SHORTCUT_PROFILE',
+    //     groupType: 'UNDO_SNOOZE',
     //     isSwipeable: false,
-    //     source: 'Shortcut screen',
+    //     source: 'Schmoozed You Screen',
     //   },
     // });
-
     if (undoProfile) {
+      console.log('====>>', JSON.stringify(undoProfile));
       navigation.navigate('ReactToMatch', {
-        from: 'undo',
+        from: 'undo_snooze',
         item: undoProfile,
         indexOfMatch: 0,
       });
@@ -902,6 +902,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
                 <UndoIcon
                   size={20}
+                  strokeWidth={1.6}
                   color={
                     undoProfile
                       ? colors.primary.yaleBlue
@@ -1009,9 +1010,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     }
                     onScroll={handleScroll}
                   />
-                  <View style={styles.firstMatchTipWrapper}>
+                  {/* <View style={styles.firstMatchTipWrapper}>
                     <FirstMatchTip />
-                  </View>
+                  </View> */}
                 </Show>
               </Show>
             </Show>
@@ -1462,12 +1463,12 @@ export const PokeHeader = React.memo(
         style={{
           // width: '100%',
           backgroundColor: colors.primary.blueShadesBlue_11,
-          padding: dimensions[3],
-          borderRadius: source == 'meme-swipe' ? borderRadii.md : undefined,
+          padding: dimensions[2],
+          borderRadius: source == 'meme-swipe' ? borderRadii.sm : undefined,
           flexDirection: 'row',
           alignItems: 'center',
-          borderWidth: source == 'meme-swipe' ? 1 : 0,
-          borderColor: colors.divider.dividerBlueDiv,
+          // borderWidth: source == 'meme-swipe' ? 1 : 0,
+          // borderColor: colors.divider.dividerBlueDiv,
         }}
         onPress={sendEventAndOnPress}
       >
@@ -1524,14 +1525,14 @@ export const PokeHeader = React.memo(
                 }}
               >
                 {source == 'schmoozed-you'
-                  ? `${firstUserName} viewed your profile but didn’t react.`
+                  ? `${firstUserName} seen your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} just poked you! See what ${
                       profiles?.[0]?.otherUserProfile?.gender === 'Female'
                         ? 'she'
                         : 'he'
                     } said?`
-                  : `${firstUserName} viewed your profile but didn’t react.`}
+                  : `${firstUserName} seen your profile but didn’t react.`}
               </StyledText>
             </View>
           ) : (
@@ -1556,7 +1557,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } viewed your profile but didn’t react.`
+                    } seen your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} & ${
                       profileCount ? profileCount - 1 : profiles.length - 1
@@ -1567,7 +1568,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } viewed your profile but didn’t react.`}
+                    } seen your profile but didn’t react.`}
               </StyledText>
             </View>
           )}
@@ -1580,7 +1581,7 @@ export const PokeHeader = React.memo(
           }}
         >
           <View style={{ flexDirection: 'row' }}>
-            {profiles.slice(0, 3).map((item, index) => {
+            {profiles.slice(0, 1).map((item, index) => {
               return (
                 <FastImage
                   key={item.otherUserProfile.userId}

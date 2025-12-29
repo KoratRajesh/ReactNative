@@ -1,79 +1,35 @@
-import { Animated, Pressable, View } from 'react-native';
-import { useEffect, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import { HighlightedText, StyledText, UndoIcon } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+import { useEffect, useRef } from 'react';
 
 const UndoSnoozeWidget = ({
   name,
   photoUrl,
   showUndoWidget,
   style,
-  isHeaderVisible,
+  isShowFullWidget,
   onPressUndo,
 }: Props) => {
-  if (showUndoWidget)
-    return (
-      <UndoWidget
-        isHeaderVisible={isHeaderVisible}
-        name={name}
-        onPressUndo={onPressUndo}
-      />
-    );
-  return (
-    <Pressable style={[styles.wrapper, style]} onPress={onPressUndo}>
-      <LinearGradient
-        colors={['#0E5E91', '#0D3B5C']}
-        style={styles.bgGradient}
-      />
-      <HighlightedText
-        exactMatch
-        color={colors.background.tidalGreen}
-        colorVariant="b2-m"
-        coloredWords={[name]}
-        normalColor={colors.common.white}
-        style={{ flex: 1 }}
-        text={`Snoozed by mistake? Undo the snooze and see ${name} again.`}
-        variant="b2-m"
-      />
-      <View>
-        <FastImage
-          resizeMode="cover"
-          source={{ uri: photoUrl }}
-          style={styles.image}
-        />
-        <View style={styles.undoIconWrap}>
-          <UndoIcon size={10} />
-        </View>
-      </View>
-    </Pressable>
-  );
-};
-
-const UndoWidget = ({
-  isHeaderVisible,
-  name,
-  onPressUndo,
-}: {
-  isHeaderVisible: boolean;
-  name: string;
-  onPressUndo: () => void;
-}) => {
-  const slideAnim = useRef(new Animated.Value(70)).current;
+  const nudgeAppearedEventRef = useRef(false);
   useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: 0,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, [slideAnim]);
+    if (!nudgeAppearedEventRef.current) {
+      nudgeAppearedEventRef.current = true;
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MemeScreen,
+      //   eventName: 'Undo Snooze Nudge Appeared',
+      //   properties: {
+      //     undo_balance: 0,
+      //   },
+      // });
+    }
+  }, [isShowFullWidget]);
 
-  if (isHeaderVisible)
+  if (isShowFullWidget)
     return (
       <Pressable style={styles.undoFullWidth} onPress={onPressUndo}>
         <View style={styles.undoTitleWrap}>
@@ -107,23 +63,50 @@ const UndoWidget = ({
       </Pressable>
     );
 
+  if (showUndoWidget)
+    return (
+      <Pressable style={styles.undoWidget} onPress={onPressUndo}>
+        <LinearGradient
+          colors={['#0E5E91', '#0D3B5C']}
+          style={styles.bgGradient}
+        />
+        <UndoIcon color={colors.background.tidalGreen} size={16} />
+        <StyledText
+          style={{ color: colors.common.white, textAlign: 'center' }}
+          variant="c1-m"
+        >
+          {`Undo \nsnooze`}
+        </StyledText>
+      </Pressable>
+    );
+
   return (
-    <AnimatedPressable
-      style={[styles.undoWidget, { transform: [{ translateX: slideAnim }] }]}
-      onPress={onPressUndo}
-    >
+    <Pressable style={[styles.wrapper, style]} onPress={onPressUndo}>
       <LinearGradient
         colors={['#0E5E91', '#0D3B5C']}
         style={styles.bgGradient}
       />
-      <UndoIcon color={colors.background.tidalGreen} size={16} />
-      <StyledText
-        style={{ color: colors.common.white, textAlign: 'center' }}
-        variant="c1-m"
-      >
-        {`Undo \nsnooze`}
-      </StyledText>
-    </AnimatedPressable>
+      <HighlightedText
+        exactMatch
+        color={colors.background.tidalGreen}
+        colorVariant="b2-m"
+        coloredWords={[name]}
+        normalColor={colors.common.white}
+        style={{ flex: 1 }}
+        text={`Snoozed by mistake? Undo the snooze and see ${name} again.`}
+        variant="b2-m"
+      />
+      <View>
+        <FastImage
+          resizeMode="cover"
+          source={{ uri: photoUrl }}
+          style={styles.image}
+        />
+        <View style={styles.undoIconWrap}>
+          <UndoIcon size={10} />
+        </View>
+      </View>
+    </Pressable>
   );
 };
 

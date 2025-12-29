@@ -45,8 +45,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
           <View style={styles.imageWrapper}>
             <FastImage
               source={{
-                uri: schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
-                  .photoUrl,
+                uri: schmoozedYouMatchList[0].otherUserProfile.profilePhotoUrl,
               }}
               style={{
                 aspectRatio: 1,
