@@ -31,16 +31,16 @@ const ReferrelRewardsModal = ({
   const buttonTitle =
     identifier === 'REFERRAL__REFEREE_WON_REWARD'
       ? 'Start swiping to see profiles'
-      : pokeProfiles?.length > 0
+      : pokeProfiles.length > 0
       ? 'Poke them now'
       : 'Got it';
 
   const renderTextWithHighlight = (text: string) => {
-    const parts = text.split(/(\$[^$]+\$)/g);
+    const parts = text.split(/(\$\$[^$]+\$\$)/g);
     return parts.map((part) => {
-      const isHighlighted = /^\$[^$]+\$/.test(part);
+      const isHighlighted = /^\$\$[^$]+\$\$/.test(part);
       if (isHighlighted) {
-        const cleanText = part.slice(1, -1);
+        const cleanText = part.slice(2, -2); // remove $$
         return (
           <StyledText
             key={`highlight-${part}`}
@@ -68,18 +68,20 @@ const ReferrelRewardsModal = ({
           <StyledText style={styles.title} variant="h3">
             {title}
           </StyledText>
-          <StyledText style={styles.subtitle}>{subtitle}</StyledText>
+          <StyledText style={styles.subtitle}>
+            {renderTextWithHighlight(subtitle)}
+          </StyledText>
         </View>
         <Show when={body.length > 0}>
           <View style={styles.infoWrap}>
             <StyledText style={styles.greenInfo} variant="b2-m">
-              {renderTextWithHighlight(body)}
+              {body}
             </StyledText>
           </View>
         </Show>
         <PrimaryButton
           label={buttonTitle}
-          onPress={pokeProfiles?.length > 0 ? onPokeThemNow : onPokeThemNow}
+          onPress={pokeProfiles?.length > 0 ? onPokeThemNow : onClose}
         />
       </View>
     </View>
