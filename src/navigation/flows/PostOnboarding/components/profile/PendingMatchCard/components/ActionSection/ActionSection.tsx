@@ -60,7 +60,7 @@ const ActionSection = ({
                   />
                 )
               }
-              onPress={onSnooze}
+              onPress={showClose ? onClosePress : onSnooze}
             />
           }
         >

@@ -89,7 +89,7 @@ const BoostProfileWidget = ({
         onPressBoostProfileWidget();
       }}
     >
-      <View style={{ gap: 4, flexDirection: 'column', flexShrink: 1 }}>
+      <View style={{ gap: 4, flexShrink: 1, flex: 1 }}>
         <StyledText
           style={{ letterSpacing: 1, color: colors.divider.dividerDark }}
           variant="c1-m"

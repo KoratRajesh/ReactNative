@@ -679,7 +679,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
             showAICompliment={showAICompliment}
+            showClose={isUndoProfile}
             onClose={hideActionModal}
+            onClosePress={onClosePress}
             onComplimentPress={() => complimentMatch(showAICompliment)}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
