@@ -370,6 +370,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         if (showAICompliment) {
           skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
         }
+        if (isUndoProfile && totalUndosLeft < 1) {
+          navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType: 'UNDO_SNOOZE',
+              isSwipeable: false,
+              source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+            },
+          });
+          return;
+        }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
           section: 'PHOTO_DUMP',
@@ -388,6 +399,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ? 'Shortcut Profile'
             : 'U1 Profile',
           undoFrom: undoFrom,
+          undoProfile: isUndoProfile ? data : undefined,
         });
       }
     };

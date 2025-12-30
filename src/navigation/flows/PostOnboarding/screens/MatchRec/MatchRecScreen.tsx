@@ -1527,6 +1527,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!config) return;
       if (localMatchData) {
         setTimeout(() => {
+          if (undoProfile && totalUndosLeft < 1) {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType: 'UNDO_SNOOZE',
+                isSwipeable: false,
+                source:
+                  undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+              },
+            });
+            return;
+          }
           navigation.navigate('Compliment', {
             startTime: Math.max(
               screenStartTimeRef.current - totalBackgroundTime,
@@ -1551,6 +1563,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       undoProfile,
       config,
       localMatchData,
+      totalUndosLeft,
       navigation,
       nudgePrompted,
       profileId,
@@ -1907,6 +1920,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
     setTimeout(() => {
+      if (undoProfile && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+          },
+        });
+        return;
+      }
       if (complimentCount > 0) {
         navigation.navigate('Compliment', {
           flow: 'normal',
@@ -1931,6 +1955,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }, 500);
   }, [
+    totalUndosLeft,
     undoFrom,
     undoProfile,
     complimentCount,
@@ -2741,7 +2766,7 @@ const Header = React.memo(
         </View>
         <TooltipUndoTips
           isAvailable={undoAvailable}
-          wrapperStyle={{ right: 14, top: 104 }}
+          wrapperStyle={{ right: 14, top: 96 }}
         />
       </View>
     );

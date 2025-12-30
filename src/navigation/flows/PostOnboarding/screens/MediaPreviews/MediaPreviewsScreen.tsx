@@ -15,7 +15,11 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
 import { SectionType } from '@api/v1';
 import { useMatchRecEligibleNudgeTrigger } from '../../utils';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from '../MatchRec/types';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 
@@ -105,6 +109,9 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     matchType,
   ]);
 
+  const { data: purchasedItemsDetails } = useFetchAvailableItems();
+  const totalUndosLeft = purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
+
   const openCompliment = useCallback(
     (index: number, section: SectionType) => {
       AnalyticsManager.logEvent({
@@ -112,6 +119,20 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         eventName: 'compliment CTA clicked',
         properties: { section: field },
       });
+      if (undoProfile && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source:
+              route.params.undoFrom === 'shortcut'
+                ? 'Shortcut screen'
+                : 'Meme Card',
+          },
+        });
+        return;
+      }
       navigation.navigate('Compliment', {
         section,
         index: index,
@@ -130,6 +151,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     [
       route.params.undoFrom,
       field,
+      totalUndosLeft,
       navigation,
       profileNudgePrompted,
       startTime,

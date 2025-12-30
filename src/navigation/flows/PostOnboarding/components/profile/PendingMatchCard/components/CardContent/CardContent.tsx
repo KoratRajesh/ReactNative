@@ -242,6 +242,7 @@ const CardContent = ({
     });
   }, [navigation]);
 
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
@@ -253,7 +254,17 @@ const CardContent = ({
         section === 'ARTISTS' || section === 'WATCHLIST'
           ? 0
           : indexToCompliment;
-
+      if (forUndo && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+          },
+        });
+        return;
+      }
       navigation.navigate('Compliment', {
         startTime: Math.max(startTime - backgroundTime, 0),
         section,
@@ -276,6 +287,7 @@ const CardContent = ({
       });
     },
     [
+      totalUndosLeft,
       undoFrom,
       backgroundTime,
       data,
