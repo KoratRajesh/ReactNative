@@ -1,6 +1,7 @@
 export * from './ContactsManager';
 export * from './LocationManager';
 export * from './MemeSwipeCountManager';
+export * from './ModalQueueManager';
 export * from './NotificationManager';
 
 export { default as AnalyticsManager } from './AnalyticsManager';
@@ -9,5 +10,5 @@ export { default as LocationManager } from './LocationManager';
 export { default as MemeSwipeCountManager } from './MemeSwipeCountManager';
 export { default as NotificationManager } from './NotificationManager';
 
+export { AppsFlyerCampaignEnum, EventEnum } from './types';
 export type { PermissionStatus } from './types';
-export { EventEnum, AppsFlyerCampaignEnum } from './types';
