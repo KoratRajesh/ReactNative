@@ -38,7 +38,7 @@ const useVerifyPurchasePlayStoreMutation = ({
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
       const orderId = payload.order_details.order_id;
-      z;
+
       if (orderId) {
         const savedOrderIds = primitiveStorage.getString(StorageKeys.OrderIds);
         if (savedOrderIds) {
