@@ -1556,14 +1556,14 @@ export const PokeHeader = React.memo(
                 }}
               >
                 {source == 'schmoozed-you'
-                  ? `${firstUserName} seen your profile but didn’t react.`
+                  ? `${firstUserName} saw your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} just poked you! See what ${
                       profiles?.[0]?.otherUserProfile?.gender === 'Female'
                         ? 'she'
                         : 'he'
                     } said?`
-                  : `${firstUserName} seen your profile but didn’t react.`}
+                  : `${firstUserName} saw your profile but didn’t react.`}
               </StyledText>
             </View>
           ) : (
@@ -1588,7 +1588,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } seen your profile but didn’t react.`
+                    } saw your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} & ${
                       profileCount ? profileCount - 1 : profiles.length - 1
@@ -1599,7 +1599,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } seen your profile but didn’t react.`}
+                    } saw your profile but didn’t react.`}
               </StyledText>
             </View>
           )}
