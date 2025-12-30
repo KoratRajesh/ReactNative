@@ -1541,7 +1541,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             undoProfile: undoProfile,
             fromAICompliment: false,
             sourceName,
-            undoFrom: undoFrom,
+            undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
           });
         }, 100);
       }
@@ -1601,7 +1601,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         fromAICompliment: false,
         sourceName:
           shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-        undoFrom: undoFrom,
+        undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
       });
     }
   }, [
@@ -1868,7 +1868,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       fromAICompliment: true,
       sourceName:
         shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-      undoFrom: undoFrom,
+      undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
     });
   };
 
@@ -1924,7 +1924,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           fromAICompliment: false,
           sourceName:
             shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-          undoFrom: undoFrom,
+          undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -2141,7 +2141,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             undoProfile: undoProfile,
             fromAICompliment: true,
             sourceName: 'Shortcut Profile',
-            undoFrom: undoFrom,
+            undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2360,13 +2360,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         type: 'pending',
         parent: 'meme-swipe',
         undoProfile: latestUndoProfile,
-        undoFrom: undoFrom,
+        undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
         animation: 'slide_from_left',
       });
     } else {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    shortcutProfile,
     undoFrom,
     undoProfile,
     latestUndoProfile,
