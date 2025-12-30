@@ -240,26 +240,36 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
+      const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      const commonProps = {
+        screen,
+        source: route.params.source,
+        offerType,
+        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+        screen_ab_exp_name: abExperiment?.abExpName ?? '',
+        screen_ab_platform: abExperiment?.abPlatform ?? '',
+        price: selectedPlans[index]?.productDetails?.price ?? 0,
+        groupType: selectedPlans[index]?.productDetails?.groupType,
+        gratification_visible: groupTypeChatCount > 0,
+        match_count: groupTypeChatCount,
+      };
       AnalyticsManager.logEvent({
         eventType: EventEnum.PaymentFailedPopup,
         eventName,
-        properties: properties
-          ? {
-              ...properties,
-              source: route.params.source,
-              price: selectedPlans[index]?.productDetails?.price ?? 0,
-              gratification_visible: groupTypeChatCount > 0,
-              match_count: groupTypeChatCount,
-            }
-          : {
-              source: route.params.source,
-              price: selectedPlans[index]?.productDetails?.price ?? 0,
-              gratification_visible: groupTypeChatCount > 0,
-              match_count: groupTypeChatCount,
-            },
+        properties: { ...commonProps, ...(properties ?? {}) },
       });
     },
-    [index, route.params.source, selectedPlans, groupTypeChatCount]
+    [
+      abExperiment?.abExpName,
+      abExperiment?.abExpVariant,
+      abExperiment?.abPlatform,
+      groupTypeChatCount,
+      index,
+      offerType,
+      purchaseProducts,
+      route.params.source,
+      selectedPlans,
+    ]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -423,7 +433,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
         if (pending) {
           setPendingModalVisivle(true);
           logErrorEvents('Payment pending', {
-            groupType: selectedPlans[index]?.productDetails?.groupType,
             reason: error ?? '',
             errorCode,
           });
@@ -432,7 +441,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
         // setErrorMessage(error);
         // setErrorCode(errorCode);
         logErrorEvents('Appeared', {
-          groupType: selectedPlans[index]?.productDetails?.groupType,
           reason: error ?? '',
           errorCode,
         });
@@ -446,7 +454,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [debouncedDropOff, index, logErrorEvents, selectedPlans, stopLoading]
+    [debouncedDropOff, logErrorEvents, stopLoading]
   );
 
   const queryClient = useQueryClient();
@@ -900,6 +908,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return `You bought ${labelCount} Shortcut profiles`;
       case 'BOOST_PROFILE':
         return `You bought ${labelCount} Profile Boost`;
+      case 'UNDO_SNOOZE':
+        return `You bought ${labelCount} Undo Snoozes`;
       default:
         return `You bought ${labelCount} ${label}`;
     }
@@ -1060,9 +1070,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         isModalVisible={pendingModalVisivle}
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
-          logErrorEvents('Pending, okay button', {
-            groupType: selectedPlans[index]?.productDetails?.groupType,
-          });
+          logErrorEvents('Pending, okay button');
           setPendingModalVisivle(false);
           // setErrorMessage(undefined);
           // setErrorCode(undefined);

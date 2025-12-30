@@ -11,10 +11,19 @@ import {
   LockIcon,
   OutlinedText,
   PlusWithBgIcon,
+  UndoIcon,
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import {
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+  useEffect,
+  Suspense,
+  lazy,
+} from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -45,6 +54,7 @@ import {
   useShortcutBluredInfo,
   useShortcutConfigInfo,
   useShortcutNotifyMe,
+  useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
@@ -67,6 +77,7 @@ import {
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
 
 const height = 20;
 const gradientColors = [
@@ -76,6 +87,12 @@ const gradientColors = [
   'rgba(5, 5, 5, 0.90)',
   'rgba(5, 5, 5, 1)',
 ] as const;
+
+const UndoYourSnoozeModal = lazy(() =>
+  import('../../../MatchRec/components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
 
 const ShortcutScreen = ({ route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -122,11 +139,13 @@ const ShortcutScreen = ({ route }: Props) => {
     [eligiblePlans]
   );
 
-  const showListState = useMemo(
+  const showListState = useMemo<boolean>(
     () =>
-      isShortcutMinPostsInteracted &&
-      showShortcutIntro &&
-      (isShortcutMatchAvailable || totalProfiles > 0),
+      !!(
+        isShortcutMinPostsInteracted &&
+        showShortcutIntro &&
+        (isShortcutMatchAvailable || totalProfiles > 0)
+      ),
     [
       isShortcutMinPostsInteracted,
       isShortcutMatchAvailable,
@@ -612,7 +631,9 @@ const ShortcutProfilesScreen = ({
             source={require('@images/shortcut/shortcut-heading-icon.webp')}
             style={styles.listHeaderIcon}
           />
-          <StyledText variant="h4">Your shortcut profiles</StyledText>
+          <StyledText variant="h4">{`${totalProfiles} shortcut profile${
+            totalProfiles > 1 ? 's' : ''
+          } left`}</StyledText>
         </View>
       </>
     );
@@ -1033,6 +1054,58 @@ const ShortcutProfilesScreen = ({
     </Pressable>
   );
 
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.shortcut;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
+  const onPressUndoSnooze = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutScreen,
+      eventName: 'Undo Button Clicked',
+      properties: {
+        undo_balance: totalUndosLeft,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        undo_ab_exp_variant: undoVariant,
+      },
+    });
+    if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Shortcut screen',
+          },
+        });
+        return;
+      }
+      const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
+      if (isSchmooze) {
+        navigation.navigate('ReactToMatch', {
+          from: 'undo_snooze',
+          item: undoProfile,
+          indexOfMatch: 0,
+        });
+      } else {
+        navigation.navigate('MatchSuggestion', {
+          type: 'pending',
+          parent: 'meme-swipe',
+          undoFrom: 'shortcut',
+          undoProfile: undoProfile,
+          animation: 'slide_from_left',
+        });
+      }
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -1046,16 +1119,16 @@ const ShortcutProfilesScreen = ({
             >
               <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
             </View>
-            <Show when={totalProfiles > 0}>
-              <View style={styles.profileLeftChip}>
-                <StyledText
-                  style={styles.profileLeftText}
-                  variant="c1-m"
-                >{`${totalProfiles} profile${
-                  totalProfiles > 1 ? 's' : ''
-                } left`}</StyledText>
-              </View>
-            </Show>
+            <Pressable onPress={onPressUndoSnooze}>
+              <UndoIcon
+                size={20}
+                color={
+                  undoProfile
+                    ? colors.primary.yaleBlue
+                    : colors.typography.blueDisabled
+                }
+              />
+            </Pressable>
           </View>
         </Show>
         <Show
@@ -1149,6 +1222,20 @@ const ShortcutProfilesScreen = ({
           />
         </Show>
       </View>
+      <TooltipUndoTips
+        isAvailable={!!undoProfile}
+        wrapperStyle={{ right: 8 }}
+      />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
+      </Modal>
     </ScreenFrame>
   );
 };

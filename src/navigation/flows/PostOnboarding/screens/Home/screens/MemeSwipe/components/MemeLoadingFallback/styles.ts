@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.thin,
     flex: 1,
     justifyContent: 'center',
+    marginHorizontal: dimensions[2],
     overflow: 'hidden',
     paddingHorizontal: dimensions[2],
   },

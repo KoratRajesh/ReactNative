@@ -119,9 +119,11 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    undoProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -170,6 +172,9 @@ type PostOnboardingFlowStackParamList = {
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
+    animation?: 'slide_from_bottom' | 'slide_from_left';
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -179,6 +184,8 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -188,6 +195,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
+    undoProfile?: MatchProfile;
   };
 
   MatchFUE: undefined;
@@ -224,7 +232,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: {
     item: MatchProfile;
     indexOfMatch: number;
-    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch';
+    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch' | 'undo_snooze';
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
@@ -271,10 +279,12 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    undoProfile?: MatchProfile;
     isPokeProfile?: boolean;
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
     sourceName?: PurchaseFlowSourceName;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

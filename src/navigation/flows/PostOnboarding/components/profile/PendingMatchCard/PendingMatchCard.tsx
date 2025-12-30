@@ -15,6 +15,7 @@ import {
   useInitDataMutation,
   useSchmoozedYouCache,
   useScrollPercent,
+  useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -91,6 +92,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       forShortcut = false,
       isPokeProfile,
       onPressPopularTag,
+      isUndoProfile,
+      onClosePress,
+      undoFrom,
     },
     ref
   ) => {
@@ -139,6 +143,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       complimentMatch(true);
     };
 
+    const totalUndosLeft =
+      purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
+    const undoInfo = useUndoProfileQuery({});
+    const latestUndoProfile = undoInfo?.shortcut;
+    const undoVariant = undoInfo?.userVariant;
+
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
         (match) =>
@@ -178,8 +188,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ? 'match_rec'
             : 'u1_match_rec',
         from_shortcut: forShortcut,
+        is_snoozed_profile: isUndoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_ab_exp_variant: undoVariant,
       };
     }, [
+      isUndoProfile,
       recentMatches,
       data.otherUserProfile,
       data?.matchUserActions?.isSuperliked,
@@ -190,6 +205,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileNudgePrompted,
       matchType,
       forShortcut,
+      totalUndosLeft,
+      latestUndoProfile,
+      undoVariant,
     ]);
 
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =
@@ -352,6 +370,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         if (showAICompliment) {
           skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
         }
+        if (isUndoProfile && totalUndosLeft < 1) {
+          navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType: 'UNDO_SNOOZE',
+              isSwipeable: false,
+              source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+            },
+          });
+          return;
+        }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
           section: 'PHOTO_DUMP',
@@ -369,6 +398,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             : forShortcut
             ? 'Shortcut Profile'
             : 'U1 Profile',
+          undoFrom: undoFrom,
+          undoProfile: isUndoProfile ? data : undefined,
         });
       }
     };
@@ -620,6 +651,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             backgroundTime={backgroundTime}
             data={data}
             forShortcut={forShortcut}
+            forUndo={isUndoProfile}
             isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
@@ -635,7 +667,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             snoozeMatch={() => snoozeMatch(false)}
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
+            undoFrom={undoFrom}
             variant={variant}
+            onClosePress={onClosePress}
             onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
             onPressPopularTag={onPressPopularTag}
@@ -657,7 +691,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
             showAICompliment={showAICompliment}
+            showClose={isUndoProfile}
             onClose={hideActionModal}
+            onClosePress={onClosePress}
             onComplimentPress={() => complimentMatch(showAICompliment)}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
