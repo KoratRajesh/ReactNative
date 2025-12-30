@@ -326,8 +326,17 @@ const styles = StyleSheet.create({
   tagText: {
     color: colors.common.white,
   },
+  tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
   titleInfo: { gap: 8, width: '100%' },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
   tooltipIcon: { aspectRatio: 1, height: 32 },
+  tooltipText: { color: colors.common.white },
+  tooltipWrapper: { position: 'absolute', right: 8, top: 88, zIndex: 4 },
   topGradientBg: StyleSheet.absoluteFillObject,
   verifiedIcon: {
     aspectRatio: 1,

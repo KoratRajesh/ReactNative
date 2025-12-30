@@ -189,6 +189,7 @@ const toastConfig: ToastConfig = {
         <StyledText
           style={[
             styles.infoText,
+            props?.text1Style,
             { color: props.text1Color ?? colors.common.white },
           ]}
         >

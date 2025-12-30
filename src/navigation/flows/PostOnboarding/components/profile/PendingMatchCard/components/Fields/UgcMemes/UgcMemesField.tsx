@@ -60,6 +60,7 @@ const UgcMemesField = ({
   userProfile,
   isPokeProfile,
   showReplyButton = false,
+  undoFrom,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -293,6 +294,7 @@ const UgcMemesField = ({
           show2xBlocker={show2xBlocker}
           startTime={startTime}
           title={sheetTitle}
+          undoFrom={undoFrom}
           userProfile={userProfile}
           variant={variant}
         />
