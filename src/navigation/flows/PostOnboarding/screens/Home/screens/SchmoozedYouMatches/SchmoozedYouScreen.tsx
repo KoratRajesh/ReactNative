@@ -93,7 +93,6 @@ import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Tip from '@components/oasis/Tooltip/Tip';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
@@ -476,14 +475,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           // profile_completition:
           //   item.otherUserProfile.profileCompletionPercentage,
           filter: mixpanelKey,
-
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
           action_on_match: action,
           undo_balance: totalUndosLeft,
-          screen_ab_exp_variant: undoVariant,
+          undo_ab_exp_variant: undoVariant,
           undo_button_state: undoProfile ? 'enabled' : 'disabled',
           // is_snoozed_profile: !!undoProfile,
-          // screen : Schmoozed You / Match Rec"
         },
       });
       isGoingToReactToMatchRef.current = true;
@@ -896,7 +893,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       eventName: 'Undo Button Clicked',
       properties: {
         undo_balance: totalUndosLeft,
-        screen_ab_exp_variant: undoVariant,
+        undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
       },
     });
@@ -1559,14 +1556,14 @@ export const PokeHeader = React.memo(
                 }}
               >
                 {source == 'schmoozed-you'
-                  ? `${firstUserName} seen your profile but didn’t react.`
+                  ? `${firstUserName} saw your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} just poked you! See what ${
                       profiles?.[0]?.otherUserProfile?.gender === 'Female'
                         ? 'she'
                         : 'he'
                     } said?`
-                  : `${firstUserName} seen your profile but didn’t react.`}
+                  : `${firstUserName} saw your profile but didn’t react.`}
               </StyledText>
             </View>
           ) : (
@@ -1591,7 +1588,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } seen your profile but didn’t react.`
+                    } saw your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} & ${
                       profileCount ? profileCount - 1 : profiles.length - 1
@@ -1602,7 +1599,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } seen your profile but didn’t react.`}
+                    } saw your profile but didn’t react.`}
               </StyledText>
             </View>
           )}
@@ -1692,9 +1689,11 @@ export const TooltipUndoTips = ({
       exiting={FadeOut.duration(150)}
       style={[styles.tooltipWrapper, wrapperStyle]}
     >
-      <View style={styles.tipWrapper}>
-        <Tip color={colors.common.black} />
-      </View>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/common/black-tip.webp')}
+        style={styles.tipIcon}
+      />
       <View style={styles.toolTipTextWrapper}>
         <StyledText style={styles.tooltipText} variant="b2-m">
           Undo your last snooze to see again

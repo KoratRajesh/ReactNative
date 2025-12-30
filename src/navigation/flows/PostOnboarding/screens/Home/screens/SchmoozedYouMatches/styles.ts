@@ -52,7 +52,13 @@ const styles = StyleSheet.create({
     marginLeft: dimensions[5],
     marginTop: dimensions[4],
   },
-  tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
+  tipIcon: {
+    alignSelf: 'flex-end',
+    height: 12,
+    right: 15,
+    width: 16,
+  },
+  tipWrapper: { bottom: 22, position: 'absolute', right: 10, zIndex: 5 },
   toolTipTextWrapper: {
     backgroundColor: colors.common.black,
     borderRadius: borderRadii.full,
@@ -60,7 +66,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   tooltipText: { color: colors.common.white },
-  tooltipWrapper: { position: 'absolute', right: 44, top: 92, zIndex: 4 },
+  tooltipWrapper: { position: 'absolute', right: 44, top: 80, zIndex: 4 },
   undoIcon: {
     bottom: 2,
     justifyContent: 'center',

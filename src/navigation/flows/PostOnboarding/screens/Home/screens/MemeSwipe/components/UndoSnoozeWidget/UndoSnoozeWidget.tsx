@@ -60,7 +60,6 @@ const UndoSnoozeWidget = ({
             colorVariant="b2-m"
             coloredWords={[name]}
             normalColor={colors.typography.vampireBlack}
-            style={{ flex: 1 }}
             text={`Snoozed by mistake? Undo the snooze and see ${name} again.`}
             variant="b2-m"
           />
