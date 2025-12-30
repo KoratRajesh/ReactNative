@@ -3867,6 +3867,7 @@ const PostOnboardingFlow = () => {
   };
 
   const onPokeThemNow = () => {
+    processNextIntervention();
     setReferrelRewardsData({
       ...referrelRewardsData,
       showModal: false,
@@ -3895,12 +3896,13 @@ const PostOnboardingFlow = () => {
             subtitle={referrelRewardsData.body}
             title={referrelRewardsData.title}
             onPokeThemNow={onPokeThemNow}
-            onClose={() =>
+            onClose={() => {
+              processNextIntervention();
               setReferrelRewardsData({
                 ...referrelRewardsData,
                 showModal: false,
-              })
-            }
+              });
+            }}
           />
         </Modal>
         <PaymentErrorModal
