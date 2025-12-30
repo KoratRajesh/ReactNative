@@ -214,6 +214,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const undoFrom = route.params.undoFrom ?? 'meme-swipe';
+  const updateUndoProfile = useCallback(() => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.UndoSnoozeProfiles(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        const isShortcut = userProfile !== undefined || undoFrom === 'shortcut';
+        if (isShortcut) {
+          return { ...oldData, shortcut: undefined };
+        } else {
+          return { ...oldData, pendingMatch: undefined };
+        }
+      }
+    );
+  }, [queryClient, undoFrom, userProfile]);
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data?.itemsAvailable?.compliment ?? 0;
@@ -732,6 +748,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       itsSchmooze: true,
     });
     complementSentRef.current = true;
+    updateUndoProfile();
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,
@@ -740,7 +757,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   };
 
   const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
-  const undoFrom = route.params.undoFrom ?? 'meme-swipe';
   const onPressCompliment = useCallback(
     (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);

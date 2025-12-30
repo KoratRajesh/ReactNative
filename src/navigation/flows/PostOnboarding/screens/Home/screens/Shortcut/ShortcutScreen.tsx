@@ -1070,7 +1070,7 @@ const ShortcutProfilesScreen = ({
       properties: {
         undo_balance: totalUndosLeft,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
-        undoVariant: undoVariant,
+        undo_ab_exp_variant: undoVariant,
       },
     });
     if (undoProfile) {

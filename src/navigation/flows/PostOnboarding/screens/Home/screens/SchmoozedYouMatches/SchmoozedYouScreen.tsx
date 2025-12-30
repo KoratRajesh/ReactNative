@@ -476,14 +476,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           // profile_completition:
           //   item.otherUserProfile.profileCompletionPercentage,
           filter: mixpanelKey,
-
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
           action_on_match: action,
           undo_balance: totalUndosLeft,
-          screen_ab_exp_variant: undoVariant,
+          undo_ab_exp_variant: undoVariant,
           undo_button_state: undoProfile ? 'enabled' : 'disabled',
           // is_snoozed_profile: !!undoProfile,
-          // screen : Schmoozed You / Match Rec"
         },
       });
       isGoingToReactToMatchRef.current = true;
@@ -896,7 +894,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       eventName: 'Undo Button Clicked',
       properties: {
         undo_balance: totalUndosLeft,
-        screen_ab_exp_variant: undoVariant,
+        undo_ab_exp_variant: undoVariant,
         undo_button_state: undoProfile ? 'enabled' : 'disabled',
       },
     });

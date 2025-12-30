@@ -349,6 +349,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsGet2xModalVisible(false);
   }, []);
 
+  const undoFrom = route.params.undoFrom;
   const onTapHeaderClose = useCallback(() => {
     allowBackActionRef.current = true;
     navigation.goBack();
@@ -368,7 +369,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         undo_balance: totalUndosLeft,
         undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
         screen: 'MatchRec Screen',
-        undo_variant: undoVariant,
+        undo_ab_exp_variant: undoVariant,
       },
     });
     allowBackActionRef.current = true;
@@ -938,7 +939,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       is_snoozed_profile: !!undoProfile,
       undo_balance: totalUndosLeft,
       undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
-      undoVariant: undoVariant,
+      undo_ab_exp_variant: undoVariant,
     };
   }, [
     complimentCount,
@@ -1125,7 +1126,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         QueryKeyGenerator.UndoSnoozeProfiles(),
         (oldData: UndoProfileQueryData | undefined) => {
           const profile = action === 'snooze' ? localMatchData : undefined;
-          if (route.params.undoFrom === 'shortcut') {
+          if (shortcutProfile || undoFrom === 'shortcut') {
             return { ...oldData, shortcut: profile };
           } else {
             return { ...oldData, pendingMatch: profile };
@@ -1133,7 +1134,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       );
     },
-    [localMatchData, queryClient, route.params.undoFrom]
+    [localMatchData, queryClient, shortcutProfile, undoFrom]
   );
 
   const onPressSendCompliment = useCallback(() => {
@@ -1265,13 +1266,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       params: {
         groupType: 'UNDO_SNOOZE',
         isSwipeable: false,
-        source:
-          route.params.undoFrom === 'shortcut'
-            ? 'Shortcut screen'
-            : 'Meme Card',
+        source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
       },
     });
-  }, [navigation, route.params.undoFrom]);
+  }, [navigation, undoFrom]);
 
   const openIncreaseChanceModal = useCallback(() => {
     if (showIncreaseYourChance) {
@@ -1447,7 +1445,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             matchReaction: type,
             screenType:
               route.params.type === 'pending'
-                ? shortcutProfile || route.params.undoFrom === 'shortcut'
+                ? shortcutProfile || undoFrom === 'shortcut'
                   ? 'SHORTCUT'
                   : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
@@ -1484,6 +1482,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      undoFrom,
       totalUndosLeft,
       openUndoPurchase,
       undoProfile,
@@ -1542,13 +1541,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             undoProfile: undoProfile,
             fromAICompliment: false,
             sourceName,
-            undoFrom: route.params.undoFrom,
+            undoFrom: undoFrom,
           });
         }, 100);
       }
     },
     [
-      route.params.undoFrom,
+      undoFrom,
       undoProfile,
       config,
       localMatchData,
@@ -1602,11 +1601,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         fromAICompliment: false,
         sourceName:
           shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-        undoFrom: route.params.undoFrom,
+        undoFrom: undoFrom,
       });
     }
   }, [
-    route.params.undoFrom,
+    undoFrom,
     undoProfile,
     navigation,
     nudgePrompted,
@@ -1869,7 +1868,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       fromAICompliment: true,
       sourceName:
         shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-      undoFrom: route.params.undoFrom,
+      undoFrom: undoFrom,
     });
   };
 
@@ -1925,14 +1924,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           fromAICompliment: false,
           sourceName:
             shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
-          undoFrom: route.params.undoFrom,
+          undoFrom: undoFrom,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
   }, [
-    route.params.undoFrom,
+    undoFrom,
     undoProfile,
     complimentCount,
     localComplimentMeta?.complimentSection,
@@ -2142,7 +2141,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             undoProfile: undoProfile,
             fromAICompliment: true,
             sourceName: 'Shortcut Profile',
-            undoFrom: route.params.undoFrom,
+            undoFrom: undoFrom,
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2156,7 +2155,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [
-    route.params.undoFrom,
+    undoFrom,
     undoProfile,
     localMatchData,
     markNudgeShown,
@@ -2349,7 +2348,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         is_snoozed_profile: !!undoProfile,
         undo_balance: totalUndosLeft,
         undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
-        undoVariant: undoVariant,
+        undo_ab_exp_variant: undoVariant,
       },
     });
     if (latestUndoProfile) {
@@ -2385,7 +2384,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             showUndoButton={shortcutProfile !== undefined}
             undoAvailable={!!latestUndoProfile}
             croseClose={
-              route.params.undoFrom === 'meme-swipe'
+              undoFrom === 'meme-swipe'
                 ? 'cross'
                 : showCloseButton
                 ? 'back'
@@ -2415,7 +2414,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               profileNudgePrompted={nudgePrompted}
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
-              undoFrom={route.params.undoFrom}
+              undoFrom={undoFrom}
               variant="green"
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState

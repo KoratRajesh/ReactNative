@@ -191,7 +191,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         is_snoozed_profile: isUndoProfile,
         undo_balance: totalUndosLeft,
         undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
-        undoVariant: undoVariant,
+        undo_ab_exp_variant: undoVariant,
       };
     }, [
       isUndoProfile,
