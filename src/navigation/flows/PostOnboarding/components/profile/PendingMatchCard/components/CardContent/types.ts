@@ -26,4 +26,7 @@ export interface Props {
   forShortcut?: boolean;
   isPokeProfile?: boolean;
   onPressPopularTag?: () => void;
+  onClosePress?: () => void;
+  forUndo?: boolean;
+  undoFrom?: 'shortcut' | 'meme-swipe';
 }

@@ -24,7 +24,9 @@ export type PurchaseFlowSourceName =
   | 'U1 Profile'
   | 'Shortcut Profile'
   | 'U1 Profile | Popular Nudge'
-  | 'Shortcut Profile | Popular Nudge';
+  | 'Shortcut Profile | Popular Nudge'
+  | 'Schmoozed You Screen'
+  | 'Meme Card';
 
 //NOTE: --> ENSURE TITLE LENGTH DOES NOT EXCEED 128 CHARACTERS
 export type ExhaustionFlowSourceName =
@@ -82,7 +84,8 @@ export type NormalPurchasableGroupTypes =
   | 'AI_PROFILE_ASSISTANT'
   | 'BOOST_PROFILE_1_DAY'
   | 'AI_CALL_SECOND'
-  | 'TRAVEL_PASS';
+  | 'TRAVEL_PASS'
+  | 'UNDO_SNOOZE';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
   | AiPurchasableGroupTypes;

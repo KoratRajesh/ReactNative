@@ -20,6 +20,7 @@ interface BaseAPIResponse {
 }
 
 interface ReactToMatchData {
+  extendedFeature?: number;
   status: MatchReaction;
   screenType:
     | 'SCHMOOZED_YOU'
@@ -154,6 +155,18 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
   otherUserId: number;
 }
 
+type GetUndoSnoozeProfilesAPIPayload = BaseAPIPayload;
+interface GetUndoSnoozeProfilesAPIResponse extends BaseAPIResponse {
+  data: {
+    user_variant: string;
+    profiles: {
+      SCHMOOZED_YOU: MatchRaw;
+      PENDING_MATCH: MatchRaw;
+      SHORTCUT: MatchRaw;
+    };
+  };
+}
+
 interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
   data: MatchRaw;
 }
@@ -191,6 +204,8 @@ type GetShowFeedbackAPIResponse =
 
 export type {
   BaseAPIResponse,
+  GetUndoSnoozeProfilesAPIPayload,
+  GetUndoSnoozeProfilesAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
   GetShowFeedbackAPIResponse,
