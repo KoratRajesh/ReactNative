@@ -1,12 +1,14 @@
-import { PrimaryButton, StyledText } from '@components';
+import { PrimaryButton, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './styles';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { colors } from '@foundation';
+import { useToPokeProfiles } from '@hooks';
 
 export type Props = {
   onClose: () => void;
+  onPokeThemNow: () => void;
   title: string;
   subtitle: string;
   body?: string;
@@ -15,14 +17,22 @@ export type Props = {
 
 const ReferrelRewardsModal = ({
   onClose,
+  onPokeThemNow,
   title,
   subtitle,
   body = '',
   identifier,
 }: Props) => {
+  const { data: pokeProfilesData } = useToPokeProfiles();
+  const pokeProfiles = useMemo(
+    () => pokeProfilesData?.suggestions ?? [],
+    [pokeProfilesData]
+  );
   const buttonTitle =
     identifier === 'REFERRAL__REFEREE_WON_REWARD'
       ? 'Start swiping to see profiles'
+      : pokeProfiles?.length > 0
+      ? 'Poke them now'
       : 'Got it';
 
   const renderTextWithHighlight = (text: string) => {
@@ -60,14 +70,17 @@ const ReferrelRewardsModal = ({
           </StyledText>
           <StyledText style={styles.subtitle}>{subtitle}</StyledText>
         </View>
-        {/* <Show when={body.length > 0}> */}
-        <View style={styles.infoWrap}>
-          <StyledText style={styles.greenInfo} variant="b2-m">
-            {renderTextWithHighlight(body)}
-          </StyledText>
-        </View>
-        {/* </Show> */}
-        <PrimaryButton label={buttonTitle} onPress={onClose} />
+        <Show when={body.length > 0}>
+          <View style={styles.infoWrap}>
+            <StyledText style={styles.greenInfo} variant="b2-m">
+              {renderTextWithHighlight(body)}
+            </StyledText>
+          </View>
+        </Show>
+        <PrimaryButton
+          label={buttonTitle}
+          onPress={pokeProfiles?.length > 0 ? onPokeThemNow : onPokeThemNow}
+        />
       </View>
     </View>
   );

@@ -3866,6 +3866,14 @@ const PostOnboardingFlow = () => {
     });
   };
 
+  const onPokeThemNow = () => {
+    setReferrelRewardsData({
+      ...referrelRewardsData,
+      showModal: false,
+    });
+    navigation.navigate('Home', { screen: 'SchmoozedYou' });
+  };
+
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -3886,6 +3894,7 @@ const PostOnboardingFlow = () => {
             identifier={referrelRewardsData.identifier}
             subtitle={referrelRewardsData.body}
             title={referrelRewardsData.title}
+            onPokeThemNow={onPokeThemNow}
             onClose={() =>
               setReferrelRewardsData({
                 ...referrelRewardsData,
