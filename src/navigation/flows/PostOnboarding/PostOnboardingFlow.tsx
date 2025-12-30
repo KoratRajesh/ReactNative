@@ -1454,12 +1454,13 @@ const PostOnboardingFlow = () => {
             case 'READ_RECEIPT':
             case 'POKE':
               fetchApiFromIntervention({ api_type, fetch_api });
-              setPaymentSuccessData({
+              setReferrelRewardsData({
                 body: interventionData.modal_meta.body_1,
                 item_type: interventionData.subtype as ItemType,
                 showModal: interventionData.modal_meta.show_modal,
                 title: interventionData.modal_meta.title,
                 body2: interventionData.modal_meta.body_2 ?? undefined,
+                identifier: interventionData.identifier,
               });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.InviteFriendsPopup,
@@ -2495,12 +2496,13 @@ const PostOnboardingFlow = () => {
   const chatroomsIntervention = useRef<string[]>([]);
 
   // const [isInternetReachable, setIsInternetReachable] = useState(true);
-  const [paymentSuccessData, setPaymentSuccessData] = useState<{
+  const [referrelRewardsData, setReferrelRewardsData] = useState<{
     title: string;
     showModal: boolean;
     item_type: ItemType;
     body: string;
     body2?: string;
+    identifier?: string;
   }>({
     title: '',
     showModal: false,
@@ -2728,7 +2730,7 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       if (message.data) {
         if (message.data['purchase_modal_type'] == 'SUCCESS') {
-          setPaymentSuccessData({
+          setReferrelRewardsData({
             item_type: message.data['item_type'] as ItemType,
             title: message.data['title'] as string,
             showModal: JSON.parse(
@@ -3871,14 +3873,18 @@ const PostOnboardingFlow = () => {
           statusBarTranslucent
           transparent
           animationType="fade"
-          visible={paymentSuccessData.showModal}
+          visible={referrelRewardsData.showModal}
         >
           <ReferrelRewardsModal
-            body={paymentSuccessData.body2}
-            subtitle={paymentSuccessData.body}
-            title={paymentSuccessData.title}
+            body={referrelRewardsData.body2}
+            identifier={referrelRewardsData.identifier}
+            subtitle={referrelRewardsData.body}
+            title={referrelRewardsData.title}
             onClose={() =>
-              setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
+              setReferrelRewardsData({
+                ...referrelRewardsData,
+                showModal: false,
+              })
             }
           />
         </Modal>

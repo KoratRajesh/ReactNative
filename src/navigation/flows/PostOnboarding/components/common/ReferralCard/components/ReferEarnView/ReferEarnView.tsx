@@ -20,9 +20,10 @@ const ReferEarnView = () => {
   const title = data?.title ?? '';
   const subtitle = data?.subtitle ?? '';
   const isEligible = data?.isEligible ?? false;
+  const giftUrl = data?.giftImageUrl ?? '';
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { padding: isEligible ? 8 : 0 }]}>
       <LinearGradient
         colors={['#F6FCE2', '#DDFBFF']}
         end={{ x: 0, y: 0 }}
@@ -30,65 +31,81 @@ const ReferEarnView = () => {
         style={styles.gradientBg}
       />
       <View style={styles.insideWrap}>
-        {isEligible ? (
-          <View style={styles.giftIconWrap}>
-            <View style={styles.progressWrapper}>
-              <Svg height={size} width={size}>
-                <Circle
-                  cx={size / 2}
-                  cy={size / 2}
-                  fill="none"
-                  r={radius}
-                  stroke={colors.divider.dividerWhiteDiv}
-                  strokeWidth={strokeWidth}
-                />
-                <Circle
-                  cx={size / 2}
-                  cy={size / 2}
-                  fill="none"
-                  origin={`${size / 2}, ${size / 2}`}
-                  r={radius}
-                  rotation="-90"
-                  stroke={colors.primary.yaleBlue}
-                  strokeDasharray={circumference}
-                  strokeDashoffset={circumference * (1 - progress / 100)}
-                  strokeLinecap="round"
-                  strokeWidth={strokeWidth}
-                />
-              </Svg>
+        <View style={[styles.infoWrap, { padding: isEligible ? 0 : 8 }]}>
+          {isEligible ? (
+            <View style={styles.giftIconWrap}>
+              <View style={styles.progressWrapper}>
+                <Svg height={size} width={size}>
+                  <Circle
+                    cx={size / 2}
+                    cy={size / 2}
+                    fill="none"
+                    r={radius}
+                    stroke={colors.divider.dividerWhiteDiv}
+                    strokeWidth={strokeWidth}
+                  />
+                  <Circle
+                    cx={size / 2}
+                    cy={size / 2}
+                    fill="none"
+                    origin={`${size / 2}, ${size / 2}`}
+                    r={radius}
+                    rotation="-90"
+                    stroke={colors.primary.yaleBlue}
+                    strokeDasharray={circumference}
+                    strokeDashoffset={circumference * (1 - progress / 100)}
+                    strokeLinecap="round"
+                    strokeWidth={strokeWidth}
+                  />
+                </Svg>
+              </View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/user-profile/reward.webp')}
+                style={styles.giftIcon}
+              />
             </View>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/user-profile/reward.webp')}
-              style={styles.giftIcon}
-            />
+          ) : null}
+          <View style={styles.titleTextContainer}>
+            {title.length > 0 ? (
+              <StyledText variant="h4">{title}</StyledText>
+            ) : null}
+            {subtitle.length > 0 ? (
+              <StyledText
+                style={isEligible ? styles.info : styles.info1}
+                variant="b2-m"
+              >
+                {subtitle}
+              </StyledText>
+            ) : null}
           </View>
-        ) : null}
-        <View style={styles.titleTextContainer}>
-          {title.length > 0 ? (
-            <StyledText variant="h4">{title}</StyledText>
-          ) : null}
-          {subtitle.length > 0 ? (
-            <StyledText
-              style={isEligible ? styles.info : styles.info1}
-              variant="b2-m"
-            >
-              {subtitle}
-            </StyledText>
-          ) : null}
         </View>
+        {isEligible ? (
+          giftUrl ? (
+            <View style={styles.freeGiftWrap}>
+              <FastImage
+                key={giftUrl}
+                resizeMode="contain"
+                style={styles.freePoke}
+                source={{
+                  priority: FastImage.priority.high,
+                  uri: giftUrl,
+                }}
+              />
+            </View>
+          ) : null
+        ) : (
+          <FastImage
+            key={giftUrl}
+            resizeMode="cover"
+            style={styles.inviteFriend}
+            source={{
+              priority: FastImage.priority.high,
+              uri: giftUrl,
+            }}
+          />
+        )}
       </View>
-      {data?.giftImageUrl ? (
-        <FastImage
-          key={data.giftImageUrl}
-          resizeMode="cover"
-          style={styles.freePoke}
-          source={{
-            priority: FastImage.priority.high,
-            uri: data.giftImageUrl,
-          }}
-        />
-      ) : null}
     </View>
   );
 };

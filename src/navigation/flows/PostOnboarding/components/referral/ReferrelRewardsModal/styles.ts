@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     gap: dimensions[7],
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[6],
+    paddingVertical: dimensions[5],
   },
   subtitle: {
     color: colors.typography.onyx,

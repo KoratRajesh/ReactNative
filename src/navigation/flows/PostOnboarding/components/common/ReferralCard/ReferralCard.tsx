@@ -1,4 +1,4 @@
-import { Divider, ShareIcon, Show, StyledText } from '@components';
+import { Divider, GiftIcon, ShareIcon, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { useFetchReferralCard } from '@hooks';
@@ -22,12 +22,17 @@ const ReferralCard = ({ onPressInvite, forProfileLanding = false }: Props) => {
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
         <View style={styles.footerWrap}>
-          <Show when={!isEligible}>
-            <ShareIcon
-              color={colors.primary.yaleBlue}
-              size={16}
-              strokeWidth={2}
-            />
+          <Show
+            when={isEligible}
+            fallback={
+              <ShareIcon
+                color={colors.primary.yaleBlue}
+                size={16}
+                strokeWidth={2}
+              />
+            }
+          >
+            <GiftIcon size={16} />
           </Show>
           <StyledText style={styles.footer}>{data?.cta ?? ''}</StyledText>
         </View>

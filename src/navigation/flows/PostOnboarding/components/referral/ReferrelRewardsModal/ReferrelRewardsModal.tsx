@@ -1,14 +1,16 @@
-import { PrimaryButton, Show, StyledText } from '@components';
+import { PrimaryButton, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './styles';
 import React from 'react';
+import { colors } from '@foundation';
 
 export type Props = {
   onClose: () => void;
   title: string;
   subtitle: string;
   body?: string;
+  identifier?: string;
 };
 
 const ReferrelRewardsModal = ({
@@ -16,7 +18,33 @@ const ReferrelRewardsModal = ({
   title,
   subtitle,
   body = '',
+  identifier,
 }: Props) => {
+  const buttonTitle =
+    identifier === 'REFERRAL__REFEREE_WON_REWARD'
+      ? 'Start swiping to see profiles'
+      : 'Got it';
+
+  const renderTextWithHighlight = (text: string) => {
+    const parts = text.split(/(\$[^$]+\$)/g);
+    return parts.map((part) => {
+      const isHighlighted = /^\$[^$]+\$/.test(part);
+      if (isHighlighted) {
+        const cleanText = part.slice(1, -1);
+        return (
+          <StyledText
+            key={`highlight-${part}`}
+            style={{ color: colors.primary.blueShadesBlue_4 }}
+            variant="b2-m"
+          >
+            {cleanText}
+          </StyledText>
+        );
+      }
+      return <React.Fragment key={`text-${part}`}>{part}</React.Fragment>;
+    });
+  };
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -32,14 +60,14 @@ const ReferrelRewardsModal = ({
           </StyledText>
           <StyledText style={styles.subtitle}>{subtitle}</StyledText>
         </View>
-        <Show when={body.length > 0}>
-          <View style={styles.infoWrap}>
-            <StyledText style={styles.greenInfo} variant="b2-m">
-              {body}
-            </StyledText>
-          </View>
-        </Show>
-        <PrimaryButton label={'Got it'} onPress={onClose} />
+        {/* <Show when={body.length > 0}> */}
+        <View style={styles.infoWrap}>
+          <StyledText style={styles.greenInfo} variant="b2-m">
+            {renderTextWithHighlight(body)}
+          </StyledText>
+        </View>
+        {/* </Show> */}
+        <PrimaryButton label={buttonTitle} onPress={onClose} />
       </View>
     </View>
   );

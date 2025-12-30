@@ -2,12 +2,12 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  freeGiftWrap: {
+    justifyContent: 'center',
+  },
   freePoke: {
-    bottom: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    width: 122,
+    height: 82,
+    width: 89,
   },
   giftIcon: {
     alignSelf: 'center',
@@ -27,8 +27,15 @@ const styles = StyleSheet.create({
   gradientBg: StyleSheet.absoluteFillObject,
   info: { color: colors.typography.onyx },
   info1: { color: colors.typography.vampireBlack },
+  infoWrap: {
+    flex: 1,
+  },
   insideWrap: {
-    paddingRight: 130,
+    flexDirection: 'row',
+  },
+  inviteFriend: {
+    height: '100%',
+    width: 122,
   },
   progressWrapper: {
     borderRadius: borderRadii.full,
@@ -45,8 +52,6 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
     overflow: 'hidden',
-    padding: dimensions[2],
-    // height: 106,
   },
 });
 
