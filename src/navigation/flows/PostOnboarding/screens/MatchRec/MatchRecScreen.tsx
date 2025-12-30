@@ -2360,12 +2360,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         type: 'pending',
         parent: 'meme-swipe',
         undoProfile: latestUndoProfile,
+        undoFrom: undoFrom,
         animation: 'slide_from_left',
       });
     } else {
       setIsUndoInfoModalVisible(true);
     }
   }, [
+    undoFrom,
     undoProfile,
     latestUndoProfile,
     navigation,
