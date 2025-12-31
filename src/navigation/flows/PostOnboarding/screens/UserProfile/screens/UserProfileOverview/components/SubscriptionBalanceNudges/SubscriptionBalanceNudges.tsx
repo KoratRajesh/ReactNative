@@ -311,6 +311,7 @@ const ICON_MAP = {
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
+  UNDO_SNOOZE: require('@images/common/undo.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //
@@ -346,6 +347,7 @@ const SubscriptionBalanceNudges = ({
       'boostProfile',
       'boostProfile1Day',
       'aiCallSecond',
+      'undoSnooze',
     ];
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
   }, [availableItems, isAiProfileLifetime]);
@@ -486,6 +488,7 @@ const SubscriptionBalanceNudges = ({
       POKE: itemsAvailable.poke > 0,
       BOOST_PROFILE: itemsAvailable.boostProfile > 0,
       REMATCH: itemsAvailable.rematch > 0,
+      UNDO_SNOOZE: itemsAvailable.undoSnooze > 0,
       AI_PROFILE_ASSISTANT: false,
     };
   }, [availableItems]);
@@ -598,6 +601,14 @@ const SubscriptionBalanceNudges = ({
         count: Math.max(itemsAvailable.boostProfile1Day, 0),
         source: ICON_MAP['BOOST_PROFILE'],
         isVisible: itemsAvailable.boostProfile1Day > 0,
+      },
+      {
+        id: 9,
+        groupType: 'UNDO_SNOOZE',
+        suffix: `Undo`,
+        count: Math.max(itemsAvailable.undoSnooze, 0),
+        source: ICON_MAP['UNDO_SNOOZE'],
+        isVisible: itemsAvailable.undoSnooze > 0,
       },
     ];
     if (itemsAvailable.aiCallSecond > 0) {

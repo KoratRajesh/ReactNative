@@ -259,6 +259,7 @@ const QueryKeyGenerator = {
   DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
   OpenedProfileRec: () => ['opened', 'profile', 'rec'],
   ServerTimestamp: () => ['server', 'timestamp'],
+  UndoSnoozeProfiles: () => ['undo', 'snooze', 'profiles'],
 } as const;
 
 export default QueryKeyGenerator;

@@ -19,6 +19,7 @@ const transformData = (data: ReactToMatchData) => {
         }
       : undefined,
     screen_type: data.screenType,
+    extended_feature: data.extendedFeature,
     screen_time_ms: data.screenTimeMs,
     user_actions: {
       compliments: data.userActions?.compliments?.map((compliment) => {

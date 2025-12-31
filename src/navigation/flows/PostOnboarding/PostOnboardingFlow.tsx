@@ -2680,7 +2680,7 @@ const PostOnboardingFlow = () => {
                 : [];
               const route = routes[routes.length - 1];
               if (!notShowAnyModal.includes(route.name)) {
-                setShowSchmoozedYouIntroduction(true);
+                // setShowSchmoozedYouIntroduction(true);
                 initMutate({
                   schmoozedYouIntroductionShown: true,
                 });
@@ -3843,7 +3843,13 @@ const PostOnboardingFlow = () => {
           key={name}
           component={component}
           name={name}
-          options={options}
+          options={({ route }) => {
+            if (route.name !== 'MatchSuggestion') return options;
+            return {
+              ...options,
+              animation: route.params?.animation ?? 'slide_from_bottom',
+            };
+          }}
         />
       )),
     []

@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.thin,
     flex: 1,
+    marginHorizontal: dimensions[2],
     overflow: 'hidden',
   },
 });

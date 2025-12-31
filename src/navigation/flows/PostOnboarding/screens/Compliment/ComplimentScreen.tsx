@@ -63,6 +63,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    undoProfile,
     fromAICompliment,
     sourceName,
   } = route.params;
@@ -95,7 +96,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const localMatch = useMemo(() => {
-    if (userProfile) {
+    if (undoProfile) {
+      return undoProfile;
+    } else if (userProfile) {
       return userProfile;
     } else if (profileID) {
       const twoXMemePendingMatchs =
@@ -111,7 +114,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return matchList[0];
     }
     return null;
-  }, [matchList, userProfile, profileID, queryClient]);
+  }, [undoProfile, matchList, userProfile, profileID, queryClient]);
 
   const isOpenPurchaseScreen = useRef(false);
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
@@ -196,18 +199,44 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime]);
 
+  const showToast = ({ title }: { title: string }) => {
+    Toast.show({
+      topOffset: top * 2,
+      type: 'infoToast',
+      props: {
+        text1: title,
+        bgColor: colors.common.black,
+        text1Color: colors.common.white,
+        text1Style: {
+          fontSize: 10,
+        },
+      },
+    });
+  };
+
+  const undoFrom = route.params.undoFrom ?? 'meme-swipe';
+  const updateUndoProfile = useCallback(() => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.UndoSnoozeProfiles(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        const isShortcut = userProfile !== undefined || undoFrom === 'shortcut';
+        if (isShortcut) {
+          return { ...oldData, shortcut: undefined };
+        } else {
+          return { ...oldData, pendingMatch: undefined };
+        }
+      }
+    );
+  }, [queryClient, undoFrom, userProfile]);
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
-      const complimentsLeft = data.itemsAvailable.compliment;
+      const complimentsLeft = data?.itemsAvailable?.compliment ?? 0;
+      const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
       updateFreeComplimentState();
       setTimeout(() => {
-        Toast.show({
-          topOffset: top * 2,
-          type: 'infoToast',
-          props: {
-            text1: `${complimentsLeft} Compliments left`,
-          },
-        });
+        showToast({ title: `${complimentsLeft} Compliments left` });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           isOpenPurchaseScreen.current = true;
           navigation.navigate('Monetization', {
@@ -221,6 +250,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           });
         }
       }, 1500);
+      if (undoProfile) {
+        setTimeout(() => {
+          showToast({ title: `${undoLeft} Undo snooze left` });
+        }, 2500);
+      }
     },
   });
 
@@ -394,6 +428,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
       from_shortcut: userProfile !== undefined,
+      //
       has_compliment_balance:
         (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
       has_supervibe_balance:
@@ -687,8 +722,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       complimentBuyDropOffNudgeMeta: {
         nudgeShown: compData?.meta?.nudgeShown ?? false,
       },
-
-      screenType: userProfile !== undefined ? 'SHORTCUT' : 'PENDING_MATCH',
+      extendedFeature: undoProfile ? 1 : undefined,
+      screenType:
+        userProfile !== undefined || undoFrom === 'shortcut'
+          ? 'SHORTCUT'
+          : 'PENDING_MATCH',
       screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
@@ -710,6 +748,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       itsSchmooze: true,
     });
     complementSentRef.current = true;
+    updateUndoProfile();
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,
@@ -717,9 +756,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const onPressCompliment = useCallback(
     (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      if (undoProfile && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+          },
+        });
+        return;
+      }
       if (
         !localComplimentData ||
         !localComplimentData.currentCompliment.complimentData
@@ -731,7 +782,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         message: message.replaceAll('\n', ' '),
       });
     },
-    [localComplimentData, reactToMatch]
+    [
+      localComplimentData,
+      navigation,
+      reactToMatch,
+      totalUndosLeft,
+      undoFrom,
+      undoProfile,
+    ]
   );
 
   useEffect(() => {
@@ -787,6 +845,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           >
             <RenderedCompliment
               profileID={profileID}
+              undoProfile={undoProfile}
               userProfile={userProfile}
               initialParams={{
                 index,
