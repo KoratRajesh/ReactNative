@@ -37,3 +37,4 @@ export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatche
 export { default as useUpdateSYFilters } from './useUpdateSYFilters';
 export { default as useSchmoozedYouDataHandler } from './useSchmoozedYouDataHandler';
 export { default as useGetProfileFullData } from './useGetProfileFullData';
+export { default as usePokeFirstViewMutation } from './usePokeFirstViewMutation';

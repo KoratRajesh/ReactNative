@@ -266,6 +266,30 @@ const getWidget = async () => {
   });
 };
 
+const callPokeFirstView = async ({
+  authToken,
+  payload,
+}: {
+  authToken: string;
+  payload: {
+    user_ids: number[];
+  };
+}) => {
+  const { data } = await fetcher<{
+    data: {
+      success: boolean;
+    };
+  }>(`${PATH_PREFIX}/poke-suggestion/first-view`, {
+    method: 'POST',
+    headers: getHeaders({ authToken }),
+    body: JSON.stringify({
+      ...payload,
+      first_viewed_at: new Date().getTime(),
+    }),
+  });
+  return data;
+};
+
 export {
   boostProfile,
   getAISearchResults,
@@ -281,4 +305,5 @@ export {
   sendMatchFeedback,
   updateSyFilters,
   getFullViewForUserIds,
+  callPokeFirstView,
 };

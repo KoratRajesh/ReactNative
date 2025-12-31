@@ -26,7 +26,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Path, Svg } from 'react-native-svg';
 import React, {
   useCallback,
   useEffect,
@@ -36,6 +35,10 @@ import React, {
 } from 'react';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { gradientColors, gradientProps, styles } from './styles';
+import {
+  usePokeFirstViewMutation,
+  useSchmoozedYouMatchesV2,
+} from '@hooks/matchData';
 import { useSendPoke, useToPokeProfiles } from '@hooks/poke';
 
 import AboutPoke from './AboutPoke';
@@ -55,7 +58,6 @@ import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboardi
 import { TimeTrackerQueryData } from '@hooks';
 import { getAge } from '@utils';
 import { primitiveStorage } from '@storage';
-import { useSchmoozedYouMatchesV2 } from '@hooks/matchData';
 import { useViewProfileMutation } from '@hooks/userDetails';
 
 type Props = CompositeScreenProps<
@@ -66,8 +68,8 @@ type NavigationProp = Props['navigation'];
 const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const centerModalref = useRef<CenterModalRef>(null);
   const { data: matches } = useSchmoozedYouMatchesV2();
-  const { calculateActualNewIds, mutate: viewProfileMutate } =
-    useViewProfileMutation({});
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const { mutate: pokeFirstViewMutate } = usePokeFirstViewMutation({});
   const navigation = useNavigation<NavigationProp>();
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
   const { mutate: sendPokeMutate } = useSendPoke();
@@ -162,13 +164,22 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
               flow_name: 'POKE_SUGGESTION_MINI_VIEW',
             },
           });
+          console.log('poke meta', item.pokeSuggestionMeta);
+          if (item.pokeSuggestionMeta?.isFirstView) {
+            console.log('poking first view', item.otherUserProfile.userId);
+            pokeFirstViewMutate({
+              payload: {
+                user_ids: [item.otherUserProfile.userId],
+              },
+            });
+          }
           // Item is now in viewport - do something with it
           // console.log(`Item ${index} (${item.otherUserProfile.firstName}) is now visible`);
           // You can track analytics, trigger API calls, etc. here
         }
       });
     },
-    [viewProfileMutate]
+    [pokeFirstViewMutate, viewProfileMutate]
   );
 
   useEffect(() => {
@@ -188,8 +199,15 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
           flow_name: 'POKE_SUGGESTION_MINI_VIEW',
         },
       });
+      if (pokeProfiles?.[0]?.pokeSuggestionMeta?.isFirstView) {
+        pokeFirstViewMutate({
+          payload: {
+            user_ids: [pokeProfiles?.[0]?.otherUserProfile?.userId],
+          },
+        });
+      }
     }
-  }, [pokeProfiles, viewProfileMutate]);
+  }, [pokeFirstViewMutate, pokeProfiles, viewProfileMutate]);
 
   const [totalTime, setTotalTime] = useState(0);
 

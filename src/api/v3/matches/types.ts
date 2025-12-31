@@ -159,6 +159,7 @@ export interface PokeSuggestionMetaRaw {
   last_viewed_str: string;
   profile_highlights: { icon_url: string; text: string }[];
   fomo_timer_remaining_seconds: number;
+  is_first_view: boolean;
 }
 
 export interface InviteYourCrushDetailsRaw {
