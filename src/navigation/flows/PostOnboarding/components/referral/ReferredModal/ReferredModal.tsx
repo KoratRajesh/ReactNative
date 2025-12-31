@@ -2,7 +2,11 @@ import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
 import { PrimaryButton, ProgressBar, ShareIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import Share, { ShareOptions } from 'react-native-share';
-import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchReferralCard,
+  useInterventionQueue,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
@@ -15,6 +19,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
     select: (data) => data?.obfuscatedReferrerId,
   });
   const { data: referralData } = useFetchReferralCard();
+  const { processNextIntervention } = useInterventionQueue();
 
   const onPressInviteFriends = async () => {
     const inviteLink = AnalyticsManager.generateAdjustInviteLink(
@@ -26,6 +31,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
       message: referralData?.shareMessage,
     };
     await Share.open(options);
+    processNextIntervention();
     if (referralData?.progressBarDetails) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.InviteFriendsPopup,

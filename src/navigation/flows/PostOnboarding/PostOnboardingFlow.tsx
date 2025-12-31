@@ -3923,12 +3923,13 @@ const PostOnboardingFlow = () => {
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
+            onClose={() => {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
-              }))
-            }
+              }));
+              processNextIntervention();
+            }}
           />
         </Modal>
         <Modal
