@@ -16,7 +16,8 @@ const ReferEarnView = () => {
   const { data } = useFetchReferralCard();
   const maxCount = data?.progressBarDetails?.maxCount ?? 0;
   const invitedCount = data?.progressBarDetails?.invitedCount ?? 0;
-  const progress = invitedCount == 0 ? 10 : (invitedCount / maxCount) * 100;
+  const progress =
+    invitedCount == 0 ? 10 : Math.min((invitedCount / maxCount) * 100, 100);
   const title = data?.title ?? '';
   const subtitle = data?.subtitle ?? '';
   const isEligible = data?.isEligible ?? false;
