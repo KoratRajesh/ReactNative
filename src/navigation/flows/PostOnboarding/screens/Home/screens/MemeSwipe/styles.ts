@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   contentWrapper: {
     flex: 1,
     gap: dimensions[2],
-    padding: dimensions[2],
+    paddingVertical: dimensions[2],
   },
   religiousBeliefs: { alignSelf: 'center', aspectRatio: 1, height: 52 },
   wrapper: {

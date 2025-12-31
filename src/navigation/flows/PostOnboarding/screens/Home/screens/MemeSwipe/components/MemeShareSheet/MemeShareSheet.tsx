@@ -7,6 +7,7 @@ import {
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   sortChatRoomList,
+  useFetchInitData,
   useJoinedCommunitiesQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -15,6 +16,7 @@ import { ChatRoom } from '@types';
 import type { Props } from './types';
 import { useRealm } from '@realm/react';
 import { constants } from '@foundation';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -29,6 +31,11 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
 
     const showMatchesSearch = () => {
       searchMatchesRef.current?.present();
+    };
+
+    const referralSheetRef = useRef<BottomSheetRef>(null);
+    const onTapReferEarn = () => {
+      referralSheetRef.current?.present();
     };
 
     const closeAllSheets = () => {
@@ -86,6 +93,10 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       };
     }, [realm, userId]);
 
+    const { data: initData } = useFetchInitData();
+    const hideReferCard =
+      initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
+
     return (
       <>
         <BottomSheet
@@ -96,7 +107,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           snapPoints={[
             (chatList?.length ?? 0) === 0 &&
             (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
-              ? '25'
+              ? hideReferCard
+                ? '25'
+                : '45'
               : (chatList?.length ?? 0) < 4
               ? '70%'
               : '90%',
@@ -109,6 +122,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
               onContactsOpen={showContactSheet}
               onSearchOpen={showMatchesSearch}
               onSubmit={closeAllSheets}
+              onTapReferEarn={onTapReferEarn}
             />
           </Show>
         </BottomSheet>
@@ -135,6 +149,11 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             <SearchMatchesBottomSheet data={data!} onSubmit={closeAllSheets} />
           </Show>
         </BottomSheet>
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          onClose={() => referralSheetRef.current?.dismiss()}
+        />
       </>
     );
   }

@@ -24,7 +24,7 @@ const InviteFriendsSection = () => {
       <View style={styles.ctaWrapper}>
         <FastImage
           resizeMode="contain"
-          source={require('@images/user-profile/ThunderCircle.webp')}
+          source={require('@images/common/poke.webp')}
           style={styles.ctaIcon}
         />
         <StyledText

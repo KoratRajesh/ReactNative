@@ -23,6 +23,8 @@ const SvgComponent = ({
         source={
           colorScheme === 'green'
             ? require('./green-button.webp')
+            : colorScheme === 'light-red'
+            ? require('./light-red-button.webp')
             : require('./red-button.webp')
         }
       />

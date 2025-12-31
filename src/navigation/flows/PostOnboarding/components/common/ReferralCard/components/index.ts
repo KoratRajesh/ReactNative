@@ -1,1 +1,1 @@
-export { default as InviteCountRing } from './InviteCountRing';
+export { default as ReferEarnView } from './ReferEarnView';

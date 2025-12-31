@@ -3,6 +3,18 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  closeIconWrapper: {
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    aspectRatio: 1,
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.full,
+    height: dimensions[5],
+    justifyContent: 'center',
+    position: 'absolute',
+    right: dimensions[4],
+    top: dimensions[3],
+  },
   header: {
     backgroundColor: colors.monoVariants.chillGrey_1,
     gap: dimensions[5],
@@ -27,6 +39,10 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     verticalAlgn: 'middle',
+  },
+  refferCardWrapper: {
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[5],
   },
   wrapper: {
     flex: 1,

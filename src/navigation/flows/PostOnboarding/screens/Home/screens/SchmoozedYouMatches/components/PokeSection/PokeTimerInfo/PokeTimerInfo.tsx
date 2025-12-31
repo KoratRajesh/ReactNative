@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import FastImage from '@d11/react-native-fast-image';
+import { Gender } from '@types';
 
 const COLOR = '#093B5D';
 const PokeTimerInfo = ({
@@ -11,13 +12,16 @@ const PokeTimerInfo = ({
   timeLeft,
   onOpenProfile,
   isButtonHidden = false,
+  gender,
 }: {
   profilePicUrl: string;
   name: string;
   timeLeft: string;
   onOpenProfile: () => void;
   isButtonHidden?: boolean;
+  gender: Gender;
 }) => {
+  console.log('gender', gender);
   return (
     <View style={styles.container}>
       <FastImage source={{ uri: profilePicUrl }} style={styles.profilePic} />
@@ -38,7 +42,9 @@ const PokeTimerInfo = ({
       </View>
 
       <StyledText style={styles.nameText} variant="b-ultra">
-        {name}&apos;s profile will expire in {timeLeft}. Poke her before she
+        {name}&apos;s profile will expire in {timeLeft}. Poke{' '}
+        {gender == 'Female' ? 'her' : gender == 'Male' ? 'him' : 'them'} before{' '}
+        {gender == 'Female' ? 'she' : gender == 'Male' ? 'he' : 'they'}{' '}
         disappears!
       </StyledText>
       {!isButtonHidden && (

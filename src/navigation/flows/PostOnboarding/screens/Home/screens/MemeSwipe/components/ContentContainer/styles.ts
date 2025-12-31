@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
   },
+  bgGradient: StyleSheet.absoluteFillObject,
   modalSubtitle: {
     color: colors.typography.onyx,
     flexShrink: 1,

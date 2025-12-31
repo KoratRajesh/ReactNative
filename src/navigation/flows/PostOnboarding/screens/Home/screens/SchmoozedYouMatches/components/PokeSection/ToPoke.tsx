@@ -104,6 +104,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
         properties: {
           total_poke_profiles: pokeProfiles?.length,
           total_matches: matches?.totalSyMatchesCount,
+          timeLeft: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
         },
       });
       navigation.navigate('PokeProfile', {
@@ -231,6 +232,13 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const onTimerPress = useCallback(
     (item: MatchProfile) => {
       setSelectedItem(item);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Expiration time tooltip clicked',
+        properties: {
+          expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+        },
+      });
       pokeTimerBottomSheetRef.current?.present();
     },
     [pokeTimerBottomSheetRef]
@@ -550,6 +558,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
       </Modal>
       <BottomSheet ref={pokeTimerBottomSheetRef}>
         <PokeTimerInfo
+          gender={selectedItem?.otherUserProfile.gender ?? 'Male'}
           name={selectedItem?.otherUserProfile.firstName ?? ''}
           profilePicUrl={
             selectedItem?.otherUserProfile.userMedia[0].photoUrl ?? ''

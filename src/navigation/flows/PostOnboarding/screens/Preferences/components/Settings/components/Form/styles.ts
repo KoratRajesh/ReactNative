@@ -11,9 +11,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['lg'],
-    borderWidth: 1.2,
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
