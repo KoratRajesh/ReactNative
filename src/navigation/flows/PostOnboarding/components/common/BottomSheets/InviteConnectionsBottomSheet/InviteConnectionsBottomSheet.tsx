@@ -1,11 +1,4 @@
-/* eslint-disable react/jsx-no-leaked-render */
-import {
-  BottomSheetRef,
-  ForwardIcon,
-  Show,
-  StyledText,
-  TextButton,
-} from '@components';
+import { BottomSheetRef, Show, StyledText } from '@components';
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import { colors, dimensions } from '@foundation';
 import {
@@ -14,27 +7,24 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { Suggestions, useAuth, useContactsDiscoveryQuery } from '@hooks';
-import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
-
-import { Logger, QueryKeyGenerator } from '@utils';
+import { useAuth, useContactsDiscoveryQuery } from '@hooks';
+import { ContactsManager } from '@managers';
+import { Logger } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 
 import React, {
   forwardRef,
+  JSX,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from 'react';
-import { Linking } from 'react-native';
 import { AppState, Dimensions, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
 import {
-  ContactPermissionCard,
   ContactTile,
   InviteRewardCard,
   NoConnectionCard,
@@ -74,16 +64,16 @@ const InviteConnectionsBottomSheet = forwardRef<
     marginTop: 12,
   };
   const scrollRef = useRef<FlatList>(null);
-  const [isPrompted, setIsPrompted] = useState(false);
-  useEffect(() => {
-    ContactsManager.getPermissionStatus().then((status) => {
-      if (status === 'NOT_PROMPTED') {
-        setIsPrompted(false);
-      } else {
-        setIsPrompted(true);
-      }
-    });
-  }, []);
+  // const [isPrompted, setIsPrompted] = useState(false);
+  // useEffect(() => {
+  //   ContactsManager.getPermissionStatus().then((status) => {
+  //     if (status === 'NOT_PROMPTED') {
+  //       setIsPrompted(false);
+  //     } else {
+  //       setIsPrompted(true);
+  //     }
+  //   });
+  // }, []);
   const [isContactsEnabled, setIsContactsEnabled] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
@@ -107,7 +97,7 @@ const InviteConnectionsBottomSheet = forwardRef<
 
     return subscription.remove;
   }, [authToken]);
-  const queryClient = useQueryClient();
+  /*const queryClient = useQueryClient();
 
   const onAllowAccess = async () => {
     AnalyticsManager.logEvent({
@@ -156,12 +146,30 @@ const InviteConnectionsBottomSheet = forwardRef<
       }
       // Only perform the work (requesting permissions) if the switch is enabled.
     }
-  };
+  };*/
   const handleChange = useCallback((index: number) => {
     if (index == 0) {
       setEnableContactDiscovery(true);
     }
   }, []);
+
+  const showContactList =
+    data?.suggestionState === 'SUGGESTION_FOUND' &&
+    isContactsEnabled &&
+    !isFetching;
+
+  const showSuggestions =
+    data?.suggestionState === 'SUGGESTION_FOUND' &&
+    isContactsEnabled &&
+    !isFetching &&
+    !isLoading;
+
+  const showInviteFriends =
+    !showRewardCard &&
+    !isFetching &&
+    isContactsEnabled &&
+    data?.suggestionState === 'NO_SUGGESTION_FOUND';
+
   return (
     <BottomSheetModal
       ref={ref}
@@ -201,7 +209,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               <InviteRewardCard />
             </PaddedWrapper>
           </Show>
-          <Show when={showRewardCard}>
+          {/* <Show when={showRewardCard}>
             <PaddedWrapper>
               <View
                 style={{
@@ -250,9 +258,14 @@ const InviteConnectionsBottomSheet = forwardRef<
                     >
                       <TextButton
                         colorScheme="blue"
-                        icon={<ForwardIcon size={dimensions[3]} />}
                         label={isPrompted ? 'Open settings' : 'Allow access'}
                         size="lg"
+                        icon={
+                          <ForwardIcon
+                            color={colors.primary.yaleBlue}
+                            size={dimensions[3]}
+                          />
+                        }
                         onPress={onAllowAccess}
                       />
                     </View>
@@ -262,15 +275,8 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <ContactPermissionCard onAllowAccess={onAllowAccess} />
               </Show>
             </PaddedWrapper>
-          </Show>
-          <Show
-            when={
-              !showRewardCard &&
-              !isFetching &&
-              isContactsEnabled &&
-              data?.suggestionState === 'NO_SUGGESTION_FOUND'
-            }
-          >
+          </Show> */}
+          <Show when={showInviteFriends}>
             <PaddedWrapper>
               <View
                 style={{
@@ -315,14 +321,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               <NoConnectionCard />
             </PaddedWrapper>
           </Show>
-          <Show
-            when={
-              data?.suggestionState === 'SUGGESTION_FOUND' &&
-              isContactsEnabled &&
-              !isFetching &&
-              !isLoading
-            }
-          >
+          <Show when={showSuggestions}>
             <View
               style={{
                 width: Dimensions.get('screen').width - 40,
@@ -362,13 +361,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               />
             </View>
           </Show>
-          <Show
-            when={
-              data?.suggestionState === 'SUGGESTION_FOUND' &&
-              isContactsEnabled &&
-              !isFetching
-            }
-          >
+          <Show when={showContactList}>
             <FlatList
               ref={scrollRef}
               bounces={false}

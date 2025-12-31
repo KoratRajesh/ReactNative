@@ -6,14 +6,22 @@ export type FetchReferralCardPayload = {
 
 export type ReferralRaw = {
   title: string;
-  body: string;
+  header: string;
+  icon: string;
+  gift_image_url: string;
+  subtitle: string;
+  bottom_sheet_subtitle: string;
+  bottom_sheet_title: string;
+  user_variant: string;
+  bottom_sheet_gift: string;
   progress_bar_details: {
     invited_count: number;
     max_count: number;
   };
   premium_bought_user_count: number;
-  cta_text: string;
+  cta: string;
   share_message: string;
+  is_eligible: boolean;
 };
 
 export type FetchReferralCardResponse = {
