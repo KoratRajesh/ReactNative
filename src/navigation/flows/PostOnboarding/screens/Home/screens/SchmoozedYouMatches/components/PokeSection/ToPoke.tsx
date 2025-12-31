@@ -18,6 +18,7 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import {
+  Dimensions,
   FlatList,
   ImageBackground,
   Modal,
@@ -65,6 +66,9 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 type NavigationProp = Props['navigation'];
+
+const COLOR = '#093B5D';
+
 const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const centerModalref = useRef<CenterModalRef>(null);
   const { data: matches } = useSchmoozedYouMatchesV2();
@@ -73,8 +77,9 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const navigation = useNavigation<NavigationProp>();
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
   const { mutate: sendPokeMutate } = useSendPoke();
+  const [totalTime, setTotalTime] = useState(0);
   const pokeProfiles = useMemo(
-    () => pokeProfilesData?.suggestions,
+    () => pokeProfilesData?.suggestions ?? [],
     [pokeProfilesData]
   );
   const [dismissPokeModalData, setDismissPokeModalData] = useState<{
@@ -209,8 +214,6 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
     }
   }, [pokeFirstViewMutate, pokeProfiles, viewProfileMutate]);
 
-  const [totalTime, setTotalTime] = useState(0);
-
   useFocusEffect(
     useCallback(() => {
       const prevData =
@@ -252,10 +255,15 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
         <View style={styles.spacer} />
         <FlatList
           horizontal
-          contentContainerStyle={{ paddingHorizontal: dimensions[2] }}
           data={pokeProfiles}
           showsHorizontalScrollIndicator={false}
           viewabilityConfig={viewabilityConfig}
+          contentContainerStyle={{
+            paddingHorizontal:
+              cardWidth > 0
+                ? (Dimensions.get('window').width - cardWidth) / 2
+                : 20,
+          }}
           keyExtractor={(item, index) =>
             item?.otherUserProfile?.bio +
             item?.otherUserProfile?.userId +
@@ -316,8 +324,10 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                           flexDirection: 'row',
                           alignItems: 'center',
                           gap: dimensions[0.5],
-                          backgroundColor: '#093B5D',
+                          backgroundColor: COLOR,
                           borderRadius: borderRadii.md,
+                          borderColor: colors.background.tidalGreen,
+                          borderWidth: 1,
                         }}
                         onPress={() => {
                           onTimerPress(item);
@@ -339,24 +349,48 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                             (item.pokeSuggestionMeta.fomoTimerRemainingSeconds -
                               totalTime / 1000) /
                               3600
-                          )}{' '}
-                          hrs
+                          ) > 0
+                            ? Math.max(
+                                Math.floor(
+                                  (item.pokeSuggestionMeta
+                                    .fomoTimerRemainingSeconds -
+                                    totalTime / 1000) /
+                                    3600
+                                ),
+                                0
+                              )
+                            : Math.max(
+                                Math.floor(
+                                  (item.pokeSuggestionMeta
+                                    .fomoTimerRemainingSeconds -
+                                    totalTime / 1000) /
+                                    60
+                                ),
+                                0
+                              )}{' '}
+                          {Math.floor(
+                            (item.pokeSuggestionMeta.fomoTimerRemainingSeconds -
+                              totalTime / 1000) /
+                              3600
+                          ) > 0
+                            ? 'hrs'
+                            : 'mins'}{' '}
                         </StyledText>
                       </Pressable>
                     </View>
                   )}
 
                   <ImageBackground
+                    resizeMode="fill"
                     source={{
                       uri:
                         item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '',
                     }}
-                    resizeMode="fill"
                     style={[
                       styles.imageBackground,
                       // !item.matchProfileHighlights?.length &&
                       // !item.otherUserProfile?.activityStatus &&
-                      { width: 354 },
+                      { width: cardWidth },
                     ]}
                   >
                     <LinearGradient
@@ -520,13 +554,47 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
           profilePicUrl={
             selectedItem?.otherUserProfile.userMedia[0].photoUrl ?? ''
           }
-          timeLeft={Math.floor(
-            ((selectedItem?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
-              0) -
-              totalTime / 1000) /
-              3600
-          )}
-          onOpenProfile={() => {}}
+          timeLeft={`${
+            Math.floor(
+              ((selectedItem?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? Math.max(
+                  Math.floor(
+                    ((selectedItem?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      3600
+                  ),
+                  0
+                )
+              : Math.max(
+                  Math.floor(
+                    ((selectedItem?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      60
+                  ),
+                  0
+                )
+          } ${
+            Math.floor(
+              ((selectedItem?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? 'hrs'
+              : 'mins'
+          }`}
+          onOpenProfile={() => {
+            console.log('onOpenProfile', selectedItem);
+            if (!selectedItem) return;
+            onPressButton(selectedItem);
+            pokeTimerBottomSheetRef.current?.dismiss();
+          }}
         />
       </BottomSheet>
     </View>

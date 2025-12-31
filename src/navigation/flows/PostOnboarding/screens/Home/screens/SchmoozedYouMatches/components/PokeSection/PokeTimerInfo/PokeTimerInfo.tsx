@@ -10,11 +10,13 @@ const PokeTimerInfo = ({
   name,
   timeLeft,
   onOpenProfile,
+  isButtonHidden = false,
 }: {
   profilePicUrl: string;
   name: string;
-  timeLeft: number;
+  timeLeft: string;
   onOpenProfile: () => void;
+  isButtonHidden?: boolean;
 }) => {
   return (
     <View style={styles.container}>
@@ -31,23 +33,27 @@ const PokeTimerInfo = ({
           style={{ color: colors.background.tidalGreen }}
           variant="c1-m"
         >
-          Expires in {timeLeft} hrs
+          Expires in {timeLeft}
         </StyledText>
       </View>
 
       <StyledText style={styles.nameText} variant="b-ultra">
-        {name}&apos;s profile will expire in {timeLeft} hrs. Poke her before she
+        {name}&apos;s profile will expire in {timeLeft}. Poke her before she
         disappears!
       </StyledText>
-      <View style={{ width: '100%' }}>
-        <PrimaryButton
-          label="Open profile"
-          size="lg"
-          onPress={() => {
-            onOpenProfile();
-          }}
-        />
-      </View>
+      {!isButtonHidden && (
+        <View style={{ width: '100%' }}>
+          {!isButtonHidden && (
+            <PrimaryButton
+              label="Open profile"
+              size="lg"
+              onPress={() => {
+                onOpenProfile();
+              }}
+            />
+          )}
+        </View>
+      )}
     </View>
   );
 };

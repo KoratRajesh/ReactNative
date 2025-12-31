@@ -130,7 +130,7 @@ export const styles = StyleSheet.create({
   },
 
   imageBackground: {
-    height: 400,
+    height: 300,
   },
 
   imageGradient: {

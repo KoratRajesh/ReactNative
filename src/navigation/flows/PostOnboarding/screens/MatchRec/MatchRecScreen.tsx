@@ -17,7 +17,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  CenterModalRef,
+  ClockIcon,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
@@ -76,14 +76,13 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
-import AnimatedLottieView from 'lottie-react-native';
 import DismissPokeModal from '../Home/screens/SchmoozedYouMatches/components/PokeSection/DismissPokeModal/DismissPokeModal';
 import { EVENT_NAME } from '@api/utils';
 import FastImage from '@d11/react-native-fast-image';
-import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import PokeTimerInfo from '../Home/screens/SchmoozedYouMatches/components/PokeSection/PokeTimerInfo/PokeTimerInfo';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
@@ -166,6 +165,8 @@ const IncreaseYourChanceModal = lazy(() =>
   }))
 );
 
+const COLOR = '#093B5D';
+
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
@@ -192,7 +193,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: userDetails } = useUserDetailsQuery({});
   const { addIntervention } = useInterventionQueue();
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const [totalTime, setTotalTime] = useState(0);
 
+  useFocusEffect(
+    useCallback(() => {
+      const prevData =
+        primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
+      const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+      const prevTime = prevDataObj.totalTime;
+      setTotalTime(prevTime ?? 0);
+    }, [setTotalTime])
+  );
   const { data } = usePendingMatches({
     select: (data) => ({
       matchList:
@@ -2205,16 +2216,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigateToShortcutNextProfile,
     sendPokeMutation,
   ]);
+
+  const pokeTimerBottomSheetRef = useRef<BottomSheetRef>(null);
+  const onTapTimer = useCallback(() => {
+    pokeTimerBottomSheetRef.current?.present();
+  }, []);
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
           <Header
             isPokeProfile={!!pokeProfile}
+            pokeProfile={pokeProfile}
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
             showCloseButton={showCloseButton}
             onTapClose={onTapClose}
-            pokeProfile={pokeProfile}
+            onTapTimer={onTapTimer}
           />
           {localMatchData ? (
             <PendingMatchCard
@@ -2311,6 +2328,51 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       >
         {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
         <View />
+      </BottomSheet>
+      <BottomSheet ref={pokeTimerBottomSheetRef}>
+        <PokeTimerInfo
+          isButtonHidden
+          name={localMatchData?.otherUserProfile.firstName ?? ''}
+          profilePicUrl={
+            localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''
+          }
+          timeLeft={`${
+            Math.floor(
+              ((pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? Math.max(
+                  Math.floor(
+                    ((pokeProfile?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      3600
+                  ),
+                  0
+                )
+              : Math.max(
+                  Math.floor(
+                    ((pokeProfile?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      60
+                  ),
+                  0
+                )
+          } ${
+            Math.floor(
+              ((pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? 'hrs'
+              : 'mins'
+          }`}
+          onOpenProfile={() => {}}
+        />
       </BottomSheet>
       <BottomSheet ref={verifiedRef}>
         <Suspense fallback={<View />}>
@@ -2491,12 +2553,14 @@ const Header = React.memo(
     isPokeProfile,
     pronoun = '',
     pokeProfile,
+    onTapTimer,
   }: {
     showCloseButton: boolean;
     onTapClose: () => void;
     isPokeProfile: boolean;
     pronoun?: string;
     pokeProfile?: MatchProfile;
+    onTapTimer: () => void;
   }) => {
     const { top } = useSafeAreaInsets();
     const [totalTime, setTotalTime] = useState(0);
@@ -2534,24 +2598,24 @@ const Header = React.memo(
           </View>
 
           {isPokeProfile ? (
-            <View
+            <Pressable
               style={{
                 paddingVertical: dimensions[1],
                 paddingHorizontal: dimensions[2],
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: dimensions[1],
-                backgroundColor: '#093B5D',
+                backgroundColor: COLOR,
 
                 borderRadius: borderRadii.md,
               }}
+              onPress={onTapTimer}
             >
-              <AnimatedLottieView
-                autoPlay
-                loop
-                resizeMode="cover"
-                source={require('@assets/lottie/match-recommendation/sy-timer.json')}
-                style={{ height: 20, width: 20 }}
+              <ClockIcon
+                color={colors.background.tidalGreen}
+                isWithGradient={false}
+                size={12}
+                strokeWidth={2}
               />
               <StyledText
                 style={{ color: colors.background.tidalGreen }}
@@ -2559,12 +2623,39 @@ const Header = React.memo(
               >
                 Expires in{' '}
                 {Math.floor(
-                  (pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
-                    0 - totalTime / 1000) / 3600
-                )}{' '}
-                hrs
+                  ((pokeProfile?.pokeSuggestionMeta
+                    ?.fomoTimerRemainingSeconds ?? 0) -
+                    totalTime / 1000) /
+                    3600
+                ) > 0
+                  ? Math.max(
+                      Math.floor(
+                        ((pokeProfile?.pokeSuggestionMeta
+                          ?.fomoTimerRemainingSeconds ?? 0) -
+                          totalTime / 1000) /
+                          3600
+                      ),
+                      0
+                    )
+                  : Math.max(
+                      Math.floor(
+                        ((pokeProfile?.pokeSuggestionMeta
+                          ?.fomoTimerRemainingSeconds ?? 0) -
+                          totalTime / 1000) /
+                          60
+                      ),
+                      0
+                    )}{' '}
+                {Math.floor(
+                  ((pokeProfile?.pokeSuggestionMeta
+                    ?.fomoTimerRemainingSeconds ?? 0) -
+                    totalTime / 1000) /
+                    3600
+                ) > 0
+                  ? 'hrs'
+                  : 'mins'}{' '}
               </StyledText>
-            </View>
+            </Pressable>
           ) : null}
         </View>
       </View>
