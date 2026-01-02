@@ -1,26 +1,6 @@
 import * as Crypto from 'expo-crypto';
 
 import {
-  AIPurchaseSheet,
-  InputBox,
-  MessageList,
-  MoreOptionsBottomSheet,
-  PersonaSelectionSheet,
-  PromptSuggestionBox,
-  QuickQuestionList,
-} from './components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  FlatList,
-  Keyboard,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
-import {
   ArrowIcon,
   BottomModal,
   BottomModalRef,
@@ -34,11 +14,6 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
-import { ChatRoomUser, PurchasableGroupTypes } from '@types';
-import {
-  PaymentFailedModal,
-  PaymentSuccessWithInfoModal,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
@@ -48,20 +23,46 @@ import {
   useRechargeAIMessageMutation,
   useSendAIBotMessageMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  PaymentFailedModal,
+  PaymentSuccessWithInfoModal,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  FlatList,
+  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import {
+  AIPurchaseSheet,
+  InputBox,
+  MessageList,
+  MoreOptionsBottomSheet,
+  PersonaSelectionSheet,
+  PromptSuggestionBox,
+  QuickQuestionList,
+} from './components';
 
-import { AiInputRef } from './components/InputBox/types';
-import { Alert } from 'react-native';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import LottieView from 'lottie-react-native';
-import { Props } from './types';
-import camelize from 'camelize';
-import { createAiGiftMessage } from './utils';
-import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
+import firestore from '@react-native-firebase/firestore';
+import camelize from 'camelize';
+import LottieView from 'lottie-react-native';
+import { Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AiInputRef } from './components/InputBox/types';
+import styles from './styles';
+import { Props } from './types';
+import { createAiGiftMessage } from './utils';
 
 const groupTypeMap = {
   TEA: 'tea',
@@ -691,7 +692,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       </Modal>
 
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -703,9 +704,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -716,7 +717,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           showBottomInfo={false}
           onPressFooterButton={closeSuccessModal}
         />
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

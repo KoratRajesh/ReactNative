@@ -1,13 +1,14 @@
-import FastImage from '@d11/react-native-fast-image';
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Modal, Pressable, View, Animated as RNAnimated } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import styles from './styles';
 import { ForwardIcon, StyledText } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { useNavigation } from '@react-navigation/native';
-import type { NavigationProp } from '../../types';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, Animated as RNAnimated, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import type { NavigationProp } from '../../types';
+import styles from './styles';
 
 const BookmarkPopupView = ({
   isVisible,
@@ -102,7 +103,7 @@ const BookmarkPopupView = ({
           />
         </RNAnimated.View>
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -133,7 +134,7 @@ const BookmarkPopupView = ({
             </Pressable>
           </Animated.View>
         </View>
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

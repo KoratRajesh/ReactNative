@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -10,14 +10,15 @@ import {
 } from '@components';
 import { FriendsList, MatchesList } from './components';
 
-import styles from './styles';
 import { constants, dimensions } from '@foundation';
+import styles from './styles';
 
-import type { Props } from './types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { useIsFocused } from '@react-navigation/native';
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 import { useState } from 'react';
-import { useIsFocused } from '@react-navigation/native';
 import RematchUserDeleteModal from '../Home/screens/ChatList/tabs/Matches/components/RematchUserDeleteModal';
+import type { Props } from './types';
 
 const AllChatsScreen = ({ navigation, route }: Props) => {
   const isFriendsChatList = route?.params?.type === 'friends';
@@ -114,7 +115,7 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
           </Show>
         </View>
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -126,7 +127,7 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
             setShowDeleteUserModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

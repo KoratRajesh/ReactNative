@@ -1,9 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
 
-import { AddPhotoRef, Props, SubmitProps } from './types';
-import { Alert, Linking, Modal, Platform, Pressable, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
   BottomModal,
   BottomModalRef,
@@ -11,13 +9,6 @@ import {
   BottomSheetRef,
   LoadingModal,
 } from '@components';
-import {
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  UserMediaGrid,
-} from './components';
-import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useAiProfileFeatureStatus,
@@ -27,6 +18,14 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  MetaInfoStorageKeys,
+  StorageKeys,
+  asyncStorage,
+  primitiveStorage,
+} from '@storage';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -34,35 +33,37 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 import {
-  MetaInfoStorageKeys,
-  StorageKeys,
-  asyncStorage,
-  primitiveStorage,
-} from '@storage';
-import {
   forwardRef,
   useCallback,
   useImperativeHandle,
   useRef,
   useState,
 } from 'react';
-import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
+import { Alert, Linking, Platform, Pressable, View } from 'react-native';
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
+import { AddPhotoRef, Props, SubmitProps } from './types';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { Positions } from '@components/shared/SortableList/config';
+import { navigate } from '@navigation/NavigationService';
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
-import { Positions } from '@components/shared/SortableList/config';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import SectionHeader from '../../SectionHeader';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import { ZoomableImage } from '@navigation/flows/PostOnboarding/screens/MediaPreviews/components/PhotoDump/PhotoDump';
-import { navigate } from '@navigation/NavigationService';
-import { styles } from './styles';
 import { useCameraPermission } from 'react-native-vision-camera';
-import { useNavigation } from '@react-navigation/native';
-import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { useQueryClient } from '@providers';
+import SectionHeader from '../../SectionHeader';
+import { styles } from './styles';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -871,15 +872,15 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           updateCTA={updatePhotoCTA}
         />
       </BottomModal>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
         visible={isLoading || isRearranging}
       >
         <LoadingModal text="Verification in progress" />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={invalidPhotoModalVisible}
@@ -888,8 +889,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           photoUri={selectedPhoto?.local as string}
           onClose={() => setInvalidPhotoModalVisible(false)}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -905,8 +906,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             uri={selectedPhoto?.local ?? selectedPhoto?.cloudinary ?? ''}
           />
         </View>
-      </Modal>
-      <Modal visible={isVisible}>
+      </ModalWrapper>
+      <ModalWrapper visible={isVisible}>
         <InstagramPhotosScreen
           isOnboarding={false}
           maxLimit={MAX_PHOTOS - userMedia.length}
@@ -919,7 +920,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             optionsBottomSheetRef.current?.dismiss();
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomModal
         ref={unclearPhotoRef}
         onDismiss={() => {

@@ -1,6 +1,3 @@
-import { Props } from './types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, AppStateStatus, Modal, Pressable, View } from 'react-native';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
@@ -13,15 +10,12 @@ import {
   ProfileBoostIcon,
   StyledText,
 } from '@components';
-import styles from './styles';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
-import { useFocusEffect } from '@react-navigation/native';
-import { debounce } from '@utils';
-import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
-import { getProducts } from 'react-native-iap';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 import {
   LoaderModal,
@@ -29,10 +23,17 @@ import {
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import AnimatedLottieView from 'lottie-react-native';
+import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
+import { useFocusEffect } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
+import { debounce } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, AppStateStatus, Modal, Pressable, View } from 'react-native';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { Props } from './types';
 
 const expiresIn = 24 * 60 * 60 * 1000;
 
@@ -519,7 +520,7 @@ const OneDayOffer = ({
         }}
       />
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -531,9 +532,9 @@ const OneDayOffer = ({
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -543,7 +544,7 @@ const OneDayOffer = ({
           groupType={currentGroupType ?? ''}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
 
       {/* loader modal */}
       <Modal

@@ -17,6 +17,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import {
   borderRadii,
@@ -1965,14 +1966,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           reportProfile={(data) => onReportCallback(data, 'profile')}
         />
       </ScreenFrame>
-      <Modal
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={isDateSafetyModalVisible}
       >
         <DateSafetyModal onClose={onCloseDateSafetyModal} />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1982,7 +1983,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           totalReadReceipts={readReceiptBalance}
           onDismiss={onDismissReadReceiptUnavailableModal}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomSheet
         ref={weMetQuestionSheetRef}
         name="weMet"
@@ -2015,7 +2016,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           onPressPreferences={onPressPreferences}
         />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={weMetGuideVisible}>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={weMetGuideVisible}
+      >
         <WeMetGuide
           onDismiss={() => setWeMetGuideVisible(false)}
           onPressButton={() => {
@@ -2023,8 +2028,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             setWeMetGuideVisible(false);
           }}
         />
-      </Modal>
-      <Modal transparent animationType="fade" visible={readReceiptGuideVisible}>
+      </ModalWrapper>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={readReceiptGuideVisible}
+      >
         <ReadReceiptGuide
           onDismiss={() => setReadReceiptGuideVisible(false)}
           onPressButton={() => {
@@ -2032,8 +2041,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             setReadReceiptGuideVisible(false);
           }}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -2044,7 +2053,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           onClose={() => setActivateReadReceiptsVisible(false)}
           onPressActivateForThisChat={onActiveReadReceipt}
         />
-      </Modal>
+      </ModalWrapper>
       <Modal
         statusBarTranslucent
         transparent

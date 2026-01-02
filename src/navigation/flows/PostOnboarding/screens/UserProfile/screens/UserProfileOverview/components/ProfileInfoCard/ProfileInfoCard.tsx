@@ -1,42 +1,43 @@
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
 
+import { dimensions, gradients } from '@foundation';
+import {
+  useAIPromptCache,
+  useAiProfileFeatureStatus,
+  useFetchInitData,
+  useUserDetailsQuery,
+  useUserMediaMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { InitData, UserMedia, UserProfile } from '@types';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { Modal, View } from 'react-native';
-import { Props, SubmitProps } from './types';
-import { dimensions, gradients } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useAIPromptCache,
-  useFetchInitData,
-  useUserDetailsQuery,
-  useUserMediaMutation,
-} from '@hooks';
+import { InitData, UserMedia, UserProfile } from '@types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { Props, SubmitProps } from './types';
 
+import { uploadImageToS3 } from '@api';
+import { Show } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { navigate } from '@navigation/NavigationService';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useAnimatedStyle } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Avatar from '../Avatar';
 import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
 import ImproveYourProfileCard from '../ImproveYourProfileCard';
-import { LinearGradient } from 'expo-linear-gradient';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
-import { QueryKeyGenerator } from '@utils';
-import { Show } from '@components';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { navigate } from '@navigation/NavigationService';
 import styles from './styles';
-import { uploadImageToS3 } from '@api';
-import { useAnimatedStyle } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
-import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_PHOTOS = 6;
 
@@ -554,7 +555,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           />
         </Show>
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -564,7 +565,7 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
           onClose={onTapCloseIntro}
           onPress={navigateToBehaviorScore}
         />
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

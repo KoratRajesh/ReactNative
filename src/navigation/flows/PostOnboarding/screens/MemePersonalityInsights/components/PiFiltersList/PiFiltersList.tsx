@@ -1,33 +1,27 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  FlatList,
-  Modal,
-  Platform,
-  View,
-} from 'react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
   usePaginatedMemeInsightsQuery,
   useShareInsightMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Dimensions, FlatList, Platform, View } from 'react-native';
 
+import { MemeInsight } from '@api/v2/meme-insights/types';
+import { Show } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { dimensions } from '@foundation';
+import { addScreenshotListener } from 'react-native-detector';
+import Toast from 'react-native-toast-message';
+import AddInsightInProfileModal from '../AddInsightInProfileModal';
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
 import PiListFooterCard from '../PiListFooterCard';
 import PiListHeaderCard from '../PiListHeaderCard';
-import { InsightFilter, Props } from './types';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
-import { Show } from '@components';
-import { addScreenshotListener } from 'react-native-detector';
-import { dimensions } from '@foundation';
 import styles from './styles';
-import { MemeInsight } from '@api/v2/meme-insights/types';
-import Toast from 'react-native-toast-message';
-import AddInsightInProfileModal from '../AddInsightInProfileModal';
+import { InsightFilter, Props } from './types';
 
 const { height } = Dimensions.get('window');
 
@@ -137,7 +131,7 @@ const PiFiltersList = ({
   useEffect(() => {
     // Only enable screenshot detection if there are insights to track
     if (filteredData.length === 0) return;
-    
+
     const userDidScreenshot = () => {
       const currentInsight = filteredData[activeIndex - 1];
       if (currentInsight?.id != undefined) {
@@ -162,7 +156,7 @@ const PiFiltersList = ({
         }
       }
     };
-    
+
     const unsubscribe = addScreenshotListener(userDidScreenshot);
     return () => {
       unsubscribe();
@@ -473,7 +467,7 @@ const PiFiltersList = ({
           ) : null}
         </View>
       </Show>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -493,7 +487,7 @@ const PiFiltersList = ({
           onClose={() => setShowAddInsightModal(false)}
           onTapAdd={onPressAddInsight}
         />
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

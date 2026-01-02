@@ -1,26 +1,27 @@
-import { Modal, Pressable, View } from 'react-native';
-import styles from './styles';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import YoureAtTopView from '../YoureAtTopView';
 import { BottomSheetRef } from '@components';
-import { Props } from './types';
-import ViewShot, { captureRef } from 'react-native-view-shot';
-import LeaderboardVictoryShareCard from '../LeaderboardVictoryShareCard';
-import AnimatedLottieView from 'lottie-react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
-import FcVictoryShareSheet from '../../../../components/FcVictoryShareSheet';
-import {} from '@utils';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import {
   useFetchFcLeaderboardData,
   useFetchUgcProfile,
   useShareVictoryMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {} from '@utils';
 import {
   hasSeenModalToday,
   markModalAsShownToday,
   shouldShowCelebrationModal,
 } from '@utils/ugc/helper';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { addScreenshotListener } from 'react-native-detector';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import FcVictoryShareSheet from '../../../../components/FcVictoryShareSheet';
+import LeaderboardVictoryShareCard from '../LeaderboardVictoryShareCard';
+import YoureAtTopView from '../YoureAtTopView';
+import styles from './styles';
+import { Props } from './types';
 
 const isFirstDayOfMonth = new Date().getDate() === 1;
 
@@ -175,7 +176,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   if (!isFeaturedCreator) return null;
   return (
     <>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         visible={topRankUgcLeaderboardModal}
@@ -195,7 +196,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
             openShareRankCard={openShareRankCard}
           />
         </View>
-      </Modal>
+      </ModalWrapper>
       <FcVictoryShareSheet
         ref={shareBottomSheetRef}
         data={{
@@ -207,7 +208,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
           shareBottomSheetRef.current?.dismiss();
         }}
       />
-      <Modal transparent visible={loading}>
+      <ModalWrapper transparent visible={loading}>
         <View style={styles.loderWrap}>
           <View style={styles.backgroundWrapper} />
           <AnimatedLottieView
@@ -218,7 +219,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
             style={styles.lottie}
           />
         </View>
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

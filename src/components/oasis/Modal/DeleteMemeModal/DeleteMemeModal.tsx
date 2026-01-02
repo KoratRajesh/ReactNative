@@ -1,8 +1,9 @@
-import { View, Modal, Pressable } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { BlurView, StyledText, TextButton } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Pressable, View } from 'react-native';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { styles } from './styles';
 import type { Props } from './types';
 
@@ -92,7 +93,7 @@ const DeleteMemeModal = ({
   };
 
   return (
-    <Modal
+    <ModalWrapper
       transparent
       animationType="fade"
       visible={isVisible}
@@ -132,7 +133,7 @@ const DeleteMemeModal = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </ModalWrapper>
   );
 };
 

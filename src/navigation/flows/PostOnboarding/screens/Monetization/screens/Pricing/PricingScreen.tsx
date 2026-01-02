@@ -46,6 +46,7 @@ import {
 } from './components';
 import type { Props, SelectedPlan } from './types';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useQueryClient } from '@providers';
@@ -1078,7 +1079,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       />
 
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1090,9 +1091,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1104,7 +1105,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           title={paymentSuccessInfoTitle}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
 
       <Modal
@@ -1116,7 +1117,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1131,16 +1132,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
             setShowPauseModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
 
       {selectedPlans[index] ? (
-        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
+        <ModalWrapper
+          statusBarTranslucent
+          transparent
+          visible={termsOfUseVisible}
+        >
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
             onClose={closeTermsOfUseModal}
           />
-        </Modal>
+        </ModalWrapper>
       ) : null}
       <BottomSheet ref={readReceiptsBottomSheetRef}>
         <ReadReceiptsInfoSheet />

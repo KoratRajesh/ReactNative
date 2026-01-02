@@ -1,13 +1,8 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+  FlowScreenProductsResponse,
+  ProductDetails,
+  PurchaseDropOffPayload,
+} from '@api/v1/products/types';
 import {
   CrossIcon,
   PrimaryButton,
@@ -15,38 +10,43 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  PurchaseDropOffPayload,
-} from '@api/v1/products/types';
-import {
-  PaymentPendingModal,
-  PaymentSuccessWithInfoModal,
-} from '../Pricing/components';
-import { PriceCardInfoProps, Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchSingleFlowProducts,
   useInterventionQueue,
   usePurchaseDropOffMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import {
+  PaymentPendingModal,
+  PaymentSuccessWithInfoModal,
+} from '../Pricing/components';
+import { PriceCardInfoProps, Props } from './types';
 
-import AnimatedLottieView from 'lottie-react-native';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import OfferCountdown from './OfferCountdown';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { PurchasableGroupTypes } from '@types';
-import React from 'react';
-import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
-import { getUniqueSkusForFlow } from '../../utils';
-import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
+import { PurchasableGroupTypes } from '@types';
+import { debounce } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import React from 'react';
+import { getProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getUniqueSkusForFlow } from '../../utils';
+import OfferCountdown from './OfferCountdown';
+import styles from './styles';
 
 const metaDataMap = {
   SUPERVIBE: {
@@ -707,7 +707,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
           setPendingModalVisivle(false);
         }}
       />
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -717,7 +717,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
           groupType={selectedBasePlan?.groupType ?? ''}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

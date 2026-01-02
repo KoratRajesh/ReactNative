@@ -1,15 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  FadeInUp,
-  FadeOut,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { uploadImageToS3 } from '@api';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -20,33 +12,42 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Modal, Pressable, View, ViewStyle } from 'react-native';
-import {
-  AddInsightInProfileModal,
-  PersonalityInsightsMainCard,
-  WhatIsItBottomSheet,
-} from '../../components';
-import ViewShot, { captureRef } from 'react-native-view-shot';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import Tip from '@components/oasis/Tooltip/Tip';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
   useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
-import Toast from 'react-native-toast-message';
-import FastImage from '@d11/react-native-fast-image';
-import { LoaderModal } from '../../../Home/components';
-import LottieView from 'lottie-react-native';
-import { MemeInsight } from '@api/v2/meme-insights/types';
-import PersonalityInsightsShareSheet from '../../components/PersonalityInsightsShareSheet';
-import { Props } from './types';
-import Tip from '@components/oasis/Tooltip/Tip';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
-import styles from './styles';
-import { uploadImageToS3 } from '@api';
+import LottieView from 'lottie-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, View, ViewStyle } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import { LoaderModal } from '../../../Home/components';
+import {
+  AddInsightInProfileModal,
+  PersonalityInsightsMainCard,
+  WhatIsItBottomSheet,
+} from '../../components';
+import PersonalityInsightsShareSheet from '../../components/PersonalityInsightsShareSheet';
+import styles from './styles';
+import { Props } from './types';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -347,7 +348,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       <Modal transparent visible={loading}>
         <LoaderModal ref={loaderRef} />
       </Modal>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -363,7 +364,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             onTapAdd={() => onPressAddInsight(allInsights[0])}
           />
         )}
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

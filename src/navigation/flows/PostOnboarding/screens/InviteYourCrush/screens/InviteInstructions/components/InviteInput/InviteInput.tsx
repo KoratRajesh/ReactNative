@@ -1,15 +1,16 @@
-import { View, TextInput, Pressable, Modal } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { CrossIcon, IconButton, PlusIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { ContactsManager } from '@managers';
+import { useState } from 'react';
+import InvitePreviewModal from '../InvitePreviewModal';
 import TextArea from '../TextArea';
 import styles from './styles';
-import InvitePreviewModal from '../InvitePreviewModal';
-import { useState } from 'react';
 import { Props } from './types';
-import { ContactsManager } from '@managers';
 
 const InviteInput = ({
   isContactPrompted,
@@ -131,9 +132,13 @@ const InviteInput = ({
         onChangeMessage={onChangeMessage}
         onPressHow={onPressHow}
       />
-      <Modal transparent animationType="fade" visible={isPreviewModalVisible}>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={isPreviewModalVisible}
+      >
         <InvitePreviewModal onPress={() => setIsPreviewModalVisible(false)} />
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

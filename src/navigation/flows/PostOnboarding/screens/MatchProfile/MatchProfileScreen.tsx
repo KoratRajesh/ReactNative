@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheetProvider,
   ChatIcon,
@@ -8,10 +7,6 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Card, Header, RematchPurchaseSuccess } from './components';
-import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
-import type { Props, RematchViewProps } from './types';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
@@ -21,18 +16,24 @@ import {
   useRematchMutation,
   useViewProfileMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
+import { Card, Header, RematchPurchaseSuccess } from './components';
+import type { Props, RematchViewProps } from './types';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { BlurView } from 'expo-blur';
-import { ChatRoomIdProvider } from './providers';
-import { LOTTIE_URI } from '../ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
 import MagicWand from '@components/oasis/Icon/MagicWand';
-import { PurchasableGroupTypes } from '@types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { StackActions } from '@react-navigation/native';
-import styles from './styles';
+import { PurchasableGroupTypes } from '@types';
+import { BlurView } from 'expo-blur';
+import AnimatedLottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ReplyOnSectionContext } from '../../components/profile/PendingMatchCard/components/CardContent/CardContent';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { ReplyOnSectionContext } from '../../components/profile/PendingMatchCard/components/CardContent/CardContent';
+import { LOTTIE_URI } from '../ChatMessages/screens/NonCSChatMessagesList/components/Genie/constants';
+import { ChatRoomIdProvider } from './providers';
+import styles from './styles';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -259,7 +260,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               />
             </Show>
           </View>
-          <Modal
+          <ModalWrapper
             statusBarTranslucent
             transparent
             animationType="fade"
@@ -271,7 +272,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
               onDismiss={onDismissModal}
               onPressRematch={onPressModalRematch}
             />
-          </Modal>
+          </ModalWrapper>
           {typeof chatIdeaCallback === 'function' && (
             <View
               style={{

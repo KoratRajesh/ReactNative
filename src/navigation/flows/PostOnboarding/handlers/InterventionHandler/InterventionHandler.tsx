@@ -1,6 +1,5 @@
-import { Modal } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
 import firestore from '@react-native-firebase/firestore';
+import { useEffect, useRef, useState } from 'react';
 
 import { Intervention, UserProfile } from '@types';
 
@@ -17,21 +16,22 @@ import { QueryKeyGenerator } from '@utils';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 
-import { useFetchApiFromIntervention } from '../../utils';
-import {
-  ChatroomInterventionData,
-  ItemType,
-  PostOnboardingFlowNavigationProp,
-} from '../../types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { useNavigation } from '@react-navigation/native';
+import { ReferredModal } from '../../components';
 import {
   ChatroomCreatedModal,
   ExternalModal,
   ResetCompleteIntervention,
 } from '../../interventions';
-import { ReferredModal } from '../../components';
-import { Props } from './types';
 import { PreferenceTypes } from '../../screens/Preferences/types';
+import {
+  ChatroomInterventionData,
+  ItemType,
+  PostOnboardingFlowNavigationProp,
+} from '../../types';
+import { useFetchApiFromIntervention } from '../../utils';
+import { Props } from './types';
 
 const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
   const client = useQueryClient();
@@ -413,7 +413,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
 
   return (
     <>
-      <Modal transparent visible={isReferralModalVisible.showModal}>
+      <ModalWrapper transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
           body1={isReferralModalVisible.body}
           title={isReferralModalVisible.title}
@@ -421,8 +421,8 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
           }
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={chatroomCreatedData.showModal}
@@ -451,9 +451,9 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             }
           }}
         />
-      </Modal>
+      </ModalWrapper>
 
-      <Modal transparent visible={isReferralModalVisible.showModal}>
+      <ModalWrapper transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
           body1={isReferralModalVisible.body}
           title={isReferralModalVisible.title}
@@ -461,8 +461,8 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
           }
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={chatroomCreatedData.showModal}
@@ -491,8 +491,8 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             }
           }}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={externalChatroomData.modalMeta.showModal}
@@ -511,9 +511,9 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             });
           }}
         />
-      </Modal>
+      </ModalWrapper>
 
-      <Modal transparent animationType="fade" visible={showResetModal}>
+      <ModalWrapper transparent animationType="fade" visible={showResetModal}>
         <ResetCompleteIntervention
           onPressSelectVibe={() => {
             setShowResetModal(false);
@@ -522,7 +522,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             });
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

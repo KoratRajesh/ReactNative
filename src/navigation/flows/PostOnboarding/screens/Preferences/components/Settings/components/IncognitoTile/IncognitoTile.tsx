@@ -1,18 +1,19 @@
-import { Modal, View } from 'react-native';
-import styles from './styles';
 import { StyledText, Switch } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   IncognitoOffModal,
   IncognitoOnModal,
 } from '@navigation/flows/PostOnboarding/components';
-import { useState } from 'react';
 import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
+import { QueryKeyGenerator } from '@utils';
+import { useState } from 'react';
+import { View } from 'react-native';
+import styles from './styles';
 
 const IncognitoTile = () => {
   const [isOffModalVisible, setIsOffModalVisible] = useState(false);
@@ -76,16 +77,20 @@ const IncognitoTile = () => {
           />
         </View>
       </View>
-      <Modal transparent animationType="fade" visible={isOnModalVisible}>
+      <ModalWrapper transparent animationType="fade" visible={isOnModalVisible}>
         <IncognitoOnModal
           screen="preferences"
           onClose={closeOnModal}
           onPressCTA={closeOnModal}
         />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isOffModalVisible}>
+      </ModalWrapper>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={isOffModalVisible}
+      >
         <IncognitoOffModal onClose={() => setIsOffModalVisible(false)} />
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

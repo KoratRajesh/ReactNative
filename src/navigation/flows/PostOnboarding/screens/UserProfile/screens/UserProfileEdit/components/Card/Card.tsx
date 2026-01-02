@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BingeListField,
@@ -43,6 +43,7 @@ import {
 } from '../Fields';
 import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { useQueryClient } from '@providers';
 import { RefreshControl } from 'react-native-gesture-handler';
@@ -766,14 +767,18 @@ const Card = forwardRef<EditCardRef, Props>(
             onSubmit={onPressFaceUnmatchCta}
           />
         </BottomModal>
-        <Modal transparent animationType="fade" visible={showReinstateModal}>
+        <ModalWrapper
+          transparent
+          animationType="fade"
+          visible={showReinstateModal}
+        >
           <PhotoReinstateModal
             onPressClose={() => {
               setShowReinstateModal(false);
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -783,7 +788,7 @@ const Card = forwardRef<EditCardRef, Props>(
             onDismiss={onDismissProfileCompleteModal}
             onPressField={onPressProfileCompleteField}
           />
-        </Modal>
+        </ModalWrapper>
       </View>
     );
   }

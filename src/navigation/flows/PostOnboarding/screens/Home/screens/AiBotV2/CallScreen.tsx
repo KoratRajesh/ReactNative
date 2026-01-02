@@ -30,7 +30,6 @@ import {
   AppState,
   AppStateStatus,
   Linking,
-  Modal,
   Platform,
   TouchableOpacity,
   View,
@@ -44,6 +43,7 @@ import {
   SPEAKING_LOTTIE,
 } from './constants';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { useSound } from '@hooks/useSound';
 import { queryClient } from '@providers';
@@ -1122,7 +1122,7 @@ const CallScreenContent = () => {
           </TouchableOpacity>
         </View>
       </View>
-      <Modal transparent visible={isLanguageSelectionModalVisible}>
+      <ModalWrapper transparent visible={isLanguageSelectionModalVisible}>
         <LanguageSelectionModal
           onSelectLanguage={(language) => {
             // setLanguage(language);
@@ -1130,7 +1130,7 @@ const CallScreenContent = () => {
             setIsLanguageSelectionModalVisible(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </LinearGradient>
   );
 };

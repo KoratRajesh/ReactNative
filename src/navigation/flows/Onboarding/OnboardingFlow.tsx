@@ -1,5 +1,18 @@
 import * as Haptics from 'expo-haptics';
 
+import { CenterModal, CenterModalRef } from '@components';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking } from 'react-native';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
@@ -34,29 +47,17 @@ import {
   SchmoozerScreen,
   WatchlistPreferencesScreen,
 } from './screens';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { AppState, Linking, Modal } from 'react-native';
-import { CenterModal, CenterModalRef } from '@components';
-import {
-  CommonActions,
-  EventArg,
-  useNavigation,
-} from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
-import { NoInternetModal, StepOnboardModal } from './components';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
-import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
-import { FinishOnboardingProvider } from './providers';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import NetInfo from '@react-native-community/netinfo';
-import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import navigatorOptions from '../navigatorOptions';
-import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
+import { progressMap } from './hooks/progressMap';
+import { FinishOnboardingProvider } from './providers';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -405,14 +406,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>
       </FinishOnboardingProvider>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
         visible={isStepModalVisible}
       >
         <StepOnboardModal onClose={() => setIsStepModalVisible(false)} />
-      </Modal>
+      </ModalWrapper>
       <CenterModal ref={noInternetModalRef} dismissible={false}>
         <NoInternetModal onRetry={onRetryInternet} />
       </CenterModal>

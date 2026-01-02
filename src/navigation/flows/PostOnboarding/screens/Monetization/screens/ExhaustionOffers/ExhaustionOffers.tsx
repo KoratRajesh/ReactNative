@@ -1,4 +1,19 @@
+import {
+  FlowScreenProductsResponse,
+  ProductDetails,
+  PurchaseDropOffPayload,
+  SaveOfferInteractionPayload,
+} from '@api/v1/products/types';
+import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
+import { colors, dimensions, gradients } from '@foundation';
+import {
+  useFetchSingleFlowProducts,
+  useOfferLimitMutation,
+  usePurchaseDropOffMutation,
+  useSaveOfferInteractionMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -8,43 +23,29 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
-import { ErrorData, OnClickPlan, Props } from './types';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import {
-  FlowScreenProductsResponse,
-  ProductDetails,
-  PurchaseDropOffPayload,
-  SaveOfferInteractionPayload,
-} from '@api/v1/products/types';
+  generatePlanLabelInfoForFlow,
+  getMetricsFromLabel,
+  getUniqueSkusForFlow,
+} from '../../utils';
 import {
   LoaderModal,
   PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
 } from '../Pricing/components';
-import { colors, dimensions, gradients } from '@foundation';
-import {
-  generatePlanLabelInfoForFlow,
-  getMetricsFromLabel,
-  getUniqueSkusForFlow,
-} from '../../utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useFetchSingleFlowProducts,
-  useOfferLimitMutation,
-  usePurchaseDropOffMutation,
-  useSaveOfferInteractionMutation,
-} from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { ErrorData, OnClickPlan, Props } from './types';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { OfferCard } from './components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { debounce } from '@utils';
-import { getProducts } from 'react-native-iap';
-import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
+import { debounce } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { getProducts } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { OfferCard } from './components';
+import styles from './styles';
 
 const flowNameMap = {
   SUPERLIKE: ProductFlow.ExhaustionFlowSupervibe,
@@ -607,7 +608,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       />
 
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -628,9 +629,9 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
             });
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -641,7 +642,7 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
           title={`You bought ${selectedBasePlan?.labelCount} ${selectedBasePlan?.label}`}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
 
       <Modal

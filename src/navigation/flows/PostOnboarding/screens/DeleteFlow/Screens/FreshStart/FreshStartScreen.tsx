@@ -22,15 +22,16 @@ import { useIsFocused } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, ScrollView } from 'react-native';
 
-import { View } from 'react-native';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
+import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Footer } from '../../Components';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
-import { logTimeOnMixpanel } from '@navigation/helpers';
-import { useRealm } from '@realm/react';
-import { Footer } from '../../Components';
 
 const ICON_COLOR = '#6A8F00';
 
@@ -252,7 +253,11 @@ const FreshStartScreen = ({ navigation }: Props) => {
         onPressMainCTA={onPressReset}
         onPressTextCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Feedback'}
           onDismiss={() => {
@@ -263,7 +268,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             openDeleteModal();
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <Modal
         statusBarTranslucent
         transparent

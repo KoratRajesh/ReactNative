@@ -1,48 +1,19 @@
-import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ProductDetails } from '@api/v1/products/types';
+import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
 import {
   GradientText,
+  LockIcon,
+  OutlinedText,
+  PlusWithBgIcon,
   PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
-  LockIcon,
-  OutlinedText,
-  PlusWithBgIcon,
   UndoIcon,
 } from '@components';
-import Svg, { Path } from 'react-native-svg';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
-import {
-  useState,
-  useMemo,
-  useRef,
-  useCallback,
-  useEffect,
-  Suspense,
-  lazy,
-} from 'react';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import styles from './styles';
-import {
-  View,
-  FlatList,
-  Image,
-  Modal,
-  Pressable,
-  RefreshControl,
-} from 'react-native';
-import { getAge, openNotificationSettings } from '@utils';
-import {
-  RocketPackageGuideModal,
-  ShortcutProfileQuickAction,
-} from './components';
+import { colors, dimensions } from '@foundation';
 import {
   useAuth,
   useBoostProfileMutation,
@@ -57,8 +28,43 @@ import {
   useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
+import remoteConfig from '@react-native-firebase/remote-config';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { getAge, openNotificationSettings } from '@utils';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { FlatList, Image, Pressable, RefreshControl, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+import {
+  ActivateBoostBlueView,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
+import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
+import {
+  RocketPackageGuideModal,
+  ShortcutProfileQuickAction,
+} from './components';
+import styles from './styles';
 import {
   GratificationViewProps,
   IntroProps,
@@ -66,18 +72,6 @@ import {
   ShortcutScreenNavigationProp,
   UserClickedNotifyMe,
 } from './types';
-import AnimatedLottieView from 'lottie-react-native';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { ProductDetails } from '@api/v1/products/types';
-import { PopularTag } from '@navigation/flows/PostOnboarding/components/profile/ProfilePicTile/ProfilePicTile';
-import {
-  ActivateBoostBlueView,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '../../../ProfileBoost';
-import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
 
 const height = 20;
 const gradientColors = [
@@ -312,7 +306,7 @@ const ShortcutScreen = ({ route }: Props) => {
           <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
         ) : null}
       </Show>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -322,8 +316,8 @@ const ShortcutScreen = ({ route }: Props) => {
           onActivateBoost={onActivateBoost}
           onClose={onTapCloseRocketPackageGuide}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -332,8 +326,8 @@ const ShortcutScreen = ({ route }: Props) => {
         <ProfileBoostActivatedInfoModal
           onDismiss={() => setIsBoostProfileInfoModalVisible(false)}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={isBoostActivationModalVisible}
@@ -355,7 +349,7 @@ const ShortcutScreen = ({ route }: Props) => {
             }, 700);
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };
@@ -1226,7 +1220,7 @@ const ShortcutProfilesScreen = ({
         isAvailable={!!undoProfile}
         wrapperStyle={{ right: 8 }}
       />
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1235,7 +1229,7 @@ const ShortcutProfilesScreen = ({
         <Suspense fallback={<View />}>
           <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
         </Suspense>
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

@@ -1,18 +1,18 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
-  BaseButton,
+  ArrowIcon,
   BackWithShaftIcon,
+  BaseButton,
+  LoadingModal,
+  OutlinedText,
+  RestoreIcon,
   ScreenFrame,
   Show,
   StyledText,
   TextButton,
   TopNavIconButton,
   UploadIcon,
-  OutlinedText,
-  ArrowIcon,
-  LoadingModal,
-  RestoreIcon,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import {
   useAuth,
@@ -23,26 +23,20 @@ import {
   useVerificationPoseQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Alert,
-  Linking,
-  Modal,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { useCameraPermission } from 'react-native-vision-camera';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { useQueryClient } from '@providers';
+import { UserProfile } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import { RekogGuidelines } from '../VerificationTodos/components';
+import { VerifyNudgeModal } from './components';
 import styles from './styles';
 import { Props } from './types';
-import { VerifyNudgeModal } from './components';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { UserProfile } from '@types';
-import { RekogGuidelines } from '../VerificationTodos/components';
 
 const reviewInstructions = [
   'Schmooze will compare this photo with\n   your profile photo',
@@ -457,20 +451,24 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           </Show>
         </View>
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
         visible={loading}
       >
         <LoadingModal text="Submitting for verification" />
-      </Modal>
-      <Modal transparent animationType="fade" visible={nudgeModalVisible}>
+      </ModalWrapper>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={nudgeModalVisible}
+      >
         <VerifyNudgeModal
           onClose={() => setNudgeModalVisible(false)}
           onSubmit={retakePhoto}
         />
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

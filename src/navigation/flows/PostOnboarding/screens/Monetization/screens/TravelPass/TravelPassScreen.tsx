@@ -13,6 +13,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import {
@@ -603,7 +604,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       />
 
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -615,8 +616,8 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -634,7 +635,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           } ${selectedBasePlan?.label} `}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
 
       <Modal
@@ -646,7 +647,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
-      <Modal transparent animationType="fade" visible={showPauseModal}>
+      <ModalWrapper transparent animationType="fade" visible={showPauseModal}>
         <PauseInfoModal
           type="purchase"
           onDismiss={() => {
@@ -656,16 +657,20 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
             setShowPauseModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
 
       {selectedBasePlan && currentPlan ? (
-        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
+        <ModalWrapper
+          statusBarTranslucent
+          transparent
+          visible={termsOfUseVisible}
+        >
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={currentPlan}
             onClose={closeTermsOfUseModal}
           />
-        </Modal>
+        </ModalWrapper>
       ) : null}
     </ScreenFrame>
   );

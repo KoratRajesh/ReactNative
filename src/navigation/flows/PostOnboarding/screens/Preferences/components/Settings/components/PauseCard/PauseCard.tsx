@@ -1,10 +1,11 @@
 import { ArrowIcon, Show, StyledText } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
+import { Pressable, View } from 'react-native';
 
 const PauseCard = () => {
   const { data } = useUserDetailsQuery({});
@@ -55,7 +56,7 @@ const PauseCard = () => {
           </View>
         </Pressable>
       </Show>
-      <Modal transparent animationType="fade" visible={showPauseModal}>
+      <ModalWrapper transparent animationType="fade" visible={showPauseModal}>
         <PauseInfoModal
           type={'matchPreference'}
           onDismiss={() => {
@@ -65,7 +66,7 @@ const PauseCard = () => {
             setShowPauseModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

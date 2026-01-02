@@ -1,20 +1,20 @@
+import FastImage from '@d11/react-native-fast-image';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
+  Image,
   LayoutAnimation,
   Modal,
   PanResponder,
-  View,
   Pressable,
-  Image,
+  View,
 } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 
 import Show from '../../Show';
 
-import { AnimatedModalRef, Props } from './types';
 import styles from './styles';
+import { AnimatedModalRef, Props } from './types';
 const deviceHeight = Dimensions.get('screen').height;
 
 const AnimatedModal = forwardRef<AnimatedModalRef, Props>(

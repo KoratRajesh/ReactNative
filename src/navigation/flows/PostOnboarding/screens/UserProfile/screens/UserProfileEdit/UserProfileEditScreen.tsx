@@ -1,15 +1,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AddPhotosQuicklyModal,
-  Card,
-  ProfileProgressBar,
-  VerificationResultModal,
-  ViewProfileSheet,
-} from './components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { AppState, AppStateStatus, Modal, View } from 'react-native';
-import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetProvider,
@@ -20,36 +11,46 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { queryClient, useQueryClient } from '@providers';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { colors, dimensions } from '@foundation';
-import { queryClient, useQueryClient } from '@providers';
-import {
-  useAiProfileFeatureStatus,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, AppStateStatus, View } from 'react-native';
+import {
+  AddPhotosQuicklyModal,
+  Card,
+  ProfileProgressBar,
+  VerificationResultModal,
+  ViewProfileSheet,
+} from './components';
 
-import Animated from 'react-native-reanimated';
-import type { EditCardRef } from './components/Card/types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
-import { PauseInfoModal } from '@navigation/flows/Common';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
-import { UserProfile } from '@types';
 import { navigate } from '@navigation/NavigationService';
-import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
-import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
+import { PauseInfoModal } from '@navigation/flows/Common';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { useIsFocused } from '@react-navigation/native';
+import { UserProfile } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+import type { EditCardRef } from './components/Card/types';
+import styles from './styles';
+import type { Props } from './types';
 
 // const MAX_PHOTOS = 6;
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
@@ -667,7 +668,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           />
         </Animated.View>
       </ScreenFrame>
-      <Modal
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={isModalOpen}
@@ -682,8 +683,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             }, 100);
           }}
         />
-      </Modal>
-      <Modal animationType="fade" visible={isBlockerModalVisible}>
+      </ModalWrapper>
+      <ModalWrapper animationType="fade" visible={isBlockerModalVisible}>
         <RejectedPhotoBlocker
           onClickChallengeDismiss={() => {
             setIsBlockerModalVisible(false);
@@ -706,15 +707,19 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             setIsBlockerModalVisible(false);
           }}
         />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isIncognitoModalVisible}>
+      </ModalWrapper>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={isIncognitoModalVisible}
+      >
         <IncognitoOnModal
           screen="photo"
           onClose={() => setIsIncognitoModalVisible(false)}
           onPressCTA={() => setIsIncognitoModalVisible(false)}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -724,8 +729,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onClose={() => setIsAddPhotosQuicklyModalVisible(false)}
           onPressAddPhotosQuickly={onAddPhotosQuickly}
         />
-      </Modal>
-      <Modal transparent animationType="fade" visible={showPauseModal}>
+      </ModalWrapper>
+      <ModalWrapper transparent animationType="fade" visible={showPauseModal}>
         <PauseInfoModal
           type={'editProfile'}
           onDismiss={() => {
@@ -735,7 +740,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             setShowPauseModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomSheet
         ref={viewProfileRef}
         snapPoints={['90%']}

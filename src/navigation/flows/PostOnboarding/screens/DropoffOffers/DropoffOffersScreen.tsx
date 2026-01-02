@@ -5,6 +5,7 @@ import {
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
 import { HighlightedText, PrimaryButton, Show, StyledText } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import {
@@ -49,6 +50,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { usePurchaseHandler } from '../Monetization/hooks';
 import { FetchOffersProps } from '../Monetization/hooks/useOfferUtils/types';
 import {
@@ -63,7 +65,6 @@ import {
 } from '../Monetization/utils';
 import styles from './styles';
 import { PriceCardInfoProps, Props } from './types';
-import Svg, { Path } from 'react-native-svg';
 
 const DropoffOffersScreen = ({ navigation, route }: Props) => {
   const {
@@ -994,7 +995,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         }}
       />
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1006,9 +1007,9 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
           title={paymentSuccessInfoTitle}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1020,7 +1021,7 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
       <Modal
         statusBarTranslucent

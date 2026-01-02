@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   PrimaryButton,
@@ -7,6 +6,9 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { constants, dimensions, gridSystem } from '@foundation';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import type {
   ChatRoom,
   DateStampMessage,
@@ -14,24 +16,23 @@ import type {
   Message,
   UserSentMessage,
 } from '@types';
+import { useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 import type {
   EmptyChatsCardProps,
   NonEmptyChatsCardProps,
   Props,
 } from './types';
-import { Modal, Pressable, View } from 'react-native';
-import { dimensions, gridSystem, constants } from '@foundation';
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
-import { useEffect, useState } from 'react';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
-import { FlashList } from '@shopify/flash-list';
-import styles from './styles';
-import { useRealm } from '@realm/react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
+import { FlashList } from '@shopify/flash-list';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import RematchUserDeleteModal from '../Home/screens/ChatList/tabs/Matches/components/RematchUserDeleteModal';
+import styles from './styles';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -190,7 +191,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
           />
         </Show>
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -202,7 +203,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
             setShowDeleteUserModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

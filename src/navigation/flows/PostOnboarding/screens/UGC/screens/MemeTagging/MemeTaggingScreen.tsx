@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BottomModal,
@@ -25,36 +25,37 @@ import {
   MenuSheetContent,
   SelectableTags,
   TopMeme,
-  UploadedTopMeme,
   UploadModal,
+  UploadedTopMeme,
 } from './components';
 
-import { QueryKeyGenerator } from '@utils';
 import { dimensions, gradients } from '@foundation';
 import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
-import { Props } from './types';
 import styles from './styles';
+import { Props } from './types';
 import { getSelectedTags, setInitialMemeData } from './utils';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import { CommonTags } from '@api/v3/ugc/types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import {
-  useFetchAllUgcTags,
-  type MemeTaggingData,
   TagMemeItemData,
-  useMemeTaggingData,
-  useFetchUgcProfile,
-  useUploadMemeMutation,
-  useUploadMemesFromGallery,
-  useUgcProfileMutation,
+  useFetchAllUgcTags,
   useFetchInitData,
+  useFetchUgcProfile,
+  useMemeTaggingData,
   useScrollPercent,
   useTogglePublishSectionMutation,
+  useUgcProfileMutation,
+  useUploadMemeMutation,
+  useUploadMemesFromGallery,
+  type MemeTaggingData,
 } from '@hooks';
-import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
-import { getSelectedSeedsV2 } from '../../utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { getSelectedSeedsV2 } from '../../utils';
 
 const emptyTag = {
   header: '',
@@ -532,9 +533,13 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           }}
         />
       </BottomSheet>
-      <Modal statusBarTranslucent transparent visible={uploadModalVisible}>
+      <ModalWrapper
+        statusBarTranslucent
+        transparent
+        visible={uploadModalVisible}
+      >
         <UploadModal progress={uploadProgress} />
-      </Modal>
+      </ModalWrapper>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
           cancelText="Cancel"

@@ -1,31 +1,32 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  CategorySeedsSection,
-  LanguageSeedsSection,
-  VibeSeedsSection,
-} from './components';
-import { AppState, Modal, ScrollView, View } from 'react-native';
-import type { Props, SeedRef } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useInitDataMutation,
   useMemeSeedsMutation,
   useMemeSeedsQueryV2,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, ScrollView, View } from 'react-native';
+import {
+  CategorySeedsSection,
+  LanguageSeedsSection,
+  VibeSeedsSection,
+} from './components';
+import type { Props, SeedRef } from './types';
 
-import Constants from 'expo-constants';
-import FastImage from '@d11/react-native-fast-image';
-import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
-import { QueryKeyGenerator } from '@utils';
 import { Show } from '@components';
-import Toast from 'react-native-toast-message';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
 import { dimensions } from '@foundation';
-import styles from './styles';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
 import { useQueryClient } from '@providers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { QueryKeyGenerator } from '@utils';
+import Constants from 'expo-constants';
+import Toast from 'react-native-toast-message';
+import styles from './styles';
 
 const VIBE_SEED_HEIGHT = dimensions[28];
 const MIN_MEME_VIBE_SELECTIONS: number =
@@ -251,7 +252,7 @@ const MemeVibeScreen = ({
           />
         </ScrollView>
       </Show>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -270,7 +271,7 @@ const MemeVibeScreen = ({
             updateModalShown();
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

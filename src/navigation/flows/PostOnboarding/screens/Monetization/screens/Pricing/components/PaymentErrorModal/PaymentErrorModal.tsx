@@ -1,15 +1,16 @@
-import { View, Modal, Pressable } from 'react-native';
-import { styles } from './styles';
-import type { Props } from './types';
+import { BaseButton, StyledText } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { colors } from '@foundation';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { forwardRef } from 'react';
-import { BaseButton, StyledText } from '@components';
-import { colors } from '@foundation';
+import { Pressable, View } from 'react-native';
+import { styles } from './styles';
+import type { Props } from './types';
 
 const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
   ({ isModalVisible, onClose, onShow, errorMessage, label }, lottieRef) => {
     return (
-      <Modal transparent visible={isModalVisible} onShow={onShow}>
+      <ModalWrapper transparent visible={isModalVisible} onShow={onShow}>
         <View style={styles.wrapper}>
           <Pressable style={styles.backgroundWrapper} onPress={onClose} />
           <View style={styles.actionView}>
@@ -37,7 +38,7 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
             </View>
           </View>
         </View>
-      </Modal>
+      </ModalWrapper>
     );
   }
 );

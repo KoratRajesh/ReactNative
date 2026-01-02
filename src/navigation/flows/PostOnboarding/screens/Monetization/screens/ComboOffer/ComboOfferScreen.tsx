@@ -10,6 +10,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
@@ -617,7 +618,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         }}
       />
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -629,9 +630,9 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -641,7 +642,7 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
           groupType={currentGroupType ?? ''}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
       <Modal
         statusBarTranslucent
@@ -653,14 +654,18 @@ const ComboOfferScreen = ({ navigation, route }: Props) => {
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
       {selectedPlans[index] ? (
-        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
+        <ModalWrapper
+          statusBarTranslucent
+          transparent
+          visible={termsOfUseVisible}
+        >
           <TermsOfUseModal
             isForComboPlan
             buttonLabel={buttonLabel ?? ''}
             currentPlan={selectedPlans[index]}
             onClose={closeTermsOfUseModal}
           />
-        </Modal>
+        </ModalWrapper>
       ) : null}
     </ScreenFrame>
   );

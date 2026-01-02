@@ -7,6 +7,7 @@ import {
   Show,
   StyledText,
 } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
@@ -682,7 +683,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           setPendingModalVisivle(false);
         }}
       />
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -694,9 +695,9 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -707,7 +708,7 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
           title={paymentSuccessInfoTitle}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       <Modal
         statusBarTranslucent
         transparent
@@ -718,13 +719,17 @@ const AIPlansScreen = ({ navigation, route }: Props) => {
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
       {selectedPlans[index] ? ( //TODO: terms of use check
-        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
+        <ModalWrapper
+          statusBarTranslucent
+          transparent
+          visible={termsOfUseVisible}
+        >
           <TermsOfUseModal
             buttonLabel={buttonLabel ?? ''}
             currentPlan={selectedPlans[index]}
             onClose={closeTermsOfUseModal}
           />
-        </Modal>
+        </ModalWrapper>
       ) : null}
     </ScreenFrame>
   );

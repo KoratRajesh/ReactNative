@@ -1,7 +1,6 @@
 import * as Crypto from 'expo-crypto';
 
-import { Alert, Linking, Modal, Pressable, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
   BottomModal,
   BottomModalRef,
@@ -15,7 +14,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { InitData, UserMedia, UserProfile } from '@types';
+import { colors, dimensions } from '@foundation';
 import {
   InstagramMediaItem,
   useFetchInitData,
@@ -24,6 +23,15 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  PhotoApprovalModal,
+  ProfileProgressBar,
+} from '@navigation/flows/Onboarding/components';
+import firestore, {
+  FirebaseFirestoreTypes,
+} from '@react-native-firebase/firestore';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -31,41 +39,34 @@ import {
   getAge,
   getProfilePicFromGallery,
 } from '@utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Linking, Pressable, View } from 'react-native';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
   PhotoRender,
 } from './components';
-import {
-  PhotoApprovalModal,
-  ProfileProgressBar,
-} from '@navigation/flows/Onboarding/components';
-import { colors, dimensions } from '@foundation';
-import firestore, {
-  FirebaseFirestoreTypes,
-} from '@react-native-firebase/firestore';
-import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import FastImage from '@d11/react-native-fast-image';
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
-import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { LinearGradient } from 'expo-linear-gradient';
-import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { Positions } from '@components/shared/SortableList/config';
-import type { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import UploadingOptionsModal from './components/UploadingOptionsModal';
-import crashlytics from '@react-native-firebase/crashlytics';
+import FastImage from '@d11/react-native-fast-image';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
-import { useCameraPermission } from 'react-native-vision-camera';
-import { useIsFocused } from '@react-navigation/native';
-import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { useIsFocused } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
+import UploadingOptionsModal from './components/UploadingOptionsModal';
+import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import type { Props } from './types';
 
 const MAX_PHOTOS = 4;
 
@@ -929,7 +930,7 @@ const PhotoUploadScreen = ({
             onPressUpdatePhoto={onPressUpdatePhoto}
           />
         </BottomModal>
-        <Modal visible={isInstagramScreenVisible}>
+        <ModalWrapper visible={isInstagramScreenVisible}>
           <InstagramPhotosScreen
             isOnboarding
             maxLimit={6 - selectedPhotos.size}
@@ -943,8 +944,8 @@ const PhotoUploadScreen = ({
               optionsBottomSheetRef.current?.dismiss();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={isIncognitoModalVisible}
@@ -954,14 +955,14 @@ const PhotoUploadScreen = ({
             onClose={() => setIsIncognitoModalVisible(false)}
             onPressCTA={onPressIncognitoUpload}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={isFocused ? isApprovalModalVisible : false}
         >
           <PhotoApprovalModal onSubmit={marchForward} />
-        </Modal>
+        </ModalWrapper>
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal onPress={onPhotoAssistantContinue} />
         </BottomModal>

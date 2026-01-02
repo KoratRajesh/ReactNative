@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { AppState, Modal, ScrollView, View } from 'react-native';
+import { AppState, ScrollView, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
@@ -28,6 +28,7 @@ import {
   ReferralCard,
 } from '../../../../components';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { dimensions } from '@foundation';
 import {
   useFetchInitData,
@@ -215,7 +216,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
           </ScrollView>
           <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
         </View>
-        <Modal
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -225,7 +226,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             onClose={onTapCloseIntro}
             onPressMatchLocation={onPressMatchLocation}
           />
-        </Modal>
+        </ModalWrapper>
       </BottomSheetProvider>
     );
   }

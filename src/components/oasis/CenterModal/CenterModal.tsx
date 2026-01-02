@@ -1,11 +1,14 @@
 import React, {
   forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
+  useRef,
   useState,
 } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
+import { ModalQueueManager } from '@managers/ModalQueueManager';
 import styles from './styles';
 import { CenterModalRef, Props } from './types';
 
@@ -15,15 +18,26 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
     ref
   ) => {
     const [isVisible, setIsVisible] = useState(false);
-    const present = () => {
-      setIsVisible(true);
-    };
+    // Generate unique ID for this modal instance
+    const modalId = useRef(
+      `center-modal-${Math.random().toString(36).substr(2, 9)}`
+    ).current;
+
+    const present = useCallback(() => {
+      // Request to present via queue manager
+      ModalQueueManager.requestPresent(modalId, () => {
+        setIsVisible(true);
+      });
+    }, [modalId]);
+
     const dismiss = useCallback(() => {
       if (onDismiss) {
         onDismiss();
       }
       setIsVisible(false);
-    }, [onDismiss]);
+      // Notify manager that this modal is dismissed
+      ModalQueueManager.notifyDismiss(modalId);
+    }, [onDismiss, modalId]);
 
     useImperativeHandle(
       ref,
@@ -31,12 +45,20 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
         present,
         dismiss,
       }),
-      [dismiss]
+      [dismiss, present]
     );
+
+    // Cleanup on unmount
+    useEffect(() => {
+      return () => {
+        ModalQueueManager.notifyDismiss(modalId);
+      };
+    }, [modalId]);
 
     const onClose = () => {
       if (dismissible) dismiss();
     };
+
     return (
       <Modal
         statusBarTranslucent

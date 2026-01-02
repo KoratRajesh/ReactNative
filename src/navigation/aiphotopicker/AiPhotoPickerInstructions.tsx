@@ -1,17 +1,3 @@
-import AnimatedLottieView from 'lottie-react-native';
-import * as Haptics from 'expo-haptics';
-import * as MediaLibrary from 'expo-media-library';
-import { LinearGradient } from 'expo-linear-gradient';
-import {
-  Alert,
-  Image,
-  Linking,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 import {
   BackWithShaftIcon,
   BotIcon,
@@ -30,32 +16,46 @@ import {
   SunIcon,
   TopNavIconButton,
 } from '@components';
-import {
-  Camera,
-  useCameraDevice,
-  useCameraPermission,
-} from 'react-native-vision-camera';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import * as MediaLibrary from 'expo-media-library';
+import AnimatedLottieView from 'lottie-react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Image,
+  Linking,
+  Pressable,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+} from 'react-native-vision-camera';
 
-import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
-import BackToPreviousModal from './BackToPreviousModal';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
-import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
+import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { navigate } from '@navigation/NavigationService';
-import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useUserDetailsQuery } from '@hooks';
+import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
+import BackToPreviousModal from './BackToPreviousModal';
 
 export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
@@ -534,7 +534,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
           uri={imagePath}
         />
       </BottomModal>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         animationType="slide"
         visible={isTakeSelfiModalVisible}
@@ -546,8 +546,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
             onClose={() => setIsTakeSelfiModalVisible(false)}
           />
         ) : null}
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -670,8 +670,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
             </View>
           </View>
         </View>
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -679,7 +679,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         onShow={() => loaderLottieRef.current?.play()}
       >
         <LoaderModal ref={loaderLottieRef} />
-      </Modal>
+      </ModalWrapper>
 
       <BottomModal ref={faceNotFoundModalRef}>
         <BackToPreviousModal

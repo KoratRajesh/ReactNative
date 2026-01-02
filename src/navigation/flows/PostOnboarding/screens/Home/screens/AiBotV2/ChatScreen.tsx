@@ -57,7 +57,6 @@ import {
   ImageBackground,
   Keyboard,
   LayoutAnimation,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -79,6 +78,7 @@ import {
   ThinkingLottie,
 } from './components';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import firestore from '@react-native-firebase/firestore';
@@ -966,7 +966,7 @@ const ChatScreen = () => {
           }}
         />
       </BottomSheet>
-      <Modal transparent visible={callFeedbackModalVisible}>
+      <ModalWrapper transparent visible={callFeedbackModalVisible}>
         <CallFeedbackModal
           agentProfilePhoto={selectedAgent?.personaImage ?? ''}
           remainingCallDuration={
@@ -1006,7 +1006,7 @@ const ChatScreen = () => {
             }
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomModal ref={menuModalRef}>
         <View
           style={{
@@ -1058,7 +1058,7 @@ const ChatScreen = () => {
           )}
         </View>
       </BottomModal>
-      <Modal transparent visible={isLanguageSelectionModalVisible}>
+      <ModalWrapper transparent visible={isLanguageSelectionModalVisible}>
         <LanguageSelectionModal
           onSelectLanguage={(language) => {
             selectedLanguageRef.current = language;
@@ -1070,7 +1070,7 @@ const ChatScreen = () => {
             }
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

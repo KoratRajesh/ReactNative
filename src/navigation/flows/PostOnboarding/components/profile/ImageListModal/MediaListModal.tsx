@@ -6,17 +6,18 @@
  * In case blurhash is not available and the media is an image, you can use ImageListModal instead.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
 import { StyledText } from '@components';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
 
 import { colors } from '@foundation';
 
-import type { Props } from './types';
-import styles from './styles';
-import { ModalItem, Pagination } from './components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { DesignSystem } from '@utils';
+import { ModalItem, Pagination } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const bg_white = 'rgba(255, 255, 255, 0.8)';
 
@@ -76,7 +77,7 @@ const MediaListModal = ({
   }, [visibleTileIndex, changeIndex]);
 
   return (
-    <Modal
+    <ModalWrapper
       transparent
       animationType="fade"
       visible={isVisible}
@@ -118,7 +119,7 @@ const MediaListModal = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </ModalWrapper>
   );
 };
 

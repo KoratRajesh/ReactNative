@@ -9,6 +9,8 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import {
   useAppAssets,
@@ -19,17 +21,16 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useIsFocused } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Footer } from '../../Components';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
-import { logTimeOnMixpanel } from '@navigation/helpers';
-import { useRealm } from '@realm/react';
-import { Footer } from '../../Components';
 
 const tncUri = 'https://terms-of-use.schmooze.tech/';
 
@@ -220,7 +221,11 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         }
         onPressMainCTA={onPressDelete}
       />
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Found Someone'}
           onDismiss={() => {
@@ -231,7 +236,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             openDeleteModal();
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <Modal
         statusBarTranslucent
         transparent

@@ -1,19 +1,4 @@
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
 import { BackWithShaftIcon, MenuHorizontalIcon, StyledText } from '@components';
-import { CommunityHeaderRef, Props } from './types';
-import {
-  Dimensions,
-  Image,
-  ImageStyle,
-  Modal,
-  Pressable,
-  View,
-  ViewStyle,
-} from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   forwardRef,
@@ -22,10 +7,25 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  Dimensions,
+  Image,
+  ImageStyle,
+  Pressable,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { CommunityHeaderRef, Props } from './types';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EditInfoModal from '../EditInfoModal';
 import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedText = Animated.createAnimatedComponent(StyledText);
@@ -188,7 +188,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
             {communityData?.headerDescription ?? ''}
           </AnimatedText>
         </Animated.View>
-        <Modal
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -198,7 +198,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
             onClose={closeModal}
             onPressMenuInModal={onPressMenuInModal}
           />
-        </Modal>
+        </ModalWrapper>
       </>
     );
   }

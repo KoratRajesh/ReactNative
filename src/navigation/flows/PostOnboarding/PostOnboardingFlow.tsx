@@ -58,7 +58,7 @@ import {
 } from '@managers';
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
-import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
+import { AppState, AppStateStatus, Platform, View } from 'react-native';
 
 import {
   ChatRoom,
@@ -216,6 +216,7 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
 import { EventRegister } from 'react-native-event-listeners';
 import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
@@ -3867,7 +3868,7 @@ const PostOnboardingFlow = () => {
         >
           {screens}
         </PostOnboardingFlowStack.Navigator>
-        <Modal
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={paymentSuccessData.showModal}
@@ -3881,7 +3882,7 @@ const PostOnboardingFlow = () => {
               setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
             }
           />
-        </Modal>
+        </ModalWrapper>
         <PaymentErrorModal
           ref={errorModalRef}
           errorMessage={paymentErrorData.body}
@@ -3892,7 +3893,7 @@ const PostOnboardingFlow = () => {
             onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
           }
         />
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        <ModalWrapper transparent visible={isReferralModalVisible.showModal}>
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
@@ -3903,8 +3904,8 @@ const PostOnboardingFlow = () => {
               }))
             }
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -3917,8 +3918,8 @@ const PostOnboardingFlow = () => {
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={externalChatroomData.modalMeta.showModal}
@@ -3929,8 +3930,8 @@ const PostOnboardingFlow = () => {
               onPressDismissExternalModal();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -3958,8 +3959,8 @@ const PostOnboardingFlow = () => {
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -3973,8 +3974,8 @@ const PostOnboardingFlow = () => {
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={inviteCrushData.showModal}
@@ -3985,8 +3986,8 @@ const PostOnboardingFlow = () => {
               onCloseInviteCrushModal();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -3998,14 +3999,14 @@ const PostOnboardingFlow = () => {
               onPressSchmoozeTab();
             }}
           />
-        </Modal>
-        <Modal transparent animationType="fade" visible={showResetModal}>
+        </ModalWrapper>
+        <ModalWrapper transparent animationType="fade" visible={showResetModal}>
           <ResetCompleteIntervention
             onPressSelectVibe={() => {
               onPressSelectVibe();
             }}
           />
-        </Modal>
+        </ModalWrapper>
         <BottomSheet
           ref={forceUpdateRef}
           autoClose={false}
@@ -4052,7 +4053,7 @@ const PostOnboardingFlow = () => {
         <BottomSheet ref={weMetGuideSheetRef}>
           <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
         </BottomSheet>
-        <Modal
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -4061,7 +4062,7 @@ const PostOnboardingFlow = () => {
           <ProfileBoostEndedModal
             onDismiss={() => setShowProfileBoostEndedModal(false)}
           />
-        </Modal>
+        </ModalWrapper>
         {showForceVerifyModal ? (
           <AnimatedView
             style={{
@@ -4123,7 +4124,7 @@ const PostOnboardingFlow = () => {
             />
           </AnimatedView>
         ) : null}
-        <Modal
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -4137,8 +4138,8 @@ const PostOnboardingFlow = () => {
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -4152,7 +4153,7 @@ const PostOnboardingFlow = () => {
               showCurrentLocationModalRef.current = false;
             }}
           />
-        </Modal>
+        </ModalWrapper>
       </BottomSheetProvider>
     </BehaviorScoreToastProvider>
   );

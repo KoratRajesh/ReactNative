@@ -1,29 +1,30 @@
-import AnimatedLottieView from 'lottie-react-native';
-import { CrossIcon, HighlightedText, StyledText } from '@components';
-import { colors } from '@foundation';
-import { AppState, AppStateStatus, Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
-import { Props } from './types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+import { CrossIcon, HighlightedText, StyledText } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+import { PaymentSuccessWithInfoModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import LoaderModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/LoaderModal';
+import PaymentFailedModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentFailedModal/PaymentFailedModal';
+import PaymentPendingModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentPendingModal/PaymentPendingModal';
+import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
+import { useFocusEffect } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
 import { debounce } from '@utils';
-import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
-import { useFocusEffect } from '@react-navigation/native';
-import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, AppStateStatus, Modal, Pressable, View } from 'react-native';
 import { getProducts } from 'react-native-iap';
-import LoaderModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/LoaderModal';
-import PaymentPendingModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentPendingModal/PaymentPendingModal';
-import PaymentFailedModal from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/PaymentFailedModal/PaymentFailedModal';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PaymentSuccessWithInfoModal } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import styles from './styles';
+import { Props } from './types';
 
 const DayOfferCard = ({
   dismissModal,
@@ -448,7 +449,7 @@ const DayOfferCard = ({
         }}
       />
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -460,9 +461,9 @@ const DayOfferCard = ({
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -472,7 +473,7 @@ const DayOfferCard = ({
           groupType={currentGroupType ?? ''}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
       <Modal
         statusBarTranslucent

@@ -1,7 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import {
   ArrowIcon,
   BottomSheet,
@@ -16,17 +14,7 @@ import {
   StyledText,
   TagMemeModal,
 } from '@components';
-import {
-  DuplicateMemeSheet,
-  Header,
-  MemeOptionsModal,
-  NewMemeItem,
-  UgcGrid,
-} from './components';
-import type { ITab, ModalProperties, Props } from './types';
-import { Modal, Pressable, View } from 'react-native';
 import { colors, dimensions, gradients } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useDeleteMemeMutation,
   useFetchFcLeaderboardData,
@@ -35,21 +23,34 @@ import {
   useTogglePublishSectionMutation,
   useUploadMemesFromGallery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import {
+  DuplicateMemeSheet,
+  Header,
+  MemeOptionsModal,
+  NewMemeItem,
+  UgcGrid,
+} from './components';
+import type { ITab, ModalProperties, Props } from './types';
 
-import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
+import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
+import { NewUgcMeme } from '@types';
+import { arraysContainSameItems } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { UgcDataInfoSheet } from '../../components';
+import { useToggleUgcSections } from '../../utils';
+import { SizeLimitBottomSheet } from '../MemeTagging/components';
 import MemePrivacySheet from '../MemeTagging/components/MemePrivacySheet';
 import { ModerationModal } from '../UgcMemePreview/components';
-import { NewUgcMeme } from '@types';
-import { SizeLimitBottomSheet } from '../MemeTagging/components';
-import Toast from 'react-native-toast-message';
-import { UgcDataInfoSheet } from '../../components';
-import { arraysContainSameItems } from '@utils';
 import { styles } from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useToggleUgcSections } from '../../utils';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
@@ -546,7 +547,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         textKey={'deselect_both'}
         onClose={closeDeleteModal}
       />
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -558,7 +559,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             setIsModerationModalVisible(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomSheet ref={duplicateSheetRef}>
         <Show when={!!currentMeme}>
           <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
@@ -570,7 +571,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           onSuccess={() => editHandleRef.current?.dismiss()}
         />
       </BottomSheet>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         visible={modalProperties?.visible ?? false}
@@ -580,7 +581,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           onClose={closeMemeOptionsModal}
           onPressPrivacySettings={onPressPrivacySettings}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
           id={currentMeme?.ugcMemeId ?? 0}

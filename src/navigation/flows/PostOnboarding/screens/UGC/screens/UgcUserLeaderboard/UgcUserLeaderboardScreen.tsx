@@ -11,29 +11,30 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions, gradients } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
+import { useFetchFcLeaderboardData, useShareVictoryMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Props } from './types';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { addScreenshotListener } from 'react-native-detector';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
 import {
   CalculatingScoreBottomSheet,
   LeaderboardUsersList,
   LeaderboardVictoryShareCard,
   MoreOptionBottomSheet,
   TopCreatorsBottomSheet,
-  YoureAtTopView,
   YourEngagementThisMonthView,
+  YoureAtTopView,
 } from './components';
-import { useFetchFcLeaderboardData, useShareVictoryMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import ViewShot, { captureRef } from 'react-native-view-shot';
-import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
-import FastImage from '@d11/react-native-fast-image';
-import { addScreenshotListener } from 'react-native-detector';
-import AnimatedLottieView from 'lottie-react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const delay = Platform.OS === 'ios' ? 700 : 500;
 const MIN_DAY = 7;
@@ -290,7 +291,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
           shareBottomSheetRef.current?.dismiss();
         }}
       />
-      <Modal transparent visible={loading}>
+      <ModalWrapper transparent visible={loading}>
         <View style={styles.loderWrap}>
           <View style={styles.backgroundWrapper} />
           <AnimatedLottieView
@@ -301,7 +302,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
             style={styles.lottie}
           />
         </View>
-      </Modal>
+      </ModalWrapper>
     </ScreenFrame>
   );
 };

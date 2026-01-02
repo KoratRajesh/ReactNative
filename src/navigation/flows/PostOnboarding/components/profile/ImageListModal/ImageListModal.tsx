@@ -3,23 +3,17 @@
  * This component should be used only for images and not videos.
  * In case of videos, use the MediaListModal which is a similar component but supports videos as well.
  */
-import {
-  Dimensions,
-  Modal,
-  Pressable,
-  View,
-  Image,
-  StyleSheet,
-} from 'react-native';
 import { PageCarousel, Show, StyledText } from '@components';
+import { Dimensions, Image, Pressable, StyleSheet, View } from 'react-native';
 
-import styles from './styles';
 import { colors } from '@foundation';
+import styles from './styles';
 
-import type { Props } from './types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
 import { useState } from 'react';
 import { Blurhash } from 'react-native-blurhash';
-import FastImage from '@d11/react-native-fast-image';
+import type { Props } from './types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -34,7 +28,7 @@ const ImageListModal = ({
 }: Omit<Props, 'changeIndex'>) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
-    <Modal
+    <ModalWrapper
       statusBarTranslucent
       transparent
       animationType="fade"
@@ -69,7 +63,7 @@ const ImageListModal = ({
           </PageCarousel>
         </View>
       </View>
-    </Modal>
+    </ModalWrapper>
   );
 };
 

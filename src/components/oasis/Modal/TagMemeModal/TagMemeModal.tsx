@@ -1,11 +1,12 @@
-import { View, Modal, Pressable } from 'react-native';
 import { BaseButton, BlurView, StyledText } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { Pressable, View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
 
 const TagMemeModal = ({ onContinue, onClose, isVisible }: Props) => {
   return (
-    <Modal
+    <ModalWrapper
       statusBarTranslucent
       transparent
       animationType="fade"
@@ -31,7 +32,7 @@ const TagMemeModal = ({ onContinue, onClose, isVisible }: Props) => {
           </View>
         </View>
       </View>
-    </Modal>
+    </ModalWrapper>
   );
 };
 

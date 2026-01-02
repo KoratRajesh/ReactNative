@@ -23,7 +23,6 @@ import {
   Dimensions,
   Image,
   LayoutAnimation,
-  Modal,
   Platform,
   Pressable,
   TouchableOpacity,
@@ -34,6 +33,7 @@ import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Path, Svg } from 'react-native-svg';
 
 import { Persona } from '@api/v1/ai-bot/types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
@@ -687,7 +687,7 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
       </View>
-      <Modal transparent visible={isLanguageSelectionModalVisible}>
+      <ModalWrapper transparent visible={isLanguageSelectionModalVisible}>
         <LanguageSelectionModal
           onSelectLanguage={(language) => {
             selectedLanguageRef.current = language;
@@ -695,7 +695,7 @@ const PersonaSelectionScreen = () => {
             handleCalling();
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

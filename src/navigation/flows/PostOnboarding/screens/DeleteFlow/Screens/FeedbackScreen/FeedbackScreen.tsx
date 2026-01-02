@@ -9,15 +9,9 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import styles from './styles';
-import { Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
-import { Footer, TextArea } from '../../Components';
-import { useEffect, useRef, useState } from 'react';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
-import { Bubble } from '../../../ChatMessages/components';
+import { colors, dimensions } from '@foundation';
 import {
   useAuth,
   useDeleteAccountMutation,
@@ -25,12 +19,19 @@ import {
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
-import { showDeleteAlert } from '../utils';
-import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useIsFocused } from '@react-navigation/native';
+import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useIsFocused } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bubble } from '../../../ChatMessages/components';
+import { Footer, TextArea } from '../../Components';
+import { showDeleteAlert } from '../utils';
+import styles from './styles';
+import { Props } from './types';
 
 const FeedbackScreen = ({ navigation, route }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -347,7 +348,11 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         />
       </Show>
 
-      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={showPurchaseModal}
+      >
         <PurchaseInfoModal
           type={'Feedback'}
           onDismiss={() => {
@@ -358,7 +363,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             openDeleteModal();
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <Modal
         statusBarTranslucent
         transparent

@@ -4,15 +4,16 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { CommunityHeaderRef, Props } from './types';
-import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { forwardRef, useImperativeHandle, useState } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
+import { CommunityHeaderRef, Props } from './types';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EditInfoModal from '../EditInfoModal';
 import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from '@d11/react-native-fast-image';
 
 const Header = forwardRef<CommunityHeaderRef, Props>(
   (
@@ -74,7 +75,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
             </Pressable>
           </View>
         </View>
-        <Modal
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -84,7 +85,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
             onClose={closeModal}
             onPressMenuInModal={onPressMenuInModal}
           />
-        </Modal>
+        </ModalWrapper>
       </>
     );
   }

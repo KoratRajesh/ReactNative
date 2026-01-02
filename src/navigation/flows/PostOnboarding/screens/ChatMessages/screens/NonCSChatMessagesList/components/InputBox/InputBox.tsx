@@ -1,9 +1,11 @@
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import {
-  ChatInputBox,
-  ChatInputBoxReplyTag,
-} from '../../../../../../components';
-import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
+  useChatAssistantDetailsQuery,
+  useChatMessagesQuery,
+  usePopulateChatInputQuery,
+  useSendAIBotMessageMutation,
+  useSendMessageMutation,
+} from '@hooks';
 import type {
   MediaMessage,
   POVReplyMessage,
@@ -15,19 +17,14 @@ import {
   convertCamelToSnake,
   createTextMessage,
 } from '@utils';
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
-import {
-  useChatAssistantDetailsQuery,
-  useChatMessagesQuery,
-  usePopulateChatInputQuery,
-  useSendAIBotMessageMutation,
-  useSendMessageMutation,
-} from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
+import {
+  ChatInputBox,
+  ChatInputBoxReplyTag,
+} from '../../../../../../components';
+import { GifSendButton, ImageSendButton } from '../../../../components';
 
-import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import { NavigationProp } from '../../types';
-import type { Props } from './types';
 import {
   BotIcon,
   Show,
@@ -35,18 +32,22 @@ import {
   TopNavIconButton,
   Triangle,
 } from '@components';
-import { createMediaMessage } from '../../../../utils';
-import { createPovReplyMessage } from '@utils/createPovReplyMessage';
-import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { useQueryClient } from '@providers';
-import { useReply } from '../../../../providers';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { USER_CAME_COUNT } from '../Genie/constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
+import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+import { useQueryClient } from '@providers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import { createProfileSectionReplyMessage } from '@utils/createProfileSectionReplyMessage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReply } from '../../../../providers';
+import { createMediaMessage } from '../../../../utils';
+import { NavigationProp } from '../../types';
+import ChatProfileSctionReplyCard from '../ChatProfileSctionReplyCard';
+import { USER_CAME_COUNT } from '../Genie/constants';
+import styles from './styles';
+import type { Props } from './types';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -390,7 +391,7 @@ const InputBox = ({
           />
         )}
       </Show>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -457,7 +458,7 @@ const InputBox = ({
             </View>
           </View>
         </Pressable>
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

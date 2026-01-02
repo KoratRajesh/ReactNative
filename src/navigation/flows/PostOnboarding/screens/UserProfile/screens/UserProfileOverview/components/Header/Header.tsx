@@ -7,11 +7,12 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
-import { Animated, Modal, Pressable, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NavigationProp } from '../../types';
 import styles from './styles';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -141,7 +142,7 @@ const Header = ({ opacity }: Props) => {
           />
         </View>
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -180,7 +181,7 @@ const Header = ({ opacity }: Props) => {
             </View>
           </View>
         </View>
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

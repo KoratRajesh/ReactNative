@@ -1,11 +1,12 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { Dimensions, Pressable, View } from 'react-native';
 
 import { BlurView, OutlinedText, PageCarousel, StyledText } from '@components';
 
-import styles from './styles';
 import { colors, gridSystem } from '@foundation';
+import styles from './styles';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import type { Props } from './types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
@@ -37,7 +38,7 @@ const InterestListModal = ({
   });
 
   return (
-    <Modal
+    <ModalWrapper
       transparent
       animationType="fade"
       visible={isVisible}
@@ -61,7 +62,7 @@ const InterestListModal = ({
           </PageCarousel>
         </View>
       </View>
-    </Modal>
+    </ModalWrapper>
   );
 };
 

@@ -1,23 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
 import {
+  BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
-  BackWithShaftIcon,
   MenuHorizontalIcon,
   OutlinedText,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import Toast from 'react-native-toast-message';
+import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
+import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
 import styles from './styles';
 import type { Props } from './types';
-import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
-import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
-import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
-import Toast from 'react-native-toast-message';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   const { data: ugcUser } = useFetchUgcProfile({
@@ -155,7 +156,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
           onPress={onPressMoreOptions}
         />
       </View>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -166,7 +167,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
           presentPrivacySheet={presentPrivacySheet}
           onClose={closeModal}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomSheet
         ref={editHandleRef}
         snapPoints={['36%']}

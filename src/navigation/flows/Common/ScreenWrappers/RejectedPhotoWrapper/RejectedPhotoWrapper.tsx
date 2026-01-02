@@ -21,12 +21,13 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import {
   PhotoAssistantModal,
   UploadingOptionsModal,
 } from '../PhotoUploadWrapper/components';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
@@ -376,13 +377,13 @@ const RejectedPhotoUploadScreen = ({
           <PhotoGuideLines />
         </View>
         {/* <View style={{flex:1}}/> */}
-        <Modal
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={isFocused ? isModalVisible : false}
         >
           <PhotoApprovalModal onSubmit={marchForward} />
-        </Modal>
+        </ModalWrapper>
         <BottomSheet ref={optionsBottomSheetRef}>
           <UploadingOptionsModal
             onCameraPress={() => {

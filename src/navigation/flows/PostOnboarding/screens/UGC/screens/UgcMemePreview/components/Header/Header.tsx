@@ -9,18 +9,19 @@ import {
 import { colors, dimensions } from '@foundation';
 
 import { useCallback, useRef, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Props } from './types';
-import MemePreviewModal from '../MemePreviewModal';
-import styles from './styles';
-import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
-import { useToggleUgcSections } from '../../../../utils';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { useTogglePublishSectionMutation } from '@hooks';
-import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
-import ModerationModal from '../ModerationModal';
 import { arraysContainSameItems } from '@utils';
+import Toast from 'react-native-toast-message';
+import { useToggleUgcSections } from '../../../../utils';
+import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
+import MemePreviewModal from '../MemePreviewModal';
+import ModerationModal from '../ModerationModal';
+import styles from './styles';
+import { Props } from './types';
 
 const Header = ({
   text,
@@ -170,7 +171,7 @@ const Header = ({
           />
         </Pressable>
       </View>
-      <Modal
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={isModerationModalVisible}
@@ -181,8 +182,8 @@ const Header = ({
             setIsModerationModalVisible(false);
           }}
         />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isModalVisible}>
+      </ModalWrapper>
+      <ModalWrapper transparent animationType="fade" visible={isModalVisible}>
         <MemePreviewModal
           item={meme}
           navigateToPreviousScreen={navigateToPreviousScreen}
@@ -192,7 +193,7 @@ const Header = ({
             setIsModalVisible(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
 
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet

@@ -35,14 +35,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  Animated,
-  Dimensions,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+import { Animated, Dimensions, Platform, Pressable, View } from 'react-native';
 import {
   ActivateBoostModal,
   ProfileBoostActivatedInfoModal,
@@ -62,6 +55,7 @@ import {
   SubscriptionBalanceNudges,
 } from './components';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -846,7 +840,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </View>
       ) : null}
-      <Modal
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={isBoostActivationModalVisible}
@@ -868,8 +862,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             }, 700);
           }}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={isBoostProfileInfoModalVisible}
@@ -877,8 +871,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <ProfileBoostActivatedInfoModal
           onDismiss={() => setIsBoostProfileInfoModalVisible(false)}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -896,7 +890,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             setIsBoostActivationModalVisible(true);
           }}
         />
-      </Modal>
+      </ModalWrapper>
     </BottomSheetProvider>
   );
 };

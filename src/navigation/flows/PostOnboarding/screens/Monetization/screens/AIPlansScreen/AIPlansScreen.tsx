@@ -7,6 +7,7 @@ import {
   Show,
   StyledText,
 } from '@components';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import { colors, dimensions } from '@foundation';
 import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
@@ -647,7 +648,7 @@ const AICallTemplate = ({ navigation, route }: Props) => {
         }}
       />
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -659,9 +660,9 @@ const AICallTemplate = ({ navigation, route }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -671,7 +672,7 @@ const AICallTemplate = ({ navigation, route }: Props) => {
           groupType={currentGroupType ?? ''}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
       {/* loader modal */}
       <Modal
         statusBarTranslucent
@@ -683,13 +684,17 @@ const AICallTemplate = ({ navigation, route }: Props) => {
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
       {selectedPlans[index] ? ( //TODO: terms of use check
-        <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
+        <ModalWrapper
+          statusBarTranslucent
+          transparent
+          visible={termsOfUseVisible}
+        >
           <TermsOfUseModal
             buttonLabel={buttonLabel ?? ''}
             currentPlan={selectedPlans[index]}
             onClose={closeTermsOfUseModal}
           />
-        </Modal>
+        </ModalWrapper>
       ) : null}
     </ScreenFrame>
   );

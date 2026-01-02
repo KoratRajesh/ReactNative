@@ -1,16 +1,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AppState,
-  Dimensions,
-  Image,
-  Linking,
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
-import {
   BackWithShaftIcon,
   BottomModal,
   BottomModalRef,
@@ -24,22 +14,32 @@ import {
   TopNavIconButton,
   Triangle,
 } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   StackActions,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppState,
+  Dimensions,
+  Image,
+  Linking,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { useUserDetailsQuery } from '@hooks';
+import { navigate } from '@navigation/NavigationService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { StorageKeys } from '@storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackToPreviousModal2 } from '.';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import { AiStepProgressInfo } from './AiPhotoPickerInstructions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { BackToPreviousModal2 } from '.';
-import { StorageKeys } from '@storage';
-import { navigate } from '@navigation/NavigationService';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useUserDetailsQuery } from '@hooks';
 
 type RouteParams = {
   referenceImage: string;
@@ -461,7 +461,7 @@ const FullGalleryAccess = () => {
           }}
         />
       </BottomModal>
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         visible={nudgeForFullScreen}
@@ -521,7 +521,7 @@ const FullGalleryAccess = () => {
             </StyledText>
           </View>
         </View>
-      </Modal>
+      </ModalWrapper>
     </View>
   );
 };

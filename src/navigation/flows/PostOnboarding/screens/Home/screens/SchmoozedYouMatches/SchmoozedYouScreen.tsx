@@ -1,5 +1,3 @@
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -14,48 +12,7 @@ import {
   Triangle,
   UndoIcon,
 } from '@components';
-import {
-  EmptyDatingGoals,
-  EmptyFilterData,
-  EmptyHometown,
-  EmptyReligiousBelief,
-  FilterList,
-  // FirstMatchTip,
-  MatchItem,
-  MatchLoadingFallback,
-  MoreMatchesSheet,
-  NoSchmoozedYouMatchesLayer,
-  PauseModeContent,
-} from './components';
-import {
-  IncognitoModalProvider,
-  IncognitoModalSetterContext,
-  IncognitoModalValueContext,
-} from './providers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
-import { PokedYou, ToPoke } from './components/PokeSection';
-import { useIsFocused } from '@react-navigation/native';
-import React, {
-  JSX,
-  lazy,
-  Suspense,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -75,24 +32,67 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useIsFocused } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, {
+  JSX,
+  Suspense,
+  lazy,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import {
+  EmptyDatingGoals,
+  EmptyFilterData,
+  EmptyHometown,
+  EmptyReligiousBelief,
+  FilterList,
+  // FirstMatchTip,
+  MatchItem,
+  MatchLoadingFallback,
+  MoreMatchesSheet,
+  NoSchmoozedYouMatchesLayer,
+  PauseModeContent,
+} from './components';
+import { PokedYou, ToPoke } from './components/PokeSection';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
 
-import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { HeaderProfileButton } from '../../components';
-import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MatchProfile } from '@api/v3/matches/types';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import FastImage from '@d11/react-native-fast-image';
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
+import { HeaderProfileButton } from '../../components';
 import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Props } from './types';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
@@ -1130,7 +1130,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           onPress={onSaveHomeTown}
         />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={incognitoModalState}>
+      <ModalWrapper
+        transparent
+        animationType="fade"
+        visible={incognitoModalState}
+      >
         <IncognitoOffModal
           onClose={() => {
             if (setIncognitoModalState) {
@@ -1138,8 +1142,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }
           }}
         />
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         transparent
         animationType="fade"
         visible={
@@ -1272,8 +1276,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </View>
           </LinearGradient>
         </Pressable>
-      </Modal>
-      <Modal
+      </ModalWrapper>
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -1282,7 +1286,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         <Suspense fallback={<View />}>
           <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
         </Suspense>
-      </Modal>
+      </ModalWrapper>
     </>
   );
 };

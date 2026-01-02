@@ -5,14 +5,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AIBotFlow,
-  ChatListScreen,
-  MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
-  ShortcutScreen,
-} from './screens';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import {
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -20,26 +12,6 @@ import {
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-  UpdateProfileIntervention,
-} from '../../interventions';
-import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
-import {
-  EmailSuccessSheet,
-  MailNotificationPromptSheet,
-  ReferredModal,
-  SecureEmailSheet,
-} from '../../components';
-import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAiProfileFeatureStatus,
@@ -57,31 +29,59 @@ import {
   useSwipeableMemesListener,
   useUserDetailsQuery,
 } from '@hooks';
+import { DeeplinkQueryData, DeeplinkScreenNames } from '@hooks/useDeeplinkData';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  EmailSuccessSheet,
+  MailNotificationPromptSheet,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+  UpdateProfileIntervention,
+} from '../../interventions';
+import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import {
+  AIBotFlow,
+  ChatListScreen,
+  MemeSwipeScreen,
+  SchmoozedYouMatchesScreen,
+  ShortcutScreen,
+} from './screens';
+import type { HomeScreenTabParamList, Props } from './types';
 
-import Constants from 'expo-constants';
-import { InitData } from '@types';
-import { MemePersonalityInsights } from '..';
-import { Modal } from 'react-native';
-import { PauseModeModal } from '@navigation/flows/Common';
-import { PreferenceTypes } from '../Preferences/types';
-import { QueryKeyGenerator } from '@utils';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { colors } from '@foundation';
 import { getPostById } from '@api';
+import ModalWrapper from '@components/oasis/ModalWrapper';
+import { colors } from '@foundation';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { navigate } from '@navigation/NavigationService';
-import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { PauseModeModal } from '@navigation/flows/Common';
 import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
+import { InitData } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import Constants from 'expo-constants';
+import { MemePersonalityInsights } from '..';
+import { PreferenceTypes } from '../Preferences/types';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -956,7 +956,7 @@ const HomeScreen = ({ navigation }: Props) => {
           />
         </BottomSheet>
 
-        <Modal
+        <ModalWrapper
           transparent
           animationType="fade"
           visible={showChatIntervention ? isFocused : false}
@@ -976,8 +976,8 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -1002,8 +1002,8 @@ const HomeScreen = ({ navigation }: Props) => {
               setEditProfileModal(false);
             }}
           />
-        </Modal>
-        <Modal
+        </ModalWrapper>
+        <ModalWrapper
           statusBarTranslucent
           transparent
           animationType="fade"
@@ -1025,8 +1025,8 @@ const HomeScreen = ({ navigation }: Props) => {
               logProfileInterventionEvent('100_meme_swipe', 'cross');
             }}
           />
-        </Modal>
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        </ModalWrapper>
+        <ModalWrapper transparent visible={isReferralModalVisible.showModal}>
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
@@ -1038,7 +1038,7 @@ const HomeScreen = ({ navigation }: Props) => {
               }));
             }}
           />
-        </Modal>
+        </ModalWrapper>
         <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
@@ -1114,14 +1114,14 @@ const HomeScreen = ({ navigation }: Props) => {
 
         {/* Email security bottom sheets end */}
       </BottomSheetProvider>
-      <Modal transparent animationType="fade" visible={showPauseModal}>
+      <ModalWrapper transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
           onDismiss={() => {
             processNextIntervention();
             setShowPauseModal(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       <BottomModal ref={verifiedRef}>
         <VerifiedFilterModal
           name={verifiedModalData.name}

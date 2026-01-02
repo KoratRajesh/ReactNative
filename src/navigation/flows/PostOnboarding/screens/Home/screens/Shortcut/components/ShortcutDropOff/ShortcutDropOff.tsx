@@ -1,19 +1,8 @@
-import { PlanSectionProps, Props } from './types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Modal,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
 import {
   FlowScreenProductsResponse,
   ProductDetails,
   PurchaseDropOffPayload,
 } from '@api/v1/products/types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CrossIcon,
   HighlightedText,
@@ -21,18 +10,16 @@ import {
   Show,
   StyledText,
 } from '@components';
-import styles from './styles';
+import TimerPrimaryButton from '@components/oasis/Button/PrimaryButton/TImerPrimaryButton';
+import ModalWrapper from '@components/oasis/ModalWrapper';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import {
   usePaginatedShortcutMatchQuery,
   usePurchaseDropOffMutation,
 } from '@hooks';
-import { useFocusEffect } from '@react-navigation/native';
-import { debounce } from '@utils';
-import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
-import { getProducts } from 'react-native-iap';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 import {
   LoaderModal,
@@ -42,10 +29,24 @@ import {
   PopularChip,
   PriceCard,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import AnimatedLottieView from 'lottie-react-native';
+import { getUniqueSkusForFlow } from '@navigation/flows/PostOnboarding/screens/Monetization/utils';
+import { useFocusEffect } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
+import { debounce } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import TimerPrimaryButton from '@components/oasis/Button/PrimaryButton/TImerPrimaryButton';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Modal,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { PlanSectionProps, Props } from './types';
 
 const OFFER_TIMER = 60;
 const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
@@ -659,7 +660,7 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
         }}
       />
       {/* error modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -671,9 +672,9 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
             setErrorModalVisivle(false);
           }}
         />
-      </Modal>
+      </ModalWrapper>
       {/* success modal */}
-      <Modal
+      <ModalWrapper
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -683,7 +684,7 @@ const ShortcutDropOff = ({ onTapClose, screenDetails, source }: Props) => {
           groupType={currentGroupType ?? ''}
           onPressFooterButton={onPressSuccessModalActionButton}
         />
-      </Modal>
+      </ModalWrapper>
 
       {/* loader modal */}
       <Modal
