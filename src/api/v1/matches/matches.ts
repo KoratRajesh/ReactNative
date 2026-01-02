@@ -1,4 +1,3 @@
-import { fetcher, getHeaders } from '../../utils';
 import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
@@ -8,6 +7,8 @@ import type {
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponseRaw,
+  GetUndoSnoozeProfilesAPIPayload,
+  GetUndoSnoozeProfilesAPIResponse,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   MatchFeedbackPayload,
@@ -17,14 +18,24 @@ import type {
   UpdateSyFiltersPayload,
 } from './types';
 import {
+  MatchProfile,
+  MatchRaw,
+  SyMiniViewRaw,
+  WidgetDetailsRaw,
+} from '@api/v3/matches/types';
+import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
+import { fetcher, getHeaders } from '../../utils';
+import {
+  transformSingleMatch,
+  transformWidgetState,
+} from '@api/v3/matches/utils';
 
-import { MatchRaw } from '@api/v3/matches/types';
-import { transformSingleMatch } from '@api/v3/matches/utils';
 import { transformAvailableItemsData } from '../products/utils';
+import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -148,15 +159,15 @@ const updateSyFilters = async ({
 const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
   const response = await fetcher<{
     data: {
-      sy_matches: MatchRaw[];
+      sy_matches: SyMiniViewRaw[];
       search_id: string;
     };
-  }>(`${PATH_PREFIX}/schmoozed-you/nls?query_text=${searchTerm}`, {
+  }>(`/v2/matches/schmoozed-you/nls?query_text=${searchTerm}`, {
     method: 'GET',
   });
   return {
     sy_matches: response.data.sy_matches.map((match) =>
-      transformSingleMatch(match)
+      transformSyMiniView(match)
     ),
     search_id: response.data.search_id,
   };
@@ -228,7 +239,56 @@ const boostProfile = async () => {
   return data;
 };
 
+const getUndoSnoozeProfiles = async ({
+  authToken,
+  abortSignal,
+}: GetUndoSnoozeProfilesAPIPayload) => {
+  const { data } = await fetcher<GetUndoSnoozeProfilesAPIResponse>(
+    `${PATH_PREFIX}/last-snoozed-profile`,
+    { headers: getHeaders({ authToken }), signal: abortSignal }
+  );
+
+  const format = (match?: MatchRaw) =>
+    match?.other_user_profile ? transformSingleMatch(match) : undefined;
+  return {
+    userVariant: data.user_variant,
+    schmoozedYou: format(data.profiles.SCHMOOZED_YOU),
+    pendingMatch: format(data.profiles.PENDING_MATCH),
+    shortcut: format(data.profiles.SHORTCUT),
+  };
+};
+
+const getFullViewForUserIds = async (
+  userIds: number[]
+): Promise<MatchProfile[]> => {
+  const queryString = userIds.map((userId) => `user_id=${userId}`).join('&');
+  const response = await fetcher<{
+    data: {
+      sy_matches: MatchRaw[];
+    };
+  }>(`${PATH_PREFIX}/schmoozed-you/full-view?${queryString}`, {
+    method: 'GET',
+  });
+  return response.data.sy_matches.map((match) => transformSingleMatch(match));
+};
+
+const getWidget = async () => {
+  const response = await fetcher<{
+    data: {
+      show_widget: boolean;
+      widget_details: WidgetDetailsRaw;
+    };
+  }>(`${PATH_PREFIX}/widget`, {
+    method: 'GET',
+  });
+  return transformWidgetState({
+    show_widget: response.data.show_widget,
+    widget_details: response.data.widget_details,
+  });
+};
+
 export {
+  getUndoSnoozeProfiles,
   boostProfile,
   getAISearchResults,
   getInvitedCrushes,
@@ -239,6 +299,8 @@ export {
   inviteCrush,
   postAISearchFeedback,
   reactToMatch,
+  getWidget,
   sendMatchFeedback,
   updateSyFilters,
+  getFullViewForUserIds,
 };

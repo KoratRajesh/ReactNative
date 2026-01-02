@@ -45,9 +45,11 @@ const ActionModal = ({
   onSnoozePress,
   onSupervibePress,
   onComplimentPress,
+  onClosePress,
   isPendingMatchRec,
   showAICompliment = false,
   opacity,
+  showClose = false,
 }: Props) => {
   const actionModalStyle = useAnimatedStyle(() => {
     return {
@@ -82,9 +84,9 @@ const ActionModal = ({
     ];
     const schmoozedYouButtons = [
       {
-        key: 'Snooze',
+        key: showClose ? 'Close' : 'Snooze',
         icon: require('@images/common/snooze.webp'),
-        functionCall: onSnoozePress,
+        functionCall: showClose ? onClosePress : onSnoozePress,
       },
       {
         key: 'Schmooze',
@@ -98,7 +100,9 @@ const ActionModal = ({
         : pendingMatchRecButtons
       : schmoozedYouButtons;
   }, [
+    showClose,
     showAICompliment,
+    onClosePress,
     onComplimentPress,
     onSupervibePress,
     onSnoozePress,
@@ -120,11 +124,23 @@ const ActionModal = ({
     return actionData.map(({ key, icon, functionCall }) => (
       <TrapezoidButton
         key={key}
-        colorScheme={key === 'Snooze' ? 'red' : 'green'}
-        icon={<FastImage source={icon} style={{ width: 28, aspectRatio: 1 }} />}
         label={key.toUpperCase()}
         style={{ flex: 1 }}
-        onPress={() => onPressButton(functionCall)}
+        colorScheme={
+          key === 'Snooze' ? 'red' : key === 'Close' ? 'light-red' : 'green'
+        }
+        icon={
+          key === 'Close' ? (
+            <CrossIcon
+              color={colors.semantics.cinnamonRed}
+              size={24}
+              strokeWidth={1.4}
+            />
+          ) : (
+            <FastImage source={icon} style={{ width: 28, aspectRatio: 1 }} />
+          )
+        }
+        onPress={() => (functionCall ? onPressButton(functionCall) : undefined)}
       />
     ));
   }, [actionData, onPressButton]);

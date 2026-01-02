@@ -85,6 +85,9 @@ const CardContent = ({
   forShortcut = false,
   isPokeProfile = false,
   onPressPopularTag,
+  onClosePress,
+  forUndo = false,
+  undoFrom,
 }: Props) => {
   const {
     matchDetails,
@@ -239,6 +242,7 @@ const CardContent = ({
     });
   }, [navigation]);
 
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }, fromAi?: boolean) => {
       if (onPressCompliment) {
@@ -250,7 +254,17 @@ const CardContent = ({
         section === 'ARTISTS' || section === 'WATCHLIST'
           ? 0
           : indexToCompliment;
-
+      if (forUndo && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+          },
+        });
+        return;
+      }
       navigation.navigate('Compliment', {
         startTime: Math.max(startTime - backgroundTime, 0),
         section,
@@ -259,6 +273,7 @@ const CardContent = ({
         flow: 'normal',
         profileID,
         userProfile: forShortcut ? data : undefined,
+        undoProfile: forUndo ? data : undefined,
         onClose: onCloseComplimentScreen,
         fromAICompliment: fromAi ?? false,
         sourceName: profileNudgePrompted
@@ -268,12 +283,16 @@ const CardContent = ({
           : forShortcut
           ? 'Shortcut Profile'
           : 'U1 Profile',
+        undoFrom: undoFrom,
       });
     },
     [
+      totalUndosLeft,
+      undoFrom,
       backgroundTime,
       data,
       forShortcut,
+      forUndo,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -319,6 +338,7 @@ const CardContent = ({
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,
       userProfile: forShortcut ? data : undefined,
+      undoProfile: forUndo ? data : undefined,
       isPokeProfile,
       sourceName: profileNudgePrompted
         ? forShortcut
@@ -327,6 +347,7 @@ const CardContent = ({
         : forShortcut
         ? 'Shortcut Profile'
         : 'U1 Profile',
+      undoFrom: undoFrom,
     });
   };
 
@@ -546,6 +567,7 @@ const CardContent = ({
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}
+              undoFrom={undoFrom}
               userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
@@ -620,7 +642,9 @@ const CardContent = ({
               <ActionSection
                 matchType={matchType}
                 show2xBlocker={show2xBlocker}
+                showClose={forUndo}
                 variant={variant}
+                onClosePress={onClosePress}
                 onReportPress={onReportPress}
                 onSchmooze={schmoozeMatch}
                 onSnooze={snoozeMatch}

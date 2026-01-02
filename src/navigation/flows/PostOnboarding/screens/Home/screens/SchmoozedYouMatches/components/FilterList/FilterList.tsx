@@ -1,19 +1,19 @@
 import { BottomModal, BottomModalRef, Chip } from '@components';
 import { FlatList, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useEffect } from 'react';
 import { SchmoozedYouFilterFieldFlags, useSchmoozedYouMatchesV2 } from '@hooks';
+import { useCallback, useEffect } from 'react';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
+import { QueryKeyGenerator } from '@utils';
 import VerificationModal from '../VerificationModal';
+import styles from './styles';
 import { useFetchSyBucketData } from '@hooks';
+import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
-import styles from './styles';
-import { QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
 
 const FilterList = ({
   setOneTimeRef,
@@ -31,7 +31,6 @@ const FilterList = ({
   const { data } = useSchmoozedYouMatchesV2({
     select: (data) => ({
       filterConfig: data.filterConfig,
-      totalCounts: data.totalCounts,
     }),
   });
   useEffect(() => {

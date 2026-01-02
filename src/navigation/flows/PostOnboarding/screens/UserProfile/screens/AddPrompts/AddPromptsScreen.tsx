@@ -13,9 +13,9 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Prompt, PurchasableGroupTypes } from '@types';
+import { Prompt } from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
 import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
@@ -29,7 +29,6 @@ import {
 import AddPromtAnswer from './components/AddPromtAnswer';
 import styles from './styles';
 import { Props } from './types';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const {
@@ -171,26 +170,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     [handleEvent, bioPromptResponses, index, localPrompt.prompt, mutateAsync]
   );
 
-  const [
-    isPaymentSuccessInfoModalVisible,
-    setIsPaymentSuccessInfoModalVisible,
-  ] = useState(false);
-  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
-
-  const onTapClosePaymentSuccessInfoModal = () => {
-    setIsPaymentSuccessInfoModalVisible(false);
-  };
-
-  const onSuccessAIPlans = useCallback(
-    (type: string, label: string, didBuyAnything?: boolean) => {
-      if (didBuyAnything && type === 'AI_PROFILE_ASSISTANT') {
-        setGroupType('AI_PROFILE_ASSISTANT');
-        setIsPaymentSuccessInfoModalVisible(true);
-      }
-    },
-    []
-  );
-
   const openAiPurchase = useCallback(() => {
     navigation.navigate('Monetization', {
       screen: 'AIPlansScreen',
@@ -198,10 +177,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         groupType: 'AI_PROFILE_ASSISTANT',
         isSwipeable: false,
         source: 'Add Prompts',
-        onSuccess: onSuccessAIPlans,
       },
     });
-  }, [navigation, onSuccessAIPlans]);
+  }, [navigation]);
 
   const renderComponent = useMemo(() => {
     switch (currentPromtType) {
@@ -344,17 +322,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessInfoModalVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={groupType}
-          onClose={onTapClosePaymentSuccessInfoModal}
-        />
-      </Modal>
     </View>
   );
 };

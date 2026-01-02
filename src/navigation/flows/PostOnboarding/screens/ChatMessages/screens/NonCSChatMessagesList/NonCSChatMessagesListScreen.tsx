@@ -62,7 +62,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Clipboard from '@react-native-clipboard/clipboard';
 import firestore from '@react-native-firebase/firestore';
 import { StackActions } from '@react-navigation/native';
-import { Message as ChatMessage, ChatRoomUser } from '@types';
+import {
+  Message as ChatMessage,
+  ChatRoomUser,
+  PurchasableGroupTypes,
+} from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
@@ -86,7 +90,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabView } from 'react-native-tab-view';
 import Toast from 'react-native-toast-message';
 import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { PreferenceTypes } from '../../../Preferences/types';
 import {
   KeyboardAdjustableFrame,
@@ -164,8 +167,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     roomId: chatRoomId,
   });
   const lastMessage = route.params.lastMessage;
-  const [paymentLabel, setPaymentLabel] = useState('');
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showLoadingModal, setShowLoadingModal] = useState(false);
   const bottomMenuSheetRef = useRef<BottomModalRef>(null);
   const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
@@ -456,7 +457,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       { merge: true }
     );
   }, [chatRoomId, selfUserId]);
-  const seenMutationtimeout = useRef<number | null>(null);
+  const seenMutationtimeout = useRef<ReturnType<typeof setInterval> | null>(
+    null
+  );
   const navigateToPrevScreen = useCallback(() => {
     if (seenMutationtimeout.current) {
       clearTimeout(seenMutationtimeout.current);
@@ -986,21 +989,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     initDataMutate({ isDateSafetyModalShown: true });
   }, [initDataMutate]);
 
-  const onPaymentSuccess = useCallback(async (type, label, didBuyAnything) => {
-    // await activateReadReceipts({ chatroomId: chatRoomId });
-
-    if (didBuyAnything) {
-      setPaymentLabel(label);
-      setShowPaymentModal(true);
-    }
-    // Toast.show({
-    //   type: 'successToast',
-    //   text1: `Activated read receipts for this chatroom. ${
-    //     readReceiptBalance - 1
-    //   } left`,
-    // });
-  }, []);
-
   const onPressPickupLineBottomSheetBack = useCallback(() => {
     resetSessionRef.current = false;
     pickupLineBottomSheetRef.current?.dismiss();
@@ -1062,6 +1050,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (didBuyAnything) {
+        setActivateReadReceiptsVisible(true);
+      }
+    },
+    []
+  );
+
   const onTapActivateReadReceipt = useCallback(async () => {
     if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
@@ -1074,8 +1075,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           params: {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: 'Match Chatroom',
+            onSuccess: onPaymentSuccess,
           },
         });
       }
@@ -1089,7 +1090,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   ]);
 
   const onPressActivateReadReceipt = useCallback(async () => {
-    setShowPaymentModal(false);
     if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
       bottomMenuSheetRef.current?.dismiss();
@@ -1116,8 +1116,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           params: {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: 'Match Chatroom',
+            onSuccess: onPaymentSuccess,
           },
         });
       }
@@ -1305,8 +1305,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           params: {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: 'Match Chatroom',
+            onSuccess: onPaymentSuccess,
           },
         });
       }
@@ -1348,8 +1348,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         params: {
           groupType: 'READ_RECEIPT',
           isSwipeable: false,
-          onSuccess: onPaymentSuccess,
           source: 'Match Chatroom',
+          onSuccess: onPaymentSuccess,
         },
       });
     }
@@ -2043,31 +2043,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           balance={readReceiptBalance}
           onClose={() => setActivateReadReceiptsVisible(false)}
           onPressActivateForThisChat={onActiveReadReceipt}
-        />
-      </Modal>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={showPaymentModal}
-      >
-        <PaymentSuccessInfoModal
-          balance={readReceiptBalance}
-          footerButtonTitle={`Activate for this chat`}
-          groupType={'READ_RECEIPT'}
-          title={paymentLabel.slice(0, paymentLabel.indexOf(' for ₹'))}
-          onClose={() => {
-            setShowPaymentModal(false);
-          }}
-          onPressFooterButton={() => {
-            logChatroomEvents({
-              eventName: 'Activate Read Receipt - Pop Up',
-              properties: {
-                source: 'Purchase Success',
-              },
-            });
-            onPressActivateReadReceipt();
-          }}
         />
       </Modal>
       <Modal

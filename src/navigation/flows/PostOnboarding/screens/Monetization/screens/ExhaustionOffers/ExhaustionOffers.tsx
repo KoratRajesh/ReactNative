@@ -18,9 +18,9 @@ import {
 } from '@api/v1/products/types';
 import {
   LoaderModal,
-  PaymentErrorModal,
+  PaymentFailedModal,
   PaymentPendingModal,
-  PaymentSuccessModal,
+  PaymentSuccessWithInfoModal,
 } from '../Pricing/components';
 import { colors, dimensions, gradients } from '@foundation';
 import {
@@ -39,7 +39,6 @@ import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { OfferCard } from './components';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
@@ -128,12 +127,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     }
   }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
 
-  // Reference to the success animation
-  const successLottieRef = useRef<AnimatedLottieView>(null);
-
-  // Reference to the error animation
-  const errorLottieRef = useRef<AnimatedLottieView>(null);
-
   // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -144,7 +137,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const [buttonLabel, setButtonLabel] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
@@ -156,12 +148,15 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     code: '',
     isModalVisible: false,
   });
-  const [successPurchaseLabel, setSuccessPurchaseLabel] = useState('');
 
-  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
-  const closeSuccessModal = useCallback(
-    () => setSuccessModalVisivle(false),
+  const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
+    useState(false);
+  const openWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(true),
+    []
+  );
+  const closeWithInfoSuccessModal = useCallback(
+    () => setSuccessWithInfoModalVisible(false),
     []
   );
 
@@ -358,17 +353,11 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
     purchasedRef.current = true;
     onSaveInteraction('SUCCESS', 'PURCHASE_INITIATED');
     stopLoading();
-    openSuccessModal();
-  }, [onSaveInteraction, openSuccessModal, stopLoading]);
+    openWithInfoSuccessModal();
+  }, [onSaveInteraction, openWithInfoSuccessModal, stopLoading]);
 
-  const onSuccessAnimationFinish = () => {
-    closeSuccessModal();
-    setTimeout(() => {
-      setIsInvoiceModalVisible(true);
-    }, 200);
-  };
-
-  const onInvoiceModalDismiss = () => {
+  const onPressSuccessModalActionButton = () => {
+    closeWithInfoSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
     }, 200);
@@ -488,7 +477,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(async () => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
     setHasInitiatedPurchase(true);
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
@@ -619,36 +607,39 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
       />
 
       {/* error modal */}
-      <PaymentErrorModal
-        ref={errorLottieRef}
-        errorMessage={errorData.message}
-        isModalVisible={errorData.isModalVisible ? hasInitiatedPurchase : false}
-        label="Retry"
-        onShow={() => errorLottieRef.current?.play()}
-        onClose={() => {
-          logErrorEvents('Retry Button', {
-            groupType: route.params.groupType,
-            reason: errorData.message,
-            errorCode: errorData.code,
-          });
-          setErrorData({
-            code: '',
-            isModalVisible: false,
-            message: '',
-          });
-        }}
-      />
-
-      {/* success modal */}
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
-        onShow={() => successLottieRef.current?.play()}
+        visible={errorData.isModalVisible ? hasInitiatedPurchase : false}
       >
-        <PaymentSuccessModal
-          ref={successLottieRef}
-          onAnimationFinish={onSuccessAnimationFinish}
+        <PaymentFailedModal
+          groupType={selectedBasePlan?.groupType ?? route.params.groupType}
+          onClose={() => {
+            logErrorEvents('Retry Button', {
+              groupType: route.params.groupType,
+              reason: errorData.message,
+              errorCode: errorData.code,
+            });
+            setErrorData({
+              code: '',
+              isModalVisible: false,
+              message: '',
+            });
+          }}
+        />
+      </Modal>
+      {/* success modal */}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
+      >
+        <PaymentSuccessWithInfoModal
+          groupType={selectedBasePlan?.groupType ?? ''}
+          title={`You bought ${selectedBasePlan?.labelCount} ${selectedBasePlan?.label}`}
+          onPressFooterButton={onPressSuccessModalActionButton}
         />
       </Modal>
       {/* loader modal */}
@@ -661,16 +652,6 @@ const ExhaustionOffers = ({ navigation, route }: Props) => {
         onShow={() => loaderLottieRef.current?.play()}
       >
         <LoaderModal ref={loaderLottieRef} />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={successPurchaseLabel}
-          type={route.params.groupType}
-          onClose={() => {
-            setIsInvoiceModalVisible(false);
-            onInvoiceModalDismiss();
-          }}
-        />
       </Modal>
     </ScreenFrame>
   );

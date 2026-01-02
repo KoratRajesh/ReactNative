@@ -26,6 +26,8 @@ const AllUgcMemesSheet = ({
   show2xBlocker = false,
   profileID,
   userProfile,
+  undoProfile,
+  undoFrom,
 }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -74,6 +76,7 @@ const AllUgcMemesSheet = ({
           startTime: Math.max(startTime - backgroundTime, 0),
           profileID,
           userProfile,
+          undoProfile,
           sourceName: profileNudgePrompted
             ? userProfile
               ? 'Shortcut Profile | Popular Nudge'
@@ -81,10 +84,13 @@ const AllUgcMemesSheet = ({
             : userProfile
             ? 'Shortcut Profile'
             : 'U1 Profile',
+          undoFrom: undoFrom,
         });
       }
     },
     [
+      undoFrom,
+      undoProfile,
       backgroundTime,
       flow,
       navigation,

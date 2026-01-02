@@ -1,4 +1,4 @@
-import { MatchProfile } from '@api/v3/matches/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -11,7 +11,22 @@ import {
   Show,
   StyledText,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
+import {
+  FlatList,
+  ImageBackground,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   borderRadii,
   borderWidths,
@@ -25,33 +40,20 @@ import {
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { default as LottieView } from 'lottie-react-native';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  FlatList,
-  ImageBackground,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+
 import { EventRegister } from 'react-native-event-listeners';
-import { TextInput } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
+import FastImage from '@d11/react-native-fast-image';
 import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
-import { useCalculateSyGrid } from '../../hooks';
+import { default as LottieView } from 'lottie-react-native';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
+import { TextInput } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import { useCalculateSyGrid } from '../../hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const AISearchScreen = ({ navigation }) => {
   const { mutate: feedbackMutation } = useSubmitAiSearchFeedbackMutation({});
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -79,7 +81,7 @@ const AISearchScreen = ({ navigation }) => {
     item,
     index,
   }: {
-    item: MatchProfile;
+    item: SyMiniViewProfile;
     index: number;
   }) => {
     return (
@@ -111,10 +113,10 @@ const AISearchScreen = ({ navigation }) => {
                 : item.matchUserActions.pokeNote
                 ? 'poked'
                 : undefined,
-              prompt_count: item.otherUserProfile.bioPromptResponses.length,
-              photo_count: item.otherUserProfile.userMedia.length,
-              profile_completition:
-                item.otherUserProfile.profileCompletionPercentage,
+              // prompt_count: item.otherUserProfile.bioPromptResponses.length,
+              // photo_count: item.otherUserProfile.userMedia.length,
+              // profile_completition:
+              //   item.otherUserProfile.profileCompletionPercentage,
 
               is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
               action_on_match: action,
@@ -491,7 +493,10 @@ const AISearchScreen = ({ navigation }) => {
                             marginTop: dimensions[10],
                           }}
                         >
-                          Search all {data?.totalCounts.totalSyMatchesCount}{' '}
+                          Search all{' '}
+                          {data?.filterConfig.filters.find(
+                            (filter) => filter.key === 'all'
+                          )?.count ?? 0}{' '}
                           matches
                         </StyledText>
                       </View>

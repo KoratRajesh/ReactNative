@@ -31,7 +31,10 @@ export interface Props {
   profileID?: number;
   forShortcut?: boolean;
   isPokeProfile?: boolean;
+  isUndoProfile?: boolean;
+  onClosePress?: () => void;
   onPressPopularTag?: () => void;
+  undoFrom?: 'shortcut' | 'meme-swipe';
 }
 
 export type PendingMatchRef = {

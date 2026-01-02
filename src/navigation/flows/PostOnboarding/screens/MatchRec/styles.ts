@@ -26,6 +26,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: Dimensions.get('screen').width,
   },
+  undoButton: {
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull2,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.thick,
+    bottom: 6,
+    padding: 6,
+    position: 'absolute',
+    right: 20,
+  },
   wrapper: {
     flex: 1,
   },

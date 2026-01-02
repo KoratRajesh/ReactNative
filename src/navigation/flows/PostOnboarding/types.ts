@@ -1,15 +1,3 @@
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
-import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-import type {
-  ChatRoom,
-  DateStampMessage,
-  Intervention,
-  MatchActionType,
-  Message,
-  PurchasableGroupTypes,
-  DropoffOffersSourceName,
-  PurchaseFlowSourceName,
-} from '@types';
 import type {
   BehaviorScoreScreenStackParamList,
   ChatMessagesScreenStackParamList,
@@ -24,13 +12,26 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
-import { SectionType } from '@api/v1';
-import type { NavigatorScreenParams } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  DropoffOffersSourceName,
+  Intervention,
+  MatchActionType,
+  Message,
+  PurchasableGroupTypes,
+  PurchaseFlowSourceName,
+} from '@types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+
 import { FetchFlowProductsResponse } from '@api/v1/products/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NavigatorScreenParams } from '@react-navigation/native';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
+import { SectionType } from '@api/v1';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -118,9 +119,11 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    undoProfile?: MatchProfile;
     onClose?: () => void;
     fromAICompliment: boolean;
     sourceName: PurchaseFlowSourceName;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -169,6 +172,9 @@ type PostOnboardingFlowStackParamList = {
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
+    animation?: 'slide_from_bottom' | 'slide_from_left';
   };
   ShortcutMatch: {
     type: 'pending' | 'schmooze';
@@ -178,6 +184,8 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     showPopularModal?: boolean;
     quickAction?: 'schmooze' | 'ai-compliment' | 'supervibe' | 'is-the-one';
+    undoProfile?: MatchProfile;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   PokeProfile: {
     type: 'pending' | 'schmooze';
@@ -187,6 +195,7 @@ type PostOnboardingFlowStackParamList = {
     userProfile?: MatchProfile;
     pokeProfile?: MatchProfile;
     showPopularModal?: boolean;
+    undoProfile?: MatchProfile;
   };
 
   MatchFUE: undefined;
@@ -223,7 +232,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: {
     item: MatchProfile;
     indexOfMatch: number;
-    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch';
+    from?: 'schmoozedYou' | 'shortcut' | 'aiSearch' | 'undo_snooze';
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
@@ -270,10 +279,12 @@ type PostOnboardingFlowStackParamList = {
     startTime: number;
     profileID?: number;
     userProfile?: MatchProfile;
+    undoProfile?: MatchProfile;
     isPokeProfile?: boolean;
     showSendMessage?: boolean;
     onPressSendReply?: (meta: ProfileSectionReplyMeta) => void;
     sourceName?: PurchaseFlowSourceName;
+    undoFrom?: 'shortcut' | 'meme-swipe';
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

@@ -2,14 +2,15 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Pressable, View } from 'react-native';
 import { ProgressBar, StyledText } from '@components';
+import { borderRadii, colors } from '@foundation';
 import { useEffect, useRef, useState } from 'react';
 import {
   usePaginatedMemeInsightsQuery,
   usePendingMatches,
   useSwipeableContent,
 } from '@hooks';
+
 import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors } from '@foundation';
 
 const LockedInsightsWidget = ({ onPress }) => {
   const { data: widgetDetails } = usePendingMatches({
@@ -30,8 +31,8 @@ const LockedInsightsWidget = ({ onPress }) => {
   useEffect(() => {
     const textOptions = [
       'Keep swiping. Your schmooze insight is getting ready!',
-      'Swipe mindfully. Unique insight about you is in the making',
-      'Every meme you swipe brings you closer to a unique insight!',
+      'Swipe mindfully. We’re building your insights',
+      'Every swipe brings you closer to a unique insight',
     ];
 
     const getRandomText = () => {
@@ -53,13 +54,13 @@ const LockedInsightsWidget = ({ onPress }) => {
         eventType: EventEnum.MemeInsightFTUE,
         eventName: 'Meme card appeared',
       });
-      setText(`Boom! Your schmooze insight is loading. Let's see what it says`);
+      setText(`Boom! Your Schmooze insight is ready`);
       return;
     }
 
     const remainingSwipeCount = lastPage?.remainingSwipeCount ?? 0;
     if (remainingSwipeCount <= 9) {
-      setText('Just a few more memes to uncover your schmooze insight');
+      setText('Just a few more memes to get your insight');
       return;
     }
     console.log(swipesFromLastChange.current, 'hello');
@@ -100,13 +101,14 @@ const LockedInsightsWidget = ({ onPress }) => {
   return (
     <Pressable
       style={{
+        justifyContent: 'center',
         borderRadius: borderRadii.sm,
         backgroundColor: colors.common.white,
         borderWidth: 1.2,
         borderColor: colors.divider.dividerBlueDiv,
         overflow: 'hidden',
-        paddingBottom: 8,
-        gap: 8,
+        paddingTop: 8,
+        flex: 1,
       }}
       onPress={() => {
         onPress();
@@ -119,18 +121,20 @@ const LockedInsightsWidget = ({ onPress }) => {
         });
       }}
     >
-      <ProgressBar
-        backgroundColor={colors.divider.dividerWhiteDiv}
-        progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
-        variant="xs"
-      />
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+        <ProgressBar
+          backgroundColor={colors.divider.dividerWhiteDiv}
+          progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
+          variant="xs"
+        />
+      </View>
       <View
         style={{
           paddingHorizontal: 8,
           flexDirection: 'row',
         }}
       >
-        {/* <StyledText
+        <StyledText
           variant="b2-m"
           style={{
             flex: 1,
@@ -138,8 +142,8 @@ const LockedInsightsWidget = ({ onPress }) => {
           }}
         >
           {text}
-        </StyledText> */}
-        <TypingText key={text} text={text} />
+        </StyledText>
+        {/* <TypingText key={text} text={text} /> */}
         <FastImage
           source={require('@images/meme-personality-insights/insights-body.webp')}
           style={{
@@ -154,77 +158,77 @@ const LockedInsightsWidget = ({ onPress }) => {
 
 export default LockedInsightsWidget;
 
-interface TypingTextProps {
-  text: string;
-  speed?: number;
-  delay?: number;
-  // eslint-disable-next-line react/boolean-prop-naming
-  loop?: boolean;
-}
-const TypingText: React.FC<TypingTextProps> = ({
-  text,
-  speed = 50,
-  delay = 0,
-  loop = false,
-}) => {
-  const [displayedText, setDisplayedText] = useState('');
-  const rafRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number | null>(null);
+// interface TypingTextProps {
+//   text: string;
+//   speed?: number;
+//   delay?: number;
+//   // eslint-disable-next-line react/boolean-prop-naming
+//   loop?: boolean;
+// }
+// const TypingText: React.FC<TypingTextProps> = ({
+//   text,
+//   speed = 50,
+//   delay = 0,
+//   loop = false,
+// }) => {
+//   const [displayedText, setDisplayedText] = useState('');
+//   const rafRef = useRef<number | null>(null);
+//   const startTimeRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!text) {
-      setDisplayedText('');
-      return;
-    }
+//   useEffect(() => {
+//     if (!text) {
+//       setDisplayedText('');
+//       return;
+//     }
 
-    const typingSpeed = Math.max(1, speed);
+//     const typingSpeed = Math.max(1, speed);
 
-    setDisplayedText('');
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-    }
+//     setDisplayedText('');
+//     if (rafRef.current) {
+//       cancelAnimationFrame(rafRef.current);
+//     }
 
-    let index = 0;
+//     let index = 0;
 
-    const animate = (timestamp: number) => {
-      if (!startTimeRef.current) {
-        startTimeRef.current = timestamp + delay;
-      }
+//     const animate = (timestamp: number) => {
+//       if (!startTimeRef.current) {
+//         startTimeRef.current = timestamp + delay;
+//       }
 
-      const elapsed = timestamp - startTimeRef.current;
+//       const elapsed = timestamp - startTimeRef.current;
 
-      const newIndex = Math.floor(elapsed / typingSpeed);
+//       const newIndex = Math.floor(elapsed / typingSpeed);
 
-      if (newIndex > index && index < text.length) {
-        setDisplayedText(text.slice(0, index + 1));
-        index++;
-      }
+//       if (newIndex > index && index < text.length) {
+//         setDisplayedText(text.slice(0, index + 1));
+//         index++;
+//       }
 
-      if (index < text.length) {
-        rafRef.current = requestAnimationFrame(animate);
-      } else if (loop) {
-        index = 0;
-        startTimeRef.current = timestamp + delay;
-        setDisplayedText('');
-        rafRef.current = requestAnimationFrame(animate);
-      }
-    };
+//       if (index < text.length) {
+//         rafRef.current = requestAnimationFrame(animate);
+//       } else if (loop) {
+//         index = 0;
+//         startTimeRef.current = timestamp + delay;
+//         setDisplayedText('');
+//         rafRef.current = requestAnimationFrame(animate);
+//       }
+//     };
 
-    rafRef.current = requestAnimationFrame(animate);
+//     rafRef.current = requestAnimationFrame(animate);
 
-    return () => {
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-      }
-    };
-  }, [text, speed, delay, loop]);
+//     return () => {
+//       if (rafRef.current) {
+//         cancelAnimationFrame(rafRef.current);
+//       }
+//     };
+//   }, [text, speed, delay, loop]);
 
-  return (
-    <StyledText
-      style={{ color: colors.typography.vampireBlack, flex: 1 }}
-      variant="b2-m"
-    >
-      {displayedText}
-    </StyledText>
-  );
-};
+//   return (
+//     <StyledText
+//       style={{ color: colors.typography.vampireBlack, flex: 1 }}
+//       variant="b2-m"
+//     >
+//       {displayedText}
+//     </StyledText>
+//   );
+// };

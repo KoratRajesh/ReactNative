@@ -8,6 +8,7 @@ import {
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
+const topNotchBg = '#5595C0';
 const styles = StyleSheet.create({
   answerButtonWrap: {
     color: colors.primary.yaleBlue,
@@ -23,7 +24,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   bottomWrapper: {
+    backgroundColor: colors.common.white,
     gap: dimensions[6],
+    paddingBottom: dimensions[5],
+    paddingTop: dimensions[11],
   },
   buttonWrapper: {
     paddingHorizontal: dimensions[4],
@@ -59,21 +63,37 @@ const styles = StyleSheet.create({
     margin: dimensions[3],
   },
   gradient: StyleSheet.absoluteFillObject,
+  gradientBorder: {
+    borderTopLeftRadius: borderRadii.lg - 1,
+    borderTopRightRadius: borderRadii.lg - 1,
+    ...StyleSheet.absoluteFillObject,
+  },
   headerBgImage: StyleSheet.absoluteFillObject,
+  headerBgImageWrap: { ...StyleSheet.absoluteFillObject, opacity: 0.3 },
+  headerInsideView: {
+    borderRadius: 30,
+    height: '100%',
+    width: '100%',
+  },
   headerView: {
     height: 194,
+    padding: 1.2,
+    paddingBottom: 0,
     width: '100%',
+  },
+  headerViewWrap: {
+    height: 222,
+    paddingTop: 28,
+    width: '100%',
+    zIndex: 2,
   },
   infoText: {
     color: colors.typography.typoWhite,
     textAlign: 'center',
   },
   innerWrapper: {
-    backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    gap: dimensions[11],
     overflow: 'hidden',
-    paddingBottom: dimensions[5],
   },
   introLottie: StyleSheet.absoluteFillObject,
   justPrice: {
@@ -82,6 +102,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   justText: { color: colors.common.white, lineHeight: 20, textAlign: 'center' },
+  leftArcBlue: {
+    aspectRatio: 1,
+    bottom: -1.8,
+    height: 20,
+    left: -16.8,
+  },
+  leftArcGreen: {
+    aspectRatio: 1,
+    bottom: -1,
+    height: 20,
+    left: -18,
+    position: 'absolute',
+  },
   offImage: {
     alignSelf: 'center',
     aspectRatio: 100 / 78,
@@ -147,6 +180,21 @@ const styles = StyleSheet.create({
     top: -60,
   },
   raysWrap: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  rightArcBlue: {
+    bottom: -1.8,
+    height: 20,
+    right: -16.8,
+    transform: [{ scaleX: -1 }],
+    width: 20,
+  },
+  rightArcGreen: {
+    bottom: -1,
+    height: 20,
+    position: 'absolute',
+    right: -18,
+    transform: [{ scaleX: -1 }],
+    width: 20,
+  },
   shimmarlottie: {
     height: 52,
     position: 'absolute',
@@ -203,6 +251,26 @@ const styles = StyleSheet.create({
   text: {
     paddingHorizontal: dimensions[4],
     textAlign: 'center',
+  },
+  topNotch: {
+    backgroundColor: topNotchBg,
+    borderBottomWidth: 0,
+    borderColor: colors.background.tidalGreen,
+    borderTopLeftRadius: borderRadii.md,
+    borderTopRightRadius: borderRadii.md,
+    borderWidth: 1.2,
+    height: 29.2,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  topNotchText: {
+    color: colors.common.white,
+    letterSpacing: 0.5,
+  },
+  topNotchWrap: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    position: 'absolute',
   },
   unlockAnimationWrap: {
     flex: 1,

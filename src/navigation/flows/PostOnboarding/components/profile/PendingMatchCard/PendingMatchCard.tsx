@@ -15,6 +15,7 @@ import {
   useInitDataMutation,
   useSchmoozedYouCache,
   useScrollPercent,
+  useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -32,7 +33,6 @@ import {
 } from 'react';
 import {
   LayoutChangeEvent,
-  Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -66,7 +66,6 @@ import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboardin
 import { useNavigation } from '@react-navigation/native';
 import { EventEmitter } from 'events';
 import { ScrollView } from 'react-native-gesture-handler';
-import { PaymentInvoiceModal } from '../../monetization';
 import { ActionModal } from './components';
 import styles from './styles';
 
@@ -93,18 +92,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       forShortcut = false,
       isPokeProfile,
       onPressPopularTag,
+      isUndoProfile,
+      onClosePress,
+      undoFrom,
     },
     ref
   ) => {
     const scrollRef = useRef<ScrollView>(null);
     const matchRecBottomSheetRef = useRef<BottomSheetRef>(null);
 
-    const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     const [yOffset, setYOffset] = useState(0);
-
-    const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-    const [invoiceTitle, setInvoiceTitle] = useState('');
-
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
@@ -146,6 +143,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       complimentMatch(true);
     };
 
+    const totalUndosLeft =
+      purchasedItemsDetails?.itemsAvailable.undoSnooze ?? 0;
+    const undoInfo = useUndoProfileQuery({});
+    const latestUndoProfile = undoInfo?.shortcut;
+    const undoVariant = undoInfo?.userVariant;
+
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
         (match) =>
@@ -185,8 +188,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ? 'match_rec'
             : 'u1_match_rec',
         from_shortcut: forShortcut,
+        is_snoozed_profile: isUndoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_ab_exp_variant: undoVariant,
       };
     }, [
+      isUndoProfile,
       recentMatches,
       data.otherUserProfile,
       data?.matchUserActions?.isSuperliked,
@@ -197,23 +205,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileNudgePrompted,
       matchType,
       forShortcut,
+      totalUndosLeft,
+      latestUndoProfile,
+      undoVariant,
     ]);
 
     const { isNudgeEligible, markNudgeShown, skipProfileForType } =
       useMatchRecEligibleNudgeTrigger();
-    const onPaymentSuccess = useCallback(
-      (
-        type: PurchasableGroupTypes | '',
-        label: string,
-        didBuyAnything: boolean
-      ) => {
-        if (didBuyAnything) {
-          setType(type);
-          setInvoiceTitle(label);
-        }
-      },
-      []
-    );
 
     const floatingButtonOpacity = useSharedValue(1);
     const actionModalOpacity = useSharedValue(0);
@@ -257,7 +255,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           params: {
             groupType,
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: profileNudgePrompted
               ? forShortcut
                 ? 'Shortcut Profile | Popular Nudge'
@@ -273,7 +270,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         data.otherUserProfile.userId,
         forShortcut,
         navigate,
-        onPaymentSuccess,
         profileNudgePrompted,
       ]
     );
@@ -374,6 +370,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         if (showAICompliment) {
           skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
         }
+        if (isUndoProfile && totalUndosLeft < 1) {
+          navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType: 'UNDO_SNOOZE',
+              isSwipeable: false,
+              source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+            },
+          });
+          return;
+        }
         navigate('Compliment', {
           startTime: Math.max(startTime - backgroundTime, 0),
           section: 'PHOTO_DUMP',
@@ -391,6 +398,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             : forShortcut
             ? 'Shortcut Profile'
             : 'U1 Profile',
+          undoFrom: undoFrom,
+          undoProfile: isUndoProfile ? data : undefined,
         });
       }
     };
@@ -431,12 +440,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       data.matchUserActions.pokeNote,
       scrollToTop,
     ]);
-
-    useEffect(() => {
-      if (!!type && !!invoiceTitle) {
-        setIsInvoiceModalVisible(true);
-      }
-    }, [invoiceTitle, type]);
 
     useImperativeHandle(
       ref,
@@ -648,6 +651,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             backgroundTime={backgroundTime}
             data={data}
             forShortcut={forShortcut}
+            forUndo={isUndoProfile}
             isPokeProfile={isPokeProfile}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
@@ -663,7 +667,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             snoozeMatch={() => snoozeMatch(false)}
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
+            undoFrom={undoFrom}
             variant={variant}
+            onClosePress={onClosePress}
             onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
             onPressPopularTag={onPressPopularTag}
@@ -685,20 +691,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
             showAICompliment={showAICompliment}
+            showClose={isUndoProfile}
             onClose={hideActionModal}
+            onClosePress={onClosePress}
             onComplimentPress={() => complimentMatch(showAICompliment)}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}
           />
         </Reanimated.View>
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Modal>
         <BottomSheet ref={matchRecBottomSheetRef}>
           <View style={styles.bottomSheetContent}>
             <FastImage

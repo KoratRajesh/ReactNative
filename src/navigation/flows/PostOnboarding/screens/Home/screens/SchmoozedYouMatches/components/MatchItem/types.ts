@@ -1,7 +1,7 @@
-import { MatchProfile } from '@api/v3/matches/types';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
 
 export type Props = {
-  item: MatchProfile;
+  item: SyMiniViewProfile;
   isRecentMatch: boolean;
   flattenedIndex: number;
   rowIndex: number;

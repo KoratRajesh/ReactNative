@@ -6,9 +6,10 @@ import {
 } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { getPendingMatches, getWidget } from '@api';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getPendingMatches } from '@api';
+import { MemeSwipeCountManager } from '@managers';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 
@@ -40,12 +41,6 @@ const usePendingMatches = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
-      const { pendingMatchList, schmoozedYouList, ...data } =
-        await getPendingMatches({
-          authToken,
-        });
-
       const oldPendingMatchList = primitiveStorage.getString(
         MetaInfoStorageKeys.MatchRecData
       );
@@ -57,9 +52,12 @@ const usePendingMatches = <T = QueryData>({
           oldMatchRecTimestamp &&
           Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4
         ) {
+          const widget = await getWidget();
           return {
-            ...data,
-            schmoozedYouList,
+            showTravelPassCard: false,
+            matchEquation: [0, 0],
+            matchWidget: widget ?? null,
+            schmoozedYouList: [],
             pendingMatchList: JSON.parse(oldPendingMatchList),
           };
         } else {
@@ -67,6 +65,21 @@ const usePendingMatches = <T = QueryData>({
           primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
         }
       }
+      if (MemeSwipeCountManager.swipeCount <= 0) {
+        const widget = await getWidget();
+        return {
+          showTravelPassCard: false,
+          matchEquation: [0, 0],
+          matchWidget: widget ?? null,
+          schmoozedYouList: [],
+          pendingMatchList: [],
+        };
+      }
+      const { pendingMatchList, schmoozedYouList, ...data } =
+        await getPendingMatches({
+          authToken,
+        });
+
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
       if (data.matchEquation) {

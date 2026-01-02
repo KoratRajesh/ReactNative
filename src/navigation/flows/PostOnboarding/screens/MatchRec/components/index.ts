@@ -12,3 +12,4 @@ export { default as SchmoozedYouWithBoostModal } from './SchmoozedYouWithBoostMo
 export { default as SchmoozedYouWithAIProfileModal } from './SchmoozedYouWithAIProfileModal';
 export { default as IsTheOneModal } from './IsTheOneModal';
 export { default as IncreaseYourChanceModal } from './IncreaseYourChanceModal';
+export { default as UndoYourSnoozeModal } from './UndoYourSnoozeModal';
