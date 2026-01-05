@@ -1,30 +1,17 @@
-import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowIcon,
   ProgressBar,
   ScreenFrame,
   Show,
   StyledText,
   VideoContent,
 } from '@components';
-import { View } from 'react-native';
-import styles from './styles';
+import { borderRadii, colors, dimensions, gradients } from '@foundation';
 import {
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  OnLoadData,
-  OnProgressData,
-  ResizeMode,
-  VideoRef,
-} from 'react-native-video';
-import { colors, dimensions, gradients } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
-import { useQueryClient } from '@providers';
-import { useFinishOnboardingHandler } from '../../providers';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -33,9 +20,23 @@ import {
   NotificationManager,
 } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
+import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  OnLoadData,
+  OnProgressData,
+  ResizeMode,
+  VideoRef,
+} from 'react-native-video';
+import { useFinishOnboardingHandler } from '../../providers';
+import styles from './styles';
+import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -166,6 +167,20 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
             progress={progress * 100}
             variant="sm"
           />
+          <TouchableOpacity
+            style={{
+              backgroundColor: colors.primary.yaleBlue,
+              padding: dimensions[4],
+              borderRadius: borderRadii.full,
+              alignSelf: 'flex-end',
+            }}
+            onPress={() => {
+              videoRef.current?.pause();
+              onVideoEnd();
+            }}
+          >
+            <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />
+          </TouchableOpacity>
         </View>
       </View>
     </ScreenFrame>

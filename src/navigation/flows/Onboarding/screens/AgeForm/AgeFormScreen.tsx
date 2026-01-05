@@ -1,7 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import type { AgeRefProps, Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BirthdayIcon,
   CenterModal,
@@ -10,9 +8,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { ConfirmationModal, ProfileProgressBar } from '../../components';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
@@ -20,20 +16,24 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConfirmationModal, ProfileProgressBar } from '../../components';
+import type { AgeRefProps, Props } from './types';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { getAge } from '@utils';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useProfileProgress } from '../../hooks';
 import type { AgeData } from './components';
 import { AgeInput } from './components';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { View } from 'react-native';
-import { formatNumber } from './utils';
-import { getAge } from '@utils';
 import { styles } from './styles';
-import { useProfileProgress } from '../../hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { formatNumber } from './utils';
 
 const AgeFormScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -159,7 +159,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
           AdjustEventTokenEnum.UnderageUser
         );
       } else {
-        navigation.navigate('NotificationPermission');
+        navigation.navigate('NotificationPermission', {
+          showProgress: true,
+        });
       }
     }
   }, [
@@ -186,13 +188,12 @@ const AgeFormScreen = ({ navigation }: Props) => {
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar progress={3} />
           <View style={styles.metaText}>
-            <StyledText variant="h3">🎂 When is your birthday?</StyledText>
+            <StyledText variant="h3">When is your birthday?</StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.typoSecondary }}
               variant="b2-m"
             >
-              We use this to calculate the age on your profile. You won’t be
-              able to change this later.
+              We use this to show your age. You can’t change it later
             </StyledText>
           </View>
           <AgeInput
@@ -202,13 +203,30 @@ const AgeFormScreen = ({ navigation }: Props) => {
             minAge={config?.minAgeAllowedOnApp ?? 13}
             setAgeData={setAgeData}
           />
-          <View style={{ marginTop: 16 }}>
-            <PrimaryButton
-              isDisabled={isDisabled}
-              isLoading={isLoading}
-              label="Continue"
-              onPress={onSubmit}
-            />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              gap: 8,
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: colors.common.white,
+              borderRadius: 12,
+              padding: 12,
+              paddingBottom: 0,
+              flexWrap: 'wrap',
+            }}
+          >
+            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+              <PrimaryButton
+                isDisabled={isDisabled}
+                isLoading={isLoading}
+                label="Continue"
+                onPress={onSubmit}
+              />
+            </View>
           </View>
           {/* <View
             style={{

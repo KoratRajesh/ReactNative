@@ -1,20 +1,18 @@
-import { useEffect, useState } from 'react';
 import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { useEffect, useState } from 'react';
 
-import { AnalyticsManager } from '@managers';
-import { EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionWrapper } from '@navigation/flows/Common';
-import type { Props } from './types';
+import { useQueryClient } from '@providers';
+import type { UserProfile } from '@types';
+import { QueryKeyGenerator, capitalizeFirstLetter } from '@utils';
 import Toast from 'react-native-toast-message';
 import { useProfileProgress } from '../../hooks';
-import { capitalizeFirstLetter } from '@utils';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import type { UserProfile } from '@types';
+import type { Props } from './types';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
@@ -96,7 +94,11 @@ const ProfessionScreen = ({ navigation }: Props) => {
       ...storedValues,
     });
 
-    navigation.navigate('WatchlistPreferences');
+    // navigation.navigate('WatchlistPreferences');
+    navigation.navigate('PhotoUpload', {
+      incognitoStatus: !!userData?.incognitoStatus,
+      showPicker: false,
+    });
   };
 
   useEffect(() => {

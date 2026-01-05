@@ -5,28 +5,30 @@ import {
   StyledText,
   TextButton,
 } from '@components';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
 import FastImage from '@d11/react-native-fast-image';
-import { Props } from './types';
+import { borderRadii, dimensions } from '@foundation';
 import { useAuth, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { getAge } from '@utils';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { ProfileProgressBar } from '../../components';
 import styles from './styles';
-import { useEffect } from 'react';
-import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
+import { Props } from './types';
 
-const NotificationPermissionScreen = ({ navigation }: Props) => {
+const NotificationPermissionScreen = ({ navigation, route }: Props) => {
   const authToken = useAuth((auth) => auth.token);
+  // Default to true when params are undefined (onboarding flow context)
+  const { showProgress = true } = route.params || {};
   const { data } = useUserDetailsQuery({
     select: (data) => data.dob,
   });
-
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[14]) + 60,
+    paddingTop: Math.max(top, dimensions[14]),
     flex: 1,
     paddingHorizontal: 20,
     gap: 12,
@@ -89,19 +91,18 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <View style={{ flex: 1 }} />
+        {!!showProgress && <ProfileProgressBar progress={4} />}
+        <View style={{ height: dimensions[10] }} />
         <StyledText
-          variant="h1"
+          variant="h2"
           style={{
             textAlign: 'center',
-            backgroundColor: colors.primary.blueShadesBlue_10,
             borderRadius: borderRadii.md,
             padding: dimensions[2],
           }}
         >
           {`Don’t miss out on your ${isUnderage ? 'BFFs' : 'matches'} & chats`}
         </StyledText>
-        <View style={{ height: dimensions[10] }} />
         <FastImage
           resizeMode="contain"
           source={require('@images/interventions/notification.webp')}
@@ -109,7 +110,6 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
             height: 307,
           }}
         />
-        <View style={{ height: 66 }} />
         <View style={styles.buttonWrapper}>
           <PrimaryButton label="Allow notifications" onPress={onPressAllow} />
           <View

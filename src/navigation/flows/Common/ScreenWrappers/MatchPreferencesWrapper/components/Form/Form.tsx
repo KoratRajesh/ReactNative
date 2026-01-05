@@ -1,13 +1,8 @@
+import Constants from 'expo-constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 
-import {
-  PrimaryButton,
-  CenterModal,
-  CenterModalRef,
-  HeartIcon,
-} from '@components';
+import { CenterModal, CenterModalRef, PrimaryButton } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -20,12 +15,12 @@ import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 
-import type { AgeProp, Props } from './types';
-import { getAge } from '@utils';
-import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
-import { colors, dimensions, gradients } from '@foundation';
+import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AgeProp, Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -185,15 +180,6 @@ const Form = ({
           highlightWords={[gendersString]}
           subtitle="If not, edit your preferences now"
           title={`You want to match with ${gendersString}?`}
-          icon={
-            <HeartIcon
-              isFilled
-              color={colors.primary.blueShadesBlue_4}
-              gradientColors={gradients.iconGradient}
-              size={30}
-              strokeWidth={2}
-            />
-          }
           onCancel={onPressCancel}
           onConfirm={onPressConfirm}
         />
