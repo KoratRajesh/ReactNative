@@ -1,7 +1,9 @@
-import { TimeTrackerQueryData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
+import { TimeTrackerQueryData } from '@hooks';
 import { UseMutateFunction } from '@tanstack/react-query';
+
 export type Props = {
   lastScreen: string;
   timeOfLastScreenEnter: number;
@@ -19,10 +21,12 @@ export const logTimeOnMixpanel = async ({
   const prevData =
     primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
   const data: TimeTrackerQueryData = JSON.parse(prevData);
-
+  const serverTimestampDelta =
+    primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ?? 0;
   const startTime =
-    primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? 0;
-  const timeSpent = new Date().getTime() - startTime;
+    (primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? 0) +
+    serverTimestampDelta;
+  const timeSpent = new Date().getTime() + serverTimestampDelta - startTime;
   if (Object.keys(data).length === 0) {
     const timeProperties: TimeTrackerQueryData = {
       latestScreen: lastScreen,
@@ -46,12 +50,13 @@ export const logTimeOnMixpanel = async ({
           [lastScreen]: timeSpent,
         },
         totalTime: timeSpent,
-        sessionEndTime: new Date().getTime(),
+        sessionEndTime: new Date().getTime() + serverTimestampDelta,
         sessionStartTime: startTime,
       });
   } else {
-    const currentTime = new Date().getTime();
-    const timeSpentOnLastScreen = currentTime - timeOfLastScreenEnter;
+    const currentTime = new Date().getTime() + serverTimestampDelta;
+    const timeSpentOnLastScreen =
+      currentTime - (timeOfLastScreenEnter + serverTimestampDelta);
     const newTimeMap = { ...data.timeSplitMap };
     newTimeMap[data.latestScreen] = newTimeMap[data.latestScreen]
       ? newTimeMap[data.latestScreen] + timeSpentOnLastScreen
@@ -68,7 +73,7 @@ export const logTimeOnMixpanel = async ({
         sessionId: data.sessionId,
         timeSplitMap: newTimeMap,
         totalTime: timeSpent,
-        sessionEndTime: new Date().getTime(),
+        sessionEndTime: new Date().getTime() + serverTimestampDelta,
         sessionStartTime: startTime,
       });
     if (sendEventToMixpanel)
