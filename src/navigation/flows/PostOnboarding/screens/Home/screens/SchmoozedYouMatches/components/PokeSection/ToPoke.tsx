@@ -67,8 +67,6 @@ type Props = CompositeScreenProps<
 >;
 type NavigationProp = Props['navigation'];
 
-const COLOR = '#093B5D';
-
 const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const centerModalref = useRef<CenterModalRef>(null);
   const { data: matches } = useSchmoozedYouMatchesV2();
@@ -329,17 +327,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                       </View>
                       <View style={{ flex: 1, minWidth: 8 }} />
                       <Pressable
-                        style={{
-                          paddingVertical: dimensions[1],
-                          paddingHorizontal: dimensions[1],
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: dimensions[0.5],
-                          backgroundColor: COLOR,
-                          borderRadius: borderRadii.md,
-                          borderColor: colors.background.tidalGreen,
-                          borderWidth: 1,
-                        }}
+                        style={styles.timerButton}
                         onPress={() => {
                           onTimerPress(item);
                         }}

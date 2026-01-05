@@ -13,6 +13,7 @@ import { StyleSheet } from 'react-native';
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const TEXT_COLOR = '#95A4B2';
 const BORDER_COLOR = '#202528';
+const COLOR = '#093B5D';
 export const styles = StyleSheet.create({
   activeIndicator: {
     alignItems: 'center',
@@ -356,6 +357,17 @@ export const styles = StyleSheet.create({
   shimmerLottie: {
     flex: 1,
     width: '100%',
+  },
+  timerButton: {
+    paddingVertical: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: dimensions[0.5],
+    backgroundColor: COLOR,
+    borderRadius: borderRadii.md,
+    borderColor: colors.background.tidalGreen,
+    borderWidth: 1,
   },
 });
 
