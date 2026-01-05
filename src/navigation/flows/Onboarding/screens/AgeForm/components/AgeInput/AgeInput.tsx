@@ -1,4 +1,5 @@
 import { Show, StyledText, TextField } from '@components';
+import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 import {
   RefObject,
@@ -9,22 +10,21 @@ import {
   useState,
 } from 'react';
 import { TextInput, View } from 'react-native';
-import Constants from 'expo-constants';
 
+import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
+import { getAge } from '@utils';
 import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
 import { isValidDate } from '../../utils';
-import { getAge } from '@utils';
 
 import { styles } from './styles';
 
-import type { Props } from './types';
-import type { AgeRefProps } from '../../types';
 import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import type { AgeRefProps } from '../../types';
+import type { Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -37,6 +37,9 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       setAgeData,
       maxAge = MAX_AGE,
       minAge = MIN_AGE,
+      isInvalidDay = false,
+      isInvalidMonth = false,
+      isInvalidYear = false,
     },
     ref
   ) => {
@@ -49,8 +52,11 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
     const monthRef = useRef<TextInput>(null);
     const yearRef = useRef<TextInput>(null);
 
+    // Show error if any field is invalid
+    const hasAnyError = isInvalidDay || isInvalidMonth || isInvalidYear;
+
     const feedbackStyle = useAnimatedStyle(() => {
-      return { opacity: withTiming(isInvalid ? 1 : 0) };
+      return { opacity: withTiming(isInvalid || hasAnyError ? 1 : 0) };
     });
 
     const isValidAge = useCallback((): boolean => {
@@ -93,11 +99,24 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       field: string,
       value: string,
       maxLength: number,
-      nextInputRef?: RefObject<TextInput | null>
+      nextInputRef?: RefObject<TextInput | null>,
+      previousInputRef?: RefObject<TextInput | null>
     ) => {
       const newValue = removeSpecialCharactersAndNumbers(value);
+      const currentValue = ageData[field as keyof typeof ageData];
+
+      // Auto-focus next field when max length is reached
       if (newValue.length === maxLength && nextInputRef) {
         nextInputRef.current?.focus();
+      }
+
+      // Auto-focus previous field when current field is cleared
+      if (
+        currentValue.length > 0 &&
+        newValue.length === 0 &&
+        previousInputRef
+      ) {
+        previousInputRef.current?.focus();
       }
 
       setAgeData({ ...ageData, [field]: newValue });
@@ -128,7 +147,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Day</StyledText>
             <TextField
               ref={dayRef}
-              isInvalid={isInvalid}
+              isInvalid={isInvalid || isInvalidDay}
               keyboardType="numeric"
               maxLength={2}
               placeholder="DD"
@@ -142,7 +161,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Month</StyledText>
             <TextField
               ref={monthRef}
-              isInvalid={isInvalid}
+              isInvalid={isInvalid || isInvalidMonth}
               keyboardType="numeric"
               maxLength={2}
               placeholder="MM"
@@ -150,7 +169,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
               value={ageData.month}
               variant="experimental"
               onChangeText={(value) =>
-                changeHandler('month', value, 2, yearRef)
+                changeHandler('month', value, 2, yearRef, dayRef)
               }
             />
           </View>
@@ -158,18 +177,20 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Year</StyledText>
             <TextField
               ref={yearRef}
-              isInvalid={isInvalid}
+              isInvalid={isInvalid || isInvalidYear}
               keyboardType="numeric"
               maxLength={4}
               placeholder="YYYY"
               textAlign="center"
               value={ageData.year}
               variant="experimental"
-              onChangeText={(value) => changeHandler('year', value, 4)}
+              onChangeText={(value) =>
+                changeHandler('year', value, 4, undefined, monthRef)
+              }
             />
           </View>
         </View>
-        <Show when={isInvalid}>
+        <Show when={isInvalid || hasAnyError}>
           <Animated.View style={[styles.errorStack, feedbackStyle]}>
             <ErrorInfoIcon />
             <StyledText style={styles.feedbackText} variant="b2-m">

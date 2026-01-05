@@ -69,7 +69,7 @@ const ProfessionWrapper = ({
           selectedProfession={selectedProfession}
           setName={nameSetter}
         />
-        <Show when={!!selectedProfession}>
+        <Show when>
           <View
             style={[
               styles.buttonWrapper,

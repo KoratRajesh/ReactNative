@@ -22,15 +22,19 @@ import { ConfirmationModal, ProfileProgressBar } from '../../components';
 import type { AgeRefProps, Props } from './types';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { getAge } from '@utils';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfileProgress } from '../../hooks';
 import type { AgeData } from './components';
 import { AgeInput } from './components';
 import { styles } from './styles';
-import { formatNumber } from './utils';
+import {
+  formatNumber,
+  validateDay,
+  validateMonth,
+  validateYear,
+} from './utils';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -57,9 +61,19 @@ const AgeFormScreen = ({ navigation }: Props) => {
     month: '',
     year: '',
   });
+
+  // Track individual field validation states
+  const [isInvalidDay, setIsInvalidDay] = useState(false);
+  const [isInvalidMonth, setIsInvalidMonth] = useState(false);
+  const [isInvalidYear, setIsInvalidYear] = useState(false);
+
   const handleInvalid = () => {
     ageRef.current?.setIsValid(true);
     setShowOnCalendar(true);
+    // Clear individual field errors
+    setIsInvalidDay(false);
+    setIsInvalidMonth(false);
+    setIsInvalidYear(false);
   };
 
   const { day, month, year } = ageData;
@@ -69,16 +83,62 @@ const AgeFormScreen = ({ navigation }: Props) => {
     parseInt(month) <= 12 &&
     year.length === 4;
 
+  // Validate individual fields as they are completed
   useEffect(() => {
     const { day, month, year } = ageData;
-    const currentAgeRef = ageRef.current;
 
-    if (day.length >= 1 && month.length >= 1 && year.length === 4) {
-      const valid = currentAgeRef?.getIsValid();
-      if (!valid) {
+    // Validate day if it's completed (2 characters)
+    if (day.length === 2) {
+      const isDayValid = validateDay(day, month, year);
+      setIsInvalidDay(!isDayValid);
+      if (!isDayValid) {
         setShowOnCalendar(false);
-        currentAgeRef?.setIsValid(false);
       }
+    } else {
+      setIsInvalidDay(false);
+    }
+
+    // Validate month if it's completed (2 characters)
+    if (month.length === 2) {
+      const isMonthValid = validateMonth(month);
+      setIsInvalidMonth(!isMonthValid);
+      if (!isMonthValid) {
+        setShowOnCalendar(false);
+      }
+    } else {
+      setIsInvalidMonth(false);
+    }
+
+    // Validate year if it's completed (4 characters)
+    if (year.length === 4) {
+      const isYearValid = validateYear(year);
+      setIsInvalidYear(!isYearValid);
+      if (!isYearValid) {
+        setShowOnCalendar(false);
+      }
+    } else {
+      setIsInvalidYear(false);
+    }
+
+    // Reset showOnCalendar if all fields are valid
+    if (
+      (day.length !== 2 || validateDay(day, month, year)) &&
+      (month.length !== 2 || validateMonth(month)) &&
+      (year.length !== 4 || validateYear(year))
+    ) {
+      setShowOnCalendar(true);
+    }
+
+    // Automatically dismiss keyboard when all fields are complete and valid
+    if (
+      day.length === 2 &&
+      month.length === 2 &&
+      year.length === 4 &&
+      validateDay(day, month, year) &&
+      validateMonth(month) &&
+      validateYear(year)
+    ) {
+      Keyboard.dismiss();
     }
   }, [ageData]);
 
@@ -183,26 +243,29 @@ const AgeFormScreen = ({ navigation }: Props) => {
   }, []);
 
   return (
-    <KeyboardAdjustableFrame>
-      <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
-        <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={3} />
-          <View style={styles.metaText}>
-            <StyledText variant="h3">When is your birthday?</StyledText>
-            <StyledText
-              style={{ color: colors.typography.typoSecondary }}
-              variant="b2-m"
-            >
-              We use this to show your age. You can’t change it later
-            </StyledText>
-          </View>
-          <AgeInput
-            ref={ageRef}
-            ageData={ageData}
-            handleInvalidInput={handleInvalid}
-            minAge={config?.minAgeAllowedOnApp ?? 13}
-            setAgeData={setAgeData}
-          />
+    <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
+      <View style={[styles.contentWrapper, contentWrapperStyle]}>
+        <ProfileProgressBar progress={3} />
+        <View style={styles.metaText}>
+          <StyledText variant="h3">When is your birthday?</StyledText>
+          <StyledText
+            style={{ color: colors.typography.typoSecondary }}
+            variant="b2-m"
+          >
+            We use this to show your age. You can’t change it later
+          </StyledText>
+        </View>
+        <AgeInput
+          ref={ageRef}
+          ageData={ageData}
+          handleInvalidInput={handleInvalid}
+          isInvalidDay={isInvalidDay}
+          isInvalidMonth={isInvalidMonth}
+          isInvalidYear={isInvalidYear}
+          minAge={config?.minAgeAllowedOnApp ?? 13}
+          setAgeData={setAgeData}
+        />
+        {!isDisabled && (
           <View
             style={{
               flexDirection: 'row',
@@ -228,7 +291,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
               />
             </View>
           </View>
-          {/* <View
+        )}
+        {/* <View
             style={{
               flexDirection: 'row',
               alignSelf: 'center',
@@ -252,7 +316,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
               />
             </View>
           </View> */}
-          {/* <View style={styles.buttonContainer}>
+        {/* <View style={styles.buttonContainer}>
             <TopNavIconButton
               withBackground
               colorScheme="blue"
@@ -272,19 +336,18 @@ const AgeFormScreen = ({ navigation }: Props) => {
               onPress={onSubmit}
             />
           </View> */}
-        </View>
-        <CenterModal ref={confirmationModalRef}>
-          <ConfirmationModal
-            highlightWords={[`${usersAge}`]}
-            icon={<BirthdayIcon />}
-            subtitle="Make sure this is your correct age as you can’t change this later"
-            title={`You are ${usersAge}`}
-            onCancel={onPressCancel}
-            onConfirm={onPressConfirm}
-          />
-        </CenterModal>
-      </ScreenFrame>
-    </KeyboardAdjustableFrame>
+      </View>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          highlightWords={[`${usersAge}`]}
+          icon={<BirthdayIcon />}
+          subtitle="Make sure this is your correct age as you can’t change this later"
+          title={`You are ${usersAge}`}
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
+    </ScreenFrame>
   );
 };
 

@@ -178,12 +178,16 @@ const PhotoRender = ({
             borderRadius: borderRadii.lg,
             flex: 1,
             justifyContent: 'center',
+            overflow: 'hidden',
           }}
         >
           <ImageBackground
+            resizeMode="cover"
             source={{ uri: Array.from(selectedPhotos.values())[0]?.local }}
+            imageStyle={{
+              borderRadius: borderRadii.lg,
+            }}
             style={{
-              borderRadius: borderRadii.xl,
               height: '100%',
               width: '100%',
             }}
@@ -202,6 +206,8 @@ const PhotoRender = ({
             >
               <Show when={photoData?.status === 'success'}>
                 <EditButton
+                  iconSize={dimensions[3]}
+                  size={'md'}
                   onPress={() => {
                     updatePhoto(photoData);
                   }}
@@ -333,12 +339,17 @@ RenderCardProps) => {
   );
 };
 
-const EditButton = ({ onPress }: EditButtonProps) => {
+const EditButton = ({ onPress, size, iconSize }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon color={colors.common.white} size={dimensions[2]} />}
-        size="sm"
+        size={size}
+        icon={
+          <EditIcon
+            color={colors.common.white}
+            size={iconSize || dimensions[2]}
+          />
+        }
         onPress={onPress}
       />
     </View>
