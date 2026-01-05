@@ -44,11 +44,13 @@ export const transformFlowDetailItems = (
         productAssetUrl: item.template_details?.other_meta?.product_asset_url,
         offerDetailsText: item.template_details?.other_meta?.offer_details_text,
         offerExpiresAt: item.template_details?.other_meta?.offer_expires_at,
-        flipAnimAssets: {
-          bgUrl: item.template_details?.other_meta?.flip_anim_assets?.bg_url,
-          giftLottie:
-            item.template_details?.other_meta?.flip_anim_assets?.gift_lottie,
-        },
+        flipAnimAssets: item.template_details?.other_meta?.flip_anim_assets
+          ? {
+              bgUrl: item.template_details.other_meta.flip_anim_assets.bg_url,
+              giftLottie:
+                item.template_details.other_meta.flip_anim_assets.gift_lottie,
+            }
+          : undefined,
       },
       items: item.template_details?.items
         ? item.template_details?.items.map((i) => ({
@@ -58,6 +60,14 @@ export const transformFlowDetailItems = (
               title: i.tooltip_info.title,
               description: i.tooltip_info.description,
             },
+          }))
+        : [],
+      headerList: item.template_details?.header_list
+        ? item.template_details?.header_list.map((i) => ({
+            headerText: i.header_text,
+            groupType: i.group_type,
+            headerImageUrl: i.header_image_url,
+            titleText: i.title_text,
           }))
         : [],
       products: item.template_details?.products
@@ -87,6 +97,7 @@ export const transformFlowDetailItems = (
           itemLimitType: i.item_limit_type,
           itemLimit: i.item_limit,
           name: i.name,
+          itemInfo: i.item_info,
         })),
         price: product.price,
         pricePerUnit: product.price_per_unit,

@@ -14,7 +14,7 @@ const PriceInfoCard = ({
   discountPercentage,
 }: Props) => {
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.wrapper}>
       <View
         style={[styles.planCardWrap, isSelected && styles.planCardSelected]}
       >

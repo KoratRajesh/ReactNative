@@ -37,6 +37,9 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     textAlign: 'center',
   },
+  wrapper: {
+    flex: 1,
+  },
 });
 
 export default styles;

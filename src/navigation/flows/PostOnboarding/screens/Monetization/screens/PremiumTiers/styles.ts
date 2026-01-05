@@ -15,10 +15,14 @@ const styles = StyleSheet.create({
   },
   buttonWrap: {
     backgroundColor: colors.typography.vampireBlack,
-    gap: dimensions[3],
+    gap: dimensions[2],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
+  },
+  carousel: {
+    marginHorizontal: 20,
+    overflow: 'visible',
   },
   carouselItem: {
     alignItems: 'center',
@@ -28,6 +32,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingVertical: dimensions[2.5],
     width: Dimensions.get('window').width - 40,
+  },
+  carouselWrap: {
+    paddingBottom: dimensions[3],
   },
   crossIcon: {
     alignItems: 'center',
@@ -85,6 +92,7 @@ const styles = StyleSheet.create({
   infoIconWrap: {
     paddingHorizontal: dimensions[1.5],
     paddingVertical: 5,
+    transform: [{ rotate: '180deg' }],
   },
   offeringInfoView: {
     alignItems: 'center',
@@ -95,7 +103,6 @@ const styles = StyleSheet.create({
   offeringInfoWrap: {
     alignItems: 'stretch',
     flexDirection: 'row',
-    // minHeight: 30,
   },
   offeringTitle: {
     color: colors.typography.tDisabled,
@@ -124,6 +131,7 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     justifyContent: 'space-between',
     paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
     width: '100%',
   },
   screenTitle: {
@@ -133,7 +141,7 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     gap: dimensions[8],
-    paddingVertical: dimensions[8],
+    paddingBottom: dimensions[8],
   },
   selectedColumn: {
     backgroundColor: colors.common.white_11,
@@ -141,11 +149,21 @@ const styles = StyleSheet.create({
     borderLeftWidth: 0.8,
     borderRightWidth: 0.8,
   },
+  selectedHeaderBorder: {
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    borderTopLeftRadius: borderRadii.sm,
+    borderTopRightRadius: borderRadii.sm,
+    borderTopWidth: 0.8,
+  },
   selectedIncludes: {
     borderLeftWidth: 1.2,
     borderRightWidth: 1.2,
   },
-  selectedIncludesHeader: {},
+  selectedLastCell: {
+    borderBottomLeftRadius: borderRadii.sm,
+    borderBottomRightRadius: borderRadii.sm,
+    borderBottomWidth: 0.8,
+  },
   separatorLine: {
     backgroundColor: colors.common.white + convertBase100ToHex(8),
     bottom: 0,
@@ -157,6 +175,9 @@ const styles = StyleSheet.create({
     color: colors.typography.onyx,
     textAlign: 'center',
     textDecorationLine: 'underline',
+  },
+  termsWrap: {
+    padding: dimensions[1],
   },
   whatsIncluded: {
     color: colors.common.white,

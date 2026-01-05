@@ -26,7 +26,13 @@ import {
 } from '../Pricing/components';
 import { IncludeCellProps, Props, SelectedPlan } from './types';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
@@ -39,94 +45,26 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
-import { getSelectedPlanIdsForFlow, getUniqueSkusForFlow } from '../../utils';
+import {
+  getSelectedPlanIdsForPremiumTiers,
+  getUniqueSkusForFlow,
+} from '../../utils';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PriceInfoCard } from './components';
+import { IncludedInfoTooltip, PriceInfoCard } from './components';
 import FastImage from '@d11/react-native-fast-image';
 import { ScrollView } from 'react-native-gesture-handler';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
-  const flowName = ProductFlow.SubscriptionTiersFlow;
+  const carouselRef = useRef<ICarouselInstance>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
-  // Reference to the carousel component
-  const carouselRef = useRef<ICarouselInstance>(null);
-
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
 
   const itemsFetchRef = useRef(false);
-
-  const { data: products } = useFetchSingleFlowProducts({
-    flowName: flowName,
-  });
-  const { offerSignatures } = useOfferUtils({
-    flowName: flowName,
-  });
-
-  const isIosSubscriptionOffersEnabled = useMemo(() => {
-    if (Platform.OS === 'android') return true;
-    return products?.data.isIosSubscriptionOffersEnabled ?? false;
-  }, [products?.data.isIosSubscriptionOffersEnabled]);
-
-  const purchaseProducts = useMemo(() => {
-    return products?.data?.flowDetails?.[flowName] ?? [];
-  }, [flowName, products?.data?.flowDetails]);
-
-  const templateDetails = useMemo(() => {
-    return purchaseProducts?.[index]?.templateDetails;
-  }, [index, purchaseProducts]);
-
-  // const abExperiment = useMemo(() => {
-  //   return purchaseProducts?.abExperiment;
-  // }, [purchaseProducts?.abExperiment]);
-
-  const calledOpenEven = useRef(false);
-  const callOpenEvent = useCallback(
-    (ind: number) => {
-      console.log('ind', ind);
-      // const screenIndex = ind >= 0 ? ind : 0;
-      if (!calledOpenEven.current && purchaseProducts.length > 0) {
-        // const isShortcut = route.params.groupType === 'SHORTCUT_PROFILE';
-        // const screen =
-        //   purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
-        calledOpenEven.current = true;
-        setTimeout(() => {
-          // logPurchaseScreenEvents(
-          //   'Opened',
-          //   {
-          //     screen,
-          //     ...(isShortcut && { option: shortcutScreenOptions }),
-          //   },
-          //   false
-          // );
-        }, 300);
-      }
-    },
-    [purchaseProducts.length]
-  );
-
-  // Set initial index for buying a particular item [compliment,read-receipt etc]
-  const setInitialIndexRef = useRef(false);
-  useEffect(() => {
-    if (!setInitialIndexRef.current && purchaseProducts.length > 0) {
-      const ind = purchaseProducts.findIndex((item) => {
-        return item?.productDetails[0]?.groupType === route.params.groupType;
-      });
-      if (ind >= 0) {
-        setIndex(ind);
-      }
-      carouselRef.current?.scrollTo({ index: ind, animated: false });
-      setTimeout(() => {
-        setInitialIndexRef.current = true;
-      }, 150);
-      callOpenEvent(ind);
-    }
-  }, [callOpenEvent, purchaseProducts, route.params.groupType]);
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
@@ -145,6 +83,50 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
+
+  const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
+  const openTermsOfUse = useCallback(() => setTermsOfUseVisible(true), []);
+  const closeTermsOfUse = useCallback(() => setTermsOfUseVisible(false), []);
+
+  const { data: initData } = useFetchInitData({});
+
+  const flowName = ProductFlow.SubscriptionTiersFlow;
+  const { data: products } = useFetchSingleFlowProducts({
+    flowName: flowName,
+  });
+  const { offerSignatures } = useOfferUtils({
+    flowName: flowName,
+  });
+
+  const isIosSubscriptionOffersEnabled = useMemo(() => {
+    if (Platform.OS === 'android') return true;
+    return products?.data.isIosSubscriptionOffersEnabled ?? false;
+  }, [products?.data.isIosSubscriptionOffersEnabled]);
+
+  const purchaseProducts = useMemo(() => {
+    return products?.data?.flowDetails?.[flowName] ?? [];
+  }, [flowName, products?.data?.flowDetails]);
+
+  const templateDetails = useMemo(() => {
+    return purchaseProducts?.[0]?.templateDetails;
+  }, [purchaseProducts]);
+
+  const headerList = useMemo(() => {
+    return templateDetails?.headerList ?? [];
+  }, [templateDetails?.headerList]);
+
+  const headerTitle = useMemo(() => {
+    return headerList[index]?.headerText ?? '';
+  }, [headerList, index]);
+
+  // const abExperiment = useMemo(() => {
+  //   return purchaseProducts?.abExperiment;
+  // }, [purchaseProducts?.abExperiment]);
+
+  // const offerEndTime = useMemo(() => {
+  //   return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
+  // }, [purchaseProducts?.offerExpiresAt]);
+
   const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
@@ -284,13 +266,61 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
-      if (!purchaseTrackerRef.current) {
-        callPurchaseDropOffAPI({ fromClose: true });
-      }
+      // if (!purchaseTrackerRef.current) {
+      //   callPurchaseDropOffAPI({ fromClose: true });
+      // }
     });
 
     return navListener;
   }, [callPurchaseDropOffAPI, navigation]);
+
+  const calledOpenEven = useRef(false);
+  const callOpenEvent = useCallback(
+    (ind: number) => {
+      console.log('ind', ind);
+      if (!calledOpenEven.current && purchaseProducts.length > 0) {
+        // const screen =
+        //   purchaseProducts[screenIndex].templateDetails?.headerText ?? '';
+        calledOpenEven.current = true;
+        setTimeout(() => {
+          // logPurchaseScreenEvents(
+          //   'Opened',
+          //   {
+          //     screen,
+          //     ...(isShortcut && { option: shortcutScreenOptions }),
+          //   },
+          //   false
+          // );
+        }, 300);
+      }
+    },
+    [purchaseProducts.length]
+  );
+
+  // Set initial index for buying a particular item [compliment,undo,... etc]
+  const setInitialIndexRef = useRef(false);
+  useEffect(() => {
+    if (
+      !setInitialIndexRef.current &&
+      purchaseProducts.length > 0 &&
+      headerList.length > 0
+    ) {
+      const ind = headerList.findIndex((item) => {
+        return item?.groupType === route.params.groupType;
+      });
+      if (ind >= 0) {
+        setIndex(ind);
+      }
+      carouselRef.current?.scrollTo({
+        index: ind >= 0 ? ind : 0,
+        animated: false,
+      });
+      setTimeout(() => {
+        setInitialIndexRef.current = true;
+      }, 150);
+      callOpenEvent(ind);
+    }
+  }, [callOpenEvent, headerList, purchaseProducts, route.params.groupType]);
 
   const debouncedDropOff = useMemo(
     () =>
@@ -336,10 +366,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       itemsFetchRef.current = true;
     }
   }, [purchaseProducts]);
-
-  // const offerEndTime = useMemo(() => {
-  //   return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
-  // }, [purchaseProducts?.offerExpiresAt]);
 
   const onPressSuccessModalActionButton = () => {
     closeWithInfoSuccessModal();
@@ -418,24 +444,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     navigation.goBack();
   };
 
-  // const onTimeEnd = () => {
-  // navigation.goBack();
-  // };
-
-  // const offerExpiryPosition =
-  //   purchaseProducts?.templateDetails.otherMeta.offerExpiryPosition ?? '';
   const validateCount = (count: string) => {
     return count === 'inf' ? '\u221E' : count;
   };
-
-  // const offPercentage = useMemo(
-  //   () => `${selectedBasePlan?.discountText ?? ''}`,
-  //   [selectedBasePlan?.discountText]
-  // );
-  // const isPremium = useMemo(
-  //   () => selectedBasePlan?.groupType === 'SUBSCRIPTION',
-  //   [selectedBasePlan?.groupType]
-  // );
 
   const firstTimeRef = useRef(true);
   useEffect(() => {
@@ -458,16 +469,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const isDataTransformed = useRef(false);
 
   useEffect(() => {
-    if (purchaseProducts.length > 0) {
-      const { selectedPlanIds } = getSelectedPlanIdsForFlow(
-        purchaseProducts.map((flow) => flow?.productDetails)
+    if (purchaseProducts.length > 0 && headerList.length > 0) {
+      const { selectedPlanIds } = getSelectedPlanIdsForPremiumTiers(
+        purchaseProducts.map((flow) => flow?.productDetails),
+        headerList
       );
       if (!isDataTransformed.current) {
         setSelectedPlans(selectedPlanIds);
         isDataTransformed.current = true;
       }
     }
-  }, [purchaseProducts]);
+  }, [purchaseProducts, headerList]);
   const onIndexChange = useCallback((i: number) => {
     setIndex(i);
   }, []);
@@ -495,192 +507,169 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return [headerRow, ...apiItems];
   }, [templateDetails?.items]);
 
+  const enabledBenefitsMap = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    const currentValidity = selectedBasePlan?.validityType;
+    if (!currentValidity || !purchaseProducts?.[0]?.productDetails) return map;
+
+    purchaseProducts[0].productDetails.forEach((p) => {
+      if (p.validityType === currentValidity) {
+        if (!map.has(p.groupType)) {
+          map.set(p.groupType, new Set());
+        }
+        p.items?.forEach((item) => map.get(p.groupType)?.add(item.name));
+      }
+    });
+    return map;
+  }, [purchaseProducts, selectedBasePlan?.validityType]);
+
   const getShowTick = useCallback(
-    (itemName: string) => {
-      return (
-        selectedBasePlan?.items?.some((item) => item.name === itemName) ?? false
-      );
+    (itemName: string, tierIndex: number) => {
+      const targetGroupType = headerList[tierIndex]?.groupType;
+      return enabledBenefitsMap.get(targetGroupType)?.has(itemName) ?? false;
     },
-    [selectedBasePlan?.items]
+    [headerList, enabledBenefitsMap]
   );
 
-  const [selectedTierIndex, setSelectedTierIndex] = useState(2); // 0 = Premium, 1 = Plus, 2 = VIP
-  const renderIncludedCell = ({
-    isHeader,
-    tierIndex,
-    itemName,
-    title,
-    isLastCell,
-  }: IncludeCellProps) => {
-    const isSelected = tierIndex === selectedTierIndex;
-    const showTick = !isHeader && getShowTick(itemName);
+  const renderIncludedCell = useCallback(
+    ({
+      isHeader,
+      tierIndex,
+      itemName,
+      title,
+      isLastCell,
+    }: IncludeCellProps) => {
+      const isSelected = tierIndex === index;
+      const showTick = !isHeader && getShowTick(itemName, tierIndex);
+      const selectedStyles = isSelected
+        ? [
+            styles.selectedColumn,
+            isHeader && styles.selectedHeaderBorder,
+            isLastCell && styles.selectedLastCell,
+          ]
+        : [];
 
-    return (
-      <Pressable
-        style={[
-          styles.includedTick,
-          isSelected && styles.selectedColumn,
-          isSelected &&
-            isHeader && {
-              borderTopWidth: 0.8,
-              borderTopLeftRadius: 12,
-              borderTopRightRadius: 12,
-              backgroundColor: colors.greenShades.gShadesGreen_10,
-            },
-          isSelected &&
-            isLastCell && {
-              borderBottomWidth: 0.8,
-              borderBottomLeftRadius: 12,
-              borderBottomRightRadius: 12,
-            },
-        ]}
-        onPress={() => setSelectedTierIndex(tierIndex)}
-      >
-        {isHeader ? (
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: isSelected
-                ? colors.primary.yaleBlue
-                : colors.typography.blueDisabled_2,
-            }}
-          >
-            {title}
-          </StyledText>
-        ) : showTick ? (
-          <TickIcon color={TICK_COLOR} />
-        ) : null}
-      </Pressable>
-      //       <View
-      //   style={[
-      //     styles.includedTick,
-      //     isSelected && styles.selectedIncludes,
-      //     isHeader && styles.selectedIncludesHeader,
-      //   ]}
-      // >
-      //   {isHeader ? (
-      //     <StyledText style={styles.includedPlanType} variant="c1-m">
-      //       {title}
-      //     </StyledText>
-      //   ) : showTick ? (
-      //     <TickIcon color={TICK_COLOR} />
-      //   ) : null}
-      // </View>
-    );
-  };
-
-  const onPressInfoIcon = (itemName: string) => {
-    console.log(itemName);
-  };
-
-  const renderedOffering = offeringsData.map((item, idx) => {
-    const isHeader = item.itemName === 'HEADER_TITLE_ROW';
-    return (
-      <View key={item.itemName}>
-        <View style={styles.offeringInfoWrap}>
-          {/* LEFT COLUMN */}
-          <View style={styles.offeringInfoView}>
-            <StyledText style={styles.offeringTitle} variant="c1-m">
-              {item.itemInfo}
+      return (
+        <Pressable
+          style={[styles.includedTick, selectedStyles]}
+          onPress={() => {
+            carouselRef.current?.scrollTo({ index: tierIndex, animated: true });
+          }}
+        >
+          {isHeader ? (
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: isSelected
+                  ? colors.primary.yaleBlue
+                  : colors.typography.blueDisabled_2,
+              }}
+            >
+              {title}
             </StyledText>
-            {!isHeader && (
-              <Pressable
-                style={styles.infoIconWrap}
-                onPress={() => onPressInfoIcon(item.itemName)}
-              >
-                <InfoIcon
-                  color={colors.typography.onyx}
-                  size={12}
-                  strokeWidth={0.82}
-                />
-              </Pressable>
-            )}
-          </View>
-          {/* PREMIUM */}
-          {renderIncludedCell({
-            isHeader,
-            tierIndex: 0,
-            itemName: item.itemName,
-            title: 'Premium',
-            isLastCell: idx === offeringsData.length - 1,
-          })}
+          ) : showTick ? (
+            <TickIcon
+              color={isSelected ? colors.background.tidalGreen : TICK_COLOR}
+            />
+          ) : null}
+        </Pressable>
+      );
+    },
+    [index, getShowTick]
+  );
 
-          {/* PLUS */}
-          {renderIncludedCell({
-            isHeader,
-            tierIndex: 1,
-            itemName: item.itemName,
-            title: 'Plus',
-            isLastCell: idx === offeringsData.length - 1,
-          })}
+  const [tooltipInfo, setTooltipInfo] = useState<{
+    title: string;
+    description: string;
+    position: { x: number; y: number };
+  } | null>(null);
+  const iconRefs = useRef<{ [key: string]: View | null }>({});
 
-          {/* VIP */}
-          {renderIncludedCell({
-            isHeader,
-            tierIndex: 2,
-            itemName: item.itemName,
-            title: 'VIP',
-            isLastCell: idx === offeringsData.length - 1,
-          })}
-        </View>
-        {idx < offeringsData.length - 1 && !isHeader && (
-          <View style={styles.separatorLine} />
-        )}
-      </View>
-    );
-  });
+  const onPressInfoIcon = useCallback(
+    (itemName: string) => {
+      const ref = iconRefs.current[itemName];
+      const templateItem = templateDetails?.items?.find(
+        (t) => t.itemName === itemName
+      );
+      if (ref && templateItem?.tooltipInfo) {
+        ref.measure((x, y, width, height, pageX, pageY) => {
+          setTooltipInfo({
+            title: templateItem.tooltipInfo.title,
+            description: templateItem.tooltipInfo.description,
+            position: { x: pageX + width / 2, y: pageY },
+          });
+        });
+      }
+    },
+    [templateDetails?.items]
+  );
+
+  const visibleOfferings = useMemo(() => {
+    return offeringsData.filter((item) => {
+      if (item.itemName === 'HEADER_TITLE_ROW') return true;
+      return headerList.some((_, index) => getShowTick(item.itemName, index));
+    });
+  }, [offeringsData, getShowTick, headerList]);
 
   const onSelectPlan = useCallback(
     (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
       // const { validityCount, validityType } = getMetricsFromLabel(label);
-      if (selectedPlans.length > 0)
-        // logPurchaseScreenEvents('Option Selected', {
-        //   validityCount,
-        //   validityType,
-        //   groupType: selectedPlans[index]?.productDetails?.groupType,
-        //   product_sku_id: productDetails?.productSkuId,
-        //   base_plan_identifier: plan.basePlanIdentifier,
-        //   price: productDetails?.price ?? 0,
-        // });
-        setSelectedPlans((prevData) => {
-          const newData = [...prevData];
-          newData[index] = {
-            id: plan.basePlanIdentifier,
-            label,
-            productDetails,
-            isDisabled: plan.isDisabled,
-            price: plan.price,
-            selectedOfferId: plan.offerIdentifier,
-            validityType: plan.validityType,
-          };
-          return newData;
-        });
+      // if (selectedPlans.length > 0)
+      // logPurchaseScreenEvents('Option Selected', {
+      //   validityCount,
+      //   validityType,
+      //   groupType: selectedPlans[index]?.productDetails?.groupType,
+      //   product_sku_id: productDetails?.productSkuId,
+      //   base_plan_identifier: plan.basePlanIdentifier,
+      //   price: productDetails?.price ?? 0,
+      // });
+      setSelectedPlans((prevData) => {
+        const newData = [...prevData];
+        newData[index] = {
+          id: plan.basePlanIdentifier,
+          label,
+          productDetails,
+          isDisabled: plan.isDisabled,
+          price: plan.price,
+          selectedOfferId: plan.offerIdentifier,
+          validityType: plan.validityType,
+        };
+        return newData;
+      });
     },
-    [index, selectedPlans.length]
+    [index]
   );
 
-  const renderedProducts = purchaseProducts?.[index]?.productDetails
-    .slice(0, 3)
-    ?.map((plan) => (
-      <Pressable
-        key={plan.basePlanIdentifier}
-        style={styles.planCardWrap}
-        onPress={() => onSelectPlan(plan, plan.label, plan)}
-      >
-        <PriceInfoCard
-          discountPercentage={plan.discountPercentage}
-          duration={plan.label}
-          offerPrice={plan.price}
-          originalPrice={plan.priceBeforeDiscount}
-          title={validateCount(plan.labelCount)}
-          isSelected={
-            selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
-          }
-        />
-      </Pressable>
-    ));
-
-  const { data: initData } = useFetchInitData({});
+  const renderedProducts = useMemo(
+    () =>
+      purchaseProducts?.[0]?.productDetails
+        ?.filter((plan) => plan.groupType === headerList[index]?.groupType)
+        ?.map((plan) => (
+          <Pressable
+            key={plan.basePlanIdentifier}
+            style={styles.planCardWrap}
+            onPress={() => onSelectPlan(plan, plan.label, plan)}
+          >
+            <PriceInfoCard
+              discountPercentage={plan.discountPercentage}
+              duration={plan.label}
+              offerPrice={plan.price}
+              originalPrice={plan.priceBeforeDiscount}
+              title={validateCount(plan.labelCount)}
+              isSelected={
+                selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
+              }
+            />
+          </Pressable>
+        )),
+    [
+      headerList,
+      index,
+      onSelectPlan,
+      purchaseProducts,
+      selectedBasePlan?.basePlanIdentifier,
+    ]
+  );
 
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {
@@ -695,34 +684,84 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
-  const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
-  const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
-  const closeTermsOfUseModal = useCallback(
-    () => setTermsOfUseVisible(false),
+  const renderedOffering = useMemo(() => {
+    return visibleOfferings.map((item, idx) => {
+      const isHeader = item.itemName === 'HEADER_TITLE_ROW';
+      const matchingItem = selectedBasePlan?.items?.find(
+        (planItem) => planItem.name === item.itemName
+      );
+      const displayInfo = matchingItem?.itemInfo ?? item.itemInfo;
+      return (
+        <View key={item.itemName}>
+          <View style={styles.offeringInfoWrap}>
+            <View style={styles.offeringInfoView}>
+              <StyledText style={styles.offeringTitle} variant="c1-m">
+                {displayInfo}
+              </StyledText>
+              {!isHeader && (
+                <Pressable
+                  ref={(el) => {
+                    if (el) {
+                      iconRefs.current[item.itemName] = el as unknown as View;
+                    }
+                  }}
+                  style={styles.infoIconWrap}
+                  onPress={() => onPressInfoIcon(item.itemName)}
+                >
+                  <InfoIcon
+                    color={colors.typography.onyx}
+                    size={12}
+                    strokeWidth={0.82}
+                  />
+                </Pressable>
+              )}
+            </View>
+            {headerList.map((headerItem, i) => (
+              <React.Fragment key={headerItem.titleText}>
+                {renderIncludedCell({
+                  isHeader,
+                  tierIndex: i,
+                  itemName: item.itemName,
+                  title: headerItem.titleText,
+                  isLastCell: idx === visibleOfferings.length - 1,
+                })}
+              </React.Fragment>
+            ))}
+          </View>
+          {idx < visibleOfferings.length - 1 && !isHeader && (
+            <View style={styles.separatorLine} />
+          )}
+        </View>
+      );
+    });
+  }, [
+    headerList,
+    selectedBasePlan?.items,
+    visibleOfferings,
+    renderIncludedCell,
+    onPressInfoIcon,
+  ]);
+
+  const renderHeaderTile = useCallback(
+    ({ item }: { item: { headerImageUrl: string } }) => {
+      return (
+        <View style={styles.carouselItem}>
+          <LinearGradient
+            colors={['#F5FFD6', '#FAFFEB', '#DBEEFC']}
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.bgGradient}
+          />
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: item.headerImageUrl }}
+            style={styles.headerIcon}
+          />
+        </View>
+      );
+    },
     []
   );
-
-  const headerTitle = useMemo(() => {
-    return 'PREMIUM'; //purchaseProducts?.templateDetails.headerText ?? '';
-  }, []);
-
-  const renderHeaderTile = () => {
-    return (
-      <View style={styles.carouselItem}>
-        <LinearGradient
-          colors={['#F5FFD6', '#FAFFEB', '#DBEEFC']}
-          end={{ x: 1, y: 0 }}
-          start={{ x: 0, y: 0 }}
-          style={styles.bgGradient}
-        />
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-          style={styles.headerIcon}
-        />
-      </View>
-    );
-  };
 
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
@@ -742,34 +781,31 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           </View>
         </View>
         <View style={styles.bodyWrap}>
-          <View>
+          <View style={styles.carouselWrap}>
             <Carousel
               ref={carouselRef}
               pagingEnabled
-              data={purchaseProducts}
+              data={headerList}
               defaultIndex={index}
               height={64}
               loop={false}
               mode="parallax"
               renderItem={renderHeaderTile}
+              style={styles.carousel}
               vertical={false}
               width={Dimensions.get('screen').width}
               modeConfig={{
                 parallaxScrollingScale: 1,
                 parallaxScrollingOffset: 32,
               }}
-              style={{
-                marginHorizontal: 20,
-                overflow: 'visible',
-              }}
               onProgressChange={onProgressChange}
               onSnapToItem={onIndexChange}
             />
-            <Show when={purchaseProducts?.length > 1}>
+            <Show when={headerList?.length > 1}>
               <View style={styles.paginationWrap}>
-                {purchaseProducts?.map((item, i) => (
+                {headerList?.map((item, i) => (
                   <View
-                    key={item.screenName}
+                    key={item.headerText}
                     style={index === i ? styles.dotActive : styles.dot}
                   />
                 ))}
@@ -803,7 +839,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             onPress={onPressBuyButton}
           />
           {selectedPlans[index] && Platform.OS === 'android' ? (
-            <Pressable onPress={openTermsOfUseModal}>
+            <Pressable style={styles.termsWrap} onPress={openTermsOfUse}>
               <StyledText style={styles.termsText} variant="c1-m">
                 Terms of use
               </StyledText>
@@ -811,12 +847,19 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           ) : null}
         </View>
       </View>
+      <IncludedInfoTooltip
+        description={tooltipInfo?.description ?? ''}
+        isVisible={!!tooltipInfo}
+        position={tooltipInfo?.position ?? { x: 0, y: 0 }}
+        title={tooltipInfo?.title ?? ''}
+        onClose={() => setTooltipInfo(null)}
+      />
       {selectedPlans[index] ? (
         <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
-            onClose={closeTermsOfUseModal}
+            onClose={closeTermsOfUse}
           />
         </Modal>
       ) : null}

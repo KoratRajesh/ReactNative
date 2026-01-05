@@ -335,6 +335,14 @@ export type TemplateDetailsRaw = {
   };
   items?: TemplateItemsRaw[];
   products?: TemplateProductsDetailsRaw[];
+  header_list?: HeaderListRaw[];
+};
+
+export type HeaderListRaw = {
+  header_text: string;
+  group_type: PurchasableGroupTypes;
+  header_image_url: string;
+  title_text: string;
 };
 
 export type TemplateItemsRaw = {
@@ -366,7 +374,12 @@ export type ProductDetailsRaw = {
   label: string;
   label_count: string;
   item_desc_url: string;
-  items: { item_limit_type: string; item_limit: number; name: string }[];
+  items: {
+    item_limit_type: string;
+    item_limit: number;
+    name: string;
+    item_info: string;
+  }[];
   price: number;
   price_per_unit: number;
   price_per_unit_suffix: string;
