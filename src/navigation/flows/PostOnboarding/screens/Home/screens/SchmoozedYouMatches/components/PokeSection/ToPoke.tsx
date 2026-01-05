@@ -144,8 +144,6 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
     setDismissPokeModalData({ openModal: true, item });
   }, []);
 
-  const sentViewForUserId = useRef<Set<number>>(new Set());
-
   const pokeTimerBottomSheetRef = useRef<BottomSheetRef>(null);
   const onViewableItemsChanged = useCallback(
     ({
@@ -155,24 +153,25 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
     }) => {
       // This callback is triggered when items enter or leave the viewport
       // viewableItems contains all items currently visible in the viewport
-
+      const ids =
+        primitiveStorage.getString(MetaInfoStorageKeys.PokeMiniViewIds) ?? '[]';
+      const idsArray = JSON.parse(ids) as number[];
       // Example: Track which items are visible
       viewableItems.forEach(({ item, index }) => {
         if (
           item &&
           index !== null &&
-          !sentViewForUserId.current.has(item.otherUserProfile.userId)
+          !idsArray.includes(item.otherUserProfile.userId)
         ) {
-          sentViewForUserId.current.add(item.otherUserProfile.userId);
+          idsArray.push(item.otherUserProfile.userId);
+
           viewProfileMutate({
             payload: {
               other_user_ids: [item.otherUserProfile.userId],
               flow_name: 'POKE_SUGGESTION_MINI_VIEW',
             },
           });
-          console.log('poke meta', item.pokeSuggestionMeta);
           if (item.pokeSuggestionMeta?.isFirstView) {
-            console.log('poking first view', item.otherUserProfile.userId);
             pokeFirstViewMutate({
               payload: {
                 user_ids: [item.otherUserProfile.userId],
@@ -180,21 +179,28 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
             });
           }
         }
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PokeMiniViewIds,
+          JSON.stringify(idsArray)
+        );
       });
     },
     [pokeFirstViewMutate, viewProfileMutate]
   );
 
   useEffect(() => {
+    const ids =
+      primitiveStorage.getString(MetaInfoStorageKeys.PokeMiniViewIds) ?? '[]';
+    const idsArray = JSON.parse(ids) as number[];
     if (
       pokeProfiles &&
       pokeProfiles?.length > 0 &&
-      !sentViewForUserId.current.has(
-        pokeProfiles?.[0]?.otherUserProfile?.userId
-      )
+      !idsArray.includes(pokeProfiles?.[0]?.otherUserProfile?.userId ?? 0)
     ) {
-      sentViewForUserId.current.add(
-        pokeProfiles?.[0]?.otherUserProfile?.userId
+      idsArray.push(pokeProfiles?.[0]?.otherUserProfile?.userId ?? 0);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.PokeMiniViewIds,
+        JSON.stringify(idsArray)
       );
       viewProfileMutate({
         payload: {

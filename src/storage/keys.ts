@@ -110,4 +110,5 @@ export enum MetaInfoStorageKeys {
   UndoTriggerCount = 'meta.undoTriggerCount',
   UndoTriggerDate = 'meta.undoTriggerDate',
   ServerTimestampDelta = 'meta.serverTimestampDelta',
+  PokeMiniViewIds = 'meta.pokeMiniViewIds',
 }
