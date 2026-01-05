@@ -109,4 +109,5 @@ export enum MetaInfoStorageKeys {
   UndoTipsShown = 'meta.undoTipsShown',
   UndoTriggerCount = 'meta.undoTriggerCount',
   UndoTriggerDate = 'meta.undoTriggerDate',
+  ServerTimestampDelta = 'meta.serverTimestampDelta',
 }

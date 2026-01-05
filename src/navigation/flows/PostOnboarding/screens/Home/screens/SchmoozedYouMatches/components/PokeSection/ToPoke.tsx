@@ -179,9 +179,6 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
               },
             });
           }
-          // Item is now in viewport - do something with it
-          // console.log(`Item ${index} (${item.otherUserProfile.firstName}) is now visible`);
-          // You can track analytics, trigger API calls, etc. here
         }
       });
     },

@@ -120,6 +120,7 @@ import {
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
+  useServerTimestampQuery,
   useSessionStartMutation,
   useShortcutTooltipNudge,
   useToPokeProfiles,
@@ -593,6 +594,7 @@ const PostOnboardingFlow = () => {
   // });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
+  const { refetch: refetchServerTimestamp } = useServerTimestampQuery();
   const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
@@ -3637,6 +3639,7 @@ const PostOnboardingFlow = () => {
       ) {
         checkedForUXCam.current = false;
         startUxCamRecordingIfEligible();
+        refetchServerTimestamp();
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -3691,6 +3694,7 @@ const PostOnboardingFlow = () => {
     mutate,
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
+    refetchServerTimestamp,
   ]);
   // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
