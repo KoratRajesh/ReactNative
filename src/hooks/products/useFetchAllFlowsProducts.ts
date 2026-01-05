@@ -30,6 +30,7 @@ interface Options<TData>
 
 //FLOW TYPE
 export enum ProductFlow {
+  SubscriptionTiersFlow = 'subscription_tiers_flow',
   PurchaseFlow = 'purchase_flow',
   RoastAiGift = 'roast_ai_gift',
   RantAiGift = 'rant_ai_gift',

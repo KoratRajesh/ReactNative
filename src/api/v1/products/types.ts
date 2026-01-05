@@ -333,7 +333,17 @@ export type TemplateDetailsRaw = {
       gift_lottie: string;
     };
   };
+  items?: TemplateItemsRaw[];
   products?: TemplateProductsDetailsRaw[];
+};
+
+export type TemplateItemsRaw = {
+  item_name: string;
+  item_info: string;
+  tooltip_info: {
+    title: string;
+    description: string;
+  };
 };
 
 export type TemplateProductsDetailsRaw = {

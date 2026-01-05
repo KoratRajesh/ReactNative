@@ -50,6 +50,16 @@ export const transformFlowDetailItems = (
             item.template_details?.other_meta?.flip_anim_assets?.gift_lottie,
         },
       },
+      items: item.template_details?.items
+        ? item.template_details?.items.map((i) => ({
+            itemName: i.item_name,
+            itemInfo: i.item_info,
+            tooltipInfo: {
+              title: i.tooltip_info.title,
+              description: i.tooltip_info.description,
+            },
+          }))
+        : [],
       products: item.template_details?.products
         ? item.template_details?.products.map((i) => ({
             heroAssetUrl: i.hero_asset_url,

@@ -61,6 +61,10 @@ type MonetizationFlowStackParamList = {
     groupType: PurchasableGroupTypes;
     source?: TravelPassFlowSourceName;
   };
+  PremiumTiers: {
+    groupType: PurchasableGroupTypes;
+    source?: string;
+  };
 };
 
 export { MonetizationFlowRoutes };
