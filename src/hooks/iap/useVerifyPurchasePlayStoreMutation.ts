@@ -4,6 +4,7 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, verifyPurchasePlaystore } from '@api';
 
@@ -36,6 +37,17 @@ const useVerifyPurchasePlayStoreMutation = ({
   }
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
+      const orderId = payload.order_details.order_id;
+
+      if (orderId) {
+        const savedOrderIds = primitiveStorage.getString(StorageKeys.OrderIds);
+        if (savedOrderIds) {
+          const savedOrderIdsArray = JSON.parse(savedOrderIds);
+          if (savedOrderIdsArray.includes(orderId)) {
+            return;
+          }
+        }
+      }
       return await verifyPurchasePlaystore({
         authToken,
         payload,
@@ -54,10 +66,29 @@ const useVerifyPurchasePlayStoreMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
-      queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
-        return data.purchasedItemsDetails;
-      });
-      if (onSuccess) {
+      const orderId = payload.payload.order_details.order_id;
+      if (orderId) {
+        const savedOrderIds = primitiveStorage.getString(StorageKeys.OrderIds);
+        if (savedOrderIds) {
+          const savedOrderIdsArray = JSON.parse(savedOrderIds);
+          if (savedOrderIdsArray.includes(orderId)) {
+            return;
+          }
+          savedOrderIdsArray.push(orderId);
+          primitiveStorage.set(
+            StorageKeys.OrderIds,
+            JSON.stringify(savedOrderIdsArray)
+          );
+        } else {
+          primitiveStorage.set(StorageKeys.OrderIds, JSON.stringify([orderId]));
+        }
+      }
+      if (data?.purchasedItemsDetails) {
+        queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
+          return data?.purchasedItemsDetails;
+        });
+      }
+      if (onSuccess && data) {
         onSuccess(data, payload, context);
       }
     },
