@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Platform } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { onlineManager, focusManager } from '@tanstack/react-query';
+import { focusManager, onlineManager } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
 // import appsFlyer from 'react-native-appsflyer';
+import { initialize as embraceInitialize } from '@embrace-io/react-native';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { initialize as embraceInitialize } from '@embrace-io/react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
@@ -17,21 +17,21 @@ import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
-import { useQueryClient } from '@providers';
 import { getInitData, nonLoggedInFacebookEvent } from '@api';
+import { useQueryClient } from '@providers';
 import {
-  useWelcomeApiQuery,
   useAdjustAppOpenAttributionMutation,
+  useWelcomeApiQuery,
 } from './metaData';
 
-import { type InterventionQueryData } from './useInterventionData';
-import { Adjust } from 'react-native-adjust';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { Adjust } from 'react-native-adjust';
 import {
   DeeplinkQueryData,
   DeeplinkScreenNames,
   isValidDeeplinkScreen,
 } from './useDeeplinkData';
+import { type InterventionQueryData } from './useInterventionData';
 
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 
@@ -58,7 +58,10 @@ const useInit = () => {
 
   useEffect(() => {
     AnalyticsManager.initialize();
-    embraceInitialize();
+    // Only initialize Embrace on iOS, Android uses Firebase Performance
+    if (Platform.OS === 'ios') {
+      embraceInitialize();
+    }
   }, []);
 
   const handleDeepLink = useCallback(

@@ -1,31 +1,33 @@
 import * as Linking from 'expo-linking';
 
-import { AppState, AppStateStatus } from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import {
-  NavigationContainer,
-  useNavigationContainerRef,
-} from '@react-navigation/native';
-import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   TimeTrackerQueryData,
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
+import {
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { ReactNode, useCallback, useEffect, useRef } from 'react';
+import { AppState, AppStateStatus, Platform } from 'react-native';
 import { setNavigationRef } from './NavigationService';
 
-import { AnalyticsManager } from '@managers';
-import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
-import { QueryKeyGenerator } from '@utils';
-import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
+import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
+import { AnalyticsManager } from '@managers';
 import { useQueryClient } from '@providers';
+import type { FirebasePerformanceTypes } from '@react-native-firebase/perf';
+import perf from '@react-native-firebase/perf';
+import { QueryKeyGenerator } from '@utils';
 import {
   addDeepLinkListener,
-  removeDeepLinkListener,
   getDataFromDeeplink,
+  removeDeepLinkListener,
 } from '@utils/deepLinkingUtils';
 import { EventRegister } from 'react-native-event-listeners';
+import { logTimeOnMixpanel } from './helpers';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -55,9 +57,12 @@ export type TimeRef = {
 };
 
 const DeepLinking = ({ children }: Props) => {
+  // Only use Embrace on iOS, Android uses Firebase Performance
+  // Always call hook with valid config to follow React rules
+  const isIOS = Platform.OS === 'ios';
   useEmbrace({
     ios: {
-      appId: '9TV2M',
+      appId: isIOS ? '9TV2M' : '',
       disableAutomaticViewCapture: true,
     },
   });
@@ -65,6 +70,7 @@ const DeepLinking = ({ children }: Props) => {
   const navigationRef = useRef(navigationRefVal);
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+  const screenTraceRef = useRef<FirebasePerformanceTypes.Trace | null>(null);
 
   // Set the navigation reference for global navigation
   useEffect(() => {
@@ -165,6 +171,35 @@ const DeepLinking = ({ children }: Props) => {
         MetaInfoStorageKeys.SessionTimeInfo,
         JSON.stringify(newData)
       );
+
+      // Stop previous screen trace
+      if (screenTraceRef.current) {
+        try {
+          await screenTraceRef.current.stop();
+          screenTraceRef.current = null;
+        } catch (error) {
+          console.error('Failed to stop screen trace:', error);
+        }
+      }
+
+      if (currentRouteName) {
+        try {
+          const trace = perf().newTrace(`screen_${currentRouteName}`);
+
+          if (AnalyticsManager.userId) {
+            trace.putAttribute('user_id', AnalyticsManager.userId);
+          }
+
+          if (AnalyticsManager.deviceKey) {
+            trace.putAttribute('device_key', AnalyticsManager.deviceKey);
+          }
+
+          await trace.start();
+          screenTraceRef.current = trace;
+        } catch (error) {
+          console.error('Failed to start screen trace:', error);
+        }
+      }
     }
     routeNameRef.current = {
       name: currentRouteName || '',
@@ -174,7 +209,7 @@ const DeepLinking = ({ children }: Props) => {
 
   // saperate useeffect hook for Deep linking event listener
   useEffect(() => {
-    const deepLinkListener = addDeepLinkListener((data: DeepLinkData) => {
+    const deepLinkListener = addDeepLinkListener((data: unknown) => {
       if (data?.type === 'chat' && data?.chatRoomId) {
         if (navigationRef.current) {
           const navigation = navigationRef.current;
@@ -312,6 +347,16 @@ const DeepLinking = ({ children }: Props) => {
       EventRegister.removeAllListeners();
     };
   }, [handleDeepLink]);
+
+  // Render children with or without EmbraceNavigationTracker based on platform
+  const content = isIOS ? (
+    <EmbraceNavigationTracker ref={navigationRef}>
+      {children}
+    </EmbraceNavigationTracker>
+  ) : (
+    children
+  );
+
   return (
     <NavigationContainer
       ref={navigationRefVal}
@@ -319,20 +364,7 @@ const DeepLinking = ({ children }: Props) => {
       onReady={onReady}
       onStateChange={onStateChange}
     >
-      {/* <TouchableOpacity style={{height:200,width:200,backgroundColor:'red'}}
-      onPress={()=>EventRegister.emit('deeplink',{url:'schmooze://pricing?filter="all"&showFilterNudge=true',componentId:'MatchProfile'})}
-      >
-        <StyledText>Go to</StyledText>
-      </TouchableOpacity>  */}
-      <EmbraceNavigationTracker
-        ref={navigationRef}
-
-        // screenAttributes={{
-
-        // }}
-      >
-        {children}
-      </EmbraceNavigationTracker>
+      {content}
     </NavigationContainer>
   );
 };

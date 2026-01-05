@@ -1,17 +1,20 @@
 /* eslint-disable */
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum, PerformanceManager } from '@managers';
 import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
 
-import Constants from 'expo-constants';
+import { rotateRefreshToken } from '@api';
+import type { FirebasePerformanceTypes } from '@react-native-firebase/perf';
+import perf from '@react-native-firebase/perf';
+import remoteConfig from '@react-native-firebase/remote-config';
 import CryptoJS from 'crypto-js';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { rotateRefreshToken } from '@api';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
@@ -34,6 +37,97 @@ interface PendingRequest {
 const axiosClient = axios.create({
   timeout: 30000,
 });
+
+// Firebase Performance: Track HTTP requests with user attribution (Android only)
+if (Platform.OS === 'android') {
+  // Request interceptor - start HTTP metric
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      try {
+        const url = config.url || '';
+        const method = (config.method || 'GET').toUpperCase();
+
+        // Create HTTP metric
+        const httpMetric = perf().newHttpMetric(url, method as any);
+
+        // Add user attribution
+        const attributes = PerformanceManager.getHttpMetricAttributes();
+        Object.entries(attributes).forEach(([key, value]) => {
+          httpMetric.putAttribute(key, value);
+        });
+
+        // Start the metric
+        await httpMetric.start();
+
+        // Store metric in config for response interceptor
+        (config as any).perfMetric = httpMetric;
+      } catch (error) {
+        console.error('Failed to start HTTP metric:', error);
+      }
+
+      return config;
+    },
+    (error) => {
+      return Promise.reject(error);
+    }
+  );
+
+  // Response interceptor - stop HTTP metric
+  axiosClient.interceptors.response.use(
+    async (response) => {
+      try {
+        const httpMetric = (response.config as any)
+          .perfMetric as FirebasePerformanceTypes.HttpMetric;
+        if (httpMetric) {
+          // Set response details
+          httpMetric.setHttpResponseCode(response.status);
+          httpMetric.setResponseContentType(
+            response.headers['content-type'] || ''
+          );
+
+          const responseSize = JSON.stringify(response.data).length;
+          httpMetric.setResponsePayloadSize(responseSize);
+
+          // Stop the metric
+          await httpMetric.stop();
+        }
+      } catch (error) {
+        console.error('Failed to stop HTTP metric:', error);
+      }
+
+      return response;
+    },
+    async (error) => {
+      try {
+        const httpMetric = (error.config as any)
+          ?.perfMetric as FirebasePerformanceTypes.HttpMetric;
+        if (httpMetric) {
+          // Set error response details if available
+          if (error.response) {
+            httpMetric.setHttpResponseCode(error.response.status);
+            httpMetric.setResponseContentType(
+              error.response.headers['content-type'] || ''
+            );
+          }
+
+          // Add error attribute
+          httpMetric.putAttribute('error', 'true');
+          httpMetric.putAttribute(
+            'error_message',
+            error.message || 'Unknown error'
+          );
+
+          // Stop the metric
+          await httpMetric.stop();
+        }
+      } catch (metricError) {
+        console.error('Failed to stop HTTP metric on error:', metricError);
+      }
+
+      return Promise.reject(error);
+    }
+  );
+}
 
 const PRE_LOGIN_API_PATHS = [
   '/iam-svc/v1/auth/authorize',

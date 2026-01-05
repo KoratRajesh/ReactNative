@@ -164,7 +164,6 @@ import { transformFlowProducts } from '@api/v1/products/utils';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { setUserIdentifier } from '@embrace-io/react-native';
 import { constants } from '@foundation';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { getGenieChatroomsCountAndSendAnalytics } from '@hooks/genie/createSingleReadQuery';
@@ -2541,7 +2540,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
-      setUserIdentifier((user?.userId ?? 0).toString());
+      // setUserIdentifier is now handled in AnalyticsManager.registerUserProperties with platform checks
     }
   }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
 

@@ -17,6 +17,7 @@ import WebEngage from 'react-native-webengage';
 // import appsFlyer from 'react-native-appsflyer';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import crashlytics from '@react-native-firebase/crashlytics';
+import PerformanceManager from './PerformanceManager';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -80,10 +81,23 @@ class AnalyticsManager {
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
       });
     }
-    setUserIdentifier(user_id.toString());
+
+    // Android: Use Firebase Performance, iOS: Use Embrace
+    if (Platform.OS === 'android') {
+      // Store user ID for Firebase Performance tracking
+      AnalyticsManager.userId = user_id.toString();
+      // Set user identification in PerformanceManager
+      PerformanceManager.setUserIdentification(
+        user_id.toString(),
+        AnalyticsManager.deviceKey
+      );
+      PerformanceManager.setSessionId(this.sessionId);
+    } else {
+      // iOS: Continue using Embrace
+      setUserIdentifier(user_id.toString());
+    }
+
     this.webEngage.user.login(user_id.toString());
-    // Store user ID for Firebase Performance tracking
-    AnalyticsManager.userId = user_id.toString();
     // Set user ID in Firebase Analytics for correlation with Performance metrics
     analytics()
       .setUserId(user_id.toString())
