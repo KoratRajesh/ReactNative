@@ -29,7 +29,6 @@ import { OldUnderAgeDetails } from '@api/v1/auth/types';
 import FastImage from '@d11/react-native-fast-image';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
@@ -253,93 +252,90 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
 
   const isDisabled = (isLoading && !isPaused) || disabled;
   return (
-    <KeyboardAdjustableFrame>
-      <ScreenFrame screenName="Onboarding">
-        <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={2} />
-          <View style={styles.metaText}>
-            <StyledText variant="h2">{`What's your first name?`}</StyledText>
-          </View>
-          <View style={styles.form}>
-            <View style={styles.name}>
-              <NameField
-                ref={nameFieldRef}
-                onChange={(val) => {
-                  setNameValue(val);
-                }}
-              />
-            </View>
-          </View>
-          <View style={styles.metaText}>
-            <StyledText variant="h2">What’s your gender?</StyledText>
-          </View>
-          <View style={styles.form}>
-            <View style={styles.gender}>
-              <GenderField
-                ref={genderFieldRef}
-                onChangeGender={() => {
-                  setGenderSelected(true);
-                }}
-              />
-            </View>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignSelf: 'center',
-              gap: 8,
-              borderRadius: 12,
-              flexWrap: 'wrap',
-            }}
-          >
-            <Image
-              source={require('@images/Onboarding/hide-icon.webp')}
-              style={{
-                height: 16,
-                width: 16,
-                tintColor: colors.typography.typoSecondary,
+    <ScreenFrame screenName="Onboarding">
+      <View style={[styles.contentWrapper, contentWrapperStyle]}>
+        <ProfileProgressBar progress={2} />
+        <View style={styles.metaText}>
+          <StyledText variant="h2">{`What's your first name?`}</StyledText>
+        </View>
+        <View style={styles.form}>
+          <View style={styles.name}>
+            <NameField
+              ref={nameFieldRef}
+              onChange={(val) => {
+                setNameValue(val);
               }}
             />
-            <StyledText
-              variant="b2-m"
-              style={{
-                color: colors.typography.typoSecondary,
-                flex: 1,
-                flexShrink: 1,
-              }}
-            >
-              Not visible on your profile. We will use your gender only to show
-              you potential matches
-            </StyledText>
           </View>
-          {!isDisabled && (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignSelf: 'center',
-                gap: 8,
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                backgroundColor: colors.common.white,
-                borderRadius: 12,
-                padding: 12,
-                paddingBottom: 0,
-                flexWrap: 'wrap',
+        </View>
+        <View style={styles.metaText}>
+          <StyledText variant="h2">What’s your gender?</StyledText>
+        </View>
+        <View style={styles.form}>
+          <View style={styles.gender}>
+            <GenderField
+              ref={genderFieldRef}
+              onChangeGender={() => {
+                setGenderSelected(true);
               }}
-            >
-              <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
-                <PrimaryButton
-                  isDisabled={isDisabled}
-                  isLoading={!isPaused && isLoading}
-                  label="Continue"
-                  onPress={onProceed}
-                />
-              </View>
-            </View>
-          )}
-          {/* <View style={styles.buttonContainer}>
+            />
+          </View>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignSelf: 'center',
+            gap: 8,
+            borderRadius: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <Image
+            source={require('@images/Onboarding/hide-icon.webp')}
+            style={{
+              height: 16,
+              width: 16,
+              tintColor: colors.typography.typoSecondary,
+            }}
+          />
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.typography.typoSecondary,
+              flex: 1,
+              flexShrink: 1,
+            }}
+          >
+            Not visible on your profile. We will use your gender only to show
+            you potential matches
+          </StyledText>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignSelf: 'center',
+            gap: 8,
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: colors.common.white,
+            borderRadius: 12,
+            padding: 12,
+            paddingBottom: 0,
+            flexWrap: 'wrap',
+          }}
+        >
+          <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+            <PrimaryButton
+              isDisabled={isDisabled}
+              isLoading={!isPaused && isLoading}
+              label="Continue"
+              onPress={onProceed}
+            />
+          </View>
+        </View>
+        {/* <View style={styles.buttonContainer}>
             <TopNavIconButton
               withBackground
               colorScheme="blue"
@@ -359,24 +355,23 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               onPress={onProceed}
             />
           </View> */}
-        </View>
-        <CenterModal ref={confirmationModalRef}>
-          <ConfirmationModal
-            highlightWords={[selectedGender]}
-            subtitle="Make sure this is your correct gender as you can't change this later."
-            title={`Are you ${selectedGender}?`}
-            icon={
-              <FastImage
-                source={require('@assets/images/common/pronouns.webp')}
-                style={styles.modalIconWrap}
-              />
-            }
-            onCancel={onPressCancel}
-            onConfirm={onPressConfirm}
-          />
-        </CenterModal>
-      </ScreenFrame>
-    </KeyboardAdjustableFrame>
+      </View>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          highlightWords={[selectedGender]}
+          subtitle="Make sure this is your correct gender as you can't change this later."
+          title={`Are you ${selectedGender}?`}
+          icon={
+            <FastImage
+              source={require('@assets/images/common/pronouns.webp')}
+              style={styles.modalIconWrap}
+            />
+          }
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
+    </ScreenFrame>
   );
 };
 
