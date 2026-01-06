@@ -7,9 +7,11 @@ import {
   SubscriptionAndroid,
   SubscriptionOfferAndroid,
   SubscriptionPurchase,
+  getAvailablePurchases,
   getSubscriptions,
   purchaseErrorListener,
   purchaseUpdatedListener,
+  ReplacementModesAndroid,
   useIAP,
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -358,6 +360,20 @@ const usePurchaseHandler = (
       }
       const { deviceKey } = await getDeviceKey();
       const subscriptions = await getSubscriptions({ skus: [skuId] });
+      let activePurchaseToken = '';
+      if (Platform.OS === 'android') {
+        try {
+          const availablePurchases = await getAvailablePurchases();
+          const activeSubscription = availablePurchases.find(
+            (p) => p.productId !== skuId && p.purchaseToken
+          );
+          if (activeSubscription) {
+            activePurchaseToken = activeSubscription.purchaseToken!;
+          }
+        } catch (e) {
+          console.log('Error fetching available purchases', e);
+        }
+      }
       if (Platform.OS === 'android') {
         const subscription = subscriptions[0] as SubscriptionAndroid;
         let subscriptionItem: SubscriptionOfferAndroid | undefined;
@@ -380,6 +396,10 @@ const usePurchaseHandler = (
           obfuscatedAccountIdAndroid: deviceKey,
           obfuscatedProfileIdAndroid: userUuid,
           isOfferPersonalized: true,
+          purchaseTokenAndroid: activePurchaseToken || undefined,
+          replacementModeAndroid: activePurchaseToken
+            ? ReplacementModesAndroid.CHARGE_PRORATED_PRICE
+            : undefined,
         });
       } else if (Platform.OS === 'ios') {
         const res = await requestSubscription({
