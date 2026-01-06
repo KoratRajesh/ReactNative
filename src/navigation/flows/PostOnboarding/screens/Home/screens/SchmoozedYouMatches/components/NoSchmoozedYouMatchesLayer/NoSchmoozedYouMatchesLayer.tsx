@@ -1,4 +1,12 @@
-import { PrimaryButton, Show, StyledText } from '@components';
+import {
+  EditIcon,
+  PremiumIcon,
+  PrimaryButton,
+  Show,
+  StyledText,
+  VerifyIcon,
+} from '@components';
+import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
@@ -6,7 +14,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -15,22 +23,30 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { SYFallbackStateProps, SyEmptySectionEnum } from './types';
+import {
+  SYCommonEmptyProps,
+  SYEditProfileNudgeProps,
+  SYFallbackStateProps,
+  SYUpgradeNudgeProps,
+  SYVerifyProfileNudgeProps,
+  SyEmptySectionEnum,
+} from './types';
 
 import FastImage from '@d11/react-native-fast-image';
 import { useToPokeProfiles } from '@hooks/poke';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
 import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import styles from './styles';
 
-/*const disablePressStates = new Set([
+const disablePressStates = new Set([
   'UNDER_REVIEW',
   'UNDER_REVIEW__FACE_NOT_MATCH',
   'UNDER_REVIEW__POSE_NOT_MATCH',
   'VERIFIED',
-]);*/
+]);
 
 const NoSchmoozedYouMatchesLayer = () => {
   const [
@@ -44,6 +60,8 @@ const NoSchmoozedYouMatchesLayer = () => {
     () => pokeProfilesData?.suggestions,
     [pokeProfilesData]
   );
+  const carouselRef = useRef<ICarouselInstance>(null);
+  const [index, setIndex] = useState(0);
   const { data: userData } = useUserDetailsQuery();
   const { data: hasPremium = false } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
@@ -72,6 +90,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   const isConditionsChecked = useRef(false);
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
+  const isFocused = useIsFocused();
   useEffect(() => {
     if (pokeProfiles?.length && !isLoading) {
       setPokeProfilesAvailable(true);
@@ -142,6 +161,36 @@ const NoSchmoozedYouMatchesLayer = () => {
     pokeProfiles?.length,
   ]);
 
+  const imageUrl = useMemo(() => {
+    return userData?.userMedia?.[0]?.photoUrl ?? '';
+  }, [userData?.userMedia]);
+
+  const onPressVerify = (from: 'button' | 'graphic') => {
+    logActionEvent('Verify yourself', { from });
+    const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
+    const verificationState = userData?.verificationState ?? 'NA';
+    const hasVerified = userData?.hasAnySuccessfulProfileVerification;
+    const shouldBlockVerification =
+      (retryVerificationAfterTs > Date.now() &&
+        ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(verificationState)) ||
+      hasVerified ||
+      ['REJECTED__POSE_NOT_MATCH', 'REJECTED__FACE_NOT_MATCH'].includes(
+        verificationState
+      );
+    if (shouldBlockVerification || disablePressStates.has(verificationState)) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          scrollToSection: 'verify',
+        },
+      });
+    } else {
+      navigation.navigate('ProfileVerification', {
+        screen: 'VerificationTodos',
+      });
+    }
+  };
+
   const onPressSwipeMemes = () => {
     logActionEvent('Swipe memes');
     navigation.navigate('Home', { screen: 'MemeSwipe' });
@@ -168,6 +217,99 @@ const NoSchmoozedYouMatchesLayer = () => {
     });
   };
 
+  const onPressEditProfile = useCallback(
+    (from: 'button' | 'graphic') => {
+      logActionEvent('Edit profile', { from });
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, openCompletetionModal: true },
+      });
+    },
+    [navigation]
+  );
+
+  const onPressUpgrade = useCallback(
+    (from: 'button' | 'graphic') => {
+      logActionEvent('Upgrade to premium', { from });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'ALL',
+          isSwipeable: true,
+          source: 'Empty Schmoozed You Tab',
+        },
+      });
+    },
+    [navigation]
+  );
+
+  const onPressShortcut = () => {
+    logActionEvent('Get Shortcut');
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SHORTCUT_PROFILE',
+        isSwipeable: true,
+        source: 'Empty Schmoozed You Tab',
+      },
+    });
+  };
+
+  const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
+    return item === 'upgrade' ? (
+      <UpgradeNudgeView onPressUpgrade={onPressUpgrade} />
+    ) : item === 'edit profile' ? (
+      <EditProfileNudgeView
+        imageUrl={imageUrl}
+        isFemale={isFemale}
+        onPressEditProfile={onPressEditProfile}
+      />
+    ) : item === 'verify yourself' ? (
+      <VerifyProfileNudgeView
+        imageUrl={imageUrl}
+        isFemale={isFemale}
+        onPressVerify={onPressVerify}
+      />
+    ) : item === 'shortcut' ? (
+      <NoShortcutCard onPressShortcut={onPressShortcut} />
+    ) : (
+      <View />
+    );
+  };
+
+  const logEmptyStateEvent = (cta_shown: string) => {
+    if (isFocused) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Empty state opened',
+        properties: {
+          cta_shown,
+        },
+      });
+    }
+  };
+
+  const prevIndexRef = useRef(-1);
+  const onProgressChange = (_, absoluteProgress: number) => {
+    const rawIndex = carouselRef.current?.getCurrentIndex?.();
+    if (rawIndex === undefined || nudgeCards.length === 0) return;
+    const currentIndex = rawIndex % nudgeCards.length;
+    if (
+      absoluteProgress > 0.5 &&
+      currentIndex !== undefined &&
+      currentIndex !== prevIndexRef.current
+    ) {
+      prevIndexRef.current = currentIndex;
+      setIndex(currentIndex);
+
+      if (currentIndex < nudgeCards.length) {
+        const item = nudgeCards[currentIndex];
+        if (item === 'edit profile') logEmptyStateEvent('Edit profile');
+        if (item === 'upgrade') logEmptyStateEvent('Upgrade to premium');
+        if (item === 'verify yourself') logEmptyStateEvent('Verify yourself');
+      }
+    }
+  };
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
       if (!pokeProfilesAvailable) {
@@ -203,24 +345,13 @@ const NoSchmoozedYouMatchesLayer = () => {
             <Animated.View
               style={[
                 styles.cardWrapper,
-                pokeProfilesAvailable &&
-                animatedBottomSheetWrapperHeight &&
-                fallbackViewWrapperHeight
-                  ? {
-                      maxHeight:
-                        fallbackViewWrapperHeight -
-                        animatedBottomSheetWrapperHeight,
-                      alignSelf: 'center',
-                    }
-                  : {},
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
               ]}
             >
-              <FallbackEmptyState
-                isConditionsChecked={isConditionsChecked.current}
-                isFemale={isFemale}
-                pokeProfilesAvailable={pokeProfilesAvailable}
-                onPressSwipeMemes={onPressSwipeMemes}
-              />
+              <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (
               <Animated.View
@@ -322,7 +453,7 @@ const NoProfileYetHeader = () => {
   );
 };
 
-/*const VerifyProfileNudgeView = ({
+const VerifyProfileNudgeView = ({
   isFemale,
   imageUrl,
   onPressVerify,
@@ -471,7 +602,7 @@ const NoShortcutCard = ({
       }
     />
   );
-};*/
+};
 
 const FallbackEmptyState = ({
   isFemale,
@@ -537,7 +668,7 @@ const FallbackEmptyState = ({
   );
 };
 
-/*const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
+const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
   return (
     <View style={styles.emptyCardWrap}>
       {header}
@@ -554,6 +685,6 @@ const FallbackEmptyState = ({
       </View>
     </View>
   );
-};*/
+};
 
 export default NoSchmoozedYouMatchesLayer;
