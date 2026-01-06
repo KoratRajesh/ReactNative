@@ -6,10 +6,18 @@ import styles from './styles';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const MiniInviteCard = () => {
+const MiniInviteCard = ({ friendsCount }: { friendsCount: number }) => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const onPressInviteFriends = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreenFriends,
+      eventName: 'Add friends button',
+      properties: {
+        friends_count: friendsCount,
+      },
+    });
     // appsFlyer.generateInviteLink(
     //   {
     //     brandDomain: appsFlyerOptions.brandDomain,

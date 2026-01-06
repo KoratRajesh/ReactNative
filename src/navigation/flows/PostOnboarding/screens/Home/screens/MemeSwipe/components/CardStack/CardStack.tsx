@@ -107,6 +107,9 @@ const CardStack = ({
             showBlackBgShare,
             showShareTextValue,
             referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+            invitedCount:
+              referralCardData?.progressBarDetails?.invitedCount ?? 0,
+            maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
           },
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -151,6 +154,8 @@ const CardStack = ({
       onPressMemeOfficerCard,
       onLongPress,
       referralCardData?.userVariant,
+      referralCardData?.progressBarDetails?.invitedCount,
+      referralCardData?.progressBarDetails?.maxCount,
     ]
   );
 
