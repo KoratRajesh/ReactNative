@@ -12,8 +12,8 @@ import styles from './styles';
 import { Props } from './types';
 
 import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
-import type { FormFieldRef } from '../../../types';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import type { FormFieldRef } from '../../../types';
 
 const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
   (
@@ -36,16 +36,18 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
     const { data: userDetails } = useUserDetailsQuery();
 
     useEffect(() => {
+      // Only pre-populate gender on initial mount if no gender is currently selected
       if (
         userDetails &&
         userDetails.firstName &&
         userDetails.firstName.length > 0 &&
-        userDetails.gender
+        userDetails.gender &&
+        !selectedGender // Only set if user hasn't made a selection yet
       ) {
         onChangeGender(userDetails.gender);
         setSelectedGender(userDetails.gender);
       }
-    }, [onChangeGender, userDetails]);
+    }, [onChangeGender, userDetails, selectedGender]);
 
     useImperativeHandle(
       ref,

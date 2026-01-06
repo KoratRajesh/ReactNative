@@ -1,13 +1,13 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
-import { colors, dimensions } from '@foundation';
 
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { styles } from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { styles } from './styles';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -55,8 +55,11 @@ const ProfessionWrapper = ({
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
-          <StyledText variant="h3">📖 What are you doing currently?</StyledText>
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          <StyledText variant="h3">What are you doing currently?</StyledText>
+          <StyledText
+            style={{ color: colors.typography.typoSecondary }}
+            variant="b2-m"
+          >
             Help potential matches know more about you
           </StyledText>
         </View>
@@ -66,7 +69,7 @@ const ProfessionWrapper = ({
           selectedProfession={selectedProfession}
           setName={nameSetter}
         />
-        <Show when={!!selectedProfession}>
+        <Show when>
           <View
             style={[
               styles.buttonWrapper,

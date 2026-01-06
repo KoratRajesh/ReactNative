@@ -63,15 +63,12 @@ const styles = StyleSheet.create({
   checkOutTipsWrap: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii.sm,
-    bottom: dimensions[29],
+    borderRadius: borderRadii.md,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'space-between',
-    left: dimensions[5],
-    padding: dimensions[3],
-    position: 'absolute',
-    right: dimensions[5],
+    marginHorizontal: dimensions[4],
+    padding: dimensions[5],
   },
   contentWrapper: {
     flex: 1,

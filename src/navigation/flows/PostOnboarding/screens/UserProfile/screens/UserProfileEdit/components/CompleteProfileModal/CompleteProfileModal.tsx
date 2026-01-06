@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
+import { VerificationState } from '@api/v2/users/profiles/types';
 import {
   ArrowIcon,
   BotIcon,
@@ -13,18 +14,17 @@ import {
   Show,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import { useMemo } from 'react';
 import styles from './styles';
 import {
   HeaderProps,
   ProfileCompletionInfo,
   ProfileCompletionInfoKey,
 } from './types';
-import { useMemo } from 'react';
-import { VerificationState } from '@api/v2/users/profiles/types';
-import FastImage from '@d11/react-native-fast-image';
-import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
 const assetMapping = {
   'Upload photos': require('@assets/images/common/gallery.webp'),

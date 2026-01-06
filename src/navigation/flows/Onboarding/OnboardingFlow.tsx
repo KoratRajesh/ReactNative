@@ -1,15 +1,26 @@
 import * as Haptics from 'expo-haptics';
 
+import { CenterModal, CenterModalRef } from '@components';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Modal } from 'react-native';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
   AgeFormScreen,
   AppIntroVideoScreen,
-  ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
-  GenderFormScreen,
   IncognitoScreen,
   IntroVibeCheckScreen,
   LocationBlockerScreen,
@@ -23,7 +34,6 @@ import {
   NameGenderFormScreen,
   NewCityLocationScreen,
   NotificationPermissionScreen,
-  OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
   PhotoUploadScreen,
@@ -32,31 +42,17 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozeIntroScreen,
   SchmoozerScreen,
-  WatchlistPreferencesScreen,
 } from './screens';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { AppState, Linking, Modal } from 'react-native';
-import { CenterModal, CenterModalRef } from '@components';
-import {
-  CommonActions,
-  EventArg,
-  useNavigation,
-} from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
-import { NoInternetModal, StepOnboardModal } from './components';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
-import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
-import { FinishOnboardingProvider } from './providers';
 import NetInfo from '@react-native-community/netinfo';
-import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import navigatorOptions from '../navigatorOptions';
-import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
+import { progressMap } from './hooks/progressMap';
+import { FinishOnboardingProvider } from './providers';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -239,7 +235,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName="OnboardingInit"
+            initialRouteName="NameGenderForm"
             screenOptions={navigatorOptions}
             screenListeners={{
               state: navEventStateListener,
@@ -253,10 +249,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               component={NewCityLocationScreen}
               name="NewCityLocation"
             />
-            <OnboardingFlowStack.Screen
+            {/* <OnboardingFlowStack.Screen
               component={OnboardingInitScreen}
               name="OnboardingInit"
-            />
+            /> */}
             <OnboardingFlowStack.Screen
               component={CameraCaptureScreen}
               name="CameraCapture"
@@ -298,15 +294,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               name="Schmoozer"
             />
 
-            <OnboardingFlowStack.Screen
+            {/* <OnboardingFlowStack.Screen
               component={WatchlistPreferencesScreen}
               name="WatchlistPreferences"
-            />
+            /> */}
 
-            <OnboardingFlowStack.Screen
+            {/* <OnboardingFlowStack.Screen
               component={ArtistPreferencesScreen}
               name="ArtistPreferences"
-            />
+            /> */}
 
             <OnboardingFlowStack.Screen
               component={MatchPreferencesInitScreen}
@@ -347,10 +343,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               component={RejectedPhotoUploadScreen}
               name="RejectedPhotoUpload"
             />
-            <OnboardingFlowStack.Screen
+            {/* <OnboardingFlowStack.Screen
               component={GenderFormScreen}
               name="GenderForm"
-            />
+            /> */}
             <OnboardingFlowStack.Screen
               component={MediaPicker}
               name="MediaPicker"
@@ -393,6 +389,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
             <OnboardingFlowStack.Screen
               component={NotificationPermissionScreen}
+              initialParams={{ showProgress: true }}
               name="NotificationPermission"
               options={{
                 gestureEnabled: false,

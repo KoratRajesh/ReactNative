@@ -1,14 +1,14 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import type { Props } from './types';
-import { MemeLanguageWrapper } from '@navigation/flows/Common';
 import { useInitDataMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MemeLanguageWrapper } from '@navigation/flows/Common';
 import { useCallback } from 'react';
+import type { Props } from './types';
 
 const MemeLanguageScreen = ({ navigation }: Props) => {
   const { mutate: initData } = useInitDataMutation();
   const navigateToPremissionsScreen = useCallback(() => {
     initData({ memeVibeModalShown: true });
-    navigation.navigate('Permissions');
+    navigation.navigate('OnboardingLocation');
   }, [initData, navigation]);
 
   const onMutateSuccess = () => {
