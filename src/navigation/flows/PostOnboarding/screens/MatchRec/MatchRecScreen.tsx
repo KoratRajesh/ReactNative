@@ -329,7 +329,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
-  const { data: availableItems } = useFetchAvailableItems();
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
@@ -2069,11 +2068,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
         properties: {
-          current_location: userDetails?.city,
-          current_match_location: userDetails?.matchCity,
-          used_travel_pass:
-            availableItems?.itemsExpireAt?.travelPass &&
-            availableItems?.itemsExpireAt?.travelPass > 0,
+          current_location: matchProfileData?.matchDetails?.locationText,
+          current_match_location: matchProfileData?.otherUserProfile?.matchCity,
+          used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -2085,12 +2082,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
     },
     [
-      initData?.isAiComplimentEnabled,
-      userDetails?.city,
-      userDetails?.gender,
-      userDetails?.matchCity,
+      matchProfileData?.matchDetails?.locationText,
+      matchProfileData?.matchDetails?.isUsingTravelPass,
+      matchProfileData?.otherUserProfile?.matchCity,
       userType,
-      availableItems?.itemsExpireAt?.travelPass,
+      userDetails?.gender,
+      initData?.isAiComplimentEnabled,
     ]
   );
 

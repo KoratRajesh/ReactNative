@@ -1,4 +1,4 @@
-import { MatchRaw, SyMiniViewRaw } from '../../v3/matches/types';
+import { SyMiniViewRaw } from '../../v3/matches/types';
 
 import { CamelCasedPropertiesDeep } from 'type-fest';
 

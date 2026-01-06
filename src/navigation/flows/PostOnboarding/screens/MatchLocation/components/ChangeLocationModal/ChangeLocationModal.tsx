@@ -76,8 +76,8 @@ const ChangeLocationModal = ({ onClose }: Props) => {
                 EventEnum.ChangeMatchLocationBS,
                 'Select CTA',
                 {
-                  options: matchCities,
-                  selected_option: item,
+                  options: matchCities?.map((_city) => _city?.label),
+                  selected_option: item?.label,
                   serch_query: searchTerm,
                 }
               );
@@ -118,8 +118,8 @@ const ChangeLocationModal = ({ onClose }: Props) => {
               EventEnum.ChangeMatchLocationBS,
               'Select CTA',
               {
-                options: matchCities,
-                selected_option: item,
+                options: matchCities?.map((_city) => _city?.label),
+                selected_option: item?.label,
                 serch_query: searchTerm,
               }
             );
@@ -195,8 +195,10 @@ const ChangeLocationModal = ({ onClose }: Props) => {
                         EventEnum.ChangeMatchLocationBS,
                         'Quick action button',
                         {
-                          options: nearbyRegions,
-                          selected_option: region,
+                          options: nearbyRegions?.nearestRegions?.map(
+                            (_region) => _region?.matchCity
+                          ),
+                          selected_option: region?.matchCity,
                         }
                       );
 

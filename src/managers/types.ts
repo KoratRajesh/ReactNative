@@ -391,6 +391,7 @@ export enum EventEnum {
   MatchLocationConfirmationModal = 'Match Location Confirmation Modal',
 
   CurrentMatchLocationModal = 'Current Match Location Modal',
+
   SameMatchLocationModal = 'Same Match Location Modal',
   TravelPassExpirationPopup = 'Travel Pass Expiration Popup',
   ReligiousBeliefsBS = 'Religious Beliefs BS',

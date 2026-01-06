@@ -1403,6 +1403,8 @@ const PostOnboardingFlow = () => {
             'Appeared'
           );
         } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
+          await refetch();
+          await new Promise((resolve) => setTimeout(resolve, 1000));
           logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
           // Check ref for synchronous state check
           if (showCurrentLocationModalRef.current) {

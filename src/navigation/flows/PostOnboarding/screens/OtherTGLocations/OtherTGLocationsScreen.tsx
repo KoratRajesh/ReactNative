@@ -31,6 +31,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
       EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
         message: 'Your current match location is ',
         matchCity: data?.matchCity,
+        source: 'see profiles',
       });
     },
   });
@@ -64,8 +65,8 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const onPressSeeProfiles = useCallback(async () => {
     AnalyticsManager.logEvent({
-      eventName: 'Get me in',
-      eventType: EventEnum.LocationOtherCityScreen,
+      eventName: 'See Profiles',
+      eventType: EventEnum.MatchLocationIntroScreen,
     });
     const { latitude, longitude } = await LocationManager.getCoordinates();
     if (isHaveTravelPass) {
@@ -79,6 +80,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
       EventRegister.emit('SHOW_MATCH_LOACATION_CHANGED', {
         message: 'Your current match location is ',
         matchCity: data?.matchCity,
+        source: 'see profiles',
       });
     }
     navigation.popToTop();
