@@ -349,8 +349,13 @@ const NoSchmoozedYouMatchesLayer = () => {
                   width: '100%',
                   paddingHorizontal: dimensions[3],
                 },
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
               ]}
             >
+              <NoProfileYetHeader />
               <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (

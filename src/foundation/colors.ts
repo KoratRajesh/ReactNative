@@ -55,6 +55,7 @@ const colors = {
     typoWhite: '#FFFFFF',
     blueDivText: '#4080AA',
     greyText: '#82A6BE',
+    typoSecondary: '#95A4B2',
   },
   divider: {
     dividerWhiteDiv: '#E1EDF4',

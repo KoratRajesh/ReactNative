@@ -697,6 +697,8 @@ const DropoffOffersScreen = ({ navigation, route }: Props) => {
         return `You bought ${labelCount} Shortcut profiles`;
       case 'BOOST_PROFILE':
         return `You bought ${labelCount} Profile Boost`;
+      case 'UNDO_SNOOZE':
+        return `You bought ${labelCount} Undo Snoozes`;
       default:
         return `You bought ${labelCount} ${label}`;
     }

@@ -174,7 +174,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       }
     >
       <>
-        <MiniInviteCard />
+        <MiniInviteCard friendsCount={chatrooms.length} />
         <View style={styles.wrapper}>
           <StyledText style={styles.heading} variant="b2-b">
             Conversations

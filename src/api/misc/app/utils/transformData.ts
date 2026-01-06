@@ -16,6 +16,7 @@ const transformInitData = (rawData: Init_Raw) => {
       remainingMatchFeedbackCount:
         rawData.match_feedback_config?.remaining_match_feedback_count ?? 0,
     },
+    showGooglePlayPaymentModal: rawData.show_google_play_payment_modal ?? false,
     syFullViewNudgeToSchmoozeThreshold:
       rawData.sy_full_view_nudge_to_schmooze_threshold ?? 0,
     schmoozedYouConfig: {
@@ -415,6 +416,8 @@ const transformInitData = (rawData: Init_Raw) => {
         tooltipShown:
           rawData.user_app_config?.bookmarkIntro?.tooltipShown ?? false,
       },
+      hideReferEarnInShareMeme:
+        rawData.user_app_config.hideReferEarnInShareMeme ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

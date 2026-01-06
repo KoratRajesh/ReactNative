@@ -1,20 +1,34 @@
-import { colors } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const screenWidth = Dimensions.get('window').width;
 
 const styles = StyleSheet.create({
-  topWrapper: {
+  icon1: {
+    height: 60,
+    width: 64,
+  },
+  icon2: {
+    height: 60,
+    width: 55,
+  },
+  infoText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  textWrapper: {
     alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
+    gap: dimensions[2],
   },
   wrapper: {
-    backgroundColor: colors.common.white,
-    borderColor: colors.monoVariants.chillGrey_1,
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: 16,
     borderWidth: 1.2,
-    gap: 8,
-    padding: 16,
-    width: '100%',
+    gap: 16,
+    padding: 12,
+    width: screenWidth - dimensions[5],
   },
 });
 

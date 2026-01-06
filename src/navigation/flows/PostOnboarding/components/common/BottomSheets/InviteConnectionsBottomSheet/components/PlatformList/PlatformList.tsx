@@ -29,7 +29,7 @@ import { checkIsAppInstalled } from '@utils';
 import { nonLoggedInFacebookEvent } from '@api';
 import { saveToLibraryAsync } from 'expo-media-library';
 
-const SharePlatformList = ({ onTapPlatform }: Props) => {
+const SharePlatformList = ({ onTapPlatform, source }: Props) => {
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
@@ -43,6 +43,7 @@ const SharePlatformList = ({ onTapPlatform }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
 
   const { data } = useUserDetailsQuery();
+  const { data: referralCardData } = useFetchReferralCard();
 
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
     list: PlatformList;
@@ -172,6 +173,8 @@ const SharePlatformList = ({ onTapPlatform }: Props) => {
           eventName: 'Social Platform clicked',
           properties: {
             platform: item.name,
+            referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+            source,
           },
         });
         if (onTapPlatform) onTapPlatform();
@@ -298,6 +301,8 @@ const SharePlatformList = ({ onTapPlatform }: Props) => {
       initMutate,
       message,
       onTapPlatform,
+      referralCardData?.userVariant,
+      source,
     ]
   );
   return (

@@ -6,10 +6,10 @@ import {
 } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { getPendingMatches, getWidget } from '@api';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { MemeSwipeCountManager } from '@managers';
-import { getPendingMatches } from '@api';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 
@@ -52,10 +52,11 @@ const usePendingMatches = <T = QueryData>({
           oldMatchRecTimestamp &&
           Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4
         ) {
+          const widget = await getWidget();
           return {
             showTravelPassCard: false,
             matchEquation: [0, 0],
-            matchWidget: null,
+            matchWidget: widget ?? null,
             schmoozedYouList: [],
             pendingMatchList: JSON.parse(oldPendingMatchList),
           };
@@ -65,10 +66,11 @@ const usePendingMatches = <T = QueryData>({
         }
       }
       if (MemeSwipeCountManager.swipeCount <= 0) {
+        const widget = await getWidget();
         return {
           showTravelPassCard: false,
           matchEquation: [0, 0],
-          matchWidget: null,
+          matchWidget: widget ?? null,
           schmoozedYouList: [],
           pendingMatchList: [],
         };

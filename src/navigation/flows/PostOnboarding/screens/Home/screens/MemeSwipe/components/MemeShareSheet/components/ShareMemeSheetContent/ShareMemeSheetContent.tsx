@@ -1,31 +1,64 @@
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
-import { StyledText } from '@components';
+import { CrossIcon, Show, StyledText } from '@components';
 import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 
 import styles from './styles';
 import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
-import { useEffect } from 'react';
-import { AnalyticsManager } from '@managers';
-import { dimensions } from '@foundation';
+import { useEffect, useState } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { colors, dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
-import { useAuth, useShareShortcodeMutation } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useFetchReferralCard,
+  useInitDataMutation,
+  useShareShortcodeMutation,
+} from '@hooks';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { ReferEarnView } from '@navigation/flows/PostOnboarding/components/common/ReferralCard/components';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
   onSubmit,
   onSearchOpen,
+  onTapReferEarn,
 }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
+  const { data: initData } = useFetchInitData();
+  const hideReferCard =
+    initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
+  const [showReferCardCard, setShowReferCardCard] = useState(!hideReferCard);
+  const { mutate: initMutate } = useInitDataMutation();
+
+  const { data: referralCardData } = useFetchReferralCard();
+  const onTapCloseReferWidget = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShareBottomSheet,
+      eventName: 'Invite friends Dismiss',
+      properties: {
+        invited_count: referralCardData?.progressBarDetails?.invitedCount ?? 0,
+        max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+        referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+        referral_reward_eligible: referralCardData?.isEligible ?? false,
+      },
+    });
+
+    setShowReferCardCard(false);
+    initMutate({
+      hideReferEarnInShareMeme: true,
+    });
+  };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
@@ -82,6 +115,19 @@ const ShareMemeSheetContent = ({
           onPlatformPress={onSubmit}
         />
       </View>
+      <Show when={showReferCardCard}>
+        <View style={styles.refferCardWrapper}>
+          <Pressable onPress={onTapReferEarn}>
+            <ReferEarnView />
+          </Pressable>
+          <Pressable
+            style={styles.closeIconWrapper}
+            onPress={onTapCloseReferWidget}
+          >
+            <CrossIcon color={colors.common.white} size={12} strokeWidth={2} />
+          </Pressable>
+        </View>
+      </Show>
       <PeopleSectionGroup
         data={data}
         onContactsOpen={onContactsOpen}

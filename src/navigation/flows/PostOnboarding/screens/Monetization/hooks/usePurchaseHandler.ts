@@ -1,5 +1,5 @@
+import { Alert, EmitterSubscription, Platform } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
   ProductPurchase,
@@ -14,6 +14,7 @@ import {
 } from 'react-native-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  useFetchInitData,
   useFetchSingleFlowProducts,
   useFinishTransactionMutation,
   useUserDetailsQuery,
@@ -42,6 +43,9 @@ const usePurchaseHandler = (
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch: refetchProducts } = useFetchSingleFlowProducts({
     flowName: ProductFlow.PurchaseFlow,
+  });
+  const { data: config } = useFetchInitData({
+    select: (data) => data.showGooglePlayPaymentModal,
   });
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
   const transactionIdRef = useRef<string>();
@@ -298,6 +302,15 @@ const usePurchaseHandler = (
   }, [flow, handlePayment, handlePaymentError]);
 
   const initiatePurchase = async (skuId: string) => {
+    if (Platform.OS === 'android' && config) {
+      Alert.alert(
+        'Caution!',
+        'UPI has high failure rate. Please try other payment methods',
+        [{ text: '' }]
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     const { deviceKey } = await getDeviceKey();
     if (Platform.OS === 'android') {
@@ -334,6 +347,15 @@ const usePurchaseHandler = (
     iosOfferDetails?: OfferSignature
   ) => {
     try {
+      if (Platform.OS === 'android' && config) {
+        Alert.alert(
+          'Caution!',
+          'UPI has high failure rate. Please try other payment methods.',
+
+          [{ text: '' }]
+        );
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
       const { deviceKey } = await getDeviceKey();
       const subscriptions = await getSubscriptions({ skus: [skuId] });
       if (Platform.OS === 'android') {

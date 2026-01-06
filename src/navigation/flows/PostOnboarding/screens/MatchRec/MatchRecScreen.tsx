@@ -17,12 +17,14 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  CenterModalRef,
+  ClockIcon,
+  CrossIcon,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
+  UndoIcon,
 } from '@components';
 import type {
   Gender,
@@ -38,6 +40,7 @@ import {
   LocalIntervention,
   PendingMatchQueryData,
   ShortcutProfilesQueryData,
+  TimeTrackerQueryData,
   useAiProfileFeatureStatus,
   useBlockUserMutation,
   useFetchAvailableItems,
@@ -51,6 +54,7 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useSendPoke,
+  useUndoProfileQuery,
   useUserDetailsQuery,
   useViewProfileMutation,
   useWidgetEventsMutation,
@@ -58,6 +62,7 @@ import {
 import type { MatchWidget, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
+  JSX,
   Suspense,
   lazy,
   useCallback,
@@ -71,16 +76,17 @@ import ReportProfileSheets, {
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { isMatchRecNudgeShown, setMatchRecNudgeShown } from './types';
 
 import { AiComplimentNudgeSheet } from '../../components/profile/PendingMatchCard/components';
+import DismissPokeModal from '../Home/screens/SchmoozedYouMatches/components/PokeSection/DismissPokeModal/DismissPokeModal';
 import { EVENT_NAME } from '@api/utils';
 import FastImage from '@d11/react-native-fast-image';
-import GenericCenterModal from '@components/oasis/Modal/GenericModal/GenericCenterModal';
 import { MatchProfile } from '@api/v3/matches/types';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import PokeTimerInfo from '../Home/screens/SchmoozedYouMatches/components/PokeSection/PokeTimerInfo/PokeTimerInfo';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { QueryKeyGenerator } from '@utils';
 import { SessionLevelInfo } from '../UserProfile/screens/UserProfileOverview/types';
@@ -88,7 +94,9 @@ import { ShortcutNudgeModal } from './components';
 import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import Toast from 'react-native-toast-message';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { getPronoun } from '@utils/utility';
 import remoteConfig from '@react-native-firebase/remote-config';
@@ -163,6 +171,13 @@ const IncreaseYourChanceModal = lazy(() =>
   }))
 );
 
+const COLOR = '#093B5D';
+const UndoYourSnoozeModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
+
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
@@ -171,10 +186,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       schmoozedYouRef.current?.present();
     },
   });
-  const noPokeConfirmationRef = useRef<CenterModalRef>(null);
+
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
-
+  const [isDismissPokeModalOpen, setIsDismissPokeModalOpen] = useState(false);
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
@@ -189,7 +204,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: userDetails } = useUserDetailsQuery({});
   const { addIntervention } = useInterventionQueue();
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const [totalTime, setTotalTime] = useState(0);
+  const { top } = useSafeAreaInsets();
 
+  useFocusEffect(
+    useCallback(() => {
+      const prevData =
+        primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
+      const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+      const prevTime = prevDataObj.totalTime;
+      setTotalTime(prevTime ?? 0);
+    }, [setTotalTime])
+  );
   const { data } = usePendingMatches({
     select: (data) => ({
       matchList:
@@ -225,6 +251,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
   const shortcutProfile = route.params.userProfile;
   const profileId = route.params.exhaustionProfileId;
+  const undoProfile = route.params.undoProfile;
 
   const matchProfileData = useMemo(() => {
     if (matchList.length > 0) {
@@ -236,6 +263,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (
       shortcutProfile === undefined &&
+      undoProfile === undefined &&
       profileId === undefined &&
       matchList.length > 0 &&
       route.params.type === 'pending'
@@ -246,7 +274,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       );
       primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
     }
-  }, [matchList, profileId, route.params.type, shortcutProfile]);
+  }, [matchList, profileId, route.params.type, shortcutProfile, undoProfile]);
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
@@ -258,6 +286,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const pengingMatchRef = useRef<PendingMatchRef>(null);
   const complimentNudgeRef = useRef<BottomModalRef>(null);
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -329,9 +361,36 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsGet2xModalVisible(false);
   }, []);
 
-  const onTapClose = useCallback(() => {
+  const undoFrom = route.params.undoFrom;
+  const onTapHeaderClose = useCallback(() => {
+    allowBackActionRef.current = true;
     navigation.goBack();
   }, [navigation]);
+
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const undoInfo = useUndoProfileQuery({});
+  const latestUndoProfile = undoInfo?.shortcut;
+  const undoVariant = undoInfo?.userVariant;
+
+  const onTapClose = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Close Button',
+      properties: {
+        is_snoozed_profile: !!undoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: undoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
+        screen: 'MatchRec Screen',
+        undo_ab_exp_variant: undoVariant,
+      },
+    });
+    allowBackActionRef.current = true;
+    navigation.goBack();
+  }, [latestUndoProfile, navigation, totalUndosLeft, undoProfile, undoVariant]);
 
   const common2xProfileEventProperties = useMemo(() => {
     const profileData =
@@ -475,7 +534,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [localMatchData, route.params.type]);
 
   const { mutate } = useReactToMatchMutation({
-    onSuccess: () => {
+    onError: () => {
+      onSetUndoProfile();
+    },
+    onSuccess: (data) => {
+      const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
       if (canShowMemeSwipeEditProfile()) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
@@ -508,6 +571,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             showIntervention: true,
           },
         } as LocalIntervention);
+      }
+      if (undoProfile) {
+        setTimeout(() => {
+          Toast.show({
+            topOffset: top * 2,
+            type: 'infoToast',
+            props: {
+              text1: `${undoLeft} Undo snooze left`,
+              bgColor: colors.common.black,
+              text1Color: colors.common.white,
+              text1Style: {
+                fontSize: 10,
+              },
+            },
+          });
+        }, 1000);
       }
     },
   });
@@ -804,6 +883,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      onSetUndoProfile();
       Keyboard.dismiss();
       reportProfileRef.current?.dismissAll();
       const matchId = localMatchData?.otherUserProfile.userId;
@@ -867,11 +947,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       from_shortcut: shortcutProfile !== undefined,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
+      //ADD UNDO INFO
       ...(shortcutProfile !== undefined && {
         screen_ab_exp_variant: shortcutUserVarient,
         screen_ab_exp_name: 'shortcut_quick_action_variant',
         screen_ab_platform: 'Firebase',
       }),
+      is_snoozed_profile: !!undoProfile,
+      undo_balance: totalUndosLeft,
+      undo_button_state: undoProfile
+        ? 'NA'
+        : latestUndoProfile
+        ? 'enabled'
+        : 'disabled',
+      undo_ab_exp_variant: undoVariant,
     };
   }, [
     complimentCount,
@@ -880,6 +969,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     shortcutProfile,
     shortcutUserVarient,
     superLikeCount,
+    totalUndosLeft,
+    latestUndoProfile,
+    undoProfile,
+    undoVariant,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -1048,6 +1141,23 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     closeShortcutModal();
   }, [logEvent]);
 
+  const onSetUndoProfile = useCallback(
+    (action?: MatchReaction) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.UndoSnoozeProfiles(),
+        (oldData: UndoProfileQueryData | undefined) => {
+          const profile = action === 'snooze' ? localMatchData : undefined;
+          if (shortcutProfile || undoFrom === 'shortcut') {
+            return { ...oldData, shortcut: profile };
+          } else {
+            return { ...oldData, pendingMatch: profile };
+          }
+        }
+      );
+    },
+    [localMatchData, queryClient, shortcutProfile, undoFrom]
+  );
+
   const onPressSendCompliment = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
       action: 'Compliment',
@@ -1113,6 +1223,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const todayDate = new Date().toISOString().split('T')[0];
 
   const showIncreaseYourChance = useMemo(() => {
+    if (undoProfile) return false;
     const raw = primitiveStorage.getString(
       MetaInfoStorageKeys.MatchIncreaseChanceMeta
     );
@@ -1142,7 +1253,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       effectiveWeeklyCount < 2 &&
       eligibleForContent
     );
-  }, [todayDate, superLikeCount, complimentCount]);
+  }, [undoProfile, superLikeCount, complimentCount, todayDate]);
 
   const saveIncreaseChanceMeta = () => {
     const now = new Date();
@@ -1170,7 +1281,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const openIcreaseChanceModal = useCallback(() => {
+  const openUndoPurchase = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'UNDO_SNOOZE',
+        isSwipeable: false,
+        source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+      },
+    });
+  }, [navigation, undoFrom]);
+
+  const openIncreaseChanceModal = useCallback(() => {
     if (showIncreaseYourChance) {
       shownIncreaseYourChanceModal.current = true;
       setIncreaseYourChanceModal(true);
@@ -1193,13 +1315,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           return;
         }
       }
+      if (undoProfile && totalUndosLeft < 1) {
+        openUndoPurchase();
+        return;
+      }
       if (!config) return;
       if (
         type === 'schmooze' &&
         showIncreaseYourChance &&
         !shownIncreaseYourChanceModal.current
       ) {
-        openIcreaseChanceModal();
+        openIncreaseChanceModal();
         return;
       }
       checkShortcutNudgeLogic(type);
@@ -1227,6 +1353,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
         shortcutProfile === undefined &&
+        undoProfile === undefined &&
         type === 'schmooze' &&
         !shownIncreaseYourChanceModal.current
       ) {
@@ -1330,6 +1457,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         } else if (type === 'superlike') {
           callSupervibeEvent();
         }
+        onSetUndoProfile(type);
         mutate({
           matchId: localMatchData?.otherUserProfile?.userId ?? -1,
           isVerified:
@@ -1338,7 +1466,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             matchReaction: type,
             screenType:
               route.params.type === 'pending'
-                ? shortcutProfile
+                ? shortcutProfile || undoFrom === 'shortcut'
                   ? 'SHORTCUT'
                   : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
@@ -1348,6 +1476,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 ? { boostNudgeFlag: true }
                 : undefined,
             status: type,
+            extendedFeature: undoProfile ? 1 : undefined,
             userActions: { isSuperliked: type === 'superlike' },
             nudge_to_verify_meta: shouldNudgeToVerify
               ? {
@@ -1374,6 +1503,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      undoFrom,
+      totalUndosLeft,
+      openUndoPurchase,
+      undoProfile,
+      onSetUndoProfile,
       show2XBlocker,
       config,
       checkShortcutNudgeLogic,
@@ -1403,7 +1537,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       callSupervibeEvent,
       openSchmoozedYouWithAIProfilModal,
       showIncreaseYourChance,
-      openIcreaseChanceModal,
+      openIncreaseChanceModal,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -1414,6 +1548,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!config) return;
       if (localMatchData) {
         setTimeout(() => {
+          if (undoProfile && totalUndosLeft < 1) {
+            navigation.navigate('Monetization', {
+              screen: 'Pricing',
+              params: {
+                groupType: 'UNDO_SNOOZE',
+                isSwipeable: false,
+                source:
+                  undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+              },
+            });
+            return;
+          }
           navigation.navigate('Compliment', {
             startTime: Math.max(
               screenStartTimeRef.current - totalBackgroundTime,
@@ -1425,15 +1571,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            undoProfile: undoProfile,
             fromAICompliment: false,
             sourceName,
+            undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
           });
         }, 100);
       }
     },
     [
+      undoFrom,
+      undoProfile,
       config,
       localMatchData,
+      totalUndosLeft,
       navigation,
       nudgePrompted,
       profileId,
@@ -1480,12 +1631,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         nudgePrompted,
         profileID: profileId,
         userProfile: shortcutProfile,
+        undoProfile: undoProfile,
         fromAICompliment: false,
         sourceName:
           shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+        undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
       });
     }
   }, [
+    undoFrom,
+    undoProfile,
     navigation,
     nudgePrompted,
     profileId,
@@ -1743,9 +1898,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       nudgePrompted,
       profileID: profileId,
       userProfile: shortcutProfile,
+      undoProfile: undoProfile,
       fromAICompliment: true,
       sourceName:
         shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+      undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
     });
   };
 
@@ -1784,6 +1941,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
     setTimeout(() => {
+      if (undoProfile && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+          },
+        });
+        return;
+      }
       if (complimentCount > 0) {
         navigation.navigate('Compliment', {
           flow: 'normal',
@@ -1796,16 +1964,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ),
           profileID: profileId,
           userProfile: shortcutProfile,
+          undoProfile: undoProfile,
           onClose: onCloseComplimentScreen,
           fromAICompliment: false,
           sourceName:
             shortcutProfile !== undefined ? 'Shortcut Profile' : 'U1 Profile',
+          undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
   }, [
+    totalUndosLeft,
+    undoFrom,
+    undoProfile,
     complimentCount,
     localComplimentMeta?.complimentSection,
     navigation,
@@ -2009,8 +2182,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             nudgePrompted,
             profileID: profileId,
             userProfile: shortcutProfile,
+            undoProfile: undoProfile,
             fromAICompliment: true,
             sourceName: 'Shortcut Profile',
+            undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
           });
         }, 100);
       } else if (quickAction === 'schmooze') {
@@ -2024,6 +2199,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [
+    undoFrom,
+    undoProfile,
     localMatchData,
     markNudgeShown,
     navigation,
@@ -2048,7 +2225,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [localMatchData, queryClient]);
 
   useEffect(() => {
-    if (pokeProfile) {
+    if (undoProfile) {
+      setLocalMatchData(undoProfile);
+    } else if (pokeProfile) {
       setLocalMatchData(pokeProfile);
       setAction('poke');
     } else if (profileId && twoXMemeProfile) {
@@ -2061,6 +2240,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       isNormalMatchRecRef.current = true;
     }
   }, [
+    undoProfile,
     matchProfileData,
     profileId,
     pokeProfile,
@@ -2082,7 +2262,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           flow_name:
             route.params.type === 'pending'
               ? pokeProfile
-                ? 'POKE_FULL_VIEW'
+                ? 'POKE_SUGGESTION_FULL_VIEW'
                 : shortcutProfile
                 ? 'SHORTCUT_FULL_VIEW'
                 : 'MATCH_REC_VIEW'
@@ -2143,8 +2323,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   ]);
 
   const showCloseButton = useMemo(
-    () => shortcutProfile !== undefined || !!profileId || !!pokeProfile,
-    [profileId, shortcutProfile, pokeProfile]
+    () =>
+      shortcutProfile !== undefined ||
+      !!profileId ||
+      !!pokeProfile ||
+      !!undoProfile,
+    [profileId, shortcutProfile, pokeProfile, undoProfile]
   );
 
   const onPokePress = useCallback(() => {
@@ -2166,7 +2350,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const dismissNoPokeConfirmationModal = useCallback(
     (confirm: 'confirm' | 'cancel') => {
-      noPokeConfirmationRef.current?.dismiss();
+      setIsDismissPokeModalOpen(false);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Donot Poke Confirmation',
@@ -2178,12 +2362,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     []
   );
   const openNoPokeConfirmationModal = useCallback(() => {
-    noPokeConfirmationRef.current?.present();
+    setIsDismissPokeModalOpen(true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchesTab,
       eventName: 'Do not Poke',
+      properties: {
+        expiration_time:
+          pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+      },
     });
-  }, []);
+  }, [pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds]);
 
   const removeFromPokeList = useCallback(() => {
     dismissNoPokeConfirmationModal('confirm');
@@ -2199,15 +2387,89 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigateToShortcutNextProfile,
     sendPokeMutation,
   ]);
+
+  const pokeTimerBottomSheetRef = useRef<BottomSheetRef>(null);
+  const onTapTimer = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Expiration time tooltip clicked',
+      properties: {
+        expiration_time:
+          pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+      },
+    });
+    pokeTimerBottomSheetRef.current?.present();
+  }, [pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds]);
+
+  const onTapUndo = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Undo Button',
+      properties: {
+        is_snoozed_profile: !!undoProfile,
+        undo_balance: totalUndosLeft,
+        undo_button_state: undoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
+        undo_ab_exp_variant: undoVariant,
+        screen: 'MatchRec Screen',
+      },
+    });
+    if (latestUndoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        openUndoPurchase();
+        return;
+      }
+      navigation.replace('MatchSuggestion', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        undoProfile: latestUndoProfile,
+        undoFrom: undoFrom ?? shortcutProfile ? 'shortcut' : undefined,
+        animation: 'slide_from_left',
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  }, [
+    shortcutProfile,
+    undoFrom,
+    undoProfile,
+    latestUndoProfile,
+    navigation,
+    openUndoPurchase,
+    totalUndosLeft,
+    undoVariant,
+  ]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
           <Header
             isPokeProfile={!!pokeProfile}
+            pokeProfile={pokeProfile}
             pronoun={getPronoun(localMatchData?.otherUserProfile.gender)}
-            showCloseButton={showCloseButton}
-            onTapClose={onTapClose}
+            showUndoButton={shortcutProfile !== undefined}
+            undoAvailable={!!latestUndoProfile}
+            croseClose={
+              undoFrom === 'meme-swipe'
+                ? 'cross'
+                : showCloseButton
+                ? 'back'
+                : undefined
+            }
+            customTitle={
+              undoProfile ? (
+                <StyledText style={{ flex: 1, paddingLeft: 44 }} variant="h3">
+                  Your chance to Undo
+                </StyledText>
+              ) : undefined
+            }
+            onTapClose={onTapHeaderClose}
+            onTapTimer={onTapTimer}
+            onTapUndo={onTapUndo}
           />
           {localMatchData ? (
             <PendingMatchCard
@@ -2217,6 +2479,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               data={localMatchData}
               forShortcut={shortcutProfile !== undefined}
               isPokeProfile={!!pokeProfile}
+              isUndoProfile={!!undoProfile}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
@@ -2224,11 +2487,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               profileNudgePrompted={nudgePrompted}
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
+              undoFrom={undoFrom}
               variant="green"
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
               onAction={(type) => reactToMatch(type)}
+              onClosePress={onTapClose}
               onPressPopularTag={onPressPopularTag}
               onReportPress={onReportPress}
               onSupervibePress={onSupervibePress}
@@ -2250,11 +2515,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           selfProfilePhoto={selfProfilePhoto}
           superLikeCount={superLikeCount}
           twoXMemeProfile={twoXMemeProfile}
+          undoYourSnooze={isUndoInfoModalVisible}
           onDismissFreeComplimentModal={onDismissFreeComplimentModal}
           onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
           onDismissIcreaseChanceModal={onDismissIcreaseChanceModal}
           onDismissIsTheOneModal={onDismissIsTheOneModal}
           onDismissPopularProfileModal={onDismissPopularProfileModal}
+          onDismissUndoInfo={onDismissUndoInfo}
           onOpen2xModal={onOpen2xModal}
           onPressCompliment={onPressCompliment}
           onPressFreeCompliment={onPressFreeCompliment}
@@ -2266,17 +2533,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressSupervibe={onPressSupervibe}
           onPressUseFreeCompliment={onPressUseFreeCompliment}
         />
-        {!!pokeProfile && (
-          <GenericCenterModal
-            ref={noPokeConfirmationRef}
-            imageSource={selfProfilePhoto}
-            primaryCtaAction={removeFromPokeList}
-            primaryCtaTitle="Remove profile"
-            secondaryCTATitle="Cancel"
-            secondaryCtaAction={() => dismissNoPokeConfirmationModal('cancel')}
-            title="This profile will be removed from your list permanently"
-          />
-        )}
 
         <Modal
           statusBarTranslucent
@@ -2315,6 +2571,52 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       >
         {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
         <View />
+      </BottomSheet>
+      <BottomSheet ref={pokeTimerBottomSheetRef}>
+        <PokeTimerInfo
+          isButtonHidden
+          gender={localMatchData?.otherUserProfile.gender ?? 'Male'}
+          name={localMatchData?.otherUserProfile.firstName ?? ''}
+          profilePicUrl={
+            localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''
+          }
+          timeLeft={`${
+            Math.floor(
+              ((pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? Math.max(
+                  Math.floor(
+                    ((pokeProfile?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      3600
+                  ),
+                  0
+                )
+              : Math.max(
+                  Math.floor(
+                    ((pokeProfile?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      60
+                  ),
+                  0
+                )
+          } ${
+            Math.floor(
+              ((pokeProfile?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? 'hrs'
+              : 'mins'
+          }`}
+          onOpenProfile={() => {}}
+        />
       </BottomSheet>
       <BottomSheet ref={verifiedRef}>
         <Suspense fallback={<View />}>
@@ -2473,6 +2775,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onTapUseAiCompliment={onTapUseAiCompliment}
         />
       </BottomSheet>
+      {!!pokeProfile && (
+        <Modal transparent visible={isDismissPokeModalOpen}>
+          <DismissPokeModal
+            onDismiss={() => dismissNoPokeConfirmationModal('cancel')}
+            onPressNo={() => dismissNoPokeConfirmationModal('cancel')}
+            onPressYes={removeFromPokeList}
+          />
+        </Modal>
+      )}
     </BottomSheetProvider>
   );
 };
@@ -2481,37 +2792,155 @@ export default MatchSuggestionsScreen;
 
 const Header = React.memo(
   ({
-    showCloseButton,
     onTapClose,
+    onTapUndo,
     isPokeProfile,
+    showUndoButton,
+    undoAvailable,
     pronoun = '',
+    pokeProfile,
+    onTapTimer,
+    customTitle,
+    croseClose,
   }: {
-    showCloseButton: boolean;
     onTapClose: () => void;
+    onTapUndo: () => void;
     isPokeProfile: boolean;
+    showUndoButton: boolean;
+    undoAvailable: boolean;
     pronoun?: string;
+    pokeProfile?: MatchProfile;
+    onTapTimer: () => void;
+    customTitle?: JSX.Element;
+    croseClose?: 'back' | 'cross' | undefined;
   }) => {
     const { top } = useSafeAreaInsets();
+    const [totalTime, setTotalTime] = useState(0);
+
+    useFocusEffect(
+      useCallback(() => {
+        const prevData =
+          primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ??
+          '{}';
+        const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+        const prevTime = prevDataObj.totalTime;
+        setTotalTime(prevTime ?? 0);
+      }, [setTotalTime])
+    );
     const wrapperStyles = useMemo(() => {
       return { paddingTop: Math.max(top, dimensions[14]) };
     }, [top]);
     return (
       <View>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/match-recommendation-screen/hearts-header.webp')}
-          style={[styles.image, { top: 20 }]}
-        />
+        {croseClose ? null : (
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/match-recommendation-screen/hearts-header.webp')}
+            style={[styles.image, { top: 20 }]}
+          />
+        )}
         <View style={[styles.headerWrapper, wrapperStyles]}>
-          <Show when={showCloseButton}>
+          <Show when={croseClose !== undefined}>
             <Pressable style={styles.closeButton} onPress={onTapClose}>
-              <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
+              {croseClose === 'back' ? (
+                <BackWithShaftIcon color={colors.primary.yaleBlue} size={20} />
+              ) : (
+                <CrossIcon color={colors.primary.yaleBlue} size={20} />
+              )}
             </Pressable>
           </Show>
-          <OutlinedText variant="h2-pro">
-            {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
-          </OutlinedText>
+          {customTitle ? (
+            customTitle
+          ) : (
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <OutlinedText variant="h2-pro">
+                {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
+              </OutlinedText>
+            </View>
+          )}
+          <Show when={showUndoButton}>
+            <Pressable style={styles.undoButton} onPress={onTapUndo}>
+              <UndoIcon
+                size={20}
+                color={
+                  undoAvailable
+                    ? colors.primary.yaleBlue
+                    : colors.greenShades.greenDull2
+                }
+              />
+            </Pressable>
+          </Show>
+          {/* <View style={{ flex: 1, alignItems: 'center' }}>
+            <OutlinedText variant="h2-pro">
+              {isPokeProfile ? 'Poke ' + pronoun : '#profilerec'}
+            </OutlinedText>
+          </View> */}
+
+          {isPokeProfile ? (
+            <Pressable
+              style={{
+                paddingVertical: dimensions[1],
+                paddingHorizontal: dimensions[2],
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: dimensions[1],
+                backgroundColor: COLOR,
+
+                borderRadius: borderRadii.md,
+              }}
+              onPress={onTapTimer}
+            >
+              <ClockIcon
+                color={colors.background.tidalGreen}
+                isWithGradient={false}
+                size={12}
+                strokeWidth={2}
+              />
+              <StyledText
+                style={{ color: colors.background.tidalGreen }}
+                variant="c1-m"
+              >
+                Expires in{' '}
+                {Math.floor(
+                  ((pokeProfile?.pokeSuggestionMeta
+                    ?.fomoTimerRemainingSeconds ?? 0) -
+                    totalTime / 1000) /
+                    3600
+                ) > 0
+                  ? Math.max(
+                      Math.floor(
+                        ((pokeProfile?.pokeSuggestionMeta
+                          ?.fomoTimerRemainingSeconds ?? 0) -
+                          totalTime / 1000) /
+                          3600
+                      ),
+                      0
+                    )
+                  : Math.max(
+                      Math.floor(
+                        ((pokeProfile?.pokeSuggestionMeta
+                          ?.fomoTimerRemainingSeconds ?? 0) -
+                          totalTime / 1000) /
+                          60
+                      ),
+                      0
+                    )}{' '}
+                {Math.floor(
+                  ((pokeProfile?.pokeSuggestionMeta
+                    ?.fomoTimerRemainingSeconds ?? 0) -
+                    totalTime / 1000) /
+                    3600
+                ) > 0
+                  ? 'hrs'
+                  : 'mins'}{' '}
+              </StyledText>
+            </Pressable>
+          ) : null}
         </View>
+        <TooltipUndoTips
+          isAvailable={undoAvailable}
+          wrapperStyle={{ right: 14, top: 96 }}
+        />
       </View>
     );
   }
@@ -2612,8 +3041,9 @@ const ModalProvider = React.memo(
     onPressIncreaseChanceSend,
     complimentCount,
     superLikeCount,
-  }: // increaseChanceType,
-  {
+    undoYourSnooze,
+    onDismissUndoInfo,
+  }: {
     isPopularModalVisible: boolean;
     isFreeComModalVisible: boolean;
     isGet2xModalVisible: boolean;
@@ -2640,7 +3070,8 @@ const ModalProvider = React.memo(
     onPressIncreaseChanceSend: () => void;
     complimentCount: number;
     superLikeCount: number;
-    // increaseChanceType: 'Supervibe' | 'Compliment';
+    undoYourSnooze: boolean;
+    onDismissUndoInfo: () => void;
   }) => {
     return (
       <>
@@ -2732,6 +3163,16 @@ const ModalProvider = React.memo(
               onPressIncreaseChanceSend={onPressIncreaseChanceSend}
               onPressSchmoozeAnyway={onPressIncreaseChanceSchmooze}
             />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={undoYourSnooze}
+        >
+          <Suspense fallback={<View />}>
+            <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
           </Suspense>
         </Modal>
       </>

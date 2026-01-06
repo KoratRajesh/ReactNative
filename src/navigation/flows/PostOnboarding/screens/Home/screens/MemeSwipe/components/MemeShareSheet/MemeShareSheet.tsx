@@ -7,6 +7,8 @@ import {
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   sortChatRoomList,
+  useFetchInitData,
+  useFetchReferralCard,
   useJoinedCommunitiesQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -15,6 +17,8 @@ import { ChatRoom } from '@types';
 import type { Props } from './types';
 import { useRealm } from '@realm/react';
 import { constants } from '@foundation';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -29,6 +33,24 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
 
     const showMatchesSearch = () => {
       searchMatchesRef.current?.present();
+    };
+
+    const referralSheetRef = useRef<BottomSheetRef>(null);
+    const { data: referralCardData } = useFetchReferralCard();
+    const onTapReferEarn = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ShareBottomSheet,
+        eventName: 'Invite friends',
+        properties: {
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData?.isEligible ?? false,
+        },
+      });
+
+      referralSheetRef.current?.present();
     };
 
     const closeAllSheets = () => {
@@ -86,6 +108,10 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       };
     }, [realm, userId]);
 
+    const { data: initData } = useFetchInitData();
+    const hideReferCard =
+      initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
+
     return (
       <>
         <BottomSheet
@@ -96,7 +122,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           snapPoints={[
             (chatList?.length ?? 0) === 0 &&
             (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
-              ? '25'
+              ? hideReferCard
+                ? '25'
+                : '45'
               : (chatList?.length ?? 0) < 4
               ? '70%'
               : '90%',
@@ -109,6 +137,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
               onContactsOpen={showContactSheet}
               onSearchOpen={showMatchesSearch}
               onSubmit={closeAllSheets}
+              onTapReferEarn={onTapReferEarn}
             />
           </Show>
         </BottomSheet>
@@ -135,6 +164,12 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             <SearchMatchesBottomSheet data={data!} onSubmit={closeAllSheets} />
           </Show>
         </BottomSheet>
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          source={'Meme Screen'}
+          onClose={() => referralSheetRef.current?.dismiss()}
+        />
       </>
     );
   }

@@ -92,12 +92,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 
-import {
-  ForceVerificationModal,
-  PaymentInvoiceModal,
-  ReferredModal,
-  SchmoozedYouIntroduction,
-} from './components';
+import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
 
 import {
   LocalIntervention,
@@ -125,6 +120,7 @@ import {
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
+  useServerTimestampQuery,
   useSessionStartMutation,
   useShortcutTooltipNudge,
   useToPokeProfiles,
@@ -148,7 +144,7 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
 } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -234,6 +230,16 @@ const hideSYSuccessToast = [
   'RelateMeme',
 ];
 
+const ReferredModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ReferredModal,
+  }))
+);
+const ReferrelRewardsModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ReferrelRewardsModal,
+  }))
+);
 const notShowAnyModal = ['MatchSuggestion'];
 const AnimatedView = RNAnimated.createAnimatedComponent(View);
 
@@ -546,6 +552,8 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
+  console.log('data', user?.userId);
+
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
@@ -586,6 +594,7 @@ const PostOnboardingFlow = () => {
   // });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
+  const { refetch: refetchServerTimestamp } = useServerTimestampQuery();
   const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
@@ -1449,13 +1458,15 @@ const PostOnboardingFlow = () => {
             case 'TWO_X_MEMES':
             case 'SUBSCRIPTION':
             case 'READ_RECEIPT':
+            case 'POKE':
               fetchApiFromIntervention({ api_type, fetch_api });
-              setPaymentSuccessData({
+              setReferrelRewardsData({
                 body: interventionData.modal_meta.body_1,
                 item_type: interventionData.subtype as ItemType,
                 showModal: interventionData.modal_meta.show_modal,
                 title: interventionData.modal_meta.title,
                 body2: interventionData.modal_meta.body_2 ?? undefined,
+                identifier: interventionData.identifier,
               });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.InviteFriendsPopup,
@@ -2491,12 +2502,13 @@ const PostOnboardingFlow = () => {
   const chatroomsIntervention = useRef<string[]>([]);
 
   // const [isInternetReachable, setIsInternetReachable] = useState(true);
-  const [paymentSuccessData, setPaymentSuccessData] = useState<{
+  const [referrelRewardsData, setReferrelRewardsData] = useState<{
     title: string;
     showModal: boolean;
     item_type: ItemType;
     body: string;
     body2?: string;
+    identifier?: string;
   }>({
     title: '',
     showModal: false,
@@ -2679,7 +2691,7 @@ const PostOnboardingFlow = () => {
                 : [];
               const route = routes[routes.length - 1];
               if (!notShowAnyModal.includes(route.name)) {
-                setShowSchmoozedYouIntroduction(true);
+                // setShowSchmoozedYouIntroduction(true);
                 initMutate({
                   schmoozedYouIntroductionShown: true,
                 });
@@ -2724,7 +2736,7 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       if (message.data) {
         if (message.data['purchase_modal_type'] == 'SUCCESS') {
-          setPaymentSuccessData({
+          setReferrelRewardsData({
             item_type: message.data['item_type'] as ItemType,
             title: message.data['title'] as string,
             showModal: JSON.parse(
@@ -3629,6 +3641,7 @@ const PostOnboardingFlow = () => {
       ) {
         checkedForUXCam.current = false;
         startUxCamRecordingIfEligible();
+        refetchServerTimestamp();
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -3683,6 +3696,7 @@ const PostOnboardingFlow = () => {
     mutate,
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
+    refetchServerTimestamp,
   ]);
   // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -3840,7 +3854,13 @@ const PostOnboardingFlow = () => {
           key={name}
           component={component}
           name={name}
-          options={options}
+          options={({ route }) => {
+            if (route.name !== 'MatchSuggestion') return options;
+            return {
+              ...options,
+              animation: route.params?.animation ?? 'slide_from_bottom',
+            };
+          }}
         />
       )),
     []
@@ -3854,6 +3874,15 @@ const PostOnboardingFlow = () => {
     });
   };
 
+  const onPokeThemNow = () => {
+    processNextIntervention();
+    setReferrelRewardsData({
+      ...referrelRewardsData,
+      showModal: false,
+    });
+    navigation.navigate('Home', { screen: 'SchmoozedYou' });
+  };
+
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -3864,18 +3893,24 @@ const PostOnboardingFlow = () => {
           {screens}
         </PostOnboardingFlowStack.Navigator>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
-          visible={paymentSuccessData.showModal}
+          visible={referrelRewardsData.showModal}
         >
-          <PaymentInvoiceModal
-            body={paymentSuccessData.body}
-            body2={paymentSuccessData.body2}
-            title={paymentSuccessData.title}
-            type={paymentSuccessData.item_type}
-            onClose={() =>
-              setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
-            }
+          <ReferrelRewardsModal
+            body={referrelRewardsData.body2}
+            identifier={referrelRewardsData.identifier}
+            subtitle={referrelRewardsData.body}
+            title={referrelRewardsData.title}
+            onPokeThemNow={onPokeThemNow}
+            onClose={() => {
+              processNextIntervention();
+              setReferrelRewardsData({
+                ...referrelRewardsData,
+                showModal: false,
+              });
+            }}
           />
         </Modal>
         <PaymentErrorModal
@@ -3888,16 +3923,21 @@ const PostOnboardingFlow = () => {
             onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
           }
         />
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          visible={isReferralModalVisible.showModal}
+        >
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
+            onClose={() => {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
-              }))
-            }
+              }));
+              processNextIntervention();
+            }}
           />
         </Modal>
         <Modal

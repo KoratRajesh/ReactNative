@@ -58,6 +58,7 @@ const useInit = () => {
 
   useEffect(() => {
     AnalyticsManager.initialize();
+    primitiveStorage.delete(MetaInfoStorageKeys.PokeMiniViewIds);
     embraceInitialize();
   }, []);
 

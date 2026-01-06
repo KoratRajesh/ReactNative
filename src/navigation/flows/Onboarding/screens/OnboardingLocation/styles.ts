@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
   },
   subTitle: {
-    color: colors.typography.onyx,
+    color: colors.typography.typoSecondary,
     textAlign: 'center',
   },
   title: {

@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 12,
+    maxHeight: '75%',
     paddingHorizontal: 16,
     paddingTop: 16,
     width: '100%',

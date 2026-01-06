@@ -1,20 +1,18 @@
-import { useEffect, useState } from 'react';
 import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { useEffect, useState } from 'react';
 
-import { AnalyticsManager } from '@managers';
-import { EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionWrapper } from '@navigation/flows/Common';
-import type { Props } from './types';
+import { useQueryClient } from '@providers';
+import type { UserProfile } from '@types';
+import { QueryKeyGenerator, capitalizeFirstLetter } from '@utils';
 import Toast from 'react-native-toast-message';
 import { useProfileProgress } from '../../hooks';
-import { capitalizeFirstLetter } from '@utils';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import type { UserProfile } from '@types';
+import type { Props } from './types';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
@@ -76,27 +74,34 @@ const ProfessionScreen = ({ navigation }: Props) => {
       (oldData: UserProfile) => {
         return {
           ...oldData,
-          occupationalStatus: selectedProfession.toLowerCase(),
+          occupationalStatus: selectedProfession.toLowerCase() || null,
         };
       }
     );
     storeStepStatusLocally('occupationalStatus', {
-      occupationalStatus: selectedProfession.toLowerCase(),
+      occupationalStatus: selectedProfession.toLowerCase() || null,
       school: name.school,
       work: name.work,
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { occupationalStatus: sortedOS, ...storedValues } =
       getFailedKeysWithValues('occupationalStatus');
-    mutateAsync({
-      occupationalStatus: selectedProfession.toLowerCase(),
+    const payload = {
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
       isOnboarding: true,
       ...storedValues,
-    });
+    };
+    if (selectedProfession) {
+      payload['occupationalStatus'] = selectedProfession.toLowerCase();
+    }
+    mutateAsync(payload);
 
-    navigation.navigate('WatchlistPreferences');
+    // navigation.navigate('WatchlistPreferences');
+    navigation.navigate('PhotoUpload', {
+      incognitoStatus: !!userData?.incognitoStatus,
+      showPicker: false,
+    });
   };
 
   useEffect(() => {
@@ -131,7 +136,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
       setName({ ...name, work: value });
     }
   };
-
   return (
     <ProfessionWrapper
       isLoading={isLoading}
