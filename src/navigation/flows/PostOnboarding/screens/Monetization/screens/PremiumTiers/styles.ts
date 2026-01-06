@@ -20,6 +20,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
   },
+  cancelText: {
+    color: colors.typography.onyxBlue,
+    textAlign: 'center',
+  },
   carousel: {
     marginHorizontal: 20,
     overflow: 'visible',

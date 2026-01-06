@@ -10,6 +10,7 @@ const PriceInfoCard = ({
   duration,
   isSelected,
   offerPrice,
+  suffixToRender,
   originalPrice,
   discountPercentage,
 }: Props) => {
@@ -33,8 +34,14 @@ const PriceInfoCard = ({
           >
             {`₹${offerPrice}`}
           </StyledText>
-          <StyledText style={styles.priceCardOriginalPrice} variant="b2-m">
-            {`₹${originalPrice}`}
+          <StyledText
+            variant="b2-m"
+            style={[
+              styles.priceCardOriginalPrice,
+              !suffixToRender && styles.originalPrice,
+            ]}
+          >
+            {suffixToRender ? suffixToRender : `₹${originalPrice}`}
           </StyledText>
         </View>
       </View>

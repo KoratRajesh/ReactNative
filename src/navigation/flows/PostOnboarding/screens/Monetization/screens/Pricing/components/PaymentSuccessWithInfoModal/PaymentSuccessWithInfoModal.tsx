@@ -31,11 +31,23 @@ const ICON_MAP = {
   AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
   UNDO_SNOOZE: require('@assets/images/common/undo.webp'),
+  SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
+  SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
 };
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
     images: [ICON_MAP['SUBSCRIPTION']],
-    title: `You’ve successfully upgraded to Schmooze premium! Enjoy🎉`,
+    title: `You’ve successfully upgraded to Premium! Enjoy🎉`,
+    message: ``,
+  },
+  SUBSCRIPTION_PLUS: {
+    images: [ICON_MAP['SUBSCRIPTION_PLUS']],
+    title: `You’ve successfully upgraded to Premium plus! Enjoy🎉`,
+    message: ``,
+  },
+  SUBSCRIPTION_VIP: {
+    images: [ICON_MAP['SUBSCRIPTION_VIP']],
+    title: `You’ve successfully upgraded to Premium VIP! Enjoy🎉`,
     message: ``,
   },
   SHORTCUT_PROFILE: {
@@ -114,7 +126,6 @@ const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
 const PaymentSuccessWithInfoModal = ({
   buttonTitle,
   infoText,
-  infoTitle,
   groupType,
   balance,
   footerButtonTitle = 'Continue',
@@ -124,7 +135,10 @@ const PaymentSuccessWithInfoModal = ({
   expiryMessage,
   showBottomInfo = true,
 }: Props) => {
-  const isPremiumPurchase = groupType === 'SUBSCRIPTION';
+  const isPremiumPurchase =
+    groupType === 'SUBSCRIPTION' ||
+    groupType === 'SUBSCRIPTION_PLUS' ||
+    groupType === 'SUBSCRIPTION_VIP';
   const info = groupType === '' ? undefined : metaData[groupType];
   const header = title ?? info?.title;
   const modalInfoText = message ?? info?.message;
@@ -141,9 +155,6 @@ const PaymentSuccessWithInfoModal = ({
   const bottomInfo =
     infoText ??
     'Unused Supervibes and compliments expire at the end of every week';
-
-  const infoTitleText =
-    infoTitle ?? 'You’ve successfully upgraded to Schmooze premium!';
 
   const gradientColors = isPremiumPurchase
     ? (['#0C6267', '#05252C'] as const)
@@ -223,13 +234,13 @@ const PaymentSuccessWithInfoModal = ({
               <View style={styles.productIconWrap}>
                 <FastImage
                   resizeMode="contain"
-                  source={require('@images/user-profile/PIP_crown.webp')}
+                  source={iconList?.[0]}
                   style={styles.productIcon}
                 />
               </View>
 
               <StyledText style={styles.whiteText} variant="h2">
-                {infoTitleText}
+                {header}
               </StyledText>
               <View style={styles.btnWrap}>
                 <PrimaryButton

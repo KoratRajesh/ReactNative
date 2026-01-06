@@ -2,7 +2,6 @@ import { FastImageProps } from '@d11/react-native-fast-image';
 import { PurchasableGroupTypes } from '@types';
 
 export type Props = {
-  infoTitle?: string;
   buttonTitle?: string;
   infoText?: string;
   title?: string;

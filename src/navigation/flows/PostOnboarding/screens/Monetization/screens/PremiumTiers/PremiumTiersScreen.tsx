@@ -20,6 +20,7 @@ import {
 } from '@components';
 import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
 import {
+  PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
   TermsOfUseModal,
@@ -36,7 +37,7 @@ import React, {
 import {
   useFetchInitData,
   useFetchSingleFlowProducts,
-  useInterventionQueue,
+  // useInterventionQueue,
   usePurchaseDropOffMutation,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -46,6 +47,7 @@ import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import {
+  generatePlanLabelInfoForFlow,
   getSelectedPlanIdsForPremiumTiers,
   getUniqueSkusForFlow,
 } from '../../utils';
@@ -54,7 +56,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IncludedInfoTooltip, PriceInfoCard } from './components';
 import FastImage from '@d11/react-native-fast-image';
-import { ScrollView } from 'react-native-gesture-handler';
+import {
+  Gesture,
+  GestureDetector,
+  ScrollView,
+} from 'react-native-gesture-handler';
+import { runOnJS } from 'react-native-reanimated';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
@@ -62,7 +69,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [index, setIndex] = useState(0);
-  const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
+  const [selectedPlans, setSelectedPlans] = useState<ProductDetails[]>([]);
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const itemsFetchRef = useRef(false);
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
@@ -107,9 +116,13 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return products?.data?.flowDetails?.[flowName] ?? [];
   }, [flowName, products?.data?.flowDetails]);
 
-  const templateDetails = useMemo(() => {
-    return purchaseProducts?.[0]?.templateDetails;
+  const flowData = useMemo(() => {
+    return purchaseProducts?.[0];
   }, [purchaseProducts]);
+
+  const templateDetails = useMemo(() => {
+    return flowData?.templateDetails;
+  }, [flowData]);
 
   const headerList = useMemo(() => {
     return templateDetails?.headerList ?? [];
@@ -127,7 +140,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   //   return new Date(purchaseProducts?.offerExpiresAt ?? '')?.getTime() || 0;
   // }, [purchaseProducts?.offerExpiresAt]);
 
-  const { processNextIntervention } = useInterventionQueue();
+  // const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
   //   const unsubscribe = purchaseUpdatedListener((purchase) => {
@@ -141,12 +154,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   //     errorUnsubscribe.remove();
   //   };
   // }, []);
-  useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
-      processNextIntervention();
-    });
-    return listener;
-  }, [navigation, processNextIntervention]);
 
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -214,6 +221,42 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     }, [])
   );
 
+  const logErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, string>) => {
+      console.log('eventName', eventName);
+      console.log('properties', properties);
+      // const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
+      // const commonProps = {
+      //   screen,
+      //   source: route.params.source,
+      //   offerType,
+      //   screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+      //   screen_ab_exp_name: abExperiment?.abExpName ?? '',
+      //   screen_ab_platform: abExperiment?.abPlatform ?? '',
+      //   price: selectedPlans[index]?.productDetails?.price ?? 0,
+      //   groupType: selectedPlans[index]?.productDetails?.groupType,
+      //   gratification_visible: groupTypeChatCount > 0,
+      //   match_count: groupTypeChatCount,
+      // };
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.PaymentFailedPopup,
+      //   eventName,
+      //   properties: { ...commonProps, ...(properties ?? {}) },
+      // });
+    },
+    [
+      // abExperiment?.abExpName,
+      // abExperiment?.abExpVariant,
+      // abExperiment?.abPlatform,
+      // groupTypeChatCount,
+      // index,
+      // offerType,
+      // purchaseProducts,
+      // route.params.source,
+      // selectedPlans,
+    ]
+  );
+
   const isPaymentInPending = useRef(false);
   const callPurchaseDropOffAPI = useCallback(
     ({ errorCode, fromClose }: { errorCode?: string; fromClose?: boolean }) => {
@@ -229,7 +272,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               0
             )
           : 0;
-      const planDetails = selectedPlans[index].productDetails;
+      const planDetails = selectedPlans[index];
       if (planDetails) {
         const dropOffPayload: PurchaseDropOffPayload = {
           drop_off_type,
@@ -244,7 +287,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             product_type: planDetails.type,
             validity_type: planDetails.validityType,
           },
-          screen_name: purchaseProducts?.[index].screenName ?? '',
+          screen_name: flowData?.screenName ?? '',
           source_name: route.params.source ?? '',
           time_spent_ms,
         };
@@ -257,18 +300,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       flowName,
       index,
       markPurchaseDropoff,
-      purchaseProducts,
+      flowData?.screenName,
       route.params.source,
       selectedPlans,
       totalBackgroundTime,
     ]
   );
-
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
-      // if (!purchaseTrackerRef.current) {
-      //   callPurchaseDropOffAPI({ fromClose: true });
-      // }
+      if (!purchaseTrackerRef.current) {
+        callPurchaseDropOffAPI({ fromClose: true });
+      }
     });
 
     return navListener;
@@ -340,13 +382,28 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
+          logErrorEvents('Payment pending', {
+            reason: error ?? '',
+            errorCode,
+          });
+          return;
+        }
+        logErrorEvents('Appeared', {
+          reason: error ?? '',
+          errorCode,
+        });
+        if (errorCode !== 'E_USER_CANCELLED') {
+          setErrorModalVisivle(true);
+        } else {
+          purchaseTrackerRef.current = false;
+          setErrorModalVisivle(false);
         }
       }
     },
-    [debouncedDropOff, stopLoading]
+    [debouncedDropOff, logErrorEvents, stopLoading]
   );
 
-  const selectedBasePlan = selectedPlans?.[index]?.productDetails;
+  const selectedBasePlan = selectedPlans?.[index];
   const { initiateSubscription, initiatePurchase } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
@@ -399,7 +456,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     callBuyButtonEvent();
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
-
+    setHasInitiatedPurchase(true);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
       const basePlanIdentifier = selectedBasePlan?.basePlanIdentifier ?? '';
       const offerIdentifier = selectedBasePlan?.offerIdentifier;
@@ -484,6 +541,32 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     setIndex(i);
   }, []);
 
+  const handleSwipe = useCallback(
+    (direction: 'next' | 'prev') => {
+      if (direction === 'next' && index < headerList.length - 1) {
+        carouselRef.current?.scrollTo({ index: index + 1, animated: true });
+      } else if (direction === 'prev' && index > 0) {
+        carouselRef.current?.scrollTo({ index: index - 1, animated: true });
+      }
+    },
+    [index, headerList.length]
+  );
+
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-20, 20])
+        .failOffsetY([-20, 20])
+        .onEnd((e) => {
+          if (e.translationX < -50) {
+            runOnJS(handleSwipe)('next');
+          } else if (e.translationX > 50) {
+            runOnJS(handleSwipe)('prev');
+          }
+        }),
+    [handleSwipe]
+  );
+
   const onProgressChange = useCallback(
     (_: number, absoluteProgress: number) => {
       const roundedIndex = Math.round(absoluteProgress);
@@ -510,9 +593,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const enabledBenefitsMap = useMemo(() => {
     const map = new Map<string, Set<string>>();
     const currentValidity = selectedBasePlan?.validityType;
-    if (!currentValidity || !purchaseProducts?.[0]?.productDetails) return map;
+    if (!currentValidity || !flowData?.productDetails) return map;
 
-    purchaseProducts[0].productDetails.forEach((p) => {
+    flowData.productDetails.forEach((p) => {
       if (p.validityType === currentValidity) {
         if (!map.has(p.groupType)) {
           map.set(p.groupType, new Set());
@@ -521,7 +604,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       }
     });
     return map;
-  }, [purchaseProducts, selectedBasePlan?.validityType]);
+  }, [flowData, selectedBasePlan?.validityType]);
 
   const getShowTick = useCallback(
     (itemName: string, tierIndex: number) => {
@@ -612,7 +695,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   }, [offeringsData, getShowTick, headerList]);
 
   const onSelectPlan = useCallback(
-    (plan: ProductDetails, label: string, productDetails: ProductDetails) => {
+    (plan: ProductDetails) => {
       // const { validityCount, validityType } = getMetricsFromLabel(label);
       // if (selectedPlans.length > 0)
       // logPurchaseScreenEvents('Option Selected', {
@@ -625,15 +708,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       // });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
-        newData[index] = {
-          id: plan.basePlanIdentifier,
-          label,
-          productDetails,
-          isDisabled: plan.isDisabled,
-          price: plan.price,
-          selectedOfferId: plan.offerIdentifier,
-          validityType: plan.validityType,
-        };
+        newData[index] = plan;
         return newData;
       });
     },
@@ -642,19 +717,20 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const renderedProducts = useMemo(
     () =>
-      purchaseProducts?.[0]?.productDetails
+      flowData?.productDetails
         ?.filter((plan) => plan.groupType === headerList[index]?.groupType)
         ?.map((plan) => (
           <Pressable
             key={plan.basePlanIdentifier}
             style={styles.planCardWrap}
-            onPress={() => onSelectPlan(plan, plan.label, plan)}
+            onPress={() => onSelectPlan(plan)}
           >
             <PriceInfoCard
               discountPercentage={plan.discountPercentage}
               duration={plan.label}
               offerPrice={plan.price}
               originalPrice={plan.priceBeforeDiscount}
+              suffixToRender={plan.pricePerUnitSuffix}
               title={validateCount(plan.labelCount)}
               isSelected={
                 selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
@@ -666,23 +742,32 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       headerList,
       index,
       onSelectPlan,
-      purchaseProducts,
+      flowData,
       selectedBasePlan?.basePlanIdentifier,
     ]
   );
 
   const buttonLabel = useMemo(() => {
-    if (selectedPlans[index]?.isDisabled) {
-      return 'Your plan is currently active';
-    }
-    const slicedLabel = selectedPlans[index]?.label
-      ?.split(' ')
-      .slice(0, -2)
-      .join(' ');
-    return initData?.showPriceWhilePurchase
-      ? selectedPlans[index]?.label
-      : slicedLabel;
+    const item = selectedPlans?.[index];
+    if (!item) return '';
+    if (item?.isDisabled) return 'Your plan is currently active';
+    const label = `Get ${
+      item.validityType !== 'LIFETIME' ? `${item.labelCount} ` : ''
+    }${item.label} ${item.groupType === 'SUBSCRIPTION' ? 'plan ' : ''}for ₹${
+      item.price
+    }`;
+    const slicedLabel = label.split(' ').slice(0, -2).join(' ');
+    return initData?.showPriceWhilePurchase ? label : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
+
+  const isButtonDisabled = useMemo(() => {
+    if (loading) return true;
+    return selectedPlans[index]?.isDisabled ?? false;
+  }, [loading, index, selectedPlans]);
+
+  const showTermsOfUse = useMemo(() => {
+    return selectedPlans[index] && Platform.OS === 'android';
+  }, [index, selectedPlans]);
 
   const renderedOffering = useMemo(() => {
     return visibleOfferings.map((item, idx) => {
@@ -763,6 +848,27 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const currentPlanForTermsOfUse = useMemo(() => {
+    const item = selectedPlans[index];
+    if (item) {
+      const plan: SelectedPlan = {
+        id: item.basePlanIdentifier,
+        label: generatePlanLabelInfoForFlow(
+          item,
+          item.type === 'CONSUMABLE',
+          item.groupType
+        ).label,
+        productDetails: item,
+        isDisabled: item.isDisabled,
+        price: item.price,
+        selectedOfferId: item.offerIdentifier,
+        validityType: item.validityType,
+      };
+      return plan;
+    }
+    return null;
+  }, [index, selectedPlans]);
+
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
       <View style={styles.wrapper}>
@@ -782,25 +888,27 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         </View>
         <View style={styles.bodyWrap}>
           <View style={styles.carouselWrap}>
-            <Carousel
-              ref={carouselRef}
-              pagingEnabled
-              data={headerList}
-              defaultIndex={index}
-              height={64}
-              loop={false}
-              mode="parallax"
-              renderItem={renderHeaderTile}
-              style={styles.carousel}
-              vertical={false}
-              width={Dimensions.get('screen').width}
-              modeConfig={{
-                parallaxScrollingScale: 1,
-                parallaxScrollingOffset: 32,
-              }}
-              onProgressChange={onProgressChange}
-              onSnapToItem={onIndexChange}
-            />
+            {headerList.length > 0 ? (
+              <Carousel
+                ref={carouselRef}
+                pagingEnabled
+                data={headerList}
+                defaultIndex={index}
+                height={64}
+                loop={false}
+                mode="parallax"
+                renderItem={renderHeaderTile}
+                style={styles.carousel}
+                vertical={false}
+                width={Dimensions.get('screen').width}
+                modeConfig={{
+                  parallaxScrollingScale: 1,
+                  parallaxScrollingOffset: 32,
+                }}
+                onProgressChange={onProgressChange}
+                onSnapToItem={onIndexChange}
+              />
+            ) : null}
             <Show when={headerList?.length > 1}>
               <View style={styles.paginationWrap}>
                 {headerList?.map((item, i) => (
@@ -828,23 +936,36 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
                   style={styles.heartDivider}
                 />
               </View>
-              <View style={styles.offerings}>{renderedOffering}</View>
+              <GestureDetector gesture={panGesture}>
+                <View style={styles.offerings}>{renderedOffering}</View>
+              </GestureDetector>
             </View>
           </ScrollView>
         </View>
         <View style={styles.buttonWrap}>
           <PrimaryButton
+            isDisabled={isButtonDisabled}
             isLoading={loading}
             label={buttonLabel}
+            variant="blueDark"
             onPress={onPressBuyButton}
           />
-          {selectedPlans[index] && Platform.OS === 'android' ? (
-            <Pressable style={styles.termsWrap} onPress={openTermsOfUse}>
-              <StyledText style={styles.termsText} variant="c1-m">
-                Terms of use
-              </StyledText>
-            </Pressable>
-          ) : null}
+          <Show
+            when={isButtonDisabled}
+            fallback={
+              <Show when={showTermsOfUse}>
+                <Pressable style={styles.termsWrap} onPress={openTermsOfUse}>
+                  <StyledText style={styles.termsText} variant="c1-m">
+                    Terms of use
+                  </StyledText>
+                </Pressable>
+              </Show>
+            }
+          >
+            <StyledText style={styles.cancelText} variant="c1-m">
+              This is a recurring subscription that you can cancel anytime
+            </StyledText>
+          </Show>
         </View>
       </View>
       <IncludedInfoTooltip
@@ -854,16 +975,16 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         title={tooltipInfo?.title ?? ''}
         onClose={() => setTooltipInfo(null)}
       />
-      {selectedPlans[index] ? (
+      {currentPlanForTermsOfUse ? (
         <Modal statusBarTranslucent transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
             buttonLabel={buttonLabel}
-            currentPlan={selectedPlans[index]}
+            currentPlan={currentPlanForTermsOfUse}
             onClose={closeTermsOfUse}
           />
         </Modal>
       ) : null}
-      {/* Modals */}
+      {/* pending modal */}
       <PaymentPendingModal
         ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
@@ -872,11 +993,26 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           setPendingModalVisivle(false);
         }}
       />
+      {/* error modal */}
       <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successWithInfoModalVisible}
+        visible={errorModalVisivle ? hasInitiatedPurchase : false}
+      >
+        <PaymentFailedModal
+          groupType={selectedBasePlan?.groupType ?? ''}
+          onClose={() => {
+            setErrorModalVisivle(false);
+          }}
+        />
+      </Modal>
+      {/* success modal */}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={successWithInfoModalVisible ? hasInitiatedPurchase : false}
       >
         <PaymentSuccessWithInfoModal
           groupType={selectedBasePlan?.groupType ?? ''}

@@ -2,7 +2,6 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const BORDER_COLOR = '#1D424C';
-const PRICE_TEXT = '#8B8B8B';
 
 const styles = StyleSheet.create({
   greenText: {
@@ -12,6 +11,9 @@ const styles = StyleSheet.create({
   offeringTitle: {
     color: colors.typography.tDisabled,
     textAlign: 'center',
+  },
+  originalPrice: {
+    textDecorationLine: 'line-through',
   },
   planCardSelected: {
     borderColor: colors.background.tidalGreen,
@@ -28,9 +30,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1],
   },
   priceCardOriginalPrice: {
-    color: PRICE_TEXT,
+    color: colors.typography.onyx,
     textAlign: 'center',
-    textDecorationLine: 'line-through',
   },
   saveWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   whiteText: {

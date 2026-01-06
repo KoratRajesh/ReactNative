@@ -10,7 +10,7 @@ import type { Props } from './types';
 const metaData = {
   COMPLIMENT: 'Compliments',
   READ_RECEIPT: 'Read receipts',
-  SUBSCRIPTION: 'Schmooze premium',
+  SUBSCRIPTION: 'Premium',
   SUPERLIKE: 'Supervibes',
   SHORTCUT_PROFILE: 'Shortcut',
   REMATCH: 'Rematch',
@@ -31,6 +31,8 @@ const metaData = {
   AI_PROFILE_ASSISTANT: 'AI for profile',
   AI_CALL_SECOND: 'AI call',
   TRAVEL_PASS: 'Travel pass',
+  SUBSCRIPTION_PLUS: 'Premium plus',
+  SUBSCRIPTION_VIP: 'Premium VIP',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

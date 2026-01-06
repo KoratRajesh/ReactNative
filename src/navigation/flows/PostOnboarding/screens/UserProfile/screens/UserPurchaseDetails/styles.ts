@@ -1,16 +1,27 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 
 const styles = StyleSheet.create({
+  activeTill: {
+    color: colors.greenShades.gShadesGreen_3,
+  },
+  activeTillWrapper: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
+    borderRadius: borderRadii.full,
+    borderWidth: 0.8,
+    paddingHorizontal: dimensions[2],
+    paddingVertical: 1,
+  },
   cardDetails: {
     flexDirection: 'column',
     gap: dimensions[4],
   },
   cardHeader: {
-    alignItems: 'center',
-    gap: dimensions[8],
+    aspectRatio: 1,
+    height: dimensions[20],
   },
   cardWrapper: {
     backgroundColor: colors.common.white,
@@ -40,8 +51,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  headerInfoWrap: {
+    alignItems: 'center',
+    gap: dimensions[5],
+  },
   headerTextView: {
-    flexDirection: 'column',
     gap: dimensions[2],
   },
   premiumValidity: {
@@ -58,7 +72,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  topIcon: { height: 120, width: 158 },
+  topIcon: { height: 100, width: 158 },
   twoXValidity: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -72,8 +86,8 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[6],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    gap: dimensions[3],
+    paddingHorizontal: dimensions[5],
   },
 });
 

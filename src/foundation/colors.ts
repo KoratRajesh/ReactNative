@@ -48,6 +48,7 @@ const colors = {
   typography: {
     vampireBlack: '#050505',
     onyx: '#5C6166',
+    onyxBlue: '#3F4246',
     tDisabled: '#B0B0B0',
     grayDisabled: '#E0E0E0',
     blueDisabled: '#9CC3DE',
