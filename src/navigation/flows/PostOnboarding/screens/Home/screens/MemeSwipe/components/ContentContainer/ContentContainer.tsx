@@ -743,6 +743,7 @@ const ContentContainer = ({
       <InviteConnectionsBottomSheet
         ref={referralBottomSheetRef}
         showRewardCard
+        source="Meme Screen"
       />
       <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
     </>

@@ -48,12 +48,12 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
   const changeSelectedTab = (tab: typeof TABS[number]) => {
     if (tab === 'Matches' || tab === 'Friends' || tab === 'Community') {
-      if (tab == 'Friends') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.ChatsScreenFriends,
-          eventName: 'Add friends button',
-        });
-      }
+      // if (tab == 'Friends') {
+      //   AnalyticsManager.logEvent({
+      //     eventType: EventEnum.ChatsScreenFriends,
+      //     eventName: 'Add friends button',
+      //   });
+      // }
       setSelectedTab(tab);
     }
   };

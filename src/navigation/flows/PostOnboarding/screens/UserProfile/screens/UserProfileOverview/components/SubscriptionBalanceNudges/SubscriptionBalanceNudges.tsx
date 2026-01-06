@@ -312,6 +312,7 @@ const ICON_MAP = {
   BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
   UNDO_SNOOZE: require('@images/common/undo.webp'),
+  REMATCH: require('@images/common/re-match.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //

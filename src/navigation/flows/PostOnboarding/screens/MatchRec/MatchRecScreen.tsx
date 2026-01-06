@@ -380,7 +380,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       properties: {
         is_snoozed_profile: !!undoProfile,
         undo_balance: totalUndosLeft,
-        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_button_state: undoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
         screen: 'MatchRec Screen',
         undo_ab_exp_variant: undoVariant,
       },
@@ -880,6 +884,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      onSetUndoProfile();
       Keyboard.dismiss();
       reportProfileRef.current?.dismissAll();
       const matchId = localMatchData?.otherUserProfile.userId;
@@ -951,7 +956,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }),
       is_snoozed_profile: !!undoProfile,
       undo_balance: totalUndosLeft,
-      undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+      undo_button_state: undoProfile
+        ? 'NA'
+        : latestUndoProfile
+        ? 'enabled'
+        : 'disabled',
       undo_ab_exp_variant: undoVariant,
     };
   }, [
@@ -2402,8 +2411,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       properties: {
         is_snoozed_profile: !!undoProfile,
         undo_balance: totalUndosLeft,
-        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_button_state: undoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
         undo_ab_exp_variant: undoVariant,
+        screen: 'MatchRec Screen',
       },
     });
     if (latestUndoProfile) {
@@ -2451,7 +2465,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             }
             customTitle={
               undoProfile ? (
-                <StyledText variant="h3">Your chance to Undo</StyledText>
+                <StyledText style={{ flex: 1, paddingLeft: 44 }} variant="h3">
+                  Your chance to Undo
+                </StyledText>
               ) : undefined
             }
             onTapClose={onTapHeaderClose}

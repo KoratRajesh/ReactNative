@@ -395,4 +395,5 @@ export enum EventEnum {
   TravelPassExpirationPopup = 'Travel Pass Expiration Popup',
   ReligiousBeliefsBS = 'Religious Beliefs BS',
   EditProfileMore = 'Edit Profile - More',
+  ReferralSuccessPopup = 'Referral Success Popup',
 }

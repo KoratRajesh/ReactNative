@@ -257,6 +257,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      onSetUndoProfile();
       reportProfileRef.current?.dismissAll();
       checkForRefetch();
       navigateToPrevScreen();
@@ -510,14 +511,16 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       const isPokeProfile = !!currentMatch?.matchUserActions?.pokeNote;
 
-      if (shouldShowModal.current && !isPokeProfile) {
+      if (shouldShowModal.current && !isPokeProfile && !isFromUndo) {
         e.preventDefault();
         openTimesVisitModal();
       } else {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchesTab,
-          eventName: 'Back Button',
-        });
+        if (!isUndoProfileOpen.current) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchesTab,
+            eventName: 'Back Button',
+          });
+        }
         queryClient.setQueryData<SchmoozedYouCacheData>(
           QueryKeyGenerator.SchmoozedYouCache(),
           (prev) => {
@@ -550,6 +553,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, [
     currentMatch?.matchUserActions?.pokeNote,
     currentMatch?.otherUserProfile.userId,
+    isFromUndo,
     navigation,
     openTimesVisitModal,
     queryClient,
@@ -730,7 +734,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       properties: {
         is_snoozed_profile: isFromUndo,
         undo_balance: totalUndosLeft,
-        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        undo_button_state: isFromUndo
+          ? 'NA'
+          : undoProfile
+          ? 'enabled'
+          : 'disabled',
         screen: 'Schmoozed you screen',
       },
     });
@@ -742,12 +750,62 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, []);
   const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
 
+  const isUndoProfileOpen = useRef(false);
   const onPressUndoSnooze = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Undo Button',
+      properties: {
+        undo_balance: totalUndosLeft,
+        undo_ab_exp_variant: undoVariant,
+        undo_button_state: isFromUndo
+          ? 'NA'
+          : undoProfile
+          ? 'enabled'
+          : 'disabled',
+        screen: 'Schmoozed you screen',
+      },
+    });
     if (undoProfile) {
       if (undoVariant === 'B' && totalUndosLeft < 1) {
         openUndoPurchase();
         return;
       }
+      const action =
+        undoProfile.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : undoProfile.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'Poked'
+          : 'Liked';
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          screen: 'SchmoozedYou',
+          other_user_id: undoProfile.otherUserProfile.userId,
+          action,
+          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+          premium_interaction: undoProfile.matchUserActions.isSuperliked
+            ? 'superliked'
+            : undoProfile.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undoProfile.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: isFromUndo
+            ? 'NA'
+            : undoProfile
+            ? 'enabled'
+            : 'disabled',
+        },
+      });
+      isUndoProfileOpen.current = true;
       navigation.replace('ReactToMatch', {
         from: 'undo_snooze',
         item: undoProfile,
