@@ -15,7 +15,7 @@ const UndoYourSnoozeModal = ({ onClose }: { onClose: () => void }) => {
             Undo your snooze
           </StyledText>
           <StyledText style={styles.subTitle}>
-            Undo the Snooze to see the profile again and change your reaction.
+            Undo your last Snoozed profile and change your reaction.
           </StyledText>
         </View>
         <PrimaryButton label="Ok, got it" size="lg" onPress={onClose} />

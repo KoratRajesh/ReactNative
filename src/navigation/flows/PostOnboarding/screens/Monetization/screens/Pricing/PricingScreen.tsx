@@ -424,6 +424,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [callPurchaseDropOffAPI]
   );
 
+  const debouncedErrorEvent = useMemo(
+    () =>
+      debounce(
+        'error-event',
+        (error: string, errorCode: string) =>
+          logErrorEvents('Appeared', {
+            reason: error ?? '',
+            errorCode,
+          }),
+        1000
+      ),
+    [logErrorEvents]
+  );
+
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
@@ -440,10 +454,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
         // setErrorMessage(error);
         // setErrorCode(errorCode);
-        logErrorEvents('Appeared', {
-          reason: error ?? '',
-          errorCode,
-        });
+        debouncedErrorEvent(error, errorCode);
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
         } else {
@@ -454,7 +465,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [debouncedDropOff, logErrorEvents, stopLoading]
+    [debouncedDropOff, debouncedErrorEvent, logErrorEvents, stopLoading]
   );
 
   const queryClient = useQueryClient();

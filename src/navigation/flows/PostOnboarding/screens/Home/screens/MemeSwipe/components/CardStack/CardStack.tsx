@@ -20,7 +20,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { useShortcutConfigInfo } from '@hooks';
+import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
 import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
@@ -90,6 +90,7 @@ const CardStack = ({
   >({});
 
   const { eligiblePlans } = useShortcutConfigInfo();
+  const { data: referralCardData } = useFetchReferralCard();
   // Memoize callback generators to prevent recreation on each render
   const createHandlers = useCallback(
     (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
@@ -105,6 +106,7 @@ const CardStack = ({
             screen: 'Feed Screen',
             showBlackBgShare,
             showShareTextValue,
+            referral_ab_exp_variant: referralCardData?.userVariant ?? '',
           },
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -143,7 +145,13 @@ const CardStack = ({
         setTotalPlayBackTime,
       };
     },
-    [onSharePress, onTapHandleName, onPressMemeOfficerCard, onLongPress]
+    [
+      onSharePress,
+      onTapHandleName,
+      onPressMemeOfficerCard,
+      onLongPress,
+      referralCardData?.userVariant,
+    ]
   );
 
   // Memoize button handlers to avoid recreation

@@ -31,6 +31,7 @@ import {
 import { dimensions } from '@foundation';
 import {
   useFetchInitData,
+  useFetchReferralCard,
   useInitDataMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -148,11 +149,17 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       return listener;
     }, [navigation, preferenceData, mutate]);
 
+    const { data: referralCardData } = useFetchReferralCard();
     const presentRefSheet = () => {
       referralSheetRef.current?.present();
       AnalyticsManager.logEvent({
         eventType: EventEnum.PreferencesScreen,
         eventName: 'Invite friends',
+        properties: {
+          invitedCount: referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+        },
       });
     };
 

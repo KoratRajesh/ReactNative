@@ -8,6 +8,7 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   sortChatRoomList,
   useFetchInitData,
+  useFetchReferralCard,
   useJoinedCommunitiesQuery,
   useUserDetailsQuery,
 } from '@hooks';
@@ -17,6 +18,7 @@ import type { Props } from './types';
 import { useRealm } from '@realm/react';
 import { constants } from '@foundation';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -34,7 +36,18 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     };
 
     const referralSheetRef = useRef<BottomSheetRef>(null);
+    const { data: referralCardData } = useFetchReferralCard();
     const onTapReferEarn = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ShareBottomSheet,
+        eventName: 'Invite friends',
+        properties: {
+          invitedCount: referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+        },
+      });
+
       referralSheetRef.current?.present();
     };
 

@@ -909,6 +909,36 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         });
         return;
       }
+      const action =
+        undoProfile.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : undoProfile.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'Poked'
+          : 'Liked';
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          screen: 'SchmoozedYou',
+          other_user_id: undoProfile.otherUserProfile.userId,
+          action,
+          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+          premium_interaction: undoProfile.matchUserActions.isSuperliked
+            ? 'superliked'
+            : undoProfile.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undoProfile.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        },
+      });
       navigation.navigate('ReactToMatch', {
         from: 'undo_snooze',
         item: undoProfile,
@@ -1662,22 +1692,29 @@ export const TooltipUndoTips = ({
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    let timeout1: ReturnType<typeof setTimeout>;
-    let timeout2: ReturnType<typeof setTimeout>;
+    let showTimeout: ReturnType<typeof setTimeout>;
+    let hideTimeout: ReturnType<typeof setTimeout>;
     const undoTipsShown =
       primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
-    if (isAvailable && !undoTipsShown && isFocused) {
-      timeout1 = setTimeout(() => {
-        setIsVisible(true);
-      }, 1000);
-      timeout2 = setTimeout(() => {
-        primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
-        setIsVisible(false);
-      }, 3000);
+
+    if (!isAvailable) {
+      setIsVisible(false);
+      return;
     }
+
+    if (!undoTipsShown && isFocused) {
+      showTimeout = setTimeout(() => {
+        setIsVisible(true);
+        hideTimeout = setTimeout(() => {
+          primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
+          setIsVisible(false);
+        }, 3000);
+      }, 1000);
+    }
+
     return () => {
-      clearTimeout(timeout1);
-      clearTimeout(timeout2);
+      clearTimeout(showTimeout);
+      clearTimeout(hideTimeout);
     };
   }, [isAvailable, isFocused]);
 

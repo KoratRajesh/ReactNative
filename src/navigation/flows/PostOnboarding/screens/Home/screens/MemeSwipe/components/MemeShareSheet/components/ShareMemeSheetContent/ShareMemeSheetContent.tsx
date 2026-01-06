@@ -9,13 +9,14 @@ import styles from './styles';
 import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { useEffect, useState } from 'react';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
 import {
   useAuth,
   useFetchInitData,
+  useFetchReferralCard,
   useInitDataMutation,
   useShareShortcodeMutation,
 } from '@hooks';
@@ -38,7 +39,19 @@ const ShareMemeSheetContent = ({
     initData?.userAppConfig?.hideReferEarnInShareMeme ?? false;
   const [showReferCardCard, setShowReferCardCard] = useState(!hideReferCard);
   const { mutate: initMutate } = useInitDataMutation();
+
+  const { data: referralCardData } = useFetchReferralCard();
   const onTapCloseReferWidget = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShareBottomSheet,
+      eventName: 'Invite friends Dismiss',
+      properties: {
+        invitedCount: referralCardData?.progressBarDetails?.invitedCount ?? 0,
+        maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+        referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+      },
+    });
+
     setShowReferCardCard(false);
     initMutate({
       hideReferEarnInShareMeme: true,
