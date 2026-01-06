@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
@@ -9,23 +10,23 @@ import {
 import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   TimeTrackerQueryData,
+  getCachedSessionDetails,
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
-import { setNavigationRef } from './NavigationService';
-
-import { AnalyticsManager } from '@managers';
-import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
-import { QueryKeyGenerator } from '@utils';
-import { logTimeOnMixpanel } from './helpers';
-import { useEmbrace } from '@embrace-io/react-native';
-import { useQueryClient } from '@providers';
 import {
   addDeepLinkListener,
-  removeDeepLinkListener,
   getDataFromDeeplink,
+  removeDeepLinkListener,
 } from '@utils/deepLinkingUtils';
+
+import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
 import { EventRegister } from 'react-native-event-listeners';
+import { QueryKeyGenerator } from '@utils';
+import { logTimeOnMixpanel } from './helpers';
+import { setNavigationRef } from './NavigationService';
+import { useEmbrace } from '@embrace-io/react-native';
+import { useQueryClient } from '@providers';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -93,6 +94,20 @@ const DeepLinking = ({ children }: Props) => {
         primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
         onReady();
         inValidateQuery();
+        //send the cached session details to the backend
+        const cached = getCachedSessionDetails();
+        if (cached.length > 0) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.SessionDetails,
+            eventName: 'Cached sessions found',
+            properties: {
+              no_of_cached_sessions: cached.length,
+            },
+          });
+          cached.forEach((sessionDetail) => {
+            mutate({ ...sessionDetail, isRetry: true });
+          });
+        }
       }
       if (appState.current === 'active' && nextAppState === 'background') {
         logTimeOnMixpanel({

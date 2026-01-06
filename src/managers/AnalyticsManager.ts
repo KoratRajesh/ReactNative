@@ -130,16 +130,16 @@ class AnalyticsManager {
   };
 
   static checkSessionState = () => {
-    const currentDatetime = new Date();
+    // const currentDatetime = new Date();
 
-    const differenceInMilliseconds = Math.abs(
-      currentDatetime.getTime() - this.dateTime.getTime()
-    );
-    const differenceInSeconds = differenceInMilliseconds / 1000;
-    if (differenceInSeconds > 2) {
-      this.sessionId = Crypto.randomUUID();
-      this.dateTime = new Date();
-    }
+    // const differenceInMilliseconds = Math.abs(
+    //   currentDatetime.getTime() - this.dateTime.getTime()
+    // );
+    // const differenceInSeconds = differenceInMilliseconds / 1000;
+    // if (differenceInSeconds > 2) {
+    this.sessionId = Crypto.randomUUID();
+    this.dateTime = new Date();
+    // }
   };
 
   static setInviteLink = (referrerId: string) => {

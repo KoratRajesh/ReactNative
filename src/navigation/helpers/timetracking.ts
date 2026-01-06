@@ -23,10 +23,23 @@ export const logTimeOnMixpanel = async ({
   const data: TimeTrackerQueryData = JSON.parse(prevData);
   const serverTimestampDelta =
     primitiveStorage.getNumber(MetaInfoStorageKeys.ServerTimestampDelta) ?? 0;
-  const startTime =
-    (primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? 0) +
-    serverTimestampDelta;
-  const timeSpent = new Date().getTime() + serverTimestampDelta - startTime;
+
+  const currentTime = new Date().getTime() + serverTimestampDelta;
+
+  if (!primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime)) {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SessionDetails,
+      eventName: 'Session start time not found',
+    });
+  }
+  const startTime = primitiveStorage.getNumber(
+    MetaInfoStorageKeys.SessionStartTime
+  )
+    ? (primitiveStorage.getNumber(MetaInfoStorageKeys.SessionStartTime) ?? 0) +
+      serverTimestampDelta
+    : currentTime;
+
+  const timeSpent = currentTime - startTime;
   if (Object.keys(data).length === 0) {
     const timeProperties: TimeTrackerQueryData = {
       latestScreen: lastScreen,
@@ -50,11 +63,10 @@ export const logTimeOnMixpanel = async ({
           [lastScreen]: timeSpent,
         },
         totalTime: timeSpent,
-        sessionEndTime: new Date().getTime() + serverTimestampDelta,
+        sessionEndTime: currentTime,
         sessionStartTime: startTime,
       });
   } else {
-    const currentTime = new Date().getTime() + serverTimestampDelta;
     const timeSpentOnLastScreen =
       currentTime - (timeOfLastScreenEnter + serverTimestampDelta);
     const newTimeMap = { ...data.timeSplitMap };
@@ -73,7 +85,7 @@ export const logTimeOnMixpanel = async ({
         sessionId: data.sessionId,
         timeSplitMap: newTimeMap,
         totalTime: timeSpent,
-        sessionEndTime: new Date().getTime() + serverTimestampDelta,
+        sessionEndTime: currentTime,
         sessionStartTime: startTime,
       });
     if (sendEventToMixpanel)
