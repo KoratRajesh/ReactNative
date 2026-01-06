@@ -1,9 +1,9 @@
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { StarIcon, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { convertBase100ToHex } from '@utils';
 import { useState } from 'react';
 
@@ -12,11 +12,13 @@ const CallFeedbackModal = ({
   onDismiss,
   onSubmit,
   remainingCallDuration,
+  isCallFree,
 }: {
   agentProfilePhoto: string;
   onDismiss: () => void;
   onSubmit: ({ like, stars }: { like: boolean; stars: number }) => void;
   remainingCallDuration: number;
+  isCallFree: boolean;
 }) => {
   const callDuration = primitiveStorage.getNumber(
     MetaInfoStorageKeys.LastAiCallDuration
@@ -65,41 +67,43 @@ const CallFeedbackModal = ({
             </StyledText>
           </StyledText>
         )}
-        <View
-          style={{
-            paddingHorizontal: dimensions[2],
-            paddingVertical: dimensions[1],
-            backgroundColor: colors.greenShades.gShadesGreen_10,
-            borderRadius: borderRadii.md,
-            flexDirection: 'row',
-            borderWidth: 1,
-            borderColor: colors.divider.dividerWhiteDiv,
-          }}
-        >
-          <FastImage
-            source={require('@images/call_with_gradient.webp')}
+        {!isCallFree && (
+          <View
             style={{
-              width: dimensions[4],
-              height: dimensions[4],
-              marginTop: 1,
-              marginRight: dimensions[1],
+              paddingHorizontal: dimensions[2],
+              paddingVertical: dimensions[1],
+              backgroundColor: colors.greenShades.gShadesGreen_10,
+              borderRadius: borderRadii.md,
+              flexDirection: 'row',
+              borderWidth: 1,
+              borderColor: colors.divider.dividerWhiteDiv,
             }}
-          />
-          <StyledText style={{ color: colors.typography.onyx }} variant="b1">
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
+          >
+            <FastImage
+              source={require('@images/call_with_gradient.webp')}
+              style={{
+                width: dimensions[4],
+                height: dimensions[4],
+                marginTop: 1,
+                marginRight: dimensions[1],
+              }}
+            />
+            <StyledText style={{ color: colors.typography.onyx }} variant="b1">
               <StyledText
-                style={{ color: colors.primary.yaleBlue }}
+                style={{ color: colors.typography.onyx }}
                 variant="b2-m"
               >
-                {formattedTime}
+                <StyledText
+                  style={{ color: colors.primary.yaleBlue }}
+                  variant="b2-m"
+                >
+                  {formattedTime}
+                </StyledText>
+                {minText} left
               </StyledText>
-              {minText} left
             </StyledText>
-          </StyledText>
-        </View>
+          </View>
+        )}
         <View
           style={{
             height: 1,
