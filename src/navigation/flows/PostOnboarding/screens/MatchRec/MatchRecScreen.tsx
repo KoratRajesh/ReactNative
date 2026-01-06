@@ -201,6 +201,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.itemsAvailable.boostProfile,
   });
 
+  const { data: availableItems } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable,
+  });
+
   const { data: userDetails } = useUserDetailsQuery({});
   const { addIntervention } = useInterventionQueue();
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
@@ -367,7 +371,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigation.goBack();
   }, [navigation]);
 
-  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const totalUndosLeft = availableItems?.undoSnooze ?? 0;
   const undoInfo = useUndoProfileQuery({});
   const latestUndoProfile = undoInfo?.shortcut;
   const undoVariant = undoInfo?.userVariant;
