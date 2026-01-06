@@ -2,39 +2,63 @@ import * as Haptics from 'expo-haptics';
 
 import {
   ArrowIcon,
+  BottomSheet,
+  BottomSheetRef,
   CenterModal,
   CenterModalRef,
+  ClockIcon,
+  CrossIcon,
   EyeIcon,
   PrimaryButton,
   StyledText,
 } from '@components';
-import { CompositeScreenProps, useNavigation } from '@react-navigation/native';
 import {
+  CompositeScreenProps,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
+import {
+  Dimensions,
+  FlatList,
   ImageBackground,
+  Modal,
   Pressable,
   ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Path, Svg } from 'react-native-svg';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { colors, dimensions } from '@foundation';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { gradientColors, gradientProps, styles } from './styles';
+import {
+  usePokeFirstViewMutation,
+  useSchmoozedYouMatchesV2,
+} from '@hooks/matchData';
+import { useSendPoke, useToPokeProfiles } from '@hooks/poke';
 
 import AboutPoke from './AboutPoke';
 import { AnalyticsManager } from '@managers';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import DismissPokeModal from './DismissPokeModal/DismissPokeModal';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { Gender } from '@types';
 import { HomeScreenTabParamList } from '@navigation/flows/PostOnboarding/screens';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MatchProfile } from '@api/v3/matches/types';
+import { MetaInfoStorageKeys } from '@storage/keys';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import PokeTimerInfo from './PokeTimerInfo/PokeTimerInfo';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { TimeTrackerQueryData } from '@hooks';
 import { getAge } from '@utils';
-import { useSchmoozedYouMatchesV2 } from '@hooks/matchData';
-import { useToPokeProfiles } from '@hooks/poke';
+import { primitiveStorage } from '@storage';
 import { useViewProfileMutation } from '@hooks/userDetails';
 
 type Props = CompositeScreenProps<
@@ -42,17 +66,29 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 type NavigationProp = Props['navigation'];
+
 const ToPoke = React.memo(({ heading }: { heading?: string }) => {
   const centerModalref = useRef<CenterModalRef>(null);
   const { data: matches } = useSchmoozedYouMatchesV2();
-  const { calculateActualNewIds, mutate: viewProfileMutate } =
-    useViewProfileMutation({});
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const { mutate: pokeFirstViewMutate } = usePokeFirstViewMutation({});
   const navigation = useNavigation<NavigationProp>();
   const { data: pokeProfilesData, isLoading } = useToPokeProfiles();
+  const { mutate: sendPokeMutate } = useSendPoke();
+  const [totalTime, setTotalTime] = useState(0);
   const pokeProfiles = useMemo(
-    () => pokeProfilesData?.suggestions,
+    () => pokeProfilesData?.suggestions ?? [],
     [pokeProfilesData]
   );
+  const [dismissPokeModalData, setDismissPokeModalData] = useState<{
+    openModal: boolean;
+    item: MatchProfile | null;
+  }>({ openModal: false, item: null });
+
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: 50, // Item is considered visible when 50% is in viewport
+  }).current;
   const onPressButton = useCallback(
     (item: MatchProfile) => {
       if (!item) {
@@ -66,6 +102,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
         properties: {
           total_poke_profiles: pokeProfiles?.length,
           total_matches: matches?.totalSyMatchesCount,
+          timeLeft: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
         },
       });
       navigation.navigate('PokeProfile', {
@@ -85,19 +122,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
       eventName: 'Know more',
     });
   }, []);
-  useEffect(() => {
-    if (!isLoading && pokeProfiles?.length) {
-      const actualNewIds = calculateActualNewIds(
-        pokeProfiles.map((item: MatchProfile) => item.otherUserProfile.userId)
-      );
-      viewProfileMutate({
-        payload: {
-          other_user_ids: actualNewIds,
-          flow_name: 'POKE_MINI_VIEW',
-        },
-      });
-    }
-  }, [calculateActualNewIds, isLoading, pokeProfiles, viewProfileMutate]);
+
   const getPronoun = useCallback((gender?: Gender) => {
     if (!gender) {
       return '';
@@ -108,12 +133,125 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
       ? 'him'
       : 'them';
   }, []);
+
+  const onPressDismiss = useCallback((item: MatchProfile) => {
+    // sendPokeMutate({
+    //   otherUserId: item.otherUserProfile.userId,
+    //   isHidden: true,
+    // });
+    setDismissPokeModalData({ openModal: true, item });
+  }, []);
+
+  const pokeTimerBottomSheetRef = useRef<BottomSheetRef>(null);
+  const onViewableItemsChanged = useCallback(
+    ({
+      viewableItems,
+    }: {
+      viewableItems: Array<{ item: MatchProfile; index: number | null }>;
+    }) => {
+      // This callback is triggered when items enter or leave the viewport
+      // viewableItems contains all items currently visible in the viewport
+      const ids =
+        primitiveStorage.getString(MetaInfoStorageKeys.PokeMiniViewIds) ?? '[]';
+      const idsArray = JSON.parse(ids) as number[];
+      // Example: Track which items are visible
+      viewableItems.forEach(({ item, index }) => {
+        if (
+          item &&
+          index !== null &&
+          !idsArray.includes(item.otherUserProfile.userId)
+        ) {
+          idsArray.push(item.otherUserProfile.userId);
+
+          viewProfileMutate({
+            payload: {
+              other_user_ids: [item.otherUserProfile.userId],
+              flow_name: 'POKE_SUGGESTION_MINI_VIEW',
+            },
+          });
+          if (item.pokeSuggestionMeta?.isFirstView) {
+            pokeFirstViewMutate({
+              payload: {
+                user_ids: [item.otherUserProfile.userId],
+              },
+            });
+          }
+        }
+        primitiveStorage.set(
+          MetaInfoStorageKeys.PokeMiniViewIds,
+          JSON.stringify(idsArray)
+        );
+      });
+    },
+    [pokeFirstViewMutate, viewProfileMutate]
+  );
+
+  useEffect(() => {
+    const ids =
+      primitiveStorage.getString(MetaInfoStorageKeys.PokeMiniViewIds) ?? '[]';
+    const idsArray = JSON.parse(ids) as number[];
+    if (
+      pokeProfiles &&
+      pokeProfiles?.length > 0 &&
+      !idsArray.includes(pokeProfiles?.[0]?.otherUserProfile?.userId ?? 0)
+    ) {
+      idsArray.push(pokeProfiles?.[0]?.otherUserProfile?.userId ?? 0);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.PokeMiniViewIds,
+        JSON.stringify(idsArray)
+      );
+      viewProfileMutate({
+        payload: {
+          other_user_ids: [pokeProfiles?.[0]?.otherUserProfile?.userId],
+          flow_name: 'POKE_SUGGESTION_MINI_VIEW',
+        },
+      });
+      if (pokeProfiles?.[0]?.pokeSuggestionMeta?.isFirstView) {
+        pokeFirstViewMutate({
+          payload: {
+            user_ids: [pokeProfiles?.[0]?.otherUserProfile?.userId],
+          },
+        });
+      }
+    }
+  }, [pokeFirstViewMutate, pokeProfiles, viewProfileMutate]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const prevData =
+        primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
+      const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+      const prevTime = prevDataObj.totalTime;
+      setTotalTime(prevTime ?? 0);
+    }, [setTotalTime])
+  );
+
+  const [cardWidth, setCardWidth] = useState(0);
+
+  const [selectedItem, setSelectedItem] = useState<MatchProfile | null>(null);
+
+  const onTimerPress = useCallback(
+    (item: MatchProfile) => {
+      setSelectedItem(item);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Expiration time tooltip clicked',
+        properties: {
+          expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+        },
+      });
+      pokeTimerBottomSheetRef.current?.present();
+    },
+    [pokeTimerBottomSheetRef]
+  );
+
   if (isLoading || !pokeProfiles?.length) {
     return null;
   }
+
   return (
     <View>
-      <HeaderBackgroundSvg />
+      {/* <HeaderBackgroundSvg /> */}
 
       <LinearGradient
         colors={gradientColors.main}
@@ -124,25 +262,29 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
           {heading || 'Saw you but didn’t react 🤔'}
         </StyledText>
         <View style={styles.spacer} />
-        <ScrollView
+        <FlatList
           horizontal
+          data={pokeProfiles}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.horizontalScrollContent,
-            pokeProfiles.length === 1 && styles.centerSingleItem,
-          ]}
-        >
-          {pokeProfiles.map((item: MatchProfile, index: number) => {
+          viewabilityConfig={viewabilityConfig}
+          contentContainerStyle={{
+            paddingHorizontal:
+              cardWidth > 0
+                ? (Dimensions.get('window').width - cardWidth) / 2
+                : 20,
+          }}
+          keyExtractor={(item, index) =>
+            item?.otherUserProfile?.bio +
+            item?.otherUserProfile?.userId +
+            index.toString()
+          }
+          renderItem={({ item }) => {
             if (!item) {
               return null;
             }
+
             return (
               <Pressable
-                key={
-                  item?.otherUserProfile?.bio +
-                  item?.otherUserProfile?.userId +
-                  index.toString()
-                }
                 style={[
                   styles.cardContainer,
                   pokeProfiles.length === 1 && { marginRight: 0 },
@@ -154,21 +296,91 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
               >
                 <View>
                   {!!item.pokeSuggestionMeta?.lastViewedStr && (
-                    <View style={styles.headerSection}>
-                      <View style={{ marginBottom: dimensions[0.5] }}>
-                        <EyeIcon
-                          color={colors.primary.yaleBlue}
-                          fillColor={colors.primary.blueShadesBlue_9}
-                          size={dimensions[3]}
-                        />
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        width: '100%',
+
+                        alignItems: 'center',
+                        backgroundColor: colors.primary.blueShadesBlue_10,
+                        paddingHorizontal: dimensions[2],
+                        paddingVertical: dimensions[2],
+                        marginBottom: 0.5,
+                        borderTopRightRadius: borderRadii.md,
+                        borderTopLeftRadius: borderRadii.md,
+                      }}
+                      onLayout={({ nativeEvent }) => {
+                        setCardWidth(nativeEvent.layout.width);
+                      }}
+                    >
+                      <View style={styles.headerSection}>
+                        <View style={{ marginBottom: dimensions[0.5] }}>
+                          <EyeIcon
+                            color={'#95A4B2'}
+                            fillColor={colors.primary.blueShadesBlue_9}
+                            size={dimensions[3]}
+                          />
+                        </View>
+                        <StyledText style={styles.headerText} variant="c1-m">
+                          {item.pokeSuggestionMeta.lastViewedStr}
+                        </StyledText>
                       </View>
-                      <StyledText style={styles.headerText} variant="c1-m">
-                        {item.pokeSuggestionMeta.lastViewedStr}
-                      </StyledText>
+                      <View style={{ flex: 1, minWidth: 8 }} />
+                      <Pressable
+                        style={styles.timerButton}
+                        onPress={() => {
+                          onTimerPress(item);
+                        }}
+                      >
+                        <ClockIcon
+                          color={colors.background.tidalGreen}
+                          isWithGradient={false}
+                          size={12}
+                          strokeWidth={2}
+                        />
+
+                        <StyledText
+                          style={{ color: colors.background.tidalGreen }}
+                          variant="c1-m"
+                        >
+                          Expires in{' '}
+                          {Math.floor(
+                            (item.pokeSuggestionMeta.fomoTimerRemainingSeconds -
+                              totalTime / 1000) /
+                              3600
+                          ) > 0
+                            ? Math.max(
+                                Math.floor(
+                                  (item.pokeSuggestionMeta
+                                    .fomoTimerRemainingSeconds -
+                                    totalTime / 1000) /
+                                    3600
+                                ),
+                                0
+                              )
+                            : Math.max(
+                                Math.floor(
+                                  (item.pokeSuggestionMeta
+                                    .fomoTimerRemainingSeconds -
+                                    totalTime / 1000) /
+                                    60
+                                ),
+                                0
+                              )}{' '}
+                          {Math.floor(
+                            (item.pokeSuggestionMeta.fomoTimerRemainingSeconds -
+                              totalTime / 1000) /
+                              3600
+                          ) > 0
+                            ? 'hrs'
+                            : 'mins'}{' '}
+                        </StyledText>
+                      </Pressable>
                     </View>
                   )}
 
                   <ImageBackground
+                    resizeMode="fill"
                     source={{
                       uri:
                         item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '',
@@ -177,9 +389,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                       styles.imageBackground,
                       // !item.matchProfileHighlights?.length &&
                       // !item.otherUserProfile?.activityStatus &&
-                      {
-                        height: 240 + 32,
-                      },
+                      { width: cardWidth },
                     ]}
                   >
                     <LinearGradient
@@ -261,28 +471,41 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                   </ImageBackground>
                   <View style={styles.footerSection}>
                     <View style={styles.buttonContainer}>
-                      <PrimaryButton
-                        size={'lg'}
-                        icon={
-                          <FastImage
-                            source={require('@images/poke/poke.webp')}
-                            style={styles.pokeIcon}
-                          />
-                        }
-                        label={
-                          'Poke ' + getPronoun(item.otherUserProfile.gender)
-                        }
-                        onPress={() => {
-                          onPressButton(item);
-                        }}
-                      />
+                      <Pressable
+                        style={styles.dismissButton}
+                        onPress={() => onPressDismiss(item)}
+                      >
+                        <CrossIcon
+                          color={colors.semantics.cinnamonRedRed_1}
+                          size={18}
+                        />
+                      </Pressable>
+                      <View style={{ flex: 1 }}>
+                        <PrimaryButton
+                          size={'lg'}
+                          icon={
+                            <FastImage
+                              source={require('@images/poke/poke.webp')}
+                              style={styles.pokeIcon}
+                            />
+                          }
+                          label={
+                            'Poke ' + getPronoun(item.otherUserProfile.gender)
+                          }
+                          onPress={() => {
+                            onPressButton(item);
+                          }}
+                        />
+                      </View>
                     </View>
                   </View>
                 </View>
               </Pressable>
             );
-          })}
-        </ScrollView>
+          }}
+          onViewableItemsChanged={onViewableItemsChanged}
+        />
+
         <TouchableOpacity
           style={styles.knowMoreButton}
           onPress={onKnowMorePress}
@@ -303,28 +526,99 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
       >
         <AboutPoke />
       </CenterModal>
+      <Modal transparent visible={dismissPokeModalData.openModal}>
+        <DismissPokeModal
+          onDismiss={() => {
+            setDismissPokeModalData({ openModal: false, item: null });
+          }}
+          onPressNo={() => {
+            setDismissPokeModalData({ openModal: false, item: null });
+          }}
+          onPressYes={() => {
+            setDismissPokeModalData({
+              openModal: false,
+              item: dismissPokeModalData.item,
+            });
+            sendPokeMutate({
+              otherUserId:
+                dismissPokeModalData.item?.otherUserProfile.userId ?? 0,
+              isHidden: true,
+            });
+          }}
+        />
+      </Modal>
+      <BottomSheet ref={pokeTimerBottomSheetRef}>
+        <PokeTimerInfo
+          gender={selectedItem?.otherUserProfile.gender ?? 'Male'}
+          name={selectedItem?.otherUserProfile.firstName ?? ''}
+          profilePicUrl={
+            selectedItem?.otherUserProfile.userMedia[0].photoUrl ?? ''
+          }
+          timeLeft={`${
+            Math.floor(
+              ((selectedItem?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? Math.max(
+                  Math.floor(
+                    ((selectedItem?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      3600
+                  ),
+                  0
+                )
+              : Math.max(
+                  Math.floor(
+                    ((selectedItem?.pokeSuggestionMeta
+                      ?.fomoTimerRemainingSeconds ?? 0) -
+                      totalTime / 1000) /
+                      60
+                  ),
+                  0
+                )
+          } ${
+            Math.floor(
+              ((selectedItem?.pokeSuggestionMeta?.fomoTimerRemainingSeconds ??
+                0) -
+                totalTime / 1000) /
+                3600
+            ) > 0
+              ? 'hrs'
+              : 'mins'
+          }`}
+          onOpenProfile={() => {
+            console.log('onOpenProfile', selectedItem);
+            if (!selectedItem) return;
+            onPressButton(selectedItem);
+            pokeTimerBottomSheetRef.current?.dismiss();
+          }}
+        />
+      </BottomSheet>
     </View>
   );
 });
 
 export default ToPoke;
 
-const HeaderBackgroundSvg = React.memo(() => {
-  return (
-    <Svg
-      height={dimensions[10]}
-      preserveAspectRatio="none"
-      viewBox="0 0 1 1"
-      width="100%"
-    >
-      <Path
-        d="M 0,1 Q 0.5,0 1,1"
-        fill={colors.background.white}
-        strokeWidth={0.01}
-      />
-    </Svg>
-  );
-});
+// const HeaderBackgroundSvg = React.memo(() => {
+//   return (
+//     <Svg
+//       height={dimensions[10]}
+//       preserveAspectRatio="none"
+//       viewBox="0 0 1 1"
+//       width="100%"
+//     >
+//       <Path
+//         d="M 0,1 Q 0.5,0 1,1"
+//         fill={colors.background.white}
+//         strokeWidth={0.01}
+//       />
+//     </Svg>
+//   );
+// });
 
 const ActiveTag = ({ title }: { title: string }) => {
   return (

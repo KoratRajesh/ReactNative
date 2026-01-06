@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt } from '@types';
 
-import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -158,6 +158,8 @@ export interface SyMiniViewRaw {
 export interface PokeSuggestionMetaRaw {
   last_viewed_str: string;
   profile_highlights: { icon_url: string; text: string }[];
+  fomo_timer_remaining_seconds: number;
+  is_first_view: boolean;
 }
 
 export interface InviteYourCrushDetailsRaw {

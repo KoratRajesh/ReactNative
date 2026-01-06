@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   cardWrapper: {
     flex: 1,
     gap: dimensions[4],
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
   emptyCardInside: {
     alignItems: 'center',

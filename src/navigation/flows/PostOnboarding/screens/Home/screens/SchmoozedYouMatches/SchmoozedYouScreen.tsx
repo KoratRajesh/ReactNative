@@ -1,5 +1,5 @@
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -20,7 +20,6 @@ import {
   EmptyHometown,
   EmptyReligiousBelief,
   FilterList,
-  // FirstMatchTip,
   MatchItem,
   MatchLoadingFallback,
   MoreMatchesSheet,
@@ -44,11 +43,10 @@ import {
   ViewStyle,
 } from 'react-native';
 import { PokedYou, ToPoke } from './components/PokeSection';
-import { useIsFocused } from '@react-navigation/native';
 import React, {
   JSX,
-  lazy,
   Suspense,
+  lazy,
   useCallback,
   useContext,
   useEffect,
@@ -91,6 +89,7 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
+import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -470,6 +469,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             : item.matchUserActions.pokeNote
             ? 'poked'
             : undefined,
+          expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
           // prompt_count: item.otherUserProfile.bioPromptResponses.length,
           // photo_count: item.otherUserProfile.userMedia.length,
           // profile_completition:

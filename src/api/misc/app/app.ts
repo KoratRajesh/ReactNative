@@ -112,6 +112,15 @@ const updateInitData = async ({
   return data;
 };
 
+const getServerTimestamp = async () => {
+  const { data } = await fetcher<{
+    data: {
+      current_time_ms: number;
+    };
+  }>(`${PATH_PREFIX}/current-time`);
+  return data.current_time_ms;
+};
+
 export {
   getInitData,
   updateInitData,
@@ -119,4 +128,5 @@ export {
   getReportReasons,
   getPublicInitData,
   getBingelistsData,
+  getServerTimestamp,
 };

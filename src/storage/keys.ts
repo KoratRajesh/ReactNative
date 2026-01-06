@@ -19,6 +19,7 @@ export enum StorageKeys {
   UserPoseChallengeLogUrl = 'UserPoseChallengeLogUrl',
   UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY = 'UpdatePrefrencesOnServerPayload',
   AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
+  OrderIds = 'OrderIds',
 }
 
 export enum UserInfoStorageKeys {
@@ -109,4 +110,6 @@ export enum MetaInfoStorageKeys {
   UndoTipsShown = 'meta.undoTipsShown',
   UndoTriggerCount = 'meta.undoTriggerCount',
   UndoTriggerDate = 'meta.undoTriggerDate',
+  ServerTimestampDelta = 'meta.serverTimestampDelta',
+  PokeMiniViewIds = 'meta.pokeMiniViewIds',
 }
