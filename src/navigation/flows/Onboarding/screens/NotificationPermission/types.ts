@@ -6,6 +6,6 @@ export type Props = NativeStackScreenProps<
   'NotificationPermission'
 >;
 export enum UserVariant {
-  A = 'A',
-  B = 'B',
+  A = 'A', //explore mode
+  B = 'B', // low effort mode
 }

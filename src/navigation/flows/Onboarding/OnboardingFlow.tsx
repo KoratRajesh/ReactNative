@@ -53,6 +53,7 @@ import navigatorOptions from '../navigatorOptions';
 import { useProfileProgress } from './hooks';
 import { progressMap } from './hooks/progressMap';
 import { FinishOnboardingProvider } from './providers';
+import { UserVariant } from './screens/NotificationPermission/types';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -75,6 +76,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       userId: data.userId,
     }),
   });
+  const userVariant = UserVariant.A; // todo amir take this from backend
 
   const onRetryInternet = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -155,9 +157,12 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
-            setTimeout(() => {
-              setIsStepModalVisible(true);
-            }, 1000);
+            //removing modal for explore mode
+            if (userVariant !== UserVariant.A) {
+              setTimeout(() => {
+                setIsStepModalVisible(true);
+              }, 1000);
+            }
             const routesToNavigateToPhotoUpload = [
               'RejectedPhotoUpload',
               'CameraCapture',
@@ -185,7 +190,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // return () => {
     //   clearTimeout(timeout);
     // };
-  }, [increaseProgress, isReady, navigation, userData]);
+  }, [increaseProgress, isReady, navigation, userData, userVariant]);
 
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {

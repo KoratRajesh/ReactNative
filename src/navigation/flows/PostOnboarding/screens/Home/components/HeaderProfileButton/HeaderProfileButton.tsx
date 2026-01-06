@@ -6,11 +6,14 @@ import { ActivityIndicator, Animated, Pressable } from 'react-native';
 
 import styles from './styles';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const anim = useRef(new Animated.Value(1));
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+  });
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
@@ -40,7 +43,7 @@ const HeaderProfileButton = ({ onPress }: Props) => {
       <Icon />
     </Suspense>
   );
-
+  const isPhotoAvailable = Boolean(userMedia?.[0]?.photoUrl);
   return (
     <Pressable
       style={styles.wrapper}
@@ -54,8 +57,22 @@ const HeaderProfileButton = ({ onPress }: Props) => {
     >
       {renderedIcon}
       {percentComplete == 100 ? null : (
-        <Animated.View style={styles.percentWrapper}>
-          <StyledText variant="c1-m">{percentComplete}%</StyledText>
+        <Animated.View
+          style={[
+            styles.percentWrapper,
+            !isPhotoAvailable
+              ? { backgroundColor: colors.semantics.cinnamonRed }
+              : {},
+          ]}
+        >
+          <StyledText
+            variant="c1-m"
+            style={
+              !isPhotoAvailable ? { color: colors.typography.typoWhite } : {}
+            }
+          >
+            {percentComplete}%
+          </StyledText>
         </Animated.View>
       )}
     </Pressable>
@@ -70,8 +87,12 @@ const Icon = () => {
     <Show when={!!userMedia}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
         style={styles.image}
+        source={
+          userMedia?.[0]?.photoUrl
+            ? { uri: userMedia?.[0].photoUrl }
+            : require('@images/user-profile/default-user.webp')
+        }
       />
     </Show>
   );
