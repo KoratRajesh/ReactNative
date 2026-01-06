@@ -1,16 +1,19 @@
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+
+import React from 'react';
 import Show from '@components/oasis/Show';
 import { colors } from '@foundation';
-import React from 'react';
-import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const ClockIcon = ({
   color = colors.primary.yaleBlue,
   isWithGradient = true,
   size = 20,
+  strokeWidth = 1.6,
 }: {
   isWithGradient?: boolean;
   color?: string;
   size?: number;
+  strokeWidth?: number;
 }) => {
   return (
     <Svg fill="none" height={size} viewBox="0 0 21 20" width={size}>
@@ -20,14 +23,14 @@ const ClockIcon = ({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={strokeWidth}
       />
       <Path
         d="M10.5 5.5v5l3.333 1.667"
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={strokeWidth}
       />
       <Show when={isWithGradient}>
         <Defs>

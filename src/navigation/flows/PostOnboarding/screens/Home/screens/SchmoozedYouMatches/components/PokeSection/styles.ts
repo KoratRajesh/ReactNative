@@ -11,7 +11,9 @@ import { Dimensions } from 'react-native';
 import { StyleSheet } from 'react-native';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
-
+const TEXT_COLOR = '#95A4B2';
+const BORDER_COLOR = '#202528';
+const COLOR = '#093B5D';
 export const styles = StyleSheet.create({
   activeIndicator: {
     alignItems: 'center',
@@ -67,6 +69,10 @@ export const styles = StyleSheet.create({
   buttonContainer: {
     padding: dimensions[3],
     paddingTop: 0,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
+    alignItems: 'center',
     width: '100%',
   },
 
@@ -83,7 +89,6 @@ export const styles = StyleSheet.create({
 
   footerSection: {
     backgroundColor: colors.common.black,
-    maxWidth: 281,
     borderBottomLeftRadius: borderRadii.md,
     borderBottomRightRadius: borderRadii.md,
   },
@@ -95,18 +100,22 @@ export const styles = StyleSheet.create({
   },
 
   headerSection: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_9,
     flexDirection: 'row',
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1.5],
-    marginBottom: -0.5,
-    borderTopRightRadius: borderRadii.md,
-    borderTopLeftRadius: borderRadii.md,
+  },
+
+  dismissButton: {
+    padding: 4,
+    borderRadius: borderRadii.full,
+    borderColor: BORDER_COLOR,
+    borderWidth: 1.35,
+    height: 40,
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   headerText: {
-    color: colors.primary.yaleBlue,
+    color: TEXT_COLOR,
     marginLeft: dimensions[2],
   },
 
@@ -122,9 +131,7 @@ export const styles = StyleSheet.create({
   },
 
   imageBackground: {
-    height: 240,
-    width: 281,
-    justifyContent: 'flex-end',
+    height: 300,
   },
 
   imageGradient: {
@@ -262,6 +269,7 @@ export const styles = StyleSheet.create({
   titleText: {
     marginHorizontal: dimensions[5],
     textAlign: 'center',
+    marginTop: dimensions[3],
   },
 
   // PokeMessage Component Styles
@@ -349,6 +357,17 @@ export const styles = StyleSheet.create({
   shimmerLottie: {
     flex: 1,
     width: '100%',
+  },
+  timerButton: {
+    paddingVertical: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: dimensions[0.5],
+    backgroundColor: COLOR,
+    borderRadius: borderRadii.md,
+    borderColor: colors.background.tidalGreen,
+    borderWidth: 1,
   },
 });
 
