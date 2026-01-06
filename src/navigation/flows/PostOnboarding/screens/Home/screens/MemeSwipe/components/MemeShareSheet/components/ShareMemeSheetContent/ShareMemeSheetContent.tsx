@@ -46,9 +46,10 @@ const ShareMemeSheetContent = ({
       eventType: EventEnum.ShareBottomSheet,
       eventName: 'Invite friends Dismiss',
       properties: {
-        invitedCount: referralCardData?.progressBarDetails?.invitedCount ?? 0,
-        maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+        invited_count: referralCardData?.progressBarDetails?.invitedCount ?? 0,
+        max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
         referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+        referral_reward_eligible: referralCardData?.isEligible ?? false,
       },
     });
 

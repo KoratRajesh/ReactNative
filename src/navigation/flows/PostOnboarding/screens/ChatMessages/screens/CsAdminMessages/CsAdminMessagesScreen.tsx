@@ -139,7 +139,11 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
           </Pressable>
         </Show>
       </View>
-      <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
+      <InviteConnectionsBottomSheet
+        ref={bottomSheetRef}
+        showRewardCard
+        source="Chats"
+      />
     </ScreenFrame>
   );
 };

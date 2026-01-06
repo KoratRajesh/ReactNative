@@ -107,9 +107,10 @@ const CardStack = ({
             showBlackBgShare,
             showShareTextValue,
             referral_ab_exp_variant: referralCardData?.userVariant ?? '',
-            invitedCount:
+            invited_count:
               referralCardData?.progressBarDetails?.invitedCount ?? 0,
-            maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+            max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+            referral_reward_eligible: referralCardData?.isEligible ?? false,
           },
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -149,13 +150,14 @@ const CardStack = ({
       };
     },
     [
+      referralCardData?.userVariant,
+      referralCardData?.progressBarDetails?.invitedCount,
+      referralCardData?.progressBarDetails?.maxCount,
+      referralCardData?.isEligible,
       onSharePress,
       onTapHandleName,
       onPressMemeOfficerCard,
       onLongPress,
-      referralCardData?.userVariant,
-      referralCardData?.progressBarDetails?.invitedCount,
-      referralCardData?.progressBarDetails?.maxCount,
     ]
   );
 

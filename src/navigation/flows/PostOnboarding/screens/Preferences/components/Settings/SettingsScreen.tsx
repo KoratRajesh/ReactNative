@@ -153,12 +153,14 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     const presentRefSheet = () => {
       referralSheetRef.current?.present();
       AnalyticsManager.logEvent({
-        eventType: EventEnum.PreferencesScreen,
+        eventType: EventEnum.MatchPreferences,
         eventName: 'Invite friends',
         properties: {
-          invitedCount: referralCardData?.progressBarDetails?.invitedCount ?? 0,
-          maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
           referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData?.isEligible ?? false,
         },
       });
     };
@@ -220,7 +222,11 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
               </View>
             </View>
           </ScrollView>
-          <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
+          <InviteConnectionsBottomSheet
+            ref={referralSheetRef}
+            showRewardCard
+            source={'Preferences'}
+          />
         </View>
         <Modal
           statusBarTranslucent

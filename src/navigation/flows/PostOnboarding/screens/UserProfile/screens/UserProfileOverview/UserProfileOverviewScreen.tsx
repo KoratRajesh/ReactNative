@@ -457,10 +457,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               eventType: EventEnum.MyProfileScreen,
               eventName: 'Invite friends',
               properties: {
-                invitedCount:
+                invited_count:
                   referralCardData?.progressBarDetails?.invitedCount ?? 0,
-                maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+                max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
                 referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+                referral_reward_eligible: referralCardData?.isEligible ?? false,
               },
             });
             referralSheetRef.current?.present();
@@ -538,6 +539,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     referralCardData?.progressBarDetails?.invitedCount,
     referralCardData?.progressBarDetails?.maxCount,
     referralCardData?.userVariant,
+    referralCardData?.isEligible,
     navigation,
     onPressRate,
   ]);
@@ -672,9 +674,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             !isAiProfileLifetime && aiProfileAssistantAvailable,
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
-          invitedCount: referralCardData?.progressBarDetails?.invitedCount ?? 0,
-          maxCount: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
           referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData.isEligible ?? false,
         },
       });
     }
@@ -812,6 +816,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <InviteConnectionsBottomSheet
           ref={referralSheetRef}
           showRewardCard
+          source="Profile Landing Page"
           onClose={() => referralSheetRef.current?.dismiss()}
         />
         <BottomSheet ref={ratingReviewRef}>
