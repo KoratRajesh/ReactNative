@@ -5,3 +5,7 @@ export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
   'NotificationPermission'
 >;
+export enum UserVariant {
+  A = 'A',
+  B = 'B',
+}

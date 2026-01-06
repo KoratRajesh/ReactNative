@@ -16,15 +16,15 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProfileProgressBar } from '../../components';
 import styles from './styles';
-import { Props } from './types';
+import { Props, UserVariant } from './types';
 
 const NotificationPermissionScreen = ({ navigation, route }: Props) => {
   const authToken = useAuth((auth) => auth.token);
   // Default to true when params are undefined (onboarding flow context)
   const { showProgress = true } = route.params || {};
-  const { data } = useUserDetailsQuery({
-    select: (data) => data.dob,
-  });
+  const { data: userDetailsData } = useUserDetailsQuery();
+  const data = userDetailsData?.dob;
+  const userVariant = UserVariant.A;
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
@@ -41,7 +41,11 @@ const NotificationPermissionScreen = ({ navigation, route }: Props) => {
         whether_notifs_allowed: false,
       },
     });
-    if (data && (getAge(data) ?? 0) < 18) {
+    if (userVariant === UserVariant.A) {
+      //skip photo upload
+      navigation.navigate('MatchPreferences');
+      return;
+    } else if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', {
         incognitoStatus: false,
         showPicker: false,
@@ -65,7 +69,11 @@ const NotificationPermissionScreen = ({ navigation, route }: Props) => {
       authToken: authToken ?? '',
       isNotificationEnabled: status === 'GRANTED',
     });
-    if (data && (getAge(data) ?? 0) < 18) {
+    if (userVariant === UserVariant.A) {
+      //skip photo upload
+      navigation.navigate('MatchPreferences');
+      return;
+    } else if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', {
         incognitoStatus: false,
         showPicker: false,
