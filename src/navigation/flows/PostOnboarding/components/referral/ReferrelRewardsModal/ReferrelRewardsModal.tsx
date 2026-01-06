@@ -2,9 +2,10 @@ import { PrimaryButton, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from './styles';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { colors } from '@foundation';
-import { useToPokeProfiles } from '@hooks';
+import { useFetchReferralCard, useToPokeProfiles } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 export type Props = {
   onClose: () => void;
@@ -28,6 +29,7 @@ const ReferrelRewardsModal = ({
     () => pokeProfilesData?.suggestions ?? [],
     [pokeProfilesData]
   );
+  const { data: referralData } = useFetchReferralCard();
   const buttonTitle =
     identifier === 'REFERRAL__REFEREE_WON_REWARD'
       ? 'Start swiping to see profiles'
@@ -54,6 +56,62 @@ const ReferrelRewardsModal = ({
       return <React.Fragment key={`text-${part}`}>{part}</React.Fragment>;
     });
   };
+  const invited_count = referralData?.progressBarDetails?.invitedCount ?? 0;
+  const max_count = referralData?.progressBarDetails?.maxCount ?? 0;
+  const referral_ab_exp_variant = referralData?.userVariant ?? '';
+  const referral_reward_eligible = referralData?.isEligible ?? false;
+
+  const reward_type =
+    identifier === 'REFERRAL__REFEREE_WON_REWARD' ? 'u2_reward' : 'u1_reward';
+
+  const ctaValue =
+    identifier === 'REFERRAL__REFEREE_WON_REWARD'
+      ? 'start_swiping'
+      : pokeProfiles.length > 0
+      ? 'poke_now'
+      : 'ok';
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ReferralSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        reward_type,
+        invited_count,
+        max_count,
+        referral_ab_exp_variant,
+        cta: ctaValue,
+        referral_reward_eligible,
+      },
+    });
+  }, [
+    ctaValue,
+    invited_count,
+    max_count,
+    referral_reward_eligible,
+    referral_ab_exp_variant,
+    reward_type,
+  ]);
+
+  const onPressButton = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ReferralSuccessPopup,
+      eventName: 'Clicked',
+      properties: {
+        reward_type,
+        invited_count,
+        max_count,
+        referral_ab_exp_variant,
+        cta: ctaValue,
+        referral_reward_eligible,
+      },
+    });
+    if (pokeProfiles.length > 0) {
+      onPokeThemNow();
+    } else {
+      onClose();
+    }
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -79,10 +137,7 @@ const ReferrelRewardsModal = ({
             </StyledText>
           </View>
         </Show>
-        <PrimaryButton
-          label={buttonTitle}
-          onPress={pokeProfiles?.length > 0 ? onPokeThemNow : onClose}
-        />
+        <PrimaryButton label={buttonTitle} onPress={onPressButton} />
       </View>
     </View>
   );

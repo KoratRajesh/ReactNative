@@ -11,6 +11,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchInitData,
+  useFetchReferralCard,
   useMemeSeedsQueryV2,
   useUserDetailsQuery,
 } from '@hooks';
@@ -114,6 +115,35 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+
+  const callOpenEvent = useRef(false);
+  const { data: referralCardData } = useFetchReferralCard();
+  useEffect(() => {
+    if (
+      !callOpenEvent.current &&
+      routes[index].key === PreferenceTypes.MATCH_PREFERENCE
+    ) {
+      callOpenEvent.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchPreferences,
+        eventName: 'Opened',
+        properties: {
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData?.isEligible ?? false,
+        },
+      });
+    }
+  }, [
+    index,
+    referralCardData?.progressBarDetails?.invitedCount,
+    referralCardData?.progressBarDetails?.maxCount,
+    referralCardData?.isEligible,
+    referralCardData?.userVariant,
+    routes,
+  ]);
 
   const showToast = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
