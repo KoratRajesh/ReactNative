@@ -12,14 +12,12 @@ import FastImage from '@d11/react-native-fast-image';
 import { dimensions } from '@foundation';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { DeviceLocationOffInfoView } from './components';
 import styles from './styles';
 import type { Props } from './types';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const { bottom } = useSafeAreaInsets();
   const { isDeviceGpsOn } = useLocation();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {
@@ -174,19 +172,14 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             </StyledText>
           </View>
         </View>
-      </View>
-      <View
-        style={[
-          styles.buttonWrapper,
-          { paddingBottom: bottom + dimensions[4] },
-        ]}
-      >
-        <PrimaryButton
-          isDisabled={loading && !isPaused}
-          isLoading={loading && !isPaused}
-          label="Allow Location"
-          onPress={onPressAllow}
-        />
+        <View style={{ marginTop: dimensions[13] }}>
+          <PrimaryButton
+            isDisabled={loading && !isPaused}
+            isLoading={loading && !isPaused}
+            label="Allow Location"
+            onPress={onPressAllow}
+          />
+        </View>
       </View>
     </ScreenFrame>
   );

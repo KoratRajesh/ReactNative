@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback } from 'react';
-import { OnboardingInputData, OnboardStepKey, QueryData } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Gender } from '@types';
+import { useCallback } from 'react';
+import { OnboardingInputData, OnboardStepKey, QueryData } from './types';
 const stepsSequence: OnboardStepKey[] = [
   'firstName',
   'gender',

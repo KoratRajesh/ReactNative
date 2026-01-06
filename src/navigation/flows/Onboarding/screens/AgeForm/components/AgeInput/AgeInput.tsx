@@ -105,6 +105,33 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       const newValue = removeSpecialCharactersAndNumbers(value);
       const currentValue = ageData[field as keyof typeof ageData];
 
+      if (field === 'month' && ageData.day.length === 1) {
+        const paddedDay = `0${ageData.day}`;
+        setAgeData({ ...ageData, day: paddedDay, [field]: newValue });
+        if (handleInvalidInput) {
+          handleInvalidInput();
+        }
+        // Auto-focus next field when max length is reached
+        if (newValue.length === maxLength && nextInputRef) {
+          nextInputRef.current?.focus();
+        }
+        return;
+      }
+
+      // If entering year field and month has 1 digit, pad month
+      if (field === 'year' && ageData.month.length === 1) {
+        const paddedMonth = `0${ageData.month}`;
+        setAgeData({ ...ageData, month: paddedMonth, [field]: newValue });
+        if (handleInvalidInput) {
+          handleInvalidInput();
+        }
+        // Auto-focus next field when max length is reached
+        if (newValue.length === maxLength && nextInputRef) {
+          nextInputRef.current?.focus();
+        }
+        return;
+      }
+
       // Auto-focus next field when max length is reached
       if (newValue.length === maxLength && nextInputRef) {
         nextInputRef.current?.focus();

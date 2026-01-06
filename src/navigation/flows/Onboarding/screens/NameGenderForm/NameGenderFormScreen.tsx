@@ -312,31 +312,33 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               you potential matches
             </StyledText>
           </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignSelf: 'center',
-              gap: 8,
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              backgroundColor: colors.common.white,
-              borderRadius: 12,
-              padding: 12,
-              paddingBottom: 0,
-              flexWrap: 'wrap',
-            }}
-          >
-            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
-              <PrimaryButton
-                isDisabled={isDisabled}
-                isLoading={!isPaused && isLoading}
-                label="Continue"
-                onPress={onProceed}
-              />
+          {!isDisabled && (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignSelf: 'center',
+                gap: 8,
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                backgroundColor: colors.common.white,
+                borderRadius: 12,
+                padding: 12,
+                paddingBottom: 0,
+                flexWrap: 'wrap',
+              }}
+            >
+              <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+                <PrimaryButton
+                  isDisabled={isDisabled}
+                  isLoading={!isPaused && isLoading}
+                  label="Continue"
+                  onPress={onProceed}
+                />
+              </View>
             </View>
-          </View>
+          )}
           {/* <View style={styles.buttonContainer}>
             <TopNavIconButton
               withBackground

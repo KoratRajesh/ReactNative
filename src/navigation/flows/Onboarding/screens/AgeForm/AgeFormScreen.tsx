@@ -23,7 +23,7 @@ import type { AgeRefProps, Props } from './types';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { getAge } from '@utils';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfileProgress } from '../../hooks';
 import type { AgeData } from './components';
@@ -127,6 +127,23 @@ const AgeFormScreen = ({ navigation }: Props) => {
       (year.length !== 4 || validateYear(year))
     ) {
       setShowOnCalendar(true);
+    }
+
+    // Validate overall age (including age range) when all fields are complete
+    if (
+      day.length === 2 &&
+      month.length === 2 &&
+      year.length === 4 &&
+      validateDay(day, month, year) &&
+      validateMonth(month) &&
+      validateYear(year)
+    ) {
+      // Check if the age is within the valid range (minAge to maxAge)
+      const isAgeValid = ageRef.current?.getIsValid();
+      if (!isAgeValid) {
+        setShowOnCalendar(false);
+        ageRef.current?.setIsValid(false);
+      }
     }
 
     // Automatically dismiss keyboard when all fields are complete and valid
@@ -244,55 +261,56 @@ const AgeFormScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
-      <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar progress={3} />
-        <View style={styles.metaText}>
-          <StyledText variant="h3">When is your birthday?</StyledText>
-          <StyledText
-            style={{ color: colors.typography.typoSecondary }}
-            variant="b2-m"
-          >
-            We use this to show your age. You can’t change it later
-          </StyledText>
-        </View>
-        <AgeInput
-          ref={ageRef}
-          ageData={ageData}
-          handleInvalidInput={handleInvalid}
-          isInvalidDay={isInvalidDay}
-          isInvalidMonth={isInvalidMonth}
-          isInvalidYear={isInvalidYear}
-          minAge={config?.minAgeAllowedOnApp ?? 13}
-          setAgeData={setAgeData}
-        />
-        {!isDisabled && (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignSelf: 'center',
-              gap: 8,
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              backgroundColor: colors.common.white,
-              borderRadius: 12,
-              padding: 12,
-              paddingBottom: 0,
-              flexWrap: 'wrap',
-            }}
-          >
-            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
-              <PrimaryButton
-                isDisabled={isDisabled}
-                isLoading={isLoading}
-                label="Continue"
-                onPress={onSubmit}
-              />
-            </View>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={[styles.contentWrapper, contentWrapperStyle]}>
+          <ProfileProgressBar progress={3} />
+          <View style={styles.metaText}>
+            <StyledText variant="h3">When is your birthday?</StyledText>
+            <StyledText
+              style={{ color: colors.typography.typoSecondary }}
+              variant="b2-m"
+            >
+              We use this to show your age. You can’t change it later
+            </StyledText>
           </View>
-        )}
-        {/* <View
+          <AgeInput
+            ref={ageRef}
+            ageData={ageData}
+            handleInvalidInput={handleInvalid}
+            isInvalidDay={isInvalidDay}
+            isInvalidMonth={isInvalidMonth}
+            isInvalidYear={isInvalidYear}
+            minAge={config?.minAgeAllowedOnApp ?? 13}
+            setAgeData={setAgeData}
+          />
+          {!isDisabled && (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignSelf: 'center',
+                gap: 8,
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                backgroundColor: colors.common.white,
+                borderRadius: 12,
+                padding: 12,
+                paddingBottom: 0,
+                flexWrap: 'wrap',
+              }}
+            >
+              <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+                <PrimaryButton
+                  isDisabled={isDisabled}
+                  isLoading={isLoading}
+                  label="Continue"
+                  onPress={onSubmit}
+                />
+              </View>
+            </View>
+          )}
+          {/* <View
             style={{
               flexDirection: 'row',
               alignSelf: 'center',
@@ -316,7 +334,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
               />
             </View>
           </View> */}
-        {/* <View style={styles.buttonContainer}>
+          {/* <View style={styles.buttonContainer}>
             <TopNavIconButton
               withBackground
               colorScheme="blue"
@@ -336,7 +354,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
               onPress={onSubmit}
             />
           </View> */}
-      </View>
+        </View>
+      </TouchableWithoutFeedback>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
           highlightWords={[`${usersAge}`]}

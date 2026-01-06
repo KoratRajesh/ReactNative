@@ -74,25 +74,28 @@ const ProfessionScreen = ({ navigation }: Props) => {
       (oldData: UserProfile) => {
         return {
           ...oldData,
-          occupationalStatus: selectedProfession.toLowerCase(),
+          occupationalStatus: selectedProfession.toLowerCase() || null,
         };
       }
     );
     storeStepStatusLocally('occupationalStatus', {
-      occupationalStatus: selectedProfession.toLowerCase(),
+      occupationalStatus: selectedProfession.toLowerCase() || null,
       school: name.school,
       work: name.work,
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { occupationalStatus: sortedOS, ...storedValues } =
       getFailedKeysWithValues('occupationalStatus');
-    mutateAsync({
-      occupationalStatus: selectedProfession.toLowerCase(),
+    const payload = {
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
       isOnboarding: true,
       ...storedValues,
-    });
+    };
+    if (selectedProfession) {
+      payload['occupationalStatus'] = selectedProfession.toLowerCase();
+    }
+    mutateAsync(payload);
 
     // navigation.navigate('WatchlistPreferences');
     navigation.navigate('PhotoUpload', {
@@ -133,7 +136,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
       setName({ ...name, work: value });
     }
   };
-
   return (
     <ProfessionWrapper
       isLoading={isLoading}

@@ -41,7 +41,7 @@ import { Props } from './types';
 const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
+  const wrapperStyle = { paddingBottom: bottom };
 
   const { mutateAsync: userMutation } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
@@ -147,7 +147,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={ResizeMode.CONTAIN}
+              resizeMode={ResizeMode.COVER}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}
