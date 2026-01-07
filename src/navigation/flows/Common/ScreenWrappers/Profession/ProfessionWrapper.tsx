@@ -4,6 +4,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
 
+import { useAuth } from '@hooks';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -50,12 +51,24 @@ const ProfessionWrapper = ({
       />
     );
   });
+  const auth = useAuth();
+  const isAdUser = auth?.isAdUser;
+  const getTitle = () => {
+    if (isAdUser) {
+      return (
+        <StyledText variant="h3">What are you doing currently?</StyledText>
+      );
+    }
+    return (
+      <StyledText variant="h3">📖 What are you doing currently?</StyledText>
+    );
+  };
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
-          <StyledText variant="h3">What are you doing currently?</StyledText>
+          <StyledText variant="h3">{getTitle()}</StyledText>
           <StyledText
             style={{ color: colors.typography.typoSecondary }}
             variant="b2-m"
@@ -69,7 +82,7 @@ const ProfessionWrapper = ({
           selectedProfession={selectedProfession}
           setName={nameSetter}
         />
-        <Show when>
+        <Show when={!isAdUser ? Boolean(selectedProfession) : true}>
           <View
             style={[
               styles.buttonWrapper,

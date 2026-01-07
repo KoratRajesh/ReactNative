@@ -1,3 +1,4 @@
+import { FlowName } from '@api/v1/auth/types';
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { Realm } from '@realm/react';
 import { UserProfile } from '@types';
@@ -9,6 +10,8 @@ export type AuthMeta = {
 };
 
 export interface Auth {
+  flowName?: FlowName;
+  isAdUser?: boolean;
   refreshTimerId: NodeJS.Timeout | null;
   /**
    * The Auth Token that will be used in network requests. It can be either `null` or a

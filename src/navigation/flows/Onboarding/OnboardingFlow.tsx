@@ -1,7 +1,12 @@
 import * as Haptics from 'expo-haptics';
 
 import { CenterModal, CenterModalRef } from '@components';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useAuth,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CommonActions,
@@ -16,8 +21,10 @@ import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
+  AgeFormNonAdScreen,
   AgeFormScreen,
   AppIntroVideoScreen,
+  ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
@@ -31,9 +38,11 @@ import {
   MemeSwipeFUEScreen,
   MemeVibeInitScreen,
   MemeVibeScreen,
+  NameGenderFormNonAdScreen,
   NameGenderFormScreen,
   NewCityLocationScreen,
   NotificationPermissionScreen,
+  OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
   PhotoUploadScreen,
@@ -42,6 +51,7 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozeIntroScreen,
   SchmoozerScreen,
+  WatchlistPreferencesScreen,
 } from './screens';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 
@@ -228,6 +238,8 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       unsubscribe.remove();
     };
   }, [navigation]);
+  const auth = useAuth();
+  const isAdUser = auth?.isAdUser;
 
   // While adding new screens, arrange according to the UX flow
   return (
@@ -235,7 +247,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName="NameGenderForm"
+            initialRouteName={isAdUser ? 'NameGenderForm' : 'OnboardingInit'}
             screenOptions={navigatorOptions}
             screenListeners={{
               state: navEventStateListener,
@@ -249,10 +261,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               component={NewCityLocationScreen}
               name="NewCityLocation"
             />
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={OnboardingInitScreen}
               name="OnboardingInit"
-            /> */}
+            />
             <OnboardingFlowStack.Screen
               component={CameraCaptureScreen}
               name="CameraCapture"
@@ -267,8 +279,16 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               name="NameGenderForm"
             />
             <OnboardingFlowStack.Screen
+              component={NameGenderFormNonAdScreen}
+              name="NameGenderFormNonAd"
+            />
+            <OnboardingFlowStack.Screen
               component={AgeFormScreen}
               name="AgeForm"
+            />
+            <OnboardingFlowStack.Screen
+              component={AgeFormNonAdScreen}
+              name="AgeFormNonAd"
             />
             <OnboardingFlowStack.Screen
               component={AgeBlockerScreen}
@@ -294,15 +314,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               name="Schmoozer"
             />
 
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={WatchlistPreferencesScreen}
               name="WatchlistPreferences"
-            /> */}
+            />
 
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={ArtistPreferencesScreen}
               name="ArtistPreferences"
-            /> */}
+            />
 
             <OnboardingFlowStack.Screen
               component={MatchPreferencesInitScreen}

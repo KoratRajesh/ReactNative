@@ -9,7 +9,12 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useAuth,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
@@ -45,7 +50,8 @@ const PhotoRender = ({
   onShuffleImages,
   flow,
 }: Props) => {
-  // const sendAddEventRef = useRef(false);
+  const auth = useAuth();
+  const isAdUser = auth?.isAdUser;
   const sendReorderEventRef = useRef(false);
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
@@ -157,7 +163,7 @@ const PhotoRender = ({
       );
     }
   }, [finalSetOfImages, isLoading, positions]);
-  if (Array.from(selectedPhotos).length === 1) {
+  if (Array.from(selectedPhotos).length === 1 && isAdUser) {
     const age = getAge(userData?.dob || new Date());
     const name = userData?.firstName || '';
     const photoData = Array.from(selectedPhotos.values())[0];

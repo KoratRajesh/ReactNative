@@ -17,6 +17,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   InstagramMediaItem,
+  useAuth,
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
@@ -79,6 +80,8 @@ const PhotoUploadScreen = ({
   flow,
 }: Props) => {
   const queryClient = useQueryClient();
+  const auth = useAuth();
+  const isAdUser = auth?.isAdUser;
   const { top, bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
@@ -661,7 +664,7 @@ const PhotoUploadScreen = ({
     optionsBottomSheetRef.current?.present();
   };
 
-  const onSubmit = async () => {
+  const onSubmit = useCallback(async () => {
     const imagesArray = await getSelectedPhotosArray();
 
     firstTimeRef.current = false;
@@ -761,7 +764,21 @@ const PhotoUploadScreen = ({
         setOperation
       );
     }
-  };
+  }, [
+    cameraPress,
+    flow,
+    galleryPress,
+    getFailedKeysWithValues,
+    getSelectedPhotosArray,
+    increaseProgress,
+    mutateAsync,
+    navigateToNextScreen,
+    navigateToRejectedPhotoUpload,
+    queryClient,
+    storeStepStatusLocally,
+    updatePhoto,
+    userMutation,
+  ]);
 
   useEffect(() => {
     let timeout: number;
@@ -863,12 +880,87 @@ const PhotoUploadScreen = ({
       />
     );
   };
+  const getTitle = useCallback(() => {
+    if (isAdUser) {
+      return selectedPhotos.size > 0
+        ? selectedPhotos.size === 1
+          ? 'Looks good!'
+          : `Nice! Click ‘continue’ or keep adding more photos`
+        : `Keep it real. Add your photos!`;
+    }
+    return selectedPhotos.size > 0
+      ? `📷 Nice! Click ‘continue’ or keep adding more photos`
+      : `📷 Keep it real. Add your photos!`;
+  }, [isAdUser, selectedPhotos.size]);
+  const getSubttile = useCallback(() => {
+    if (isAdUser) {
+      return (
+        <StyledText
+          style={{ color: colors.typography.typoSecondary }}
+          variant="b2-m"
+        >
+          {selectedPhotos.size > 1
+            ? `Hold & drag to rearrange the photos`
+            : `Join 3M+ users who trusted us with their photos`}
+        </StyledText>
+      );
+    }
+    return (
+      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+        {selectedPhotos.size > 0
+          ? `Hold & drag to rearrange the photos`
+          : `Join 3M+ users who trusted us with their photos`}
+      </StyledText>
+    );
+  }, [isAdUser, selectedPhotos.size]);
+  const getButton = useCallback(() => {
+    if (isAdUser) {
+      return selectedPhotos.size > 0 ? (
+        <View
+          style={[
+            styles.buttonWrapper,
+            { paddingBottom: bottom + dimensions[4] },
+          ]}
+        >
+          <PrimaryButton
+            isDisabled={isDisabled}
+            isLoading={isLoading ? !isPaused : false}
+            label={'Continue'}
+            onPress={onSubmit}
+          />
+        </View>
+      ) : null;
+    }
+    return (
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
+        <PrimaryButton
+          isDisabled={isDisabled}
+          isLoading={isLoading ? !isPaused : false}
+          label={'Continue'}
+          onPress={onSubmit}
+        />
+      </View>
+    );
+  }, [
+    bottom,
+    isAdUser,
+    isDisabled,
+    isLoading,
+    isPaused,
+    onSubmit,
+    selectedPhotos.size,
+  ]);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <View style={styles.progressWrapper}>
-            <ProfileProgressBar progress={5} />
+            <ProfileProgressBar progress={isAdUser ? 5 : 7} />
           </View>
           <ScrollView
             bounces={false}
@@ -879,45 +971,18 @@ const PhotoUploadScreen = ({
             ]}
           >
             <View style={styles.metaText}>
-              <StyledText variant="h3">
-                {selectedPhotos.size > 0
-                  ? selectedPhotos.size === 1
-                    ? 'Looks good!'
-                    : `Nice! Click ‘continue’ or keep adding more photos`
-                  : `Keep it real. Add your photos!`}
-              </StyledText>
-              <StyledText
-                style={{ color: colors.typography.typoSecondary }}
-                variant="b2-m"
-              >
-                {selectedPhotos.size > 1
-                  ? `Hold & drag to rearrange the photos`
-                  : `Join 3M+ users who trusted us with their photos`}
-              </StyledText>
+              <StyledText variant="h3">{getTitle()}</StyledText>
+              {getSubttile()}
             </View>
             {photoRenderer()}
             {/* <Show when={selectedPhotos.size === 0}>
               <UseAIInfoView aiPhotoPress={aiPhotoPress} />
             </Show> */}
             <Show when={selectedPhotos.size > 0}>
-              <CheckOutTips onPress={onPressTips} />
+              <CheckOutTips isAdUser={isAdUser} onPress={onPressTips} />
             </Show>
           </ScrollView>
-          {selectedPhotos.size > 0 && (
-            <View
-              style={[
-                styles.buttonWrapper,
-                { paddingBottom: bottom + dimensions[4] },
-              ]}
-            >
-              <PrimaryButton
-                isDisabled={isDisabled}
-                isLoading={isLoading ? !isPaused : false}
-                label={'Continue'}
-                onPress={onSubmit}
-              />
-            </View>
-          )}
+          {getButton()}
         </View>
         <BottomSheet ref={optionsBottomSheetRef}>
           <UploadingOptionsModal
@@ -977,9 +1042,18 @@ const PhotoUploadScreen = ({
   );
 };
 
-const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
+const CheckOutTips = ({
+  onPress,
+  isAdUser,
+}: {
+  onPress: () => void;
+  isAdUser?: boolean;
+}) => {
   return (
-    <Pressable style={styles.checkOutTipsWrap} onPress={onPress}>
+    <Pressable
+      style={isAdUser ? styles.checkOutTipsWrap : styles.checkOutTipsNonAdUser}
+      onPress={onPress}
+    >
       <View style={styles.bulbIcon}>
         <FastImage
           resizeMode="contain"

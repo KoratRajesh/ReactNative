@@ -105,14 +105,15 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     saveEmailInServer,
     userLoginMethod,
   ]);
-
+  const auth = useAuth();
+  const isAdUser = auth?.isAdUser;
   const onPressContinue = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UnderageFlow,
       eventName: 'Continue button',
     });
     navigation.navigate('NotificationPermission', {
-      showProgress: true,
+      showProgress: isAdUser ? true : false,
     });
   };
 

@@ -129,3 +129,9 @@ export type SaveUnderageEmailPayload = {
   encrypted_email: string;
   encrypted_user_id: string;
 };
+
+export enum FlowName {
+  DEFAULT = 'DEFAULT',
+  LOW_EFFORT = 'LOW_EFFORT',
+  EXPLORE_MODE = 'EXPLORE_MODE',
+}

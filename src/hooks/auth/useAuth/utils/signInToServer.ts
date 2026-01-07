@@ -1,14 +1,14 @@
 import * as Application from 'expo-application';
 
+import { authorizeUser, nonLoggedInFacebookEvent, signIn } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { StorageKeys, primitiveStorage } from '@storage';
-import { authorizeUser, nonLoggedInFacebookEvent, signIn } from '@api';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import Constants from 'expo-constants';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { Platform } from 'react-native';
 import { getDeviceKey } from '@utils';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
 const signInToServer = async (
   userDetails: FirebaseAuthTypes.User,
@@ -35,6 +35,7 @@ const signInToServer = async (
     refreshToken,
     userId,
     isNewUserCreated,
+    flowName,
   } = await authorizeUser({
     deviceKey,
     idToken,
@@ -77,6 +78,7 @@ const signInToServer = async (
     authTokenExpiresIn,
     refreshToken,
     isNewUserCreated,
+    flowName,
   };
 };
 

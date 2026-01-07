@@ -20,6 +20,7 @@ export enum StorageKeys {
   UPDATE_PREFERENCES_ON_SERVER_PAYLOAD_KEY = 'UpdatePrefrencesOnServerPayload',
   AI_BOT_CHAT_ROOMS_KEY = 'AibotChatrooms',
   OrderIds = 'OrderIds',
+  OnboardingFlowName = 'OnboardingFlowName',
 }
 
 export enum UserInfoStorageKeys {

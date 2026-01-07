@@ -1,17 +1,18 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { fetcher, getHeaders } from '../../utils';
 import {
   BaseResponse,
   DeleteConnectedAccountsPayload,
   DeleteConnectedAccountsResponse,
   DeleteUserPayload,
   DeleteUserResponse,
+  FlowName,
   SaveUnderageEmailPayload,
   SignInResponse,
   SignOutPayload,
   SignOutResponse,
 } from './types';
-import { StorageKeys, primitiveStorage } from '@storage';
-import { fetcher, getHeaders } from '../../utils';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { getDeviceKey } from '@utils';
@@ -196,6 +197,7 @@ const authorizeUser = async ({
       refresh_token: string;
       user_id: number;
       is_new_user_created: boolean;
+      flow_name?: FlowName;
     };
   }>(`/iam-svc${PATH_PREFIX}/authorize`, {
     body,
@@ -207,6 +209,7 @@ const authorizeUser = async ({
     refreshToken: response.data.refresh_token,
     userId: response.data.user_id,
     isNewUserCreated: response.data.is_new_user_created,
+    flowName: response.data.flow_name,
   };
 };
 const rotateRefreshToken = async ({ authToken, refreshToken }) => {
@@ -282,14 +285,14 @@ const saveUnderageEmail = async (payload: SaveUnderageEmailPayload) => {
 };
 
 export {
+  authorizeUser,
   deleteConnectedAccounts,
   deleteUser,
+  getNewAuthToken,
+  rotateRefreshToken,
+  saveUnderageEmail,
   sendOtp,
   signIn,
   signOut,
   verifyOtp,
-  rotateRefreshToken,
-  authorizeUser,
-  getNewAuthToken,
-  saveUnderageEmail,
 };
