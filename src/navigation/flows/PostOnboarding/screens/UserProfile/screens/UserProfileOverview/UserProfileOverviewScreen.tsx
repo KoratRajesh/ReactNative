@@ -29,6 +29,8 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { InitData, PurchasableGroupTypes } from '@types';
 import React, {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -52,6 +54,7 @@ import {
   AppRatingCard,
   BehaviorScore,
   BoostProfileInfoCard,
+  CancelAutoRenewalCard,
   DayOfferCard,
   DiscountOfferCard,
   FooterCard,
@@ -74,6 +77,7 @@ import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
 import type { Props, SessionLevelInfo } from './types';
+import { deepLinkToSubscriptions } from 'react-native-iap';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -94,6 +98,12 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   showRatingCard: data.showRatingCard,
   userAppConfig: data.userAppConfig,
 }));
+
+const CancelAutoRenewalModal = lazy(() =>
+  import('../../../Monetization/screens/Pricing/components').then((module) => ({
+    default: module.CancelAutoRenewalModal,
+  }))
+);
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems({
@@ -152,6 +162,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[15]),
   };
 
+  const [isCancelAutoRenewalVisible, setIsCancelAutoRenewalVisible] =
+    useState(false);
   // Data fetching with optimized options
 
   const { data: user } = useFetchUgcProfile({
@@ -418,6 +430,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setTimeout(() => setHighlightMoreSection(false), 2500);
   };
 
+  const { data } = useFetchAvailableItems({
+    select: (state) => state.premiumDetails,
+  });
+  const onDismissUndoInfo = () => {
+    setIsCancelAutoRenewalVisible(false);
+  };
+  const onPressCancelAutoRenewal = useCallback(() => {
+    // navigation.navigate('UserPurchaseCancel');
+    deepLinkToSubscriptions({ sku: data?.skuId });
+    setIsCancelAutoRenewalVisible(false);
+  }, [data]);
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -482,41 +506,37 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </View>
     );
 
-    const spacingView = <View style={styles.spacingView} />;
-    list.push(spacingView);
+    const cancelAutoRenewalCard = (
+      <View style={styles.viewSpacing}>
+        <CancelAutoRenewalCard
+          onPressCancelAutoRenewal={onPressCancelAutoRenewal}
+        />
+      </View>
+    );
+
+    list.push(cancelAutoRenewalCard);
     list.push(personalityInsightsCard);
-
-    list.push(spacingView);
     list.push(yourProfileRating);
-
-    list.push(spacingView);
     list.push(referralCard);
-
-    list.push(spacingView);
     list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(spacingView);
         list.push(inviteCrushCard);
       }
-      list.push(spacingView);
       list.push(ugcCard);
     } else {
       if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(spacingView);
         list.push(inviteCrushCard);
       }
-      list.push(spacingView);
       list.push(ugcCard);
     }
-
     if (initData?.showRatingCard) {
-      list.push(spacingView);
       list.push(<AppRatingCard onPressRate={onPressRate} />);
     }
 
     return list;
   }, [
+    onPressCancelAutoRenewal,
     highlightMoreSection,
     navigateToBehaviorScore,
     initData?.isUgcEnabled,
@@ -771,7 +791,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               showChip={isIosSubscriptionOffersEnabled}
               onSuccess={onPaymentSuccess}
             />
-            {cardList}
+            <View style={styles.cardList}>{cardList}</View>
             <FooterCard />
           </ScrollView>
           <Header opacity={opacity} />
@@ -895,6 +915,19 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             setIsBoostActivationModalVisible(true);
           }}
         />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isCancelAutoRenewalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <CancelAutoRenewalModal
+            onClose={onDismissUndoInfo}
+            onPressCancelAutoRenewal={onPressCancelAutoRenewal}
+          />
+        </Suspense>
       </Modal>
     </BottomSheetProvider>
   );

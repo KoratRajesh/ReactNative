@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import type { MetaInfoProps, Props } from './types';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, ICON_MAP } from '@foundation';
 import { PurchasableGroupTypes } from '@types';
 import Animated, {
   interpolate,
@@ -15,25 +15,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import styles from './styles';
-
-const ICON_MAP = {
-  BOOST_PROFILE: require('@images/common/boost.webp'),
-  COMPLIMENT: require('@images/common/compliment.webp'),
-  SUPERLIKE: require('@images/common/supervibe-s.webp'),
-  POKE: require('@images/common/poke.webp'),
-  SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
-  SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/match-recommendation-screen/two-x-profile.webp'),
-  AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
-  READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
-  REMATCH: require('@images/common/re-match.webp'),
-  TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
-  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
-  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
-  UNDO_SNOOZE: require('@assets/images/common/undo.webp'),
-  SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
-  SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
-};
 const metaData: Partial<Record<PurchasableGroupTypes, MetaInfoProps>> = {
   SUBSCRIPTION: {
     images: [ICON_MAP['SUBSCRIPTION']],

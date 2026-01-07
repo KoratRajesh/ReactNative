@@ -21,7 +21,8 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
   },
   cancelText: {
-    color: colors.typography.onyxBlue,
+    color: colors.typography.onyx,
+    padding: dimensions[1],
     textAlign: 'center',
   },
   carousel: {
@@ -64,6 +65,11 @@ const styles = StyleSheet.create({
     height: 6,
     width: 12,
   },
+  endPlanInfo: {
+    color: colors.typography.onyx,
+    padding: dimensions[1],
+    textAlign: 'center',
+  },
   headerIcon: {
     height: '100%',
     width: 128,
@@ -78,7 +84,8 @@ const styles = StyleSheet.create({
   },
   heartDivider: {
     alignSelf: 'center',
-    height: 5,
+    height: 4,
+    opacity: 0.5,
     width: 100,
   },
   includedListWrap: {

@@ -869,6 +869,15 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return null;
   }, [index, selectedPlans]);
 
+  const isPlanForUpgrade = useMemo(() => {
+    return false; //TODO:
+    // return selectedPlans[index]?.isUpgrade;
+  }, []);
+
+  const planEndInfo = useMemo(() => {
+    return 'Buying this ends your current plan and starts this one instantly.';
+  }, []);
+
   return (
     <ScreenFrame screenName="PremiumTiersScreen">
       <View style={styles.wrapper}>
@@ -925,6 +934,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             <View style={styles.includedListWrap}>
               <View style={styles.planTitleWrap}>
                 <FastImage
+                  resizeMode="contain"
                   source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
                   style={styles.heartDivider}
                 />
@@ -932,6 +942,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
                   what’s included
                 </StyledText>
                 <FastImage
+                  resizeMode="contain"
                   source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
                   style={styles.heartDivider}
                 />
@@ -943,6 +954,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           </ScrollView>
         </View>
         <View style={styles.buttonWrap}>
+          <Show when={isPlanForUpgrade}>
+            <StyledText style={styles.endPlanInfo} variant="c1-m">
+              {planEndInfo}
+            </StyledText>
+          </Show>
           <PrimaryButton
             isDisabled={isButtonDisabled}
             isLoading={loading}

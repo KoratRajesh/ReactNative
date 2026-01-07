@@ -19,3 +19,4 @@ export { default as BoostProfileInfoCard } from './BoostProfileInfoCard';
 export { default as SubscriptionBalanceNudges } from './SubscriptionBalanceNudges';
 export { default as ImproveYourProfileCard } from './ImproveYourProfileCard';
 export { default as DayOfferCard } from './DayOfferCard';
+export { default as CancelAutoRenewalCard } from './CancelAutoRenewalCard';

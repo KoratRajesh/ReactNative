@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
-import { colors, constants, dimensions } from '@foundation';
+import { ICON_MAP, colors, constants, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
@@ -203,6 +203,32 @@ const getMaleList = ({
     list.push(secondBucket);
   }
 
+  const premiumtiersBucket: NudgeProductItem = {
+    title: `Unlock Schmooze's exclusive features`,
+    products: reorderWithPremiumPriority(
+      [
+        {
+          key: 'SUBSCRIPTION',
+          title: '',
+          icon: ICON_MAP['SUBSCRIPTION'],
+        },
+        {
+          key: 'SUBSCRIPTION_PLUS',
+          title: '',
+          icon: ICON_MAP['SUBSCRIPTION_PLUS'],
+        },
+        {
+          key: 'SUBSCRIPTION_VIP',
+          title: '',
+          icon: ICON_MAP['SUBSCRIPTION_VIP'],
+        },
+      ],
+      hasBalance
+    ),
+    comboTag: 'NEW',
+  };
+  list.unshift(premiumtiersBucket);
+
   // when offer active premium bucket always comes first
   if (isOfferActive) {
     return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
@@ -290,6 +316,35 @@ const getFemaleList = ({
       discountAvailable: false,
     });
   }
+
+  const premiumtiersBucket: NudgeProductItem = {
+    title: `Unlock Schmooze's exclusive features`,
+    products: reorderWithPremiumPriority(
+      [
+        {
+          key: 'SUBSCRIPTION',
+          title: 'Premium',
+          icon: ICON_MAP['SUBSCRIPTION'],
+        },
+        {
+          key: 'SUBSCRIPTION_PLUS',
+          title: 'Premium Plus',
+          icon: ICON_MAP['SUBSCRIPTION_PLUS'],
+        },
+        {
+          key: 'SUBSCRIPTION_VIP',
+          title: 'Premium VIP',
+          icon: ICON_MAP['SUBSCRIPTION_VIP'],
+        },
+      ],
+      hasBalance
+    ),
+    discountAvailable: false,
+    comboTag: 'NEW',
+    isCombo: true,
+  };
+  list.unshift(premiumtiersBucket);
+
   // when offer active premium bucket always comes first
   if (isOfferActive) {
     return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
@@ -297,23 +352,6 @@ const getFemaleList = ({
   return list.filter((s) => s.products.length > 0);
 };
 
-// ============================================================================================================ //
-const ICON_MAP = {
-  BOOST_PROFILE: require('@images/common/boost.webp'),
-  COMPLIMENT: require('@images/common/compliment.webp'),
-  SUPERLIKE: require('@images/common/supervibe-s.webp'),
-  POKE: require('@images/common/poke.webp'),
-  SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
-  SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/common/two-x-meme.webp'),
-  AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
-  AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
-  READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
-  BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
-  AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
-  UNDO_SNOOZE: require('@images/common/undo.webp'),
-};
-// ============================================================================================================ //
 // ============================================================================================================ //
 const SubscriptionBalanceNudges = ({
   offerType,
@@ -411,19 +449,33 @@ const SubscriptionBalanceNudges = ({
       }
       const isCombo = groupType === 'CMB__SCP_BSP';
       const isAiProfile = groupType === 'AI_PROFILE_ASSISTANT';
-      navigation.navigate('Monetization', {
-        screen: isAiProfile
-          ? 'AIPlansScreen'
-          : isCombo
-          ? 'ComboOfferScreen'
-          : 'Pricing',
-        params: {
-          groupType,
-          isSwipeable: !isAiProfile && !isCombo,
-          onSuccess: isAiProfile ? onSuccessAIPlans : onSuccess,
-          source: 'Profile Landing Page',
-        },
-      });
+      const isPremiumTier =
+        groupType === 'SUBSCRIPTION' ||
+        groupType === 'SUBSCRIPTION_PLUS' ||
+        groupType === 'SUBSCRIPTION_VIP';
+      if (isPremiumTier) {
+        navigation.navigate('Monetization', {
+          screen: 'PremiumTiers',
+          params: {
+            groupType,
+            source: 'Profile Landing Page',
+          },
+        });
+      } else {
+        navigation.navigate('Monetization', {
+          screen: isAiProfile
+            ? 'AIPlansScreen'
+            : isCombo
+            ? 'ComboOfferScreen'
+            : 'Pricing',
+          params: {
+            groupType,
+            isSwipeable: !isAiProfile && !isCombo,
+            onSuccess: isAiProfile ? onSuccessAIPlans : onSuccess,
+            source: 'Profile Landing Page',
+          },
+        });
+      }
     },
     [initData?.isMonetizationEnabled, navigation, onSuccess, onSuccessAIPlans]
   );
@@ -603,7 +655,7 @@ const SubscriptionBalanceNudges = ({
         isVisible: itemsAvailable.boostProfile1Day > 0,
       },
       {
-        id: 9,
+        id: 11,
         groupType: 'UNDO_SNOOZE',
         suffix: `Undo`,
         count: Math.max(itemsAvailable.undoSnooze, 0),
@@ -872,9 +924,11 @@ const PurchasableChip = ({ option, onPress }: PurchasableChipProps) => (
         style={option.key === 'TWO_X_MEMES' ? styles.twoXicon : styles.icon}
       />
     )}
-    <StyledText style={styles.chipTextColor} variant="h4">
-      {option.title}
-    </StyledText>
+    <Show when={option.title.length > 0}>
+      <StyledText style={styles.chipTextColor} variant="h4">
+        {option.title}
+      </StyledText>
+    </Show>
   </Pressable>
 );
 
