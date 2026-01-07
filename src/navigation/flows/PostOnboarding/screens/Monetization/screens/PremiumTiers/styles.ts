@@ -53,6 +53,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 3,
   },
+  discountTag: {
+    color: colors.common.white,
+    flex: 1,
+  },
+  discountTagWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    height: 20,
+    left: -28,
+    paddingLeft: 4,
+    position: 'absolute',
+    transform: [{ rotate: '-45deg' }],
+    width: 120,
+  },
   dot: {
     backgroundColor: colors.background.white + convertBase100ToHex(32),
     borderRadius: 3,

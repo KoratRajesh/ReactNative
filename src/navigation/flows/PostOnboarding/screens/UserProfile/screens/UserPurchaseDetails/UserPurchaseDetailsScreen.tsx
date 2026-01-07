@@ -116,7 +116,6 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
     return data?.premiumDetails.items ?? [];
   }, [data?.premiumDetails.items]);
 
-  console.log(items);
   const navigateToPreviousScreen = () => {
     logEvent('Back button');
     if (navigation.canGoBack()) {

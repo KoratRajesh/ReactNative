@@ -61,6 +61,7 @@ import {
   Header,
   InstagramExploreCard,
   InviteYourCrushCard,
+  PremiumOfferCard,
   ProfileInfoCard,
   SubscriptionBalanceNudges,
 } from './components';
@@ -344,6 +345,25 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToOffers();
     dismissDiscountOffer();
   }, [offerType, navigateToOffers, dismissDiscountOffer]);
+
+  const onPressPremiumOffers = useCallback(() => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: 'Schmooze Premium',
+    //   properties: {
+    //     source: 'Premium Offer PIP',
+    //     offer_type: offerType,
+    //   },
+    // });
+    navigation.navigate('Monetization', {
+      screen: 'PremiumOffers',
+      params: {
+        flowName: ProductFlow.WelcomeOffer,
+        source: 'Profile Landing Page Offer',
+      },
+    });
+    dismissDiscountOffer();
+  }, [dismissDiscountOffer, navigation]);
 
   const onDismissRatingReview = useCallback(() => {
     ratingReviewRef.current?.dismiss();
@@ -841,6 +861,32 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}
             dismissModal={dismissDiscountOffer}
+            subTitle={
+              offerEndTime ? (
+                <Timer
+                  color={colors.background.tidalGreen}
+                  prefix="Ends in "
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={dismissDiscountOffer}
+                />
+              ) : null
+            }
+          />
+        </Pressable>
+      </Show>
+      <Show when={!showDiscountOfferCard}>
+        <Pressable
+          style={[
+            styles.offerWrapper,
+            shouldShowBoostProfileInfoCard && { bottom: 100 },
+          ]}
+          onPress={onPressPremiumOffers}
+        >
+          <PremiumOfferCard
+            bgUrl={offerBgUrl}
+            discount={offerdiscountPercentage}
+            dismissModal={dismissDiscountOffer}
+            offerGroupType="SUBSCRIPTION"
             subTitle={
               offerEndTime ? (
                 <Timer

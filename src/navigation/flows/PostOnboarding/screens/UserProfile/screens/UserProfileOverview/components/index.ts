@@ -20,3 +20,4 @@ export { default as SubscriptionBalanceNudges } from './SubscriptionBalanceNudge
 export { default as ImproveYourProfileCard } from './ImproveYourProfileCard';
 export { default as DayOfferCard } from './DayOfferCard';
 export { default as CancelAutoRenewalCard } from './CancelAutoRenewalCard';
+export { default as PremiumOfferCard } from './PremiumOfferCard';

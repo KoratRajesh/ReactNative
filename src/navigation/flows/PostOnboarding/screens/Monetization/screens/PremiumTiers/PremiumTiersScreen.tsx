@@ -827,6 +827,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     onPressInfoIcon,
   ]);
 
+  const discount = '20% off';
   const renderHeaderTile = useCallback(
     ({ item }: { item: { headerImageUrl: string } }) => {
       return (
@@ -842,6 +843,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             source={{ uri: item.headerImageUrl }}
             style={styles.headerIcon}
           />
+          <Show when={discount.length > 0}>
+            <View style={styles.discountTagWrap}>
+              <StyledText style={styles.discountTag}>{discount}</StyledText>
+            </View>
+          </Show>
         </View>
       );
     },

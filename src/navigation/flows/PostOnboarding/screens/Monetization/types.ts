@@ -65,6 +65,10 @@ type MonetizationFlowStackParamList = {
     groupType: PurchasableGroupTypes;
     source?: string;
   };
+  PremiumOffers: {
+    flowName: ProductFlow;
+    source?: string;
+  };
 };
 
 export { MonetizationFlowRoutes };
