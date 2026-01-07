@@ -44,7 +44,7 @@ const TravelPassExpiredModal = ({ onClose, intervention }: Props) => {
       screen: 'TravelPassScreen',
       params: {
         groupType: 'TRAVEL_PASS',
-        source: 'Travel Pass',
+        source: 'Renew Travel Pass Popup',
       },
     });
     onClose();

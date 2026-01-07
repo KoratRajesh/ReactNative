@@ -1,11 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  LayoutChangeEvent,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   EditIcon,
   PremiumIcon,
@@ -14,6 +6,23 @@ import {
   StyledText,
   VerifyIcon,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useIsMemeExhausted,
+  useShortcutConfigInfo,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   SYCommonEmptyProps,
   SYEditProfileNudgeProps,
@@ -22,24 +31,15 @@ import {
   SYVerifyProfileNudgeProps,
   SyEmptySectionEnum,
 } from './types';
-import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useFetchAvailableItems,
-  useIsMemeExhausted,
-  useShortcutConfigInfo,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useToPokeProfiles } from '@hooks/poke';
 import { LinearGradient } from 'expo-linear-gradient';
-import SYEmptyBoostCard from '../SYEmptyBoostCard';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
+import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import styles from './styles';
-import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -349,8 +349,13 @@ const NoSchmoozedYouMatchesLayer = () => {
                   width: '100%',
                   paddingHorizontal: dimensions[3],
                 },
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
               ]}
             >
+              <NoProfileYetHeader />
               <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (

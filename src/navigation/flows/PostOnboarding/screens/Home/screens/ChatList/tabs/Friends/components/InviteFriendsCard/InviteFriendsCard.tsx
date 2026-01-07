@@ -7,10 +7,24 @@ import { dimensions } from '@foundation';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useFetchReferralCard } from '@hooks';
 
 const InviteFriendsCard = () => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
+  const { data: referralCardData } = useFetchReferralCard();
   const onPressInviteFriends = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreenFriends,
+      eventName: 'Add friends button',
+      properties: {
+        friends_count: 0,
+        invited_count: referralCardData?.progressBarDetails?.invitedCount ?? 0,
+        max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+        referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+        referral_reward_eligible: referralCardData?.isEligible ?? false,
+      },
+    });
     // appsFlyer.generateInviteLink(
     //   {
     //     brandDomain: appsFlyerOptions.brandDomain,
@@ -59,6 +73,7 @@ const InviteFriendsCard = () => {
       <InviteConnectionsBottomSheet
         ref={referralSheetRef}
         showRewardCard={false}
+        source={'Chats'}
       />
     </View>
   );

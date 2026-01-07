@@ -190,7 +190,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         from_shortcut: forShortcut,
         is_snoozed_profile: isUndoProfile,
         undo_balance: totalUndosLeft,
-        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_button_state: isUndoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
         undo_ab_exp_variant: undoVariant,
       };
     }, [
@@ -295,6 +299,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [backgroundTime, commonMixPanelProperties, startTime]
     );
 
+    const openUndoPurchase = useCallback(() => {
+      navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'UNDO_SNOOZE',
+          isSwipeable: false,
+          source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+        },
+      });
+    }, [navigate, undoFrom]);
+
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
         if (show2xBlocker && onSupervibePress) {
@@ -308,7 +323,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           fromPopularProfileNudge: profileNudgePrompted,
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
+        if (isUndoProfile && totalUndosLeft < 1) {
+          openUndoPurchase();
+          return;
+        }
         if (purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0) {
           onAction('superlike');
         } else {
@@ -316,6 +334,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
       },
       [
+        totalUndosLeft,
+        isUndoProfile,
+        openUndoPurchase,
         logMatchEvent,
         navigateToPricing,
         onAction,
@@ -371,14 +392,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           skipProfileForType('AI_COMPLIMENT', data.otherUserProfile.userId);
         }
         if (isUndoProfile && totalUndosLeft < 1) {
-          navigate('Monetization', {
-            screen: 'Pricing',
-            params: {
-              groupType: 'UNDO_SNOOZE',
-              isSwipeable: false,
-              source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
-            },
-          });
+          openUndoPurchase();
           return;
         }
         navigate('Compliment', {

@@ -25,6 +25,7 @@ const transformInitData = (rawData: Init_Raw) => {
       totalSyMatchesPerPage:
         rawData.schmoozed_you_config.total_sy_matches_per_page ?? 12,
     },
+    aiCallStatus: rawData.ai_call_status ?? 'FREE',
     swiggyValentinesCampaignDetails: {
       isOfferActive:
         rawData.swiggy_valentines_campaign_details.is_offer_active ?? false,

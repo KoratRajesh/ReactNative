@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useRef } from 'react';
 import {
+  ActivityIndicator,
   Dimensions,
   ImageBackground,
   Platform,
@@ -201,6 +202,17 @@ const PhotoRender = ({
             >
               <MainPhotoTag />
             </View>
+            <Show when={photoData.status === 'loading'}>
+              <View
+                style={[
+                  styles.image,
+                  styles.scrim,
+                  { alignItems: 'center', justifyContent: 'center' },
+                ]}
+              >
+                <ActivityIndicator />
+              </View>
+            </Show>
             <View
               style={{ position: 'absolute', right: 16, top: 16, zIndex: 1 }}
             >
@@ -316,7 +328,7 @@ RenderCardProps) => {
         <View style={[styles.image, styles.scrim]} />
       </Show>
       <Show when={photoData?.status === 'success'}>
-        <EditButton onPress={editImage} />
+        <EditButton iconSize={dimensions[3]} onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />

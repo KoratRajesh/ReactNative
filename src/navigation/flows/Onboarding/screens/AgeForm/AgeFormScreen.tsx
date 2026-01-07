@@ -153,7 +153,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
       year.length === 4 &&
       validateDay(day, month, year) &&
       validateMonth(month) &&
-      validateYear(year)
+      validateYear(year) &&
+      ageRef.current?.getIsValid()
     ) {
       Keyboard.dismiss();
     }
@@ -283,33 +284,31 @@ const AgeFormScreen = ({ navigation }: Props) => {
             minAge={config?.minAgeAllowedOnApp ?? 13}
             setAgeData={setAgeData}
           />
-          {!isDisabled && (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignSelf: 'center',
-                gap: 8,
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                backgroundColor: colors.common.white,
-                borderRadius: 12,
-                padding: 12,
-                paddingBottom: 0,
-                flexWrap: 'wrap',
-              }}
-            >
-              <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
-                <PrimaryButton
-                  isDisabled={isDisabled}
-                  isLoading={isLoading}
-                  label="Continue"
-                  onPress={onSubmit}
-                />
-              </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              gap: 8,
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: colors.common.white,
+              borderRadius: 12,
+              padding: 12,
+              paddingBottom: 0,
+              flexWrap: 'wrap',
+            }}
+          >
+            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+              <PrimaryButton
+                isDisabled={isDisabled}
+                isLoading={isLoading}
+                label="Continue"
+                onPress={onSubmit}
+              />
             </View>
-          )}
+          </View>
           {/* <View
             style={{
               flexDirection: 'row',

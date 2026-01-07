@@ -7,7 +7,6 @@ import {
   CenterModal,
   CenterModalRef,
   ClockIcon,
-  CrossIcon,
   EyeIcon,
   PrimaryButton,
   StyledText,
@@ -134,13 +133,13 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
       : 'them';
   }, []);
 
-  const onPressDismiss = useCallback((item: MatchProfile) => {
-    // sendPokeMutate({
-    //   otherUserId: item.otherUserProfile.userId,
-    //   isHidden: true,
-    // });
-    setDismissPokeModalData({ openModal: true, item });
-  }, []);
+  // const onPressDismiss = useCallback((item: MatchProfile) => {
+  //   // sendPokeMutate({
+  //   //   otherUserId: item.otherUserProfile.userId,
+  //   //   isHidden: true,
+  //   // });
+  //   setDismissPokeModalData({ openModal: true, item });
+  // }, []);
 
   const pokeTimerBottomSheetRef = useRef<BottomSheetRef>(null);
   const onViewableItemsChanged = useCallback(
@@ -471,7 +470,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                   </ImageBackground>
                   <View style={styles.footerSection}>
                     <View style={styles.buttonContainer}>
-                      <Pressable
+                      {/* <Pressable
                         style={styles.dismissButton}
                         onPress={() => onPressDismiss(item)}
                       >
@@ -479,7 +478,7 @@ const ToPoke = React.memo(({ heading }: { heading?: string }) => {
                           color={colors.semantics.cinnamonRedRed_1}
                           size={18}
                         />
-                      </Pressable>
+                      </Pressable> */}
                       <View style={{ flex: 1 }}>
                         <PrimaryButton
                           size={'lg'}
