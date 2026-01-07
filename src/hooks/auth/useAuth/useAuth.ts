@@ -295,6 +295,16 @@ const useAuth = create<Auth>((set, get) => ({
       }
     }
   },
+  writeFlowName: async (flowName?: FlowName | null) => {
+    if (!flowName) {
+      flowName = FlowName.DEFAULT;
+    }
+    set({
+      flowName,
+      isAdUser:
+        flowName === FlowName.EXPLORE_MODE || flowName === FlowName.LOW_EFFORT,
+    });
+  },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
     try {
       const confirmation = await auth().signInWithPhoneNumber(

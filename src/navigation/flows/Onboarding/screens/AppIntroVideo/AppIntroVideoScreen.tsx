@@ -8,6 +8,7 @@ import {
 } from '@components';
 import { borderRadii, colors, dimensions, gradients } from '@foundation';
 import {
+  useAuth,
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -39,9 +40,13 @@ import styles from './styles';
 import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
+  const auth = useAuth();
+  const isAduser = auth?.isAdUser;
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const wrapperStyle = { paddingBottom: bottom };
+  const wrapperStyle = {
+    paddingBottom: isAduser ? bottom : Math.max(bottom, dimensions[10]),
+  };
 
   const { mutateAsync: userMutation } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
@@ -147,7 +152,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={ResizeMode.COVER}
+              resizeMode={isAduser ? ResizeMode.COVER : ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}
@@ -167,20 +172,22 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
             progress={progress * 100}
             variant="sm"
           />
-          <TouchableOpacity
-            style={{
-              backgroundColor: colors.primary.yaleBlue,
-              padding: dimensions[4],
-              borderRadius: borderRadii.full,
-              alignSelf: 'flex-end',
-            }}
-            onPress={() => {
-              videoRef.current?.pause();
-              onVideoEnd();
-            }}
-          >
-            <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />
-          </TouchableOpacity>
+          {isAduser ? (
+            <TouchableOpacity
+              style={{
+                backgroundColor: colors.primary.yaleBlue,
+                padding: dimensions[4],
+                borderRadius: borderRadii.full,
+                alignSelf: 'flex-end',
+              }}
+              onPress={() => {
+                videoRef.current?.pause();
+                onVideoEnd();
+              }}
+            >
+              <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />
+            </TouchableOpacity>
+          ) : null}
         </View>
       </View>
     </ScreenFrame>

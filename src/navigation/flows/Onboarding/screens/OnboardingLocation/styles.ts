@@ -26,6 +26,10 @@ const styles = StyleSheet.create({
     color: colors.typography.typoSecondary,
     textAlign: 'center',
   },
+  subTitleDefault: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
   title: {
     color: colors.typography.vampireBlack,
     textAlign: 'center',

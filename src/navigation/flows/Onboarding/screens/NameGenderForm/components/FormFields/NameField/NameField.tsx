@@ -13,8 +13,7 @@ import { Show, StyledText, TextField, TickIcon } from '@components';
 import styles from './styles';
 
 import { colors, dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
-import auth from '@react-native-firebase/auth';
+import { useAuth, useUserDetailsQuery } from '@hooks';
 import * as Haptics from 'expo-haptics';
 import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
 import Checkbox from '../../Checkbox';
@@ -122,6 +121,8 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         setIsInvalid(false);
       }
     };
+    const auth = useAuth();
+    const isAdUser = auth.isAdUser;
     return (
       <View style={styles.wrapper}>
         <TextField
@@ -158,7 +159,11 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             }}
           />
           <StyledText
-            style={{ color: colors.typography.typoSecondary }}
+            style={{
+              color: isAdUser
+                ? colors.typography.typoSecondary
+                : colors.typography.onyx,
+            }}
             variant="b2-m"
           >
             Show only the first letter on profile {'\n'}

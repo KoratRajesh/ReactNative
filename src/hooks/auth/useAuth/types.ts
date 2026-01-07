@@ -176,4 +176,5 @@ export interface Auth {
   setRefreshTimer: () => void;
   clearRefreshTimer: () => void;
   swapOldAuthToken: () => Promise<void>;
+  writeFlowName: (flowName: FlowName) => Promise<void>;
 }

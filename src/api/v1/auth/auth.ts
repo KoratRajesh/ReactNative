@@ -209,7 +209,7 @@ const authorizeUser = async ({
     refreshToken: response.data.refresh_token,
     userId: response.data.user_id,
     isNewUserCreated: response.data.is_new_user_created,
-    flowName: response.data.flow_name,
+    flowName: response.data.flow_name || FlowName.DEFAULT,
   };
 };
 const rotateRefreshToken = async ({ authToken, refreshToken }) => {

@@ -15,6 +15,7 @@ import {
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 
 import { BasePayload } from '@api/misc/app/types';
+import { FlowName } from '@api/v1/auth/types';
 import { OtherProfileRaw } from '@types';
 import { mapValueToReviewState } from '@utils';
 import { convertKeysToCamel } from '@utils/utility';
@@ -72,6 +73,7 @@ const saveUserProfile: SaveUserProfileAPI = async ({
     verificationState: data.verification_state,
     isProfileVerified: data.is_profile_verified,
     profileCompletionPercentage: data.profile_completion_percentage,
+    flowName: data.flow_name || FlowName.DEFAULT,
   };
 };
 

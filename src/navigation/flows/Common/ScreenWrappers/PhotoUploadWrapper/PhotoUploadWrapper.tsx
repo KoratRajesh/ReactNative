@@ -978,10 +978,17 @@ const PhotoUploadScreen = ({
             {/* <Show when={selectedPhotos.size === 0}>
               <UseAIInfoView aiPhotoPress={aiPhotoPress} />
             </Show> */}
+            {!!isAdUser && (
+              <Show when={selectedPhotos.size > 0}>
+                <CheckOutTips isAdUser={isAdUser} onPress={onPressTips} />
+              </Show>
+            )}
+          </ScrollView>
+          {!isAdUser && (
             <Show when={selectedPhotos.size > 0}>
               <CheckOutTips isAdUser={isAdUser} onPress={onPressTips} />
             </Show>
-          </ScrollView>
+          )}
           {getButton()}
         </View>
         <BottomSheet ref={optionsBottomSheetRef}>

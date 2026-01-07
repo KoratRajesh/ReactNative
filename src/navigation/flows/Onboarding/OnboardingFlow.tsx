@@ -28,6 +28,7 @@ import {
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
+  GenderFormScreen,
   IncognitoScreen,
   IntroVibeCheckScreen,
   LocationBlockerScreen,
@@ -363,10 +364,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               component={RejectedPhotoUploadScreen}
               name="RejectedPhotoUpload"
             />
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={GenderFormScreen}
               name="GenderForm"
-            /> */}
+            />
             <OnboardingFlowStack.Screen
               component={MediaPicker}
               name="MediaPicker"

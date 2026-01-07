@@ -110,7 +110,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       client.invalidateQueries(QueryKeyGenerator.SelfUser());
     });
     //TODO add conditional onboarding based on invite flow
-    navigation.navigate('AgeFormNonAd');
+    navigation.navigate('GenderForm');
   };
 
   const isDisabled = (isLoading && !isPaused) || disabled;

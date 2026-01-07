@@ -10,9 +10,10 @@ import type {
   UserProfile,
 } from '@types';
 
+import { FlowName } from '@api/v1/auth/types';
+import { SeedData } from '@api/v3/tags/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { SaveMatchCityPayloadRaw } from '../search/types';
-import { SeedData } from '@api/v3/tags/types';
 
 export type VerificationState =
   | 'NA'
@@ -178,6 +179,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   is_gte_match_distance_allowed: boolean;
   is_interest_filled: boolean;
   is_profile_complete: boolean;
+  flow_name: FlowName;
   match_with_gender: string;
   match_with_max_age: number;
   match_with_min_age: number;
@@ -350,6 +352,7 @@ interface SaveUserProfileAPIResponse {
   is_profile_verified: boolean;
   verification_state: VerificationState;
   profile_completion_percentage: number;
+  flow_name: FlowName;
 }
 
 type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{

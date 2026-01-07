@@ -7,7 +7,7 @@ import styles from './styles';
 import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useAuth, useUserDetailsQuery } from '@hooks';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import { getAge } from '@utils';
 import { useEffect, useState } from 'react';
@@ -23,6 +23,8 @@ const AgeRange = ({
   togglePreference,
   setSwipeEnabled,
 }: Props) => {
+  const auth = useAuth();
+  const isAdUser = auth.isAdUser;
   const [low, setLow] = useState(value[0]);
   const [high, setHigh] = useState(value[1]);
   const [isLabelVisible, setIsLabelVisible] = useState(false);
@@ -60,7 +62,7 @@ const AgeRange = ({
     <View style={styles.wrapper}>
       <StyledText
         style={{ color: colors.typography.vampireBlack }}
-        variant="h2"
+        variant={isAdUser ? 'h2' : 'h4'}
       >
         Age Range
       </StyledText>

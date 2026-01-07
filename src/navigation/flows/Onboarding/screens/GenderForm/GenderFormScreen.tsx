@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CenterModal,
   CenterModalRef,
@@ -6,13 +5,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
-import {
-  checkHasDatingApps,
-  checkHasPremiumApps,
-} from '@utils/checkInstalledApps';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useInitDataMutation,
@@ -20,17 +13,23 @@ import {
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  checkHasDatingApps,
+  checkHasPremiumApps,
+} from '@utils/checkInstalledApps';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { ConfirmationModal } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
-import { GenderField } from '../NameGenderForm';
-import { ProfileProgressBar } from '../../components';
-import Toast from 'react-native-toast-message';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { View } from 'react-native';
-import { styles } from './styles';
-import { useProfileProgress } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { ConfirmationModal, ProfileProgressBar } from '../../components';
+import { useProfileProgress } from '../../hooks';
+import { GenderField } from '../NameGenderForm';
+import { styles } from './styles';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -133,7 +132,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
       ...storedValues,
     });
 
-    navigation.navigate('AgeForm');
+    navigation.navigate('AgeFormNonAd');
     if (userAppConfig && !userAppConfig.adEvents['gender_event_sent']) {
       initMutate({
         adEvents: {
