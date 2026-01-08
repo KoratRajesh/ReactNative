@@ -13,25 +13,28 @@ import {
 
 import { EventEnum } from '@managers/types';
 import { Platform } from 'react-native';
-import { AdjustAttribution } from 'react-native-adjust';
+import { Adjust, AdjustAttribution } from 'react-native-adjust';
 
 type ApiReturnType = Awaited<ReturnType<typeof getCountryCode>>;
 type BaseOptions = Omit<
   UseQueryOptions<ApiReturnType, unknown, ApiReturnType, string[]>,
   'queryKey' | 'queryFn' | 'select'
-> & {
-  attribution?: AdjustAttribution;
-};
+>;
 
-const useWelcomeApiQuery = ({
-  onError,
-  attribution,
-  ...options
-}: BaseOptions = {}) => {
+const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
   const countryCodeQuery = useQuery({
     queryKey: QueryKeyGenerator.CountryCode(),
     queryFn: async () => {
       const { deviceKey } = await getDeviceKey();
+
+      // Extract attribution directly in the query function
+      const attribution = await new Promise<AdjustAttribution | undefined>(
+        (resolve) => {
+          Adjust.getAttribution((attr: AdjustAttribution) => {
+            resolve(attr);
+          });
+        }
+      );
 
       const data = await getCountryCode({
         deviceKey,

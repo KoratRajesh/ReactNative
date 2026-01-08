@@ -1,15 +1,15 @@
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { ReviewState, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { ReviewState, UserProfile } from '@types';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth';
 
-import Constants from 'expo-constants';
 import { getUserProfile } from '@api';
+import Constants from 'expo-constants';
 
 const USER_MATCH_MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const USER_MATCH_MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -43,8 +43,8 @@ const useUserDetailsQuery = <T = UserProfile>({
       return data;
     },
     cacheTime: Infinity,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     refetchOnMount: false,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
