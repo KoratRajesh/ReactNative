@@ -554,7 +554,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const renderedProducts = useMemo(
     () =>
       list
-        ?.filter((plan) => plan.groupType === 'SUBSCRIPTION_PLUS')
+        ?.filter((plan) => plan.groupType === 'SUBSCRIPTION_VIP')
         .map((plan) => {
           const priceToRender =
             (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;

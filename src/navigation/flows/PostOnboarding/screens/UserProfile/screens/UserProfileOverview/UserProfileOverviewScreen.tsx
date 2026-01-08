@@ -917,7 +917,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               offerEndTime ? (
                 <Timer
                   color={colors.background.tidalGreen}
-                  prefix="Ends in "
+                  prefix="⏳"
                   timeInMs={offerEndTime - Date.now()}
                   onTimeEnd={dismissDiscountOffer}
                 />

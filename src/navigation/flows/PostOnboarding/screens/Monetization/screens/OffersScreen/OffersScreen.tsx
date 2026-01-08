@@ -807,8 +807,7 @@ export const Timer = React.memo(
         variant="c1"
       >
         {prefix || '⏳ Offer ends in '}
-        {formatTime(time.hours)}:{formatTime(time.minutes)}:
-        {formatTime(time.seconds)} Hrs
+        {time.hours}:{formatTime(time.minutes)}:{formatTime(time.seconds)} Hrs
       </StyledText>
     );
   }

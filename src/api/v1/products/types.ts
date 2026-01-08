@@ -68,7 +68,18 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
-    items?: { item_limit_type: string; item_limit: number; name: string }[];
+    items?: {
+      item_limit_type: string;
+      item_limit: number;
+      name: string;
+      item_info: string;
+    }[];
+    validity_count: number;
+    price: number;
+    content_group_type: string;
+    group_type: string;
+    items_expiry_info: string;
+    base_plan_identifier: string;
   };
   combos?: {
     validity_type: string;
@@ -134,7 +145,18 @@ export type AvailableItems = {
     autoRenewEnabled: boolean;
     renewalDate: string;
     skuId: string;
-    items?: { itemLimitType: string; itemLimit: number; name: string }[];
+    validityCount: number;
+    price: number;
+    contentGroupType: string;
+    groupType: string;
+    itemsExpiryInfo: string;
+    basePlanIdentifier: string;
+    items?: {
+      itemLimitType: string;
+      itemLimit: number;
+      name: string;
+      itemInfo: string;
+    }[];
   };
   hasPremium: boolean;
   itemsExpireAt?: {

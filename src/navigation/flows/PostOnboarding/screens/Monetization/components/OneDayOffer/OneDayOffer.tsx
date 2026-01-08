@@ -498,7 +498,7 @@ const OneDayOffer = ({
               <StyledText style={styles.tdisable} variant="b2">
                 Expires in{' '}
                 <StyledText style={styles.tidalGreenColor} variant="b2">
-                  {formatTime(time.hours)}:{formatTime(time.minutes)}:
+                  {time.hours}:{formatTime(time.minutes)}:
                   {formatTime(time.seconds)}{' '}
                 </StyledText>
                 <StyledText style={styles.tdisable} variant="b2">

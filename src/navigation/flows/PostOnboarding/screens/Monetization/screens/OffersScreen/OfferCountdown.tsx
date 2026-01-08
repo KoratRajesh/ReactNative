@@ -25,7 +25,7 @@ const OfferCountdown = ({
   prefix,
 }: OfferCountdownProps) => {
   const [remainingTime, setRemainingTime] = useState(timeInMs);
-  const intervalRef = useRef<number | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasEnded = useRef(false);
   const scale = useSharedValue(1);
 
@@ -91,8 +91,8 @@ const OfferCountdown = ({
           animatedStyle,
         ]}
       >
-        {formatTime(time.hours)}:{formatTime(time.minutes)}:
-        {formatTime(time.seconds)} {unitLabel}
+        {time.hours}:{formatTime(time.minutes)}:{formatTime(time.seconds)}{' '}
+        {unitLabel}
       </AnimatedStyledText>
     </View>
   );
