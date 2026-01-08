@@ -3,6 +3,7 @@ import {
   Animated,
   Dimensions,
   LayoutChangeEvent,
+  Modal,
   Pressable,
   View,
 } from 'react-native';
@@ -23,7 +24,15 @@ import {
   SyEmptySectionEnum,
 } from './types';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   useFetchAvailableItems,
   useIsMemeExhausted,
@@ -40,6 +49,13 @@ import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
 import styles from './styles';
 import { useToPokeProfiles } from '@hooks/poke';
+import IncognitoModeOffNudgeCard from './IncognitoModeOffNudgeCard';
+
+const IncognitoOffModal = lazy(() =>
+  import('@navigation/flows/PostOnboarding/components').then((module) => ({
+    default: module.IncognitoOffModal,
+  }))
+);
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -88,6 +104,10 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
+
+  const { data: incognitoStatus = false } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
@@ -191,6 +211,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     }
   };
 
+  const [incognitoOffModal, setIncognitoOffModal] = useState(false);
   const onPressSwipeMemes = () => {
     logActionEvent('Swipe memes');
     navigation.navigate('Home', { screen: 'MemeSwipe' });
@@ -351,7 +372,11 @@ const NoSchmoozedYouMatchesLayer = () => {
                 },
               ]}
             >
-              <NoProfileYetHeader />
+              <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
+                <IncognitoModeOffNudgeCard
+                  onPressOff={() => setIncognitoOffModal(true)}
+                />
+              </Show>
             </Animated.View>
             {!!pokeProfilesAvailable && (
               <Animated.View
@@ -430,6 +455,16 @@ const NoSchmoozedYouMatchesLayer = () => {
           onClose={() => setIsInvoiceModalVisible(false)}
         />
       </Modal> */}
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={incognitoOffModal}
+      >
+        <Suspense fallback={<View />}>
+          <IncognitoOffModal onClose={() => setIncognitoOffModal(false)} />
+        </Suspense>
+      </Modal>
     </>
   );
 };

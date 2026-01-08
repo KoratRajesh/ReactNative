@@ -2,9 +2,19 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  image: { aspectRatio: 0.89, height: dimensions[9] },
+  image: { aspectRatio: 1, height: dimensions[5] },
+  infoIconWrap: {
+    padding: dimensions[1],
+    top: 1,
+    transform: [{ rotate: '180deg' }],
+  },
   switch: { alignSelf: 'center' },
   textView: { flex: 1, gap: dimensions[1] },
+  titleWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[0.5],
+  },
   wrapper: {
     backgroundColor: colors.common.white,
     borderRadius: dimensions[4],

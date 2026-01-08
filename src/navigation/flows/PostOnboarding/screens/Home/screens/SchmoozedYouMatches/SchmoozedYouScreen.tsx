@@ -20,17 +20,14 @@ import {
   EmptyHometown,
   EmptyReligiousBelief,
   FilterList,
+  IncognitoModeOffNudgeCard,
   MatchItem,
   MatchLoadingFallback,
   MoreMatchesSheet,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
 } from './components';
-import {
-  IncognitoModalProvider,
-  IncognitoModalSetterContext,
-  IncognitoModalValueContext,
-} from './providers';
+import { IncognitoModalProvider } from './providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   Modal,
@@ -48,7 +45,6 @@ import React, {
   Suspense,
   lazy,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -80,7 +76,6 @@ import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MatchProfile } from '@api/v3/matches/types';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
@@ -96,6 +91,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
     default: module.UndoYourSnoozeModal,
+  }))
+);
+const IncognitoOffModal = lazy(() =>
+  import('@navigation/flows/PostOnboarding/components').then((module) => ({
+    default: module.IncognitoOffModal,
   }))
 );
 
@@ -251,8 +251,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     calculateNextNMatches,
   } = useCalculateSyGrid();
 
-  const incognitoModalState = useContext(IncognitoModalValueContext);
-  const setIncognitoModalState = useContext(IncognitoModalSetterContext);
+  const [incognitoOffModal, setIncognitoOffModal] = useState(false);
 
   const { data: user } = useUserDetailsQuery();
   const fieldFillStatus =
@@ -1007,33 +1006,47 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                       ) : null
                     }
                     ListHeaderComponent={
-                      syGrid?.findIndex(
-                        (item) =>
-                          item.title == 'Poked you' &&
-                          selectedChip !== 'only_with_pokes' &&
-                          item.data?.length > 0
-                      ) !== -1 ? (
-                        <>
-                          {user?.gender === 'Male' && totalSyProfiles > 12 && (
-                            <PokeHeader
-                              source="schmoozed-you"
-                              u2_pokes_count={u2_pokes_count}
-                              is_ai_match_search_eligible={
-                                hasMatches ? user?.gender === 'Female' : false
-                              }
-                              onPress={onPokeHeaderPress}
+                      <>
+                        {user?.incognitoStatus ? (
+                          <View style={{ paddingHorizontal: dimensions[5] }}>
+                            <IncognitoModeOffNudgeCard
+                              bgColor={colors.common.white}
+                              onPressOff={() => setIncognitoOffModal(true)}
                             />
-                          )}
-                          <PokedYou
-                            navigateToMatchScreen={navigateToMatchScreen}
-                            seeAllPokedYou={seeAllPokedYou}
-                            data={
-                              syGrid?.find((item) => item.title == 'Poked you')
-                                ?.data
-                            }
-                          />
-                        </>
-                      ) : null
+                          </View>
+                        ) : null}
+                        {syGrid?.findIndex(
+                          (item) =>
+                            item.title == 'Poked you' &&
+                            selectedChip !== 'only_with_pokes' &&
+                            item.data?.length > 0
+                        ) !== -1 ? (
+                          <>
+                            {user?.gender === 'Male' &&
+                              totalSyProfiles > 12 && (
+                                <PokeHeader
+                                  source="schmoozed-you"
+                                  u2_pokes_count={u2_pokes_count}
+                                  is_ai_match_search_eligible={
+                                    hasMatches
+                                      ? user?.gender === 'Female'
+                                      : false
+                                  }
+                                  onPress={onPokeHeaderPress}
+                                />
+                              )}
+                            <PokedYou
+                              navigateToMatchScreen={navigateToMatchScreen}
+                              seeAllPokedYou={seeAllPokedYou}
+                              data={
+                                syGrid?.find(
+                                  (item) => item.title == 'Poked you'
+                                )?.data
+                              }
+                            />
+                          </>
+                        ) : null}
+                      </>
                     }
                     keyExtractor={(item) =>
                       item.otherUserProfile.userId.toString()
@@ -1130,14 +1143,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           onPress={onSaveHomeTown}
         />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={incognitoModalState}>
-        <IncognitoOffModal
-          onClose={() => {
-            if (setIncognitoModalState) {
-              setIncognitoModalState(false);
-            }
-          }}
-        />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={incognitoOffModal}
+      >
+        <Suspense fallback={<View />}>
+          <IncognitoOffModal onClose={() => setIncognitoOffModal(false)} />
+        </Suspense>
       </Modal>
       <Modal
         transparent

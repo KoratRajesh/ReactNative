@@ -155,6 +155,15 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   const onPressMatchLocation = () => {
     navigation.navigate('MatchLocation');
   };
+  const openPurchaseScreen = () => {
+    navigation.navigate('Monetization', {
+      screen: 'PremiumTiers',
+      params: {
+        groupType: 'SUBSCRIPTION_PLUS',
+        source: 'Profile Landing Page',
+      },
+    });
+  };
 
   const renderScene = ({ route }) => {
     switch (route.key) {
@@ -162,6 +171,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         return (
           <SettingsScreen
             ref={settingScreenRef}
+            openPurchaseScreen={openPurchaseScreen}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
             setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}

@@ -67,6 +67,19 @@ const styles = StyleSheet.create({
     height: 5,
     width: dimensions[30],
   },
+  incognitoText: { textAlign: 'center' },
+  incognitoWrap: {
+    alignItems: 'center',
+    borderRadius: borderRadii.md,
+    gap: dimensions[2],
+    paddingBottom: dimensions[3],
+    paddingTop: dimensions[1],
+  },
+  maskIcon: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: dimensions[10],
+  },
   matchesIcon: {
     aspectRatio: 1,
     height: dimensions[5],
@@ -108,6 +121,15 @@ const styles = StyleSheet.create({
     marginTop: dimensions[5],
     overflow: 'hidden',
     padding: dimensions[2],
+  },
+  turnOff: {
+    color: colors.primary.blueShadesBlue_3,
+  },
+  turnOffWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
   },
 });
 

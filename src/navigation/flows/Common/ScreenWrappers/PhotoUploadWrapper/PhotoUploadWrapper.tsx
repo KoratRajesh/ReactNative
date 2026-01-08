@@ -48,7 +48,7 @@ import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+// import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
@@ -165,7 +165,7 @@ const PhotoUploadScreen = ({
 
   const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
     useState(false);
-  const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
+  // const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
 
   const uploadImageAndUpdate = useCallback(
     async (imagepath: string) => {
@@ -655,11 +655,11 @@ const PhotoUploadScreen = ({
     (state) => state.increaseProgress
   );
 
-  const onPressIncognitoUpload = () => {
-    setIsIncognitoModalVisible(false);
-    // bottomSheetRef.current?.present();
-    optionsBottomSheetRef.current?.present();
-  };
+  // const onPressIncognitoUpload = () => {
+  //   setIsIncognitoModalVisible(false);
+  //   // bottomSheetRef.current?.present();
+  //   optionsBottomSheetRef.current?.present();
+  // };
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
@@ -764,22 +764,22 @@ const PhotoUploadScreen = ({
   };
 
   useEffect(() => {
-    let timeout: number;
+    // let timeout: number;
     if (incognitoStatus) {
-      timeout = setTimeout(() => {
-        setIsIncognitoModalVisible(true);
-      }, 300);
+      // timeout = setTimeout(() => {
+      //   setIsIncognitoModalVisible(true);
+      // }, 300);
       removeAllPhotos();
     }
-    return () => {
-      clearTimeout(timeout);
-    };
+    // return () => {
+    //   clearTimeout(timeout);
+    // };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incognitoStatus]);
 
   useEffect(() => {
-    let timeout: number;
+    let timeout: ReturnType<typeof setTimeout>;
     if (showPicker) {
       timeout = setTimeout(() => {
         // bottomSheetRef.current?.present();
@@ -944,7 +944,7 @@ const PhotoUploadScreen = ({
             }}
           />
         </Modal>
-        <Modal
+        {/* <Modal
           transparent
           animationType="fade"
           visible={isIncognitoModalVisible}
@@ -954,7 +954,7 @@ const PhotoUploadScreen = ({
             onClose={() => setIsIncognitoModalVisible(false)}
             onPressCTA={onPressIncognitoUpload}
           />
-        </Modal>
+        </Modal> */}
         <Modal
           transparent
           animationType="fade"

@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { AppState, Modal, ScrollView, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
-import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
@@ -47,6 +47,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
       setSwipeEnabled,
       setMatchWithGenders,
       onPressMatchLocation,
+      openPurchaseScreen,
     },
     ref
   ) => {
@@ -175,7 +176,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
     }, [introShown]);
 
     return (
-      <BottomSheetProvider>
+      <>
         <View style={{ marginTop: dimensions[4] }}>
           <ScrollView
             ref={scrollRef}
@@ -198,7 +199,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
               </Show>
               <Show when={!!isIncognitoEnabled}>
                 <View style={{ paddingHorizontal: 20 }}>
-                  <IncognitoTile />
+                  <IncognitoTile openPurchaseScreen={openPurchaseScreen} />
                 </View>
               </Show>
               {/* Permissions Card */}
@@ -226,7 +227,7 @@ const SettingsScreen = forwardRef<SettingsRef, Props>(
             onPressMatchLocation={onPressMatchLocation}
           />
         </Modal>
-      </BottomSheetProvider>
+      </>
     );
   }
 );
