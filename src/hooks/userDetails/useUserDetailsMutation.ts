@@ -33,17 +33,17 @@ const useUserDetailsMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
   const userDetailsMutation = useMutation({
     mutationFn: (userData) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      return saveUserProfile({
+      const result = saveUserProfile({
         authToken,
         userData,
         isOnboarding: userData.isOnboarding ?? false,
       });
+      return result;
     },
     onMutate: (userData) => {
       const oldData = queryClient.getQueryData<UserProfile>(
@@ -59,7 +59,7 @@ const useUserDetailsMutation = ({
           );
           return {
             ...prevData,
-            flowName: userData.flowName ?? prevData.flowName,
+            flowName: userData.flowName ?? prevData?.flowName,
             bio: userData.bio ?? prevData.bio,
             dob: userData.dob ?? prevData.dob,
             firstName: userData.firstName ?? prevData.firstName,

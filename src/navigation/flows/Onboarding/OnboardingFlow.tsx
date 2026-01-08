@@ -72,7 +72,7 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
-  const { data } = useWelcomeApiQuery();
+  const { data, isLoading: welcomeLoading } = useWelcomeApiQuery();
   const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const noInternetModalRef = useRef<CenterModalRef>(null);
@@ -243,7 +243,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       unsubscribe.remove();
     };
   }, [navigation]);
-
+  if (welcomeLoading) {
+    return null;
+  }
   // While adding new screens, arrange according to the UX flow
   return (
     <>

@@ -103,7 +103,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     hasMatchesSlightlyAway: data.is_gte_match_distance_allowed,
     isDeleted: data.is_deleted,
     isOnboardingComplete: data.is_profile_complete,
-    flowName: data.flow_name || FlowName.DEFAULT,
+    flowName: data.onboarding_flow || FlowName.DEFAULT,
     location: data.location_text,
     matchWithGenders: data.match_with_gender
       ? (data.match_with_gender.split(',') as Gender[])

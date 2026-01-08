@@ -9,7 +9,7 @@ export const config = {
       screen: 'OnboardingLocation',
     },
     [FlowName.LOW_EFFORT]: {
-      screen: 'OnboardingLocation',
+      screen: 'MemeVibe',
     },
   },
   MemeLanguage: {

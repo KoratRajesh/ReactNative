@@ -179,7 +179,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   is_gte_match_distance_allowed: boolean;
   is_interest_filled: boolean;
   is_profile_complete: boolean;
-  flow_name: FlowName;
+  onboarding_flow: FlowName;
   match_with_gender: string;
   match_with_max_age: number;
   match_with_min_age: number;
