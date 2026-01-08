@@ -1,12 +1,13 @@
+import type { NameAgeLabelProps, Props } from './types';
 import { Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+
+import FastImage from '@d11/react-native-fast-image';
 import ProgressRing from '../ProgressRing';
-import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import styles from './styles';
-import { dimensions } from '@foundation';
-import type { NameAgeLabelProps, Props } from './types';
+import { useUserDetailsQuery } from '@hooks';
 
 const Avatar = ({
   onPress,
@@ -88,14 +89,22 @@ const NameAgeLabel = ({
   );
 };
 
-const ProfileProgressRing = () => {
+const ProfileProgressRing = ({
+  color = colors.primary.yaleBlue,
+  ringWidth = 3.5,
+}: {
+  color?: string;
+  ringWidth?: number;
+}) => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
 
   return (
     <ProgressRing
+      color={color}
       completePercent={percentComplete}
+      ringWidth={ringWidth}
       style={styles.percentRing}
     />
   );

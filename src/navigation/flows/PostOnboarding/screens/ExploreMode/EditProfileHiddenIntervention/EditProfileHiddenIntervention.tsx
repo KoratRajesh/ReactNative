@@ -1,0 +1,133 @@
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { BaseButton, EditIcon, StyledText } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+
+import FastImage from '@d11/react-native-fast-image';
+import { ProfileProgressRing } from '../../UserProfile/screens/UserProfileOverview/components/Avatar';
+import { convertBase100ToHex } from '@utils';
+import { useUserDetailsQuery } from '@hooks';
+
+const EditProfileHiddenIntervention = ({
+  onClose,
+  onPressCompleteProfile,
+}: {
+  onClose: () => void;
+  onPressCompleteProfile: () => void;
+}) => {
+  const onPressButton = () => {
+    onPressCompleteProfile();
+  };
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      profileCompletionPercentage: data.profileCompletionPercentage,
+      userMedia: data.userMedia,
+    }),
+  });
+  const collapseProgress = useSharedValue(0);
+
+  const imageWrapperStyle = useAnimatedStyle(() => {
+    return {
+      padding: interpolate(
+        collapseProgress.value,
+        [0, 1],
+        [dimensions[1.5], dimensions[0.5]]
+      ),
+      width: interpolate(
+        collapseProgress.value,
+        [0, 1],
+        [dimensions[23], dimensions[8]]
+      ),
+    };
+  });
+  return (
+    <View style={styles.wrapper}>
+      <Pressable style={styles.outerWrapper} onPress={onClose} />
+      <View
+        style={{
+          backgroundColor: colors.common.white,
+          borderRadius: dimensions[5],
+          padding: dimensions[4],
+          position: 'absolute',
+          bottom: 40,
+          width: '100%',
+          alignItems: 'center',
+          gap: dimensions[4],
+          alignContent: 'center',
+        }}
+      >
+        <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
+          <FastImage
+            style={styles.image}
+            source={{
+              uri:
+                (userData && userData.userMedia.length > 0
+                  ? userData.userMedia[0].photoUrl
+                  : '') ?? '',
+            }}
+          />
+          <ProfileProgressRing ringWidth={3.5} />
+        </Animated.View>
+        <View style={styles.chipWrapper}>
+          <StyledText
+            style={{ color: colors.common.white }}
+            variant="b2-m"
+          >{`${userData?.profileCompletionPercentage}%`}</StyledText>
+        </View>
+        <StyledText variant="h3">Your profile is hidden!</StyledText>
+        <StyledText style={{ textAlign: 'center' }} variant="b1-m">
+          You’re not visible to others without atleast one photo of yourself
+        </StyledText>
+        <View style={{ width: '100%' }}>
+          <BaseButton
+            icon={<EditIcon color={colors.common.white} />}
+            label="Complete profile"
+            size="lg"
+            onPress={onPressButton}
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  chipWrapper: {
+    alignSelf: 'center',
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderColor: colors.greenShades.gShadesGreen_9,
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    position: 'absolute',
+    top: 80,
+  },
+  image: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii.full,
+  },
+  imageWrapper: {
+    alignSelf: 'center',
+
+    aspectRatio: 1 / 1,
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    height: 80,
+  },
+  outerWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
+  },
+  wrapper: {
+    alignItems: 'center',
+    flex: 1,
+    paddingHorizontal: dimensions[5],
+  },
+});
+
+export default EditProfileHiddenIntervention;

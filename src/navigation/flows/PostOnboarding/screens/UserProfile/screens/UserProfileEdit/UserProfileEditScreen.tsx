@@ -17,7 +17,6 @@ import {
   FloatingButton,
   OutlinedText,
   ScreenFrame,
-  StyledText,
   TopNavIconButton,
 } from '@components';
 import {
@@ -28,11 +27,7 @@ import {
 } from '@storage';
 import { colors, dimensions } from '@foundation';
 import { queryClient, useQueryClient } from '@providers';
-import {
-  useAiProfileFeatureStatus,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Animated from 'react-native-reanimated';
@@ -434,8 +429,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const { data: overallConfig } = useFetchInitData();
-
   const client = useQueryClient();
   useEffect(() => {
     if (data?.showBadPhotoBlocker === true) {
@@ -592,7 +585,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
             </View>
           </View>
-          {(data?.badges?.length ?? 0) >
+          {/* {(data?.badges?.length ?? 0) >
           0 ? null : overallConfig?.isEarlyUserFlowEnabled ? (
             <View style={styles.earlyUserBadgeWrapper}>
               <StyledText variant="b2-b">Get your early user badge</StyledText>
@@ -615,7 +608,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 }}
               />
             </View>
-          ) : null}
+          ) : null} */}
           <View style={styles.innerWrapper}>
             <ProfileProgressBar />
 

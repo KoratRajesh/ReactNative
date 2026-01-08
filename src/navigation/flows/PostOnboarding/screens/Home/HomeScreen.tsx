@@ -67,6 +67,7 @@ import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Constants from 'expo-constants';
+import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
 import { InitData } from '@types';
 import { MemePersonalityInsights } from '..';
 import { Modal } from 'react-native';
@@ -163,6 +164,10 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
+  const [
+    showEditProfileHiddenIntervention,
+    setShowEditProfileHiddenIntervention,
+  ] = useState(false);
   const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
     useState(false);
 
@@ -399,7 +404,16 @@ const HomeScreen = ({ navigation }: Props) => {
           }
         );
       } else if (interventionData?.showEditProfileIntervention) {
-        setEditProfileModal(true);
+        if (
+          userInfo?.userMedia.filter(
+            (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
+          ).length === 0
+        ) {
+          setShowEditProfileHiddenIntervention(true);
+        } else {
+          setEditProfileModal(true);
+        }
+
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -497,15 +511,24 @@ const HomeScreen = ({ navigation }: Props) => {
     openMailPromptSheet,
     navigation,
     isProfileNotCompleted,
+    userInfo?.userMedia,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
+    if (
+      userInfo?.userMedia.filter(
+        (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length === 0
+    ) {
+      setShowEditProfileHiddenIntervention(true);
+      return;
+    }
     const status = await NotificationManager.getPermissionStatus();
     const isPermissionGranted = status === 'GRANTED';
     if (!isPermissionGranted) {
       openMailPromptSheet();
     }
-  }, [openMailPromptSheet]);
+  }, [openMailPromptSheet, userInfo?.userMedia]);
 
   const updateNotificationTimeStamp = useCallback(async () => {
     const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
@@ -1000,6 +1023,21 @@ const HomeScreen = ({ navigation }: Props) => {
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showEditProfileHiddenIntervention ? isFocused : false}
+        >
+          <EditProfileHiddenIntervention
+            onClose={() => {
+              setShowEditProfileHiddenIntervention(false);
+            }}
+            onPressCompleteProfile={() => {
+              setShowEditProfileHiddenIntervention(false);
             }}
           />
         </Modal>

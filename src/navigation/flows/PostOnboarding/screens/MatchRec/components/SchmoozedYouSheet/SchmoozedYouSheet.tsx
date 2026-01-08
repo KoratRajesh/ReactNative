@@ -1,17 +1,15 @@
-import { useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
-  View,
-  Animated as RnAnimated,
   Pressable,
+  Animated as RnAnimated,
+  View,
 } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, {
   runOnJS,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import FastImage from '@d11/react-native-fast-image';
-
 import {
   ArrowIcon,
   CrossIcon,
@@ -22,13 +20,19 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useFetchAvailableItems, useFetchInitData } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions, gradients } from '@foundation';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import styles from './styles';
-import type { Props } from './types';
 import { AnimatedRings } from '../../../ReactToMatch/components';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchRecCompleteProfileCard } from '../../../ExploreMode';
+import type { Props } from './types';
+import styles from './styles';
 
 const SchmoozedYouSheet = ({
   navigateToShortcutNextProfile,
@@ -47,6 +51,20 @@ const SchmoozedYouSheet = ({
   const { data: initData } = useFetchInitData();
   const { data: availableItems } = useFetchAvailableItems();
   const progress = useSharedValue(100);
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+    }),
+  });
+
+  const hasPhoto = useMemo(() => {
+    return (
+      (userData?.userMedia.filter(
+        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length ?? 0) > 0
+    );
+  }, [userData?.userMedia]);
 
   const navigateToMemes = () => {
     if (forShortcut) {
@@ -184,7 +202,19 @@ const SchmoozedYouSheet = ({
         </Show>
         <View style={styles.supervibeWrap}>
           <Show
-            when={!!navigateToSwipeMemes || !!navigateToShortcutNextProfile}
+            fallback={
+              hasPhoto ? null : (
+                <MatchRecCompleteProfileCard
+                  matchName={name}
+                  matchUserAction={action}
+                  onPressFillProfile={() => {}}
+                />
+              )
+            }
+            when={
+              (!!navigateToSwipeMemes || !!navigateToShortcutNextProfile) &&
+              hasPhoto
+            }
           >
             <PrimaryButton
               iconPosition="right"

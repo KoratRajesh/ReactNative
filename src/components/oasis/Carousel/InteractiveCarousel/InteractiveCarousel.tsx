@@ -1,3 +1,6 @@
+import * as React from 'react';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BotIcon,
   FullScreenIcon,
@@ -7,29 +10,27 @@ import {
   Show,
   StyledText,
 } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import * as React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
-import type { ICarouselInstance } from 'react-native-reanimated-carousel';
-import Carousel from 'react-native-reanimated-carousel';
-
-import Pagination from '../Pagination';
-import type { Props } from './types';
-import { styles } from './styles';
+import {
+  ImageListModal,
+  ImageWithSkeleton,
+} from '@navigation/flows/PostOnboarding/components';
 import { colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
   useModalDisclosure,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  ImageListModal,
-  ImageWithSkeleton,
-} from '@navigation/flows/PostOnboarding/components';
-import { LinearGradient } from 'expo-linear-gradient';
+
 import { Blurhash } from 'react-native-blurhash';
-import { AnalyticsManager, EventEnum } from '@managers';
+import Carousel from 'react-native-reanimated-carousel';
+import FastImage from '@d11/react-native-fast-image';
+import type { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { LinearGradient } from 'expo-linear-gradient';
+import Pagination from '../Pagination';
+import type { Props } from './types';
+import { styles } from './styles';
+import { useSharedValue } from 'react-native-reanimated';
 
 const totalSlots = 6;
 const InteractiveCarousel = ({
@@ -51,11 +52,19 @@ const InteractiveCarousel = ({
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
   const { data: userData } = useUserDetailsQuery();
+  const hasPhotos = React.useMemo(() => {
+    return (
+      (userData?.userMedia ?? []).filter(
+        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length > 0
+    );
+  }, [userData?.userMedia]);
   const showAiPhotoNudge =
-    aiProfileAssistantAvailable &&
-    !isAiProfileLifetime &&
-    data.length > 2 &&
-    (userData?.userMedia ?? []).length < 4;
+    (aiProfileAssistantAvailable &&
+      !isAiProfileLifetime &&
+      data.length > 2 &&
+      (userData?.userMedia ?? []).length < 4) ||
+    !hasPhotos;
 
   const allPhotos = showAiPhotoNudge
     ? [...data, { photoId: -1, uri: '', contentBlurhash: '' }]
@@ -112,7 +121,11 @@ const InteractiveCarousel = ({
           };
 
           return item.uri === '' ? (
-            <AddPhotosNudge name={otherUserName} onPress={onAddPhotosQuickly} />
+            <AddPhotosNudge
+              hasPhotos={hasPhotos}
+              name={otherUserName}
+              onPress={onAddPhotosQuickly}
+            />
           ) : (
             <View key={item.uri} style={styles.renderItemContainer}>
               <Show
@@ -227,13 +240,22 @@ const InteractiveCarousel = ({
           contentBlurhash: img.contentBlurhash,
         }))}
         onClose={closeModal}
+        onIndexChange={() => {}}
       />
     </View>
   );
 };
 
 const AddPhotosNudge = React.memo(
-  ({ onPress, name }: { onPress?: () => void; name: string }) => {
+  ({
+    onPress,
+    name,
+    hasPhotos,
+  }: {
+    onPress?: () => void;
+    name: string;
+    hasPhotos: boolean;
+  }) => {
     const { data } = useUserDetailsQuery();
     const allPhotos = React.useMemo(() => {
       return data?.userMedia ?? [];
@@ -322,11 +344,13 @@ const AddPhotosNudge = React.memo(
         />
         <View style={styles.avatarRow}>{userPhotos}</View>
         <StyledText style={{ color: colors.common.white, textAlign: 'center' }}>
-          {`${name} likes profiles with more photos`}
+          {hasPhotos
+            ? `${name} likes profiles with more photos`
+            : `Add your photo so ${name} can see you`}
         </StyledText>
         <PrimaryButton
           icon={<BotIcon color={colors.common.white} size={16} />}
-          label="Add photos quickly"
+          label={hasPhotos ? 'Add photos quickly' : 'Add photos'}
           size="lg"
           onPress={onPressAddPhotosQuickly}
         />

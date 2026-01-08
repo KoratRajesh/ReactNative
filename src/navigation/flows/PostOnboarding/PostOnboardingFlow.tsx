@@ -25,6 +25,7 @@ import {
   DeleteScreen,
   DropoffOffersScreen,
   FAQScreen,
+  HiddenProfileBlocker,
   HomeScreen,
   InviteYourCrush,
   MatchFeedbackScreen,
@@ -552,11 +553,23 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
-  console.log('data', user?.userId);
-
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
+
+  const [showHiddenProfileBlocker, setShowHiddenProfileBlocker] =
+    useState(false);
+
+  console.log('showHiddenProfileBlocker', showHiddenProfileBlocker);
+
+  const hasUploadedPhoto = useMemo(() => {
+    return (
+      (user?.userMedia?.filter(
+        (media) => media?.humanFaceReviewState !== 'PLACEHOLDER'
+      )?.length ?? 0) == 0
+    );
+  }, [user?.userMedia]);
+
   const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
   const [showCurrentLocationModal, setShowCurrentLocationModal] =
     useState(false);
@@ -1958,10 +1971,18 @@ const PostOnboardingFlow = () => {
     ) {
       setIsBlockerModalVisible(false);
     }
+    console.log('hasUploadedPhoto', hasUploadedPhoto);
+    if (hasUploadedPhoto) {
+      setShowHiddenProfileBlocker(false);
+    } else if (config && config.matchRecCount && config.matchRecCount >= 2) {
+      setShowHiddenProfileBlocker(true);
+    }
   }, [
     user?.verificationState,
     user?.humanFaceReviewState,
     user?.shouldForceVerify,
+    hasUploadedPhoto,
+    config,
   ]);
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
@@ -2042,6 +2063,7 @@ const PostOnboardingFlow = () => {
           'CameraCapture',
         ].includes(currentRoute.name)
       ) {
+        setShowHiddenProfileBlocker(false);
         setShowForceVerifyModal(false);
         setIsBlockerModalVisible(false);
         return;
@@ -2069,10 +2091,19 @@ const PostOnboardingFlow = () => {
         }
         return;
       }
+      if (!hasUploadedPhoto) {
+        setShowHiddenProfileBlocker(true);
+        return;
+      }
 
       setIsBlockerModalVisible(false);
     },
-    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+    [
+      hasUploadedPhoto,
+      isBlockerModalVisible,
+      muteVideoPlay,
+      showForceVerifyModal,
+    ]
   );
 
   useEffect(() => {
@@ -2143,7 +2174,10 @@ const PostOnboardingFlow = () => {
       for (const keyVal in data) {
         const dataValue = data[keyVal];
         const keyName = camalize(keyVal);
-        if (keyVal === 'communities_joined') {
+
+        if (keyVal === 'show_missing_photo_blocker') {
+          setShowHiddenProfileBlocker(dataValue);
+        } else if (keyVal === 'communities_joined') {
           client.setQueryData(QueryKeyGenerator.JoinedCommunities(), () => {
             return {
               ...dataValue,
@@ -4188,6 +4222,14 @@ const PostOnboardingFlow = () => {
               showCurrentLocationModalRef.current = false;
             }}
           />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showHiddenProfileBlocker}
+        >
+          <HiddenProfileBlocker />
         </Modal>
       </BottomSheetProvider>
     </BehaviorScoreToastProvider>

@@ -1,19 +1,20 @@
-import { Show, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
-import React, { Suspense, useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Pressable } from 'react-native';
+import React, { Suspense, useEffect, useRef } from 'react';
+import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 
-import styles from './styles';
-
-import { dimensions } from '@foundation';
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
+import styles from './styles';
+import { useUserDetailsQuery } from '@hooks';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const anim = useRef(new Animated.Value(1));
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
+  const { data } = useUserDetailsQuery({});
+  const hasPhoto =
+    (data?.userMedia?.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   useEffect(() => {
     // makes the sequence loop
     Animated.loop(
@@ -53,9 +54,17 @@ const HeaderProfileButton = ({ onPress }: Props) => {
       onPress={onPress}
     >
       {renderedIcon}
-      {percentComplete == 100 ? null : (
-        <Animated.View style={styles.percentWrapper}>
-          <StyledText variant="c1-m">{percentComplete}%</StyledText>
+      {data?.profileCompletionPercentage &&
+      data?.profileCompletionPercentage == 100 ? null : (
+        <Animated.View
+          style={[
+            styles.percentWrapper,
+            !hasPhoto ? { backgroundColor: colors.semantics.cinnamonRed } : {},
+          ]}
+        >
+          <StyledText variant="c1-m">
+            {data?.profileCompletionPercentage}%
+          </StyledText>
         </Animated.View>
       )}
     </Pressable>
