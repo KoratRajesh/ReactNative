@@ -169,7 +169,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
             setTimeout(() => {
-              if (userData?.flowName !== FlowName.EXPLORE_MODE) {
+              if (
+                userData?.flowName &&
+                userData.flowName !== FlowName.EXPLORE_MODE
+              ) {
                 setIsStepModalVisible(true);
               }
             }, 1000);
