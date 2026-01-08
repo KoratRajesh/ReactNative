@@ -48,6 +48,7 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
         providerMethod: data.providerMethod,
         isFirstAppInstall: data.isFirstAppInstall,
         onboardingFlowInit: data.onboardingFlowInit || 'DEFAULT',
+        adjustInstallAttribution: attribution,
       };
     },
     retry: (count: number, error: Error) => {

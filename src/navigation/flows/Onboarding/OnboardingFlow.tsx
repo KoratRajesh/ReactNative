@@ -181,7 +181,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 showPicker: false,
               });
             } else {
-              navigation.dispatch(CommonActions.reset(state.state));
+              setTimeout(() => {
+                navigation.dispatch(CommonActions.reset(state.state));
+              }, 2000);
             }
           }
         }
