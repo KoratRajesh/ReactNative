@@ -41,8 +41,12 @@ const animationConfig = {
 
 const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
-  { showRewardCard: boolean; onClose?: () => void }
->(({ showRewardCard, onClose }, ref) => {
+  {
+    showRewardCard: boolean;
+    source: 'Profile Landing Page' | 'Chats' | 'Meme Screen' | 'Preferences';
+    onClose?: () => void;
+  }
+>(({ showRewardCard, onClose, source }, ref) => {
   const [enableContactDiscovery, setEnableContactDiscovery] = useState(false);
   const { data, isFetching, isLoading } = useContactsDiscoveryQuery({
     enabled: enableContactDiscovery,
@@ -417,7 +421,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               </StyledText>
             </View>
           </Show>
-          <PlatformList onTapPlatform={onClose} />
+          <PlatformList source={source} onTapPlatform={onClose} />
         </View>
       </BottomSheetView>
     </BottomSheetModal>

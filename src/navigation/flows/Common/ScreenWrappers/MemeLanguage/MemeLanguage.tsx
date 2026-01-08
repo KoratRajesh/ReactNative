@@ -5,12 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useMemeSeedsMutation,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 
@@ -21,7 +21,7 @@ import { Props, SectionRef } from './types';
 const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const buttonWrapperStyle = { paddingBottom: bottom+dimensions[4] };
+  const buttonWrapperStyle = { paddingBottom: bottom + dimensions[4] };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
@@ -110,7 +110,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
           <ProfileProgressBar progress={10} />
 
           <View style={styles.header}>
-            <StyledText variant="h3">🌐 Filter your meme feed</StyledText>
+            <StyledText variant="h2">Filter your meme feed</StyledText>
             <StyledText style={styles.headerDescription} variant="b2-m">
               Help us show memes as per your preferences
             </StyledText>

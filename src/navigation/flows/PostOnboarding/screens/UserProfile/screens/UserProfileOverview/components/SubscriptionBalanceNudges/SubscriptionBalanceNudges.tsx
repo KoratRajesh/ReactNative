@@ -1,18 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
-import { ICON_MAP, colors, constants, dimensions } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useIsFreeMemeExhausted,
-  useShortcutConfigInfo,
-  useToPokeProfiles,
-  useUserDetailsQuery,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
@@ -22,21 +10,33 @@ import {
   ViewStyle,
   ViewToken,
 } from 'react-native';
-import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
+import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
+import { ICON_MAP, colors, constants, dimensions } from '@foundation';
 import {
   NudgeCardProps,
   ProductChipProps,
   Props,
   PurchasableChipProps,
 } from './types';
+import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
+import {
+  useAiProfileFeatureStatus,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useIsFreeMemeExhausted,
+  useShortcutConfigInfo,
+  useToPokeProfiles,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView } from 'react-native-gesture-handler';
 import { NavigationProp } from '../../types';
+import { PurchasableGroupTypes } from '@types';
+import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -679,7 +679,7 @@ const SubscriptionBalanceNudges = ({
         isVisible: itemsAvailable.aiPhotoPicker > 0,
       },
     ];
-    if (itemsAvailable.aiCallSecond > 0) {
+    if (itemsAvailable.aiCallSecond > 0 && initData?.aiCallStatus === 'PAID') {
       const minutes = Math.floor(itemsAvailable.aiCallSecond / 60);
       const seconds = itemsAvailable.aiCallSecond % 60;
       const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
@@ -696,7 +696,7 @@ const SubscriptionBalanceNudges = ({
       });
     }
     return chips;
-  }, [availableItems, hasPremium, isAiProfileLifetime]);
+  }, [availableItems, hasPremium, initData?.aiCallStatus, isAiProfileLifetime]);
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
     if (groupType === 'AI_PROFILE_ASSISTANT' || groupType === 'AI_CALL_SECOND')
       return;

@@ -1,12 +1,12 @@
+import Constants from 'expo-constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 
 import {
-  PrimaryButton,
   CenterModal,
   CenterModalRef,
   HeartIcon,
+  PrimaryButton,
 } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
@@ -20,12 +20,12 @@ import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 
-import type { AgeProp, Props } from './types';
-import { getAge } from '@utils';
-import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { colors, dimensions, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AgeProp, Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;

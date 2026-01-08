@@ -4,9 +4,9 @@ import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
-import styles from './styles';
 import { Form } from './components';
+import styles from './styles';
+import { Props } from './types';
 
 const MatchPreferencesWrapper = ({
   submitHandler,
@@ -25,9 +25,9 @@ const MatchPreferencesWrapper = ({
             <ProfileProgressBar progress={8} />
           </View>
           <View style={{ gap: dimensions[2], marginTop: 4 }}>
-            <StyledText variant="h3">💃🏻 Who do you want to date?</StyledText>
+            <StyledText variant="h2">Who do you want to date?</StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.typoSecondary }}
               variant="b2-m"
             >
               You can select multiple and change these later

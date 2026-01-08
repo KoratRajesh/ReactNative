@@ -38,6 +38,7 @@ const InviteFriendsSection = () => {
       <InviteConnectionsBottomSheet
         ref={referralSheetRef}
         showRewardCard={false}
+        source="Chats"
       />
     </Pressable>
   );

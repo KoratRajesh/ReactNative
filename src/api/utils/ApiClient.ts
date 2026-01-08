@@ -440,7 +440,20 @@ const ApiClient = async <TResponse>(
     }
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err));
-    const statusCode = err?.status;
+
+    if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ApiFailed,
+        eventName: 'request timed out',
+        properties: {
+          apiPath: apiPath,
+          error: error,
+        },
+      });
+    }
+    // Axios errors have status in err.response.status, not err.status
+    // Regular errors don't have a status property
+    const statusCode = (err as any)?.response?.status ?? (err as any)?.status;
     if (parseInt(statusCode) === 498) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.GotInvalidToken,
@@ -472,6 +485,10 @@ const ApiClient = async <TResponse>(
     }
     const errorCodeMapping =
       NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
+    error.message = errorCodeMapping;
+    if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
+      error.message = NetworkError.Retry;
+    }
     if (errorCodeMapping === NetworkError.Logout) {
       handleLogout();
     } else if (errorCodeMapping === NetworkError.Blacklisted) {

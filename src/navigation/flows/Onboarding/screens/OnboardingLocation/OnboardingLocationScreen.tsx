@@ -1,27 +1,23 @@
-import * as Application from 'expo-application';
-
-import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
-import { Linking, Platform, View } from 'react-native';
-import { Logger, truncateDecimal } from '@utils';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
+import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { Logger, truncateDecimal } from '@utils';
+import { Linking, Platform, View } from 'react-native';
 /* eslint-disable react/jsx-no-leaked-render */
+import { useLocationDataMutation } from '@hooks';
 import { useEffect, useState } from 'react';
-import { useFetchInitData, useLocationDataMutation } from '@hooks';
 
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { DeviceLocationOffInfoView } from './components';
-import FastImage from '@d11/react-native-fast-image';
 import { LocationData } from '@api/v3/users/types';
-import type { Props } from './types';
-import Toast from 'react-native-toast-message';
+import FastImage from '@d11/react-native-fast-image';
 import { dimensions } from '@foundation';
-import styles from './styles';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { DeviceLocationOffInfoView } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const { bottom } = useSafeAreaInsets();
   const { isDeviceGpsOn } = useLocation();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {
@@ -61,7 +57,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
-        navigation.navigate('MemeVibeInit');
+        navigation.navigate('AppIntroVideo');
         // Toast.show({
         //   type: 'successToast',
         //   text1: `We're live in your city!`,
@@ -101,18 +97,9 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     }
   }, [isPaused]);
 
-  const { data } = useFetchInitData();
-
   const [loading, setLoading] = useState(false);
 
   const onPressAllow = async () => {
-    if (
-      Platform.OS === 'ios' &&
-      data?.bypassLocationVersion === Application.nativeApplicationVersion
-    ) {
-      navigation.navigate('MemeVibeInit');
-      return;
-    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingLocation,
       eventName: 'Continue button',
@@ -185,19 +172,14 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             </StyledText>
           </View>
         </View>
-      </View>
-      <View
-        style={[
-          styles.buttonWrapper,
-          { paddingBottom: bottom + dimensions[4] },
-        ]}
-      >
-        <PrimaryButton
-          isDisabled={loading && !isPaused}
-          isLoading={loading && !isPaused}
-          label="Allow Location"
-          onPress={onPressAllow}
-        />
+        <View style={{ marginTop: dimensions[13] }}>
+          <PrimaryButton
+            isDisabled={loading && !isPaused}
+            isLoading={loading && !isPaused}
+            label="Allow Location"
+            onPress={onPressAllow}
+          />
+        </View>
       </View>
     </ScreenFrame>
   );

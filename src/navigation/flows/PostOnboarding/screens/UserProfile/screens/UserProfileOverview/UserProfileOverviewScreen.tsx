@@ -11,6 +11,7 @@ import {
   useBoostProfileMutation,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchReferralCard,
   useFetchSingleFlowProducts,
   useFetchUgcProfile,
   useProfileBoostQuery,
@@ -462,6 +463,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setIsCancelAutoRenewalVisible(false);
   }, [data]);
 
+  const { data: referralCardData } = useFetchReferralCard();
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -497,6 +500,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MyProfileScreen,
               eventName: 'Invite friends',
+              properties: {
+                invited_count:
+                  referralCardData?.progressBarDetails?.invitedCount ?? 0,
+                max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+                referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+                referral_reward_eligible: referralCardData?.isEligible ?? false,
+              },
             });
             referralSheetRef.current?.present();
           }}
@@ -566,6 +576,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToUgc,
     user?.state,
     navigateToPersonalityInsights,
+    referralCardData?.progressBarDetails?.invitedCount,
+    referralCardData?.progressBarDetails?.maxCount,
+    referralCardData?.userVariant,
+    referralCardData?.isEligible,
     navigation,
     onPressRate,
   ]);
@@ -682,7 +696,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
-    if (!callScreenOpenedEvent.current && offerType) {
+    if (
+      !callScreenOpenedEvent.current &&
+      offerType &&
+      referralCardData !== undefined
+    ) {
       callScreenOpenedEvent.current = true;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
@@ -696,6 +714,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             !isAiProfileLifetime && aiProfileAssistantAvailable,
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData.isEligible ?? false,
         },
       });
     }
@@ -706,6 +729,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     offerType,
     aiProfileAssistantAvailable,
     availableItems?.itemsAvailable.aiCallSecond,
+    referralCardData?.userVariant,
+    referralCardData,
   ]);
 
   const showDiscountOfferCard =
@@ -831,6 +856,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <InviteConnectionsBottomSheet
           ref={referralSheetRef}
           showRewardCard
+          source="Profile Landing Page"
           onClose={() => referralSheetRef.current?.dismiss()}
         />
         <BottomSheet ref={ratingReviewRef}>

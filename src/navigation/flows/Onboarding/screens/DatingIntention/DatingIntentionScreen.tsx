@@ -1,22 +1,22 @@
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { FlatList, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import styles from './styles';
-import { Props } from './types';
-import { useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { DatingGoals, DatingIntentionTile } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
+import { useEffect, useRef, useState } from 'react';
+import { FlatList, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DatingGoals, DatingIntentionTile } from './components';
+import styles from './styles';
+import { Props } from './types';
 
 const DatingIntentionScreen = ({ navigation }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -51,7 +51,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
-    navigation.navigate('OnboardingLocation');
+    navigation.navigate('MemeVibe');
   };
 
   const onSelectIntention = (item) => {
@@ -90,9 +90,9 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             <ProfileProgressBar progress={9} />
           </View>
           <View style={{ gap: dimensions[2], marginVertical: 4 }}>
-            <StyledText variant="h3">💌 What are your dating goals?</StyledText>
+            <StyledText variant="h2">What are your dating goals?</StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.typoSecondary }}
               variant="b2-m"
             >
               Let us know what you’re into to find your kind of people
@@ -104,7 +104,12 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             data={data}
             renderItem={renderItem}
           />
-          <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+          <View
+            style={[
+              styles.buttonWrapper,
+              { paddingBottom: bottom + dimensions[4] },
+            ]}
+          >
             <PrimaryButton
               isDisabled={!selectedIntention}
               isLoading={isLoading}

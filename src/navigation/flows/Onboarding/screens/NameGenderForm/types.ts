@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { OnboardingFlowStackParamList } from '../../types';
 import { RefObject } from 'react';
+import { OnboardingFlowStackParamList } from '../../types';
 
 export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
@@ -15,7 +15,9 @@ export type AgeRoute = {
   firstName: string;
   gender: GenderFields;
 };
-export type FieldRef = RefObject<FormFieldRef<'GENDER' | 'NAME'>>;
+export type FieldRef =
+  | RefObject<FormFieldRef<'GENDER'>>
+  | RefObject<FormFieldRef<'NAME'>>;
 export type UserDetailsFormFieldName = keyof UserDetailsFormFieldType;
 
 export interface FormFieldRef<N extends UserDetailsFormFieldName> {

@@ -106,7 +106,7 @@ export type OnboardingFlowStackParamList = {
   IntroVibeCheck: undefined;
   AppIntroVideo: undefined;
   UnderageBlockerScreen: undefined;
-  NotificationPermission: undefined;
+  NotificationPermission: { showProgress?: boolean };
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
 };

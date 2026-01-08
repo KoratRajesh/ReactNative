@@ -12,7 +12,7 @@ import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: obfuscatedReferrerId } = useUserDetailsQuery({
@@ -21,7 +21,24 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: referralData } = useFetchReferralCard();
   const { processNextIntervention } = useInterventionQueue();
 
+  const invited_count = referralData?.progressBarDetails?.invitedCount ?? 0;
+  const max_count = referralData?.progressBarDetails?.maxCount ?? 0;
+  const referral_ab_exp_variant = referralData?.userVariant ?? '';
+  const referral_reward_eligible = referralData?.isEligible ?? false;
+
   const onPressInviteFriends = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ReferralSuccessPopup,
+      eventName: 'Clicked',
+      properties: {
+        reward_type: 'u1_reward',
+        invited_count,
+        max_count,
+        referral_ab_exp_variant,
+        referral_reward_eligible,
+        cta: 'invite_friends',
+      },
+    });
     const inviteLink = AnalyticsManager.generateAdjustInviteLink(
       `rid_${obfuscatedReferrerId}`,
       AppsFlyerCampaignEnum.ReferToWinInvite
@@ -32,17 +49,28 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
     };
     await Share.open(options);
     processNextIntervention();
-    if (referralData?.progressBarDetails) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.InviteFriendsPopup,
-        eventName: 'Invite Friends Button',
-        properties: {
-          inviteCount: referralData.progressBarDetails.invitedCount,
-          maxCount: referralData.progressBarDetails.maxCount,
-        },
-      });
-    }
   };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ReferralSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        reward_type: 'u1_reward',
+        invited_count,
+        max_count,
+        referral_ab_exp_variant,
+        referral_reward_eligible,
+        cta: 'invite_friends',
+      },
+    });
+  }, [
+    invited_count,
+    max_count,
+    referral_ab_exp_variant,
+    referral_reward_eligible,
+  ]);
+
   const progressBarDetails = referralData?.progressBarDetails;
 
   return (
