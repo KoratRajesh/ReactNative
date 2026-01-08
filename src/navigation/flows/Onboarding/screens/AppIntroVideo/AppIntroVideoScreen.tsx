@@ -1,3 +1,4 @@
+import { FlowName } from '@api/v1/auth/types';
 import {
   ArrowIcon,
   ProgressBar,
@@ -8,7 +9,6 @@ import {
 } from '@components';
 import { borderRadii, colors, dimensions, gradients } from '@foundation';
 import {
-  useAuth,
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -40,10 +40,13 @@ import styles from './styles';
 import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
-  const auth = useAuth();
-  const isAduser = auth?.isAdUser;
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const { data: userData } = useUserDetailsQuery();
+  const profileCompletionPercentage = userData?.profileCompletionPercentage;
+  const isAduser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const wrapperStyle = {
     paddingBottom: isAduser ? bottom : Math.max(bottom, dimensions[10]),
   };
@@ -51,9 +54,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { mutateAsync: userMutation } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
   });
-  const { data: profileCompletionPercentage } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
+
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
 

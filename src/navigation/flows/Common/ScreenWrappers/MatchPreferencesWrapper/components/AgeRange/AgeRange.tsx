@@ -4,10 +4,11 @@ import { Dimensions, View } from 'react-native';
 
 import styles from './styles';
 
+import { FlowName } from '@api/v1/auth/types';
 import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import { getAge } from '@utils';
 import { useEffect, useState } from 'react';
@@ -23,8 +24,6 @@ const AgeRange = ({
   togglePreference,
   setSwipeEnabled,
 }: Props) => {
-  const auth = useAuth();
-  const isAdUser = auth.isAdUser;
   const [low, setLow] = useState(value[0]);
   const [high, setHigh] = useState(value[1]);
   const [isLabelVisible, setIsLabelVisible] = useState(false);
@@ -36,6 +35,9 @@ const AgeRange = ({
   };
 
   const { data: userData } = useUserDetailsQuery();
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const [showWarning, setShowWarning] = useState(false);
   const [warningText, setWarningText] = useState('');
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;

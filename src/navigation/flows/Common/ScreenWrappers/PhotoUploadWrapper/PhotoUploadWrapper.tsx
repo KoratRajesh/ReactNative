@@ -17,7 +17,6 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   InstagramMediaItem,
-  useAuth,
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
@@ -48,6 +47,7 @@ import {
   PhotoRender,
 } from './components';
 
+import { FlowName } from '@api/v1/auth/types';
 import { Positions } from '@components/shared/SortableList/config';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
@@ -80,8 +80,7 @@ const PhotoUploadScreen = ({
   flow,
 }: Props) => {
   const queryClient = useQueryClient();
-  const auth = useAuth();
-  const isAdUser = auth?.isAdUser;
+
   const { top, bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
@@ -108,8 +107,12 @@ const PhotoUploadScreen = ({
       dob: data.dob,
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,

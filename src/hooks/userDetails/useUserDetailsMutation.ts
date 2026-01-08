@@ -32,7 +32,6 @@ const useUserDetailsMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const auth = useAuth();
   const queryClient = useQueryClient();
 
   const userDetailsMutation = useMutation({
@@ -50,8 +49,6 @@ const useUserDetailsMutation = ({
       const oldData = queryClient.getQueryData<UserProfile>(
         QueryKeyGenerator.SelfUser()
       );
-      auth.writeFlowName(userData.flowName || FlowName.DEFAULT);
-
       // Update data updates instantly (treating this mutation as an "optimistic update").
       queryClient.setQueryData<Partial<UserProfile>>(
         QueryKeyGenerator.SelfUser(),
@@ -62,6 +59,7 @@ const useUserDetailsMutation = ({
           );
           return {
             ...prevData,
+            flowName: userData.flowName ?? prevData.flowName,
             bio: userData.bio ?? prevData.bio,
             dob: userData.dob ?? prevData.dob,
             firstName: userData.firstName ?? prevData.firstName,

@@ -352,7 +352,7 @@ interface SaveUserProfileAPIResponse {
   is_profile_verified: boolean;
   verification_state: VerificationState;
   profile_completion_percentage: number;
-  flow_name: FlowName;
+  onboarding_flow: FlowName;
 }
 
 type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{

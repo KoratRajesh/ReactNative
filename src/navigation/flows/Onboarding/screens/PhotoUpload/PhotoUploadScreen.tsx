@@ -1,13 +1,13 @@
 import { Dispatch, SetStateAction } from 'react';
 
-import { useAuth } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
 import { config } from '../../NavigationConfig';
 import type { Props } from './types';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
-  const auth = useAuth();
-  const flowName = auth.flowName;
+  const { data: userData } = useUserDetailsQuery();
+  const flowName = userData?.flowName;
   const navigateToMediaPicker = ({
     maxLimit,
     onSelectPhotos,

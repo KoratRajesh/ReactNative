@@ -5,20 +5,22 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { ResizeMode, VideoRef } from 'react-native-video';
-import type { Props } from './types';
 import { dimensions, gradients } from '@foundation';
-import styles from './styles';
-import { useEffect, useRef } from 'react';
+import { useWelcomeApiQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef, useState } from 'react';
+import { Adjust, AdjustAttribution } from 'react-native-adjust';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ResizeMode, VideoRef } from 'react-native-video';
+import styles from './styles';
+import type { Props } from './types';
 
 const OVERLAY = [
   'rgba(0, 0, 0, 0)',
@@ -29,6 +31,14 @@ const OVERLAY = [
 
 const FUEScreen = ({ navigation }: Props) => {
   const videoRef = useRef<VideoRef>(null);
+  const realm = useRealm();
+  const [attribution, setAttribution] = useState<
+    AdjustAttribution | undefined
+  >();
+  useWelcomeApiQuery({
+    enabled: !!attribution,
+    attribution,
+  });
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
@@ -42,8 +52,11 @@ const FUEScreen = ({ navigation }: Props) => {
     navigation.navigate('PhoneNumber');
   };
   const client = useQueryClient();
-  const realm = useRealm();
-
+  useEffect(() => {
+    Adjust.getAttribution((attr: AdjustAttribution) => {
+      setAttribution(attr);
+    });
+  }, []);
   const resetDatabase = async () => {
     client.removeQueries();
     realm.write(() => {

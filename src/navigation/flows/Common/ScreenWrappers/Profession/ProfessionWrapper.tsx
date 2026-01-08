@@ -4,7 +4,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
 
-import { useAuth } from '@hooks';
+import { FlowName } from '@api/v1/auth/types';
+import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,8 +52,10 @@ const ProfessionWrapper = ({
       />
     );
   });
-  const auth = useAuth();
-  const isAdUser = auth?.isAdUser;
+  const { data: userData } = useUserDetailsQuery();
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const getTitle = () => {
     if (isAdUser) {
       return (

@@ -35,7 +35,6 @@ const signInToServer = async (
     refreshToken,
     userId,
     isNewUserCreated,
-    flowName,
   } = await authorizeUser({
     deviceKey,
     idToken,
@@ -78,7 +77,6 @@ const signInToServer = async (
     authTokenExpiresIn,
     refreshToken,
     isNewUserCreated,
-    flowName,
   };
 };
 

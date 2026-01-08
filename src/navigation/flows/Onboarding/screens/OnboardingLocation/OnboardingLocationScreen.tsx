@@ -4,7 +4,11 @@ import { LocationData } from '@api/v3/users/types';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { dimensions } from '@foundation';
-import { useAuth, useFetchInitData, useLocationDataMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useLocationDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
@@ -21,9 +25,11 @@ import type { Props } from './types';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { isDeviceGpsOn } = useLocation();
-  const auth = useAuth();
-  const flowName = auth.flowName;
-  const isAdUser = auth.isAdUser;
+  const { data: userDetails } = useUserDetailsQuery();
+  const flowName = userDetails?.flowName;
+  const isAdUser =
+    userDetails?.flowName === FlowName.EXPLORE_MODE ||
+    userDetails?.flowName === FlowName.LOW_EFFORT;
   const { data } = useFetchInitData();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {

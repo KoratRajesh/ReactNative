@@ -7,7 +7,6 @@ import {
   DeleteConnectedAccountsResponse,
   DeleteUserPayload,
   DeleteUserResponse,
-  FlowName,
   SaveUnderageEmailPayload,
   SignInResponse,
   SignOutPayload,
@@ -197,7 +196,6 @@ const authorizeUser = async ({
       refresh_token: string;
       user_id: number;
       is_new_user_created: boolean;
-      flow_name?: FlowName;
     };
   }>(`/iam-svc${PATH_PREFIX}/authorize`, {
     body,
@@ -209,7 +207,6 @@ const authorizeUser = async ({
     refreshToken: response.data.refresh_token,
     userId: response.data.user_id,
     isNewUserCreated: response.data.is_new_user_created,
-    flowName: response.data.flow_name || FlowName.DEFAULT,
   };
 };
 const rotateRefreshToken = async ({ authToken, refreshToken }) => {

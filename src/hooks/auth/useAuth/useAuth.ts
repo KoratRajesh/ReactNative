@@ -13,7 +13,6 @@ import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 import { Logger, getDeviceKey } from '@utils';
 import { signInToServer, signInWithCustomToken } from './utils';
 
-import { FlowName } from '@api/v1/auth/types';
 import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { queryClient } from '@providers';
@@ -272,10 +271,6 @@ const useAuth = create<Auth>((set, get) => ({
         refreshToken,
         expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
-        flowName,
-        isAdUser:
-          flowName === FlowName.EXPLORE_MODE ||
-          flowName === FlowName.LOW_EFFORT,
       });
     } catch (e) {
       crashlytics().recordError(e);
@@ -294,16 +289,6 @@ const useAuth = create<Auth>((set, get) => ({
         return;
       }
     }
-  },
-  writeFlowName: async (flowName?: FlowName | null) => {
-    if (!flowName) {
-      flowName = FlowName.DEFAULT;
-    }
-    set({
-      flowName,
-      isAdUser:
-        flowName === FlowName.EXPLORE_MODE || flowName === FlowName.LOW_EFFORT,
-    });
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
     try {
@@ -391,10 +376,6 @@ const useAuth = create<Auth>((set, get) => ({
         refreshToken,
         expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
-        flowName,
-        isAdUser:
-          flowName === FlowName.EXPLORE_MODE ||
-          flowName === FlowName.LOW_EFFORT,
       });
     } catch (e) {
       crashlytics().recordError(e);
@@ -448,10 +429,6 @@ const useAuth = create<Auth>((set, get) => ({
         refreshToken,
         expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
-        flowName,
-        isAdUser:
-          flowName === FlowName.EXPLORE_MODE ||
-          flowName === FlowName.LOW_EFFORT,
       });
     } catch (e) {
       crashlytics().recordError(e);
@@ -511,9 +488,6 @@ const useAuth = create<Auth>((set, get) => ({
       refreshToken,
       expiryTime,
       meta: { isOnboardingComplete, isWhitelistedUser },
-      flowName,
-      isAdUser:
-        flowName === FlowName.EXPLORE_MODE || flowName === FlowName.LOW_EFFORT,
     });
   },
   signInWithOtp: async (otp, confirmationResult) => {

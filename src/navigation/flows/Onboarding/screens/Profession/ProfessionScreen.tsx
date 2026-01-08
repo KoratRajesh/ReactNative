@@ -1,5 +1,4 @@
 import {
-  useAuth,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
@@ -35,8 +34,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
-  const auth = useAuth();
-  const flow = auth?.flow;
   useEffect(() => {
     if (isPaused) {
       Toast.show({
@@ -101,7 +98,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     mutateAsync(payload);
 
     // navigation.navigate('WatchlistPreferences');
-    const flow = auth?.flowName;
+    const flow = userData?.flowName;
     const screen = config?.Profession[flow as string]?.screen;
     const params = config?.Profession[flow as string]?.getParams?.(userData);
     if (screen && params) {

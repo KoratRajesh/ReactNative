@@ -3,9 +3,9 @@ import * as Haptics from 'expo-haptics';
 import { CenterModal, CenterModalRef } from '@components';
 import {
   useAppAssets,
-  useAuth,
   useFetchInitData,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -71,7 +71,7 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
-
+  const { data } = useWelcomeApiQuery();
   const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const noInternetModalRef = useRef<CenterModalRef>(null);
@@ -239,8 +239,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       unsubscribe.remove();
     };
   }, [navigation]);
-  const auth = useAuth();
-  const isAdUser = auth?.isAdUser;
 
   // While adding new screens, arrange according to the UX flow
   return (
@@ -248,8 +246,12 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName={isAdUser ? 'NameGenderForm' : 'OnboardingInit'}
             screenOptions={navigatorOptions}
+            initialRouteName={
+              data?.onboardingFlowInit === 'NEW'
+                ? 'NameGenderForm'
+                : 'OnboardingInit'
+            }
             screenListeners={{
               state: navEventStateListener,
             }}

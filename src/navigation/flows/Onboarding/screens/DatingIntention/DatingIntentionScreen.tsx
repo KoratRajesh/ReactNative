@@ -1,7 +1,7 @@
+import { FlowName } from '@api/v1/auth/types';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
-  useAuth,
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
@@ -33,9 +33,10 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       setSuccessStatus('datingIntentions');
     },
   });
-  const auth = useAuth();
-  const flowName = auth?.flowName;
-  const isAdUser = auth?.isAdUser;
+  const flowName = userData?.flowName;
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const submitHandler = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingDatingIntention,

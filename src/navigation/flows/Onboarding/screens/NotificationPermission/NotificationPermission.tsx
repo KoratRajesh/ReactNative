@@ -20,8 +20,8 @@ import styles from './styles';
 import { Props } from './types';
 
 const NotificationPermissionScreen = ({ navigation, route }: Props) => {
-  const auth = useAuth();
-  const flowName = auth.flowName;
+  const { data: userData } = useUserDetailsQuery();
+  const flowName = userData?.flowName;
   const Components = {
     [FlowName.DEFAULT]: (
       <NotificationPermission navigation={navigation} route={route} />

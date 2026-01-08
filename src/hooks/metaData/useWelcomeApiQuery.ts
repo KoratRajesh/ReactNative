@@ -1,6 +1,8 @@
+import { getCountryCode, nonLoggedInFacebookEvent } from '@api';
 import AnalyticsManager, {
   AdjustEventTokenEnum,
 } from '@managers/AnalyticsManager';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import {
   Logger,
   QueryKeyGenerator,
@@ -8,19 +10,24 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
-import { getCountryCode, nonLoggedInFacebookEvent } from '@api';
 
 import { EventEnum } from '@managers/types';
 import { Platform } from 'react-native';
+import { AdjustAttribution } from 'react-native-adjust';
 
 type ApiReturnType = Awaited<ReturnType<typeof getCountryCode>>;
 type BaseOptions = Omit<
   UseQueryOptions<ApiReturnType, unknown, ApiReturnType, string[]>,
   'queryKey' | 'queryFn' | 'select'
->;
+> & {
+  attribution?: AdjustAttribution;
+};
 
-const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
+const useWelcomeApiQuery = ({
+  onError,
+  attribution,
+  ...options
+}: BaseOptions = {}) => {
   const countryCodeQuery = useQuery({
     queryKey: QueryKeyGenerator.CountryCode(),
     queryFn: async () => {
@@ -29,6 +36,7 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
       const data = await getCountryCode({
         deviceKey,
         platformName: Platform.OS,
+        adjustInstallAttribution: attribution,
       });
 
       return {
@@ -36,6 +44,7 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
         providerMeta: data.providerMeta,
         providerMethod: data.providerMethod,
         isFirstAppInstall: data.isFirstAppInstall,
+        onboardingFlowInit: data.onboardingFlowInit || 'DEFAULT',
       };
     },
     retry: (count: number, error: Error) => {

@@ -9,12 +9,7 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import {
-  useAppAssets,
-  useAuth,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
@@ -31,6 +26,7 @@ import {
 import { useSharedValue } from 'react-native-reanimated';
 import { styles } from './styles';
 
+import { FlowName } from '@api/v1/auth/types';
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual, getAge } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -50,8 +46,6 @@ const PhotoRender = ({
   onShuffleImages,
   flow,
 }: Props) => {
-  const auth = useAuth();
-  const isAdUser = auth?.isAdUser;
   const sendReorderEventRef = useRef(false);
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
@@ -63,6 +57,9 @@ const PhotoRender = ({
     select: (data) => data.other['user-placeholder'],
   });
   const { data: userData } = useUserDetailsQuery();
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const genderMap = new Map([
     ['Male', photoPlaceholders?.male],
     ['Female', photoPlaceholders?.female],
