@@ -10,7 +10,7 @@ export const ICON_MAP: Partial<
   POKE: require('@images/common/poke.webp'),
   SHORTCUT_PROFILE: require('@images/common/shortcut.webp'),
   SUBSCRIPTION: require('@images/common/premium.webp'),
-  TWO_X_MEMES: require('@images/match-recommendation-screen/two-x-profile.webp'),
+  TWO_X_MEMES: require('@images/common/two_x_profile.webp'),
   AI_MESSAGE: require('@images/common/schmooze-ai.webp'),
   AI_PROFILE_ASSISTANT: require('@images/common/schmooze-ai.webp'),
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
@@ -18,7 +18,7 @@ export const ICON_MAP: Partial<
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
   UNDO_SNOOZE: require('@images/common/undo.webp'),
   REMATCH: require('@images/common/re-match.webp'),
-  TRAVEL_PASS: require('@assets/images/match-location/travel-pass-green.webp'),
+  TRAVEL_PASS: require('@images/common/travel_pass.webp'),
   SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
   SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
 };

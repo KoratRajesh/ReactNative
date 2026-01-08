@@ -358,7 +358,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigation.navigate('Monetization', {
       screen: 'PremiumOffers',
       params: {
-        flowName: ProductFlow.WelcomeOffer,
+        flowName: ProductFlow.SubscriptionTiersFlow,
         source: 'Profile Landing Page Offer',
       },
     });

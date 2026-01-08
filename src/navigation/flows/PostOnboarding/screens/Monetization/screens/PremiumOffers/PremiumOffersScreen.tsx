@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import {
   CrossIcon,
+  InfoIcon,
   PrimaryButton,
   ScreenFrame,
   Show,
@@ -24,32 +25,28 @@ import {
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
 } from '../Pricing/components';
-import { PriceCardInfoProps, Props } from './types';
-import { colors, dimensions } from '@foundation';
+import { Props } from './types';
+import { colors, dimensions, ICON_MAP } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useFetchSingleFlowProducts,
-  useInterventionQueue,
-  usePurchaseDropOffMutation,
-} from '@hooks';
+import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import React from 'react';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import { getUniqueSkusForFlow } from '../../utils';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Timer } from '../OffersScreen/OffersScreen';
+import { BlurView } from 'expo-blur';
+import { ScrollView } from 'react-native-gesture-handler';
+import { IncludedInfoTooltip, PriceInfoCard } from '../PremiumTiers/components';
 
 const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const flowName = route.params.flowName;
-  const isTimerOnTop = route.params.isTimerOnTop;
-  const showClaimText = isTimerOnTop || flowName === ProductFlow.RenewalOffer;
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -93,7 +90,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
 
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
-  const { processNextIntervention } = useInterventionQueue();
+  // const { processNextIntervention } = useInterventionQueue();
   // useEffect(() => {
   //   //TODO: check in live iOS App for check outside payment done
   //   const unsubscribe = purchaseUpdatedListener((purchase) => {
@@ -109,50 +106,48 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   // }, []);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
-      processNextIntervention();
+      // processNextIntervention();
     });
     return listener;
-  }, [navigation, processNextIntervention]);
+  }, [navigation]);
 
   const onSuccess = useCallback(() => {
     stopLoading();
 
     purchaseTrackerRef.current = true;
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PaymentSuccessPopup,
-      eventName: 'Appeared',
-      properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant:
-          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-        type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source: flowName,
-        option: selectedBasePlan?.validityType,
-        validityCount: selectedBasePlan?.validityCount ?? '',
-        validityType: selectedBasePlan?.validityType,
-        groupType: selectedBasePlan?.groupType,
-        price: selectedBasePlan?.price ?? 0,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.PaymentSuccessPopup,
+    //   eventName: 'Appeared',
+    //   properties: {
+    //     screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+    //     screen_ab_exp_name: abExperiment?.abExpName ?? '',
+    //     screen_ab_platform: abExperiment?.abPlatform ?? '',
+    //     product_ab_exp_variant:
+    //       selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+    //     product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+    //     product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+    //     source: flowName,
+    //     option: selectedBasePlan?.validityType,
+    //     validityCount: selectedBasePlan?.validityCount ?? '',
+    //     validityType: selectedBasePlan?.validityType,
+    //     groupType: selectedBasePlan?.groupType,
+    //     price: selectedBasePlan?.price ?? 0,
+    //   },
+    // });
     openWithInfoSuccessModal();
   }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
-    isTimerOnTop,
+    // abExperiment?.abExpName,
+    // abExperiment?.abExpVariant,
+    // abExperiment?.abPlatform,
+    // flowName,
     openWithInfoSuccessModal,
-    selectedBasePlan?.abExperiment?.abExpName,
-    selectedBasePlan?.abExperiment?.abExpVariant,
-    selectedBasePlan?.abExperiment?.abPlatform,
-    selectedBasePlan?.groupType,
-    selectedBasePlan?.validityCount,
-    selectedBasePlan?.validityType,
-    selectedBasePlan?.price,
+    // selectedBasePlan?.abExperiment?.abExpName,
+    // selectedBasePlan?.abExperiment?.abExpVariant,
+    // selectedBasePlan?.abExperiment?.abPlatform,
+    // selectedBasePlan?.groupType,
+    // selectedBasePlan?.validityCount,
+    // selectedBasePlan?.validityType,
+    // selectedBasePlan?.price,
     stopLoading,
   ]);
 
@@ -310,39 +305,47 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const callBuyButtonEvent = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PremiumOfferScreen,
-      eventName: 'Buy Button',
-      properties: {
-        screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-        screen_ab_exp_name: abExperiment?.abExpName ?? '',
-        screen_ab_platform: abExperiment?.abPlatform ?? '',
-        product_ab_exp_variant:
-          selectedBasePlan?.abExperiment?.abExpVariant ?? '',
-        option: selectedBasePlan?.validityType ?? '',
-        product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
-        product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
-        type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-        source: flowName,
-        price: selectedBasePlan?.price ?? 0,
+  // const callBuyButtonEvent = useCallback(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.PremiumOfferScreen,
+  //     eventName: 'Buy Button',
+  //     properties: {
+  //       screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+  //       screen_ab_exp_name: abExperiment?.abExpName ?? '',
+  //       screen_ab_platform: abExperiment?.abPlatform ?? '',
+  //       product_ab_exp_variant:
+  //         selectedBasePlan?.abExperiment?.abExpVariant ?? '',
+  //       option: selectedBasePlan?.validityType ?? '',
+  //       product_ab_exp_name: selectedBasePlan?.abExperiment?.abExpName ?? '',
+  //       product_ab_platform: selectedBasePlan?.abExperiment?.abPlatform ?? '',
+  //       source: flowName,
+  //       price: selectedBasePlan?.price ?? 0,
+  //     },
+  //   });
+  // }, [
+  //   abExperiment?.abExpName,
+  //   abExperiment?.abExpVariant,
+  //   abExperiment?.abPlatform,
+  //   flowName,
+  //   selectedBasePlan?.abExperiment?.abExpName,
+  //   selectedBasePlan?.abExperiment?.abExpVariant,
+  //   selectedBasePlan?.abExperiment?.abPlatform,
+  //   selectedBasePlan?.validityType,
+  //   selectedBasePlan?.price,
+  // ]);
+
+  const onPressGetPremium = () => {
+    navigation.navigate('Monetization', {
+      screen: 'PremiumTiers',
+      params: {
+        groupType: 'SUBSCRIPTION',
+        source: 'Profile Landing Page',
       },
     });
-  }, [
-    abExperiment?.abExpName,
-    abExperiment?.abExpVariant,
-    abExperiment?.abPlatform,
-    flowName,
-    isTimerOnTop,
-    selectedBasePlan?.abExperiment?.abExpName,
-    selectedBasePlan?.abExperiment?.abExpVariant,
-    selectedBasePlan?.abExperiment?.abPlatform,
-    selectedBasePlan?.validityType,
-    selectedBasePlan?.price,
-  ]);
+  };
 
   const onPressBuyButton = async () => {
-    callBuyButtonEvent();
+    // callBuyButtonEvent();
 
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
 
@@ -403,10 +406,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     () => `${selectedBasePlan?.discountText ?? ''}`,
     [selectedBasePlan?.discountText]
   );
-  const isPremium = useMemo(
-    () => selectedBasePlan?.groupType === 'SUBSCRIPTION',
-    [selectedBasePlan?.groupType]
-  );
 
   const firstTimeRef = useRef(true);
   useEffect(() => {
@@ -418,7 +417,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
           screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
           screen_ab_exp_name: abExperiment?.abExpName ?? '',
           screen_ab_platform: abExperiment?.abPlatform ?? '',
-          type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
           source: flowName,
         },
       });
@@ -429,7 +427,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     abExperiment?.abExpVariant,
     abExperiment?.abPlatform,
     flowName,
-    isTimerOnTop,
   ]);
 
   useEffect(() => {
@@ -441,226 +438,324 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
     }
   }, [purchaseProducts?.productDetails, selectedBasePlan]);
 
-  // const renderedOffering = selectedBasePlan?.items?.map((item, index) => {
-  //   const data = getMetaData(
-  //     item.name as PurchasableGroupTypes,
-  //     item.itemLimit,
-  //     item.itemLimitType
-  //   );
-  //   if (!data) return null;
-  //   return (
-  //     <React.Fragment key={item.name}>
-  //       <View style={styles.offeringInfoWrap}>
-  //         <FastImage source={data.source} style={styles.offeringIcon} />
-  //         <StyledText style={styles.offeringTitle} variant="c1-m">
-  //           {data.title}
-  //         </StyledText>
-  //       </View>
-  //       {index < selectedBasePlan.items.length - 1 && (
-  //         <View style={styles.divider} />
-  //       )}
-  //     </React.Fragment>
-  //   );
-  // });
+  const [tooltipInfo, setTooltipInfo] = useState<{
+    title: string;
+    description: string;
+    position: { x: number; y: number };
+  } | null>(null);
+  const iconRefs = useRef<{ [key: string]: View | null }>({});
 
-  const renderedProducts = purchaseProducts?.productDetails?.map((plan) => {
-    return (
-      <PriceInfoCard
-        key={plan.basePlanIdentifier}
-        duration={plan.label}
-        offerPrice={plan.price}
-        originalPrice={plan.priceBeforeDiscount}
-        title={validateCount(plan.labelCount)}
-        isSelected={
-          selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
-        }
-        onPressCard={() => {
-          if (loading) return;
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.PremiumOfferScreen,
-            eventName: 'Option Selected',
-            properties: {
-              option: plan.validityType,
-              screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
-              screen_ab_exp_name: abExperiment?.abExpName ?? '',
-              screen_ab_platform: abExperiment?.abPlatform ?? '',
-              product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
-              product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
-              product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
-              type: isTimerOnTop ? 'REMINDER' : 'NORMAL',
-              source: flowName,
-              price: plan?.price ?? 0,
-            },
+  const flowData = useMemo(() => {
+    return purchaseProducts.templateDetails;
+  }, [purchaseProducts]);
+
+  const onPressInfoIcon = useCallback(
+    (itemName: string) => {
+      const ref = iconRefs.current[itemName];
+      const templateItem = flowData?.items?.find(
+        (t) => t.itemName === itemName
+      );
+      if (ref && templateItem?.tooltipInfo) {
+        ref.measure((x, y, width, height, pageX, pageY) => {
+          setTooltipInfo({
+            title: templateItem.tooltipInfo.title,
+            description: templateItem.tooltipInfo.description,
+            position: { x: pageX + width / 2, y: pageY },
           });
-          setSelectedBasePlan(plan);
-        }}
-      />
-    );
-  });
+        });
+      }
+    },
+    [flowData]
+  );
+
+  const renderedOffering = useMemo(() => {
+    return flowData?.items
+      ?.filter((item) => {
+        return selectedBasePlan?.items?.some(
+          (planItem) => planItem.name === item.itemName
+        );
+      })
+      ?.map((item) => {
+        const matchingItem = selectedBasePlan?.items?.find(
+          (planItem) => planItem.name === item.itemName
+        );
+        const displayInfo = matchingItem?.itemInfo ?? item.itemInfo;
+        return (
+          <View key={item.itemName}>
+            <View style={styles.offeringInfoWrap}>
+              <View style={styles.offeringInfoView}>
+                <StyledText style={styles.offeringTitle} variant="c1-m">
+                  {displayInfo}
+                </StyledText>
+                <Pressable
+                  ref={(el) => {
+                    if (el) {
+                      iconRefs.current[item.itemName] = el as unknown as View;
+                    }
+                  }}
+                  style={styles.infoIconWrap}
+                  onPress={() => onPressInfoIcon(item.itemName)}
+                >
+                  <InfoIcon
+                    color={colors.typography.onyx}
+                    size={12}
+                    strokeWidth={0.82}
+                  />
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        );
+      });
+  }, [flowData?.items, onPressInfoIcon, selectedBasePlan?.items]);
+
+  const list = useMemo(
+    () => purchaseProducts?.productDetails ?? [],
+    [purchaseProducts?.productDetails]
+  );
+  //TODO: fix this
+
+  const onSelectPlan = useCallback((plan: ProductDetails) => {
+    // const { validityCount, validityType } = getMetricsFromLabel(label);
+    // if (selectedPlans.length > 0)
+    // logPurchaseScreenEvents('Option Selected', {
+    //   validityCount,
+    //   validityType,
+    //   groupType: selectedPlans[index]?.productDetails?.groupType,
+    //   product_sku_id: productDetails?.productSkuId,
+    //   base_plan_identifier: plan.basePlanIdentifier,
+    //   price: productDetails?.price ?? 0,
+    // });
+    // setSelectedPlans((prevData) => {
+    //   const newData = [...prevData];
+    //   newData[index] = plan;
+    //   return newData;
+    // });
+    //
+    //   if (loading) return;
+    //   AnalyticsManager.logEvent({
+    //     eventType: EventEnum.PremiumOfferScreen,
+    //     eventName: 'Option Selected',
+    //     properties: {
+    //       option: plan.validityType,
+    //       screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
+    //       screen_ab_exp_name: abExperiment?.abExpName ?? '',
+    //       screen_ab_platform: abExperiment?.abPlatform ?? '',
+    //       product_ab_exp_variant: plan?.abExperiment?.abExpVariant ?? '',
+    //       product_ab_exp_name: plan?.abExperiment?.abExpName ?? '',
+    //       product_ab_platform: plan?.abExperiment?.abPlatform ?? '',
+    //       source: flowName,
+    //       price: plan?.price ?? 0,
+    //     },
+    //   });
+    setSelectedBasePlan(plan);
+  }, []);
+
+  const renderedProducts = useMemo(
+    () =>
+      list
+        ?.filter((plan) => plan.groupType === 'SUBSCRIPTION_PLUS')
+        .map((plan) => {
+          const priceToRender =
+            (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;
+          return (
+            <Pressable
+              key={plan.basePlanIdentifier}
+              style={styles.planCardWrap}
+              onPress={() => onSelectPlan(plan)}
+            >
+              <PriceInfoCard
+                discountPercentage={plan.discountPercentage}
+                duration={plan.label}
+                offerPrice={priceToRender}
+                originalPrice={plan.priceBeforeDiscount}
+                suffixToRender={plan.pricePerUnitSuffix}
+                title={validateCount(plan.labelCount)}
+                isSelected={
+                  selectedBasePlan?.basePlanIdentifier ===
+                  plan.basePlanIdentifier
+                }
+              />
+            </Pressable>
+          );
+        }),
+    [list, onSelectPlan, selectedBasePlan?.basePlanIdentifier]
+  );
 
   const buttonLabel = useMemo(() => {
-    return (purchaseProducts?.productDetails?.length ?? 0) > 1
-      ? `Get ${
-          selectedBasePlan?.labelCount === 'inf'
-            ? ''
-            : selectedBasePlan?.labelCount
-        } ${selectedBasePlan?.label} plan for ₹${selectedBasePlan?.price}`
-      : `Only ₹${selectedBasePlan?.price} / ${selectedBasePlan?.label}`;
+    return `Get ${
+      selectedBasePlan?.labelCount === 'inf' ? '' : selectedBasePlan?.labelCount
+    } ${selectedBasePlan?.label} for ₹${selectedBasePlan?.price}`;
   }, [
-    purchaseProducts?.productDetails?.length,
     selectedBasePlan?.label,
     selectedBasePlan?.labelCount,
     selectedBasePlan?.price,
   ]);
-  const isSinglesDay = flowName === 'singles_day_offer';
+
+  const headerText = 'WELCOME OFFER'; //purchaseProducts?.templateDetails.headerText ?? ''
+  const bgUrl = purchaseProducts?.templateDetails.otherMeta?.bgUrl ?? '';
+  const userType: 'A' | 'B' = 'A';
 
   return (
     <ScreenFrame screenName="OffersScreen">
       <View style={styles.wrapper}>
-        <View style={styles.headerWrapper}>
-          <FastImage
-            resizeMode="cover"
-            style={styles.image}
-            source={{
-              uri: purchaseProducts?.templateDetails.otherMeta?.bgUrl ?? '',
-            }}
-          />
-          <View style={[styles.headerInside, wrapperStyle]}>
-            <View style={styles.headerTitle}>
-              <StyledText
-                style={isSinglesDay ? styles.dayOffer : styles.welcomeOffer}
-              >
-                {purchaseProducts?.templateDetails.headerText ?? ''}
-              </StyledText>
-              <Pressable
-                style={[styles.crossIcon, isSinglesDay && styles.tDisabled]}
-                onPress={onPressClose}
-              >
-                <CrossIcon
-                  size={16}
-                  color={
-                    isSinglesDay ? colors.common.black : colors.common.white
-                  }
-                />
-              </Pressable>
-            </View>
+        <View style={[styles.headerInside, wrapperStyle]}>
+          <View style={styles.headerTitle}>
+            <StyledText style={styles.welcomeOffer}>{headerText}</StyledText>
+            <Pressable style={styles.crossIcon} onPress={onPressClose}>
+              <CrossIcon color={colors.common.white} size={16} />
+            </Pressable>
           </View>
-          {isSinglesDay ? (
-            <View style={styles.bgOverlay}>
-              <LinearGradient
-                colors={['#05050500', '#0505053D', '#050505BD', '#050505']}
-                end={{ x: 0.5, y: 1 }}
-                locations={[0.65, 0.73, 0.84, 1]}
-                start={{ x: 0.5, y: 0 }}
-                style={styles.bgOverlay}
-              />
-              <View style={styles.singleDayWrap}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/user-profile/PIP_crown.webp')}
-                  style={styles.pipCrown}
-                />
-                <StyledText style={styles.offText} variant="h-ultra-max">
-                  {showClaimText ? 'Claim your' : offPercentage}
-                </StyledText>
-                <Show when={isPremium}>
-                  <StyledText style={styles.premiumText} variant="h-ultra-max">
-                    {showClaimText ? offPercentage : `Premium`}
-                  </StyledText>
-                </Show>
-                {/* <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>
-                  <LinearGradient
-                    end={{ x: 1, y: 0.5 }}
-                    start={{ x: 0, y: 0.5 }}
-                    style={styles.gradient}
-                    colors={[
-                      '#FFFFFF00',
-                      '#FFFFFF4D',
-                      '#FFFFFF4D',
-                      '#FFFFFF00',
-                    ]}
-                  >
-                    <OfferCountdown
-                      timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={onTimeEnd}
-                    />
-                  </LinearGradient>
-                </Show> */}
-              </View>
-            </View>
-          ) : (
-            <LinearGradient
-              colors={['#0505050D', '#0505059E', '#050505CC', '#050505']}
-              end={{ x: 0.5, y: 1 }}
-              locations={[0, 0.2, 0.3, 1]}
-              start={{ x: 0.5, y: 0 }}
-              style={styles.gradientOverlay}
+        </View>
+        {userType === 'A' ? (
+          <View style={styles.insideWrap}>
+            <ScrollView
+              contentContainerStyle={styles.scrollView}
+              showsVerticalScrollIndicator={false}
             >
-              <FastImage
-                source={require('@images/common/golden-crown.webp')}
-                style={styles.crown}
+              <LinearGradient
+                colors={['#062E37', '#000000']}
+                style={styles.overlay}
               />
-              <StyledText style={styles.offText} variant="h-xxl">
-                {showClaimText ? 'Claim your' : offPercentage}
-              </StyledText>
-              <Show when={isPremium}>
-                <StyledText style={styles.premiumText} variant="h-xxl">
-                  {showClaimText ? offPercentage : `Premium`}
-                </StyledText>
-              </Show>
-              {/* <Show when={!!purchaseProducts?.offerExpiresAt && isTimerOnTop}>
-                <LinearGradient
-                  colors={['#FFFFFF00', '#FFFFFF4D', '#FFFFFF4D', '#FFFFFF00']}
-                  end={{ x: 1, y: 0.5 }}
-                  start={{ x: 0, y: 0.5 }}
-                  style={styles.gradient}
-                >
-                  <OfferCountdown
-                    timeInMs={offerEndTime - Date.now()}
-                    onTimeEnd={onTimeEnd}
-                  />
-                </LinearGradient>
-              </Show> */}
-            </LinearGradient>
-          )}
-        </View>
-        <View style={styles.bottomContainer}>
-          {/* <View style={styles.offerings}>{renderedOffering}</View> */}
-          <Show when={(purchaseProducts?.productDetails.length ?? 0) > 1}>
-            <View style={styles.plansWrap}>{renderedProducts}</View>
-          </Show>
-          <View style={styles.buttonWrap}>
-            <PrimaryButton
-              isLoading={loading}
-              label={buttonLabel}
-              icon={
+              <View style={styles.fixedImageWrap}>
                 <FastImage
-                  source={require('@images/monetization/crown-white.webp')}
-                  style={styles.crownIcon}
+                  resizeMode="cover"
+                  // source={{ uri: bgUrl }}
+                  source={require('@images/common/tmp.webp')}
+                  style={styles.overlay}
                 />
-              }
-              onPress={onPressBuyButton}
-            />
-            <Show when={(purchaseProducts?.productDetails.length ?? 0) === 1}>
-              <View style={styles.originalPriceWrapper}>
-                <StyledText style={styles.originalPriceTitle} variant="c1-m">
-                  Original price ₹
-                  <StyledText style={styles.originalPricePrice} variant="c1-m">
-                    {selectedBasePlan?.priceBeforeDiscount}
-                  </StyledText>
-                </StyledText>
+                <LinearGradient
+                  colors={['#05050500', '#0505053D', '#050505BD', '#021B22']}
+                  locations={[0.6, 0.7, 0.8, 1]}
+                  style={styles.overlay}
+                />
+                <View style={styles.offInfoWrap}>
+                  <FastImage
+                    resizeMode="contain"
+                    source={ICON_MAP['SUBSCRIPTION_VIP']}
+                    style={styles.premiumIcon}
+                  />
+                  <View>
+                    <StyledText style={styles.offText} variant="h-ultra">
+                      {offPercentage}
+                    </StyledText>
+                    <StyledText style={styles.premiumText} variant="h-ultra">
+                      {`All Premium`}
+                    </StyledText>
+                  </View>
+                </View>
               </View>
-            </Show>
+              <View style={styles.plansWrap}>{renderedProducts}</View>
+              <View style={styles.includedListWrap}>
+                <View style={styles.planTitleWrap}>
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                    style={styles.heartDivider}
+                  />
+                  <StyledText style={styles.whatsIncluded} variant="b2-m">
+                    what’s included
+                  </StyledText>
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                    style={styles.heartDivider}
+                  />
+                </View>
+                <View style={styles.offerings}>{renderedOffering}</View>
+              </View>
+            </ScrollView>
+            <View style={styles.bottomContainer}>
+              <PrimaryButton
+                isLoading={loading}
+                label={buttonLabel}
+                onPress={onPressBuyButton}
+              />
+              <Show when={!!purchaseProducts?.offerExpiresAt}>
+                <Timer
+                  color={colors.common.white}
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={onTimeEnd}
+                />
+              </Show>
+            </View>
           </View>
-          <Show when={!!purchaseProducts?.offerExpiresAt && !isTimerOnTop}>
-            <Timer
-              color={colors.common.white}
-              timeInMs={offerEndTime - Date.now()}
-              onTimeEnd={onTimeEnd}
-            />
-          </Show>
-        </View>
+        ) : (
+          <View style={styles.insideWrap}>
+            <View style={styles.headerWrapper}>
+              <View style={styles.insideWrap}>
+                <FastImage
+                  resizeMode="cover"
+                  source={{ uri: bgUrl }}
+                  style={styles.overlay}
+                />
+                <LinearGradient
+                  colors={['#05050500', '#05050566', '#050505CC', '#000000']}
+                  locations={[0.55, 0.66, 0.8, 1]}
+                  style={styles.overlay}
+                />
+                <View style={styles.offInfoWrap}>
+                  <View style={styles.premiumIconWrap}>
+                    <BlurView
+                      experimentalBlurMethod="dimezisBlurView"
+                      intensity={10}
+                      style={styles.overlay}
+                      tint="systemChromeMaterialLight"
+                    />
+                    <FastImage
+                      resizeMode="contain"
+                      source={ICON_MAP['SUBSCRIPTION']}
+                      style={styles.premiumIcons}
+                    />
+                    <FastImage
+                      resizeMode="contain"
+                      source={ICON_MAP['SUBSCRIPTION_PLUS']}
+                      style={styles.premiumIcons}
+                    />
+                    <FastImage
+                      resizeMode="contain"
+                      source={ICON_MAP['SUBSCRIPTION_VIP']}
+                      style={styles.premiumIcons}
+                    />
+                  </View>
+                  <View>
+                    <StyledText style={styles.offText} variant="h-ultra-max">
+                      {offPercentage}
+                    </StyledText>
+                    <StyledText
+                      style={styles.premiumText}
+                      variant="h-ultra-max"
+                    >
+                      {`All Premium`}
+                    </StyledText>
+                  </View>
+                </View>
+              </View>
+            </View>
+            <View style={styles.bottomContainer}>
+              <PrimaryButton
+                isLoading={loading}
+                label={'Get premium'}
+                onPress={onPressGetPremium}
+              />
+              <Show when={!!purchaseProducts?.offerExpiresAt}>
+                <Timer
+                  color={colors.common.white}
+                  timeInMs={offerEndTime - Date.now()}
+                  onTimeEnd={onTimeEnd}
+                />
+              </Show>
+            </View>
+          </View>
+        )}
       </View>
+      <IncludedInfoTooltip
+        description={tooltipInfo?.description ?? ''}
+        isVisible={!!tooltipInfo}
+        position={tooltipInfo?.position ?? { x: 0, y: 0 }}
+        title={tooltipInfo?.title ?? ''}
+        onClose={() => setTooltipInfo(null)}
+      />
       {/* Modals */}
       <PaymentPendingModal
         ref={pendingLottieRef}
@@ -685,94 +780,4 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   );
 };
 
-const PriceInfoCard = ({
-  title,
-  duration,
-  isSelected,
-  offerPrice,
-  originalPrice,
-  onPressCard,
-}: PriceCardInfoProps) => {
-  return (
-    <Pressable
-      style={[styles.planCardWrap, isSelected && styles.planCardSelected]}
-      onPress={onPressCard}
-    >
-      <View>
-        <StyledText style={styles.whiteText} variant="h2">
-          {title}
-        </StyledText>
-        <StyledText style={styles.offeringTitle} variant="b2-m">
-          {duration}
-        </StyledText>
-      </View>
-      <View>
-        <StyledText
-          style={isSelected ? styles.greenText : styles.whiteText}
-          variant="h2"
-        >
-          {`₹${offerPrice}`}
-        </StyledText>
-        <StyledText style={styles.priceCardOriginalPrice} variant="b2-m">
-          {`₹${originalPrice}`}
-        </StyledText>
-      </View>
-    </Pressable>
-  );
-};
-
 export default PremiumOffersScreen;
-
-export const Timer = React.memo(
-  ({
-    timeInMs,
-    onTimeEnd,
-    color,
-    prefix,
-  }: {
-    timeInMs: number;
-    onTimeEnd: () => void;
-    color?: string;
-    prefix?: string;
-  }) => {
-    const [remainingTime, setRemainingTime] = useState(timeInMs);
-    useEffect(() => {
-      setRemainingTime(timeInMs);
-    }, [timeInMs]);
-
-    useEffect(() => {
-      const interval = setInterval(() => {
-        setRemainingTime((prev) => {
-          const newTime = prev - 1000;
-          if (newTime <= 0) {
-            onTimeEnd && onTimeEnd();
-            return 0;
-          }
-          return newTime;
-        });
-      }, 1000);
-
-      return () => clearInterval(interval);
-    }, [onTimeEnd]);
-
-    const time = useMemo(() => {
-      const hours = Math.floor(remainingTime / 3600000);
-      const minutes = Math.floor((remainingTime % 3600000) / 60000);
-      const seconds = Math.floor((remainingTime % 60000) / 1000);
-      return { hours, minutes, seconds };
-    }, [remainingTime]);
-
-    const formatTime = (value: number) => value.toString().padStart(2, '0');
-
-    return (
-      <StyledText
-        style={{ color: color || colors.typography.onyx, textAlign: 'center' }}
-        variant="c1"
-      >
-        {prefix || '⏳ Offer ends in '}
-        {formatTime(time.hours)}:{formatTime(time.minutes)}:
-        {formatTime(time.seconds)} Hrs
-      </StyledText>
-    );
-  }
-);

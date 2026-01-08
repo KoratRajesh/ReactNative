@@ -719,25 +719,30 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     () =>
       flowData?.productDetails
         ?.filter((plan) => plan.groupType === headerList[index]?.groupType)
-        ?.map((plan) => (
-          <Pressable
-            key={plan.basePlanIdentifier}
-            style={styles.planCardWrap}
-            onPress={() => onSelectPlan(plan)}
-          >
-            <PriceInfoCard
-              discountPercentage={plan.discountPercentage}
-              duration={plan.label}
-              offerPrice={plan.price}
-              originalPrice={plan.priceBeforeDiscount}
-              suffixToRender={plan.pricePerUnitSuffix}
-              title={validateCount(plan.labelCount)}
-              isSelected={
-                selectedBasePlan?.basePlanIdentifier === plan.basePlanIdentifier
-              }
-            />
-          </Pressable>
-        )),
+        ?.map((plan) => {
+          const priceToRender =
+            (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;
+          return (
+            <Pressable
+              key={plan.basePlanIdentifier}
+              style={styles.planCardWrap}
+              onPress={() => onSelectPlan(plan)}
+            >
+              <PriceInfoCard
+                discountPercentage={plan.discountPercentage}
+                duration={plan.label}
+                offerPrice={priceToRender}
+                originalPrice={plan.priceBeforeDiscount}
+                suffixToRender={plan.pricePerUnitSuffix}
+                title={validateCount(plan.labelCount)}
+                isSelected={
+                  selectedBasePlan?.basePlanIdentifier ===
+                  plan.basePlanIdentifier
+                }
+              />
+            </Pressable>
+          );
+        }),
     [
       headerList,
       index,

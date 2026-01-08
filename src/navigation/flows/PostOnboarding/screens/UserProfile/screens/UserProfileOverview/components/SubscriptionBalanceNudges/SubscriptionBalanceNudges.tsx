@@ -323,17 +323,17 @@ const getFemaleList = ({
       [
         {
           key: 'SUBSCRIPTION',
-          title: 'Premium',
+          title: '',
           icon: ICON_MAP['SUBSCRIPTION'],
         },
         {
           key: 'SUBSCRIPTION_PLUS',
-          title: 'Premium Plus',
+          title: '',
           icon: ICON_MAP['SUBSCRIPTION_PLUS'],
         },
         {
           key: 'SUBSCRIPTION_VIP',
-          title: 'Premium VIP',
+          title: '',
           icon: ICON_MAP['SUBSCRIPTION_VIP'],
         },
       ],
@@ -586,7 +586,7 @@ const SubscriptionBalanceNudges = ({
         id: 1,
         groupType: 'BOOST_PROFILE',
         count: Math.max(itemsAvailable.boostProfile, 0),
-        suffix: `Profile boost`,
+        suffix: `Boost`,
         source: ICON_MAP['BOOST_PROFILE'],
         isVisible: itemsAvailable.boostProfile > 0,
       },
@@ -649,18 +649,34 @@ const SubscriptionBalanceNudges = ({
       {
         id: 9,
         groupType: 'BOOST_PROFILE_1_DAY',
-        suffix: `Profile boost`,
+        suffix: `Boost`,
         count: Math.max(itemsAvailable.boostProfile1Day, 0),
         source: ICON_MAP['BOOST_PROFILE'],
         isVisible: itemsAvailable.boostProfile1Day > 0,
       },
       {
-        id: 11,
+        id: 10,
         groupType: 'UNDO_SNOOZE',
-        suffix: `Undo`,
+        suffix: `Undo Snooze`,
         count: Math.max(itemsAvailable.undoSnooze, 0),
         source: ICON_MAP['UNDO_SNOOZE'],
         isVisible: itemsAvailable.undoSnooze > 0,
+      },
+      {
+        id: 11,
+        groupType: 'TRAVEL_PASS',
+        suffix: `Travel Pass`,
+        count: Math.max(itemsAvailable.travelPass, 0),
+        source: ICON_MAP['TRAVEL_PASS'],
+        isVisible: itemsAvailable.travelPass > 0,
+      },
+      {
+        id: 11,
+        groupType: 'AI_PROFILE_ASSISTANT',
+        suffix: `Ai For Profile`,
+        count: Math.max(itemsAvailable.aiPhotoPicker, 0),
+        source: ICON_MAP['AI_PROFILE_ASSISTANT'],
+        isVisible: itemsAvailable.aiPhotoPicker > 0,
       },
     ];
     if (itemsAvailable.aiCallSecond > 0) {
@@ -671,7 +687,7 @@ const SubscriptionBalanceNudges = ({
       ).padStart(2, '0')}`;
       const minText = minutes > 1 ? 'mins' : 'min';
       chips.push({
-        id: 10,
+        id: 13,
         groupType: 'AI_CALL_SECOND',
         suffix: `${minText} left`,
         count: formattedTime,

@@ -127,8 +127,13 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
     navigation.navigate('UserPurchaseManage');
   };
 
-  const screenTitle = 'Premium'; //TODO: change this based on the subscription name
   const currentSubscription: PurchasableGroupTypes = 'SUBSCRIPTION_VIP'; //SUBSCRIPTION // SUBSCRIPTION_PLUS
+  const screenTitle =
+    currentSubscription === 'SUBSCRIPTION_VIP'
+      ? 'Premium VIP'
+      : currentSubscription === 'SUBSCRIPTION_PLUS'
+      ? 'Premium Plus'
+      : 'Premium'; //TODO: change this based on the subscription name
   const source =
     currentSubscription === 'SUBSCRIPTION_VIP'
       ? ICON_MAP['SUBSCRIPTION_VIP']
@@ -207,8 +212,6 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     const itemLimitText =
                       item.itemLimit === 999999
                         ? 'Unlimited'
-                        : item.itemLimit < 10
-                        ? `0${item.itemLimit} per week`
                         : item.itemLimit + ' per week';
                     return (
                       <View key={item.name} style={styles.consumableCard}>

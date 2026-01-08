@@ -8,21 +8,19 @@ import {
 import { StyleSheet } from 'react-native';
 
 const DIVIDER_COLOR = '#5C616685';
-const BORDER_COLOR = '#212224';
 const PRICE_TEXT = '#8B8B8B';
 const SELECTED_CARD = '#272727';
 
 const styles = StyleSheet.create({
-  bgOverlay: StyleSheet.absoluteFillObject,
   bottomContainer: {
     backgroundColor: colors.typography.vampireBlack,
-    gap: 20,
-    paddingBottom: dimensions[10],
+    gap: dimensions[3],
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
   },
-  buttonWrap: {
-    marginTop: 11,
+  contentWrap: {
+    flex: 1,
   },
   crossIcon: {
     alignItems: 'center',
@@ -58,6 +56,10 @@ const styles = StyleSheet.create({
     height: '100%',
     width: 1,
   },
+  fixedImageWrap: {
+    height: 388,
+    width: '100%',
+  },
   gradient: {
     alignContent: 'center',
     alignItems: 'center',
@@ -65,12 +67,6 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[2],
     marginVertical: dimensions[4],
     paddingVertical: 4,
-    width: '100%',
-  },
-  gradientOverlay: {
-    alignItems: 'center',
-    bottom: 0,
-    position: 'absolute',
     width: '100%',
   },
   greenText: {
@@ -81,6 +77,7 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0,
+    zIndex: 5,
   },
   headerTitle: {
     alignItems: 'center',
@@ -90,30 +87,57 @@ const styles = StyleSheet.create({
   },
   headerWrapper: {
     flex: 1,
-    width: '100%',
+  },
+  heartDivider: {
+    alignSelf: 'center',
+    height: 4,
+    opacity: 0.5,
+    width: 100,
   },
   image: {
-    flex: 1,
+    height: '100%',
     width: '100%',
+  },
+  includedListWrap: {
+    paddingHorizontal: dimensions[5],
+  },
+  infoIconWrap: {
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: 5,
+    transform: [{ rotate: '180deg' }],
+  },
+  insideWrap: {
+    flex: 1,
+  },
+  offInfoWrap: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[6],
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[5],
   },
   offText: {
     color: colors.common.white,
+    textAlign: 'center',
   },
   offeringIcon: {
     aspectRatio: 1,
     height: dimensions[6],
   },
+  offeringInfoView: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+  },
   offeringInfoWrap: {
     alignItems: 'center',
-    gap: 8,
   },
   offeringTitle: {
     color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   offerings: {
-    flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[2],
     justifyContent: 'center',
     paddingTop: dimensions[3],
     width: '100%',
@@ -138,6 +162,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -11,
   },
+  overlay: StyleSheet.absoluteFillObject,
   pipCrown: {
     aspectRatio: 1,
     height: 54,
@@ -148,30 +173,47 @@ const styles = StyleSheet.create({
     borderColor: colors.background.tidalGreen,
     borderWidth: 0.8,
   },
-  planCardWrap: {
-    backgroundColor: colors.typography.vampireBlack,
-    borderColor: BORDER_COLOR,
-    borderRadius: borderRadii.md,
-    borderWidth: 1.2,
-    flex: 1,
+  planCardWrap: { flex: 1, height: 128 },
+  planTitleWrap: {
+    flexDirection: 'row',
     gap: dimensions[2],
-    height: 112,
     justifyContent: 'center',
-    paddingHorizontal: dimensions[1],
   },
   plansWrap: {
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'space-between',
+    paddingHorizontal: dimensions[5],
     width: '100%',
+  },
+  premiumIcon: {
+    aspectRatio: 1,
+    height: dimensions[15],
+  },
+  premiumIconWrap: {
+    backgroundColor: colors.common.white_11,
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[3],
+    overflow: 'hidden',
+    padding: dimensions[2.5],
+  },
+  premiumIcons: {
+    aspectRatio: 1,
+    height: dimensions[11],
   },
   premiumText: {
     color: colors.semantics.cosmicYellowYellow_1,
+    textAlign: 'center',
   },
   priceCardOriginalPrice: {
     color: PRICE_TEXT,
     textAlign: 'center',
     textDecorationLine: 'line-through',
+  },
+  scrollView: {
+    gap: dimensions[5],
+    paddingBottom: dimensions[2],
   },
   singleDayWrap: {
     alignItems: 'center',
@@ -183,11 +225,15 @@ const styles = StyleSheet.create({
     borderColor: colors.typography.tDisabled,
   },
   welcomeOffer: {
-    color: colors.divider.dividerGreenDiv,
+    color: colors.background.white,
     fontFamily: GTMaruFont.Medium,
     fontSize: 14,
     letterSpacing: 1.5,
     lineHeight: 24,
+  },
+  whatsIncluded: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
   whiteText: {
     color: colors.common.white,
