@@ -56,6 +56,7 @@ import {
 } from './screens';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 
+import { FlowName } from '@api/v1/auth/types';
 import NetInfo from '@react-native-community/netinfo';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
@@ -84,6 +85,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     select: (data) => ({
       incognitoStatus: data.incognitoStatus,
       userId: data.userId,
+      flowName: data.flowName,
     }),
   });
 
@@ -167,7 +169,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
             setTimeout(() => {
-              setIsStepModalVisible(true);
+              if (userData?.flowName !== FlowName.EXPLORE_MODE) {
+                setIsStepModalVisible(true);
+              }
             }, 1000);
             const routesToNavigateToPhotoUpload = [
               'RejectedPhotoUpload',

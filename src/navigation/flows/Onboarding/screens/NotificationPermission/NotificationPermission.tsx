@@ -62,14 +62,7 @@ const NotificationPermissionForAdUser = React.memo(
           whether_notifs_allowed: false,
         },
       });
-      if (data && (getAge(data) ?? 0) < 18) {
-        navigation.navigate('PhotoUpload', {
-          incognitoStatus: false,
-          showPicker: false,
-        });
-      } else {
-        navigation.navigate('Profession');
-      }
+      navigation.navigate('MatchPreferences');
     };
 
     const onPressAllow = async () => {
@@ -86,14 +79,7 @@ const NotificationPermissionForAdUser = React.memo(
         authToken: authToken ?? '',
         isNotificationEnabled: status === 'GRANTED',
       });
-      if (data && (getAge(data) ?? 0) < 18) {
-        navigation.navigate('PhotoUpload', {
-          incognitoStatus: false,
-          showPicker: false,
-        });
-      } else {
-        navigation.navigate('Profession');
-      }
+      navigation.navigate('MatchPreferences');
     };
     useEffect(() => {
       const navListener = navigation.addListener('beforeRemove', (e) => {
