@@ -22,3 +22,11 @@ export const ICON_MAP: Partial<
   SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
   SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
 };
+
+export const PREMIUM_ICON_MAP: Partial<
+  Record<PurchasableGroupTypes, FastImageProps['source']>
+> = {
+  SUBSCRIPTION: require('@images/common/premium.webp'),
+  SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
+  SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
+};

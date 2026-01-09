@@ -11,14 +11,27 @@ import {
   ViewToken,
 } from 'react-native';
 import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
-import { ICON_MAP, colors, constants, dimensions } from '@foundation';
+import {
+  ICON_MAP,
+  PREMIUM_ICON_MAP,
+  colors,
+  constants,
+  dimensions,
+} from '@foundation';
 import {
   NudgeCardProps,
+  PremiumChipProps,
   ProductChipProps,
   Props,
   PurchasableChipProps,
 } from './types';
-import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
+import {
+  CoolProductItem,
+  NudgeProductItem,
+  PremiumItem,
+  PremiumListItem,
+  PurchasedInfoItem,
+} from '../../types';
 import {
   useAiProfileFeatureStatus,
   useFetchAvailableItems,
@@ -39,6 +52,21 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 
 const screenWidth = Dimensions.get('window').width;
+
+const SUBSCRIPTION_CONFIG = {
+  SUBSCRIPTION_VIP: {
+    icon: ICON_MAP.SUBSCRIPTION_VIP,
+    title: 'VIP',
+  },
+  SUBSCRIPTION_PLUS: {
+    icon: ICON_MAP.SUBSCRIPTION_PLUS,
+    title: 'PLUS',
+  },
+  SUBSCRIPTION: {
+    icon: ICON_MAP.SUBSCRIPTION,
+    title: 'Premium',
+  },
+};
 
 // ============================================================================================================ //
 const reorderWithPremiumPriority = (
@@ -100,11 +128,6 @@ const getMaleList = ({
           icon: ICON_MAP['COMPLIMENT'],
         },
         { key: 'SUPERLIKE', title: 'Supervibes', icon: ICON_MAP['SUPERLIKE'] },
-        {
-          key: 'SUBSCRIPTION',
-          title: 'Premium',
-          icon: ICON_MAP['SUBSCRIPTION'],
-        },
       ],
       hasBalance
     ),
@@ -203,32 +226,6 @@ const getMaleList = ({
     list.push(secondBucket);
   }
 
-  const premiumtiersBucket: NudgeProductItem = {
-    title: `Unlock Schmooze's exclusive features`,
-    products: reorderWithPremiumPriority(
-      [
-        {
-          key: 'SUBSCRIPTION',
-          title: '',
-          icon: ICON_MAP['SUBSCRIPTION'],
-        },
-        {
-          key: 'SUBSCRIPTION_PLUS',
-          title: '',
-          icon: ICON_MAP['SUBSCRIPTION_PLUS'],
-        },
-        {
-          key: 'SUBSCRIPTION_VIP',
-          title: '',
-          icon: ICON_MAP['SUBSCRIPTION_VIP'],
-        },
-      ],
-      hasBalance
-    ),
-    comboTag: 'NEW',
-  };
-  list.unshift(premiumtiersBucket);
-
   // when offer active premium bucket always comes first
   if (isOfferActive) {
     return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
@@ -261,11 +258,6 @@ const getFemaleList = ({
           icon: ICON_MAP['COMPLIMENT'],
         },
         { key: 'SUPERLIKE', title: 'Supervibes', icon: ICON_MAP['SUPERLIKE'] },
-        {
-          key: 'SUBSCRIPTION',
-          title: 'Premium',
-          icon: ICON_MAP['SUBSCRIPTION'],
-        },
       ],
       hasBalance
     ),
@@ -317,34 +309,6 @@ const getFemaleList = ({
     });
   }
 
-  const premiumtiersBucket: NudgeProductItem = {
-    title: `Unlock Schmooze's exclusive features`,
-    products: reorderWithPremiumPriority(
-      [
-        {
-          key: 'SUBSCRIPTION',
-          title: '',
-          icon: ICON_MAP['SUBSCRIPTION'],
-        },
-        {
-          key: 'SUBSCRIPTION_PLUS',
-          title: '',
-          icon: ICON_MAP['SUBSCRIPTION_PLUS'],
-        },
-        {
-          key: 'SUBSCRIPTION_VIP',
-          title: '',
-          icon: ICON_MAP['SUBSCRIPTION_VIP'],
-        },
-      ],
-      hasBalance
-    ),
-    discountAvailable: false,
-    comboTag: 'NEW',
-    isCombo: true,
-  };
-  list.unshift(premiumtiersBucket);
-
   // when offer active premium bucket always comes first
   if (isOfferActive) {
     return [premiumBucket, ...list.filter((s) => s.products.length > 0)];
@@ -363,9 +327,14 @@ const SubscriptionBalanceNudges = ({
   const { data: initData } = useFetchInitData();
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
+
   const hasPremium = useMemo(() => {
     return availableItems?.hasPremium ?? false;
   }, [availableItems?.hasPremium]);
+
+  const premiumType = useMemo(() => {
+    return availableItems?.premiumDetails?.groupType;
+  }, [availableItems?.premiumDetails?.groupType]);
 
   const { aiProfileAssistantAvailable, isAiProfileLifetime } =
     useAiProfileFeatureStatus();
@@ -496,6 +465,72 @@ const SubscriptionBalanceNudges = ({
     navigation.navigate('UserPurchaseDetails');
   }, [offerType, initData?.isMonetizationEnabled, navigation]);
 
+  const onPressFeatureItem = ({
+    groupType,
+  }: {
+    groupType: PurchasableGroupTypes | '';
+  }) => {
+    if (!groupType) return;
+    navigateToPricing({ groupType });
+  };
+
+  const renderPremiumItem = ({ item }: { item: PremiumListItem }) => {
+    return (
+      <Pressable
+        key={item.key}
+        style={styles.premiumListItem}
+        onPress={() => onPressFeatureItem({ groupType: item.key })}
+      >
+        <LinearGradient
+          colors={['#DBE9AB', '#C0D678', '#51A4AA']}
+          style={styles.premiumItemBg}
+        />
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <LinearGradient
+            colors={['#FFFFFF', '#DAFCFA', '#F8FEE7']}
+            style={styles.premiumItemBg}
+          />
+          <FastImage
+            resizeMode="contain"
+            source={item.icon}
+            style={[styles.premiumIcon, { aspectRatio: item.aspectRatio }]}
+          />
+        </View>
+      </Pressable>
+    );
+  };
+
+  const renderCoolFeatureItem = ({ item }: { item: CoolProductItem }) => {
+    return item.variant === 'blue' ? (
+      <Pressable
+        key={item.key}
+        style={styles.coolFeatureItem}
+        onPress={() => onPressFeatureItem({ groupType: item.key })}
+      >
+        <LinearGradient
+          colors={['#0E5E91', '#0D3B5C']}
+          style={styles.bgGradient}
+        />
+        <StyledText style={styles.coolProductTitle}>{item.title}</StyledText>
+      </Pressable>
+    ) : (
+      <Pressable
+        key={item.key}
+        style={styles.coolFeatureItem}
+        onPress={() => onPressFeatureItem({ groupType: item.key })}
+      >
+        <FastImage
+          resizeMode="contain"
+          source={item.icon}
+          style={styles.coolProductIcon}
+        />
+        <StyledText variant="b2-m">{item.title}</StyledText>
+      </Pressable>
+    );
+  };
+
   const renderItem = ({
     item,
     index,
@@ -569,6 +604,91 @@ const SubscriptionBalanceNudges = ({
   });
 
   const list = userDetails?.gender === 'Male' ? maleList : femaleList;
+
+  const maleCoolFeaturesList: CoolProductItem[] = [
+    {
+      title: 'Poke',
+      icon: ICON_MAP['POKE'],
+      key: 'POKE',
+    },
+    isShortcutAvailable
+      ? {
+          title: 'Shortcuts',
+          icon: ICON_MAP['SHORTCUT_PROFILE'],
+          key: 'SHORTCUT_PROFILE',
+        }
+      : null,
+    {
+      title: 'Compliments',
+      icon: ICON_MAP['COMPLIMENT'],
+      key: 'COMPLIMENT',
+    },
+    {
+      title: 'Supervibe',
+      icon: ICON_MAP['SUPERLIKE'],
+      key: 'SUPERLIKE',
+    },
+    {
+      title: '2x memes',
+      icon: ICON_MAP['TWO_X_MEMES'],
+      key: 'TWO_X_MEMES',
+    },
+    {
+      title: 'See all',
+      variant: 'blue',
+      key: '',
+    },
+  ].filter(Boolean) as CoolProductItem[];
+
+  const femaleCoolFeaturesList: CoolProductItem[] = [
+    {
+      title: 'Poke',
+      icon: ICON_MAP['POKE'],
+      key: 'POKE',
+    },
+    {
+      title: 'Compliments',
+      icon: ICON_MAP['COMPLIMENT'],
+      key: 'COMPLIMENT',
+    },
+    {
+      title: 'Supervibe',
+      icon: ICON_MAP['SUPERLIKE'],
+      key: 'SUPERLIKE',
+    },
+    {
+      title: '2x memes',
+      icon: ICON_MAP['TWO_X_MEMES'],
+      key: 'TWO_X_MEMES',
+    },
+    {
+      title: 'See all',
+      variant: 'blue',
+      key: '',
+    },
+  ];
+  const coolFeaturesList =
+    userDetails?.gender === 'Male'
+      ? maleCoolFeaturesList
+      : femaleCoolFeaturesList;
+
+  const SchmoozePremiumList: PremiumListItem[] = [
+    {
+      icon: PREMIUM_ICON_MAP['SUBSCRIPTION'],
+      key: 'SUBSCRIPTION',
+      aspectRatio: 3,
+    },
+    {
+      icon: PREMIUM_ICON_MAP['SUBSCRIPTION_PLUS'],
+      key: 'SUBSCRIPTION_PLUS',
+      aspectRatio: 4,
+    },
+    {
+      icon: PREMIUM_ICON_MAP['SUBSCRIPTION_VIP'],
+      key: 'SUBSCRIPTION_VIP',
+      aspectRatio: 3.72,
+    },
+  ];
 
   const chipsData = useMemo(() => {
     if (!availableItems) return [];
@@ -670,14 +790,6 @@ const SubscriptionBalanceNudges = ({
         source: ICON_MAP['TRAVEL_PASS'],
         isVisible: itemsAvailable.travelPass > 0,
       },
-      {
-        id: 11,
-        groupType: 'AI_PROFILE_ASSISTANT',
-        suffix: `Ai For Profile`,
-        count: Math.max(itemsAvailable.aiPhotoPicker, 0),
-        source: ICON_MAP['AI_PROFILE_ASSISTANT'],
-        isVisible: itemsAvailable.aiPhotoPicker > 0,
-      },
     ];
     if (itemsAvailable.aiCallSecond > 0 && initData?.aiCallStatus === 'PAID') {
       const minutes = Math.floor(itemsAvailable.aiCallSecond / 60);
@@ -697,6 +809,7 @@ const SubscriptionBalanceNudges = ({
     }
     return chips;
   }, [availableItems, hasPremium, initData?.aiCallStatus, isAiProfileLifetime]);
+
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
     if (groupType === 'AI_PROFILE_ASSISTANT' || groupType === 'AI_CALL_SECOND')
       return;
@@ -784,12 +897,47 @@ const SubscriptionBalanceNudges = ({
               onContentSizeChange={(w) => setContentWidth(w)}
               onLayout={(e) => setScrollViewWidth(e.nativeEvent.layout.width)}
             >
-              {hasPremium ? <PremiumChip onPress={onPressPremiumCard} /> : null}
+              {hasPremium ? (
+                <PremiumChip
+                  premiumType={premiumType}
+                  onPress={onPressPremiumCard}
+                />
+              ) : null}
               {renderProductChips}
             </ScrollView>
           </View>
         </View>
       </Show>
+      <View style={{ gap: 12 }}>
+        <StyledText style={styles.title} variant="h4">
+          Get Schmooze premium
+        </StyledText>
+        <FlatList
+          horizontal
+          contentContainerStyle={styles.listView}
+          data={SchmoozePremiumList}
+          keyExtractor={(_, i) => i.toString()}
+          renderItem={renderPremiumItem}
+          scrollEnabled={SchmoozePremiumList.length > 1}
+          showsHorizontalScrollIndicator={false}
+          viewabilityConfig={{ itemVisiblePercentThreshold: 100 }}
+        />
+      </View>
+      <View style={{ gap: 12 }}>
+        <StyledText style={styles.title} variant="h4">
+          Cool features to purchase
+        </StyledText>
+        <FlatList
+          horizontal
+          contentContainerStyle={styles.listView}
+          data={coolFeaturesList}
+          keyExtractor={(_, i) => i.toString()}
+          renderItem={renderCoolFeatureItem}
+          scrollEnabled={coolFeaturesList.length > 1}
+          showsHorizontalScrollIndicator={false}
+          viewabilityConfig={{ itemVisiblePercentThreshold: 100 }}
+        />
+      </View>
       <View style={{ gap: 12 }}>
         <StyledText style={styles.title} variant="h4">
           {`${
@@ -966,15 +1114,17 @@ const ProductChip = ({ label, conunt, onPress, source }: ProductChipProps) => {
   );
 };
 
-const PremiumChip = ({ onPress }) => {
+const PremiumChip = ({ onPress, premiumType }: PremiumChipProps) => {
+  const { icon, title } = SUBSCRIPTION_CONFIG[premiumType ?? 'SUBSCRIPTION'];
   return (
     <Pressable style={styles.premiumChipWrap} onPress={onPress}>
       <FastImage
-        source={require('@images/common/premium.webp')}
+        resizeMode="contain"
+        source={icon}
         style={styles.premiumImage}
       />
       <View style={styles.premiumChip}>
-        <StyledText style={styles.premiumText}>{`Premium`}</StyledText>
+        <StyledText style={styles.premiumText}>{title}</StyledText>
         <ForwardIcon
           color={colors.primary.yaleBlue}
           size={14}

@@ -56,6 +56,8 @@ export type AiPurchaseFlowSourceName =
   | 'Ongoing Call'
   | 'Empty Chats Tab';
 
+export type PremiumTiersFlowSourceName = 'Profile Landing Page';
+
 export type DropoffOffersSourceName = 'Dropoff interventions';
 
 export type OneDayOfferSourceName = 'Profile Landing Page';

@@ -57,7 +57,6 @@ import {
   BoostProfileInfoCard,
   CancelAutoRenewalCard,
   DayOfferCard,
-  DiscountOfferCard,
   FooterCard,
   Header,
   InstagramExploreCard,
@@ -138,6 +137,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             params: {
               groupType: 'BOOST_PROFILE',
               isSwipeable: true,
+              source: 'Profile Landing Page',
             },
           });
         }
@@ -319,22 +319,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
-      screen: 'Pricing',
+      screen: 'PremiumOffers',
       params: {
-        groupType: 'SUBSCRIPTION',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
+        flowName: ProductFlow.SubscriptionTiersFlow,
         source: 'Profile Landing Page Offer',
       },
     });
-  }, [navigation, onPaymentSuccess]);
+  }, [navigation]);
 
   const dismissDiscountOffer = useCallback(() => {
     setIsDiscountOfferVisible(false);
     primitiveStorage.set(MetaInfoStorageKeys.OfferDismissTs, Date.now());
   }, []);
 
-  const onPressOffers = useCallback(() => {
+  const onPressPremiumOffers = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
@@ -345,26 +343,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     });
     navigateToOffers();
     dismissDiscountOffer();
-  }, [offerType, navigateToOffers, dismissDiscountOffer]);
-
-  const onPressPremiumOffers = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: 'Schmooze Premium',
-    //   properties: {
-    //     source: 'Premium Offer PIP',
-    //     offer_type: offerType,
-    //   },
-    // });
-    navigation.navigate('Monetization', {
-      screen: 'PremiumOffers',
-      params: {
-        flowName: ProductFlow.SubscriptionTiersFlow,
-        source: 'Profile Landing Page Offer',
-      },
-    });
-    dismissDiscountOffer();
-  }, [dismissDiscountOffer, navigation]);
+  }, [offerType, dismissDiscountOffer, navigateToOffers]);
 
   const onDismissRatingReview = useCallback(() => {
     ratingReviewRef.current?.dismiss();
@@ -875,13 +854,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
-      <Show when={showDiscountOfferCard}>
+      {/* <Show when={showDiscountOfferCard}>
         <Pressable
           style={[
             styles.offerWrapper,
             shouldShowBoostProfileInfoCard && { bottom: 100 },
           ]}
-          onPress={onPressOffers}
+          onPress={onPressPremiumOffers}
         >
           <DiscountOfferCard
             bgUrl={offerBgUrl}
@@ -899,7 +878,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             }
           />
         </Pressable>
-      </Show>
+      </Show> */}
       <Show when={!showDiscountOfferCard}>
         <Pressable
           style={[

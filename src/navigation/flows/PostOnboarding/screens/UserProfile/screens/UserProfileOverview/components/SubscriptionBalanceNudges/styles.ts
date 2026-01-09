@@ -83,6 +83,18 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingHorizontal: dimensions[3],
   },
+  coolFeatureItem: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    overflow: 'hidden',
+    padding: dimensions[2],
+  },
+  coolProductIcon: { aspectRatio: 1, height: dimensions[5] },
+  coolProductTitle: {
+    color: colors.background.tidalGreen,
+  },
   doge: { aspectRatio: 1, height: dimensions[3], top: 4 },
   icon: {
     aspectRatio: 1,
@@ -123,7 +135,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: dimensions[2],
   },
+  premiumIcon: { aspectRatio: 1, height: 36 },
   premiumImage: { aspectRatio: 1, width: 16 },
+  premiumItemBg: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: borderRadii.md,
+  },
+  premiumListItem: {
+    height: 52,
+    minWidth: 120,
+    overflow: 'hidden',
+    padding: 1,
+  },
   premiumText: {
     color: colors.primary.yaleBlue,
   },

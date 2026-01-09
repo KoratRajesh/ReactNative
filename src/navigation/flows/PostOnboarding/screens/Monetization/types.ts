@@ -2,6 +2,7 @@ import {
   AiPurchaseFlowSourceName,
   ComboOfferFlowSourceName,
   ExhaustionFlowSourceName,
+  PremiumTiersFlowSourceName,
   PurchasableGroupTypes,
   PurchaseFlowSourceName,
   TravelPassFlowSourceName,
@@ -63,7 +64,7 @@ type MonetizationFlowStackParamList = {
   };
   PremiumTiers: {
     groupType: PurchasableGroupTypes;
-    source?: string;
+    source?: PremiumTiersFlowSourceName;
   };
   PremiumOffers: {
     flowName: ProductFlow;

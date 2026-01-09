@@ -148,7 +148,7 @@ export type AvailableItems = {
     validityCount: number;
     price: number;
     contentGroupType: string;
-    groupType: string;
+    groupType: PurchasableGroupTypes;
     itemsExpiryInfo: string;
     basePlanIdentifier: string;
     items?: {

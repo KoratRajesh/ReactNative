@@ -44,3 +44,16 @@ export type SessionLevelInfo = {
   isCloseDayOffer: boolean;
   matchRecIds: number[];
 };
+
+export type CoolProductItem = {
+  key: PurchasableGroupTypes | '';
+  title: string;
+  icon?: FastImageProps['source'];
+  variant?: 'blue' | 'white';
+};
+
+export type PremiumListItem = {
+  aspectRatio?: number;
+  key: PurchasableGroupTypes;
+  icon: FastImageProps['source'];
+};

@@ -46,3 +46,8 @@ export type Props = {
   discount?: number;
   isOfferActive: boolean;
 };
+
+export type PremiumChipProps = {
+  onPress: () => void;
+  premiumType?: PurchasableGroupTypes;
+};
