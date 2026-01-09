@@ -58,7 +58,7 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   const payload = convertProfileDataToPayload(userData);
 
   const data = await fetcher<SaveUserProfileAPIResponse>(
-    `${MY_PROFILE_PREFIX}/me?onboarding=${isOnboarding}`,
+    `${MY_PROFILE_PREFIX}/me?onboarding=${isOnboarding}&require_onboarding_flow=${isOnboarding}`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
@@ -72,6 +72,7 @@ const saveUserProfile: SaveUserProfileAPI = async ({
     verificationState: data.verification_state,
     isProfileVerified: data.is_profile_verified,
     profileCompletionPercentage: data.profile_completion_percentage,
+    flowName: data.onboarding_flow,
   };
 };
 

@@ -1,15 +1,19 @@
-import { useInitDataMutation } from '@hooks';
+import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MemeLanguageWrapper } from '@navigation/flows/Common';
 import { useCallback } from 'react';
+import { config } from '../../NavigationConfig';
 import type { Props } from './types';
 
 const MemeLanguageScreen = ({ navigation }: Props) => {
   const { mutate: initData } = useInitDataMutation();
+  const { data: userData } = useUserDetailsQuery();
+  const flowName = userData?.flowName;
   const navigateToPremissionsScreen = useCallback(() => {
     initData({ memeVibeModalShown: true });
-    navigation.navigate('OnboardingLocation');
-  }, [initData, navigation]);
+
+    navigation.navigate(config.MemeLanguage[flowName as string].screen);
+  }, [flowName, initData, navigation]);
 
   const onMutateSuccess = () => {
     AnalyticsManager.logEvent({

@@ -11,6 +11,7 @@ import { useQueryClient } from '@providers';
 import type { UserProfile } from '@types';
 import { QueryKeyGenerator, capitalizeFirstLetter } from '@utils';
 import Toast from 'react-native-toast-message';
+import { config } from '../../NavigationConfig';
 import { useProfileProgress } from '../../hooks';
 import type { Props } from './types';
 
@@ -33,7 +34,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
-
   useEffect(() => {
     if (isPaused) {
       Toast.show({
@@ -98,10 +98,14 @@ const ProfessionScreen = ({ navigation }: Props) => {
     mutateAsync(payload);
 
     // navigation.navigate('WatchlistPreferences');
-    navigation.navigate('PhotoUpload', {
-      incognitoStatus: !!userData?.incognitoStatus,
-      showPicker: false,
-    });
+    const flow = userData?.flowName;
+    const screen = config?.Profession[flow as string]?.screen;
+    const params = config?.Profession[flow as string]?.getParams?.(userData);
+    if (screen && params) {
+      navigation.navigate(screen, params);
+    } else {
+      navigation.navigate(screen);
+    }
   };
 
   useEffect(() => {

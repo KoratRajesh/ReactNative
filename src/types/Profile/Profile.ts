@@ -1,5 +1,6 @@
 import type { Artist, WatchlistItem } from './interests';
 
+import { FlowName } from '@api/v1/auth/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import type { MatchReason } from '../Match';
 import Badge from './Badge';
@@ -110,6 +111,7 @@ interface UserProfile extends BaseProfile {
   matchCity?: string;
   matchLocationLat?: number;
   matchLocationLon?: number;
+  flowName?: FlowName;
 }
 
 export type { MatchProfile, UserProfile };

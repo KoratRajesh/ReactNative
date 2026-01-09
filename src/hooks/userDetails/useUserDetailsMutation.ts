@@ -1,10 +1,11 @@
-import { QueryKeyGenerator, retryCondition, retryDelayCondition } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { QueryKeyGenerator, retryCondition, retryDelayCondition } from '@utils';
 
-import type { UserProfile } from '@types';
 import { saveUserProfile } from '@api';
-import { useAuth } from '../auth';
+import { FlowName } from '@api/v1/auth/types';
 import { useQueryClient } from '@providers';
+import type { UserProfile } from '@types';
+import { useAuth } from '../auth';
 
 type SaveUserProfileAPI = typeof saveUserProfile;
 type ApiParams = Parameters<SaveUserProfileAPI>[0];
@@ -12,6 +13,7 @@ type UserData = ApiParams['userData'];
 type ApiReturnType = ReturnType<SaveUserProfileAPI>;
 type UserDataWithOnboarding = UserData & {
   isOnboarding?: boolean;
+  flowName?: FlowName;
 };
 type Options = Omit<
   UseMutationOptions<
@@ -31,23 +33,22 @@ const useUserDetailsMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
   const userDetailsMutation = useMutation({
     mutationFn: (userData) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      return saveUserProfile({
+      const result = saveUserProfile({
         authToken,
         userData,
         isOnboarding: userData.isOnboarding ?? false,
       });
+      return result;
     },
     onMutate: (userData) => {
       const oldData = queryClient.getQueryData<UserProfile>(
         QueryKeyGenerator.SelfUser()
       );
-
       // Update data updates instantly (treating this mutation as an "optimistic update").
       queryClient.setQueryData<Partial<UserProfile>>(
         QueryKeyGenerator.SelfUser(),
@@ -58,6 +59,7 @@ const useUserDetailsMutation = ({
           );
           return {
             ...prevData,
+            flowName: userData?.flowName ?? oldData?.flowName,
             bio: userData.bio ?? prevData.bio,
             dob: userData.dob ?? prevData.dob,
             firstName: userData.firstName ?? prevData.firstName,
@@ -119,6 +121,7 @@ const useUserDetailsMutation = ({
         (prevData: UserProfile) => {
           return {
             ...prevData,
+            flowName: data.flowName ?? prevData.flowName,
             profileCompletionPercentage: data.profileCompletionPercentage,
             reviewState: data.reviewState
               ? data.reviewState

@@ -259,7 +259,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
     }, 300);
     return () => clearTimeout(timeout);
   }, []);
-
   return (
     <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>

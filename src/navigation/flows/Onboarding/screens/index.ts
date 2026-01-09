@@ -1,5 +1,6 @@
 export * from './AgeForm';
 export { default as AgeFormScreen } from './AgeForm';
+export { AgeFormNonAdScreen } from './AgeFormNonAd';
 
 export { default as AgeBlockerScreen } from './AgeBlocker';
 
@@ -27,6 +28,7 @@ export { default as MemeVibeInitScreen } from './MemeVibeInit';
 
 export * from './NameGenderForm';
 export { default as NameGenderFormScreen } from './NameGenderForm';
+export { default as NameGenderFormNonAdScreen } from './NameGenderFormNonAd';
 
 export { default as NewCityLocationScreen } from './NewCityLocation';
 

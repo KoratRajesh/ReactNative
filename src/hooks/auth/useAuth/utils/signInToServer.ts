@@ -1,14 +1,25 @@
 import * as Application from 'expo-application';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import { StorageKeys, primitiveStorage } from '@storage';
 import { authorizeUser, nonLoggedInFacebookEvent, signIn } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { queryClient } from '@providers';
+import { StorageKeys, primitiveStorage } from '@storage';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import Constants from 'expo-constants';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { QueryKeyGenerator, getDeviceKey } from '@utils';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { getDeviceKey } from '@utils';
+import { AdjustAttribution } from 'react-native-adjust';
+
+interface WelcomeData {
+  countryCode: string;
+  providerMeta?: unknown;
+  providerMethod?: string;
+  isFirstAppInstall: boolean;
+  onboardingFlowInit?: string;
+  adjustInstallAttribution?: AdjustAttribution;
+}
 
 const signInToServer = async (
   userDetails: FirebaseAuthTypes.User,
@@ -29,6 +40,11 @@ const signInToServer = async (
   });
   AnalyticsManager.sendAppEventToAdjust(AdjustEventTokenEnum.LoginInitiated);
 
+  // Get attribution and onboardingFlowInit from welcomeData query cache
+  const welcomeData = queryClient.getQueryData<WelcomeData>(
+    QueryKeyGenerator.CountryCode()
+  );
+
   const {
     authToken,
     authTokenExpiresIn,
@@ -45,6 +61,8 @@ const signInToServer = async (
     appVersion:
       (Application.nativeApplicationVersion ?? '') +
       Constants.expoConfig?.extra?.otaVersion,
+    attribution: welcomeData?.adjustInstallAttribution,
+    onboardingFlowInit: welcomeData?.onboardingFlowInit,
   });
 
   if (isNewUserCreated) {

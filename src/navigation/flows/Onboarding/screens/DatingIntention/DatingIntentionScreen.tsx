@@ -1,3 +1,4 @@
+import { FlowName } from '@api/v1/auth/types';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -8,9 +9,10 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { config } from '../../NavigationConfig';
 import { DatingGoals, DatingIntentionTile } from './components';
 import styles from './styles';
 import { Props } from './types';
@@ -31,6 +33,10 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       setSuccessStatus('datingIntentions');
     },
   });
+  const flowName = userData?.flowName;
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const submitHandler = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingDatingIntention,
@@ -51,7 +57,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
-    navigation.navigate('MemeVibe');
+    navigation.navigate(config.DatingIntention[flowName as string].screen);
   };
 
   const onSelectIntention = (item) => {
@@ -81,6 +87,29 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       />
     );
   };
+  const getTitle = useCallback(() => {
+    if (isAdUser) {
+      return <StyledText variant="h2">What are your dating goals?</StyledText>;
+    }
+    return <StyledText variant="h3">💌 What are your dating goals?</StyledText>;
+  }, [isAdUser]);
+  const getSubTitle = useCallback(() => {
+    if (isAdUser) {
+      return (
+        <StyledText
+          style={{ color: colors.typography.typoSecondary }}
+          variant="b2-m"
+        >
+          Let us know what you’re into to find your kind of people
+        </StyledText>
+      );
+    }
+    return (
+      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+        Let us know what you’re into to find your kind of people
+      </StyledText>
+    );
+  }, [isAdUser]);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -90,13 +119,8 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             <ProfileProgressBar progress={9} />
           </View>
           <View style={{ gap: dimensions[2], marginVertical: 4 }}>
-            <StyledText variant="h2">What are your dating goals?</StyledText>
-            <StyledText
-              style={{ color: colors.typography.typoSecondary }}
-              variant="b2-m"
-            >
-              Let us know what you’re into to find your kind of people
-            </StyledText>
+            {getTitle()}
+            {getSubTitle()}
           </View>
           <FlatList
             ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
