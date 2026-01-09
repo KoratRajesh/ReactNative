@@ -121,6 +121,7 @@ const useUserDetailsMutation = ({
         (prevData: UserProfile) => {
           return {
             ...prevData,
+            flowName: data.flowName ?? prevData.flowName,
             profileCompletionPercentage: data.profileCompletionPercentage,
             reviewState: data.reviewState
               ? data.reviewState
