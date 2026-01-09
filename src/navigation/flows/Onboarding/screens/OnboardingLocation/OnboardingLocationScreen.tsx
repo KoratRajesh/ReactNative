@@ -8,6 +8,7 @@ import {
   useFetchInitData,
   useLocationDataMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
@@ -26,6 +27,7 @@ import type { Props } from './types';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { isDeviceGpsOn } = useLocation();
   const { data: userDetails } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const flowName = userDetails?.flowName;
   const isAdUser =
     userDetails?.flowName === FlowName.EXPLORE_MODE ||
@@ -63,6 +65,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           city: data.userMovesRegion.currentCity,
           case: data.userMovesRegion.case,
           subCase: data.userMovesRegion.subCase,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userDetails?.flowName,
         },
       });
       if (
@@ -127,6 +131,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingLocation,
       eventName: 'Continue button',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userDetails?.flowName,
+      },
     });
     setLoading(true);
 
@@ -164,7 +172,14 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     } finally {
       setLoading(false);
     }
-  }, [data?.bypassLocationVersion, isAdUser, mutateAsync, navigation]);
+  }, [
+    data?.bypassLocationVersion,
+    isAdUser,
+    mutateAsync,
+    navigation,
+    userDetails?.flowName,
+    welcomeData?.onboardingFlowInit,
+  ]);
 
   const openLocationSettings = async () => {
     AnalyticsManager.logEvent({

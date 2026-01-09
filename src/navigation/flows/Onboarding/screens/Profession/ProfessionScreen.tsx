@@ -2,6 +2,7 @@ import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { useEffect, useState } from 'react';
 
@@ -49,13 +50,15 @@ const ProfessionScreen = ({ navigation }: Props) => {
     }
   }, [isPaused]);
   const isNameEmpty = !name.school && !name.work;
-
+  const { data: welcomeData } = useWelcomeApiQuery();
   const onSubmit = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingOccupation,
       eventName: isNameEmpty ? 'Skip button' : 'Continue button',
       properties: {
         field: isNameEmpty ? '' : name.work.length > 0 ? 'work' : 'college',
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     const basicDetails = {};

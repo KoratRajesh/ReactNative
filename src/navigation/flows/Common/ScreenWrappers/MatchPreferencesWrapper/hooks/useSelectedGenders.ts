@@ -1,9 +1,12 @@
 import { useState } from 'react';
 
-import type { Gender } from '@types';
+import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import type { Gender } from '@types';
 
 const useSelectedGenders = (initialSelectedGenders: Gender[]) => {
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery();
   const [selectedGenders, setSelectedGenders] = useState<Set<Gender>>(
     new Set(initialSelectedGenders)
   );
@@ -16,6 +19,12 @@ const useSelectedGenders = (initialSelectedGenders: Gender[]) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPreferences,
           eventName: 'Selected Gender',
+          properties: {
+            value: JSON.stringify(newSelectedGenders || []),
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
+          },
         });
         newSelectedGenders.add(gender);
       }

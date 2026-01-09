@@ -27,7 +27,11 @@ import {
 } from '@storage';
 import { colors, dimensions } from '@foundation';
 import { queryClient, useQueryClient } from '@providers';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import {
+  useAiProfileFeatureStatus,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Animated from 'react-native-reanimated';
@@ -64,7 +68,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const viewProfileRef = useRef<BottomSheetRef>(null);
 
   const profileRef = useRef<UserProfile | undefined>();
-
+  const { data: welcomeData } = useWelcomeApiQuery();
   useEffect(() => {
     const profileData = queryClient.getQueryData<UserProfile>(
       QueryKeyGenerator.SelfUser()
@@ -118,6 +122,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
   const getCachedReferencePhoto = async () => {
@@ -297,6 +302,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfile,
       eventName: 'Save',
       properties: {
+        onboarding_mode: userData?.flowName,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         new_pc_score: data?.profileCompletionPercentage || 0,
         old_pc_score: profileRef.current?.profileCompletionPercentage || 0,
         new_photo_count: data?.userMedia?.length || 0,
@@ -330,7 +337,24 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         ),
       },
     });
-  }, [data, profileRef]);
+  }, [
+    data?.artists?.length,
+    data?.bioPromptResponses?.length,
+    data?.datingIntentions,
+    data?.drinkingHabit,
+    data?.height,
+    data?.hometown,
+    data?.isNameHidden,
+    data?.profileCompletionPercentage,
+    data?.religiousBelief,
+    data?.school,
+    data?.smokingHabit,
+    data?.userMedia?.length,
+    data?.watchlist?.length,
+    data?.work,
+    userData?.flowName,
+    welcomeData?.onboardingFlowInit,
+  ]);
 
   useEffect(() => {
     const handleBeforeRemove = () => {
@@ -417,6 +441,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
       properties: {
+        onboarding_mode: userData?.flowName,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         changedProfile: {
           ...differingFields,
           previousCompletionPercentage:

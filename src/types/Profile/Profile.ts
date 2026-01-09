@@ -112,6 +112,7 @@ interface UserProfile extends BaseProfile {
   matchLocationLat?: number;
   matchLocationLon?: number;
   flowName?: FlowName;
+  dobTs?: string;
 }
 
 export type { MatchProfile, UserProfile };

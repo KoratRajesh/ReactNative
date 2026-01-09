@@ -6,6 +6,7 @@ import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
@@ -33,6 +34,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       setSuccessStatus('datingIntentions');
     },
   });
+  const { data: welcomeData } = useWelcomeApiQuery();
   const flowName = userData?.flowName;
   const isAdUser =
     userData?.flowName === FlowName.EXPLORE_MODE ||
@@ -43,6 +45,8 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       eventName: 'Continue button',
       properties: {
         dating_intention: selectedIntention?.title,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     storeStepStatusLocally('datingIntentions', {
