@@ -43,9 +43,7 @@ const NotificationPermissionForAdUser = React.memo(
     const authToken = useAuth((auth) => auth.token);
     // Default to true when params are undefined (onboarding flow context)
     const { showProgress = true } = route.params || {};
-    const { data } = useUserDetailsQuery({
-      select: (data) => data.dob,
-    });
+    const { data: userData } = useUserDetailsQuery();
     const { bottom, top } = useSafeAreaInsets();
     const wrapperStyle = {
       paddingBottom: Math.max(dimensions[10], bottom),
@@ -62,7 +60,11 @@ const NotificationPermissionForAdUser = React.memo(
           whether_notifs_allowed: false,
         },
       });
-      navigation.navigate('MatchPreferences');
+      if (userData?.flowName === FlowName.EXPLORE_MODE) {
+        navigation.navigate('MatchPreferences');
+        return;
+      }
+      navigation.navigate('Profession');
     };
 
     const onPressAllow = async () => {
@@ -79,7 +81,11 @@ const NotificationPermissionForAdUser = React.memo(
         authToken: authToken ?? '',
         isNotificationEnabled: status === 'GRANTED',
       });
-      navigation.navigate('MatchPreferences');
+      if (userData?.flowName === FlowName.EXPLORE_MODE) {
+        navigation.navigate('MatchPreferences');
+        return;
+      }
+      navigation.navigate('Profession');
     };
     useEffect(() => {
       const navListener = navigation.addListener('beforeRemove', (e) => {
