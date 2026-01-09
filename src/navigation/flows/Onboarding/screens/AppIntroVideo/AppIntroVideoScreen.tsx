@@ -48,7 +48,9 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     userData?.flowName === FlowName.EXPLORE_MODE ||
     userData?.flowName === FlowName.LOW_EFFORT;
   const wrapperStyle = {
-    paddingBottom: isAduser ? bottom : Math.max(bottom, dimensions[10]),
+    paddingBottom: isAduser
+      ? bottom + dimensions[3]
+      : Math.max(bottom, dimensions[10]),
   };
 
   const { mutateAsync: userMutation } = useUserDetailsMutation({

@@ -59,7 +59,7 @@ const useUserDetailsMutation = ({
           );
           return {
             ...prevData,
-            flowName: userData.flowName ?? prevData?.flowName,
+            flowName: userData?.flowName ?? oldData?.flowName,
             bio: userData.bio ?? prevData.bio,
             dob: userData.dob ?? prevData.dob,
             firstName: userData.firstName ?? prevData.firstName,
@@ -121,6 +121,7 @@ const useUserDetailsMutation = ({
         (prevData: UserProfile) => {
           return {
             ...prevData,
+            flowName: data.flowName ?? prevData.flowName,
             profileCompletionPercentage: data.profileCompletionPercentage,
             reviewState: data.reviewState
               ? data.reviewState

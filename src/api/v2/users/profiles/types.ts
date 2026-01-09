@@ -360,6 +360,7 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   verificationState: VerificationState;
   isProfileVerified: boolean;
   profileCompletionPercentage: number;
+  flowName: FlowName;
 }>;
 
 export interface ToggleEmailNotificationStatusApiPayload extends BasePayload {
