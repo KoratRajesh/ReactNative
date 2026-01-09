@@ -8,6 +8,9 @@ import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import com.airbnb.lottie.LottieAnimationView
 import com.airbnb.lottie.LottieDrawable
+import com.airbnb.lottie.LottieCompositionFactory
+import android.util.Log
+import java.io.File
 
 class SplashActivity : AppCompatActivity() {
     
@@ -42,13 +45,14 @@ class SplashActivity : AppCompatActivity() {
                overridePendingTransition(0, 0)
            }
        }, MAX_SPLASH_DURATION)
-        
+
         val lottieAnimationView: LottieAnimationView = findViewById(R.id.lottie_splash)
-        
-        // Load the Lottie animation from assets
-        lottieAnimationView.setAnimation("lottieSplashScreen.json")
-        lottieAnimationView.repeatCount = 0 // Play once
-        lottieAnimationView.playAnimation()
+        val savedPath = LottieStorageModule.getSavedLottiePath(this)
+        if (savedPath != null && File(savedPath).exists()) {
+            loadDynamicAnimation(lottieAnimationView, savedPath)
+        } else {
+            loadDefaultAnimation(lottieAnimationView)
+        }
         
         // Listen for animation completion
         lottieAnimationView.addAnimatorListener(object : android.animation.Animator.AnimatorListener {
@@ -72,6 +76,36 @@ class SplashActivity : AppCompatActivity() {
         isReactReady = true
         checkIfReadyToFinish()
     }
+
+    private fun loadDynamicAnimation(view: LottieAnimationView, path: String) {
+        val file = File(path)
+        if (!file.exists()) {
+            loadDefaultAnimation(view)
+            return
+        }
+        try {
+            val jsonString = file.inputStream().bufferedReader().use { it.readText() }
+            LottieCompositionFactory.fromJsonString(jsonString, "dynamic_lottie")
+                .addListener { composition ->
+                    view.setComposition(composition)
+                    view.repeatCount = 0
+                    view.playAnimation()
+                }
+                .addFailureListener { e ->
+                    Log.e("SplashActivity", "Failed to parse dynamic Lottie", e)
+                    loadDefaultAnimation(view)
+                }
+        } catch (e: Exception) {
+            Log.e("SplashActivity", "Error reading dynamic Lottie", e)
+            loadDefaultAnimation(view)
+        }
+    }
+
+    private fun loadDefaultAnimation(lottieAnimationView: LottieAnimationView) {
+        lottieAnimationView.setAnimation("lottieSplashScreen.json")
+        lottieAnimationView.repeatCount = 0 // Play once
+        lottieAnimationView.playAnimation()
+    }
     
     private fun checkIfReadyToFinish() {
         if (isAnimationComplete && isReactReady) {
@@ -80,8 +114,9 @@ class SplashActivity : AppCompatActivity() {
             overridePendingTransition(0, 0)
         }
     }
-    
+
     override fun onDestroy() {
+        findViewById<LottieAnimationView?>(R.id.lottie_splash)?.cancelAnimation()
         super.onDestroy()
         timeoutHandler.removeCallbacksAndMessages(null)
         splashInstance = null
