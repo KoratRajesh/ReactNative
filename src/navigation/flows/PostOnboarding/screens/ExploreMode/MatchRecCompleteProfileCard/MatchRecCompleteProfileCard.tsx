@@ -17,7 +17,6 @@ const CUSTOM_RED_COLOR = '#FF7C6C';
 
 const MatchRecCompleteProfileCard = ({
   matchName,
-  matchUserAction,
   onPressFillProfile,
 }: {
   matchName: string;
@@ -81,9 +80,7 @@ const MatchRecCompleteProfileCard = ({
           textAlign: 'center',
         }}
       >
-        {`Complete your profile so ${matchName} can see ${
-          matchUserAction !== 'schmooze' ? 'you' : 'your Schmooze'
-        }`}
+        {`${matchName} can't see you if your profile is empty`}
       </StyledText>
       <BaseButton
         icon={<EditIcon color={colors.common.white} />}

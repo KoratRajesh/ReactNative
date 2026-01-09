@@ -4227,7 +4227,7 @@ const PostOnboardingFlow = () => {
           statusBarTranslucent
           transparent
           animationType="fade"
-          visible={showHiddenProfileBlocker}
+          visible={false}
         >
           <HiddenProfileBlocker />
         </Modal>

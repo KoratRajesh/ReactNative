@@ -80,7 +80,7 @@ const EditProfileHiddenIntervention = ({
         </View>
         <StyledText variant="h3">Your profile is hidden!</StyledText>
         <StyledText style={{ textAlign: 'center' }} variant="b1-m">
-          You’re not visible to others without atleast one photo of yourself
+          Without adding a photo, no one can see your profile
         </StyledText>
         <View style={{ width: '100%' }}>
           <BaseButton
