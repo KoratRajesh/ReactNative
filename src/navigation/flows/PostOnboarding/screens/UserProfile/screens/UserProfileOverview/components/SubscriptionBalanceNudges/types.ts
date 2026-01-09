@@ -8,7 +8,7 @@ export type PurchasableChipProps = {
 };
 
 export type ProductChipProps = {
-  conunt: number | string;
+  count: number | string;
   label: string;
   onPress: () => void;
   source: FastImageProps['source'];
@@ -23,7 +23,7 @@ export type NudgeCardProps = {
     isCardClick: boolean,
     allOptions: PremiumItem[],
     cardIndex: number,
-    prodictIndex: number
+    productIndex: number
   ) => void;
   showChip?: boolean;
   discountAvailable?: boolean;

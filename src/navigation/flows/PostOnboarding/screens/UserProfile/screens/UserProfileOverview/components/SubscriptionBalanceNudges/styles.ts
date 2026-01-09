@@ -53,6 +53,10 @@ const styles = StyleSheet.create({
     width: 38,
     zIndex: -1,
   },
+  chipIconsWrap: {
+    flexDirection: 'row',
+    width: 42,
+  },
   chipInfo: {
     flexDirection: 'row',
     flex: 1,
@@ -117,9 +121,16 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingVertical: dimensions[3],
   },
+  nudgeCardText: {
+    color: colors.typography.onyx,
+    paddingHorizontal: 12,
+  },
   offerText: {
     color: colors.common.white,
     textAlign: 'center',
+  },
+  onyxText: {
+    color: colors.typography.onyx,
   },
   premiumChip: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   premiumChipWrap: {
@@ -149,6 +160,10 @@ const styles = StyleSheet.create({
   },
   premiumText: {
     color: colors.primary.yaleBlue,
+  },
+  productChip: {
+    aspectRatio: 1,
+    height: 16,
   },
   productChipWrapper: {
     alignItems: 'center',
@@ -187,6 +202,9 @@ const styles = StyleSheet.create({
   wrapper: {
     gap: dimensions[7],
     paddingTop: dimensions[6],
+  },
+  yaleBlueText: {
+    color: colors.primary.yaleBlue,
   },
 });
 
