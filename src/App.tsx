@@ -1,9 +1,9 @@
 import * as Updates from 'expo-updates';
 
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useInit, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LogBox,
   Platform,
@@ -19,6 +19,8 @@ import AnimatedLottieView from 'lottie-react-native';
 import { Show } from '@components';
 import { Navigator } from '@navigation';
 import crashlytics from '@react-native-firebase/crashlytics';
+import LottieStorage from 'native/LottieStorage';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 // import growthbook from '@api/utils/GrowthBook';
 
@@ -91,6 +93,13 @@ const App = () => {
 export default React.memo(App);
 
 const HomePageLoadingView = () => {
+  const lottieType =
+    primitiveStorage.getString(MetaInfoStorageKeys.DynamicLottieSaveType) ?? '';
+  const [hasSaved, setHasSaved] = useState<boolean>(false);
+  useEffect(() => {
+    LottieStorage.hasSavedLottie().then(setHasSaved);
+  }, []);
+  const showPremiumSplash = hasSaved && lottieType === 'premium';
   return (
     <SafeAreaView
       style={{
@@ -101,13 +110,17 @@ const HomePageLoadingView = () => {
       }}
     >
       <AnimatedLottieView
-        autoPlay
         cacheComposition
-        loop
-        source={require('@lottie/meme-preference-results/flying-doge-circle.json')}
+        autoPlay={false}
+        loop={false}
+        progress={100}
+        source={
+          showPremiumSplash
+            ? require('@lottie/common/premium-splash.json')
+            : require('@lottie/common/splash-lottie.json')
+        }
         style={{
-          aspectRatio: 1,
-          width: dimensions[50],
+          flex: 1,
         }}
       />
     </SafeAreaView>

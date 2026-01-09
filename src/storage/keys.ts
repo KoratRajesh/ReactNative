@@ -113,4 +113,6 @@ export enum MetaInfoStorageKeys {
   ServerTimestampDelta = 'meta.serverTimestampDelta',
   PokeMiniViewIds = 'meta.pokeMiniViewIds',
   PendingSessionDetails = 'meta.pendingSessionDetails',
+  MatchIncreaseChanceModalDate = 'meta.MatchIncreaseChanceModalDate',
+  DynamicLottieSaveType = 'meta.DynamicLottieSaveType',
 }
