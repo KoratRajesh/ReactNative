@@ -1,4 +1,8 @@
-import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useInitDataMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MemeLanguageWrapper } from '@navigation/flows/Common';
 import { useCallback } from 'react';
@@ -8,6 +12,7 @@ import type { Props } from './types';
 const MemeLanguageScreen = ({ navigation }: Props) => {
   const { mutate: initData } = useInitDataMutation();
   const { data: userData } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const flowName = userData?.flowName;
   const navigateToPremissionsScreen = useCallback(() => {
     initData({ memeVibeModalShown: true });
@@ -19,6 +24,10 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingCompleted,
       eventName: 'Signed up',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
     navigateToPremissionsScreen();
     // navigation.navigate('MemePreferenceResults');

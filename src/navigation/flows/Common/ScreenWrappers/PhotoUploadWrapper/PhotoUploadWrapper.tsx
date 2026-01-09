@@ -22,6 +22,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
   useUserMediaMutation,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -110,6 +111,7 @@ const PhotoUploadScreen = ({
       flowName: data.flowName,
     }),
   });
+  const { data: welcomeData } = useWelcomeApiQuery();
   const isAdUser =
     userData?.flowName === FlowName.EXPLORE_MODE ||
     userData?.flowName === FlowName.LOW_EFFORT;
@@ -117,8 +119,12 @@ const PhotoUploadScreen = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'opened',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
-  }, []);
+  }, [userData?.flowName, welcomeData?.onboardingFlowInit]);
 
   useEffect(() => {
     if (isPaused) {
@@ -158,7 +164,6 @@ const PhotoUploadScreen = ({
     replaceAllPhotos,
   } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
   const isImageUploadLoading = getStatusArray().includes('loading');
-
   const marchForward = useCallback(() => {
     setIsApprovalModalVisible(false);
     navigateToNextScreen();
@@ -193,6 +198,9 @@ const PhotoUploadScreen = ({
           eventName: 'Pictures Uploaded - S3',
           properties: {
             url: data.url,
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
           },
         });
         updatePhoto({
@@ -210,7 +218,13 @@ const PhotoUploadScreen = ({
         crashlytics().recordError(error);
       }
     },
-    [addPhoto, selectedPhoto?.uuid, updatePhoto]
+    [
+      addPhoto,
+      selectedPhoto?.uuid,
+      updatePhoto,
+      userData?.flowName,
+      welcomeData?.onboardingFlowInit,
+    ]
   );
 
   const saveImageUriAndUpload = useCallback(
@@ -235,6 +249,9 @@ const PhotoUploadScreen = ({
           eventName: 'Pictures Uploaded - S3',
           properties: {
             imageUrl: data.url,
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
           },
         });
         addPhoto({
@@ -249,6 +266,9 @@ const PhotoUploadScreen = ({
             eventName: 'Uploaded photo',
             properties: {
               from: 'gallery',
+              source:
+                welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+              onboarding_mode: userData?.flowName,
             },
           });
         }
@@ -257,7 +277,7 @@ const PhotoUploadScreen = ({
         addPhoto({ local: '', status: 'failure', uuid });
       }
     },
-    [addPhoto, flow]
+    [addPhoto, flow, userData?.flowName, welcomeData?.onboardingFlowInit]
   );
 
   const firebaseListener = useCallback(
@@ -317,6 +337,9 @@ const PhotoUploadScreen = ({
           eventName: 'Pictures Uploaded - S3',
           properties: {
             url: data.url,
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
           },
         });
         updatePhoto({
@@ -334,7 +357,13 @@ const PhotoUploadScreen = ({
         crashlytics().recordError(error);
       }
     },
-    [addPhoto, selectedPhoto?.uuid, updatePhoto]
+    [
+      addPhoto,
+      selectedPhoto?.uuid,
+      updatePhoto,
+      userData?.flowName,
+      welcomeData?.onboardingFlowInit,
+    ]
   );
   const openCameraPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -371,13 +400,23 @@ const PhotoUploadScreen = ({
               eventName: 'Uploaded photo',
               properties: {
                 from: 'camera',
+                source:
+                  welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+                onboarding_mode: userData?.flowName,
               },
             });
           }
         });
       }
     },
-    [addPhoto, flow, navigateToCameraCapture, updatePhotoFromPicker]
+    [
+      addPhoto,
+      flow,
+      navigateToCameraCapture,
+      updatePhotoFromPicker,
+      userData?.flowName,
+      welcomeData?.onboardingFlowInit,
+    ]
   );
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -515,6 +554,10 @@ const PhotoUploadScreen = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'Selected upload from gallery',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
   }, [
     configData?.isCustomMediaPickerEnabled,
@@ -522,6 +565,8 @@ const PhotoUploadScreen = ({
     operation,
     saveImageUriAndUpload,
     uploadImageAndUpdate,
+    userData?.flowName,
+    welcomeData?.onboardingFlowInit,
   ]);
 
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -530,6 +575,10 @@ const PhotoUploadScreen = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'Selected upload from Camera',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
     if (hasPermission) {
       try {
@@ -573,7 +622,14 @@ const PhotoUploadScreen = ({
         }
       }
     }
-  }, [hasPermission, openCameraPicker, operation, requestPermission]);
+  }, [
+    hasPermission,
+    openCameraPicker,
+    operation,
+    requestPermission,
+    userData?.flowName,
+    welcomeData?.onboardingFlowInit,
+  ]);
   const onPressPlusButton = () => {
     if (firstPlusClickRef.current && selectedPhotos.size === 0) {
       photoAssistantModalRef.current?.present();
@@ -581,6 +637,10 @@ const PhotoUploadScreen = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Photo guide appeared',
+        properties: {
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+        },
       });
       return;
     }
@@ -613,6 +673,10 @@ const PhotoUploadScreen = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Remove Picture',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
   };
 
@@ -716,6 +780,8 @@ const PhotoUploadScreen = ({
         eventName: 'Continue button',
         properties: {
           photos_uploaded: imageMap.length,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
         },
       });
     }
@@ -727,6 +793,11 @@ const PhotoUploadScreen = ({
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPhotos,
           eventName: 'Human face uploaded',
+          properties: {
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
+          },
         });
       }
       navigateToNextScreen();
@@ -741,6 +812,10 @@ const PhotoUploadScreen = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Continue Button',
+        properties: {
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+        },
       });
       increaseProgress();
     } else {
@@ -757,6 +832,11 @@ const PhotoUploadScreen = ({
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPhotos,
           eventName: 'Photo(s) rejected',
+          properties: {
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
+          },
         });
       }
       navigateToRejectedPhotoUpload(
@@ -780,11 +860,13 @@ const PhotoUploadScreen = ({
     queryClient,
     storeStepStatusLocally,
     updatePhoto,
+    userData?.flowName,
     userMutation,
+    welcomeData?.onboardingFlowInit,
   ]);
 
   useEffect(() => {
-    let timeout: number;
+    let timeout: ReturnType<typeof setTimeout>;
     if (incognitoStatus) {
       timeout = setTimeout(() => {
         setIsIncognitoModalVisible(true);
@@ -842,6 +924,10 @@ const PhotoUploadScreen = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPhotos,
         eventName: 'Clicked Photo tips',
+        properties: {
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+        },
       });
     }
     photoAssistantV2ModalRef.current?.present();

@@ -9,7 +9,12 @@ import {
 import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useAuth, useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useAuth,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { getAge } from '@utils';
 import React, { useEffect } from 'react';
@@ -45,6 +50,7 @@ export default NotificationPermissionScreen;
 const NotificationPermissionForAdUser = React.memo(
   ({ navigation, route }: Props) => {
     const authToken = useAuth((auth) => auth.token);
+    const { data: welcomeData } = useWelcomeApiQuery();
     // Default to true when params are undefined (onboarding flow context)
     const { showProgress = true } = route.params || {};
     const { data: userData } = useUserDetailsQuery();
@@ -62,6 +68,8 @@ const NotificationPermissionForAdUser = React.memo(
         eventName: 'Continued from Screen',
         properties: {
           whether_notifs_allowed: false,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
         },
       });
       if (userData?.flowName === FlowName.EXPLORE_MODE) {
@@ -77,6 +85,8 @@ const NotificationPermissionForAdUser = React.memo(
         eventName: 'Continued from Screen',
         properties: {
           whether_notifs_allowed: true,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
         },
       });
       const status = await NotificationManager.requestPermission();
@@ -160,6 +170,8 @@ const NotificationPermission = React.memo(({ navigation }: Props) => {
   });
 
   const { bottom, top } = useSafeAreaInsets();
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]) + 60,
@@ -173,6 +185,8 @@ const NotificationPermission = React.memo(({ navigation }: Props) => {
       eventName: 'Continued from Screen',
       properties: {
         whether_notifs_allowed: false,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     if (data && (getAge(data) ?? 0) < 18) {
@@ -196,6 +210,8 @@ const NotificationPermission = React.memo(({ navigation }: Props) => {
       eventName: 'Continued from Screen',
       properties: {
         whether_notifs_allowed: true,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     const status = await NotificationManager.requestPermission();

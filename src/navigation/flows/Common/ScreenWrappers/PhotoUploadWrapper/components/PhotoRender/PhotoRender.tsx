@@ -9,7 +9,12 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
@@ -300,12 +305,18 @@ const RenderCard = ({
   isMainTagVisible,
 }: // placeholderText,
 RenderCardProps) => {
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery();
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'Add Photo',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
     onPressPlusBotton();
   };

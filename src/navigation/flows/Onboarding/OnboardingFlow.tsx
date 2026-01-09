@@ -4,6 +4,7 @@ import { CenterModal, CenterModalRef } from '@components';
 import {
   useAppAssets,
   useFetchInitData,
+  useSendFacebookEventMutation,
   useUserDetailsQuery,
   useWelcomeApiQuery,
 } from '@hooks';
@@ -59,6 +60,7 @@ import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 import { FlowName } from '@api/v1/auth/types';
 import NetInfo from '@react-native-community/netinfo';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { getAge } from '@utils';
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import navigatorOptions from '../navigatorOptions';
@@ -80,12 +82,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
+  const { data: config } = useFetchInitData();
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       incognitoStatus: data.incognitoStatus,
       userId: data.userId,
       flowName: data.flowName,
+      dob: data.dob,
     }),
   });
 
@@ -122,7 +126,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   const { data: assets } = useAppAssets();
-
+  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   useEffect(() => {
     if (!assets) return;
     // preloadImages(
@@ -192,6 +196,27 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 navigation.dispatch(CommonActions.reset(state.state));
               }, 2000);
             }
+          } else {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            if (userData?.dob) {
+              const age = getAge(userData.dob);
+              if (age && age < 18) {
+                const isUnderageFlowActive =
+                  config?.isUnderageFlowActive ?? false;
+                facebookMutate({
+                  eventName: 'underage_user',
+                });
+                navigation.navigate('AgeBlocker', {
+                  dobTs: userData.dob.toISOString(),
+                  isUnderageFlowActive,
+                  parent: 'age',
+                });
+              } else {
+                navigation.navigate('NotificationPermission', {
+                  showProgress: true,
+                });
+              }
+            }
           }
         }
       } finally {
@@ -205,7 +230,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // return () => {
     //   clearTimeout(timeout);
     // };
-  }, [increaseProgress, isReady, navigation, userData]);
+  }, [
+    config?.isUnderageFlowActive,
+    facebookMutate,
+    increaseProgress,
+    isReady,
+    navigation,
+    userData,
+  ]);
 
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
@@ -237,6 +269,8 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               eventName: 'Dropped off step',
               properties: {
                 screen: state.routes[state.routes.length - 1].name,
+                onboarding_mode: userData?.flowName,
+                source: data?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
               },
             });
         }
@@ -247,7 +281,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     return () => {
       unsubscribe.remove();
     };
-  }, [navigation]);
+  }, [data?.onboardingFlowInit, navigation, userData?.flowName]);
   if (welcomeLoading) {
     return null;
   }

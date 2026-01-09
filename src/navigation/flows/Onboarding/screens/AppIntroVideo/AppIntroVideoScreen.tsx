@@ -12,6 +12,7 @@ import {
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -40,6 +41,7 @@ import styles from './styles';
 import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
+  const { data: welcomeData } = useWelcomeApiQuery();
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { data: userData } = useUserDetailsQuery();
@@ -186,6 +188,18 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               onPress={() => {
                 videoRef.current?.pause();
                 onVideoEnd();
+
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.OnboardingCompleted,
+                  eventName: 'How it works - skip',
+                  properties: {
+                    onboarding_mode: userData?.flowName,
+                    source:
+                      welcomeData?.onboardingFlowInit === 'NEW'
+                        ? 'ad'
+                        : 'organic',
+                  },
+                });
               }}
             >
               <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />

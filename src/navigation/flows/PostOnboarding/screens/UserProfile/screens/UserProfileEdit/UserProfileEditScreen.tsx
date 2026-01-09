@@ -1,15 +1,6 @@
 import * as MediaLibrary from 'expo-media-library';
 
 import {
-  AddPhotosQuicklyModal,
-  Card,
-  ProfileProgressBar,
-  VerificationResultModal,
-  ViewProfileSheet,
-} from './components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { AppState, AppStateStatus, Modal, View } from 'react-native';
-import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetProvider,
@@ -20,36 +11,46 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useFetchInitData,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { queryClient, useQueryClient } from '@providers';
 import {
   MetaInfoStorageKeys,
   StorageKeys,
   asyncStorage,
   primitiveStorage,
 } from '@storage';
-import { colors, dimensions } from '@foundation';
-import { queryClient, useQueryClient } from '@providers';
-import {
-  useAiProfileFeatureStatus,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, AppStateStatus, Modal, View } from 'react-native';
+import {
+  AddPhotosQuicklyModal,
+  Card,
+  ProfileProgressBar,
+  VerificationResultModal,
+  ViewProfileSheet,
+} from './components';
 
-import Animated from 'react-native-reanimated';
-import type { EditCardRef } from './components/Card/types';
 import FastImage from '@d11/react-native-fast-image';
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
-import { PauseInfoModal } from '@navigation/flows/Common';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
-import { UserProfile } from '@types';
 import { navigate } from '@navigation/NavigationService';
-import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
-import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
+import { PauseInfoModal } from '@navigation/flows/Common';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { useIsFocused } from '@react-navigation/native';
+import { UserProfile } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+import type { EditCardRef } from './components/Card/types';
+import styles from './styles';
+import type { Props } from './types';
 
 // const MAX_PHOTOS = 6;
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
@@ -69,7 +70,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const viewProfileRef = useRef<BottomSheetRef>(null);
 
   const profileRef = useRef<UserProfile | undefined>();
-
+  const { data: welcomeData } = useWelcomeApiQuery();
   useEffect(() => {
     const profileData = queryClient.getQueryData<UserProfile>(
       QueryKeyGenerator.SelfUser()
@@ -123,6 +124,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
   const getCachedReferencePhoto = async () => {
@@ -302,6 +304,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfile,
       eventName: 'Save',
       properties: {
+        onboarding_mode: userData?.flowName,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         new_pc_score: data?.profileCompletionPercentage || 0,
         old_pc_score: profileRef.current?.profileCompletionPercentage || 0,
         new_photo_count: data?.userMedia?.length || 0,
@@ -335,7 +339,24 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         ),
       },
     });
-  }, [data, profileRef]);
+  }, [
+    data?.artists?.length,
+    data?.bioPromptResponses?.length,
+    data?.datingIntentions,
+    data?.drinkingHabit,
+    data?.height,
+    data?.hometown,
+    data?.isNameHidden,
+    data?.profileCompletionPercentage,
+    data?.religiousBelief,
+    data?.school,
+    data?.smokingHabit,
+    data?.userMedia?.length,
+    data?.watchlist?.length,
+    data?.work,
+    userData?.flowName,
+    welcomeData?.onboardingFlowInit,
+  ]);
 
   useEffect(() => {
     const handleBeforeRemove = () => {
@@ -422,6 +443,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
       properties: {
+        onboarding_mode: userData?.flowName,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         changedProfile: {
           ...differingFields,
           previousCompletionPercentage:

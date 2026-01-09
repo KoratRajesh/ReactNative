@@ -18,6 +18,7 @@ import {
   useChallengePhotoMutation,
   useFetchInitData,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -100,9 +101,11 @@ const RejectedPhotoUploadScreen = ({
       userId: data.userId,
       incognitoStatus: data.incognitoStatus,
       humanFaceReviewState: data.humanFaceReviewState,
+      flowName: userData?.flowName,
     }),
     notifyOnChangeProps: ['data'],
   });
+  const { data: welcomeData } = useWelcomeApiQuery();
   const navigateToCSChatRoom = () => {
     navigateToCSChat(rejectedMessageText);
     // logEvent('Schmooze boo Button');
@@ -115,23 +118,25 @@ const RejectedPhotoUploadScreen = ({
     (state) => state.increaseProgress
   );
 
-  const logEvent = (
-    eventName: string,
-    customProperties?: Record<string, string>
-  ) => {
-    AnalyticsManager.logEvent({
-      eventName: eventName,
-      eventType: EventEnum.RejectedFaceBlocker,
-      properties: {
-        ...(customProperties ?? {}),
-        flow: 'onboarding',
-      },
-    });
-  };
+  const logEvent = useCallback(
+    (eventName: string, customProperties?: Record<string, string>) => {
+      AnalyticsManager.logEvent({
+        eventName: eventName,
+        eventType: EventEnum.RejectedFaceBlocker,
+        properties: {
+          ...(customProperties ?? {}),
+          flow: 'onboarding',
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    },
+    [userData?.flowName, welcomeData?.onboardingFlowInit]
+  );
 
   useEffect(() => {
     logEvent('Appeared');
-  }, []);
+  }, [logEvent]);
   useCSChatRoomIdQuery();
 
   const onClickChallenge = () => {
@@ -217,6 +222,10 @@ const RejectedPhotoUploadScreen = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotoRejected,
       eventName: 'Upload your photo button',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
     // logEvent('Upload your photo');
     photoAssistantModalRef.current?.present();

@@ -205,23 +205,25 @@ const AgeFormScreen = ({ navigation }: Props) => {
       const dob = ageRef.current?.getDob();
       const age = getAge(dob);
       increaseProgress();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingBasicDetails,
-        eventName: 'DOB entered',
-        properties: {
-          whether_underage: age && age < 18,
-        },
-      });
       storeStepStatusLocally('dob', { dob: dob });
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { dob: storedDOB, ...storedValues } =
         getFailedKeysWithValues('dob');
-      await mutateAsync({
+      const data = await mutateAsync({
         dob,
         onboardingStatus: 'AGE',
         isOnboarding: true,
         requireOnboardingFlow: true,
         ...storedValues,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBasicDetails,
+        eventName: 'DOB entered',
+        properties: {
+          whether_underage: age && age < 18,
+          source: 'ad',
+          onboarding_mode: data?.flowName,
+        },
       });
       if (age && age < 18) {
         const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
