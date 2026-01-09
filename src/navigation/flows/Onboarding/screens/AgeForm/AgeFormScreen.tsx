@@ -216,7 +216,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { dob: storedDOB, ...storedValues } =
         getFailedKeysWithValues('dob');
-      mutateAsync({
+      await mutateAsync({
         dob,
         onboardingStatus: 'AGE',
         isOnboarding: true,
