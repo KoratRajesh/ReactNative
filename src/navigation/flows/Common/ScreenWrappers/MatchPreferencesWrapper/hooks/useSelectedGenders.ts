@@ -16,17 +16,17 @@ const useSelectedGenders = (initialSelectedGenders: Gender[]) => {
       if (newSelectedGenders.has(gender)) {
         newSelectedGenders.delete(gender);
       } else {
+        newSelectedGenders.add(gender);
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPreferences,
           eventName: 'Selected Gender',
           properties: {
-            value: JSON.stringify(newSelectedGenders || []),
+            value: JSON.stringify(Array.from(newSelectedGenders)),
             source:
               welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
             onboarding_mode: userData?.flowName,
           },
         });
-        newSelectedGenders.add(gender);
       }
       return newSelectedGenders;
     });
