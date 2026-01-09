@@ -167,6 +167,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     matchCity: data.match_city,
     matchLocationLat: data.match_location_lat,
     matchLocationLon: data.match_location_lon,
+    dobTs: data.dob_ts,
   };
 };
 

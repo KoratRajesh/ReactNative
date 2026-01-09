@@ -84,11 +84,12 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   });
   const { data: config } = useFetchInitData();
 
-  const { data: userData } = useUserDetailsQuery({
+  const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery({
     select: (data) => ({
       incognitoStatus: data.incognitoStatus,
       userId: data.userId,
       flowName: data.flowName,
+      dobTs: data.dobTs,
       dob: data.dob,
     }),
   });
@@ -198,7 +199,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             }
           } else {
             await new Promise((resolve) => setTimeout(resolve, 1000));
-            if (userData?.dob) {
+            if (userData?.dobTs) {
               const age = getAge(userData.dob);
               if (age && age < 18) {
                 const isUnderageFlowActive =
@@ -237,8 +238,8 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     isReady,
     navigation,
     userData,
+    userDataLoading,
   ]);
-
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
