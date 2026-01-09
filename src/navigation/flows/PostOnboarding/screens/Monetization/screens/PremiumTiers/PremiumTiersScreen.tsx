@@ -731,10 +731,12 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               <PriceInfoCard
                 discountPercentage={plan.discountPercentage}
                 duration={plan.label}
+                isUpgradable={plan.isUpgradable}
                 offerPrice={priceToRender}
                 originalPrice={plan.priceBeforeDiscount}
                 suffixToRender={plan.pricePerUnitSuffix}
                 title={validateCount(plan.labelCount)}
+                upgradeText={plan.upgradeText}
                 isSelected={
                   selectedBasePlan?.basePlanIdentifier ===
                   plan.basePlanIdentifier
@@ -881,9 +883,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   }, [index, selectedPlans]);
 
   const isPlanForUpgrade = useMemo(() => {
-    return false; //TODO:
-    // return selectedPlans[index]?.isUpgrade;
-  }, []);
+    return selectedPlans[index]?.isUpgradable ?? false;
+  }, [index, selectedPlans]);
 
   const planEndInfo = useMemo(() => {
     return 'Buying this ends your current plan and starts this one instantly.';

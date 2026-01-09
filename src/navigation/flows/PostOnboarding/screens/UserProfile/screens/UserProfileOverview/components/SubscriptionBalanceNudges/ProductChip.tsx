@@ -14,7 +14,7 @@ const ProductChip = ({ label, count, onPress, source }: ProductChipProps) => {
         style={styles.productChip}
       />
       <StyledText style={styles.yaleBlueText} variant="b-ultra">
-        {typeof count === 'string' ? count : count === 99999 ? '∞' : count}
+        {typeof count === 'string' ? count : count >= 99999 ? '∞' : count}
       </StyledText>
       <StyledText style={styles.onyxText} variant="b2">
         {label}

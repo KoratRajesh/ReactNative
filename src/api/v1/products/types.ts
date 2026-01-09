@@ -30,6 +30,10 @@ export type AvailableItemRaw = {
     ai_call_second?: number;
     travel_pass?: number;
     undo_snooze?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    incognito_mode?: number;
+    unlimited_rematch?: number;
   };
   items_available?: {
     superlike: number;
@@ -54,9 +58,25 @@ export type AvailableItemRaw = {
     ai_call_second?: number;
     travel_pass?: number;
     undo_snooze?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    incognito_mode?: number;
+    unlimited_rematch?: number;
   };
   items_expire_at?: {
     travel_pass?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    undo_snooze?: number;
+    incognito_mode?: number;
+    ai_profile_assistant?: number;
+    two_x_memes?: number;
+    poke?: number;
+    read_receipt?: number;
+    superlike?: number;
+    compliment?: number;
+    boost_profile?: number;
+    rematch?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -111,6 +131,11 @@ export type AvailableItems = {
     aiCallSecond: number;
     travelPass: number;
     undoSnooze: number;
+    aiProfileAssistant: number;
+    unlimitedLikes: number;
+    advancedFilters: number;
+    incognitoMode: number;
+    unlimitedRematch: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -134,6 +159,11 @@ export type AvailableItems = {
     aiCallSecond: number;
     travelPass: number;
     undoSnooze: number;
+    aiProfileAssistant: number;
+    unlimitedLikes: number;
+    advancedFilters: number;
+    incognitoMode: number;
+    unlimitedRematch: number;
   };
   premiumDetails: {
     validityType: string;
@@ -161,6 +191,18 @@ export type AvailableItems = {
   hasPremium: boolean;
   itemsExpireAt?: {
     travelPass?: number;
+    unlimitedLikes?: number;
+    advancedFilters?: number;
+    undoSnooze?: number;
+    incognitoMode?: number;
+    aiProfileAssistant?: number;
+    twoXMemes?: number;
+    poke?: number;
+    readReceipt?: number;
+    superlike?: number;
+    compliment?: number;
+    boostProfile?: number;
+    rematch?: number;
   };
   combos?: {
     validityType: string;
@@ -418,6 +460,8 @@ export type ProductDetailsRaw = {
   available_on: string;
   ab_experiment?: AbExperimentRaw;
   last_purchased_text?: string;
+  is_upgradable?: boolean;
+  upgrade_text?: string;
 };
 
 export type AbExperimentRaw = {

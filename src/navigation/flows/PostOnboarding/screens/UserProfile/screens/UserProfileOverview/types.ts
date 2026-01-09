@@ -32,7 +32,6 @@ export type NudgeProductItem = {
 };
 
 export type PurchasedInfoItem = {
-  id: number;
   groupType: PurchasableGroupTypes;
   count: number | string;
   suffix: string;

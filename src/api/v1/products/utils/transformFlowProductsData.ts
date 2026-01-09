@@ -114,6 +114,8 @@ export const transformFlowDetailItems = (
         offerCode: product.offer_code,
         availableOn: product.available_on,
         lastPurchasedText: product.last_purchased_text,
+        isUpgradable: product.is_upgradable,
+        upgradeText: product.upgrade_text,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,

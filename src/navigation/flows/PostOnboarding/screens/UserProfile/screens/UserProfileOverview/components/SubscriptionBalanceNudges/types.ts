@@ -1,5 +1,6 @@
 import { FastImageProps } from '@d11/react-native-fast-image';
 import { PurchasableGroupTypes } from '@types';
+import { AvailableItems } from '@api';
 import { PremiumItem } from '../../types';
 
 export type PurchasableChipProps = {
@@ -51,3 +52,15 @@ export type PremiumChipProps = {
   onPress: () => void;
   premiumType?: PurchasableGroupTypes;
 };
+
+export interface ChipConfig {
+  groupType: PurchasableGroupTypes;
+  suffix: string;
+  logic: 'allocated_vs_available' | 'expires_at';
+  isVisible?: (
+    data: AvailableItems,
+    premium: boolean,
+    lifetime: boolean
+  ) => boolean;
+  key: keyof AvailableItems['itemsAvailable'];
+}

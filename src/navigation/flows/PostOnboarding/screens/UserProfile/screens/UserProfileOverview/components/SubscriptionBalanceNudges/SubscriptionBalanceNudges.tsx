@@ -4,7 +4,7 @@ import { FlatList, Pressable, View, ViewToken } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Show, StyledText } from '@components';
 import { ICON_MAP, PREMIUM_ICON_MAP, constants, dimensions } from '@foundation';
-import { Props } from './types';
+import { ChipConfig, Props } from './types';
 import {
   CoolProductItem,
   NudgeProductItem,
@@ -33,6 +33,7 @@ import { getFemaleList, getMaleList } from './helpers';
 import NudgeCard from './NudgeCard';
 import ProductChip from './ProductChip';
 import PremiumChip from './PremiumChip';
+import { AvailableItems } from '@api';
 
 const SubscriptionBalanceNudges = ({
   offerType,
@@ -173,11 +174,22 @@ const SubscriptionBalanceNudges = ({
   const coolFeaturesList = useMemo<CoolProductItem[]>(() => {
     const commonFeatures: CoolProductItem[] = [
       { title: 'Poke', icon: ICON_MAP['POKE'], key: 'POKE' },
-      { title: 'Compliments', icon: ICON_MAP['COMPLIMENT'], key: 'COMPLIMENT' },
-      { title: 'Supervibe', icon: ICON_MAP['SUPERLIKE'], key: 'SUPERLIKE' },
-      { title: '2x memes', icon: ICON_MAP['TWO_X_MEMES'], key: 'TWO_X_MEMES' },
+      {
+        title: 'Compliments',
+        icon: ICON_MAP['COMPLIMENT'],
+        key: 'COMPLIMENT',
+      },
+      {
+        title: 'Supervibe',
+        icon: ICON_MAP['SUPERLIKE'],
+        key: 'SUPERLIKE',
+      },
+      {
+        title: '2x memes',
+        icon: ICON_MAP['TWO_X_MEMES'],
+        key: 'TWO_X_MEMES',
+      },
     ];
-
     if (userDetails?.gender === 'Male' && isShortcutAvailable) {
       commonFeatures.splice(1, 0, {
         title: 'Shortcuts',
@@ -185,9 +197,7 @@ const SubscriptionBalanceNudges = ({
         key: 'SHORTCUT_PROFILE',
       });
     }
-
     commonFeatures.push({ title: 'See all', variant: 'blue', key: '' });
-
     return commonFeatures;
   }, [userDetails?.gender, isShortcutAvailable]);
 
@@ -330,111 +340,128 @@ const SubscriptionBalanceNudges = ({
     [isShortcutAvailable, navigateToPricing]
   );
 
+  const CHIPS_CONFIG = useMemo<ChipConfig[]>(
+    () => [
+      {
+        groupType: 'SUPERLIKE',
+        suffix: 'Supervibe',
+        logic: 'allocated_vs_available',
+        isVisible: (data: AvailableItems, premium: boolean) =>
+          data.itemsAvailable.superlike > 0 || premium,
+        key: 'superlike',
+      },
+      {
+        groupType: 'COMPLIMENT',
+        suffix: 'Compliment',
+        logic: 'allocated_vs_available',
+        isVisible: (data: AvailableItems, premium: boolean) =>
+          data.itemsAvailable.compliment > 0 || premium,
+        key: 'compliment',
+      },
+      {
+        groupType: 'BOOST_PROFILE',
+        suffix: 'Boost',
+        logic: 'allocated_vs_available',
+        key: 'boostProfile',
+      },
+      {
+        groupType: 'POKE',
+        suffix: 'Poke',
+        logic: 'allocated_vs_available',
+        key: 'poke',
+      },
+      {
+        groupType: 'SHORTCUT_PROFILE',
+        suffix: 'Shortcuts',
+        logic: 'allocated_vs_available',
+        key: 'shortcutProfile',
+      },
+      {
+        groupType: 'TWO_X_MEMES',
+        suffix: '2x profile',
+        logic: 'expires_at',
+        key: 'twoXMemes',
+      },
+      {
+        groupType: 'READ_RECEIPT',
+        suffix: 'Read Receipt',
+        logic: 'allocated_vs_available',
+        key: 'readReceipt',
+      },
+      {
+        groupType: 'REMATCH',
+        suffix: 'Rematch',
+        logic: 'allocated_vs_available',
+        key: 'rematch',
+      },
+      {
+        groupType: 'AI_PROFILE_ASSISTANT',
+        suffix: 'Ai For Profile',
+        logic: 'expires_at',
+        isVisible: (_: AvailableItems, __: boolean, lifetime: boolean) =>
+          lifetime,
+        key: 'aiProfileAssistant',
+      },
+      {
+        groupType: 'BOOST_PROFILE_1_DAY',
+        suffix: 'Boost',
+        logic: 'allocated_vs_available',
+        key: 'boostProfile1Day',
+      },
+      {
+        groupType: 'UNDO_SNOOZE',
+        suffix: 'Undo Snooze',
+        logic: 'expires_at',
+        key: 'undoSnooze',
+      },
+      {
+        groupType: 'TRAVEL_PASS',
+        suffix: 'Travel Pass',
+        logic: 'expires_at',
+        key: 'travelPass',
+      },
+    ],
+    []
+  );
+
   const chipsData = useMemo(() => {
     if (!availableItems) return [];
     const items = availableItems.itemsAvailable;
-    if (!items) return [];
+    const itemsAllocated = availableItems.itemsAllocated;
+    const itemsExpireAt = availableItems.itemsExpireAt;
 
-    const chips: PurchasedInfoItem[] = [
-      {
-        id: 0,
-        groupType: 'POKE',
-        count: Math.max(items.poke, 0),
-        suffix: 'Poke',
-        source: ICON_MAP['POKE'],
-        isVisible: items.poke > 0,
-      },
-      {
-        id: 1,
-        groupType: 'BOOST_PROFILE',
-        count: Math.max(items.boostProfile, 0),
-        suffix: 'Boost',
-        source: ICON_MAP['BOOST_PROFILE'],
-        isVisible: items.boostProfile > 0,
-      },
-      {
-        id: 2,
-        groupType: 'SHORTCUT_PROFILE',
-        count: Math.max(items.shortcutProfile, 0),
-        suffix: 'Shortcuts',
-        source: ICON_MAP['SHORTCUT_PROFILE'],
-        isVisible: items.shortcutProfile > 0,
-      },
-      {
-        id: 3,
-        groupType: 'COMPLIMENT',
-        count: Math.max(items.compliment, 0),
-        suffix: 'Compliment',
-        source: ICON_MAP['COMPLIMENT'],
-        isVisible: items.compliment > 0 || hasPremium,
-      },
-      {
-        id: 4,
-        groupType: 'SUPERLIKE',
-        count: Math.max(items.superlike, 0),
-        suffix: 'Supervibe',
-        source: ICON_MAP['SUPERLIKE'],
-        isVisible: items.superlike > 0 || hasPremium,
-      },
-      {
-        id: 5,
-        groupType: 'TWO_X_MEMES',
-        count: Math.max(items.twoXMemes, 0),
-        suffix: '2x profile',
-        source: ICON_MAP['TWO_X_MEMES'],
-        isVisible: items.twoXMemes > 0,
-      },
-      {
-        id: 6,
-        groupType: 'READ_RECEIPT',
-        count: Math.max(items.readReceipt, 0),
-        suffix: 'Read Receipt',
-        source: ICON_MAP['READ_RECEIPT'],
-        isVisible: items.readReceipt > 0,
-      },
-      {
-        id: 7,
-        groupType: 'REMATCH',
-        count: Math.max(items.rematch, 0),
-        suffix: 'Rematch',
-        source: ICON_MAP['REMATCH'],
-        isVisible: items.rematch > 0,
-      },
-      {
-        id: 8,
-        groupType: 'AI_PROFILE_ASSISTANT',
-        count: 99999,
-        suffix: 'Ai For Profile',
-        source: ICON_MAP['AI_MESSAGE'],
-        isVisible: isAiProfileLifetime,
-      },
-      {
-        id: 9,
-        groupType: 'BOOST_PROFILE_1_DAY',
-        count: Math.max(items.boostProfile1Day, 0),
-        suffix: 'Boost',
-        source: ICON_MAP['BOOST_PROFILE'],
-        isVisible: items.boostProfile1Day > 0,
-      },
-      {
-        id: 10,
-        groupType: 'UNDO_SNOOZE',
-        count: Math.max(items.undoSnooze, 0),
-        suffix: 'Undo Snooze',
-        source: ICON_MAP['UNDO_SNOOZE'],
-        isVisible: items.undoSnooze > 0,
-      },
-      {
-        id: 11,
-        groupType: 'TRAVEL_PASS',
-        count: Math.max(items.travelPass, 0),
-        suffix: 'Travel Pass',
-        source: ICON_MAP['TRAVEL_PASS'],
-        isVisible: items.travelPass > 0,
-      },
-    ];
+    if (!items || !itemsAllocated) return [];
 
-    if (items.aiCallSecond > 0 && initData?.aiCallStatus === 'PAID') {
+    const chips: PurchasedInfoItem[] = [];
+
+    CHIPS_CONFIG.forEach((config) => {
+      const { suffix, logic, isVisible, key, groupType } = config;
+      const source = ICON_MAP[groupType];
+      const visible = isVisible
+        ? isVisible(availableItems, hasPremium, isAiProfileLifetime)
+        : items[key] > 0;
+
+      if (visible) {
+        let count: number | string = 0;
+        if (logic === 'allocated_vs_available') {
+          const allocated = itemsAllocated[key] ?? 0;
+          const available = items[key] ?? 0;
+          count = allocated >= 99999 ? allocated : available;
+        } else if (logic === 'expires_at') {
+          const expiresAt = itemsExpireAt?.[key as keyof typeof itemsExpireAt];
+          count = expiresAt && expiresAt > Date.now() ? 99999 : items[key] ?? 0;
+        }
+        chips.push({
+          groupType,
+          count,
+          suffix,
+          source,
+          isVisible: true,
+        });
+      }
+    });
+
+    if (items.aiCallSecond > 0) {
       const minutes = Math.floor(items.aiCallSecond / 60);
       const seconds = items.aiCallSecond % 60;
       const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
@@ -442,7 +469,6 @@ const SubscriptionBalanceNudges = ({
       ).padStart(2, '0')}`;
       const minText = minutes > 1 ? 'mins' : 'min';
       chips.push({
-        id: 13,
         groupType: 'AI_CALL_SECOND',
         suffix: `${minText} left`,
         count: formattedTime,
@@ -451,7 +477,7 @@ const SubscriptionBalanceNudges = ({
       });
     }
     return chips;
-  }, [availableItems, hasPremium, initData?.aiCallStatus, isAiProfileLifetime]);
+  }, [availableItems, hasPremium, isAiProfileLifetime, CHIPS_CONFIG]);
 
   const [scrollViewWidth, setScrollViewWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
@@ -618,7 +644,7 @@ const SubscriptionBalanceNudges = ({
                 />
               </Show>
               {chipsData.map((chip) => (
-                <Show key={chip.id} when={chip.isVisible}>
+                <Show key={chip.groupType} when={chip.isVisible}>
                   <ProductChip
                     count={chip.count}
                     label={chip.suffix}
