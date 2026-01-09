@@ -593,7 +593,9 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   ]);
 
   const headerText = 'WELCOME OFFER'; //purchaseProducts?.templateDetails.headerText ?? ''
-  const bgUrl = purchaseProducts?.templateDetails.otherMeta?.bgUrl ?? '';
+  const bgUrl =
+    purchaseProducts?.templateDetails.otherMeta?.bgUrl ??
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/purchase-assets/weekend-offer-bg.webp';
   const userType: 'A' | 'B' = 'A';
 
   return (
@@ -620,8 +622,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
               <View style={styles.fixedImageWrap}>
                 <FastImage
                   resizeMode="cover"
-                  // source={{ uri: bgUrl }}
-                  source={require('@images/common/tmp.webp')}
+                  source={{ uri: bgUrl }}
                   style={styles.overlay}
                 />
                 <LinearGradient
