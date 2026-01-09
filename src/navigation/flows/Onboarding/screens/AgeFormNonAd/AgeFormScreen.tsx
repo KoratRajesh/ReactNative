@@ -142,6 +142,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
         dob,
         onboardingStatus: 'AGE',
         isOnboarding: true,
+        requireOnboardingFlow: true,
         ...storedValues,
       });
       if (age && age < 18) {

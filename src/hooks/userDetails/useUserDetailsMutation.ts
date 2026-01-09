@@ -14,6 +14,7 @@ type ApiReturnType = ReturnType<SaveUserProfileAPI>;
 type UserDataWithOnboarding = UserData & {
   isOnboarding?: boolean;
   flowName?: FlowName;
+  requireOnboardingFlow?: boolean;
 };
 type Options = Omit<
   UseMutationOptions<
@@ -42,6 +43,7 @@ const useUserDetailsMutation = ({
         authToken,
         userData,
         isOnboarding: userData.isOnboarding ?? false,
+        requireOnboardingFlow: userData.requireOnboardingFlow ?? false,
       });
       return result;
     },

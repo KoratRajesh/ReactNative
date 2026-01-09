@@ -54,11 +54,12 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   authToken,
   userData,
   isOnboarding,
+  requireOnboardingFlow = false,
 }) => {
   const payload = convertProfileDataToPayload(userData);
 
   const data = await fetcher<SaveUserProfileAPIResponse>(
-    `${MY_PROFILE_PREFIX}/me?onboarding=${isOnboarding}&require_onboarding_flow=${isOnboarding}`,
+    `${MY_PROFILE_PREFIX}/me?onboarding=${isOnboarding}&require_onboarding_flow=${requireOnboardingFlow}`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
