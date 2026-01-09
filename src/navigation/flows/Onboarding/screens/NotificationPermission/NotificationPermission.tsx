@@ -9,7 +9,7 @@ import {
 import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import { useAuth, useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { getAge } from '@utils';
 import React, { useEffect } from 'react';
@@ -20,7 +20,11 @@ import styles from './styles';
 import { Props } from './types';
 
 const NotificationPermissionScreen = ({ navigation, route }: Props) => {
-  const { data: userData } = useUserDetailsQuery();
+  const { data: userData, isLoading } = useUserDetailsQuery();
+  const { isLoading: userDetailMutationLoading } = useUserDetailsMutation();
+  if (isLoading || userDetailMutationLoading) {
+    return null;
+  }
   const flowName = userData?.flowName;
   const Components = {
     [FlowName.DEFAULT]: (
