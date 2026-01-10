@@ -1,18 +1,19 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import Toast from 'react-native-toast-message';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BottomModalRef, BottomSheet, BottomSheetRef } from '@components';
+import { DatingGoalsFlowType, DatingIntentionFieldRef } from './types';
 import {
   SchmoozedYouFilterFieldFlags,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import DatingIntentionSheet from '../../DatingIntentionSheet';
-import { DatingIntentionFieldRef, DatingGoalsFlowType } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@providers';
+
 const field = 'Dating goal';
 const DatingIntentionField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -25,6 +26,8 @@ const DatingIntentionField = (props, ref) => {
   const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
+
+  const { data: userData } = useUserDetailsQuery();
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
@@ -43,6 +46,7 @@ const DatingIntentionField = (props, ref) => {
       eventName: 'Dating Goals Bottom Sheet',
       properties: {
         flow: type,
+        onboarding_mode: userData?.flowName,
       },
     });
     bottomSheetRef.current?.present();
@@ -55,6 +59,7 @@ const DatingIntentionField = (props, ref) => {
       properties: {
         option: label,
         flow: screenFowType,
+        onboarding_mode: userData?.flowName,
       },
     });
     mutateAsync({ datingIntentions: label });

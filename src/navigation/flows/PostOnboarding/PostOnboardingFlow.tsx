@@ -2069,6 +2069,7 @@ const PostOnboardingFlow = () => {
           'CameraCapture',
           'AiPhotoPickerInstructions',
           'ScanPhotos',
+          'CsAdminMessages',
           'AlbumPicker',
           'FullGalleryAccess',
           'AIPlansScreen',
