@@ -110,7 +110,6 @@ const OneDayOffer = ({
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const purchaseTrackerRef = useRef(false);
@@ -511,9 +510,7 @@ const OneDayOffer = ({
       </View>
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           setPendingModalVisivle(false);
         }}

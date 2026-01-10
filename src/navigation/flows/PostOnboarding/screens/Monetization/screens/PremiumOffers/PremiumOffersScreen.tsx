@@ -30,8 +30,6 @@ import { colors, dimensions, ICON_MAP } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetchSingleFlowProducts, usePurchaseDropOffMutation } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { debounce } from '@utils';
@@ -50,7 +48,6 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
   const { data: products } = useFetchSingleFlowProducts({
@@ -759,9 +756,7 @@ const PremiumOffersScreen = ({ navigation, route }: Props) => {
       />
       {/* Modals */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           setPendingModalVisivle(false);
         }}
