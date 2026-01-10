@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -12,22 +11,6 @@ import {
   StyledText,
 } from '@components';
 import {
-  FlatList,
-  ImageBackground,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
   borderRadii,
   borderWidths,
   colors,
@@ -40,22 +23,40 @@ import {
   useSubmitAiSearchFeedbackMutation,
   useToPokeProfiles,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  FlatList,
+  ImageBackground,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
-import { EventRegister } from 'react-native-event-listeners';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
-import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
+import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { default as LottieView } from 'lottie-react-native';
+import { EventRegister } from 'react-native-event-listeners';
+import { TextInput } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { KeyboardAdjustableFrame } from '../../../../../ChatMessages/components';
+import { useCalculateSyGrid } from '../../hooks';
 import MatchItem from '../MatchItem';
 import NoSearchResultsBottomSheet from '../NoSearchResultsBottomSheet/NoSearchResultsBottomSheet';
-import { PIAccuracyFeedbackSheet } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
-import { SyMiniViewProfile } from '@api/v3/matches/types';
-import { TextInput } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import { useCalculateSyGrid } from '../../hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const AISearchScreen = ({ navigation }) => {
+const AISearchScreen = ({ navigation, route }) => {
   const { mutate: feedbackMutation } = useSubmitAiSearchFeedbackMutation({});
+  const source = route.params?.source;
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [initialSearchView, setInitialSearchView] = useState(true);
@@ -372,6 +373,15 @@ const AISearchScreen = ({ navigation }) => {
     setInitialSearchView(true);
     setMatchExplored(false);
   }, []);
+  const pagePlaceholder = useMemo(() => {
+    if (source === 'SCHMOOZED_YOU') {
+      return `Search all ${
+        data?.filterConfig.filters.find((filter) => filter.key === 'all')
+          ?.count ?? 0
+      } matches`;
+    }
+    return 'Search all profiles in schmooze';
+  }, [data?.filterConfig.filters, source]);
   return (
     <ScreenFrame>
       <ImageBackground
@@ -418,7 +428,11 @@ const AISearchScreen = ({ navigation }) => {
 
               <View style={styles.headingWrapper}>
                 <OutlinedText variant="h3">
-                  {initialSearchView ? 'AI Search' : 'Results'}
+                  {initialSearchView
+                    ? source === 'SCHMOOZED_YOU'
+                      ? 'AI Search'
+                      : 'AI profile search'
+                    : 'Results'}
                 </OutlinedText>
               </View>
               <View
@@ -493,11 +507,7 @@ const AISearchScreen = ({ navigation }) => {
                             marginTop: dimensions[10],
                           }}
                         >
-                          Search all{' '}
-                          {data?.filterConfig.filters.find(
-                            (filter) => filter.key === 'all'
-                          )?.count ?? 0}{' '}
-                          matches
+                          {pagePlaceholder}
                         </StyledText>
                       </View>
                     }
