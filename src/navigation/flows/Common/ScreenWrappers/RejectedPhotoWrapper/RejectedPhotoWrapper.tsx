@@ -101,7 +101,7 @@ const RejectedPhotoUploadScreen = ({
       userId: data.userId,
       incognitoStatus: data.incognitoStatus,
       humanFaceReviewState: data.humanFaceReviewState,
-      flowName: userData?.flowName,
+      flowName: data?.flowName,
     }),
     notifyOnChangeProps: ['data'],
   });
