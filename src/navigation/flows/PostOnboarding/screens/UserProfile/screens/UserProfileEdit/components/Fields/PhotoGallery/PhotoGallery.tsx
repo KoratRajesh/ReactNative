@@ -107,6 +107,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       // dob: data.dob,
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      onboardingMode: data.flowName,
     }),
   });
   const getCachedReferencePhoto = async () => {
@@ -553,6 +554,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         properties: {
           is_ai_for_profile_purchased: isAiProfileLifetime,
           is_profile_verified: userData?.verificationState === 'VERIFIED',
+          onboarding_mode: userData?.onboardingMode,
         },
       });
       if (operation === 'UPDATE' && selectedPhoto?.uuid) {
@@ -580,12 +582,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       isAiProfileLifetime,
+      userData?.verificationState,
+      userData?.onboardingMode,
+      operation,
+      selectedPhoto?.uuid,
       navigateToAiFlow,
       navigation,
       onSuccessAIPlans,
-      userData?.verificationState,
-      operation,
-      selectedPhoto?.uuid,
     ]
   );
 
@@ -597,6 +600,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       properties: {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        onboarding_mode: userData?.onboardingMode,
       },
     });
     if (configData?.isCustomMediaPickerEnabled) {
@@ -618,13 +622,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     }
     optionsBottomSheetRef.current?.dismiss();
   }, [
+    isLoading,
     isAiProfileLifetime,
     userData?.verificationState,
+    userData?.onboardingMode,
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
     triggerUpload,
-    isLoading,
   ]);
 
   const cameraPress: () => void = async () => {
@@ -635,6 +640,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       properties: {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        onboarding_mode: userData?.onboardingMode,
       },
     });
     if (hasPermission) {
@@ -748,6 +754,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Change Button',
+      properties: {
+        onboarding_mode: userData?.onboardingMode,
+      },
     });
     setSelectedPhoto(data);
     setOperation('UPDATE');
@@ -774,6 +783,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Remove Button',
+      properties: {
+        onboarding_mode: userData?.onboardingMode,
+      },
     });
     removePhoto(selectedPhoto?.uuid ?? '');
     menuSheetRef.current?.dismiss();

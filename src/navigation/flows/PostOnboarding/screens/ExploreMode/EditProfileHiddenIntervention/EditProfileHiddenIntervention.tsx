@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { BaseButton, EditIcon, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -6,6 +7,7 @@ import {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
+import { useEffect, useRef } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { ProfileProgressRing } from '../../UserProfile/screens/UserProfileOverview/components/Avatar';
@@ -26,9 +28,24 @@ const EditProfileHiddenIntervention = ({
     select: (data) => ({
       profileCompletionPercentage: data.profileCompletionPercentage,
       userMedia: data.userMedia,
+      flowName: data.flowName,
     }),
   });
   const collapseProgress = useSharedValue(0);
+
+  const sentEventRef = useRef(false);
+
+  useEffect(() => {
+    if (sentEventRef.current) return;
+    sentEventRef.current = true;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Opened',
+      properties: {
+        onboarding_mode: userData?.flowName || '',
+      },
+    });
+  }, [userData?.flowName]);
 
   const imageWrapperStyle = useAnimatedStyle(() => {
     return {

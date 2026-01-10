@@ -13,6 +13,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useUserDetailsQuery } from '@hooks';
 
@@ -21,6 +22,15 @@ const HiddenProfileBlocker = () => {
 
   const { data } = useUserDetailsQuery();
 
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.HiddenProfileBlocker,
+      eventName: 'Opened',
+      properties: {
+        onboarding_mode: data?.flowName || '',
+      },
+    });
+  }, [data?.flowName]);
   const onPleaseCreateProfile = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.HiddenProfileBlocker,
