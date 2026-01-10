@@ -1,11 +1,4 @@
 import {
-  ActivateBoostModal,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '@navigation/flows/PostOnboarding/screens/ProfileBoost';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Modal, StyleSheet, View } from 'react-native';
-import {
   OutlinedText,
   PrimaryButton,
   ProfileBoostIcon,
@@ -19,13 +12,11 @@ import {
   ProfileBoostActivatedInfoModal,
   ProfileBoostActivationScreen,
 } from '@navigation/flows/PostOnboarding/screens/ProfileBoost';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { NavigationProp } from '../../../MemeSwipe/types';
-import { PurchasableGroupTypes } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';

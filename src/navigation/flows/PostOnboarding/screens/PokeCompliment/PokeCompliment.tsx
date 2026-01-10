@@ -1,15 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Keyboard,
-  Platform,
-  View,
-} from 'react-native';
-import { StackActions } from '@react-navigation/native';
-import { ScrollView } from 'react-native-gesture-handler';
-import * as Haptics from 'expo-haptics';
-import { colors, gradients } from '@foundation';
+import { SectionType } from '@api/v1';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import { colors, gradients } from '@foundation';
 import {
@@ -25,12 +15,8 @@ import {
 import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
-import { SectionType } from '@api/v1';
-import { SchmoozedYouSheet } from '../MatchRec/components';
 import { useQueryClient } from '@providers';
 import { StackActions } from '@react-navigation/native';
-import { PurchasableGroupTypes } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +24,6 @@ import {
   AppState,
   AppStateStatus,
   Keyboard,
-  Modal,
   Platform,
   View,
 } from 'react-native';
@@ -48,10 +33,8 @@ import {
   ComplimentSection,
   RenderedCompliment,
 } from '../Compliment/components';
-import { ToPokeProfilesQueryData } from '@hooks/poke/useToPokeProfiles';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PurchaseDropOffPayload } from '@api/v1/products/types';
-
+import { SchmoozedYouSheet } from '../MatchRec/components';
+import { Props } from './types';
 const PokeComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const { index, section: selectedSection, memes, userProfile } = route.params;
