@@ -25,6 +25,7 @@ const transformAvailableItemsData = (
       boostProfile1Day: rawData.items_allocated?.boost_profile_1_day ?? -1,
       aiCallSecond: rawData.items_allocated?.ai_call_second ?? -1,
       travelPass: rawData.items_allocated?.travel_pass ?? -1,
+      undoSnooze: rawData.items_allocated?.undo_snooze ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -47,6 +48,7 @@ const transformAvailableItemsData = (
       boostProfile1Day: rawData.items_available?.boost_profile_1_day ?? -1,
       aiCallSecond: rawData.items_available?.ai_call_second ?? -1,
       travelPass: rawData.items_available?.travel_pass ?? -1,
+      undoSnooze: rawData.items_available?.undo_snooze ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',

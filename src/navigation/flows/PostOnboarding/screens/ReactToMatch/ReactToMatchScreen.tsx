@@ -1,13 +1,29 @@
 import * as Haptics from 'expo-haptics';
 
 import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  View,
+  Modal,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   CenterModal,
   CenterModalRef,
   ScreenFrame,
+  StyledText,
 } from '@components';
+import { Header, MatchSuccessModal } from './components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
@@ -15,52 +31,73 @@ import {
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
+  useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useReactToMatchMutation,
+  useUndoProfileQuery,
+  useSchmoozedYouDataHandler,
   useViewProfileMutation,
+  useFetchAvailableItems,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
-import { Header, MatchSuccessModal } from './components';
-
-import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { AISearchResultsQueryData } from '@hooks/matchData/useSchmoozedYouAISearch';
-import { ReportProfileSheets } from '@navigation/flows/Common';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchReaction } from '@types';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
 import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
-import { useQueryClient } from '@providers';
-import { useFocusEffect } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { MatchReaction } from '@types';
+import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ReportProfileSheets } from '@navigation/flows/Common';
 import Toast from 'react-native-toast-message';
-import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { colors } from '@foundation';
 import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 import styles from './styles';
-import type { Props } from './types';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { useFocusEffect } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TooltipUndoTips } from '../Home/screens/SchmoozedYouMatches/SchmoozedYouScreen';
+import { UndoProfileQueryData } from '@hooks/matchData/useUndoProfileQuery';
+
+const UndoYourSnoozeModal = lazy(() =>
+  import('@navigation/flows/PostOnboarding/screens/MatchRec/components').then(
+    (module) => ({
+      default: module.UndoYourSnoozeModal,
+    })
+  )
+);
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch, item: currentMatch, from = '' } = route.params;
+  const { indexOfMatch, from = '' } = route.params;
   const isFromShortcut = from === 'shortcut';
+  let { item: currentMatch } = route.params;
+  const { data: fullViewData } = useGetProfileFullData();
+  const { getDataForUserIds } = useSchmoozedYouDataHandler();
+
+  const userId = currentMatch?.otherUserProfile?.userId;
+  currentMatch = fullViewData?.[currentMatch?.otherUserProfile?.userId];
+
   const isFromAiSearch = from === 'aiSearch';
+  const isFromUndo = from === 'undo_snooze';
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
@@ -152,10 +189,31 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         handlePostMatchAction();
       }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       checkForRefetch();
+      if (isFromUndo) {
+        const undosLeft = data?.itemsAvailable?.undoSnooze ?? 0;
+        setTimeout(() => {
+          Toast.show({
+            topOffset: top * 2,
+            type: 'infoToast',
+            props: {
+              text1: `${undosLeft} Undo snooze left`,
+              bgColor: colors.common.black,
+              text1Color: colors.common.white,
+              text1Style: {
+                fontSize: 10,
+              },
+            },
+          });
+        }, 1000);
+      }
+    },
+    onError: () => {
+      onSetUndoProfile();
     },
   });
+
   const checkSchmoozeNudge = useCallback(
     (list: Record<string, number>) => {
       const userId = route?.params?.item?.otherUserProfile?.userId;
@@ -170,10 +228,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     if (actionRef.current === 'snooze') {
       const nextMatch = calculateNextMatch(
         indexOfMatch,
-        currentMatch.otherUserProfile.userId
+        currentMatch?.otherUserProfile?.userId
       );
 
-      if (!nextMatch) {
+      if (!nextMatch || isFromUndo) {
         navigateToPrevScreen();
         return;
       }
@@ -189,15 +247,17 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       return;
     }
   }, [
+    isFromUndo,
     calculateNextMatch,
     indexOfMatch,
-    currentMatch.otherUserProfile.userId,
+    currentMatch?.otherUserProfile?.userId,
     navigation,
     navigateToPrevScreen,
   ]);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      onSetUndoProfile();
       reportProfileRef.current?.dismissAll();
       checkForRefetch();
       navigateToPrevScreen();
@@ -283,6 +343,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     };
   }, [totalBackgroundTime]);
 
+  const onSetUndoProfile = useCallback(
+    (action?: MatchReaction) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.UndoSnoozeProfiles(),
+        (oldData: UndoProfileQueryData | undefined) => {
+          const profile = action === 'snooze' ? currentMatch : undefined;
+          return { ...oldData, schmoozedYou: profile };
+        }
+      );
+    },
+    [currentMatch, queryClient]
+  );
+
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
       const rawTimeSpent =
@@ -315,6 +388,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         userId: currentMatch?.otherUserProfile.userId ?? -1,
         itsSchmooze: type !== 'snooze',
       });
+      onSetUndoProfile(type);
       mutate({
         matchId: currentMatch?.otherUserProfile.userId ?? -1,
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
@@ -326,6 +400,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             ? 'SHORTCUT'
             : 'SCHMOOZED_YOU',
           status: type,
+          extendedFeature: isFromUndo ? 1 : undefined,
           userActions: { isSuperliked: type === 'superlike' },
           screenTimeMs: timeSpent,
         },
@@ -339,18 +414,37 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       isFromAiSearch,
       isFromShortcut,
       mutate,
+      onSetUndoProfile,
       queryClient,
       setMatchFeedbackNudge,
       totalBackgroundTime,
+      isFromUndo,
     ]
   );
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
+  const openUndoPurchase = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'UNDO_SNOOZE',
+        isSwipeable: false,
+        source: 'Schmoozed You Screen',
+      },
+    });
+  }, [navigation]);
 
   const onActionPress = useCallback(
     async (type: MatchReaction) => {
+      if (isFromUndo && totalUndosLeft < 1) {
+        openUndoPurchase();
+        return;
+      }
       shouldShowModal.current = false;
       await fireReactMutation(type);
     },
-    [fireReactMutation]
+    [fireReactMutation, isFromUndo, openUndoPurchase, totalUndosLeft]
   );
 
   const openVerifiedSheet = () => {
@@ -417,14 +511,16 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       const isPokeProfile = !!currentMatch?.matchUserActions?.pokeNote;
 
-      if (shouldShowModal.current && !isPokeProfile) {
+      if (shouldShowModal.current && !isPokeProfile && !isFromUndo) {
         e.preventDefault();
         openTimesVisitModal();
       } else {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchesTab,
-          eventName: 'Back Button',
-        });
+        if (!isUndoProfileOpen.current) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchesTab,
+            eventName: 'Back Button',
+          });
+        }
         queryClient.setQueryData<SchmoozedYouCacheData>(
           QueryKeyGenerator.SchmoozedYouCache(),
           (prev) => {
@@ -457,6 +553,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   }, [
     currentMatch?.matchUserActions?.pokeNote,
     currentMatch?.otherUserProfile.userId,
+    isFromUndo,
     navigation,
     openTimesVisitModal,
     queryClient,
@@ -484,11 +581,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           ? 'SHORTCUT_FULL_VIEW'
           : isFromAiSearch
           ? 'AI_SEARCH_FULL_VIEW'
+          : currentMatch.matchUserActions.pokeNote
+          ? 'POKE_FULL_VIEW'
           : 'SY_FULL_VIEW',
         other_user_ids: [route.params.item.otherUserProfile.userId],
       },
     });
-  }, [isFromAiSearch, isFromShortcut, route.params, viewProfileMutate]);
+  }, [
+    currentMatch.matchUserActions.pokeNote,
+    isFromAiSearch,
+    isFromShortcut,
+    route.params,
+    viewProfileMutate,
+  ]);
 
   //Shortcut Continuous Flow
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
@@ -618,25 +723,167 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }
   }, [findShortcutProfileIndex, isFromShortcut]);
 
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+
+  const onPressClose = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Close Button',
+      properties: {
+        is_snoozed_profile: isFromUndo,
+        undo_balance: totalUndosLeft,
+        undo_button_state: isFromUndo
+          ? 'NA'
+          : undoProfile
+          ? 'enabled'
+          : 'disabled',
+        screen: 'Schmoozed you screen',
+      },
+    });
+    navigateToPrevScreen();
+  }, [isFromUndo, navigateToPrevScreen, totalUndosLeft, undoProfile]);
+
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+
+  const isUndoProfileOpen = useRef(false);
+  const onPressUndoSnooze = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Undo Button',
+      properties: {
+        undo_balance: totalUndosLeft,
+        undo_ab_exp_variant: undoVariant,
+        undo_button_state: isFromUndo
+          ? 'NA'
+          : undoProfile
+          ? 'enabled'
+          : 'disabled',
+        screen: 'Schmoozed you screen',
+      },
+    });
+    if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        openUndoPurchase();
+        return;
+      }
+      const action =
+        undoProfile.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : undoProfile.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'Poked'
+          : 'Liked';
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          screen: 'SchmoozedYou',
+          other_user_id: undoProfile.otherUserProfile.userId,
+          action,
+          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+          premium_interaction: undoProfile.matchUserActions.isSuperliked
+            ? 'superliked'
+            : undoProfile.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undoProfile.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: isFromUndo
+            ? 'NA'
+            : undoProfile
+            ? 'enabled'
+            : 'disabled',
+        },
+      });
+      isUndoProfileOpen.current = true;
+      navigation.replace('ReactToMatch', {
+        from: 'undo_snooze',
+        item: undoProfile,
+        indexOfMatch: indexOfMatch,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  };
+
+  // Force refetch if currentMatch is null after 30 seconds
+  useEffect(() => {
+    if (currentMatch) return;
+
+    const timeoutId = setTimeout(async () => {
+      // Check again if currentMatch is still null after 30 seconds
+      if (!currentMatch) {
+        getDataForUserIds([userId ?? -1]);
+      }
+    }, 5000); // 30 seconds
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [currentMatch, getDataForUserIds, userId]);
+
+  if (!currentMatch) {
+    return (
+      <ScreenFrame>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.common.transparent,
+          }}
+        >
+          <ActivityIndicator color={colors.common.black} size="large" />
+        </View>
+      </ScreenFrame>
+    );
+  }
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={[styles.wrapper, { paddingTop: Math.max(48, top) }]}>
           <View style={{ paddingHorizontal: 20 }}>
-            <Header onBackPress={navigateToPrevScreen} />
+            <Header
+              isUndoAvailable={!!undoProfile}
+              showUndo={!isFromUndo && !!undoProfile}
+              customTitle={
+                isFromUndo ? (
+                  <StyledText variant="h3">Your chance to Undo</StyledText>
+                ) : undefined
+              }
+              onBackPress={navigateToPrevScreen}
+              onPressUndoSnooze={onPressUndoSnooze}
+            />
           </View>
           <PendingMatchCard
             ref={pendingMatchRef}
             data={currentMatch}
             isOnTop={false}
+            isUndoProfile={isFromUndo}
             matchType="schmooze"
             openUgcSheet={() => ugcRef.current?.present()}
             openVerifiedSheet={openVerifiedSheet}
             variant="blue"
             onAction={onActionPress}
+            onClosePress={onPressClose}
             onReportPress={onReportPress}
           />
         </View>
+        <TooltipUndoTips
+          isAvailable={!!undoProfile}
+          wrapperStyle={{ right: 8 }}
+        />
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}
@@ -723,6 +970,16 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           onConfirm={onPressConfirm}
         />
       </CenterModal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
+      </Modal>
     </BottomSheetProvider>
   );
 };

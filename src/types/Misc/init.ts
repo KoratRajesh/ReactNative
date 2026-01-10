@@ -139,6 +139,8 @@ interface Init_Raw {
   dating_intention_choices: string[];
   is_custom_media_picker_enabled: boolean;
   show_complete_profile_card: boolean;
+  show_google_play_payment_modal: boolean;
+  ai_call_status: 'FREE' | 'PAID' | 'DISABLED';
   ms_upload_sources: {
     [key in MsUploadSources]: boolean;
   };
@@ -358,6 +360,7 @@ interface UserAppConfig {
   aiCompanionIntroCardShown: boolean;
   shownReligiousBelief: boolean;
   travelPassIntroCardShown: boolean;
+  hideReferEarnInShareMeme: boolean;
 }
 
 interface Chat {

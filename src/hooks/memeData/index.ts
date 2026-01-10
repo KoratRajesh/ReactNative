@@ -10,6 +10,7 @@ export { default as useSwipeableMemesListener } from './useSwipeableMemesListene
 export { default as useSwipeContentMutation } from './useSwipeContentMutation';
 export { useIsMemeExhausted } from './useIsMemeExhausted';
 export { useIsFreeMemeExhausted } from './useIsMemeExhausted';
+export { default as useDailyLimitExhaustedMutation } from './useDailyLimitExhaustedMutation';
 
 export {
   default as useShareMemeMutation,

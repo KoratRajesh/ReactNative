@@ -320,6 +320,7 @@ export enum EventEnum {
   Shortcut = 'Shortcut',
   MemeCard = 'Meme card',
   MemeFeed = 'Meme Feed',
+  ShortcutScreen = 'Shortcut Screen',
   ShortcutOfferScreen = 'Shortcut Offer Screen',
   ShortcutTagModal = 'Shortcut Tag Modal',
 
@@ -361,6 +362,7 @@ export enum EventEnum {
   PickingYourPhotos = 'Picking your Photos',
   SelectFromGallery = 'Select from Gallery',
 
+  MemeScreen = 'Meme Screen',
   //widgets meme screen
   MemeScreenWidget = 'Meme Screen Widget',
   //temprory debugging events
@@ -389,8 +391,10 @@ export enum EventEnum {
   MatchLocationConfirmationModal = 'Match Location Confirmation Modal',
 
   CurrentMatchLocationModal = 'Current Match Location Modal',
+
   SameMatchLocationModal = 'Same Match Location Modal',
   TravelPassExpirationPopup = 'Travel Pass Expiration Popup',
   ReligiousBeliefsBS = 'Religious Beliefs BS',
   EditProfileMore = 'Edit Profile - More',
+  ReferralSuccessPopup = 'Referral Success Popup',
 }

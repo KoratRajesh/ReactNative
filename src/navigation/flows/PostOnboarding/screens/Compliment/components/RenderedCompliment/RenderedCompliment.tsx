@@ -3,12 +3,7 @@ import {
   useLocalComplimentData,
   usePendingMatches,
 } from '@hooks';
-import { useMemo } from 'react';
 
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { queryClient } from '@providers';
-import { RegisteredWatchlistItem } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import Bingelist from '../Bingelist';
 import Memes from '../Memes';
 import PersonalityInsight from '../PersonalityInsight';
@@ -17,11 +12,17 @@ import Playlist from '../Playlist';
 import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { RegisteredWatchlistItem } from '@types';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { queryClient } from '@providers';
+import { useMemo } from 'react';
 
 const RenderedComponent = ({
   initialParams,
   profileID,
   userProfile,
+  undoProfile,
 }: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: localComplimentData } = useLocalComplimentData();
@@ -32,6 +33,7 @@ const RenderedComponent = ({
 
   const localMatch = useMemo(() => {
     if (userProfile) return userProfile;
+    if (undoProfile) return undoProfile;
     if (profileID) {
       const twoXMemePendingMatches =
         queryClient.getQueryData<TwoXMemeMatchQueryData>(
@@ -49,7 +51,7 @@ const RenderedComponent = ({
       return matchList[0];
     }
     return null;
-  }, [matchList, userProfile, profileID]);
+  }, [undoProfile, matchList, userProfile, profileID]);
 
   const selectedSection = useMemo(
     () => localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP',

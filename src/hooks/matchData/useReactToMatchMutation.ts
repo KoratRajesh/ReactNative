@@ -184,7 +184,14 @@ const useReactToMatchMutation = ({
     });
   };
 
-  const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
+  const updateSchmoozedYouData = (
+    matchId: number,
+    isVerified: boolean,
+    extendedFeature?: number
+  ) => {
+    if (extendedFeature === 1) {
+      return;
+    }
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
       (data) => {
@@ -282,11 +289,19 @@ const useReactToMatchMutation = ({
           variables
         );
         updatePendingMatches(variables.matchId);
-        updateSchmoozedYouData(variables.matchId, variables.isVerified);
+        updateSchmoozedYouData(
+          variables.matchId,
+          variables.isVerified,
+          variables.payload.extendedFeature
+        );
       } else if (variables.payload.screenType === 'SCHMOOZED_YOU') {
         updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list
-        updateSchmoozedYouData(variables.matchId, variables.isVerified);
+        updateSchmoozedYouData(
+          variables.matchId,
+          variables.isVerified,
+          variables.payload.extendedFeature
+        );
         updateSchmoozedYouAISearchData(variables.matchId);
         // Store the first schmoozed you match id in the user config
         if (
@@ -412,6 +427,10 @@ const useReactToMatchMutation = ({
               data.itemsAllocated?.aiCallSecond >= 0
                 ? data.itemsAllocated?.aiCallSecond
                 : oldData.itemsAllocated?.aiCallSecond,
+            undoSnooze:
+              data.itemsAllocated?.undoSnooze >= 0
+                ? data.itemsAllocated?.undoSnooze
+                : oldData.itemsAllocated?.undoSnooze,
           };
           const itemsAvailable = {
             ...oldData.itemsAvailable,
@@ -485,8 +504,12 @@ const useReactToMatchMutation = ({
                 : oldData.itemsAvailable?.rose,
             aiCallSecond:
               data.itemsAvailable?.aiCallSecond >= 0
-                ? data.itemsAllocated?.aiCallSecond
-                : oldData.itemsAllocated?.aiCallSecond,
+                ? data.itemsAvailable?.aiCallSecond
+                : oldData.itemsAvailable?.aiCallSecond,
+            undoSnooze:
+              data.itemsAvailable?.undoSnooze >= 0
+                ? data.itemsAvailable?.undoSnooze
+                : oldData.itemsAvailable?.undoSnooze,
           };
           const premiumDetails = {
             ...oldData.premiumDetails,

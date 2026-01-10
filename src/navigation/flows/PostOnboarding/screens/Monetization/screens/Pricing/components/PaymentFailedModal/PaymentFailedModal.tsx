@@ -31,6 +31,7 @@ const metaData = {
   AI_PROFILE_ASSISTANT: 'AI for profile',
   AI_CALL_SECOND: 'AI call',
   TRAVEL_PASS: 'Travel pass',
+  UNDO_SNOOZE: 'Undo Snooze',
 };
 
 const PaymentFailedModal = ({ onClose, message, groupType }: Props) => {

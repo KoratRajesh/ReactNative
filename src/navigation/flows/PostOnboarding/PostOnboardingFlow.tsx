@@ -92,12 +92,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 
-import {
-  ForceVerificationModal,
-  PaymentInvoiceModal,
-  ReferredModal,
-  SchmoozedYouIntroduction,
-} from './components';
+import { ForceVerificationModal, SchmoozedYouIntroduction } from './components';
 
 import {
   LocalIntervention,
@@ -125,6 +120,7 @@ import {
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
+  useServerTimestampQuery,
   useSessionStartMutation,
   useShortcutTooltipNudge,
   useToPokeProfiles,
@@ -148,7 +144,7 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
 } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -194,6 +190,7 @@ import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
 import AnimatedLottieView from 'lottie-react-native';
+
 import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
@@ -203,7 +200,6 @@ import {
   BehaviorScoreToastProvider,
 } from './screens/BehaviorScore/components/Toast';
 import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
-import { ShortcutPurchaseSuccess } from './screens/Home/screens/Shortcut/components';
 import ShortcutDropOff from './screens/Home/screens/Shortcut/components/ShortcutDropOff';
 import Monetization from './screens/Monetization';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
@@ -217,6 +213,8 @@ import RNFetchBlob from 'rn-fetch-blob';
 import AiPhotoPickerModule from '../../../../modules/ai-photo-picker';
 
 import { useLogMatchLocationEvent } from '@utils/analytics/logMatchLocationEvent';
+import { EventRegister } from 'react-native-event-listeners';
+import { CurrentLocationModal } from './screens/Home/screens/MemeSwipe/components';
 import {
   AISearchScreen,
   SearchHistoryScreen,
@@ -232,6 +230,16 @@ const hideSYSuccessToast = [
   'RelateMeme',
 ];
 
+const ReferredModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ReferredModal,
+  }))
+);
+const ReferrelRewardsModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ReferrelRewardsModal,
+  }))
+);
 const notShowAnyModal = ['MatchSuggestion'];
 const AnimatedView = RNAnimated.createAnimatedComponent(View);
 
@@ -544,10 +552,22 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
+  console.log('data', user?.userId);
+
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
+  const [showCurrentLocationModal, setShowCurrentLocationModal] =
+    useState(false);
+  const [locationData, setLocationData] = useState<{
+    message?: string;
+    matchCity?: string;
+  }>();
+
+  // Refs to track modal visibility synchronously (prevent race conditions from batched state updates)
+  const showTravelPassIntroRef = useRef(false);
+  const showCurrentLocationModalRef = useRef(false);
 
   const authToken = useAuth((auth) => auth.token);
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
@@ -564,11 +584,6 @@ const PostOnboardingFlow = () => {
   const [shortcutDropOffData, setShortcutDropOffData] = useState<
     FetchFlowProductsResponse | undefined
   >(undefined);
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [invoiceGroupType, setInvoiceGroupType] = useState<
-    PurchasableGroupTypes | ''
-  >('');
   const interventionRef = useRef<Intervention | null>(null);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
@@ -579,6 +594,7 @@ const PostOnboardingFlow = () => {
   // });
   const { data: notificationChannels } = useNotificationChannelQuery();
 
+  const { refetch: refetchServerTimestamp } = useServerTimestampQuery();
   const { refetch: refetchAllProducts } = useFetchAllFlowsProducts({
     flowNames: [
       ProductFlow.ExhaustionFlowCompliment,
@@ -668,7 +684,7 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
-  const { data: pendingMatchData } = usePendingMatches();
+  const { data: pendingMatchData } = usePendingMatches({});
   const memeExaustCardInsertedRef = useRef<boolean>(false);
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({
@@ -1361,9 +1377,14 @@ const PostOnboardingFlow = () => {
           }
           consumeCurrentIntervention();
         } else if (interventionData.type === 'TRAVEL_PASS_EXPIRY') {
+          // Check ref for synchronous state check
+          if (showCurrentLocationModalRef.current) {
+            return;
+          }
           await refetch();
           interventionRef.current = interventionData;
           setShowTravelPassIntro(true);
+          showTravelPassIntroRef.current = true;
           consumeCurrentIntervention();
           queryClient.setQueryData(
             QueryKeyGenerator.AvailableItems(),
@@ -1382,9 +1403,17 @@ const PostOnboardingFlow = () => {
             'Appeared'
           );
         } else if (interventionData.type === 'TRAVEL_PASS_LOCATION_CHANGE') {
+          await refetch();
+          await new Promise((resolve) => setTimeout(resolve, 1000));
           logMatchLocationEvent(EventEnum.SameMatchLocationModal, 'Appeared');
+          // Check ref for synchronous state check
+          if (showCurrentLocationModalRef.current) {
+            return;
+          }
+
           interventionRef.current = interventionData;
           setShowTravelPassIntro(true);
+          showTravelPassIntroRef.current = true;
           consumeCurrentIntervention();
         }
         if (interventionData.type === 'CHATROOM_CREATED') {
@@ -1429,13 +1458,15 @@ const PostOnboardingFlow = () => {
             case 'TWO_X_MEMES':
             case 'SUBSCRIPTION':
             case 'READ_RECEIPT':
+            case 'POKE':
               fetchApiFromIntervention({ api_type, fetch_api });
-              setPaymentSuccessData({
+              setReferrelRewardsData({
                 body: interventionData.modal_meta.body_1,
                 item_type: interventionData.subtype as ItemType,
                 showModal: interventionData.modal_meta.show_modal,
                 title: interventionData.modal_meta.title,
                 body2: interventionData.modal_meta.body_2 ?? undefined,
+                identifier: interventionData.identifier,
               });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.InviteFriendsPopup,
@@ -2471,12 +2502,13 @@ const PostOnboardingFlow = () => {
   const chatroomsIntervention = useRef<string[]>([]);
 
   // const [isInternetReachable, setIsInternetReachable] = useState(true);
-  const [paymentSuccessData, setPaymentSuccessData] = useState<{
+  const [referrelRewardsData, setReferrelRewardsData] = useState<{
     title: string;
     showModal: boolean;
     item_type: ItemType;
     body: string;
     body2?: string;
+    identifier?: string;
   }>({
     title: '',
     showModal: false,
@@ -2659,7 +2691,7 @@ const PostOnboardingFlow = () => {
                 : [];
               const route = routes[routes.length - 1];
               if (!notShowAnyModal.includes(route.name)) {
-                setShowSchmoozedYouIntroduction(true);
+                // setShowSchmoozedYouIntroduction(true);
                 initMutate({
                   schmoozedYouIntroductionShown: true,
                 });
@@ -2704,7 +2736,7 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       if (message.data) {
         if (message.data['purchase_modal_type'] == 'SUCCESS') {
-          setPaymentSuccessData({
+          setReferrelRewardsData({
             item_type: message.data['item_type'] as ItemType,
             title: message.data['title'] as string,
             showModal: JSON.parse(
@@ -3609,6 +3641,7 @@ const PostOnboardingFlow = () => {
       ) {
         checkedForUXCam.current = false;
         startUxCamRecordingIfEligible();
+        refetchServerTimestamp();
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -3663,6 +3696,7 @@ const PostOnboardingFlow = () => {
     mutate,
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
+    refetchServerTimestamp,
   ]);
   // const timeout = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -3685,6 +3719,25 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     */
   }, [mutate]);
+
+  // Event listener for CurrentLocationModal
+  useEffect(() => {
+    EventRegister.addEventListener(
+      'SHOW_MATCH_LOACATION_CHANGED',
+      (data?: { message?: string; matchCity?: string }) => {
+        // Don't show CurrentLocationModal if TravelPassIntro is already showing (using ref for synchronous check)
+        if (showTravelPassIntroRef.current) {
+          return;
+        }
+        setLocationData(data);
+        setShowCurrentLocationModal(true);
+        showCurrentLocationModalRef.current = true;
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener('SHOW_MATCH_LOACATION_CHANGED');
+    };
+  }, []);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
     onClick(data) {
@@ -3801,7 +3854,13 @@ const PostOnboardingFlow = () => {
           key={name}
           component={component}
           name={name}
-          options={options}
+          options={({ route }) => {
+            if (route.name !== 'MatchSuggestion') return options;
+            return {
+              ...options,
+              animation: route.params?.animation ?? 'slide_from_bottom',
+            };
+          }}
         />
       )),
     []
@@ -3815,6 +3874,15 @@ const PostOnboardingFlow = () => {
     });
   };
 
+  const onPokeThemNow = () => {
+    processNextIntervention();
+    setReferrelRewardsData({
+      ...referrelRewardsData,
+      showModal: false,
+    });
+    navigation.navigate('Home', { screen: 'SchmoozedYou' });
+  };
+
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -3825,18 +3893,24 @@ const PostOnboardingFlow = () => {
           {screens}
         </PostOnboardingFlowStack.Navigator>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
-          visible={paymentSuccessData.showModal}
+          visible={referrelRewardsData.showModal}
         >
-          <PaymentInvoiceModal
-            body={paymentSuccessData.body}
-            body2={paymentSuccessData.body2}
-            title={paymentSuccessData.title}
-            type={paymentSuccessData.item_type}
-            onClose={() =>
-              setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
-            }
+          <ReferrelRewardsModal
+            body={referrelRewardsData.body2}
+            identifier={referrelRewardsData.identifier}
+            subtitle={referrelRewardsData.body}
+            title={referrelRewardsData.title}
+            onPokeThemNow={onPokeThemNow}
+            onClose={() => {
+              processNextIntervention();
+              setReferrelRewardsData({
+                ...referrelRewardsData,
+                showModal: false,
+              });
+            }}
           />
         </Modal>
         <PaymentErrorModal
@@ -3849,16 +3923,21 @@ const PostOnboardingFlow = () => {
             onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
           }
         />
-        <Modal transparent visible={isReferralModalVisible.showModal}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          visible={isReferralModalVisible.showModal}
+        >
           <ReferredModal
             body1={isReferralModalVisible.body}
             title={isReferralModalVisible.title}
-            onClose={() =>
+            onClose={() => {
               setIsReferralModalVisible((prev) => ({
                 ...prev,
                 showModal: false,
-              }))
-            }
+              }));
+              processNextIntervention();
+            }}
           />
         </Modal>
         <Modal
@@ -3907,10 +3986,6 @@ const PostOnboardingFlow = () => {
                       showBoostPurchaseSuccess: true,
                     },
                   });
-                } else {
-                  setInvoiceGroupType(type);
-                  setInvoiceTitle(label);
-                  setIsInvoiceModalVisible(true);
                 }
               }
             }}
@@ -3929,39 +4004,11 @@ const PostOnboardingFlow = () => {
           <ShortcutDropOff
             screenDetails={shortcutDropOffData}
             source="Shortcut drop off"
-            onPaymentSuccess={(type, label, didBuyAnything) => {
-              setPurchaseDropoffModalVisible(false);
-              processNextIntervention();
-              if (didBuyAnything) {
-                setInvoiceGroupType(type);
-                setInvoiceTitle(label);
-                setIsInvoiceModalVisible(true);
-              }
-            }}
             onTapClose={() => {
               setPurchaseDropoffModalVisible(false);
               processNextIntervention();
             }}
           />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isInvoiceModalVisible}
-        >
-          {invoiceGroupType === 'SHORTCUT_PROFILE' ? (
-            <ShortcutPurchaseSuccess
-              label={invoiceTitle}
-              onDismiss={() => setIsInvoiceModalVisible(false)}
-            />
-          ) : (
-            <PaymentInvoiceModal
-              title={invoiceTitle}
-              type={invoiceGroupType}
-              onClose={() => setIsInvoiceModalVisible(false)}
-            />
-          )}
         </Modal>
         <Modal
           transparent
@@ -4122,7 +4169,23 @@ const PostOnboardingFlow = () => {
             intervention={interventionRef.current}
             onClose={() => {
               setShowTravelPassIntro(false);
+              showTravelPassIntroRef.current = false;
               processNextIntervention();
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showCurrentLocationModal}
+        >
+          <CurrentLocationModal
+            locationData={locationData}
+            onDismiss={() => {
+              processNextIntervention();
+              setShowCurrentLocationModal(false);
+              showCurrentLocationModalRef.current = false;
             }}
           />
         </Modal>

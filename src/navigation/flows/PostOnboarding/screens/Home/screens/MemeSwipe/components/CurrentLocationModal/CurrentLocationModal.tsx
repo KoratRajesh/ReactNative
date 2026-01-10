@@ -32,10 +32,11 @@ const CurrentLocationModal = ({ onDismiss, locationData }: Props) => {
     }
   }, [logMatchLocationEvent, locationData]);
   useEffect(() => {
-    if (locationData?.message) {
-      logMatchLocationEvent(EventEnum.CurrentMatchLocationModal, 'Appeared');
-    }
-  }, [logMatchLocationEvent, locationData]);
+    logMatchLocationEvent(EventEnum.CurrentMatchLocationModal, 'Appeared', {
+      source: locationData?.source || '',
+    });
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />

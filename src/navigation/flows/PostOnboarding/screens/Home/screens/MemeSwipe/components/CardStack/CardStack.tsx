@@ -20,7 +20,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { useShortcutConfigInfo } from '@hooks';
+import { useFetchReferralCard, useShortcutConfigInfo } from '@hooks';
 import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import PokeIntroCard from '../../../SchmoozedYouMatches/components/PokeSection/PokeIntroCard';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
@@ -90,6 +90,7 @@ const CardStack = ({
   >({});
 
   const { eligiblePlans } = useShortcutConfigInfo();
+  const { data: referralCardData } = useFetchReferralCard();
   // Memoize callback generators to prevent recreation on each render
   const createHandlers = useCallback(
     (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
@@ -105,6 +106,11 @@ const CardStack = ({
             screen: 'Feed Screen',
             showBlackBgShare,
             showShareTextValue,
+            referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+            invited_count:
+              referralCardData?.progressBarDetails?.invitedCount ?? 0,
+            max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+            referral_reward_eligible: referralCardData?.isEligible ?? false,
           },
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -143,7 +149,16 @@ const CardStack = ({
         setTotalPlayBackTime,
       };
     },
-    [onSharePress, onTapHandleName, onPressMemeOfficerCard, onLongPress]
+    [
+      referralCardData?.userVariant,
+      referralCardData?.progressBarDetails?.invitedCount,
+      referralCardData?.progressBarDetails?.maxCount,
+      referralCardData?.isEligible,
+      onSharePress,
+      onTapHandleName,
+      onPressMemeOfficerCard,
+      onLongPress,
+    ]
   );
 
   // Memoize button handlers to avoid recreation
@@ -278,11 +293,13 @@ const MemoizedCard = memo(
           {
             renderedCard = isShortcutPlanAvailable ? (
               <MemeExhaustionShortcutCard
+                bucket_name={itemData.bucket}
                 exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
                 isFirstCard={isFirstCard}
               />
             ) : (
               <TwoXExhaustedCard
+                bucket_name={itemData.bucket}
                 exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
                 isFirstCard={isFirstCard}
               />
@@ -292,6 +309,7 @@ const MemoizedCard = memo(
         case 'exhaustion_with_enough_profiles':
           renderedCard = (
             <TwoXProfilesCard
+              bucket_name={itemData.bucket}
               exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
               isFirstCard={isFirstCard}
             />
@@ -303,6 +321,7 @@ const MemoizedCard = memo(
           renderedCard = (
             <LastMemeCard
               key={itemData.id}
+              bucket_name={itemData.bucket}
               exhaustionLimit={itemData.promoMeta?.exhaustionLimit}
               isFirstCard={isFirstCard}
               variant={itemData.bucket}

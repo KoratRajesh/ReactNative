@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -18,14 +17,16 @@ import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Blurhash } from 'react-native-blurhash';
 import { MatchProfile } from '@api/v3/matches/types';
 import { useNavigation } from '@react-navigation/native';
-import { useTwoXMemePendingMatches, useUserDetailsQuery } from '@hooks';
+import {
+  useDailyLimitExhaustedMutation,
+  useTwoXMemePendingMatches,
+  useUserDetailsQuery,
+} from '@hooks';
 import { getAge, QueryKeyGenerator } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedRunningGradientBorder from './AnimatedBorder';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchasableGroupTypes } from '@types';
-import { TwoxProfilePurchaseSuccessModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -38,13 +39,18 @@ const gradientColors = [
   'rgba(0, 0, 0, 0)',
 ] as const;
 
-const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
+const TwoXProfilesCard = ({
+  isFirstCard,
+  exhaustionLimit,
+  bucket_name,
+}: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const ref = useRef<ICarouselInstance>(null);
   const { data: pendingMatchList = [] } = useTwoXMemePendingMatches({
     select: (data) => data.pendingMatchList,
   });
+  const { mutateAsync: memeExhaust } = useDailyLimitExhaustedMutation({});
 
   const initialAutoScroll = useRef(false);
   useEffect(() => {
@@ -55,6 +61,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
     );
     const isNewDay = todayDate !== eventDate;
     if (isNewDay) {
+      memeExhaust({ bucket_name });
       primitiveStorage.set(
         MetaInfoStorageKeys.Memes2xProfileExhaustedEventDate,
         todayDate
@@ -69,7 +76,7 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         },
       });
     }
-  }, [exhaustionLimit, isFirstCard]);
+  }, [bucket_name, exhaustionLimit, isFirstCard, memeExhaust]);
 
   useEffect(() => {
     if (!isFirstCard || initialAutoScroll.current) return;
@@ -96,14 +103,11 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        source: 'TwoX Profiles Card',
+        source: 'Memes Exhaustion',
       },
     });
   };
 
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
 
   const onPaymentSuccess = (
@@ -112,9 +116,6 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
     didBuyAnything: boolean
   ) => {
     if (didBuyAnything) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
       queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
       queryClient.invalidateQueries({
         queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -228,69 +229,49 @@ const TwoXProfilesCard = ({ isFirstCard, exhaustionLimit }: Props) => {
   };
 
   return (
-    <>
-      <CardFrame extraStyles={{ borderWidth: 0 }}>
-        <FastImage
-          source={require('@images/meme-swipe-screen/twox-profile-bg.webp')}
-          style={styles.bgImage}
-        />
-        <View style={styles.wrapper}>
-          <View style={styles.insideWrap}>
-            <Carousel
-              ref={ref}
-              loop
-              pagingEnabled
-              data={pendingMatchList}
-              defaultIndex={currentIndex}
-              mode="parallax"
-              renderItem={renderTile}
-              vertical={false}
-              width={screenWidth}
-              modeConfig={{
-                parallaxScrollingScale: 0.94,
-                parallaxAdjacentItemScale: 0.74,
-                parallaxScrollingOffset: Platform.OS === 'ios' ? 154 : 136,
-              }}
-              onProgressChange={onProgressChange}
-            />
-          </View>
-          <View style={styles.bottomInfo}>
-            <View style={{ gap: 12 }}>
-              <StyledText style={styles.titleText} variant="h3">
-                You’re out of profiles for today
-              </StyledText>
-              <StyledText style={styles.infoText} variant="b2-m">
-                We’ve got more people that match your energy. See them today
-                with 2x profiles.
-              </StyledText>
-            </View>
-            <PrimaryButton
-              icon={<UnlockIcon color={colors.common.white} size={16} />}
-              label={'Get 2x profiles'}
-              onPress={onPressUnlockMoreProfiles}
-            />
-          </View>
+    <CardFrame extraStyles={{ borderWidth: 0 }}>
+      <FastImage
+        source={require('@images/meme-swipe-screen/twox-profile-bg.webp')}
+        style={styles.bgImage}
+      />
+      <View style={styles.wrapper}>
+        <View style={styles.insideWrap}>
+          <Carousel
+            ref={ref}
+            loop
+            pagingEnabled
+            data={pendingMatchList}
+            defaultIndex={currentIndex}
+            mode="parallax"
+            renderItem={renderTile}
+            vertical={false}
+            width={screenWidth}
+            modeConfig={{
+              parallaxScrollingScale: 0.94,
+              parallaxAdjacentItemScale: 0.74,
+              parallaxScrollingOffset: Platform.OS === 'ios' ? 154 : 136,
+            }}
+            onProgressChange={onProgressChange}
+          />
         </View>
-      </CardFrame>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isInvoiceModalVisible}
-      >
-        {type === 'TWO_X_MEMES' ? (
-          <TwoxProfilePurchaseSuccessModal
-            onDismiss={() => setIsInvoiceModalVisible(false)}
+        <View style={styles.bottomInfo}>
+          <View style={{ gap: 12 }}>
+            <StyledText style={styles.titleText} variant="h3">
+              You’re out of profiles for today
+            </StyledText>
+            <StyledText style={styles.infoText} variant="b2-m">
+              We’ve got more people that match your energy. See them today with
+              2x profiles.
+            </StyledText>
+          </View>
+          <PrimaryButton
+            icon={<UnlockIcon color={colors.common.white} size={16} />}
+            label={'Get 2x profiles'}
+            onPress={onPressUnlockMoreProfiles}
           />
-        ) : (
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        )}
-      </Modal>
-    </>
+        </View>
+      </View>
+    </CardFrame>
   );
 };
 

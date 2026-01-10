@@ -1,28 +1,20 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CardHeader, TipsCarousel } from './components';
-import { Modal, Pressable, View } from 'react-native';
-import { useCallback, useState } from 'react';
-
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { Pressable, View } from 'react-native';
+import { useCallback } from 'react';
 import { PurchasableGroupTypes } from '@types';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 
 const TipsCard = () => {
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
     ifDidBuySomething: boolean
   ) => {
     if (ifDidBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
+      //
     }
   };
 
@@ -55,28 +47,19 @@ const TipsCard = () => {
   }, [navigation]);
 
   return (
-    <>
-      <View style={styles.card}>
-        <Pressable style={styles.cardContentWrapper}>
-          <View style={styles.cardContent}>
-            <CardHeader onPaymentSuccess={onPaymentSuccess} />
-            <View style={styles.carouselWrapper}>
-              <TipsCarousel
-                navigateToPremiumScreen={navigateToPremiumScreen}
-                openProfileEdit={openProfileEdit}
-              />
-            </View>
+    <View style={styles.card}>
+      <Pressable style={styles.cardContentWrapper}>
+        <View style={styles.cardContent}>
+          <CardHeader onPaymentSuccess={onPaymentSuccess} />
+          <View style={styles.carouselWrapper}>
+            <TipsCarousel
+              navigateToPremiumScreen={navigateToPremiumScreen}
+              openProfileEdit={openProfileEdit}
+            />
           </View>
-        </Pressable>
-      </View>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
-    </>
+        </View>
+      </Pressable>
+    </View>
   );
 };
 

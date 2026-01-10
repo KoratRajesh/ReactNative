@@ -255,8 +255,11 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   DeeplinkInfo: () => ['deeplink', 'info'],
+  ProfileFullData: () => ['profile', 'full', 'data'],
   DropoffOffersTrigger: () => ['dropoff', 'offers', 'trigger'],
   OpenedProfileRec: () => ['opened', 'profile', 'rec'],
+  UndoSnoozeProfiles: () => ['undo', 'snooze', 'profiles'],
+  ServerTimestamp: () => ['server', 'timestamp'],
 } as const;
 
 export default QueryKeyGenerator;

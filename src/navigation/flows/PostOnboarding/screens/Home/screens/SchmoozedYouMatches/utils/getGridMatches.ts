@@ -1,5 +1,5 @@
-import { MatchProfile } from '@api/v3/matches/types';
 import { SyBucket } from '@api/v5/matches/types';
+import { SyMiniViewProfile } from '@api/v3/matches/types';
 
 const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED', 'POKE'];
 // Utility to fill remaining slots using compliments if likes are exhausted
@@ -7,8 +7,8 @@ const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED', 'POKE'];
 const getDistributedSlots = (
   buckets: SyBucket[],
   totalCount: number
-): { data: (MatchProfile | null)[]; totalMatchesCount: number } => {
-  const slots: (MatchProfile | null)[] = new Array(totalCount).fill(null);
+): { data: (SyMiniViewProfile | null)[]; totalMatchesCount: number } => {
+  const slots: (SyMiniViewProfile | null)[] = new Array(totalCount).fill(null);
   let bucketStartIndex = 0;
   const bucketsToFillOthers: SyBucket[] = [];
   const specialBuckets: SyBucket[] = [];
@@ -17,7 +17,12 @@ const getDistributedSlots = (
   for (const bucket of buckets) {
     const availableMatches = bucket.matches.length;
     totalMatchesCount += availableMatches;
-    const itemsToPick = Math.min(bucket.slotLimit, availableMatches);
+    // For POKE bucket, add 1 extra slot
+    const effectiveSlotLimit =
+      bucket.name === 'POKE' && availableMatches > bucket.slotLimit
+        ? bucket.slotLimit + 1
+        : bucket.slotLimit;
+    const itemsToPick = Math.min(effectiveSlotLimit, availableMatches);
 
     // Fill slots directly from the bucket
     for (let i = 0; i < itemsToPick; i++) {
@@ -25,17 +30,17 @@ const getDistributedSlots = (
     }
 
     // Collect remaining items for round-robin filling
-    if (availableMatches > bucket.slotLimit) {
+    if (availableMatches > effectiveSlotLimit) {
       const targetBuckets = specialBucketsNames.includes(bucket.name)
         ? specialBuckets
         : bucketsToFillOthers;
       targetBuckets.push({
         ...bucket,
-        matches: bucket.matches.slice(bucket.slotLimit),
+        matches: bucket.matches.slice(effectiveSlotLimit),
       });
     }
 
-    bucketStartIndex += bucket.slotLimit;
+    bucketStartIndex += effectiveSlotLimit;
   }
 
   const remainingSlotIndices = slots.reduce<number[]>(
@@ -73,13 +78,13 @@ const getDistributedSlots = (
 };
 
 const roundRobinFill = (
-  slots: (MatchProfile | null)[],
+  slots: (SyMiniViewProfile | null)[],
   buckets: SyBucket[],
   remainingSlotIndices: number[]
-): (MatchProfile | null)[] => {
+): (SyMiniViewProfile | null)[] => {
   const sourceMatches = buckets.map((bucket) => [...bucket.matches]);
   let roundRobinIndex = 0;
-  const result: (MatchProfile | null)[] = [...slots];
+  const result: (SyMiniViewProfile | null)[] = [...slots];
 
   for (const index of remainingSlotIndices) {
     let filled = false;
@@ -108,7 +113,7 @@ const roundRobinFill = (
 
 const getMatches = (buckets: SyBucket[], totalCount: number) => {
   const { data, totalMatchesCount } = getDistributedSlots(buckets, totalCount);
-  const filteredMatches = data.filter(Boolean) as MatchProfile[];
+  const filteredMatches = data.filter(Boolean) as SyMiniViewProfile[];
 
   return { data: filteredMatches, totalMatchesCount };
 };

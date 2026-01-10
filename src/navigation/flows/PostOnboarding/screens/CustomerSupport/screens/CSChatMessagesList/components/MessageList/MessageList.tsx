@@ -123,7 +123,11 @@ const MessageList = ({
         }}
         onEndReached={fetchNextPage}
       />
-      <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
+      <InviteConnectionsBottomSheet
+        ref={bottomSheetRef}
+        showRewardCard
+        source="Chats"
+      />
     </View>
   );
 };

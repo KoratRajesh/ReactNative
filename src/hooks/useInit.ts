@@ -58,6 +58,7 @@ const useInit = () => {
 
   useEffect(() => {
     AnalyticsManager.initialize();
+    primitiveStorage.delete(MetaInfoStorageKeys.PokeMiniViewIds);
     embraceInitialize();
   }, []);
 
@@ -73,6 +74,8 @@ const useInit = () => {
         const creative = params.get('adj_creative');
         const screen = params.get('screen');
         const aibot = params.get('aibot');
+        const postId = params.get('post_id');
+
         Adjust.getAdid(async (id) => {
           adjustAppOpenMutate({
             trackingData: {
@@ -92,10 +95,13 @@ const useInit = () => {
             ...(data ?? {}),
             screen: isValidDeeplinkScreen(screen ?? '')
               ? (screen as DeeplinkScreenNames)
-              : 'meme',
+              : undefined,
             url,
             navigated: false,
             personaId: aibot ? parseInt(aibot) : undefined,
+            otherData: {
+              postId: postId ? parseInt(postId) : undefined,
+            },
           })
         );
       }

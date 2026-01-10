@@ -32,7 +32,11 @@ const styles = StyleSheet.create({
   },
   metaText: {
     gap: dimensions[2],
-    marginTop: dimensions[3],
+    marginTop: dimensions[4],
+  },
+  modalIconWrap: {
+    height: dimensions[8],
+    width: dimensions[8],
   },
   name: {
     width: '100%',

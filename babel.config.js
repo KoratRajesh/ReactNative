@@ -11,6 +11,7 @@ module.exports = function (api) {
     ],
     plugins: [
       ['@babel/plugin-proposal-decorators', { legacy: true }],
+
       // './babel-plugin-auto-hitslop.js',
       [
         require.resolve('babel-plugin-module-resolver'),

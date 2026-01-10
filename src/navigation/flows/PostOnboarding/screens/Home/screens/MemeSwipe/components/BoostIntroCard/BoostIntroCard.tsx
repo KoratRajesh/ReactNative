@@ -1,4 +1,11 @@
 import {
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '@navigation/flows/PostOnboarding/screens/ProfileBoost';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Animated, Modal, StyleSheet, View } from 'react-native';
+import {
   OutlinedText,
   PrimaryButton,
   ProfileBoostIcon,
@@ -16,7 +23,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import { NavigationProp } from '../../../MemeSwipe/types';
+import { PurchasableGroupTypes } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -39,10 +48,6 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
   const [isActivateBoostModalVisible, setIsActivateBoostModalVisible] =
     useState(false);
 
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-
   const onPaymentSuccess = useCallback(
     (
       groupType: PurchasableGroupTypes | '',
@@ -50,9 +55,9 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
       didBuySomething: boolean
     ) => {
       if (didBuySomething) {
-        setType(groupType);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
+        if (groupType === 'BOOST_PROFILE') {
+          setIsActivateBoostModalVisible(true);
+        }
       }
     },
     []
@@ -229,18 +234,6 @@ const BoostIntroCard = ({ isFirstCard }: Props) => {
           onDismiss={() => setIsActivateBoostModalVisible(false)}
           onBoostProfile={() => {
             setIsBoostActivationModalVisible(true);
-          }}
-        />
-      </Modal>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => {
-            setIsInvoiceModalVisible(false);
-            if (type === 'BOOST_PROFILE') {
-              setIsActivateBoostModalVisible(true);
-            }
           }}
         />
       </Modal>

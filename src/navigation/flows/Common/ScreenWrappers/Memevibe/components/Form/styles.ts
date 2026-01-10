@@ -1,5 +1,3 @@
-import { StyleSheet } from 'react-native';
-import { convertBase100ToHex } from '@utils';
 import {
   borderRadii,
   borderWidths,
@@ -7,6 +5,8 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bottomMenu: {
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[2],
     paddingBottom: dimensions[6],
   },
-  headerDescription: { color: colors.typography.onyx },
+  headerDescription: { color: colors.typography.typoSecondary },
   headerWrapper: {
     gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

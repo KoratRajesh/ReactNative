@@ -10,29 +10,34 @@ import {
   StyledText,
   TopNavIconButton,
   Triangle,
+  UndoIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
   SchmoozedYouMatchesV2QueryData,
+  useFetchAvailableItems,
   useFetchInitData,
   useFetchSyBucketData,
+  useGetProfileFullData,
   useInitDataMutation,
   useMatchFeedbackNudge,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useShouldShowMatchFeedback,
   useToPokeProfiles,
+  useUndoProfileQuery,
   useUserDetailsMutation,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import AnimatedLottieView from 'lottie-react-native';
 import React, {
   JSX,
+  Suspense,
+  lazy,
   useCallback,
   useContext,
   useEffect,
@@ -48,14 +53,15 @@ import {
   SectionList,
   TouchableOpacity,
   View,
+  ViewStyle,
 } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   EmptyDatingGoals,
   EmptyFilterData,
   EmptyHometown,
   EmptyReligiousBelief,
   FilterList,
-  FirstMatchTip,
   MatchItem,
   MatchLoadingFallback,
   MoreMatchesSheet,
@@ -74,8 +80,10 @@ import { MatchProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
 import { QueryKeyGenerator } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
@@ -84,6 +92,12 @@ import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/comp
 import { HeaderProfileButton } from '../../components';
 import styles from './styles';
 import type { Props } from './types';
+
+const UndoYourSnoozeModal = lazy(() =>
+  import('../../../MatchRec/components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -112,6 +126,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const { toggleFilter } = useFetchSyBucketData();
   const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const { data: fullViewData } = useGetProfileFullData();
+
+  console.log('fullViewData', fullViewData);
   const isTapExploreNow = useRef(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
@@ -393,6 +410,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return syGrid.some((section) => section.title === 'locked-matches');
   }, [syGrid]);
 
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.schmoozedYou;
+  const undoVariant = undoInfo?.userVariant;
+
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
       if (!item || index < 0) return;
@@ -446,14 +469,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             : item.matchUserActions.pokeNote
             ? 'poked'
             : undefined,
-          prompt_count: item.otherUserProfile.bioPromptResponses.length,
-          photo_count: item.otherUserProfile.userMedia.length,
-          profile_completition:
-            item.otherUserProfile.profileCompletionPercentage,
+          expiration_time: item.pokeSuggestionMeta?.fomoTimerRemainingSeconds,
+          // prompt_count: item.otherUserProfile.bioPromptResponses.length,
+          // photo_count: item.otherUserProfile.userMedia.length,
+          // profile_completition:
+          //   item.otherUserProfile.profileCompletionPercentage,
           filter: mixpanelKey,
-
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
           action_on_match: action,
+          used_travel_pass: item.matchDetails.isUsingTravelPass,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: undoProfile ? 'enabled' : 'disabled',
+          // is_snoozed_profile: !!undoProfile,
         },
       });
       isGoingToReactToMatchRef.current = true;
@@ -462,15 +490,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         indexOfMatch: index,
       });
     },
-    [calculateNextNMatches, checkIfIsRecentMatch, navigation, queryClient]
+    [
+      calculateNextNMatches,
+      checkIfIsRecentMatch,
+      navigation,
+      queryClient,
+      totalUndosLeft,
+      undoProfile,
+      undoVariant,
+    ]
   );
 
   const hasCrushMatches = useMemo(() => {
-    if (!syGrid) return false;
-    return syGrid.some((section) =>
-      section.data.some((match) => !!match.inviteYourCrushDetails)
-    );
-  }, [syGrid]);
+    return false;
+  }, []);
 
   const renderSection = useCallback(
     ({ section, index }) => {
@@ -849,6 +882,74 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const totalSyProfiles = useMemo(() => {
     return syGrid?.reduce((acc, item) => acc + item.data.length, 0) ?? 0;
   }, [syGrid]);
+
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+
+  const onPressUndoSnooze = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Undo Button Clicked',
+      properties: {
+        undo_balance: totalUndosLeft,
+        undo_ab_exp_variant: undoVariant,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+      },
+    });
+    if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Schmoozed You Screen',
+          },
+        });
+        return;
+      }
+      const action =
+        undoProfile.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : undoProfile.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'Poked'
+          : 'Liked';
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          screen: 'SchmoozedYou',
+          other_user_id: undoProfile.otherUserProfile.userId,
+          action,
+          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+          premium_interaction: undoProfile.matchUserActions.isSuperliked
+            ? 'superliked'
+            : undoProfile.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undoProfile.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        },
+      });
+      navigation.navigate('ReactToMatch', {
+        from: 'undo_snooze',
+        item: undoProfile,
+        indexOfMatch: 0,
+      });
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  }, [navigation, totalUndosLeft, undoProfile, undoVariant]);
+
   return (
     <>
       <ScreenFrame>
@@ -859,6 +960,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <View style={styles.headingWrapper}>
                 <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
               </View>
+              <Pressable style={styles.undoIcon} onPress={onPressUndoSnooze}>
+                <UndoIcon
+                  size={20}
+                  strokeWidth={1.6}
+                  color={
+                    undoProfile
+                      ? colors.primary.yaleBlue
+                      : colors.typography.blueDisabled
+                  }
+                />
+              </Pressable>
               <TopNavIconButton
                 size="md"
                 hitSlop={{
@@ -959,9 +1071,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     }
                     onScroll={handleScroll}
                   />
-                  <View style={styles.firstMatchTipWrapper}>
+                  {/* <View style={styles.firstMatchTipWrapper}>
                     <FirstMatchTip />
-                  </View>
+                  </View> */}
                 </Show>
               </Show>
             </Show>
@@ -1029,6 +1141,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </View>
           </Pressable>
         </Show>
+        <TooltipUndoTips isAvailable={!!undoProfile} />
       </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
@@ -1190,6 +1303,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </View>
           </LinearGradient>
         </Pressable>
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUndoInfoModalVisible}
+      >
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
       </Modal>
     </>
   );
@@ -1402,12 +1525,12 @@ export const PokeHeader = React.memo(
         style={{
           // width: '100%',
           backgroundColor: colors.primary.blueShadesBlue_11,
-          padding: dimensions[3],
-          borderRadius: source == 'meme-swipe' ? borderRadii.md : undefined,
+          padding: dimensions[2],
+          borderRadius: source == 'meme-swipe' ? borderRadii.sm : undefined,
           flexDirection: 'row',
           alignItems: 'center',
-          borderWidth: source == 'meme-swipe' ? 1 : 0,
-          borderColor: colors.divider.dividerBlueDiv,
+          // borderWidth: source == 'meme-swipe' ? 1 : 0,
+          // borderColor: colors.divider.dividerBlueDiv,
         }}
         onPress={sendEventAndOnPress}
       >
@@ -1464,14 +1587,14 @@ export const PokeHeader = React.memo(
                 }}
               >
                 {source == 'schmoozed-you'
-                  ? `${firstUserName} viewed your profile but didn’t react.`
+                  ? `${firstUserName} saw your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} just poked you! See what ${
                       profiles?.[0]?.otherUserProfile?.gender === 'Female'
                         ? 'she'
                         : 'he'
                     } said?`
-                  : `${firstUserName} viewed your profile but didn’t react.`}
+                  : `${firstUserName} saw your profile but didn’t react.`}
               </StyledText>
             </View>
           ) : (
@@ -1496,7 +1619,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } viewed your profile but didn’t react.`
+                    } saw your profile but didn’t react.`
                   : pokedProfiles?.length
                   ? `${firstUserName} & ${
                       profileCount ? profileCount - 1 : profiles.length - 1
@@ -1507,7 +1630,7 @@ export const PokeHeader = React.memo(
                       profileCount ? profileCount - 1 : profiles.length - 1
                     } ${
                       (profileCount || 0) - 1 > 1 ? 'others' : 'other'
-                    } viewed your profile but didn’t react.`}
+                    } saw your profile but didn’t react.`}
               </StyledText>
             </View>
           )}
@@ -1520,7 +1643,7 @@ export const PokeHeader = React.memo(
           }}
         >
           <View style={{ flexDirection: 'row' }}>
-            {profiles.slice(0, 3).map((item, index) => {
+            {profiles.slice(0, 1).map((item, index) => {
               return (
                 <FastImage
                   key={item.otherUserProfile.userId}
@@ -1558,3 +1681,62 @@ export const PokeHeader = React.memo(
     );
   }
 );
+
+export const TooltipUndoTips = ({
+  wrapperStyle,
+  isAvailable,
+}: {
+  wrapperStyle?: ViewStyle;
+  isAvailable: boolean;
+}) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    let showTimeout: ReturnType<typeof setTimeout>;
+    let hideTimeout: ReturnType<typeof setTimeout>;
+    const undoTipsShown =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
+
+    if (!isAvailable) {
+      setIsVisible(false);
+      return;
+    }
+
+    if (!undoTipsShown && isFocused) {
+      showTimeout = setTimeout(() => {
+        setIsVisible(true);
+        hideTimeout = setTimeout(() => {
+          primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
+          setIsVisible(false);
+        }, 3000);
+      }, 1000);
+    }
+
+    return () => {
+      clearTimeout(showTimeout);
+      clearTimeout(hideTimeout);
+    };
+  }, [isAvailable, isFocused]);
+
+  if (!isVisible) return null;
+
+  return (
+    <Animated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(150)}
+      style={[styles.tooltipWrapper, wrapperStyle]}
+    >
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/common/black-tip.webp')}
+        style={styles.tipIcon}
+      />
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={styles.tooltipText} variant="b2-m">
+          Undo your last snooze to see again
+        </StyledText>
+      </View>
+    </Animated.View>
+  );
+};

@@ -1,6 +1,23 @@
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Dimensions,
+  FlatList,
+  Pressable,
+  StyleProp,
+  View,
+  ViewStyle,
+  ViewToken,
+} from 'react-native';
 import { ForwardIcon, PremiumIcon, Show, StyledText } from '@components';
+import {
+  NudgeCardProps,
+  ProductChipProps,
+  Props,
+  PurchasableChipProps,
+} from './types';
+import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
 import { colors, constants, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -11,32 +28,15 @@ import {
   useToPokeProfiles,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  Dimensions,
-  FlatList,
-  Pressable,
-  StyleProp,
-  View,
-  ViewStyle,
-  ViewToken,
-} from 'react-native';
-import { NudgeProductItem, PremiumItem, PurchasedInfoItem } from '../../types';
-import {
-  NudgeCardProps,
-  ProductChipProps,
-  Props,
-  PurchasableChipProps,
-} from './types';
 
 import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-import { PurchasableGroupTypes } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView } from 'react-native-gesture-handler';
 import { NavigationProp } from '../../types';
+import { PurchasableGroupTypes } from '@types';
+import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -311,6 +311,8 @@ const ICON_MAP = {
   READ_RECEIPT: require('@images/common/read-receipt-icon.webp'),
   BOOST_PROFILE_1_DAY: require('@images/common/boost.webp'),
   AI_CALL_SECOND: require('@images/call_with_gradient.webp'),
+  UNDO_SNOOZE: require('@images/common/undo.webp'),
+  REMATCH: require('@images/common/re-match.webp'),
 };
 // ============================================================================================================ //
 // ============================================================================================================ //
@@ -346,6 +348,7 @@ const SubscriptionBalanceNudges = ({
       'boostProfile',
       'boostProfile1Day',
       'aiCallSecond',
+      'undoSnooze',
     ];
     return keys.some((key) => (availableItems.itemsAvailable?.[key] ?? 0) > 0);
   }, [availableItems, isAiProfileLifetime]);
@@ -486,6 +489,7 @@ const SubscriptionBalanceNudges = ({
       POKE: itemsAvailable.poke > 0,
       BOOST_PROFILE: itemsAvailable.boostProfile > 0,
       REMATCH: itemsAvailable.rematch > 0,
+      UNDO_SNOOZE: itemsAvailable.undoSnooze > 0,
       AI_PROFILE_ASSISTANT: false,
     };
   }, [availableItems]);
@@ -599,8 +603,16 @@ const SubscriptionBalanceNudges = ({
         source: ICON_MAP['BOOST_PROFILE'],
         isVisible: itemsAvailable.boostProfile1Day > 0,
       },
+      {
+        id: 9,
+        groupType: 'UNDO_SNOOZE',
+        suffix: `Undo`,
+        count: Math.max(itemsAvailable.undoSnooze, 0),
+        source: ICON_MAP['UNDO_SNOOZE'],
+        isVisible: itemsAvailable.undoSnooze > 0,
+      },
     ];
-    if (itemsAvailable.aiCallSecond > 0) {
+    if (itemsAvailable.aiCallSecond > 0 && initData?.aiCallStatus === 'PAID') {
       const minutes = Math.floor(itemsAvailable.aiCallSecond / 60);
       const seconds = itemsAvailable.aiCallSecond % 60;
       const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
@@ -617,7 +629,7 @@ const SubscriptionBalanceNudges = ({
       });
     }
     return chips;
-  }, [availableItems, hasPremium, isAiProfileLifetime]);
+  }, [availableItems, hasPremium, initData?.aiCallStatus, isAiProfileLifetime]);
   const onPressBalanceChip = (groupType: PurchasableGroupTypes) => {
     if (groupType === 'AI_PROFILE_ASSISTANT' || groupType === 'AI_CALL_SECOND')
       return;

@@ -1,20 +1,14 @@
-import { StackActions } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppState,
   AppStateStatus,
   Keyboard,
-  Modal,
   Platform,
   View,
 } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import { colors } from '@foundation';
 import {
   ComplimentItemData,
   LocalComplimentData,
@@ -31,31 +25,33 @@ import {
   useUserDetailsQuery,
   useWidgetEventsMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import ComplimentSection from './components/Compliment';
-
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-
-import { PaymentInvoiceModal } from '../../components';
-import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
-import { RenderedCompliment } from './components';
-
-import { SectionType } from '@api/v1';
-import { Compliment, PurchasableGroupTypes } from '@types';
-import { Props } from './types';
-
-import { EVENT_NAME } from '@api/utils';
-import { ReactToMatchData } from '@api/v1/matches/types';
-import { PurchaseDropOffPayload } from '@api/v1/products/types';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { useQueryClient } from '@providers';
-import remoteConfig from '@react-native-firebase/remote-config';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { Compliment } from '@types';
+import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
+import ComplimentSection from './components/Compliment';
+import { EVENT_NAME } from '@api/utils';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import { Props } from './types';
+import { PurchaseDropOffPayload } from '@api/v1/products/types';
 import { QueryKeyGenerator } from '@utils';
-import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import { ReactToMatchData } from '@api/v1/matches/types';
+import { RenderedCompliment } from './components';
 import { SchmoozedYouSheet } from '../MatchRec/components';
+import { ScrollView } from 'react-native-gesture-handler';
+import { SectionType } from '@api/v1';
+import { StackActions } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { colors } from '@foundation';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const { mutateAsync: mutateWidgetEvents } = useWidgetEventsMutation({});
@@ -67,6 +63,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     startTime,
     profileID,
     userProfile,
+    undoProfile,
     fromAICompliment,
     sourceName,
   } = route.params;
@@ -74,7 +71,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
   const userType = remoteConfig().getString('ai_compliment_variant') || 'A';
@@ -100,7 +96,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const localMatch = useMemo(() => {
-    if (userProfile) {
+    if (undoProfile) {
+      return undoProfile;
+    } else if (userProfile) {
       return userProfile;
     } else if (profileID) {
       const twoXMemePendingMatchs =
@@ -116,7 +114,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return matchList[0];
     }
     return null;
-  }, [matchList, userProfile, profileID, queryClient]);
+  }, [undoProfile, matchList, userProfile, profileID, queryClient]);
 
   const isOpenPurchaseScreen = useRef(false);
   const { mutateAsync: markPurchaseDropoff } = usePurchaseDropOffMutation({});
@@ -201,18 +199,44 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     };
   }, [totalBackgroundTime]);
 
+  const showToast = ({ title }: { title: string }) => {
+    Toast.show({
+      topOffset: top * 2,
+      type: 'infoToast',
+      props: {
+        text1: title,
+        bgColor: colors.common.black,
+        text1Color: colors.common.white,
+        text1Style: {
+          fontSize: 10,
+        },
+      },
+    });
+  };
+
+  const undoFrom = route.params.undoFrom ?? 'meme-swipe';
+  const updateUndoProfile = useCallback(() => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.UndoSnoozeProfiles(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        const isShortcut = userProfile !== undefined || undoFrom === 'shortcut';
+        if (isShortcut) {
+          return { ...oldData, shortcut: undefined };
+        } else {
+          return { ...oldData, pendingMatch: undefined };
+        }
+      }
+    );
+  }, [queryClient, undoFrom, userProfile]);
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
-      const complimentsLeft = data.itemsAvailable.compliment;
+      const complimentsLeft = data?.itemsAvailable?.compliment ?? 0;
+      const undoLeft = data?.itemsAvailable?.undoSnooze ?? 0;
       updateFreeComplimentState();
       setTimeout(() => {
-        Toast.show({
-          topOffset: top * 2,
-          type: 'infoToast',
-          props: {
-            text1: `${complimentsLeft} Compliments left`,
-          },
-        });
+        showToast({ title: `${complimentsLeft} Compliments left` });
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           isOpenPurchaseScreen.current = true;
           navigation.navigate('Monetization', {
@@ -226,6 +250,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           });
         }
       }, 1500);
+      if (undoProfile) {
+        setTimeout(() => {
+          showToast({ title: `${undoLeft} Undo snooze left` });
+        }, 2500);
+      }
     },
   });
 
@@ -241,7 +270,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();
   const normalizedWordSimilarity = (str1: string, str2: string): number => {
     const normalize = (str: string) =>
@@ -381,7 +409,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     );
   }, [localMatch, povList.length, queryClient, route.params.section]);
 
-  const [invoiceTitle, setInvoiceTitle] = useState('');
   const commonMixPanelProperties = useMemo(() => {
     const profileData = localMatch?.otherUserProfile;
     if (!profileData) return {};
@@ -401,6 +428,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
       from_shortcut: userProfile !== undefined,
+      //
       has_compliment_balance:
         (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
       has_supervibe_balance:
@@ -455,21 +483,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     ]
   );
 
-  const onPaymentSuccess = useCallback(
-    (
-      type: PurchasableGroupTypes | '',
-      label: string,
-      didBuyAnything?: boolean
-    ) => {
-      if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-        setIsInvoiceModalVisible(true);
-      }
-    },
-    []
-  );
-
   const onPressSwipeMemes = () => {
     primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
     primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
@@ -510,7 +523,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           params: {
             groupType: 'COMPLIMENT',
             isSwipeable: false,
-            onSuccess: onPaymentSuccess,
             source: sourceName,
             forAiCompliment:
               localMatch?.otherUserProfile?.gender === 'Female' &&
@@ -563,7 +575,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       localMatch?.otherUserProfile.userId,
       logComplementEvents,
       navigation,
-      onPaymentSuccess,
       queryClient,
       sourceName,
       userDetails?.gender,
@@ -594,7 +605,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         params: {
           groupType: 'COMPLIMENT',
           isSwipeable: false,
-          onSuccess: onPaymentSuccess,
           source: sourceName,
           forAiCompliment:
             localMatch?.otherUserProfile?.gender === 'Female' &&
@@ -712,8 +722,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       complimentBuyDropOffNudgeMeta: {
         nudgeShown: compData?.meta?.nudgeShown ?? false,
       },
-
-      screenType: userProfile !== undefined ? 'SHORTCUT' : 'PENDING_MATCH',
+      extendedFeature: undoProfile ? 1 : undefined,
+      screenType:
+        userProfile !== undefined || undoFrom === 'shortcut'
+          ? 'SHORTCUT'
+          : 'PENDING_MATCH',
       screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
@@ -735,6 +748,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       itsSchmooze: true,
     });
     complementSentRef.current = true;
+    updateUndoProfile();
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,
@@ -742,9 +756,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
   const onPressCompliment = useCallback(
     (message: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      if (undoProfile && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: undoFrom === 'shortcut' ? 'Shortcut screen' : 'Meme Card',
+          },
+        });
+        return;
+      }
       if (
         !localComplimentData ||
         !localComplimentData.currentCompliment.complimentData
@@ -756,7 +782,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         message: message.replaceAll('\n', ' '),
       });
     },
-    [localComplimentData, reactToMatch]
+    [
+      localComplimentData,
+      navigation,
+      reactToMatch,
+      totalUndosLeft,
+      undoFrom,
+      undoProfile,
+    ]
   );
 
   useEffect(() => {
@@ -812,6 +845,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           >
             <RenderedCompliment
               profileID={profileID}
+              undoProfile={undoProfile}
               userProfile={userProfile}
               initialParams={{
                 index,
@@ -866,13 +900,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           }
         />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
     </ScreenFrame>
   );
 };

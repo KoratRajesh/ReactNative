@@ -11,10 +11,19 @@ import {
   LockIcon,
   OutlinedText,
   PlusWithBgIcon,
+  UndoIcon,
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import {
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+  useEffect,
+  Suspense,
+  lazy,
+} from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -30,13 +39,10 @@ import {
   RefreshControl,
 } from 'react-native';
 import { getAge, openNotificationSettings } from '@utils';
-import { PurchasableGroupTypes } from '@types';
 import {
   RocketPackageGuideModal,
   ShortcutProfileQuickAction,
-  ShortcutPurchaseSuccess,
 } from './components';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import {
   useAuth,
   useBoostProfileMutation,
@@ -48,6 +54,7 @@ import {
   useShortcutBluredInfo,
   useShortcutConfigInfo,
   useShortcutNotifyMe,
+  useUndoProfileQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
@@ -69,8 +76,8 @@ import {
   ProfileBoostActivationScreen,
 } from '../../../ProfileBoost';
 import { BoostProfileInfoCard } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { TooltipUndoTips } from '../SchmoozedYouMatches/SchmoozedYouScreen';
 
 const height = 20;
 const gradientColors = [
@@ -80,6 +87,12 @@ const gradientColors = [
   'rgba(5, 5, 5, 0.90)',
   'rgba(5, 5, 5, 1)',
 ] as const;
+
+const UndoYourSnoozeModal = lazy(() =>
+  import('../../../MatchRec/components').then((module) => ({
+    default: module.UndoYourSnoozeModal,
+  }))
+);
 
 const ShortcutScreen = ({ route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -126,11 +139,13 @@ const ShortcutScreen = ({ route }: Props) => {
     [eligiblePlans]
   );
 
-  const showListState = useMemo(
+  const showListState = useMemo<boolean>(
     () =>
-      isShortcutMinPostsInteracted &&
-      showShortcutIntro &&
-      (isShortcutMatchAvailable || totalProfiles > 0),
+      !!(
+        isShortcutMinPostsInteracted &&
+        showShortcutIntro &&
+        (isShortcutMatchAvailable || totalProfiles > 0)
+      ),
     [
       isShortcutMinPostsInteracted,
       isShortcutMatchAvailable,
@@ -199,17 +214,11 @@ const ShortcutScreen = ({ route }: Props) => {
     }
   };
 
-  //boost payment success
-  const [
-    isPaymentSuccessInfoModalVisible,
-    setIsPaymentSuccessInfoModalVisible,
-  ] = useState(false);
-  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
-
   useEffect(() => {
     if (route.params?.paymentSuccessGroupType) {
-      setGroupType(route.params?.paymentSuccessGroupType);
-      setIsPaymentSuccessInfoModalVisible(true);
+      if (route.params?.paymentSuccessGroupType === 'CMB__SCP_BSP') {
+        setIsRocketPackageGuideModalVisible(true);
+      }
     }
   }, [route.params?.paymentSuccessGroupType]);
 
@@ -242,13 +251,6 @@ const ShortcutScreen = ({ route }: Props) => {
 
   const onTapCloseRocketPackageGuide = () => {
     setIsRocketPackageGuideModalVisible(false);
-  };
-
-  const onTapClosePaymentSuccessInfoModal = () => {
-    setIsPaymentSuccessInfoModalVisible(false);
-    if (groupType === 'CMB__SCP_BSP') {
-      setIsRocketPackageGuideModalVisible(true);
-    }
   };
 
   useEffect(() => {
@@ -310,17 +312,6 @@ const ShortcutScreen = ({ route }: Props) => {
           <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
         ) : null}
       </Show>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessInfoModalVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={groupType}
-          onClose={onTapClosePaymentSuccessInfoModal}
-        />
-      </Modal>
       <Modal
         statusBarTranslucent
         transparent
@@ -581,9 +572,6 @@ const ShortcutProfilesScreen = ({
 }) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
 
   const { data: availableItems } = useFetchAvailableItems();
@@ -643,7 +631,9 @@ const ShortcutProfilesScreen = ({
             source={require('@images/shortcut/shortcut-heading-icon.webp')}
             style={styles.listHeaderIcon}
           />
-          <StyledText variant="h4">Your shortcut profiles</StyledText>
+          <StyledText variant="h4">{`${totalProfiles} shortcut profile${
+            totalProfiles > 1 ? 's' : ''
+          } left`}</StyledText>
         </View>
       </>
     );
@@ -706,22 +696,9 @@ const ShortcutProfilesScreen = ({
       params: {
         groupType: 'SHORTCUT_PROFILE',
         isSwipeable: false,
-        onSuccess: onPaymentSuccess,
         source: 'Shortcut screen',
       },
     });
-  };
-
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    ifDidBuySomething: boolean
-  ) => {
-    if (ifDidBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
   };
 
   const onPressProfile = ({
@@ -1077,6 +1054,58 @@ const ShortcutProfilesScreen = ({
     </Pressable>
   );
 
+  const onDismissUndoInfo = useCallback(() => {
+    setIsUndoInfoModalVisible(false);
+  }, []);
+  const [isUndoInfoModalVisible, setIsUndoInfoModalVisible] = useState(false);
+  const undoInfo = useUndoProfileQuery({});
+  const undoProfile = undoInfo?.shortcut;
+  const undoVariant = undoInfo?.userVariant;
+  const totalUndosLeft = availableItems?.itemsAvailable.undoSnooze ?? 0;
+
+  const onPressUndoSnooze = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShortcutScreen,
+      eventName: 'Undo Button Clicked',
+      properties: {
+        undo_balance: totalUndosLeft,
+        undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        undo_ab_exp_variant: undoVariant,
+      },
+    });
+    if (undoProfile) {
+      if (undoVariant === 'B' && totalUndosLeft < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'UNDO_SNOOZE',
+            isSwipeable: false,
+            source: 'Shortcut screen',
+          },
+        });
+        return;
+      }
+      const isSchmooze = undoProfile?.matchDetails.otherUserStatus ?? false;
+      if (isSchmooze) {
+        navigation.navigate('ReactToMatch', {
+          from: 'undo_snooze',
+          item: undoProfile,
+          indexOfMatch: 0,
+        });
+      } else {
+        navigation.navigate('MatchSuggestion', {
+          type: 'pending',
+          parent: 'meme-swipe',
+          undoFrom: 'shortcut',
+          undoProfile: undoProfile,
+          animation: 'slide_from_left',
+        });
+      }
+    } else {
+      setIsUndoInfoModalVisible(true);
+    }
+  };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -1090,16 +1119,16 @@ const ShortcutProfilesScreen = ({
             >
               <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
             </View>
-            <Show when={totalProfiles > 0}>
-              <View style={styles.profileLeftChip}>
-                <StyledText
-                  style={styles.profileLeftText}
-                  variant="c1-m"
-                >{`${totalProfiles} profile${
-                  totalProfiles > 1 ? 's' : ''
-                } left`}</StyledText>
-              </View>
-            </Show>
+            <Pressable onPress={onPressUndoSnooze}>
+              <UndoIcon
+                size={20}
+                color={
+                  undoProfile
+                    ? colors.primary.yaleBlue
+                    : colors.typography.blueDisabled
+                }
+              />
+            </Pressable>
           </View>
         </Show>
         <Show
@@ -1193,24 +1222,19 @@ const ShortcutProfilesScreen = ({
           />
         </Show>
       </View>
+      <TooltipUndoTips
+        isAvailable={!!undoProfile}
+        wrapperStyle={{ right: 8 }}
+      />
       <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={isInvoiceModalVisible}
+        visible={isUndoInfoModalVisible}
       >
-        {type === 'SHORTCUT_PROFILE' ? (
-          <ShortcutPurchaseSuccess
-            label={invoiceTitle}
-            onDismiss={() => setIsInvoiceModalVisible(false)}
-          />
-        ) : (
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        )}
+        <Suspense fallback={<View />}>
+          <UndoYourSnoozeModal onClose={onDismissUndoInfo} />
+        </Suspense>
       </Modal>
     </ScreenFrame>
   );

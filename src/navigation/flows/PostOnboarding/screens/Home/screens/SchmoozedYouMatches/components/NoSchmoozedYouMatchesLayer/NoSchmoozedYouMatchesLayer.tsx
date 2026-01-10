@@ -1,13 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  LayoutChangeEvent,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   EditIcon,
   PremiumIcon,
@@ -16,6 +6,23 @@ import {
   StyledText,
   VerifyIcon,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useIsMemeExhausted,
+  useShortcutConfigInfo,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   SYCommonEmptyProps,
   SYEditProfileNudgeProps,
@@ -24,24 +31,15 @@ import {
   SYVerifyProfileNudgeProps,
   SyEmptySectionEnum,
 } from './types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useFetchAvailableItems,
-  useIsMemeExhausted,
-  useShortcutConfigInfo,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import FastImage from '@d11/react-native-fast-image';
+import { useToPokeProfiles } from '@hooks/poke';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { PurchasableGroupTypes } from '@types';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { ToPoke } from '../PokeSection';
-import { colors } from '@foundation';
+import SYEmptyBoostCard from '../SYEmptyBoostCard';
 import styles from './styles';
-import { useToPokeProfiles } from '@hooks/poke';
 
 const disablePressStates = new Set([
   'UNDER_REVIEW',
@@ -90,22 +88,6 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
-
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    ifDidBuySomething: boolean
-  ) => {
-    if (ifDidBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
-  };
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const isFocused = useIsFocused();
@@ -214,6 +196,16 @@ const NoSchmoozedYouMatchesLayer = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
+  const onPressBoost = () => {
+    logActionEvent('Boost profile v2 Card');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        openBoostProfile: true,
+      },
+    });
+  };
+
   const logActionEvent = (
     eventName: string,
     properties?: Record<string, unknown>
@@ -244,7 +236,6 @@ const NoSchmoozedYouMatchesLayer = () => {
         params: {
           groupType: 'ALL',
           isSwipeable: true,
-          onSuccess: onPaymentSuccess,
           source: 'Empty Schmoozed You Tab',
         },
       });
@@ -259,7 +250,6 @@ const NoSchmoozedYouMatchesLayer = () => {
       params: {
         groupType: 'SHORTCUT_PROFILE',
         isSwipeable: true,
-        onSuccess: onPaymentSuccess,
         source: 'Empty Schmoozed You Tab',
       },
     });
@@ -355,24 +345,18 @@ const NoSchmoozedYouMatchesLayer = () => {
             <Animated.View
               style={[
                 styles.cardWrapper,
-                pokeProfilesAvailable &&
-                animatedBottomSheetWrapperHeight &&
-                fallbackViewWrapperHeight
-                  ? {
-                      maxHeight:
-                        fallbackViewWrapperHeight -
-                        animatedBottomSheetWrapperHeight,
-                      alignSelf: 'center',
-                    }
-                  : {},
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
               ]}
             >
-              <FallbackEmptyState
-                isConditionsChecked={isConditionsChecked.current}
-                isFemale={isFemale}
-                pokeProfilesAvailable={pokeProfilesAvailable}
-                onPressSwipeMemes={onPressSwipeMemes}
-              />
+              <NoProfileYetHeader />
+              <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (
               <Animated.View
@@ -403,7 +387,8 @@ const NoSchmoozedYouMatchesLayer = () => {
       >
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
-          <Animated.View style={styles.cardWrapper}>
+          <SYEmptyBoostCard onPressBoost={onPressBoost} />
+          {/* <Animated.View style={styles.cardWrapper}>
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
@@ -440,16 +425,16 @@ const NoSchmoozedYouMatchesLayer = () => {
                 ))}
               </View>
             )}
-          </Animated.View>
+          </Animated.View> */}
         </View>
       </Show>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+      {/* <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal
           title={invoiceTitle}
           type={type}
           onClose={() => setIsInvoiceModalVisible(false)}
         />
-      </Modal>
+      </Modal> */}
     </>
   );
 };

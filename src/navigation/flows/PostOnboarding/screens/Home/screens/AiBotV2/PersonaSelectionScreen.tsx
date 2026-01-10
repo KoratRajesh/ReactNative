@@ -7,17 +7,7 @@ import {
   PrimaryButton,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   Animated,
   Dimensions,
@@ -30,31 +20,44 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import { CAROUSEL_HEIGHT, styles } from './styles';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
 import { Path, Svg } from 'react-native-svg';
-
-import { Persona } from '@api/v1/ai-bot/types';
-import FastImage from '@d11/react-native-fast-image';
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
-import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
-import useDeeplinkDataQuery, {
-  DeeplinkQueryData,
-} from '@hooks/useDeeplinkData';
-import { useQueryClient } from '@providers';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import firestore from '@react-native-firebase/firestore';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { primitiveStorage } from '@storage';
-import { QueryKeyGenerator } from '@utils';
-import { BlurView } from 'expo-blur';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import LanguageSelectionModal from './components/LanguageSelectionModal';
 import {
   RECENTLY_CALLED_KEY,
   SELECTED_LANDUAGE_AI_COMPANION_KEY,
 } from './constants';
-import { CAROUSEL_HEIGHT, styles } from './styles';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { colors, dimensions } from '@foundation';
+import useDeeplinkDataQuery, {
+  DeeplinkQueryData,
+} from '@hooks/useDeeplinkData';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+
 import { AIBotV2StackParamList } from './types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BlurView } from 'expo-blur';
+import FastImage from '@d11/react-native-fast-image';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Persona } from '@api/v1/ai-bot/types';
+import { QueryKeyGenerator } from '@utils';
+import firestore from '@react-native-firebase/firestore';
+import { primitiveStorage } from '@storage';
+import useAIBotV2Personas from '@hooks/ai-bot/useAIBotV2Personas';
+import { useQueryClient } from '@providers';
 
 // Type definition for AI Companion chatroom
 interface AICompanionChatroom {
@@ -89,6 +92,7 @@ const PersonaSelectionScreen = () => {
   const { data: userData } = useUserDetailsQuery();
   const { data: personaScreenData = [], isLoading: isLoadingPersonas } =
     useAIBotV2Personas({});
+  const { data: initData } = useFetchInitData();
   const navigation =
     useNavigation<NativeStackNavigationProp<AIBotV2StackParamList>>();
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
@@ -100,11 +104,6 @@ const PersonaSelectionScreen = () => {
   const { data: availableItems } = useFetchAvailableItems({});
   const availableCallDuration =
     availableItems?.itemsAvailable?.aiCallSecond ?? 0;
-  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
-    null
-  );
-  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] =
-    useState<boolean>(false);
   const selectedLanguageRef = useRef<string>('');
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
@@ -483,7 +482,7 @@ const PersonaSelectionScreen = () => {
         cta_type: 'call',
       },
     });
-    if (availableCallDuration <= 0) {
+    if (availableCallDuration <= 0 && initData?.aiCallStatus === 'PAID') {
       navigation.navigate('Monetization', {
         screen: 'AICallTemplateScreen',
         params: {
@@ -495,8 +494,7 @@ const PersonaSelectionScreen = () => {
             didBuyAnything?: boolean
           ) => {
             if (didBuyAnything) {
-              setPaymentSuccessLabel(label);
-              setIsPaymentSuccessVisible(true);
+              handleCalling();
             }
           },
           source: 'AI Bot Chat Screen',
@@ -517,6 +515,7 @@ const PersonaSelectionScreen = () => {
     });
   }, [
     availableCallDuration,
+    initData?.aiCallStatus,
     navigation,
     personaScreenData,
     selectedAgentIndex,
@@ -696,34 +695,6 @@ const PersonaSelectionScreen = () => {
           </View>
         </View>
       </View>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={'AI_CALL_SECOND'}
-          message={`Have a great conversation with your favourite AI companion.`}
-          title={
-            paymentSuccessLabel ||
-            (() => {
-              const minutes = Math.floor(availableCallDuration / 60);
-              const seconds = availableCallDuration % 60;
-              const formattedTime = `${String(minutes).padStart(
-                2,
-                '0'
-              )}:${String(seconds).padStart(2, '0')}`;
-              const minText = minutes > 1 ? 'mins' : 'min';
-              return `You recharged for ${formattedTime} ${minText}`;
-            })()
-          }
-          onClose={() => {
-            setIsPaymentSuccessVisible(false);
-            handleCalling();
-          }}
-        />
-      </Modal>
       <Modal transparent visible={isLanguageSelectionModalVisible}>
         <LanguageSelectionModal
           onSelectLanguage={(language) => {

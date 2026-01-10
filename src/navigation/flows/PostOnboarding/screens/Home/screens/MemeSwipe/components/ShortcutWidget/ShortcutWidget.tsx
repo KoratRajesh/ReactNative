@@ -47,24 +47,28 @@ const ShortcutWidget = ({
     <Pressable
       style={{
         paddingHorizontal: 12,
+        paddingRight: 8,
         paddingVertical: 8,
         backgroundColor: colors.common.white,
-        borderRadius: 16,
+        borderRadius: 12,
         flexDirection: 'row',
         gap: 12,
         alignItems: 'center',
-        marginBottom: 8,
       }}
       onPress={() => {
         onPressShortcutWidget();
       }}
     >
-      <View style={{ gap: 4, flexDirection: 'column', flexShrink: 1 }}>
+      <View
+        style={{
+          gap: 4,
+          flex: 1,
+          flexShrink: 1,
+        }}
+      >
         <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.divider.dividerDark,
-          }}
+          style={{ letterSpacing: 1, color: colors.divider.dividerDark }}
+          variant="c1-m"
         >
           {'⏩ SHORTCUT'}
         </StyledText>
@@ -72,15 +76,15 @@ const ShortcutWidget = ({
           style={{ flexShrink: 1, color: colors.primary.blueShadesBlue_1 }}
           variant="b2-m"
         >
-          Skip the meme swiping, directly see profiles with Shortcut
+          Skip memes. See profiles directly with Shortcut
         </StyledText>
       </View>
       <FastImage
         resizeMode="contain"
         source={require('@images/shortcut/shortcut-widget.webp')}
         style={{
-          height: 60,
-          width: 80,
+          height: 54,
+          width: 48,
         }}
       />
     </Pressable>
