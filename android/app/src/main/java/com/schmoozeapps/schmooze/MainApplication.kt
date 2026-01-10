@@ -49,20 +49,25 @@ class MainApplication : Application(), ReactApplication {
         LiveKitReactNative.setup(this)
         super.onCreate()
 //        Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE) //this is deplricated
-        Embrace.getInstance().start(this)
-        WebengageBridge.getInstance();        // Add This
-        // ... Webengage Initialization
-        val webEngageConfig = WebEngageConfig.Builder()
-            .setWebEngageKey("in~~99199205")
-            .setPushSmallIcon(R.drawable.notification_icon)
-            .setDebugMode(false) // only in development mode
-            .build()
-        registerActivityLifecycleCallbacks(
-            WebEngageActivityLifeCycleCallbacks(
-                this,
-                webEngageConfig
+        try{
+            Embrace.getInstance().start(this)
+            WebengageBridge.getInstance();        // Add This
+            // ... Webengage Initialization
+            val webEngageConfig = WebEngageConfig.Builder()
+                .setWebEngageKey("in~~99199205")
+                .setPushSmallIcon(R.drawable.notification_icon)
+                .setDebugMode(false) // only in development mode
+                .build()
+            registerActivityLifecycleCallbacks(
+                WebEngageActivityLifeCycleCallbacks(
+                    this,
+                    webEngageConfig
+                )
             )
-        )
+        } catch (e: Exception) {
+            // Log error but don't crash the app
+            android.util.Log.e("MainApplication", "Failed to initialize Embrace", e)
+        }
         SoLoader.init(this, OpenSourceMergedSoMapping)
         if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
             // Load the native entry point for the new architecture
