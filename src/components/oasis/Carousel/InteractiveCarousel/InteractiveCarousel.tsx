@@ -342,16 +342,23 @@ const AddPhotosNudge = React.memo(
           colors={['#071C2C', '#050505']}
           style={StyleSheet.absoluteFillObject}
         />
-        <View style={styles.avatarRow}>{userPhotos}</View>
-        <StyledText style={{ color: colors.common.white, textAlign: 'center' }}>
+        <Pressable style={styles.avatarRow} onPress={onPressAddPhotosQuickly}>
+          {userPhotos}
+        </Pressable>
+        <StyledText
+          style={{ color: colors.common.white, textAlign: 'center' }}
+          variant={hasPhotos ? 'b1-m' : 'b-ultra'}
+        >
           {hasPhotos
             ? `${name} likes profiles with more photos`
             : `Add your photo so ${name} can see you`}
         </StyledText>
         <PrimaryButton
-          icon={<BotIcon color={colors.common.white} size={16} />}
           label={hasPhotos ? 'Add photos quickly' : 'Add photos'}
           size="lg"
+          icon={
+            hasPhotos ? <BotIcon color={colors.common.white} size={16} /> : null
+          }
           onPress={onPressAddPhotosQuickly}
         />
       </View>

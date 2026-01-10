@@ -56,7 +56,7 @@ const EditProfileHiddenIntervention = ({
           bottom: 40,
           width: '100%',
           alignItems: 'center',
-          gap: dimensions[4],
+          gap: dimensions[2],
           alignContent: 'center',
         }}
       >
@@ -76,16 +76,19 @@ const EditProfileHiddenIntervention = ({
           <StyledText
             style={{ color: colors.common.white }}
             variant="b2-m"
-          >{`${userData?.profileCompletionPercentage}%`}</StyledText>
+          >{`${userData?.profileCompletionPercentage}% completed`}</StyledText>
         </View>
         <StyledText variant="h3">Your profile is hidden!</StyledText>
-        <StyledText style={{ textAlign: 'center' }} variant="b1-m">
+        <StyledText
+          style={{ textAlign: 'center', color: colors.typography.onyx }}
+          variant="b1-m"
+        >
           Without adding a photo, no one can see your profile
         </StyledText>
-        <View style={{ width: '100%' }}>
+        <View style={{ width: '100%', marginTop: 16 }}>
           <BaseButton
             icon={<EditIcon color={colors.common.white} />}
-            label="Complete profile"
+            label="Fill your profile"
             size="lg"
             onPress={onPressButton}
           />
@@ -99,9 +102,10 @@ const styles = StyleSheet.create({
   chipWrapper: {
     alignSelf: 'center',
     backgroundColor: colors.semantics.cinnamonRed,
-    borderColor: colors.greenShades.gShadesGreen_9,
+    borderColor: colors.common.white,
     borderRadius: 20,
     borderWidth: 1,
+
     paddingHorizontal: 6,
     paddingVertical: 2,
     position: 'absolute',
@@ -118,6 +122,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     height: 80,
+    marginBottom: dimensions[5],
   },
   outerWrapper: {
     ...StyleSheet.absoluteFillObject,

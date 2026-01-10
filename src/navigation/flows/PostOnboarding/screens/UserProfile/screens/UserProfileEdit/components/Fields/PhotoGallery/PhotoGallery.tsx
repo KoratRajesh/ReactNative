@@ -89,7 +89,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     useState(false);
 
   const { data: userMedia = [] } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
+    select: (data) =>
+      data.userMedia.filter(
+        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+      ),
     notifyOnChangeProps: ['data'],
   });
 
@@ -141,7 +144,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   //   return photoData.selectedPhotos;
   // }, [photoData]);
   const selectedPhotos = photoData?.selectedPhotos || new Map();
-
+  console.log('selectedPhotos', selectedPhotos);
   const postUpdateTask = useCallback(
     async (res) => {
       const humanFaceReviewState = res.data.human_face_review_state;
@@ -857,7 +860,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       </View>
       <BottomSheet ref={optionsBottomSheetRef}>
         <UploadingOptionsModal
-          showAiPhotoOption={aiProfileAssistantAvailable}
+          showAiPhotoOption={
+            aiProfileAssistantAvailable && userMedia.length > 0 ? true : false
+          }
           onAiPhotoPress={() => onAiPhotoPress('bs')}
           onCameraPress={cameraPress}
           onGalleryPress={galleryPress}

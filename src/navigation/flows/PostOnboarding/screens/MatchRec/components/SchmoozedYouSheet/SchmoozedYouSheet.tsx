@@ -1,9 +1,3 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  Animated as RnAnimated,
-  View,
-} from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, {
   runOnJS,
@@ -20,6 +14,7 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { Pressable, Animated as RnAnimated, View } from 'react-native';
 import { colors, dimensions, gradients } from '@foundation';
 import { useEffect, useMemo, useRef } from 'react';
 import {
@@ -45,6 +40,7 @@ const SchmoozedYouSheet = ({
   showClose,
   onClose,
   forShortcut,
+  openEditProfile,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const opacity = useRef(new RnAnimated.Value(0));
@@ -134,7 +130,7 @@ const SchmoozedYouSheet = ({
                 style={{ flex: 1 }}
               />
             </View>
-            <Show when={showClose}>
+            <Show when={showClose || !hasPhoto}>
               <Pressable
                 hitSlop={styles.hitSlop}
                 style={styles.closeButton}
@@ -165,8 +161,47 @@ const SchmoozedYouSheet = ({
           </Show>
         </View>
         <Show
-          fallback={<ActivityIndicator animating size={'large'} />}
-          when={!!photoUrl}
+          when={!!photoUrl && hasPhoto}
+          fallback={
+            <View
+              style={{
+                alignContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <StyledText
+                style={[styles.infoText, { marginTop: 40 }]}
+                variant="b-ultra"
+              >
+                {metaText ??
+                  `You ${
+                    action === 'poke'
+                      ? 'poked'
+                      : action === 'compliment'
+                      ? 'complimented'
+                      : action === 'superlike'
+                      ? 'supervibed'
+                      : 'Schmoozed'
+                  } with ${name}`}
+              </StyledText>
+              <FastImage
+                source={{ uri: photoUrl }}
+                style={[styles.image, { marginTop: 24 }]}
+              />
+              <RnAnimated.Image
+                style={[styles.badge, { opacity: opacity.current }]}
+                source={
+                  action === 'superlike'
+                    ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                    : action === 'compliment'
+                    ? require('@images/match-recommendation-screen/green-complimented.webp')
+                    : action == 'poke'
+                    ? require('@images/match-recommendation-screen/pokedBadge.webp')
+                    : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                }
+              />
+            </View>
+          }
         >
           <View style={styles.body}>
             <AnimatedRings colorScheme="green">
@@ -207,7 +242,7 @@ const SchmoozedYouSheet = ({
                 <MatchRecCompleteProfileCard
                   matchName={name}
                   matchUserAction={action}
-                  onPressFillProfile={() => {}}
+                  onPressFillProfile={openEditProfile}
                 />
               )
             }

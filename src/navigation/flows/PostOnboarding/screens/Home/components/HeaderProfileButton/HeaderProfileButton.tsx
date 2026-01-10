@@ -62,7 +62,10 @@ const HeaderProfileButton = ({ onPress }: Props) => {
             !hasPhoto ? { backgroundColor: colors.semantics.cinnamonRed } : {},
           ]}
         >
-          <StyledText variant="c1-m">
+          <StyledText
+            style={!hasPhoto ? { color: colors.common.white } : null}
+            variant="c1-m"
+          >
             {data?.profileCompletionPercentage}%
           </StyledText>
         </Animated.View>

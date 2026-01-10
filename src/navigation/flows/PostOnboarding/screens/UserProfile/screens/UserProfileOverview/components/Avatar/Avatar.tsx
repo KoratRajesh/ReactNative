@@ -111,14 +111,29 @@ const ProfileProgressRing = ({
 };
 
 const ProfilePercentCompleteTag = () => {
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-  const percentCompleteLabel = `${percentComplete}% completed`;
+  const { data } = useUserDetailsQuery({});
+  const percentCompleteLabel = `${
+    data?.profileCompletionPercentage ?? 0
+  }% completed`;
 
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   return (
-    <View style={styles.tagWrapper}>
-      <StyledText style={styles.completedText} variant="b2-m">
+    <View
+      style={[
+        styles.tagWrapper,
+        !hasPhoto ? { backgroundColor: colors.semantics.cinnamonRed } : {},
+      ]}
+    >
+      <StyledText
+        variant="b2-m"
+        style={[
+          styles.completedText,
+          !hasPhoto ? { color: colors.common.white } : {},
+        ]}
+      >
         {percentCompleteLabel}
       </StyledText>
     </View>

@@ -1,5 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+
 import { Field } from './types';
+
 export const fields = {
   Hometown: 'Hometown',
   Languages: 'Languages',
@@ -9,30 +11,32 @@ export const fields = {
   'Religious Beliefs': 'Religious Beliefs',
   'Dating Intention': 'Dating Intention',
 };
-const editTile = (field: Field, hasData: boolean) => {
+const editTile = (field: Field, hasData: boolean, flowName: string) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Edit ${field} Button`,
-    properties: { hasData },
+    properties: { hasData, onboarding_mode: flowName },
   });
 };
-const saveButton = (field: Field, option: string) => {
+const saveButton = (field: Field, option: string, flowName: string) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Save ${field} Button`,
-    properties: { option_selected: option },
+    properties: { option_selected: option, onboarding_mode: flowName },
   });
 };
-const deleteButton = (field: Field) => {
+const deleteButton = (field: Field, flowName: string) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Delete ${field} Button`,
+    properties: { onboarding_mode: flowName },
   });
 };
-const updateButton = (field: Field) => {
+const updateButton = (field: Field, flowName: string) => {
   AnalyticsManager.logEvent({
     eventType: EventEnum.EditProfile,
     eventName: `Update ${field} Button`,
+    properties: { onboarding_mode: flowName },
   });
 };
 export {

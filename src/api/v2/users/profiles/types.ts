@@ -10,10 +10,10 @@ import type {
   UserProfile,
 } from '@types';
 
-import { FlowName } from '@api/v1/auth/types';
-import { SeedData } from '@api/v3/tags/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { FlowName } from '@api/v1/auth/types';
 import { SaveMatchCityPayloadRaw } from '../search/types';
+import { SeedData } from '@api/v3/tags/types';
 
 export type VerificationState =
   | 'NA'
@@ -24,7 +24,8 @@ export type VerificationState =
   | 'REJECTED__POSE_NOT_MATCH'
   | 'VERIFIED'
   | 'REJECTED'
-  | 'OLD_PROFILE_PHOTO_REINSTATED';
+  | 'OLD_PROFILE_PHOTO_REINSTATED'
+  | 'PLACEHOLDER';
 
 interface BasePayload {
   authToken: string;

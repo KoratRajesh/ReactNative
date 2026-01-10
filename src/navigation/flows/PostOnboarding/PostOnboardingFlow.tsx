@@ -553,6 +553,8 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
+  const [showMissingPhotoBlocker, setShowMissingPhotoBlocker] = useState(false);
+
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
@@ -560,13 +562,11 @@ const PostOnboardingFlow = () => {
   const [showHiddenProfileBlocker, setShowHiddenProfileBlocker] =
     useState(false);
 
-  console.log('showHiddenProfileBlocker', showHiddenProfileBlocker);
-
   const hasUploadedPhoto = useMemo(() => {
     return (
       (user?.userMedia?.filter(
         (media) => media?.humanFaceReviewState !== 'PLACEHOLDER'
-      )?.length ?? 0) == 0
+      )?.length ?? 0) > 0
     );
   }, [user?.userMedia]);
 
@@ -1974,8 +1974,6 @@ const PostOnboardingFlow = () => {
     console.log('hasUploadedPhoto', hasUploadedPhoto);
     if (hasUploadedPhoto) {
       setShowHiddenProfileBlocker(false);
-    } else if (config && config.matchRecCount && config.matchRecCount >= 2) {
-      setShowHiddenProfileBlocker(true);
     }
   }, [
     user?.verificationState,
@@ -1991,6 +1989,9 @@ const PostOnboardingFlow = () => {
     if (currentIntervention) handleNextIntervention(currentIntervention);
   }, [currentIntervention, handleNextIntervention]);
   useEffect(() => {
+    if (showMissingPhotoBlocker) {
+      setShowHiddenProfileBlocker(true);
+    }
     if (showForceVerifyModal || isBlockerModalVisible) {
       client.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
@@ -2006,7 +2007,12 @@ const PostOnboardingFlow = () => {
         }
       );
     }
-  }, [showForceVerifyModal, isBlockerModalVisible, client]);
+  }, [
+    showForceVerifyModal,
+    isBlockerModalVisible,
+    client,
+    showMissingPhotoBlocker,
+  ]);
 
   const muteVideoPlay = useCallback(() => {
     client.setQueryData(
@@ -2061,11 +2067,20 @@ const PostOnboardingFlow = () => {
           'ProfileVerification',
           'MediaPicker',
           'CameraCapture',
+          'AiPhotoPickerInstructions',
+          'ScanPhotos',
+          'FullGalleryAccess',
+          'AIPlansScreen',
         ].includes(currentRoute.name)
       ) {
         setShowHiddenProfileBlocker(false);
         setShowForceVerifyModal(false);
         setIsBlockerModalVisible(false);
+        return;
+      }
+
+      if (currentRoute.name === 'MatchSuggestion') {
+        setShowHiddenProfileBlocker(false);
         return;
       }
 
@@ -2091,7 +2106,7 @@ const PostOnboardingFlow = () => {
         }
         return;
       }
-      if (!hasUploadedPhoto) {
+      if (showMissingPhotoBlocker) {
         setShowHiddenProfileBlocker(true);
         return;
       }
@@ -2099,10 +2114,10 @@ const PostOnboardingFlow = () => {
       setIsBlockerModalVisible(false);
     },
     [
-      hasUploadedPhoto,
       isBlockerModalVisible,
       muteVideoPlay,
       showForceVerifyModal,
+      showMissingPhotoBlocker,
     ]
   );
 
@@ -2176,7 +2191,7 @@ const PostOnboardingFlow = () => {
         const keyName = camalize(keyVal);
 
         if (keyVal === 'show_missing_photo_blocker') {
-          setShowHiddenProfileBlocker(dataValue);
+          setShowMissingPhotoBlocker(dataValue);
         } else if (keyVal === 'communities_joined') {
           client.setQueryData(QueryKeyGenerator.JoinedCommunities(), () => {
             return {
@@ -4227,7 +4242,7 @@ const PostOnboardingFlow = () => {
           statusBarTranslucent
           transparent
           animationType="fade"
-          visible={false}
+          visible={showHiddenProfileBlocker}
         >
           <HiddenProfileBlocker />
         </Modal>

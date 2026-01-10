@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, StyleSheet, View } from 'react-native';
 import { BaseButton, EditIcon, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -6,14 +7,13 @@ import {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
+import { useEffect, useRef } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { ProfileProgressRing } from '../../UserProfile/screens/UserProfileOverview/components/Avatar';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import { useQueryClient } from '@providers';
-
-const CUSTOM_RED_COLOR = '#FF7C6C';
 
 const MatchRecCompleteProfileCard = ({
   matchName,
@@ -25,9 +25,21 @@ const MatchRecCompleteProfileCard = ({
 }) => {
   const queryClient = useQueryClient();
 
+  const shownRef = useRef(false);
+
   const userData = queryClient.getQueryData<UserProfile>(
     QueryKeyGenerator.SelfUser()
   );
+
+  useEffect(() => {
+    if (!shownRef.current) {
+      shownRef.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Fill your profile nudge Appeared',
+      });
+    }
+  }, []);
 
   const collapseProgress = useSharedValue(0);
 
@@ -48,7 +60,7 @@ const MatchRecCompleteProfileCard = ({
   return (
     <View
       style={{
-        backgroundColor: colors.greenShades.gShadesGreen_9,
+        backgroundColor: colors.greenShades.gShadesGreen_8,
         borderColor: colors.greenShades.greenDull2,
         borderWidth: 1.2,
         borderRadius: 20,
@@ -58,13 +70,8 @@ const MatchRecCompleteProfileCard = ({
     >
       <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
         <FastImage
+          source={require('@images/common/user-white-placeholder.webp')}
           style={styles.image}
-          source={{
-            uri:
-              (userData && userData.userMedia.length > 0
-                ? userData.userMedia[0].photoUrl
-                : '') ?? '',
-          }}
         />
         <ProfileProgressRing ringWidth={3.5} />
       </Animated.View>
@@ -80,7 +87,7 @@ const MatchRecCompleteProfileCard = ({
           textAlign: 'center',
         }}
       >
-        {`${matchName} can't see you if your profile is empty`}
+        {`${matchName} can't see you if your profile is empty!`}
       </StyledText>
       <BaseButton
         icon={<EditIcon color={colors.common.white} />}
@@ -94,7 +101,7 @@ const MatchRecCompleteProfileCard = ({
 const styles = StyleSheet.create({
   chipWrapper: {
     alignSelf: 'center',
-    backgroundColor: CUSTOM_RED_COLOR,
+    backgroundColor: colors.semantics.cinnamonRed,
     borderColor: colors.greenShades.gShadesGreen_9,
     borderRadius: 20,
     borderWidth: 1,

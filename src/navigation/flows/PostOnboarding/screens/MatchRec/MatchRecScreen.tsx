@@ -602,6 +602,23 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     navigation.dispatch(StackActions.pop(stepsToGoBack));
   }, [navigation, route.params.parent]);
 
+  const openEditProfile = useCallback(() => {
+    navigateBack();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Fill your profile nudge Clicked',
+      properties: {
+        onboarding_mode: userDetails?.flowName,
+      },
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: {
+        addPhoto: true,
+      },
+    });
+  }, [navigateBack, navigation, userDetails?.flowName]);
+
   const onBoostPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -2658,6 +2675,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             action={action}
             forShortcut={shortcutProfile !== undefined}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
+            openEditProfile={openEditProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined || !!pokeProfile}
             name={

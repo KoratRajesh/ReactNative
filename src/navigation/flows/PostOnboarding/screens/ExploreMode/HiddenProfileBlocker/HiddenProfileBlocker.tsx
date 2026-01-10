@@ -1,5 +1,7 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
+  ForwardIcon,
   PlusIcon,
   ScreenFrame,
   StyledText,
@@ -12,11 +14,22 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { useNavigation } from '@react-navigation/native';
+import { useUserDetailsQuery } from '@hooks';
 
 const HiddenProfileBlocker = () => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
 
+  const { data } = useUserDetailsQuery();
+
   const onPleaseCreateProfile = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.HiddenProfileBlocker,
+      eventName: 'Create profile button clicked',
+      properties: {
+        onboarding_mode: data?.flowName || '',
+      },
+    });
+
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: {
@@ -27,6 +40,13 @@ const HiddenProfileBlocker = () => {
     });
   };
   const onPressAddPhoto = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.HiddenProfileBlocker,
+      eventName: 'Add photo button clicked',
+      properties: {
+        onboarding_mode: data?.flowName || '',
+      },
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: {
@@ -39,6 +59,7 @@ const HiddenProfileBlocker = () => {
     <ScreenFrame>
       <View style={styles.wrapper}>
         <FastImage
+          resizeMode="contain"
           source={require('@images/user-profile-edit-screen/complete_profile_men.webp')}
           style={{
             position: 'absolute',
@@ -49,12 +70,13 @@ const HiddenProfileBlocker = () => {
           }}
         />
         <View style={styles.contentContainer}>
-          <StyledText style={{ textAlign: 'center' }}>
+          <StyledText style={{ textAlign: 'center' }} variant="h3">
             Add one photo to continue exploring
           </StyledText>
           <Pressable
             style={{
               alignSelf: 'center',
+              marginTop: 4,
             }}
             onPress={onPressAddPhoto}
           >
@@ -85,8 +107,26 @@ const HiddenProfileBlocker = () => {
               />
             </View>
           </Pressable>
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignContent: 'center',
+              justifyContent: 'center',
+            }}
+            onPress={onPressAddPhoto}
+          >
+            <StyledText
+              style={{
+                color: colors.primary.yaleBlue,
+              }}
+            >
+              Add a photo
+            </StyledText>
+            <ForwardIcon color={colors.primary.yaleBlue} size={12} />
+          </Pressable>
           <View style={styles.dividerContainer}>
-            <TextDivider text="OR" variant="blue" />
+            <TextDivider text="OR" variant="white" />
           </View>
 
           <StyledText
@@ -95,13 +135,19 @@ const HiddenProfileBlocker = () => {
               textAlign: 'center',
             }}
           >
-            Make your own profile
+            Set up profile in your way
           </StyledText>
-          <StyledText style={{ textAlign: 'center' }}>
-            Complete your Profile to make your profile visible to others
+          <StyledText
+            style={{
+              textAlign: 'center',
+              color: colors.typography.onyx,
+              marginBottom: 12,
+            }}
+          >
+            {`Don't miss out! Make your profile visible to others`}
           </StyledText>
           <BaseButton
-            label="Create now"
+            label="Set up now"
             onPress={() => {
               console.log('onPressCreateNow');
               onPleaseCreateProfile();
@@ -119,8 +165,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
     gap: 12,
-    paddingHorizontal: dimensions[4],
-    padding: 12,
+    padding: 16,
     width: '100%',
   },
   dividerContainer: {
