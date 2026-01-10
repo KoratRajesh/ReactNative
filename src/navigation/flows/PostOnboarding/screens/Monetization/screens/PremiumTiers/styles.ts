@@ -84,6 +84,19 @@ const styles = StyleSheet.create({
     padding: dimensions[1],
     textAlign: 'center',
   },
+  featureRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  featureRowIcon: {
+    aspectRatio: 1,
+    height: 20,
+  },
+  featureRowText: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
   headerIcon: {
     height: '100%',
     width: 128,
@@ -119,6 +132,14 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     transform: [{ rotate: '180deg' }],
   },
+  inheritanceRow: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white + convertBase100ToHex(12),
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[3],
+    padding: dimensions[3],
+  },
   offeringInfoView: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -137,6 +158,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingTop: dimensions[3],
     width: '100%',
+  },
+  paginationBWrap: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    marginTop: dimensions[3],
+    position: 'absolute',
+    top: 68,
+    zIndex: 3,
   },
   paginationWrap: {
     alignItems: 'center',

@@ -478,7 +478,7 @@ export type TemplateProductsDetails =
   CamelCasedPropertiesDeep<TemplateProductsDetailsRaw>;
 export type Boost1DayOfferBubbleMeta =
   CamelCasedPropertiesDeep<Boost1DayOfferBubbleMetaRaw>;
-
+export type TierHeaderList = CamelCasedPropertiesDeep<HeaderListRaw>;
 export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
   FetchFlowProductsRawResponse['data']
 >;

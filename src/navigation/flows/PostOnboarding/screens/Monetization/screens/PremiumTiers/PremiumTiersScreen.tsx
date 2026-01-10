@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   AppState,
@@ -18,15 +19,24 @@ import {
   StyledText,
   TickIcon,
 } from '@components';
-import { ProductDetails, PurchaseDropOffPayload } from '@api/v1/products/types';
+import {
+  ProductDetails,
+  PurchaseDropOffPayload,
+  TierHeaderList,
+} from '@api/v1/products/types';
 import {
   PaymentFailedModal,
   PaymentPendingModal,
   PaymentSuccessWithInfoModal,
   TermsOfUseModal,
 } from '../Pricing/components';
-import { IncludeCellProps, Props, SelectedPlan } from './types';
-import { colors, dimensions } from '@foundation';
+import {
+  FeatureRowProps,
+  IncludeCellProps,
+  Props,
+  SelectedPlan,
+} from './types';
+import { PREMIUM_INCLUDES_ICON_MAP, colors, dimensions } from '@foundation';
 import React, {
   useCallback,
   useEffect,
@@ -61,7 +71,12 @@ import {
   GestureDetector,
   ScrollView,
 } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  runOnJS,
+  SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
@@ -115,6 +130,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const purchaseProducts = useMemo(() => {
     return products?.data?.flowDetails?.[flowName] ?? [];
   }, [flowName, products?.data?.flowDetails]);
+
+  const userUIVarient = useMemo(() => {
+    if (Platform.OS === 'android') return 'B';
+    return 'A';
+  }, []);
 
   const flowData = useMemo(() => {
     return purchaseProducts?.[0];
@@ -223,8 +243,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
-      console.log('eventName', eventName);
-      console.log('properties', properties);
+      console.log('eventName', eventName, properties);
       // const screen = purchaseProducts[index].templateDetails?.headerText ?? '';
       // const commonProps = {
       //   screen,
@@ -537,9 +556,23 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [purchaseProducts, headerList]);
-  const onIndexChange = useCallback((i: number) => {
-    setIndex(i);
-  }, []);
+
+  // const onIndexChange = useCallback(
+  //   (i: number) => {
+  //     if (index !== i) {
+  // const screen = purchaseProducts[i].templateDetails?.headerText ?? '';
+  // callGratificationEvent(screen, purchaseProducts[i].screenName);
+  // logPurchaseScreenEvents(
+  //   'Scroll through Options',
+  //   {
+  //     screen,
+  //   },
+  //   false
+  // );
+  //     }
+  //   },
+  //   [index]
+  // );
 
   const handleSwipe = useCallback(
     (direction: 'next' | 'prev') => {
@@ -567,7 +600,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     [handleSwipe]
   );
 
-  const onProgressChange = useCallback(
+  const onProgressAChange = useCallback(
     (_: number, absoluteProgress: number) => {
       const roundedIndex = Math.round(absoluteProgress);
       if (roundedIndex !== index) {
@@ -578,6 +611,25 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       }
     },
     [index]
+  );
+
+  const lastHapticIndexRef = useRef(index);
+  const onProgressBChange = useCallback(
+    (_: number, absoluteProgress: number) => {
+      if (
+        setInitialIndexRef.current &&
+        carouselRef.current &&
+        (absoluteProgress > 0.5 || carouselRef.current?.getCurrentIndex() === 0)
+      ) {
+        const newIndex = carouselRef.current.getCurrentIndex();
+        setIndex(newIndex);
+        if (lastHapticIndexRef.current !== newIndex) {
+          lastHapticIndexRef.current = newIndex;
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
+      }
+    },
+    []
   );
 
   const offeringsData = useMemo(() => {
@@ -695,63 +747,45 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   }, [offeringsData, getShowTick, headerList]);
 
   const onSelectPlan = useCallback(
-    (plan: ProductDetails) => {
-      // const { validityCount, validityType } = getMetricsFromLabel(label);
-      // if (selectedPlans.length > 0)
-      // logPurchaseScreenEvents('Option Selected', {
-      //   validityCount,
-      //   validityType,
-      //   groupType: selectedPlans[index]?.productDetails?.groupType,
-      //   product_sku_id: productDetails?.productSkuId,
-      //   base_plan_identifier: plan.basePlanIdentifier,
-      //   price: productDetails?.price ?? 0,
-      // });
+    (plan: ProductDetails, tierIndex: number) => {
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
-        newData[index] = plan;
+        newData[tierIndex] = plan;
         return newData;
       });
     },
-    [index]
+    []
   );
 
-  const renderedProducts = useMemo(
-    () =>
-      flowData?.productDetails
-        ?.filter((plan) => plan.groupType === headerList[index]?.groupType)
-        ?.map((plan) => {
-          const priceToRender =
-            (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;
-          return (
-            <Pressable
-              key={plan.basePlanIdentifier}
-              style={styles.planCardWrap}
-              onPress={() => onSelectPlan(plan)}
-            >
-              <PriceInfoCard
-                discountPercentage={plan.discountPercentage}
-                duration={plan.label}
-                isUpgradable={plan.isUpgradable}
-                offerPrice={priceToRender}
-                originalPrice={plan.priceBeforeDiscount}
-                suffixToRender={plan.pricePerUnitSuffix}
-                title={validateCount(plan.labelCount)}
-                upgradeText={plan.upgradeText}
-                isSelected={
-                  selectedBasePlan?.basePlanIdentifier ===
-                  plan.basePlanIdentifier
-                }
-              />
-            </Pressable>
-          );
-        }),
-    [
-      headerList,
-      index,
-      onSelectPlan,
-      flowData,
-      selectedBasePlan?.basePlanIdentifier,
-    ]
+  const renderedTierwiseProducts = useCallback(
+    (plans: ProductDetails[], tierIndex: number) =>
+      plans.map((plan) => {
+        const priceToRender =
+          (plan?.pricePerUnit ?? 0) > 0 ? plan.pricePerUnit : plan.price;
+        return (
+          <Pressable
+            key={plan.basePlanIdentifier}
+            style={styles.planCardWrap}
+            onPress={() => onSelectPlan(plan, tierIndex)}
+          >
+            <PriceInfoCard
+              discountPercentage={plan.discountPercentage}
+              duration={plan.label}
+              isUpgradable={plan.isUpgradable}
+              offerPrice={priceToRender}
+              originalPrice={plan.priceBeforeDiscount}
+              suffixToRender={plan.pricePerUnitSuffix}
+              title={validateCount(plan.labelCount)}
+              upgradeText={plan.upgradeText}
+              isSelected={
+                selectedPlans[tierIndex]?.basePlanIdentifier ===
+                plan.basePlanIdentifier
+              }
+            />
+          </Pressable>
+        );
+      }),
+    [onSelectPlan, selectedPlans]
   );
 
   const buttonLabel = useMemo(() => {
@@ -834,9 +868,9 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     onPressInfoIcon,
   ]);
 
-  const discount = '20% off';
   const renderHeaderTile = useCallback(
     ({ item }: { item: { headerImageUrl: string } }) => {
+      // const discount = '20% off';
       return (
         <View style={styles.carouselItem}>
           <LinearGradient
@@ -850,15 +884,64 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             source={{ uri: item.headerImageUrl }}
             style={styles.headerIcon}
           />
-          <Show when={discount.length > 0}>
+          {/* <Show when={discount.length > 0}>
             <View style={styles.discountTagWrap}>
               <StyledText style={styles.discountTag}>{discount}</StyledText>
             </View>
-          </Show>
+          </Show> */}
         </View>
       );
     },
     []
+  );
+
+  const renderedProducts = useMemo(
+    () =>
+      renderedTierwiseProducts(
+        flowData?.productDetails?.filter(
+          (plan) => plan.groupType === headerList[index]?.groupType
+        ) ?? [],
+        index
+      ),
+    [flowData, headerList, index, renderedTierwiseProducts]
+  );
+
+  const renderScreens = useCallback(
+    ({
+      item,
+      index: tierIndex,
+      animationValue,
+    }: {
+      item: TierHeaderList;
+      index: number;
+      animationValue: SharedValue<number>;
+    }) => {
+      const plans =
+        flowData?.productDetails?.filter(
+          (plan) => plan.groupType === item.groupType
+        ) ?? [];
+      return (
+        <CarouselTierItem
+          animationValue={animationValue}
+          getShowTick={getShowTick}
+          headerList={headerList}
+          item={item}
+          plans={plans}
+          renderHeaderTile={renderHeaderTile}
+          renderedTierwiseProducts={renderedTierwiseProducts}
+          tierIndex={tierIndex}
+          visibleOfferings={visibleOfferings}
+        />
+      );
+    },
+    [
+      flowData?.productDetails,
+      renderHeaderTile,
+      renderedTierwiseProducts,
+      getShowTick,
+      headerList,
+      visibleOfferings,
+    ]
   );
 
   const currentPlanForTermsOfUse = useMemo(() => {
@@ -907,18 +990,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </View>
         </View>
-        <View style={styles.bodyWrap}>
-          <View style={styles.carouselWrap}>
+        {userUIVarient === 'B' ? (
+          <View style={styles.bodyWrap}>
             {headerList.length > 0 ? (
               <Carousel
                 ref={carouselRef}
+                enabled
                 pagingEnabled
                 data={headerList}
                 defaultIndex={index}
-                height={64}
-                loop={false}
                 mode="parallax"
-                renderItem={renderHeaderTile}
+                renderItem={renderScreens}
                 style={styles.carousel}
                 vertical={false}
                 width={Dimensions.get('screen').width}
@@ -926,12 +1008,11 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
                   parallaxScrollingScale: 1,
                   parallaxScrollingOffset: 32,
                 }}
-                onProgressChange={onProgressChange}
-                onSnapToItem={onIndexChange}
+                onProgressChange={onProgressBChange}
               />
             ) : null}
             <Show when={headerList?.length > 1}>
-              <View style={styles.paginationWrap}>
+              <View style={styles.paginationBWrap}>
                 {headerList?.map((item, i) => (
                   <View
                     key={item.headerText}
@@ -941,30 +1022,51 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
               </View>
             </Show>
           </View>
-          <ScrollView contentContainerStyle={styles.scrollView}>
-            <View style={styles.plansWrap}>{renderedProducts}</View>
-            <View style={styles.includedListWrap}>
-              <View style={styles.planTitleWrap}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                  style={styles.heartDivider}
+        ) : (
+          <View style={styles.bodyWrap}>
+            <View style={styles.carouselWrap}>
+              {headerList.length > 0 ? (
+                <Carousel
+                  ref={carouselRef}
+                  pagingEnabled
+                  data={headerList}
+                  defaultIndex={index}
+                  height={64}
+                  loop={false}
+                  mode="parallax"
+                  renderItem={renderHeaderTile}
+                  style={styles.carousel}
+                  vertical={false}
+                  width={Dimensions.get('screen').width}
+                  modeConfig={{
+                    parallaxScrollingScale: 1,
+                    parallaxScrollingOffset: 32,
+                  }}
+                  onProgressChange={onProgressAChange}
                 />
-                <StyledText style={styles.whatsIncluded} variant="b2-m">
-                  what’s included
-                </StyledText>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-                  style={styles.heartDivider}
-                />
-              </View>
-              <GestureDetector gesture={panGesture}>
-                <View style={styles.offerings}>{renderedOffering}</View>
-              </GestureDetector>
+              ) : null}
+              <Show when={headerList?.length > 1}>
+                <View style={styles.paginationWrap}>
+                  {headerList?.map((item, i) => (
+                    <View
+                      key={item.headerText}
+                      style={index === i ? styles.dotActive : styles.dot}
+                    />
+                  ))}
+                </View>
+              </Show>
             </View>
-          </ScrollView>
-        </View>
+            <ScrollView contentContainerStyle={styles.scrollView}>
+              <View style={styles.plansWrap}>{renderedProducts}</View>
+              <View style={styles.includedListWrap}>
+                <IncludedTitleWithSeparator includedTitle={'what’s included'} />
+                <GestureDetector gesture={panGesture}>
+                  <View style={styles.offerings}>{renderedOffering}</View>
+                </GestureDetector>
+              </View>
+            </ScrollView>
+          </View>
+        )}
         <View style={styles.buttonWrap}>
           <Show when={isPlanForUpgrade}>
             <StyledText style={styles.endPlanInfo} variant="c1-m">
@@ -1051,4 +1153,170 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   );
 };
 
+const TIER_ORDER = {
+  SUBSCRIPTION: 0,
+  SUBSCRIPTION_PLUS: 1,
+  SUBSCRIPTION_VIP: 2,
+} as const;
+
+const TIER_LABEL = {
+  SUBSCRIPTION: 'Premium',
+  SUBSCRIPTION_PLUS: 'Premium PRO',
+  SUBSCRIPTION_VIP: 'Premium MAX',
+} as const;
+
+const TIER_UPGRADE_TEXT = {
+  SUBSCRIPTION_PLUS: 'Everything from Premium',
+  SUBSCRIPTION_VIP: 'Everything from Premium PRO',
+} as const;
+
+const CarouselTierItem = ({
+  item,
+  tierIndex,
+  animationValue,
+  plans,
+  renderHeaderTile,
+  renderedTierwiseProducts,
+  getShowTick,
+  headerList,
+  visibleOfferings,
+}: {
+  animationValue: SharedValue<number>;
+  getShowTick: (itemName: string, tierIndex: number) => boolean;
+  headerList: TierHeaderList[];
+  item: TierHeaderList;
+  plans: ProductDetails[];
+  renderHeaderTile: (props: { item: TierHeaderList }) => React.ReactElement;
+  renderedTierwiseProducts: (
+    plans: ProductDetails[],
+    tierIndex: number
+  ) => React.ReactNode;
+  tierIndex: number;
+  visibleOfferings: { itemInfo: string; itemName: string }[];
+}) => {
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      animationValue.value,
+      [-0.6, 0, 0.6],
+      [0, 1, 0],
+      'clamp'
+    ),
+    transform: [
+      {
+        scale: interpolate(
+          animationValue.value,
+          [-1, 0, 1],
+          [0.94, 1, 0.94],
+          'clamp'
+        ),
+      },
+    ],
+  }));
+
+  const tierType = item.groupType;
+  const tierRank = TIER_ORDER[tierType];
+
+  const tierIndexMap = useMemo(() => {
+    return headerList.reduce<Record<string, number>>((acc, h, idx) => {
+      acc[h.groupType] = idx;
+      return acc;
+    }, {});
+  }, [headerList]);
+
+  const featuresToDisplay = useMemo(() => {
+    return visibleOfferings.filter(({ itemName }) => {
+      if (itemName === 'HEADER_TITLE_ROW') return false;
+      if (!getShowTick(itemName, tierIndex)) return false;
+      return Object.entries(TIER_ORDER).every(([type, rank]) => {
+        if (rank >= tierRank) return true;
+        const idx = tierIndexMap[type];
+        return idx === undefined || !getShowTick(itemName, idx);
+      });
+    });
+  }, [visibleOfferings, tierIndex, tierRank, tierIndexMap, getShowTick]);
+
+  const includedTitle = `${TIER_LABEL[tierType]} included`;
+  const upgradeText = TIER_UPGRADE_TEXT[tierType];
+
+  return (
+    <View style={{ flex: 1, gap: 32 }}>
+      <View style={{ height: 64 }}>{renderHeaderTile({ item })}</View>
+      <Animated.View style={[{ flex: 1 }, animatedStyle]}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollView,
+            { marginLeft: -dimensions[5], marginRight: dimensions[5] },
+          ]}
+        >
+          <View style={styles.plansWrap}>
+            {renderedTierwiseProducts(plans, tierIndex)}
+          </View>
+
+          <View style={styles.includedListWrap}>
+            <IncludedTitleWithSeparator includedTitle={includedTitle} />
+
+            <View style={{ gap: 16, marginTop: 24 }}>
+              {upgradeText ? (
+                <FeatureRow
+                  icon={PREMIUM_INCLUDES_ICON_MAP[tierType]}
+                  text={upgradeText}
+                />
+              ) : null}
+
+              {featuresToDisplay.map(({ itemName, itemInfo }) => (
+                <FeatureRow
+                  key={itemName}
+                  icon={PREMIUM_INCLUDES_ICON_MAP[itemName]}
+                  text={itemInfo}
+                />
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      </Animated.View>
+    </View>
+  );
+};
+
+const FeatureRow = ({ icon, text, onPressInfo }: FeatureRowProps) => (
+  <View style={styles.featureRow}>
+    <FastImage
+      resizeMode="contain"
+      source={icon}
+      style={styles.featureRowIcon}
+    />
+    <View style={styles.featureRowText}>
+      <StyledText style={{ color: colors.typography.tDisabled }} variant="b2-m">
+        {text}
+      </StyledText>
+      <Pressable style={styles.infoIconWrap} onPress={onPressInfo}>
+        <InfoIcon color={colors.typography.onyx} size={12} strokeWidth={0.82} />
+      </Pressable>
+    </View>
+  </View>
+);
+
+const IncludedTitleWithSeparator = ({
+  includedTitle,
+}: {
+  includedTitle: string;
+}) => {
+  return (
+    <View style={styles.planTitleWrap}>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+        style={styles.heartDivider}
+      />
+      <StyledText style={styles.whatsIncluded} variant="b2-m">
+        {includedTitle}
+      </StyledText>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+        style={styles.heartDivider}
+      />
+    </View>
+  );
+};
 export default PremiumTiersScreen;

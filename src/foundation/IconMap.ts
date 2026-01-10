@@ -30,3 +30,33 @@ export const PREMIUM_ICON_MAP: Partial<
   SUBSCRIPTION_PLUS: require('@images/common/premium_plus.webp'),
   SUBSCRIPTION_VIP: require('@images/common/premium_vip.webp'),
 };
+
+export const PREMIUM_INCLUDES_ICON_MAP: Partial<
+  Record<
+    | PurchasableGroupTypes
+    | 'SUBSCRIPTION_PLUS'
+    | 'SUBSCRIPTION_VIP'
+    | 'AI_PHOTO_PICKER'
+    | 'SUPERVIBE',
+    FastImageProps['source']
+  >
+> = {
+  SUPERLIKE: require('@images/premium-icons/supervibe.webp'),
+  SUPERVIBE: require('@images/premium-icons/supervibe.webp'),
+  COMPLIMENT: require('@images/premium-icons/compliment.webp'),
+  SUBSCRIPTION_PLUS: require('@images/premium-icons/lite.webp'),
+  BOOST_PROFILE: require('@images/premium-icons/boost.webp'),
+  BOOST_PROFILE_1_DAY: require('@images/premium-icons/boost.webp'),
+  REMATCH: require('@images/premium-icons/rematch.webp'),
+  UNDO_SNOOZE: require('@images/premium-icons/undo-snooze.webp'),
+  // UNLIMITED_LIKES: require('@images/premium-icons/unlimited-likes.webp'),
+  // ADVANCED_FILTER: require('@images/premium-icons/advanced-filter.webp'),
+  // INCOGNITO_MODE: require('@images/premium-icons/incognito-mode.webp'),
+  SUBSCRIPTION_VIP: require('@images/premium-icons/pro.webp'),
+  TWO_X_MEMES: require('@images/premium-icons/two-x-memes.webp'),
+  POKE: require('@images/premium-icons/poke.webp'),
+  READ_RECEIPT: require('@images/premium-icons/read-receipt.webp'),
+  AI_PROFILE_ASSISTANT: require('@images/premium-icons/ai-for-profile.webp'),
+  AI_PHOTO_PICKER: require('@images/premium-icons/ai-for-profile.webp'),
+  TRAVEL_PASS: require('@images/premium-icons/trave-pass.webp'),
+};
