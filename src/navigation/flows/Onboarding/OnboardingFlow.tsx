@@ -1,7 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
 import { CenterModal, CenterModalRef } from '@components';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useSendFacebookEventMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CommonActions,
@@ -16,11 +22,14 @@ import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
+  AgeFormNonAdScreen,
   AgeFormScreen,
   AppIntroVideoScreen,
+  ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
+  GenderFormScreen,
   IncognitoScreen,
   IntroVibeCheckScreen,
   LocationBlockerScreen,
@@ -31,9 +40,11 @@ import {
   MemeSwipeFUEScreen,
   MemeVibeInitScreen,
   MemeVibeScreen,
+  NameGenderFormNonAdScreen,
   NameGenderFormScreen,
   NewCityLocationScreen,
   NotificationPermissionScreen,
+  OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
   PhotoUploadScreen,
@@ -42,11 +53,14 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozeIntroScreen,
   SchmoozerScreen,
+  WatchlistPreferencesScreen,
 } from './screens';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 
+import { FlowName } from '@api/v1/auth/types';
 import NetInfo from '@react-native-community/netinfo';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { getAge } from '@utils';
 import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import navigatorOptions from '../navigatorOptions';
@@ -60,7 +74,7 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
-
+  const { data, isLoading: welcomeLoading } = useWelcomeApiQuery();
   const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const noInternetModalRef = useRef<CenterModalRef>(null);
@@ -68,11 +82,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
+  const { data: config } = useFetchInitData();
 
-  const { data: userData } = useUserDetailsQuery({
+  const { data: userData, isLoading: userDataLoading } = useUserDetailsQuery({
     select: (data) => ({
       incognitoStatus: data.incognitoStatus,
       userId: data.userId,
+      flowName: data.flowName,
+      dobTs: data.dobTs,
+      dob: data.dob,
     }),
   });
 
@@ -109,7 +127,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   const { data: assets } = useAppAssets();
-
+  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   useEffect(() => {
     if (!assets) return;
     // preloadImages(
@@ -156,7 +174,12 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
             setTimeout(() => {
-              setIsStepModalVisible(true);
+              if (
+                userData?.flowName &&
+                userData.flowName !== FlowName.EXPLORE_MODE
+              ) {
+                setIsStepModalVisible(true);
+              }
             }, 1000);
             const routesToNavigateToPhotoUpload = [
               'RejectedPhotoUpload',
@@ -170,7 +193,30 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 showPicker: false,
               });
             } else {
-              navigation.dispatch(CommonActions.reset(state.state));
+              setTimeout(() => {
+                navigation.dispatch(CommonActions.reset(state.state));
+              }, 2000);
+            }
+          } else {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            if (userData?.dobTs) {
+              const age = getAge(userData.dob);
+              if (age && age < 18) {
+                const isUnderageFlowActive =
+                  config?.isUnderageFlowActive ?? false;
+                facebookMutate({
+                  eventName: 'underage_user',
+                });
+                navigation.navigate('AgeBlocker', {
+                  dobTs: userData.dob.toISOString(),
+                  isUnderageFlowActive,
+                  parent: 'age',
+                });
+              } else {
+                navigation.navigate('NotificationPermission', {
+                  showProgress: true,
+                });
+              }
             }
           }
         }
@@ -185,8 +231,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // return () => {
     //   clearTimeout(timeout);
     // };
-  }, [increaseProgress, isReady, navigation, userData]);
-
+  }, [
+    config?.isUnderageFlowActive,
+    facebookMutate,
+    increaseProgress,
+    isReady,
+    navigation,
+    userData,
+    userDataLoading,
+  ]);
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -217,6 +270,8 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               eventName: 'Dropped off step',
               properties: {
                 screen: state.routes[state.routes.length - 1].name,
+                onboarding_mode: userData?.flowName,
+                source: data?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
               },
             });
         }
@@ -227,16 +282,22 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     return () => {
       unsubscribe.remove();
     };
-  }, [navigation]);
-
+  }, [data?.onboardingFlowInit, navigation, userData?.flowName]);
+  if (welcomeLoading) {
+    return null;
+  }
   // While adding new screens, arrange according to the UX flow
   return (
     <>
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName="NameGenderForm"
             screenOptions={navigatorOptions}
+            initialRouteName={
+              data?.onboardingFlowInit === 'NEW'
+                ? 'NameGenderForm'
+                : 'OnboardingInit'
+            }
             screenListeners={{
               state: navEventStateListener,
             }}
@@ -249,10 +310,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               component={NewCityLocationScreen}
               name="NewCityLocation"
             />
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={OnboardingInitScreen}
               name="OnboardingInit"
-            /> */}
+            />
             <OnboardingFlowStack.Screen
               component={CameraCaptureScreen}
               name="CameraCapture"
@@ -267,8 +328,16 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               name="NameGenderForm"
             />
             <OnboardingFlowStack.Screen
+              component={NameGenderFormNonAdScreen}
+              name="NameGenderFormNonAd"
+            />
+            <OnboardingFlowStack.Screen
               component={AgeFormScreen}
               name="AgeForm"
+            />
+            <OnboardingFlowStack.Screen
+              component={AgeFormNonAdScreen}
+              name="AgeFormNonAd"
             />
             <OnboardingFlowStack.Screen
               component={AgeBlockerScreen}
@@ -294,15 +363,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               name="Schmoozer"
             />
 
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={WatchlistPreferencesScreen}
               name="WatchlistPreferences"
-            /> */}
+            />
 
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={ArtistPreferencesScreen}
               name="ArtistPreferences"
-            /> */}
+            />
 
             <OnboardingFlowStack.Screen
               component={MatchPreferencesInitScreen}
@@ -343,10 +412,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               component={RejectedPhotoUploadScreen}
               name="RejectedPhotoUpload"
             />
-            {/* <OnboardingFlowStack.Screen
+            <OnboardingFlowStack.Screen
               component={GenderFormScreen}
               name="GenderForm"
-            /> */}
+            />
             <OnboardingFlowStack.Screen
               component={MediaPicker}
               name="MediaPicker"

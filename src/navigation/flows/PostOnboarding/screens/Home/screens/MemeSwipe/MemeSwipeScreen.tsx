@@ -1,6 +1,28 @@
 import * as Haptics from 'expo-haptics';
 
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
+import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
+import {
+  ContentContainer,
+  Header,
+  InsightTooltip,
+  MemeCreatorInfoBottomSheet,
+  MemeReasonBottomSheet,
+  MemeShareSheet,
+  MemeSourceInfoBottomSheet,
+  MoreOptionsBottomSheet,
+  ReportPostBottomSheet,
+} from './components';
+import {
+  InsightIntroTooltip,
+  InsightIntroduction,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import {
   InterventionQueryData,
   LocalIntervention,
@@ -22,56 +44,34 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import {
-  AnalyticsManager,
-  EventEnum,
-  MemeSwipeCountManager,
-  NotificationManager,
-} from '@managers';
-import {
-  InsightIntroTooltip,
-  InsightIntroduction,
-} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Modal, View } from 'react-native';
-import {
-  ContentContainer,
-  Header,
-  InsightTooltip,
-  MemeCreatorInfoBottomSheet,
-  MemeReasonBottomSheet,
-  MemeShareSheet,
-  MemeSourceInfoBottomSheet,
-  MoreOptionsBottomSheet,
-  ReportPostBottomSheet,
-} from './components';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
-import FastImage from '@d11/react-native-fast-image';
-import { dimensions } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import type { MemeSwipeableItem } from '@types';
-import Constants from 'expo-constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
-import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import BookmarkPopupView from './components/BookmarkPopupView';
-import { useOfferinterventionHandler } from './hooks';
+import Constants from 'expo-constants';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
-import styles from './styles';
+import type { MemeSwipeableItem } from '@types';
+import MoreSectionSheet from '../../../UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
 import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import Toast from 'react-native-toast-message';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useOfferinterventionHandler } from './hooks';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -122,17 +122,23 @@ const MemeSwipeScreen = () => {
    */
   const showenEmailSecurityIntervention = useRef(false);
   const handleInterventions = useCallback(async () => {
+    console.log('handleInterventions');
     if (!config) return;
     const showInterventions = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.ShowMatchRecInterventions
     );
+    console.log('showInterventions', showInterventions);
     if (!showInterventions) return;
     primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, false);
+    console.log('config', config.matchRecCount);
     if (config.matchRecCount === 1) {
       const status = await NotificationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
       if (isPermissionGranted) {
+        console.log('isPermissionGranted', isPermissionGranted);
         if (!config.editProfileInterventionShownAt && percentComplete < 80) {
+          console.log('showing edit profile intervention');
+
           addIntervention({
             type: 'SHOW_EDIT_PROFILE_INTERVENTION',
             is_local: true,
@@ -183,8 +189,9 @@ const MemeSwipeScreen = () => {
   }, [addIntervention, config, hasSignedUpViaEmail, percentComplete]);
 
   useEffect(() => {
+    if (!config) return;
     handleInterventions();
-  }, [handleInterventions]);
+  }, [handleInterventions, config]);
 
   //Behavior Score Logic Start
   const { data: interventionData } = useInterventionDataQuery();

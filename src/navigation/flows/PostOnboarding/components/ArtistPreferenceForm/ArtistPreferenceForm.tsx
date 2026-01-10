@@ -1,3 +1,19 @@
+import * as AuthSession from 'expo-auth-session';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import type { ArtistItem, ArtistPreferenceRef, Props } from './types';
+import {
+  InterestReducerPayload,
+  InterestReducerState,
+} from '@navigation/flows/Onboarding/utils/interestReducer';
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  SearchArtists,
+  SpotifyContainer,
+  SuggestionContainer,
+} from './components';
+import { Show, StyledText } from '@components';
 import {
   forwardRef,
   useCallback,
@@ -7,43 +23,23 @@ import {
   useReducer,
   useRef,
 } from 'react';
-import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
-import * as AuthSession from 'expo-auth-session';
-import Constants from 'expo-constants';
-import Toast from 'react-native-toast-message';
-
-import styles from './styles';
-import {
-  SearchArtists,
-  SpotifyContainer,
-  SuggestionContainer,
-} from './components';
-
 import {
   useAuthorizeSpotifyMutation,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
   useFetchInitData,
   useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 
-import { UserProfile } from '@types';
-import { Show, StyledText } from '@components';
+import Constants from 'expo-constants';
 import { QueryKeyGenerator } from '@utils';
-
-import { useQueryClient } from '@providers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { interestReducer } from '@navigation/flows/Onboarding/utils';
-import {
-  InterestReducerPayload,
-  InterestReducerState,
-} from '@navigation/flows/Onboarding/utils/interestReducer';
-
-import type { ArtistPreferenceRef, Props, ArtistItem } from './types';
-import { SuggestionRef } from './components/SuggestionContainer/types';
-
 import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { SuggestionRef } from './components/SuggestionContainer/types';
+import Toast from 'react-native-toast-message';
+import { UserProfile } from '@types';
+import { interestReducer } from '@navigation/flows/Onboarding/utils';
+import styles from './styles';
+import { useQueryClient } from '@providers';
 
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
@@ -62,6 +58,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     const { data: credentials } = useFetchInitData({
       select: (data) => data.credentials,
     });
+
     const firstCheck = useRef(false);
     const apiCalled = useRef(false);
     const suggestionRef = useRef<SuggestionRef>(null);

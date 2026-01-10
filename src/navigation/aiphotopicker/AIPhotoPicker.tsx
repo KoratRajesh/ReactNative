@@ -29,6 +29,7 @@ import {
   useAiProfileFeatureStatus,
   useUserDetailsQuery,
   useUserMediaMutation,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { StackActions, useRoute } from '@react-navigation/native';
@@ -164,8 +165,10 @@ const AIPhotoPicker = ({ navigation }: Props) => {
       userMedia: data.userMedia,
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
+  const { data: welcomeData } = useWelcomeApiQuery();
   const route = useRoute();
   const {
     referenceImage = '',
@@ -743,6 +746,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
         is_ai_for_profile_used: true,
         is_ai_for_profile_purchased: isAiProfileLifetime,
         photos_fetched: processedPhotos.length,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
 
@@ -830,6 +835,8 @@ const AIPhotoPicker = ({ navigation }: Props) => {
     userInfo?.verificationState,
     isAiProfileLifetime,
     processedPhotos.length,
+    welcomeData?.onboardingFlowInit,
+    userData?.flowName,
     isVerifiedUser,
     updatePhoto,
     getSelectedPhotosArray,

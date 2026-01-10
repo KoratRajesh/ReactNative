@@ -9,4 +9,5 @@ export type Props = {
   showClose: boolean;
   onClose?: () => void;
   forShortcut: boolean;
+  openEditProfile: () => void;
 };

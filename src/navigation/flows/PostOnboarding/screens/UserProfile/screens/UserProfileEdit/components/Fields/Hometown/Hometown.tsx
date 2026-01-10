@@ -1,5 +1,3 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
-import Toast from 'react-native-toast-message';
 import {
   BottomModal,
   BottomModalRef,
@@ -11,13 +9,23 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import { HometownSheet } from './components';
 import { FieldRef } from '../types';
+import { FlowName } from '@api/v1/auth/types';
+import { HometownSheet } from './components';
 import { Props } from './types';
-import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@providers';
 
 const field = 'Hometown';
 
@@ -27,6 +35,9 @@ const HometownField = ({ onSave }, ref) => {
   const queryClient = useQueryClient();
   const { data: hometown = '' } = useUserDetailsQuery({
     select: (data) => data.hometown,
+  });
+  const { data: flowName } = useUserDetailsQuery({
+    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
   });
   const hasData = hometown ? hometown.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
@@ -63,6 +74,7 @@ const HometownField = ({ onSave }, ref) => {
   };
 
   const onPressTile = () => {
+    updateButtonAnalyticsFn(field, flowName ?? '');
     if (hasData) {
       openMenuSheet();
     } else {
@@ -70,15 +82,18 @@ const HometownField = ({ onSave }, ref) => {
     }
   };
   const onSaveHomeTown = (label: string) => {
+    saveButtonAnalyticsFn(field, label, flowName ?? '');
     mutateAsync({ hometown: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
   const openMenuSheet = () => {
+    editTileAnalyticsFn(field, hasData, flowName ?? '');
     menuSheetRef.current?.present();
   };
   const deleteCTA = () => {
+    deleteButtonAnalyticsFn(field, flowName ?? '');
     onSaveHomeTown('');
   };
 

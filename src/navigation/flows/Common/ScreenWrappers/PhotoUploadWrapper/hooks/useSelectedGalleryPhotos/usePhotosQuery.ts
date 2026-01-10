@@ -1,12 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-
 import { Logger, QueryKeyGenerator } from '@utils';
+
+import Constants from 'expo-constants';
 import { TransformedData as PhotosData } from '../../types';
 import { UserMedia } from '@types';
 import { useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

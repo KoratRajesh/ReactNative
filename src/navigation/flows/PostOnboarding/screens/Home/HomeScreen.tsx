@@ -67,6 +67,7 @@ import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Constants from 'expo-constants';
+import EditProfileHiddenIntervention from '../ExploreMode/EditProfileHiddenIntervention/EditProfileHiddenIntervention';
 import { InitData } from '@types';
 import { MemePersonalityInsights } from '..';
 import { Modal } from 'react-native';
@@ -133,6 +134,7 @@ const HomeScreen = ({ navigation }: Props) => {
     }),
   });
 
+  const { data: userInfo } = useUserDetailsQuery();
   const { processNextIntervention } = useInterventionQueue();
 
   const { mutateAsync } = useInitDataMutation({});
@@ -163,6 +165,10 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
+  const [
+    showEditProfileHiddenIntervention,
+    setShowEditProfileHiddenIntervention,
+  ] = useState(false);
   const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
     useState(false);
 
@@ -213,13 +219,22 @@ const HomeScreen = ({ navigation }: Props) => {
       .filter((seed) => seed.isFollowed).length;
   }, [categorySeeds]);
 
+  const hasUploadedPhoto = useMemo(() => {
+    return (
+      (userInfo?.userMedia.filter(
+        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length ?? 0) > 0
+    );
+  }, [userInfo?.userMedia]);
+
   useEffect(() => {
     if (
       !checkMemeVibeSeedsRef.current &&
       userAppConfig &&
       userAppConfig?.memeVibeModalShown &&
       isSuccess &&
-      selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS
+      selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS &&
+      hasUploadedPhoto
     ) {
       checkMemeVibeSeedsRef.current = true;
       navigation.navigate('Preferences', {
@@ -227,14 +242,20 @@ const HomeScreen = ({ navigation }: Props) => {
         openPrefModal: true,
       });
     }
-  }, [isSuccess, userAppConfig, selectedTopicsCount, navigation]);
-  useEffect(() => {
-    if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
-      navigation.navigate('Preferences', {
-        preference: PreferenceTypes.MEME_PREFERENCE,
-      });
-    }
-  }, [navigation, userAppConfig]);
+  }, [
+    isSuccess,
+    userAppConfig,
+    selectedTopicsCount,
+    navigation,
+    hasUploadedPhoto,
+  ]);
+  // useEffect(() => {
+  //   if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
+  //     navigation.navigate('Preferences', {
+  //       preference: PreferenceTypes.MEME_PREFERENCE,
+  //     });
+  //   }
+  // }, [navigation, userAppConfig]);
 
   useEffect(() => {
     // setTimeout(() => {
@@ -339,9 +360,12 @@ const HomeScreen = ({ navigation }: Props) => {
     }, 1000 * 15);
   }, [authToken]);
 
-  const { data: userInfo } = useUserDetailsQuery();
   const isProfileNotCompleted =
     (userInfo?.profileCompletionPercentage ?? 0) < 80;
+
+  const hasPhoto =
+    (userInfo?.userMedia.filter((m) => m.humanFaceReviewState !== 'PLACEHOLDER')
+      .length ?? 0) > 0;
 
   useEffect(() => {
     updateFCMToken();
@@ -349,146 +373,164 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [updateFCMToken]);
 
   useEffect(() => {
-    const routes = navigation.getState().routes;
-    if (
-      routes[routes.length - 1].name === 'Home' &&
-      routes[routes.length - 1].state?.index === 0
-    ) {
-      if (interventionData?.showChatIntervention) {
-        setShowChatIntervention(true);
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showChatIntervention: false,
-            };
-          }
-        );
-      } else if (interventionData?.showEmailSecurityIntervention) {
-        secureEmailSheetRef.current?.present();
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showEmailSecurityIntervention: false,
-            };
-          }
-        );
-      } else if (interventionData?.showEmailNotificationPrompt) {
-        openMailPromptSheet();
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showEmailNotificationPrompt: false,
-            };
-          }
-        );
-      } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
-        setIsMemeSwipesEditModalOpen(isProfileNotCompleted);
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showMemeSwipesEditProfileIntervention: false,
-            };
-          }
-        );
-      } else if (interventionData?.showEditProfileIntervention) {
+    // const routes = navigation.getState().routes;
+    console.log('interventionData', interventionData);
+    // if (
+    //   routes[routes.length - 1].name === 'Home' &&
+    //   routes[routes.length - 1].state?.index === 0
+    // ) {
+    if (interventionData?.showChatIntervention) {
+      setShowChatIntervention(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showChatIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showEmailSecurityIntervention) {
+      secureEmailSheetRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailSecurityIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showEmailNotificationPrompt) {
+      openMailPromptSheet();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailNotificationPrompt: false,
+          };
+        }
+      );
+    } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
+      setIsMemeSwipesEditModalOpen(isProfileNotCompleted);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showMemeSwipesEditProfileIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showEditProfileIntervention) {
+      console.log('showing edit profile intervention');
+      if (hasPhoto) {
         setEditProfileModal(true);
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showEditProfileIntervention: false,
-            };
-          }
-        );
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.EditProfileInterventionPrompt,
-        //   eventName: 'Appeared',
-        // });
-      } else if (interventionData?.showNotificationIntervention) {
-        notificationInterventionRef.current?.present();
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showNotificationIntervention: false,
-            };
-          }
-        );
-      } else if (interventionData?.showRatingReviewIntervention && isFocused) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.AppReview,
-          eventName: 'Appeared',
-        });
-        ratingReviewRef.current?.present();
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showRatingReviewIntervention: false,
-            };
-          }
-        );
-      } else if (interventionData?.showRatingReferralPrompt) {
-        setIsReferralModalVisible((prev) => ({
-          ...prev,
-          title: 'Get 3 FREE Supervibes',
-          body: 'Refer your friends to get a Schmooze premium feature for free!',
-          item_type: 'SUPERVIBE',
-          showModal: true,
-        }));
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showRatingReferralPrompt: false,
-            };
-          }
-        );
-      } else if (interventionData?.showPauseModeIntervention) {
-        setShowPauseModal(true);
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              showPauseModeIntervention: false,
-            };
-          }
-        );
-      } else if (
-        interventionData?.verificationNudgePostMatchRec?.showIntervention
-      ) {
-        verifiedRef.current?.present();
-        setVerifiedModalData({
-          name: interventionData?.verificationNudgePostMatchRec.name ?? '',
-          photoUrl:
-            interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
-        });
-        client.setQueryData(
-          QueryKeyGenerator.Intervention(),
-          (data: InterventionQueryData) => {
-            return {
-              ...data,
-              verificationNudgePostMatchRec: {
-                showIntervention: false,
-              },
-            };
-          }
-        );
+      } else {
+        setShowEditProfileHiddenIntervention(true);
       }
+      // if (
+      //   userInfo?.userMedia.filter(
+      //     (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
+      //   ).length === 0
+      // ) {
+      //   console.log('showEditProfileHiddenIntervention');
+      //   setShowEditProfileHiddenIntervention(true);
+      // } else {
+      //   console.log('showEditProfileModal');
+      //   setEditProfileModal(true);
+      // }
+
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEditProfileIntervention: false,
+          };
+        }
+      );
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.EditProfileInterventionPrompt,
+      //   eventName: 'Appeared',
+      // });
+    } else if (interventionData?.showNotificationIntervention) {
+      notificationInterventionRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNotificationIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showRatingReviewIntervention && isFocused) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppReview,
+        eventName: 'Appeared',
+      });
+      ratingReviewRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReviewIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showRatingReferralPrompt) {
+      setIsReferralModalVisible((prev) => ({
+        ...prev,
+        title: 'Get 3 FREE Supervibes',
+        body: 'Refer your friends to get a Schmooze premium feature for free!',
+        item_type: 'SUPERVIBE',
+        showModal: true,
+      }));
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReferralPrompt: false,
+          };
+        }
+      );
+    } else if (interventionData?.showPauseModeIntervention) {
+      setShowPauseModal(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPauseModeIntervention: false,
+          };
+        }
+      );
+    } else if (
+      interventionData?.verificationNudgePostMatchRec?.showIntervention
+    ) {
+      verifiedRef.current?.present();
+      setVerifiedModalData({
+        name: interventionData?.verificationNudgePostMatchRec.name ?? '',
+        photoUrl:
+          interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
+      });
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            verificationNudgePostMatchRec: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
     }
+    // }
   }, [
     hasSignedUpViaEmail,
     client,
@@ -497,15 +539,25 @@ const HomeScreen = ({ navigation }: Props) => {
     openMailPromptSheet,
     navigation,
     isProfileNotCompleted,
+    userInfo?.userMedia,
+    hasPhoto,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
+    if (
+      userInfo?.userMedia.filter(
+        (m) => m.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length === 0
+    ) {
+      setShowEditProfileHiddenIntervention(true);
+      return;
+    }
     const status = await NotificationManager.getPermissionStatus();
     const isPermissionGranted = status === 'GRANTED';
     if (!isPermissionGranted) {
       openMailPromptSheet();
     }
-  }, [openMailPromptSheet]);
+  }, [openMailPromptSheet, userInfo?.userMedia]);
 
   const updateNotificationTimeStamp = useCallback(async () => {
     const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
@@ -554,6 +606,7 @@ const HomeScreen = ({ navigation }: Props) => {
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      flowName: data.flowName,
     }),
   });
 
@@ -1000,6 +1053,32 @@ const HomeScreen = ({ navigation }: Props) => {
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showEditProfileHiddenIntervention ? isFocused : false}
+        >
+          <EditProfileHiddenIntervention
+            onClose={() => {
+              setShowEditProfileHiddenIntervention(false);
+            }}
+            onPressCompleteProfile={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Fill Profile Clicked',
+                properties: {
+                  onboarding_mode: userData?.flowName,
+                },
+              });
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { addPhoto: true },
+              });
+              setShowEditProfileHiddenIntervention(false);
             }}
           />
         </Modal>

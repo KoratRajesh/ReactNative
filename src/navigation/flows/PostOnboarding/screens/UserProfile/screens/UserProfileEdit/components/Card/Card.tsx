@@ -1,24 +1,5 @@
-import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useFetchInitData,
-  useToggleDatingIntentions,
-  useUserDetailsQuery,
-} from '@hooks';
+import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { InitData, UserProfile } from '@types';
-import { QueryKeyGenerator, getAge } from '@utils';
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { Modal, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BingeListField,
@@ -41,23 +22,42 @@ import {
   SmokingField,
   WorkField,
 } from '../Fields';
-import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
+import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
+import { InitData, UserProfile } from '@types';
+import { Modal, Pressable, View } from 'react-native';
+import { QueryKeyGenerator, getAge } from '@utils';
+import { colors, dimensions } from '@foundation';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  useAiProfileFeatureStatus,
+  useFetchInitData,
+  useToggleDatingIntentions,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import Tip from '@components/oasis/Tooltip/Tip';
-import { useQueryClient } from '@providers';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { AddPhotoRef } from '../Fields/PhotoGallery/types';
+import { CompleteProfileModal } from '../CompleteProfileModal';
+import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
 import { EditProfileSectionEnum } from '../../../../types';
 import type { ExtraProfileSection } from '../../types';
-import { CompleteProfileModal } from '../CompleteProfileModal';
 import FaceUnmatchModal from '../FaceUnmatchModal';
-import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
-import { PhotoGallery } from '../Fields/PhotoGallery';
-import { AddPhotoRef } from '../Fields/PhotoGallery/types';
 import FreePremiumCard from '../FreePremiumCard';
+import { PhotoGallery } from '../Fields/PhotoGallery';
 import PhotoReinstateModal from '../PhotoReinstateModal';
 import { ProfileVerificationTile } from '../ProfileVerificationTile';
+import { RefreshControl } from 'react-native-gesture-handler';
+import Tip from '@components/oasis/Tooltip/Tip';
 import UnfilledSections from '../UnfilledSections';
 import styles from './styles';
+import { useQueryClient } from '@providers';
 
 const toolTipTextMap = {
   verify: 'Click here to verify yourself', //'Verify your photo',
@@ -331,7 +331,7 @@ const Card = forwardRef<EditCardRef, Props>(
         ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(
           user?.verificationState ?? ''
         );
-      if (isVerificationOnHault) {
+      if (isVerificationOnHault || user?.verificationState === 'PLACEHOLDER') {
         return;
       } else if (user?.hasAnySuccessfulProfileVerification) {
         faceUnmatchRef.current?.present();

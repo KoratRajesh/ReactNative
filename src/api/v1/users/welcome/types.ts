@@ -1,4 +1,5 @@
 import type { PlatformOSType } from 'react-native';
+import { AdjustAttribution } from 'react-native-adjust';
 
 export type GetCountryCodePayload = {
   abortSignal?: AbortSignal;
@@ -8,6 +9,7 @@ export type GetCountryCodePayload = {
   trackingData?: Record<string, unknown>;
   userId?: number;
   appsflyerId?: string;
+  adjustInstallAttribution?: AdjustAttribution;
 };
 
 export type GetCountryCodeRawPayload = {
@@ -22,6 +24,7 @@ export type GetCountryCodeRawPayload = {
   ram?: number;
   model_id?: string;
   brand?: string;
+  adjust_install_attribution?: AdjustAttribution;
 };
 
 export type GetCountryCodeRawResponse = {
@@ -31,5 +34,6 @@ export type GetCountryCodeRawResponse = {
     provider_meta?: string;
     provider_method?: string;
     is_first_app_install?: boolean;
+    onboarding_flow_init: 'DEFAULT' | 'NEW';
   };
 };

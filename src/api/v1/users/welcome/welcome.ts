@@ -1,11 +1,11 @@
 import * as Application from 'expo-application';
 
+import { fetcher, getHeaders } from '../../../utils';
 import type {
   GetCountryCodePayload,
   GetCountryCodeRawPayload,
   GetCountryCodeRawResponse,
 } from './types';
-import { fetcher, getHeaders } from '../../../utils';
 
 import Constants from 'expo-constants';
 import DeviceInfo from 'react-native-device-info';
@@ -15,8 +15,8 @@ const PATH_PREFIX = `/v3/users/welcome`;
 const getCountryCode = async ({
   deviceKey,
   platformName,
-
   phoneNumber,
+  adjustInstallAttribution,
 }: GetCountryCodePayload) => {
   const osVersion = DeviceInfo.getSystemVersion();
   const ram = await DeviceInfo.getTotalMemory();
@@ -43,6 +43,7 @@ const getCountryCode = async ({
       method: 'POST',
       body: JSON.stringify({
         device_details: rawPayload,
+        adjust_install_attribution: adjustInstallAttribution,
       }),
       headers: getHeaders(),
     }
@@ -57,6 +58,7 @@ const getCountryCode = async ({
     providerMeta: data.provider_meta,
     providerMethod: data.provider_method,
     isFirstAppInstall: data.is_first_app_install,
+    onboardingFlowInit: data.onboarding_flow_init,
   };
 };
 

@@ -7,21 +7,30 @@ import {
   StyledText,
   TextField,
 } from '@components';
+import type { BottomSheetContentProps, Props } from './types';
 import { Keyboard, Pressable, View } from 'react-native';
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import type { BottomSheetContentProps, Props } from './types';
 import type { FieldRef } from '../types';
+import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import Toast from 'react-native-toast-message';
 
 const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
+  const { data: userData } = useUserDetailsQuery();
+
   const [isForUpdate, setIsForUpdate] = useState(false);
   const hasData = workplace.length > 0;
 
@@ -37,6 +46,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
     },
   });
   const updateWork = async (newWorkplace: string) => {
+    saveButtonAnalyticsFn('Work', newWorkplace, userData?.flowName ?? '');
     await mutateAsync({ work: newWorkplace });
     onClose();
   };
@@ -44,14 +54,17 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
+    updateButtonAnalyticsFn('Work', userData?.flowName ?? '');
     menuSheetRef.current?.present();
   };
 
   const closeMenuAndOpenBottomSheet = () => {
+    editTileAnalyticsFn('Work', hasData, userData?.flowName ?? '');
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
   };
   const closeMenuAndDeleteWork = async () => {
+    deleteButtonAnalyticsFn('Work', userData?.flowName ?? '');
     await mutateAsync({ work: '' });
     menuSheetRef.current?.dismiss();
   };
