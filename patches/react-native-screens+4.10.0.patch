@@ -1,0 +1,68 @@
+diff --git a/node_modules/react-native-screens/android/.project b/node_modules/react-native-screens/android/.project
+new file mode 100644
+index 0000000..4b2b769
+--- /dev/null
++++ b/node_modules/react-native-screens/android/.project
+@@ -0,0 +1,28 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<projectDescription>
++	<name>react-native-screens</name>
++	<comment>Project react-native-screens created by Buildship.</comment>
++	<projects>
++	</projects>
++	<buildSpec>
++		<buildCommand>
++			<name>org.eclipse.buildship.core.gradleprojectbuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++	</buildSpec>
++	<natures>
++		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
++	</natures>
++	<filteredResources>
++		<filter>
++			<id>1766490414521</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
++</projectDescription>
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt
+index a275bc9..2091d85 100644
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenContainer.kt
+@@ -286,8 +286,13 @@ open class ScreenContainer(
+         // attempt to reattach previously registered fragments that are not removed
+         fragmentManager?.let {
+             if (!it.isDestroyed) {
+-                removeMyFragments(it)
+-                it.executePendingTransactions()
++                try {
++                    removeMyFragments(it)
++                    it.executePendingTransactions()
++                } catch (e: IllegalStateException) {
++                    // FragmentManager is already executing transactions, skip to avoid crash
++                    android.util.Log.w("ScreenContainer", "Could not execute pending transactions during detach", e)
++                }
+             }
+         }
+ 
+@@ -356,7 +361,12 @@ open class ScreenContainer(
+             return
+         }
+         needsUpdate = false
+-        onUpdate()
++        try {
++            onUpdate()
++        } catch (e: IllegalStateException) {
++            // FragmentManager is already executing transactions, skip to avoid crash
++            android.util.Log.w("ScreenContainer", "Could not perform update", e)
++        }
+         notifyContainerUpdate()
+     }
+ 
