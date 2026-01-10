@@ -82,7 +82,7 @@ const Header = ({ opacity }: Props) => {
     });
     AnalyticsManager.logEvent({
       eventType: EventEnum.Preferences,
-      eventName: 'Preferences screen',
+      eventName: 'Preferences CTA clicked',
       properties: {
         screen: 'profile_landing_screen',
       },

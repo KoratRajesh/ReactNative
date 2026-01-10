@@ -309,3 +309,8 @@ export type FetchInsightsPayload = {
   limit?: number; //(integer, optional): Number of insights to return (default is 10)
   insights_type?: 'ALL' | 'RELATABLE' | 'NOT_REACTED'; // insights_type (string, optional): "all", "relatable", or "not_reacted"
 };
+
+export interface MemeExhaustPayload {
+  authToken: string;
+  bucket_name: string;
+}

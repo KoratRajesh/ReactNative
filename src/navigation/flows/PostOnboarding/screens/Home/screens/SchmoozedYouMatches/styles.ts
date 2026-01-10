@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -28,7 +28,8 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     justifyContent: 'space-between',
     marginBottom: dimensions[2],
-    paddingHorizontal: dimensions[5],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[3],
     width: '100%',
   },
   headingWrapper: {
@@ -50,6 +51,25 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[1],
     marginLeft: dimensions[5],
     marginTop: dimensions[4],
+  },
+  tipIcon: {
+    alignSelf: 'flex-end',
+    height: 12,
+    right: 15,
+    width: 16,
+  },
+  tipWrapper: { bottom: 22, position: 'absolute', right: 10, zIndex: 5 },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.full,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  tooltipText: { color: colors.common.white },
+  tooltipWrapper: { position: 'absolute', right: 44, top: 80, zIndex: 4 },
+  undoIcon: {
+    bottom: 2,
+    justifyContent: 'center',
   },
   wrapper: {
     flex: 1,

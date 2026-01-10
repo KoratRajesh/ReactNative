@@ -31,14 +31,16 @@ const useInitDataMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const prevData = queryClient.getQueryData<InitData>(
-    QueryKeyGenerator.InitData()
-  );
+
   const useInitMutation = useMutation({
     mutationFn: (payload) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      const prevData = queryClient.getQueryData<InitData>(
+        QueryKeyGenerator.InitData()
+      );
+
       const payloadObj = {
         ...prevData?.userAppConfig,
         ...payload,

@@ -12,16 +12,22 @@ export const useLogMatchLocationEvent = () => {
     eventName: string,
     additionalParams?: Record<string, unknown>
   ) => {
+    let areLocationSame = false;
+    if (userDetails?.matchCity?.includes(',')) {
+      const city = userDetails?.matchCity?.split?.(',')[0];
+      areLocationSame = userDetails?.city?.toLowerCase() == city?.toLowerCase();
+    }
     AnalyticsManager.logEvent({
       eventType,
       eventName,
       properties: {
         current_location: userDetails?.city,
         match_location: userDetails?.matchCity,
-        are_location_same: userDetails?.city === userDetails?.matchCity,
-        is_travel_pass_active:
+        are_location_same: areLocationSame,
+        is_travel_pass_active: Boolean(
           availableItems?.itemsExpireAt?.travelPass &&
-          availableItems?.itemsExpireAt?.travelPass > 0,
+            availableItems?.itemsExpireAt?.travelPass > 0
+        ),
         ...additionalParams,
       },
     });

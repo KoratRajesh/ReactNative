@@ -1,17 +1,17 @@
-import { Dimensions, View } from 'react-native';
-import Constants from 'expo-constants';
 import { HighlightedText, Show, StyledText, Switch } from '@components';
+import Constants from 'expo-constants';
+import { Dimensions, View } from 'react-native';
 
 import styles from './styles';
 
-import type { Props } from './types';
-import MultiSlider from '@ptomasroos/react-native-multi-slider';
-import { borderRadii, colors } from '@foundation';
-import { useEffect, useState } from 'react';
 import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import { getAge } from '@utils';
+import { useEffect, useState } from 'react';
+import type { Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -60,7 +60,7 @@ const AgeRange = ({
     <View style={styles.wrapper}>
       <StyledText
         style={{ color: colors.typography.vampireBlack }}
-        variant="h4"
+        variant="h2"
       >
         Age Range
       </StyledText>

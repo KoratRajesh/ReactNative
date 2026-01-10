@@ -1,12 +1,13 @@
-import { Animated, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { LeafIcon, StyledText } from '@components';
-import styles from './styles';
-import { useEffect, useRef } from 'react';
-import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { usePendingMatches } from '@hooks';
+import { Animated, Pressable, View } from 'react-native';
+import { LeafIcon, StyledText } from '@components';
+import { useEffect, useRef } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
 import { colors } from '@foundation';
+import styles from './styles';
+import { usePendingMatches } from '@hooks';
 
 const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
   const { data: isWidgetVisible = false } = usePendingMatches({

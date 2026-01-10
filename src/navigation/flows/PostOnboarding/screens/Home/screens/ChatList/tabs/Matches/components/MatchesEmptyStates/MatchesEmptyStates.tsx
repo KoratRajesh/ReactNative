@@ -23,8 +23,8 @@ import {
   ChVerifyProfileNudgeProps,
   Props,
 } from './types';
-import { ChatRoom, PurchasableGroupTypes } from '@types';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { ChatRoom } from '@types';
+import { Dimensions, Pressable, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -41,7 +41,6 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../../../types';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 
@@ -101,22 +100,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
   const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
   const isConditionsChecked = useRef(false);
-
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    ifDidBuySomething: boolean
-  ) => {
-    if (ifDidBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
-  };
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
@@ -204,7 +187,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         params: {
           groupType: groupType,
           isSwipeable: true,
-          onSuccess: onPaymentSuccess,
           source: 'Empty Chats Tab',
         },
       });
@@ -221,7 +203,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       params: {
         groupType: 'SHORTCUT_PROFILE',
         isSwipeable: true,
-        onSuccess: onPaymentSuccess,
         source: 'Empty Chats Tab',
       },
     });
@@ -236,7 +217,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       params: {
         groupType: 'AI_PROFILE_ASSISTANT',
         isSwipeable: false,
-        onSuccess: onPaymentSuccess,
         source: 'Empty Chats Tab',
       },
     });
@@ -335,71 +315,62 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   return (
-    <>
-      <View style={styles.noMatchesWrapper}>
-        <Show when={hasOutreach}>
-          <SchmoozeBooHeader />
-        </Show>
-        <Show
-          when={nudgeCards.length > 0}
-          fallback={
-            <FallbackEmptyState
-              hasOutreach={hasOutreach}
-              isConditionsChecked={isConditionsChecked.current}
-              isFemale={isFemale}
-              onPressSeeWhoLikes={onPressSeeWhoLikes}
-              onPressSwipeMemes={onPressSwipeMemes}
-            />
-          }
-        >
-          <View style={styles.cardWrapper}>
-            <Carousel
-              ref={carouselRef}
-              autoPlay={nudgeCards.length > 1}
-              autoPlayInterval={5000}
-              data={nudgeCards}
-              enabled={nudgeCards.length > 1}
-              height={320}
-              renderItem={renderInfoCardItem}
-              width={Dimensions.get('screen').width}
-              containerStyle={{
-                alignContent: 'center',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              onProgressChange={onProgressChange}
-            />
-            {nudgeCards?.length > 1 && (
-              <View style={styles.bulletsWrap}>
-                {nudgeCards.map((item, i) => (
-                  <View
-                    key={item}
-                    style={[
-                      styles.bullet,
-                      {
-                        backgroundColor:
-                          i === index
-                            ? colors.primary.yaleBlue
-                            : colors.typography.vampireBlack,
-                        opacity: i === index ? 1 : 0.2,
-                        width: i === index ? 6 : 4,
-                      },
-                    ]}
-                  />
-                ))}
-              </View>
-            )}
-          </View>
-        </Show>
-      </View>
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
-    </>
+    <View style={styles.noMatchesWrapper}>
+      <Show when={hasOutreach}>
+        <SchmoozeBooHeader />
+      </Show>
+      <Show
+        when={nudgeCards.length > 0}
+        fallback={
+          <FallbackEmptyState
+            hasOutreach={hasOutreach}
+            isConditionsChecked={isConditionsChecked.current}
+            isFemale={isFemale}
+            onPressSeeWhoLikes={onPressSeeWhoLikes}
+            onPressSwipeMemes={onPressSwipeMemes}
+          />
+        }
+      >
+        <View style={styles.cardWrapper}>
+          <Carousel
+            ref={carouselRef}
+            autoPlay={nudgeCards.length > 1}
+            autoPlayInterval={5000}
+            data={nudgeCards}
+            enabled={nudgeCards.length > 1}
+            height={320}
+            renderItem={renderInfoCardItem}
+            width={Dimensions.get('screen').width}
+            containerStyle={{
+              alignContent: 'center',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onProgressChange={onProgressChange}
+          />
+          {nudgeCards?.length > 1 && (
+            <View style={styles.bulletsWrap}>
+              {nudgeCards.map((item, i) => (
+                <View
+                  key={item}
+                  style={[
+                    styles.bullet,
+                    {
+                      backgroundColor:
+                        i === index
+                          ? colors.primary.yaleBlue
+                          : colors.typography.vampireBlack,
+                      opacity: i === index ? 1 : 0.2,
+                      width: i === index ? 6 : 4,
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+          )}
+        </View>
+      </Show>
+    </View>
   );
 };
 
@@ -740,7 +711,7 @@ const FallbackEmptyState = ({
     if (!schmoozedYouList) return [];
     return schmoozedYouList?.bucketedSyMatches?.flatMap((bucket) =>
       bucket?.matches?.map((match) => {
-        return match?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
+        return match?.otherUserProfile?.profilePhotoUrl ?? '';
       })
     );
   }, [schmoozedYouList]);

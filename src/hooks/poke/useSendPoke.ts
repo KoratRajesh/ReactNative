@@ -164,6 +164,10 @@ const useSendPoke = ({
               data.itemsAllocated?.aiCallSecond >= 0
                 ? data.itemsAllocated?.aiCallSecond
                 : oldData.itemsAllocated?.aiCallSecond,
+            undoSnooze:
+              data.itemsAllocated?.undoSnooze >= 0
+                ? data.itemsAllocated?.undoSnooze
+                : oldData.itemsAllocated?.undoSnooze,
           };
           const itemsAvailable = {
             ...oldData.itemsAvailable,
@@ -231,6 +235,10 @@ const useSendPoke = ({
               data.itemsAvailable?.aiCallSecond >= 0
                 ? data.itemsAvailable?.aiCallSecond
                 : oldData.itemsAvailable?.aiCallSecond,
+            undoSnooze:
+              data.itemsAvailable?.undoSnooze >= 0
+                ? data.itemsAvailable?.undoSnooze
+                : oldData.itemsAvailable?.undoSnooze,
           };
           const premiumDetails = {
             availableOn: data.premiumDetails?.availableOn

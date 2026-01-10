@@ -11,6 +11,7 @@ import {
   useBoostProfileMutation,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchReferralCard,
   useFetchSingleFlowProducts,
   useFetchUgcProfile,
   useProfileBoostQuery,
@@ -20,7 +21,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
-  PaymentInvoiceModal,
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import {
@@ -72,7 +72,6 @@ import { createSelector } from 'reselect';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
 import type { Props, SessionLevelInfo } from './types';
@@ -148,9 +147,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const paymentCardsRef = useRef<ScrollView>(null);
 
   const [reason, setReason] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isDiscountOfferVisible, setIsDiscountOfferVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -271,6 +267,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [initData?.config?.ugcTncAccepted, navigateToMemeProfile, navigation]);
 
+  //boost payment success
+  const isProfileBoostActive =
+    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
   const onPaymentSuccess = useCallback(
     (
       groupType: PurchasableGroupTypes | '',
@@ -287,44 +286,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               },
             });
           }, 100);
-        } else if (groupType === 'AI_PROFILE_ASSISTANT') {
-          setGroupType(groupType);
-          setIsPaymentSuccessInfoModalVisible(true);
-        } else {
-          setType(groupType);
-          setInvoiceTitle(label);
-          setIsInvoiceModalVisible(true);
+        } else if (groupType === 'BOOST_PROFILE') {
+          if (!isProfileBoostActive) {
+            setIsActivateBoostModalVisible(true);
+          }
         }
       }
     },
-    [navigation]
+    [isProfileBoostActive, navigation]
   );
 
-  //boost payment success
-  const isProfileBoostActive =
-    profileBoostData && profileBoostData.profileBoostEndTs > Date.now();
-
-  const [
-    isPaymentSuccessInfoModalVisible,
-    setIsPaymentSuccessInfoModalVisible,
-  ] = useState(false);
-  const [groupType, setGroupType] = useState<PurchasableGroupTypes | ''>('');
-
-  const onTapClosePaymentSuccessInfoModal = () => {
-    setIsPaymentSuccessInfoModalVisible(false);
-    if (groupType === 'BOOST_PROFILE' || groupType === 'BOOST_PROFILE_1_DAY') {
+  useEffect(() => {
+    if (showBoostPurchaseSuccess) {
       if (!isProfileBoostActive) {
         setIsActivateBoostModalVisible(true);
       }
     }
-  };
-
-  useEffect(() => {
-    if (showBoostPurchaseSuccess) {
-      setGroupType('BOOST_PROFILE');
-      setIsPaymentSuccessInfoModalVisible(true);
-    }
-  }, [groupType, showBoostPurchaseSuccess]);
+  }, [isProfileBoostActive, showBoostPurchaseSuccess]);
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -441,6 +419,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setTimeout(() => setHighlightMoreSection(false), 2500);
   };
 
+  const { data: referralCardData } = useFetchReferralCard();
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -476,6 +456,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MyProfileScreen,
               eventName: 'Invite friends',
+              properties: {
+                invited_count:
+                  referralCardData?.progressBarDetails?.invitedCount ?? 0,
+                max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+                referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+                referral_reward_eligible: referralCardData?.isEligible ?? false,
+              },
             });
             referralSheetRef.current?.present();
           }}
@@ -513,10 +500,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     list.push(yourProfileRating);
 
     list.push(spacingView);
+    list.push(referralCard);
+
+    list.push(spacingView);
     list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
-      list.push(spacingView);
-      list.push(referralCard);
       if (initData?.isInviteYourCrushFlowEnabled) {
         list.push(spacingView);
         list.push(inviteCrushCard);
@@ -530,8 +518,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
       list.push(spacingView);
       list.push(ugcCard);
-      list.push(spacingView);
-      list.push(referralCard);
     }
 
     if (initData?.showRatingCard) {
@@ -550,6 +536,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToUgc,
     user?.state,
     navigateToPersonalityInsights,
+    referralCardData?.progressBarDetails?.invitedCount,
+    referralCardData?.progressBarDetails?.maxCount,
+    referralCardData?.userVariant,
+    referralCardData?.isEligible,
     navigation,
     onPressRate,
   ]);
@@ -666,7 +656,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
-    if (!callScreenOpenedEvent.current && offerType) {
+    if (
+      !callScreenOpenedEvent.current &&
+      offerType &&
+      referralCardData !== undefined
+    ) {
       callScreenOpenedEvent.current = true;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
@@ -680,6 +674,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             !isAiProfileLifetime && aiProfileAssistantAvailable,
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData.isEligible ?? false,
         },
       });
     }
@@ -690,6 +689,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     offerType,
     aiProfileAssistantAvailable,
     availableItems?.itemsAvailable.aiCallSecond,
+    referralCardData?.userVariant,
+    referralCardData,
   ]);
 
   const showDiscountOfferCard =
@@ -719,16 +720,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       if (didBuyAnything) {
         if (type === 'BOOST_PROFILE_1_DAY') {
           reloadProducts();
-          setGroupType(type);
-          setIsPaymentSuccessInfoModalVisible(true);
-        } else {
-          setType(type);
-          setInvoiceTitle(label);
-          setIsInvoiceModalVisible(true);
+          if (!isProfileBoostActive) {
+            setIsActivateBoostModalVisible(true);
+          }
         }
       }
     },
-    [reloadProducts]
+    [isProfileBoostActive, reloadProducts]
   );
 
   useEffect(() => {
@@ -766,6 +764,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
     );
   }, [queryClient]);
+
+  const shouldShowBoostProfileInfoCard =
+    totalBoost > 0 ||
+    total1DayBoost > 0 ||
+    (profileBoostData && profileBoostData.profileBoostEndTs > Date.now());
 
   return (
     <BottomSheetProvider>
@@ -813,34 +816,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <InviteConnectionsBottomSheet
           ref={referralSheetRef}
           showRewardCard
+          source="Profile Landing Page"
           onClose={() => referralSheetRef.current?.dismiss()}
         />
-
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => {
-              setIsInvoiceModalVisible(false);
-              if (type === 'BOOST_PROFILE') {
-                if (!isProfileBoostActive) {
-                  setIsActivateBoostModalVisible(true);
-                }
-              }
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isPaymentSuccessInfoModalVisible}
-        >
-          <PaymentSuccessInfoModal
-            groupType={groupType}
-            onClose={onTapClosePaymentSuccessInfoModal}
-          />
-        </Modal>
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}
@@ -854,13 +832,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-      {totalBoost > 0 ||
-      total1DayBoost > 0 ||
-      (profileBoostData && profileBoostData.profileBoostEndTs > Date.now()) ? (
+      {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
       <Show when={showDiscountOfferCard}>
-        <Pressable style={styles.offerWrapper} onPress={onPressOffers}>
+        <Pressable
+          style={[
+            styles.offerWrapper,
+            shouldShowBoostProfileInfoCard && { bottom: 100 },
+          ]}
+          onPress={onPressOffers}
+        >
           <DiscountOfferCard
             bgUrl={offerBgUrl}
             discount={offerdiscountPercentage}

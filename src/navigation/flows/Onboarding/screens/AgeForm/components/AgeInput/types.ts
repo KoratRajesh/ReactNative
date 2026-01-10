@@ -11,4 +11,7 @@ export type Props = {
   ageData: AgeData;
   setAgeData: Dispatch<SetStateAction<AgeData>>;
   handleInvalidInput?: () => void;
+  isInvalidDay?: boolean;
+  isInvalidMonth?: boolean;
+  isInvalidYear?: boolean;
 };

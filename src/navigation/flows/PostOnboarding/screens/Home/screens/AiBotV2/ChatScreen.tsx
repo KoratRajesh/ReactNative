@@ -6,6 +6,31 @@ import {
   Persona,
 } from '@api/v1/ai-bot/types';
 import {
+  ActivityIndicator,
+  Animated,
+  FlatList,
+  GestureResponderEvent,
+  Image,
+  ImageBackground,
+  Keyboard,
+  LayoutAnimation,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AnimatedView,
+  ChatGestureDetector,
+  KeyboardAdjustableFrame,
+  TimeTag,
+} from '../../../ChatMessages/components';
+import {
   ArrowIcon,
   BackWithShaftIcon,
   BottomModal,
@@ -24,22 +49,19 @@ import {
   TopNavIconButton,
 } from '@components';
 import {
+  CALL_ENDED_FEEDBACK_TOAST_EVENT,
+  SELECTED_LANDUAGE_AI_COMPANION_KEY,
+} from './constants';
+import {
+  CallFeedbackModal,
+  FeedbackBottomSheet,
+  MessageShimmer,
+  ThinkingLottie,
+} from './components';
+import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-import {
-  useAIBotV2Personas,
-  useAIBotV2SendMutations,
-  useCreateaiBotV2ChatroomMutation,
-  useFetchAvailableItems,
-  usePaginatedAIBotQuery,
-  useSendAIBotCallFeedbackMutation,
-  useUpdateLastReadTimeMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import React, {
   useCallback,
@@ -48,55 +70,33 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 import {
-  ActivityIndicator,
-  Animated,
-  FlatList,
-  GestureResponderEvent,
-  Image,
-  ImageBackground,
-  Keyboard,
-  LayoutAnimation,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
-import {
-  AnimatedView,
-  ChatGestureDetector,
-  KeyboardAdjustableFrame,
-  TimeTag,
-} from '../../../ChatMessages/components';
-import {
-  CallFeedbackModal,
-  FeedbackBottomSheet,
-  MessageShimmer,
-  ThinkingLottie,
-} from './components';
+  useAIBotV2Personas,
+  useAIBotV2SendMutations,
+  useCreateaiBotV2ChatroomMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePaginatedAIBotQuery,
+  useSendAIBotCallFeedbackMutation,
+  useUpdateLastReadTimeMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import FastImage from '@d11/react-native-fast-image';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import firestore from '@react-native-firebase/firestore';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { getIsOnSameDay } from '@utils';
-import { EventRegister } from 'react-native-event-listeners';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
-import { PaymentSuccessInfoModal } from '../../../Monetization/screens/Pricing/components';
-import LanguageSelectionModal from './components/LanguageSelectionModal';
-import {
-  CALL_ENDED_FEEDBACK_TOAST_EVENT,
-  SELECTED_LANDUAGE_AI_COMPANION_KEY,
-} from './constants';
-import { styles } from './styles';
 import { AIBotV2StackParamList } from './types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { EventRegister } from 'react-native-event-listeners';
+import FastImage from '@d11/react-native-fast-image';
+import LanguageSelectionModal from './components/LanguageSelectionModal';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PIAccuracyFeedbackSheet } from '../../../MemePersonalityInsights/components';
+import Toast from 'react-native-toast-message';
 import { categorizeTimeDifference } from './utils';
+import firestore from '@react-native-firebase/firestore';
+import { getIsOnSameDay } from '@utils';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 if (
   Platform.OS === 'android' &&
@@ -107,10 +107,10 @@ if (
 
 const ChatScreen = () => {
   const selectedStars = useRef(0);
-  const [isPaymentSuccessVisible, setIsPaymentSuccessVisible] = useState(false);
   const { data: userData } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
   const selfId = userData?.userId;
+  const { data: initData } = useFetchInitData();
   const { data: personaScreenData = [] } = useAIBotV2Personas({});
   const [parentMessage, setParentMessage] = useState<AIBotV2Message | null>(
     null
@@ -137,9 +137,6 @@ const ChatScreen = () => {
   const { mutate: readTimeUpdateMutation } = useUpdateLastReadTimeMutation({});
   const [conversationId, setConversationId] = useState<string | null>(null);
   const suggestionList = []; //removed suggestion list as asked by asif selectedAgent?.messageSuggestions ?? [];
-  const [paymentSuccessLabel, setPaymentSuccessLabel] = useState<string | null>(
-    null
-  );
   const [isLanguageSelectionModalVisible, setIsLanguageSelectionModalVisible] =
     useState(false);
   const availableCallDuration =
@@ -579,7 +576,7 @@ const ChatScreen = () => {
     handleSelectedLanguage();
   }, []);
   const handleCalling = useCallback(() => {
-    if (availableCallDuration <= 0) {
+    if (availableCallDuration <= 0 && initData?.aiCallStatus === 'PAID') {
       navigation.navigate('Monetization', {
         screen: 'AICallTemplateScreen',
         params: {
@@ -600,7 +597,13 @@ const ChatScreen = () => {
       selectedAgentIndex: selectedAgentIndex,
     });
     invokeAutoCallRef.current = false;
-  }, [availableCallDuration, navigation, onSuccessAIPlans, selectedAgentIndex]);
+  }, [
+    availableCallDuration,
+    initData?.aiCallStatus,
+    navigation,
+    onSuccessAIPlans,
+    selectedAgentIndex,
+  ]);
   useEffect(() => {
     const showEvent =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -630,7 +633,8 @@ const ChatScreen = () => {
       seconds
     ).padStart(2, '0')}`;
     const minText = minutes > 1 ? 'mins' : 'min';
-    if (availableCallDuration <= 0) {
+
+    if (availableCallDuration <= 0 && initData?.aiCallStatus === 'PAID') {
       return (
         <View
           style={{
@@ -703,7 +707,7 @@ const ChatScreen = () => {
           </Pressable>
         </View>
       );
-    } else {
+    } else if (initData?.aiCallStatus === 'PAID') {
       return (
         <View
           style={{
@@ -729,16 +733,6 @@ const ChatScreen = () => {
                 params: {
                   groupType: 'AI_CALL_SECOND',
                   isSwipeable: false,
-                  onSuccess: (
-                    type: string,
-                    label: string,
-                    didBuyAnything?: boolean
-                  ) => {
-                    if (didBuyAnything) {
-                      setPaymentSuccessLabel(label);
-                      setIsPaymentSuccessVisible(true);
-                    }
-                  },
                   source: 'AI Bot Chat Screen',
                 },
               });
@@ -768,6 +762,7 @@ const ChatScreen = () => {
   }, [
     availableItems?.itemsAvailable.aiCallSecond,
     handleCalling,
+    initData?.aiCallStatus,
     navigation,
     selectedAgent.hasFreeCallSeconds,
     selectedAgent?.personaId,
@@ -961,33 +956,6 @@ const ChatScreen = () => {
           />
         </ImageBackground>
       </KeyboardAdjustableFrame>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentSuccessVisible}
-      >
-        <PaymentSuccessInfoModal
-          groupType={'AI_CALL_SECOND'}
-          message={`Have a great conversation with your favourite AI companion.`}
-          title={
-            paymentSuccessLabel ||
-            (() => {
-              const minutes = Math.floor(availableCallDuration / 60);
-              const seconds = availableCallDuration % 60;
-              const formattedTime = `${String(minutes).padStart(
-                2,
-                '0'
-              )}:${String(seconds).padStart(2, '0')}`;
-              const minText = minutes > 1 ? 'mins' : 'min';
-              return `You recharged for ${formattedTime} ${minText}`;
-            })()
-          }
-          onClose={() => {
-            setIsPaymentSuccessVisible(false);
-          }}
-        />
-      </Modal>
       <BottomSheet ref={feedbackBottomSheetRef}>
         <FeedbackBottomSheet onSubmitFeedback={handleSubmitFeedback} />
       </BottomSheet>
@@ -1011,6 +979,7 @@ const ChatScreen = () => {
       <Modal transparent visible={callFeedbackModalVisible}>
         <CallFeedbackModal
           agentProfilePhoto={selectedAgent?.personaImage ?? ''}
+          isCallFree={initData?.aiCallStatus === 'FREE'}
           remainingCallDuration={
             availableItems?.itemsAvailable?.aiCallSecond ?? 0
           }

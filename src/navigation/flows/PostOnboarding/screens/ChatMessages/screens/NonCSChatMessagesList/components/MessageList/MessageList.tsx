@@ -526,7 +526,11 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             </Show>
           </>
         </Show>
-        <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
+        <InviteConnectionsBottomSheet
+          ref={bottomSheetRef}
+          showRewardCard
+          source="Chats"
+        />
         <ReportProfileSheets
           ref={reportProfileRef}
           flow="message"

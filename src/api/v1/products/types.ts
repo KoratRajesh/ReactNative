@@ -29,6 +29,7 @@ export type AvailableItemRaw = {
     boost_profile_1_day: number;
     ai_call_second?: number;
     travel_pass?: number;
+    undo_snooze?: number;
   };
   items_available?: {
     superlike: number;
@@ -52,6 +53,7 @@ export type AvailableItemRaw = {
     boost_profile_1_day: number;
     ai_call_second?: number;
     travel_pass?: number;
+    undo_snooze?: number;
   };
   items_expire_at?: {
     travel_pass?: number;
@@ -97,6 +99,7 @@ export type AvailableItems = {
     boostProfile1Day: number;
     aiCallSecond: number;
     travelPass: number;
+    undoSnooze: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -119,6 +122,7 @@ export type AvailableItems = {
     boostProfile1Day: number;
     aiCallSecond: number;
     travelPass: number;
+    undoSnooze: number;
   };
   premiumDetails: {
     validityType: string;

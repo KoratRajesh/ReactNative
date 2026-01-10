@@ -36,7 +36,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       navigation.navigate('ArtistPreferences');
     } else {
     }*/
-    navigation.navigate('Prompts');
+    navigation.navigate('MatchPreferences');
   };
 
   const navigateToCameraCapture = (callback: (uri: string) => void) => {
