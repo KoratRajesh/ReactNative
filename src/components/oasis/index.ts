@@ -22,6 +22,7 @@ export { default as HighlightedText } from './HighlightedText';
 export { default as GradientText } from './GradientText';
 export { default as GradientBorderView } from './GradientBorderView';
 export { default as AnimatedText } from './AnimatedText';
+export { default as StyledGradientText } from './StyledGradientText';
 
 // Named exports
 export * from './BlurView';
