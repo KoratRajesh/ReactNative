@@ -60,3 +60,17 @@ export const PREMIUM_INCLUDES_ICON_MAP: Partial<
   AI_PHOTO_PICKER: require('@images/premium-icons/ai-for-profile.webp'),
   TRAVEL_PASS: require('@images/premium-icons/trave-pass.webp'),
 };
+
+export const PROFILE_LANDING_PREMIUM_ICON_MAP: Partial<
+  Record<
+    'LITE_BG' | 'LITE_TEXT' | 'PRO_BG' | 'PRO_TEXT' | 'MAX_BG' | 'MAX_TEXT',
+    FastImageProps['source']
+  >
+> = {
+  LITE_BG: require('@images/user-profile/landing-lite-bg.webp'),
+  LITE_TEXT: require('@images/user-profile/landing-lite-text.webp'),
+  PRO_BG: require('@images/user-profile/landing-pro-bg.webp'),
+  PRO_TEXT: require('@images/user-profile/landing-pro-text.webp'),
+  MAX_BG: require('@images/user-profile/landing-max-bg.webp'),
+  MAX_TEXT: require('@images/user-profile/landing-max-text.webp'),
+};

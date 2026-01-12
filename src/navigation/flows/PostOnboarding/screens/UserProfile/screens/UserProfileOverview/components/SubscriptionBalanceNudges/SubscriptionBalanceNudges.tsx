@@ -3,7 +3,12 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, View, ViewToken } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Show, StyledText } from '@components';
-import { ICON_MAP, PREMIUM_ICON_MAP, constants, dimensions } from '@foundation';
+import {
+  ICON_MAP,
+  PROFILE_LANDING_PREMIUM_ICON_MAP,
+  constants,
+  dimensions,
+} from '@foundation';
 import { ChipConfig, Props } from './types';
 import {
   CoolProductItem,
@@ -204,19 +209,19 @@ const SubscriptionBalanceNudges = ({
   const SchmoozePremiumList = useMemo<PremiumListItem[]>(
     () => [
       {
-        icon: PREMIUM_ICON_MAP['SUBSCRIPTION'],
+        icon: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_TEXT,
         key: 'SUBSCRIPTION',
-        aspectRatio: 3,
+        bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.LITE_BG,
       },
       {
-        icon: PREMIUM_ICON_MAP['SUBSCRIPTION_PLUS'],
+        icon: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_TEXT,
         key: 'SUBSCRIPTION_PLUS',
-        aspectRatio: 4,
+        bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.PRO_BG,
       },
       {
-        icon: PREMIUM_ICON_MAP['SUBSCRIPTION_VIP'],
+        icon: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_TEXT,
         key: 'SUBSCRIPTION_VIP',
-        aspectRatio: 3.72,
+        bgImage: PROFILE_LANDING_PREMIUM_ICON_MAP.MAX_BG,
       },
     ],
     []
@@ -497,33 +502,44 @@ const SubscriptionBalanceNudges = ({
   ).current;
 
   const renderPremiumItem = useCallback(
-    ({ item }: { item: PremiumListItem }) => (
-      <Pressable
-        key={item.key}
-        style={styles.premiumListItem}
-        onPress={() =>
-          onPressFeatureItem({ groupType: item.key as PurchasableGroupTypes })
-        }
-      >
-        <LinearGradient
-          colors={['#DBE9AB', '#C0D678', '#51A4AA']}
-          style={styles.premiumItemBg}
-        />
-        <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+    ({ item }: { item: PremiumListItem }) => {
+      const { key, icon, bgImage } = item;
+      const gradient =
+        key === 'SUBSCRIPTION_VIP'
+          ? (['#B9A7DA', '#5A3E8E'] as const)
+          : key === 'SUBSCRIPTION_PLUS'
+          ? (['#9AB1FE', '#3B56B5'] as const)
+          : (['#F7FFE3', '#70A1C2'] as const);
+      return (
+        <Pressable
+          key={key}
+          style={styles.premiumListItem}
+          onPress={() =>
+            onPressFeatureItem({ groupType: item.key as PurchasableGroupTypes })
+          }
         >
-          <LinearGradient
-            colors={['#FFFFFF', '#DAFCFA', '#F8FEE7']}
-            style={styles.premiumItemBg}
-          />
-          <FastImage
-            resizeMode="contain"
-            source={item.icon}
-            style={[styles.premiumIcon, { aspectRatio: item.aspectRatio }]}
-          />
-        </View>
-      </Pressable>
-    ),
+          <LinearGradient colors={gradient} style={styles.premiumItemBg} />
+          <View
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <FastImage
+              resizeMode="cover"
+              source={bgImage}
+              style={styles.premiumItemBg}
+            />
+            <FastImage
+              resizeMode="contain"
+              source={icon}
+              style={styles.premiumIcon}
+            />
+          </View>
+        </Pressable>
+      );
+    },
     [onPressFeatureItem]
   );
 
@@ -661,16 +677,9 @@ const SubscriptionBalanceNudges = ({
         <StyledText style={styles.title} variant="h4">
           Get Schmooze premium
         </StyledText>
-        <FlatList
-          horizontal
-          contentContainerStyle={styles.listView}
-          data={SchmoozePremiumList}
-          keyExtractor={(item) => item.key}
-          renderItem={renderPremiumItem}
-          scrollEnabled={SchmoozePremiumList.length > 1}
-          showsHorizontalScrollIndicator={false}
-          viewabilityConfig={{ itemVisiblePercentThreshold: 100 }}
-        />
+        <View style={styles.premiumList}>
+          {SchmoozePremiumList.map((chip) => renderPremiumItem({ item: chip }))}
+        </View>
       </View>
 
       <View style={{ gap: 12 }}>

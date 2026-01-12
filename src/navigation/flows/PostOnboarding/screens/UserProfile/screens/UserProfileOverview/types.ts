@@ -52,7 +52,7 @@ export type CoolProductItem = {
 };
 
 export type PremiumListItem = {
-  aspectRatio?: number;
+  bgImage: FastImageProps['source'];
   key: PurchasableGroupTypes;
   icon: FastImageProps['source'];
 };
