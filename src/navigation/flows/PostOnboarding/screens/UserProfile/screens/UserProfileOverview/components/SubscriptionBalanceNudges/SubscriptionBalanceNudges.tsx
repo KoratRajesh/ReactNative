@@ -202,7 +202,11 @@ const SubscriptionBalanceNudges = ({
         key: 'SHORTCUT_PROFILE',
       });
     }
-    commonFeatures.push({ title: 'See all', variant: 'blue', key: '' });
+    commonFeatures.push({
+      title: 'See all',
+      variant: 'blue',
+      key: 'SUPERLIKE',
+    });
     return commonFeatures;
   }, [userDetails?.gender, isShortcutAvailable]);
 
@@ -548,11 +552,7 @@ const SubscriptionBalanceNudges = ({
       <Pressable
         key={item.key}
         style={styles.coolFeatureItem}
-        onPress={() =>
-          onPressFeatureItem({
-            groupType: (item.key || '') as PurchasableGroupTypes | '',
-          })
-        }
+        onPress={() => onPressFeatureItem({ groupType: item.key })}
       >
         <Show
           when={item.variant === 'blue'}

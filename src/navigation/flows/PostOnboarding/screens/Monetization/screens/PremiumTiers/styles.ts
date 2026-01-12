@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   },
   featureRowIcon: {
     aspectRatio: 1,
-    height: 20,
+    height: 24,
   },
   headerIcon: {
     height: '90%',

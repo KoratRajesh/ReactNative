@@ -11,6 +11,8 @@ import {
   View,
 } from 'react-native';
 import {
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
   InfoIcon,
   PrimaryButton,
@@ -63,6 +65,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   FeatureRow,
+  IncludedInfoSheet,
   IncludedInfoTooltip,
   IncludedTitleWithSeparator,
   PriceInfoCard,
@@ -151,6 +154,8 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const headerList = useMemo(() => {
     return templateDetails?.headerList ?? [];
   }, [templateDetails?.headerList]);
+
+  const incognitoModeInfoSheetRef = useRef<BottomSheetRef>(null);
 
   // const headerTitle = useMemo(() => {
   //   return headerList[index]?.headerText ?? '';
@@ -1027,15 +1032,17 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
                 </View>
               </Show>
             </View>
-            <ScrollView contentContainerStyle={styles.scrollView}>
-              <View style={styles.plansWrap}>{renderedProducts}</View>
-              <View style={styles.includedListWrap}>
-                <IncludedTitleWithSeparator includedTitle={'what’s included'} />
-                <GestureDetector gesture={panGesture}>
+            <GestureDetector gesture={panGesture}>
+              <ScrollView contentContainerStyle={styles.scrollView}>
+                <View style={styles.plansWrap}>{renderedProducts}</View>
+                <View style={styles.includedListWrap}>
+                  <IncludedTitleWithSeparator
+                    includedTitle={'what’s included'}
+                  />
                   <View style={styles.offerings}>{renderedOffering}</View>
-                </GestureDetector>
-              </View>
-            </ScrollView>
+                </View>
+              </ScrollView>
+            </GestureDetector>
           </View>
         ) : (
           <View style={styles.bodyWrap}>
@@ -1101,6 +1108,13 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
           </Show>
         </View>
       </View>
+      <BottomSheet ref={incognitoModeInfoSheetRef}>
+        <IncludedInfoSheet
+          description={tooltipInfo?.description ?? ''}
+          openFrom="settings"
+          title={tooltipInfo?.title ?? ''}
+        />
+      </BottomSheet>
       <IncludedInfoTooltip
         description={tooltipInfo?.description ?? ''}
         isVisible={!!tooltipInfo}
