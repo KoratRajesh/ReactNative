@@ -19,6 +19,8 @@
 		7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */; };
 		7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 430DC25DA5E844B39626B837 /* GoogleService-Info.plist */; };
 		A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */; };
+		AB12CD34EF5678901234ABCD /* LottieStorageModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF5678901234ABCE /* LottieStorageModule.swift */; };
+		AB12CD34EF5678901234ABCF /* LottieStorageModule.m in Sources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF5678901234ABD0 /* LottieStorageModule.m */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
@@ -40,6 +42,8 @@
 		459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Schmooze/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		599796D08E495DFD6BD9BC88 /* Pods_Schmooze.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Schmooze.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Schmooze/SplashScreen.storyboard; sourceTree = "<group>"; };
+		AB12CD34EF5678901234ABCE /* LottieStorageModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Schmooze/LottieStorageModule.swift; sourceTree = "<group>"; };
+		AB12CD34EF5678901234ABD0 /* LottieStorageModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Schmooze/LottieStorageModule.m; sourceTree = "<group>"; };
 		B0D545502156B7F28ADB72DC /* Pods-Schmooze.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.release.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.release.xcconfig"; sourceTree = "<group>"; };
 		B8DD97AB245E6CB61F6D16DE /* EntityInfo-Schmooze.generated.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "EntityInfo-Schmooze.generated.swift"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
@@ -82,6 +86,8 @@
 				FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */,
 				D41994A75A2E1AD2C1339C9C /* PrivacyInfo.xcprivacy */,
 				BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */,
+				AB12CD34EF5678901234ABCE /* LottieStorageModule.swift */,
+				AB12CD34EF5678901234ABD0 /* LottieStorageModule.m */,
 			);
 			name = Schmooze;
 			sourceTree = "<group>";
@@ -401,8 +407,6 @@
 				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteSwift/TensorFlowLite.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/abseil/xcprivacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/boost/boost_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/expo-dev-launcher/EXDevLauncher.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/expo-dev-menu/EXDevMenu.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/gRPC-C++/gRPCCertificates-Cpp.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/gRPC-C++/grpcpp.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/gRPC-Core/grpc.bundle",
@@ -469,8 +473,6 @@
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLite.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/xcprivacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/boost_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXDevLauncher.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXDevMenu.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/gRPCCertificates-Cpp.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/grpcpp.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/grpc.bundle",
@@ -539,6 +541,8 @@
 				25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */,
 				2542D9062E252C8300720FEC /* ImageEmbeddingObjectBox.swift in Sources */,
 				558D538372EB469905CAF04E /* EntityInfo-Schmooze.generated.swift in Sources */,
+				AB12CD34EF5678901234ABCD /* LottieStorageModule.swift in Sources */,
+				AB12CD34EF5678901234ABCF /* LottieStorageModule.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
