@@ -1,5 +1,10 @@
-import Toast from 'react-native-toast-message';
-import * as Haptics from 'expo-haptics';
+import { PrimaryButton, ScrollIndicator, Show } from '@components';
+import {
+  useFetchInitData,
+  useMatchFeedbackMutation,
+  useOtherUserDetailsQuery,
+  useScrollPercent,
+} from '@hooks';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -16,26 +21,21 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
+import * as Haptics from 'expo-haptics';
+import Toast from 'react-native-toast-message';
 import type { CardWithDataProps, MatchFeedbackData, Props } from './types';
-import { PrimaryButton, ScrollIndicator, Show } from '@components';
-import {
-  useFetchInitData,
-  useMatchFeedbackMutation,
-  useOtherUserDetailsQuery,
-  useScrollPercent,
-} from '@hooks';
 
-import Animated from 'react-native-reanimated';
-import AnimatedLottieView from 'lottie-react-native';
-import { View, Animated as RNAnimated } from 'react-native';
 import { dimensions } from '@foundation';
-import { getAge } from '@utils';
-import styles from './styles';
-import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import TapLikeInfoView from '../TapLikeInfoView';
-import LikeThumbButton from '../LikeThumbButton';
-import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Prompt } from '@types';
+import { getAge } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated as RNAnimated, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import LikeThumbButton from '../LikeThumbButton';
+import TapLikeInfoView from '../TapLikeInfoView';
+import styles from './styles';
 
 const excludedKeys = ['movie_ids', 'tv_show_ids'];
 const Card = ({ userId, onSuccess }: CardWithDataProps) => {
@@ -310,7 +310,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
           name={otherUserProfile.firstName}
           variant={variant}
           mediaDetails={{
-            url: otherUserProfile.userMedia[0].photoUrl ?? '',
+            url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
             blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
           }}
           showUGCBadge={
@@ -367,7 +367,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
               />
             }
             mediaDetails={{
-              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              url: otherUserProfile.userMedia[0]?.photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
             }}
             onPressPhoto={() => {}}
@@ -391,7 +391,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
               isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
-              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchProfilePhoto={otherUserProfile.userMedia[0]?.photoUrl ?? ''}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
               variant={variant}

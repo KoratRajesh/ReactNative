@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   BotIcon,
   EditIcon,
@@ -8,13 +7,14 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
-import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
 import { BasicEmptyDataTile } from '../../screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
+import styles from './styles';
 
 const EditProfileIntervention = ({
   onClose,
@@ -154,7 +154,7 @@ const EditProfileIntervention = ({
                 source={{
                   uri:
                     (data && data.userMedia.length > 0
-                      ? data.userMedia[0].photoUrl
+                      ? data.userMedia[0]?.photoUrl
                       : '') ?? '',
                 }}
               />

@@ -1,4 +1,5 @@
 import { BaseButton, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -7,7 +8,6 @@ import { useNavigation } from '@react-navigation/native';
 import { getAge } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 
 import CardFrame from '../CardFrame';
 import styles from './styles';
@@ -71,7 +71,7 @@ const CompleteProfileCard = () => {
                 source={{
                   uri:
                     (data && data.userMedia.length > 0
-                      ? data.userMedia[0].photoUrl
+                      ? data.userMedia[0]?.photoUrl
                       : '') ?? '',
                 }}
               />

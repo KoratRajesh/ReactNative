@@ -242,16 +242,16 @@ const getPrompts = async ({ authToken }) => {
   });
   return {
     topicPrompts: {
-      roast: data.topic_prompts.roast,
-      rant: data.topic_prompts.rant,
-      cupid: data.topic_prompts.cupid,
-      sexualWellness: data.topic_prompts.sexual_wellness,
+      roast: data?.topic_prompts?.roast ?? [],
+      rant: data?.topic_prompts?.rant ?? [],
+      cupid: data?.topic_prompts?.cupid ?? [],
+      sexualWellness: data?.topic_prompts?.sexual_wellness ?? [],
     },
     questions: {
-      roast: data.questions.roast,
-      rant: data.questions.rant,
-      cupid: data.questions.cupid,
-      sexualWellness: data.questions.sexual_wellness,
+      roast: data?.questions?.roast ?? [],
+      rant: data?.questions?.rant ?? [],
+      cupid: data?.questions?.cupid ?? [],
+      sexualWellness: data?.questions?.sexual_wellness ?? [],
     },
   };
 };
@@ -339,22 +339,24 @@ const getPersonas = async (): Promise<GetPersonasResponse> => {
       method: 'GET',
     }
   );
-  const personas: GetPersonasResponse = data.personas.map((persona) => ({
-    personaId: persona.persona_id,
-    personaName: persona.persona_name,
-    personaImage: persona.persona_image,
-    personalityDetails: {
-      personaType: persona.personality_details.persona_type,
-      topics: persona.personality_details.topics,
-      introduction: persona.personality_details.introduction,
-    },
-    voiceAgentDetails: {
-      voiceEnabled: persona.voice_agent_details.voice_enabled,
-      voiceAgentId: persona.voice_agent_details.voice_agent_id,
-    },
-    messageSuggestions: persona.message_suggestions ?? [],
-    hasFreeCallSeconds: persona.has_free_call_seconds,
-  }));
+  const personas: GetPersonasResponse = (data?.personas ?? []).map(
+    (persona) => ({
+      personaId: persona.persona_id,
+      personaName: persona.persona_name,
+      personaImage: persona.persona_image,
+      personalityDetails: {
+        personaType: persona.personality_details.persona_type,
+        topics: persona.personality_details.topics,
+        introduction: persona.personality_details.introduction,
+      },
+      voiceAgentDetails: {
+        voiceEnabled: persona.voice_agent_details.voice_enabled,
+        voiceAgentId: persona.voice_agent_details.voice_agent_id,
+      },
+      messageSuggestions: persona.message_suggestions ?? [],
+      hasFreeCallSeconds: persona.has_free_call_seconds,
+    })
+  );
   return personas;
 };
 const createAIBotV2Chatroom = async (

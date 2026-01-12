@@ -8,7 +8,7 @@ const getParsedResponses = ({
   rawCollection: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>;
 }) => {
   const responseMap: Record<string, AIFlirtResponse[]> = {};
-  rawCollection.docs.forEach((doc) => {
+  (rawCollection?.docs || []).forEach((doc) => {
     const rawResponse = doc.data() as AIFlirtResponseRaw;
     const parsedResponse: AIFlirtResponse = {
       chatroomId: rawResponse.chatroom_id,
@@ -107,8 +107,8 @@ const modifyResponseInMap = ({
   return finalMap;
 };
 export {
-  getParsedResponses,
   addResponseToMap,
-  removeResponseFromMap,
+  getParsedResponses,
   modifyResponseInMap,
+  removeResponseFromMap,
 };

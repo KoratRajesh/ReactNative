@@ -1,18 +1,18 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
   useAuth,
   useSchmoozedYouMatchesV2,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-import type { MatchProfile } from '@api/v3/matches/types';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
 import { getSingleSchmoozedYouMatch } from '@api';
-import { useCallback } from 'react';
+import type { MatchProfile } from '@api/v3/matches/types';
 import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { QueryKeyGenerator } from '@utils';
+import { useCallback } from 'react';
+import Toast from 'react-native-toast-message';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
@@ -132,7 +132,7 @@ const useUpdateSchmoozedYouMatches = () => {
         Toast.show({
           props: {
             profilePicUrl:
-              matchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+              matchData?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
             name: matchData?.otherUserProfile.firstName ?? '',
             onPressView: () => {
               AnalyticsManager.logEvent({

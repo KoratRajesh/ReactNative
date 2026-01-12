@@ -8,7 +8,7 @@ import {
   TextDivider,
   TopNavIconButton,
 } from '@components';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -16,6 +16,7 @@ import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/t
 import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useUserDetailsQuery } from '@hooks';
+const { width: screenWidth, height: screenHeight } = Dimensions.get('screen');
 
 const HiddenProfileBlocker = () => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -67,18 +68,16 @@ const HiddenProfileBlocker = () => {
   };
   return (
     <ScreenFrame>
+      <FastImage
+        resizeMode="cover"
+        source={require('@images/user-profile-edit-screen/complete_profile_men.webp')}
+        style={{
+          height: screenHeight,
+          position: 'absolute',
+          width: screenWidth,
+        }}
+      />
       <View style={styles.wrapper}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/user-profile-edit-screen/complete_profile_men.webp')}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-          }}
-        />
         <View style={styles.contentContainer}>
           <StyledText style={{ textAlign: 'center' }} variant="h3">
             Add one photo to continue exploring
@@ -184,10 +183,10 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-
-    height: '100%',
+    flex: 1,
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
+    width: '100%',
   },
 });
 

@@ -1,14 +1,14 @@
 import { Logger, QueryKeyGenerator } from '@utils';
 import { getParsedResponses, transformCommunity } from './getParsedResponses';
 
-import { CommunityRaw } from './types';
-import Constants from 'expo-constants';
-import createFirestoreQuery from './createFirestoreQuery';
-import firestore from '@react-native-firebase/firestore';
-import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useQueryClient } from '@providers';
+import firestore from '@react-native-firebase/firestore';
+import { useQuery } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { useEffect } from 'react';
 import { useSignInStatus } from '../../auth';
+import createFirestoreQuery from './createFirestoreQuery';
+import { CommunityRaw } from './types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -71,7 +71,7 @@ const useGetCommunityInfoQuery = ({
       .where('community_identifier', 'in', communityIdentifiers);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
-      const communities = doc.docs;
+      const communities = doc?.docs || [];
       const newData = communities.map((data) => {
         const community = data.data() as CommunityRaw;
         const parsedCommunity = transformCommunity(community);

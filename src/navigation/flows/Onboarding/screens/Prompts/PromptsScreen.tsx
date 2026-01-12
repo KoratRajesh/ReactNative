@@ -1,25 +1,25 @@
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
 import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
-import { ProfileProgressBar } from '../../components';
-import { useProfileProgress } from '../../hooks';
-import { type Props } from './types';
-import styles from './styles';
+import { colors, dimensions } from '@foundation';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { PickPrompt, SinglePrompt } from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Prompt } from '@types';
 import { useCallback, useMemo } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ProfileProgressBar } from '../../components';
+import { useProfileProgress } from '../../hooks';
+import { PickPrompt, SinglePrompt } from './components';
+import styles from './styles';
+import { type Props } from './types';
 
 const MAX_PROMPTS = 2;
 
 const PromptsScreen = ({ navigation }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
-      firstImage: data.userMedia[0].photoUrl,
+      firstImage: data.userMedia[0]?.photoUrl,
       prompts: data.bioPromptResponses,
     }),
   });
@@ -114,7 +114,12 @@ const PromptsScreen = ({ navigation }: Props) => {
         </View>
         {renderPrompts}
         {renderAddCards}
-        <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+        <View
+          style={[
+            styles.buttonWrapper,
+            { paddingBottom: bottom + dimensions[4] },
+          ]}
+        >
           <Show when={totalPrompts > 0}>
             <StyledText style={styles.bottomText} variant="b2-m">
               You can always update these later!

@@ -139,12 +139,10 @@ const SubscriptionBalanceNudges = ({
     };
   }, [availableItems]);
 
-  const userMedia = useMemo(() => {
-    if (userDetails?.userMedia && userDetails.userMedia.length > 0) {
-      return userDetails.userMedia[0].photoUrl || '';
-    }
-    return '';
-  }, [userDetails?.userMedia]);
+  const userMedia =
+    userDetails && userDetails.userMedia.length > 0
+      ? userDetails.userMedia[0]?.photoUrl
+      : '';
 
   const list = useMemo(() => {
     const params = {

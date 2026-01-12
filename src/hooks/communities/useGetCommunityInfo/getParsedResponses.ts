@@ -1,7 +1,7 @@
 import { Community, CommunityRaw } from './types';
 
-import { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
 import { transformRawMessage } from '@hooks/chatData/utils';
+import { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
 
 const getParsedResponses = ({
   rawCollection,
@@ -9,7 +9,7 @@ const getParsedResponses = ({
   rawCollection: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>;
 }) => {
   const responses = [] as Community[];
-  rawCollection.docs.forEach((doc) => {
+  (rawCollection?.docs || []).forEach((doc) => {
     const rawResponse = doc.data() as CommunityRaw;
     const parsedCommunity = transformCommunity(rawResponse);
     responses.push(parsedCommunity);

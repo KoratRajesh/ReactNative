@@ -1,22 +1,22 @@
+import FastImage from '@d11/react-native-fast-image';
+import firestore from '@react-native-firebase/firestore';
+import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from '@d11/react-native-fast-image';
-import * as Haptics from 'expo-haptics';
-import firestore from '@react-native-firebase/firestore';
 import { runOnJS, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BackWithShaftIcon,
-  TopNavIconButton,
-  OutlinedText,
-  ScreenFrame,
-  StyledText,
   CircularProgress,
-  Tooltip,
-  Show,
-  ProgressBar,
+  OutlinedText,
   PrimaryButton,
+  ProgressBar,
+  ScreenFrame,
+  Show,
+  StyledText,
+  Tooltip,
+  TopNavIconButton,
 } from '@components';
 
 import {
@@ -25,14 +25,14 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import styles from './styles';
 import { colors, dimensions, gradients } from '@foundation';
+import styles from './styles';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import { getAge } from '@utils';
 import AnimatedRings from '../AnimatedRings';
 import TileFrame from '../TileFrame';
 import type { Props } from './types';
-import { getAge } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const MatchSuccessModal = ({
@@ -122,7 +122,7 @@ const MatchSuccessModal = ({
       .collection('chatrooms_v2')
       .doc(chatRoomId)
       .onSnapshot((doc) => {
-        if (doc.exists) {
+        if (doc && doc.exists()) {
           setChatRoomExists(true);
 
           // If progress is already complete, navigate immediately

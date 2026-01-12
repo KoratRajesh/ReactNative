@@ -1,9 +1,9 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
 
 import { shareMemeToCommunity } from '@api';
-import { useAuth } from '../auth';
 import { useUserDetailsQuery } from '@hooks/userDetails';
+import { useAuth } from '../auth';
 
 type ShareMemeToCommunity = typeof shareMemeToCommunity;
 type ApiParams = Parameters<ShareMemeToCommunity>[0];
@@ -25,7 +25,7 @@ const useShareMemeToCommunityMutation = ({
   const { data: senderMeta } = useUserDetailsQuery({
     select: (data) => ({
       handleName: data.communityHandleName ?? '',
-      profilePhotoUrl: data.userMedia[0].photoUrl ?? '',
+      profilePhotoUrl: data.userMedia[0]?.photoUrl ?? '',
     }),
   });
   const chatMessageMutation = useMutation({

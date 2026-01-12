@@ -1,9 +1,9 @@
 import { ArrowIcon, BaseButton, StyledText, TextButton } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
-import { View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import React from 'react';
+import { View } from 'react-native';
 
 const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -27,7 +27,7 @@ const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
       >
         <FastImage
           source={{
-            uri: userMedia ? userMedia[0].photoUrl : '',
+            uri: userMedia ? userMedia[0]?.photoUrl : '',
           }}
           style={{
             height: 124,
