@@ -1,8 +1,8 @@
-import { MatchProfile } from '@api/v3/matches/types';
-import { ProfileFullData } from './useGetProfileFullData';
-import { QueryKeyGenerator } from '@utils';
 import { getFullViewForUserIds } from '@api';
+import { MatchProfile } from '@api/v3/matches/types';
 import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { ProfileFullData } from './useGetProfileFullData';
 
 let IDS: number[] = [];
 
@@ -22,10 +22,7 @@ const useSchmoozedYouDataHandler = () => {
       return data;
     }
 
-    console.log('IDS', IDS);
-    console.log('userIdsWithoutData', userIdsWithoutData);
     if (userIdsWithoutData.every((id) => IDS.includes(id))) {
-      console.log('data already in cache', data);
       return data;
     }
     IDS = [...userIdsWithoutData];
@@ -34,7 +31,6 @@ const useSchmoozedYouDataHandler = () => {
     const newDataMap = {};
     fullViewData.forEach((match) => {
       if (match) {
-        console.log('match for setting in cache', match);
         newDataMap[match.otherUserProfile.userId] = match;
       }
     });
@@ -43,7 +39,6 @@ const useSchmoozedYouDataHandler = () => {
       ...newDataMap,
       ...data,
     };
-    console.log('newData', newData);
     queryClient.setQueryData(QueryKeyGenerator.ProfileFullData(), newData);
     return newData;
   };
