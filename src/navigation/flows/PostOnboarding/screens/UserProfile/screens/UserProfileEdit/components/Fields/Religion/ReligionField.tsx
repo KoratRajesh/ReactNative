@@ -1,6 +1,4 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
-import Toast from 'react-native-toast-message';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -12,15 +10,23 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import MoreSectionSheet from '../../MoreSectionSheet';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
 import { FieldRef } from '../types';
+import { FlowName } from '@api/v1/auth/types';
+import MoreSectionSheet from '../../MoreSectionSheet';
 import { Props } from './types';
-import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
+import SectionUpdateSheet from '../../SectionUpdateSheet';
+import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@providers';
 
 const field = 'Religious beliefs';
 const ReligionField = ({ onSave }, ref) => {
@@ -29,6 +35,9 @@ const ReligionField = ({ onSave }, ref) => {
   const queryClient = useQueryClient();
   const { data: religiousBelief = '' } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
+  });
+  const { data: flowName } = useUserDetailsQuery({
+    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
   });
   const hasData = religiousBelief ? religiousBelief.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
@@ -62,6 +71,7 @@ const ReligionField = ({ onSave }, ref) => {
   };
 
   const openBottomSheet = () => {
+    editTileAnalyticsFn('Religious Beliefs', hasData, flowName ?? '');
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
   };
@@ -81,6 +91,7 @@ const ReligionField = ({ onSave }, ref) => {
   }, [profileCreatedAt]);
 
   const onPressTile = () => {
+    updateButtonAnalyticsFn('Religious Beliefs', flowName ?? '');
     if (hasData) {
       openMenuSheet();
     } else {
@@ -96,12 +107,14 @@ const ReligionField = ({ onSave }, ref) => {
     }
   };
   const onSaveBelief = (label: string) => {
+    saveButtonAnalyticsFn('Religious Beliefs', label, flowName ?? '');
     mutateAsync({ religiousBelief: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
   const deleteCTA = () => {
+    deleteButtonAnalyticsFn('Religious Beliefs', flowName ?? '');
     onSaveBelief('');
   };
 

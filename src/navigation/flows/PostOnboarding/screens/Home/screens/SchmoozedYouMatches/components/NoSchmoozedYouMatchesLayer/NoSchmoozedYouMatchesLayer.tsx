@@ -370,6 +370,10 @@ const NoSchmoozedYouMatchesLayer = () => {
                   width: '100%',
                   paddingHorizontal: dimensions[3],
                 },
+                {
+                  width: '100%',
+                  paddingHorizontal: dimensions[3],
+                },
               ]}
             >
               <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
@@ -535,6 +539,11 @@ const EditProfileNudgeView = ({
   imageUrl,
   onPressEditProfile,
 }: SYEditProfileNudgeProps) => {
+  const { data } = useUserDetailsQuery();
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   return (
     <CommonEmptyCard
       button={
@@ -564,7 +573,9 @@ const EditProfileNudgeView = ({
         </View>
       }
       title={
-        isFemale
+        !hasPhoto
+          ? 'You’re not visible yet. Finish your profile to start showing up'
+          : isFemale
           ? 'Catch the attention of quality matches! Add more than just photos.'
           : 'Complete your profile to boost your match chances'
       }

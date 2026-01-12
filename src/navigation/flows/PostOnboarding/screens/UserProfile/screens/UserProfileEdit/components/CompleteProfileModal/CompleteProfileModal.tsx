@@ -1,7 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-
 import {
   ArrowIcon,
   BotIcon,
@@ -13,18 +9,22 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
-import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
-import styles from './styles';
 import {
   HeaderProps,
   ProfileCompletionInfo,
   ProfileCompletionInfoKey,
 } from './types';
-import { useMemo } from 'react';
-import { VerificationState } from '@api/v2/users/profiles/types';
+import { Pressable, View } from 'react-native';
+import { useAiProfileFeatureStatus, useUserDetailsQuery } from '@hooks';
+
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ScrollView } from 'react-native-gesture-handler';
+import { VerificationState } from '@api/v2/users/profiles/types';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useMemo } from 'react';
 
 const assetMapping = {
   'Upload photos': require('@assets/images/common/gallery.webp'),
@@ -325,17 +325,28 @@ const ImproveWithSchmoozeAi = ({ fields, onPressField }) => {
 export default CompleteProfileModal;
 
 const Header = ({ showButton, gender }: HeaderProps) => {
+  const { data } = useUserDetailsQuery();
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   const copies = {
     Male: {
-      message: `Complete your profile and get more likes than usual`,
+      message: hasPhoto
+        ? `Complete your profile and get more likes than usual`
+        : `Complete your profile to start being visible to others`,
       highlightedWords: ['get more likes than usual'],
     },
     Female: {
-      message: `Complete your profile so the perfect match doesn’t slip away`,
+      message: hasPhoto
+        ? `Complete your profile so the perfect match doesn’t slip away`
+        : `Complete your profile to start being visible to others`,
       highlightedWords: ['perfect match doesn’t slip away'],
     },
     'Non-Binary': {
-      message: `Complete your profile so the perfect match doesn’t slip away`,
+      message: hasPhoto
+        ? `Complete your profile so the perfect match doesn’t slip away`
+        : `Complete your profile to start being visible to others`,
       highlightedWords: ['perfect match doesn’t slip away'],
     },
   };

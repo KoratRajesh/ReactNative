@@ -49,6 +49,7 @@ export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 export type OnboardingFlowStackParamList = {
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   AgeForm: undefined;
+  AgeFormNonAd: undefined;
   AgeBlocker: {
     dobTs: string;
     isUnderageFlowActive: boolean;
@@ -81,6 +82,7 @@ export type OnboardingFlowStackParamList = {
     currentCity: string;
   };
   NameGenderForm: undefined;
+  NameGenderFormNonAd: undefined;
   NewCityLocation: {
     header: string;
     city: string;
@@ -106,7 +108,7 @@ export type OnboardingFlowStackParamList = {
   IntroVibeCheck: undefined;
   AppIntroVideo: undefined;
   UnderageBlockerScreen: undefined;
-  NotificationPermission: undefined;
+  NotificationPermission: { showProgress?: boolean };
   CameraCapture: { callback: (uri: string) => void };
   AiPhotoPickerInstructions: undefined;
 };

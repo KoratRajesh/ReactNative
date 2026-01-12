@@ -33,8 +33,6 @@ import {
   usePurchaseDropOffMutation,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import OfferCountdown from './OfferCountdown';
@@ -90,7 +88,6 @@ const OffersScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const [selectedBasePlan, setSelectedBasePlan] = useState<ProductDetails>();
 
   const { data: products } = useFetchSingleFlowProducts({
@@ -700,9 +697,7 @@ const OffersScreen = ({ navigation, route }: Props) => {
       </View>
       {/* Modals */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           setPendingModalVisivle(false);
         }}
@@ -807,8 +802,7 @@ export const Timer = React.memo(
         variant="c1"
       >
         {prefix || '⏳ Offer ends in '}
-        {formatTime(time.hours)}:{formatTime(time.minutes)}:
-        {formatTime(time.seconds)} Hrs
+        {time.hours}:{formatTime(time.minutes)}:{formatTime(time.seconds)} Hrs
       </StyledText>
     );
   }

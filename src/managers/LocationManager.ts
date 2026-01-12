@@ -34,7 +34,9 @@ const LocationManager: LocationPermissionManager = {
     // Check the current status of notification permission.
     const { status, canAskAgain } =
       await Location.getForegroundPermissionsAsync();
-
+    if (status === Location.PermissionStatus.GRANTED) {
+      return 'GRANTED';
+    }
     /**
      * Open phone's "Settings" app if permission is denied. Otherwise, open
      * permissions modal/dialog.

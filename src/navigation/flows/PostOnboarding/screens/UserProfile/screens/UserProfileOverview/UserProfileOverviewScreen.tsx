@@ -1,21 +1,8 @@
 import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useBoostProfileMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchSingleFlowProducts,
-  useFetchUgcProfile,
-  useProfileBoostQuery,
-  useUserDetailsQuery,
-} from '@hooks';
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InviteConnectionsBottomSheet,
@@ -46,17 +33,11 @@ import {
   View,
 } from 'react-native';
 import {
-  ActivateBoostModal,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '../../../ProfileBoost';
-import {
   AppRatingCard,
   BehaviorScore,
   BoostProfileInfoCard,
   CancelAutoRenewalCard,
   DayOfferCard,
-  DiscountOfferCard,
   FooterCard,
   Header,
   InstagramExploreCard,
@@ -65,20 +46,39 @@ import {
   ProfileInfoCard,
   SubscriptionBalanceNudges,
 } from './components';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useBoostProfileMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchReferralCard,
+  useFetchSingleFlowProducts,
+  useFetchUgcProfile,
+  useProfileBoostQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
+import { CreateHandleBottomSheet } from './components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createSelector } from 'reselect';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
-import { CreateHandleBottomSheet } from './components';
+import { createSelector } from 'reselect';
 import styles from './styles';
-import type { Props, SessionLevelInfo } from './types';
 import { deepLinkToSubscriptions } from 'react-native-iap';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Props } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -137,6 +137,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             params: {
               groupType: 'BOOST_PROFILE',
               isSwipeable: true,
+              source: 'Profile Landing Page',
             },
           });
         }
@@ -318,22 +319,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
-      screen: 'Pricing',
+      screen: 'PremiumOffers',
       params: {
-        groupType: 'SUBSCRIPTION',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
+        flowName: ProductFlow.SubscriptionTiersFlow,
         source: 'Profile Landing Page Offer',
       },
     });
-  }, [navigation, onPaymentSuccess]);
+  }, [navigation]);
 
   const dismissDiscountOffer = useCallback(() => {
     setIsDiscountOfferVisible(false);
     primitiveStorage.set(MetaInfoStorageKeys.OfferDismissTs, Date.now());
   }, []);
 
-  const onPressOffers = useCallback(() => {
+  const onPressPremiumOffers = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
@@ -344,26 +343,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     });
     navigateToOffers();
     dismissDiscountOffer();
-  }, [offerType, navigateToOffers, dismissDiscountOffer]);
-
-  const onPressPremiumOffers = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: 'Schmooze Premium',
-    //   properties: {
-    //     source: 'Premium Offer PIP',
-    //     offer_type: offerType,
-    //   },
-    // });
-    navigation.navigate('Monetization', {
-      screen: 'PremiumOffers',
-      params: {
-        flowName: ProductFlow.SubscriptionTiersFlow,
-        source: 'Profile Landing Page Offer',
-      },
-    });
-    dismissDiscountOffer();
-  }, [dismissDiscountOffer, navigation]);
+  }, [offerType, dismissDiscountOffer, navigateToOffers]);
 
   const onDismissRatingReview = useCallback(() => {
     ratingReviewRef.current?.dismiss();
@@ -462,6 +442,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     setIsCancelAutoRenewalVisible(false);
   }, [data]);
 
+  const { data: referralCardData } = useFetchReferralCard();
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
@@ -497,6 +479,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MyProfileScreen,
               eventName: 'Invite friends',
+              properties: {
+                invited_count:
+                  referralCardData?.progressBarDetails?.invitedCount ?? 0,
+                max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+                referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+                referral_reward_eligible: referralCardData?.isEligible ?? false,
+              },
             });
             referralSheetRef.current?.present();
           }}
@@ -566,6 +555,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToUgc,
     user?.state,
     navigateToPersonalityInsights,
+    referralCardData?.progressBarDetails?.invitedCount,
+    referralCardData?.progressBarDetails?.maxCount,
+    referralCardData?.userVariant,
+    referralCardData?.isEligible,
     navigation,
     onPressRate,
   ]);
@@ -653,6 +646,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       ?.offerExpiresAt,
   ]);
 
+  const { data: onboardingMode } = useUserDetailsQuery({
+    select: (data) => ({
+      flowName: data.flowName,
+    }),
+  });
+
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
@@ -682,12 +681,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const callScreenOpenedEvent = useRef(false);
   useEffect(() => {
-    if (!callScreenOpenedEvent.current && offerType) {
+    if (
+      !callScreenOpenedEvent.current &&
+      offerType &&
+      referralCardData !== undefined
+    ) {
       callScreenOpenedEvent.current = true;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
         eventName: 'Opened',
         properties: {
+          onboarding_mode: onboardingMode?.flowName,
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
           is_ai_for_profile_purchased: isAiProfileLifetime,
@@ -696,6 +700,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             !isAiProfileLifetime && aiProfileAssistantAvailable,
           remaining_balance: availableItems?.itemsAvailable.aiCallSecond ?? 0,
           balance_unit: 'seconds',
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData.isEligible ?? false,
         },
       });
     }
@@ -706,6 +715,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     offerType,
     aiProfileAssistantAvailable,
     availableItems?.itemsAvailable.aiCallSecond,
+    referralCardData?.userVariant,
+    referralCardData,
+    onboardingMode?.flowName,
   ]);
 
   const showDiscountOfferCard =
@@ -831,6 +843,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <InviteConnectionsBottomSheet
           ref={referralSheetRef}
           showRewardCard
+          source="Profile Landing Page"
           onClose={() => referralSheetRef.current?.dismiss()}
         />
         <BottomSheet ref={ratingReviewRef}>
@@ -849,13 +862,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       {shouldShowBoostProfileInfoCard ? (
         <BoostProfileInfoCard onClickBoost={onClickBoostProfile} />
       ) : null}
-      <Show when={showDiscountOfferCard}>
+      {/* <Show when={showDiscountOfferCard}>
         <Pressable
           style={[
             styles.offerWrapper,
             shouldShowBoostProfileInfoCard && { bottom: 100 },
           ]}
-          onPress={onPressOffers}
+          onPress={onPressPremiumOffers}
         >
           <DiscountOfferCard
             bgUrl={offerBgUrl}
@@ -873,7 +886,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             }
           />
         </Pressable>
-      </Show>
+      </Show> */}
       <Show when={!showDiscountOfferCard}>
         <Pressable
           style={[
@@ -891,7 +904,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               offerEndTime ? (
                 <Timer
                   color={colors.background.tidalGreen}
-                  prefix="Ends in "
+                  prefix="⏳"
                   timeInMs={offerEndTime - Date.now()}
                   onTimeEnd={dismissDiscountOffer}
                 />

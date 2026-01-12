@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.yaleBlue,
     borderWidth: 2,
   },
-  recommendText: { color: colors.typography.onyx, marginBottom: 12 },
+  recommendText: { color: colors.typography.typoSecondary, marginBottom: 12 },
   reportIcon: {
     aspectRatio: 1,
     height: dimensions[3],

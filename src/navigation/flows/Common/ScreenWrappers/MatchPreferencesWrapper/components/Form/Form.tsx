@@ -1,12 +1,12 @@
+import Constants from 'expo-constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 
 import {
-  PrimaryButton,
   CenterModal,
   CenterModalRef,
   HeartIcon,
+  PrimaryButton,
 } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
@@ -15,17 +15,18 @@ import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 
-import type { AgeProp, Props } from './types';
-import { getAge } from '@utils';
-import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { colors, dimensions, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AgeProp, Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -38,6 +39,7 @@ const Form = ({
 }: Props) => {
   const { data } = useUserDetailsQuery();
   const { bottom } = useSafeAreaInsets();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
   const sendAgeEditEventRef = useRef(false);
   const genderMap: { [key: string]: string } = {
@@ -91,6 +93,11 @@ const Form = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPreferences,
         eventName: 'Edited age',
+        properties: {
+          value: ageRange,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: data?.flowName,
+        },
       });
     }
     setAgeRange((range) => {
@@ -127,6 +134,10 @@ const Form = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPreferences,
       eventName: 'Saved match preferences',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: data?.flowName,
+      },
     });
     const uploadObj = {
       matchWithGenders: [...selectedGenders],
@@ -149,6 +160,7 @@ const Form = ({
     }
   }, [
     ageRange,
+    data?.flowName,
     flow,
     getFailedKeysWithValues,
     hideLoading,
@@ -156,6 +168,7 @@ const Form = ({
     onSubmit,
     selectedGenders,
     storeStepStatusLocally,
+    welcomeData?.onboardingFlowInit,
   ]);
 
   const gendersString = [...selectedGenders]

@@ -1,5 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -50,6 +48,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouFilterFieldFlags,
@@ -69,24 +68,24 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '../../components';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MatchProfile } from '@api/v3/matches/types';
+import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
+import { QueryKeyGenerator } from '@utils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { PreferenceTypes } from '../../../Preferences/types';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
 import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Props } from './types';
 
 const UndoYourSnoozeModal = lazy(() =>
   import('../../../MatchRec/components').then((module) => ({
@@ -476,6 +475,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           filter: mixpanelKey,
           is_poke_profile: item.matchUserActions.pokeNote ? 'yes' : 'no',
           action_on_match: action,
+          used_travel_pass: item.matchDetails.isUsingTravelPass,
           undo_balance: totalUndosLeft,
           undo_ab_exp_variant: undoVariant,
           undo_button_state: undoProfile ? 'enabled' : 'disabled',
@@ -908,6 +908,36 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         });
         return;
       }
+      const action =
+        undoProfile.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : undoProfile.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : undoProfile.matchUserActions.pokeNote
+          ? 'Poked'
+          : 'Liked';
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          screen: 'SchmoozedYou',
+          other_user_id: undoProfile.otherUserProfile.userId,
+          action,
+          profile_verified: undoProfile.otherUserProfile.isProfileVerified,
+          premium_interaction: undoProfile.matchUserActions.isSuperliked
+            ? 'superliked'
+            : undoProfile.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undoProfile.matchUserActions.pokeNote
+            ? 'poked'
+            : undefined,
+          is_poke_profile: undoProfile.matchUserActions.pokeNote ? 'yes' : 'no',
+          action_on_match: action,
+          undo_balance: totalUndosLeft,
+          undo_ab_exp_variant: undoVariant,
+          undo_button_state: undoProfile ? 'enabled' : 'disabled',
+        },
+      });
       navigation.navigate('ReactToMatch', {
         from: 'undo_snooze',
         item: undoProfile,
@@ -1676,22 +1706,29 @@ export const TooltipUndoTips = ({
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    let timeout1: ReturnType<typeof setTimeout>;
-    let timeout2: ReturnType<typeof setTimeout>;
+    let showTimeout: ReturnType<typeof setTimeout>;
+    let hideTimeout: ReturnType<typeof setTimeout>;
     const undoTipsShown =
       primitiveStorage.getBoolean(MetaInfoStorageKeys.UndoTipsShown) ?? false;
-    if (isAvailable && !undoTipsShown && isFocused) {
-      timeout1 = setTimeout(() => {
-        setIsVisible(true);
-      }, 1000);
-      timeout2 = setTimeout(() => {
-        primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
-        setIsVisible(false);
-      }, 3000);
+
+    if (!isAvailable) {
+      setIsVisible(false);
+      return;
     }
+
+    if (!undoTipsShown && isFocused) {
+      showTimeout = setTimeout(() => {
+        setIsVisible(true);
+        hideTimeout = setTimeout(() => {
+          primitiveStorage.set(MetaInfoStorageKeys.UndoTipsShown, true);
+          setIsVisible(false);
+        }, 3000);
+      }, 1000);
+    }
+
     return () => {
-      clearTimeout(timeout1);
-      clearTimeout(timeout2);
+      clearTimeout(showTimeout);
+      clearTimeout(hideTimeout);
     };
   }, [isAvailable, isFocused]);
 

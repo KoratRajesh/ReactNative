@@ -86,6 +86,11 @@ export enum ProductScreenName {
   SUBSCRIPTION_TIERS_TEMPLATE = 'SUBSCRIPTION_TIERS_TEMPLATE',
 }
 
+export enum ProductTemplateId {
+  SUBSCRIPTION_TIERS_CONCISE_TEMPLATE = 'SUBSCRIPTION_TIERS_CONCISE_TEMPLATE',
+  SUBSCRIPTION_TIERS_GRID_TEMPLATE = 'SUBSCRIPTION_TIERS_GRID_TEMPLATE',
+}
+
 const useFetchAllFlowsProducts = <T = QueryData>(
   { flowNames, onError, ...options }: Options<T> = {
     flowNames: [ProductFlow.PurchaseFlow],

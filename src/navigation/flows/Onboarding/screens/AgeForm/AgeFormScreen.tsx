@@ -1,7 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import type { AgeRefProps, Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BirthdayIcon,
   CenterModal,
@@ -10,9 +8,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { ConfirmationModal, ProfileProgressBar } from '../../components';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
@@ -20,20 +16,28 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConfirmationModal, ProfileProgressBar } from '../../components';
+import type { AgeRefProps, Props } from './types';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { getAge } from '@utils';
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useProfileProgress } from '../../hooks';
 import type { AgeData } from './components';
 import { AgeInput } from './components';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { View } from 'react-native';
-import { formatNumber } from './utils';
-import { getAge } from '@utils';
 import { styles } from './styles';
-import { useProfileProgress } from '../../hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  formatNumber,
+  validateDay,
+  validateMonth,
+  validateYear,
+} from './utils';
 
 const AgeFormScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -57,9 +61,19 @@ const AgeFormScreen = ({ navigation }: Props) => {
     month: '',
     year: '',
   });
+
+  // Track individual field validation states
+  const [isInvalidDay, setIsInvalidDay] = useState(false);
+  const [isInvalidMonth, setIsInvalidMonth] = useState(false);
+  const [isInvalidYear, setIsInvalidYear] = useState(false);
+
   const handleInvalid = () => {
     ageRef.current?.setIsValid(true);
     setShowOnCalendar(true);
+    // Clear individual field errors
+    setIsInvalidDay(false);
+    setIsInvalidMonth(false);
+    setIsInvalidYear(false);
   };
 
   const { day, month, year } = ageData;
@@ -69,16 +83,80 @@ const AgeFormScreen = ({ navigation }: Props) => {
     parseInt(month) <= 12 &&
     year.length === 4;
 
+  // Validate individual fields as they are completed
   useEffect(() => {
     const { day, month, year } = ageData;
-    const currentAgeRef = ageRef.current;
 
-    if (day.length >= 1 && month.length >= 1 && year.length === 4) {
-      const valid = currentAgeRef?.getIsValid();
-      if (!valid) {
+    // Validate day if it's completed (2 characters)
+    if (day.length === 2) {
+      const isDayValid = validateDay(day, month, year);
+      setIsInvalidDay(!isDayValid);
+      if (!isDayValid) {
         setShowOnCalendar(false);
-        currentAgeRef?.setIsValid(false);
       }
+    } else {
+      setIsInvalidDay(false);
+    }
+
+    // Validate month if it's completed (2 characters)
+    if (month.length === 2) {
+      const isMonthValid = validateMonth(month);
+      setIsInvalidMonth(!isMonthValid);
+      if (!isMonthValid) {
+        setShowOnCalendar(false);
+      }
+    } else {
+      setIsInvalidMonth(false);
+    }
+
+    // Validate year if it's completed (4 characters)
+    if (year.length === 4) {
+      const isYearValid = validateYear(year);
+      setIsInvalidYear(!isYearValid);
+      if (!isYearValid) {
+        setShowOnCalendar(false);
+      }
+    } else {
+      setIsInvalidYear(false);
+    }
+
+    // Reset showOnCalendar if all fields are valid
+    if (
+      (day.length !== 2 || validateDay(day, month, year)) &&
+      (month.length !== 2 || validateMonth(month)) &&
+      (year.length !== 4 || validateYear(year))
+    ) {
+      setShowOnCalendar(true);
+    }
+
+    // Validate overall age (including age range) when all fields are complete
+    if (
+      day.length === 2 &&
+      month.length === 2 &&
+      year.length === 4 &&
+      validateDay(day, month, year) &&
+      validateMonth(month) &&
+      validateYear(year)
+    ) {
+      // Check if the age is within the valid range (minAge to maxAge)
+      const isAgeValid = ageRef.current?.getIsValid();
+      if (!isAgeValid) {
+        setShowOnCalendar(false);
+        ageRef.current?.setIsValid(false);
+      }
+    }
+
+    // Automatically dismiss keyboard when all fields are complete and valid
+    if (
+      day.length === 2 &&
+      month.length === 2 &&
+      year.length === 4 &&
+      validateDay(day, month, year) &&
+      validateMonth(month) &&
+      validateYear(year) &&
+      ageRef.current?.getIsValid()
+    ) {
+      Keyboard.dismiss();
     }
   }, [ageData]);
 
@@ -127,22 +205,25 @@ const AgeFormScreen = ({ navigation }: Props) => {
       const dob = ageRef.current?.getDob();
       const age = getAge(dob);
       increaseProgress();
+      storeStepStatusLocally('dob', { dob: dob });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { dob: storedDOB, ...storedValues } =
+        getFailedKeysWithValues('dob');
+      const data = await mutateAsync({
+        dob,
+        onboardingStatus: 'AGE',
+        isOnboarding: true,
+        requireOnboardingFlow: true,
+        ...storedValues,
+      });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingBasicDetails,
         eventName: 'DOB entered',
         properties: {
           whether_underage: age && age < 18,
+          source: 'ad',
+          onboarding_mode: data?.flowName,
         },
-      });
-      storeStepStatusLocally('dob', { dob: dob });
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { dob: storedDOB, ...storedValues } =
-        getFailedKeysWithValues('dob');
-      mutateAsync({
-        dob,
-        onboardingStatus: 'AGE',
-        isOnboarding: true,
-        ...storedValues,
       });
       if (age && age < 18) {
         const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
@@ -159,7 +240,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
           AdjustEventTokenEnum.UnderageUser
         );
       } else {
-        navigation.navigate('NotificationPermission');
+        navigation.navigate('NotificationPermission', {
+          showProgress: true,
+        });
       }
     }
   }, [
@@ -179,36 +262,54 @@ const AgeFormScreen = ({ navigation }: Props) => {
     }, 300);
     return () => clearTimeout(timeout);
   }, []);
-
   return (
-    <KeyboardAdjustableFrame>
-      <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
+    <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar progress={3} />
           <View style={styles.metaText}>
-            <StyledText variant="h3">🎂 When is your birthday?</StyledText>
+            <StyledText variant="h3">When is your birthday?</StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
+              style={{ color: colors.typography.typoSecondary }}
               variant="b2-m"
             >
-              We use this to calculate the age on your profile. You won’t be
-              able to change this later.
+              We use this to show your age. You can’t change it later
             </StyledText>
           </View>
           <AgeInput
             ref={ageRef}
             ageData={ageData}
             handleInvalidInput={handleInvalid}
+            isInvalidDay={isInvalidDay}
+            isInvalidMonth={isInvalidMonth}
+            isInvalidYear={isInvalidYear}
             minAge={config?.minAgeAllowedOnApp ?? 13}
             setAgeData={setAgeData}
           />
-          <View style={{ marginTop: 16 }}>
-            <PrimaryButton
-              isDisabled={isDisabled}
-              isLoading={isLoading}
-              label="Continue"
-              onPress={onSubmit}
-            />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              gap: 8,
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: colors.common.white,
+              borderRadius: 12,
+              padding: 12,
+              paddingBottom: 0,
+              flexWrap: 'wrap',
+            }}
+          >
+            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+              <PrimaryButton
+                isDisabled={isDisabled}
+                isLoading={isLoading}
+                label="Continue"
+                onPress={onSubmit}
+              />
+            </View>
           </View>
           {/* <View
             style={{
@@ -255,18 +356,18 @@ const AgeFormScreen = ({ navigation }: Props) => {
             />
           </View> */}
         </View>
-        <CenterModal ref={confirmationModalRef}>
-          <ConfirmationModal
-            highlightWords={[`${usersAge}`]}
-            icon={<BirthdayIcon />}
-            subtitle="Make sure this is your correct age as you can’t change this later"
-            title={`You are ${usersAge}`}
-            onCancel={onPressCancel}
-            onConfirm={onPressConfirm}
-          />
-        </CenterModal>
-      </ScreenFrame>
-    </KeyboardAdjustableFrame>
+      </TouchableWithoutFeedback>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          highlightWords={[`${usersAge}`]}
+          icon={<BirthdayIcon />}
+          subtitle="Make sure this is your correct age as you can’t change this later"
+          title={`You are ${usersAge}`}
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
+    </ScreenFrame>
   );
 };
 

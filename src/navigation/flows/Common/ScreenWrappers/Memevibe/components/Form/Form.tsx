@@ -1,39 +1,42 @@
+import Constants from 'expo-constants';
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArrowIcon, Show, StyledText, PrimaryButton } from '@components';
+import { ArrowIcon, PrimaryButton, Show, StyledText } from '@components';
 
 import {
   useMemeSeedsQueryV2,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
-import type { Props } from './types';
+import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
+import FastImage from '@d11/react-native-fast-image';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import Toast from 'react-native-toast-message';
-import FastImage from '@d11/react-native-fast-image';
-import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
 import MemevibeSubtopicView from '../MemevibeSubtopicView';
+import type { Props } from './types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const bottomMenuStyle = { paddingBottom: bottom+dimensions[4] };
+  const bottomMenuStyle = { paddingBottom: bottom + dimensions[4] };
   const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
   const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
   const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
   const flatListRef = useRef<FlatList>(null);
-
+  const { data: userData } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const isDataInitializedRef = useRef(false);
@@ -102,6 +105,9 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
           properties: {
             topics_selected: selectedTopics.length,
             sub_topics_selected: selectedSubTopics.length,
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
           },
         });
         mutate(uploadObj);
@@ -320,7 +326,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       <View style={styles.headerWrapper}>
         <ProfileProgressBar progress={10} />
         <View style={styles.header}>
-          <StyledText variant="h3">😆 Pick your meme vibe</StyledText>
+          <StyledText variant="h2">Pick your meme vibe</StyledText>
           <StyledText style={styles.headerDescription} variant="b2-m">
             Select {MIN_MEME_VIBE_SELECTIONS} or more topics
           </StyledText>
@@ -335,21 +341,27 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         />
       </View>
       <Show when={selectedTopics.length > 0}>
-        <View style={[styles.bottomMenu, bottomMenuStyle,{flexDirection:"column"}]}>
-        <StyledText>
-              {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
-                ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
-                : `${selectedTopics.length} Selected`}
-            </StyledText>
-          <View style={{width:"100%",marginTop:dimensions[3]}}>
-          <PrimaryButton
-            isDisabled={isDisabled}
-            label="Continue"
-            size='xl'
-            onPress={saveMemeSeeds}
-          />
+        <View
+          style={[
+            styles.bottomMenu,
+            bottomMenuStyle,
+            { flexDirection: 'column' },
+          ]}
+        >
+          <StyledText>
+            {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
+              ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
+              : `${selectedTopics.length} Selected`}
+          </StyledText>
+          <View style={{ width: '100%', marginTop: dimensions[3] }}>
+            <PrimaryButton
+              isDisabled={isDisabled}
+              label="Continue"
+              size="xl"
+              onPress={saveMemeSeeds}
+            />
           </View>
-            {/* <View style={styles.bottomMenuLeftPlaceholder} />
+          {/* <View style={styles.bottomMenuLeftPlaceholder} />
             <StyledText>
               {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
                 ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`

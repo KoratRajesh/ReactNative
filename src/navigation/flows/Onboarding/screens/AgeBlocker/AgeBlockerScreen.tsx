@@ -1,16 +1,8 @@
-import { ActivityIndicator, Keyboard, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRealm } from '@realm/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Keyboard, Pressable, View } from 'react-native';
 
-import {
-  useAppAssets,
-  useAuth,
-  useUnderageSaveEmailPostLogin,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
 import {
   BaseButton,
   BottomSheet,
@@ -23,10 +15,19 @@ import {
   StyledText,
   TextButton,
 } from '@components';
+import { colors } from '@foundation';
+import {
+  useAppAssets,
+  useAuth,
+  useUnderageSaveEmailPostLogin,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
+import { FlowName } from '@api/v1/auth/types';
+import { BlockerEmailSheet } from './components';
 import styles from './styles';
 import { Props } from './types';
-import { BlockerEmailSheet } from './components';
 
 const AgeBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -49,9 +50,10 @@ const AgeBlocker = ({ navigation, route }: Props) => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
-  const { data: userLoginMethod = '' } = useUserDetailsQuery({
-    select: (data) => data.userLoginMethod,
-  });
+  const { data: userData } = useUserDetailsQuery();
+  const { userLoginMethod = '', flowName } = userData || {};
+  const isAdUser =
+    flowName === FlowName.EXPLORE_MODE || flowName === FlowName.LOW_EFFORT;
 
   const realm = useRealm();
   const isUnderageFlowActive = route.params.isUnderageFlowActive;
@@ -105,13 +107,14 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     saveEmailInServer,
     userLoginMethod,
   ]);
-
   const onPressContinue = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UnderageFlow,
       eventName: 'Continue button',
     });
-    navigation.navigate('NotificationPermission');
+    navigation.navigate('NotificationPermission', {
+      showProgress: isAdUser ? true : false,
+    });
   };
 
   const eighteenthBirthday = useMemo(() => {

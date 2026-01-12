@@ -1,4 +1,3 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import {
   BottomModal,
   BottomModalRef,
@@ -6,16 +5,20 @@ import {
   BottomSheetRef,
   StyledText,
 } from '@components';
-import BottomSheetContent from './BottomSheetContent';
-
+import { Keyboard, Pressable, View } from 'react-native';
+import {
+  deleteButtonAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
-import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-
+import BottomSheetContent from './BottomSheetContent';
+import type { FieldRef } from '../types';
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
-import { Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 
 const SchoolField = forwardRef<FieldRef, Props>(
@@ -24,6 +27,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       select: (userData) => userData.school ?? '',
       notifyOnChangeProps: ['data'],
     });
+    const { data: userData } = useUserDetailsQuery();
     const [isForUpdate, setIsForUpdate] = useState(false);
 
     const { mutateAsync, isLoading } = useUserDetailsMutation({
@@ -38,6 +42,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       },
     });
     const updateSchool = async (newSchool: string) => {
+      saveButtonAnalyticsFn('School', newSchool, userData?.flowName ?? '');
       await mutateAsync({ school: newSchool });
 
       onClose();
@@ -63,6 +68,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       menuSheetRef.current?.present();
     };
     const closeMenuAndDeleteSchool = () => {
+      deleteButtonAnalyticsFn('School', userData?.flowName ?? '');
       menuSheetRef.current?.dismiss();
       mutateAsync({ school: '' });
     };
@@ -77,6 +83,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
           field={isUnderAge ? 'School' : 'College'}
           value={school}
           onPress={() => {
+            updateButtonAnalyticsFn('School', userData?.flowName ?? '');
             setIsForUpdate(!!school?.length);
             if (hasData) {
               openMenuSheet();

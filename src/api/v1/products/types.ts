@@ -30,6 +30,10 @@ export type AvailableItemRaw = {
     ai_call_second?: number;
     travel_pass?: number;
     undo_snooze?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    incognito_mode?: number;
+    unlimited_rematch?: number;
   };
   items_available?: {
     superlike: number;
@@ -54,9 +58,25 @@ export type AvailableItemRaw = {
     ai_call_second?: number;
     travel_pass?: number;
     undo_snooze?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    incognito_mode?: number;
+    unlimited_rematch?: number;
   };
   items_expire_at?: {
     travel_pass?: number;
+    unlimited_likes?: number;
+    advanced_filters?: number;
+    undo_snooze?: number;
+    incognito_mode?: number;
+    ai_profile_assistant?: number;
+    two_x_memes?: number;
+    poke?: number;
+    read_receipt?: number;
+    superlike?: number;
+    compliment?: number;
+    boost_profile?: number;
+    rematch?: number;
   };
   premium_details?: {
     validity_type: string;
@@ -68,7 +88,18 @@ export type AvailableItemRaw = {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
-    items?: { item_limit_type: string; item_limit: number; name: string }[];
+    items?: {
+      item_limit_type: string;
+      item_limit: number;
+      name: string;
+      item_info: string;
+    }[];
+    validity_count: number;
+    price: number;
+    content_group_type: string;
+    group_type: string;
+    items_expiry_info: string;
+    base_plan_identifier: string;
   };
   combos?: {
     validity_type: string;
@@ -100,6 +131,11 @@ export type AvailableItems = {
     aiCallSecond: number;
     travelPass: number;
     undoSnooze: number;
+    aiProfileAssistant: number;
+    unlimitedLikes: number;
+    advancedFilters: number;
+    incognitoMode: number;
+    unlimitedRematch: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -123,6 +159,11 @@ export type AvailableItems = {
     aiCallSecond: number;
     travelPass: number;
     undoSnooze: number;
+    aiProfileAssistant: number;
+    unlimitedLikes: number;
+    advancedFilters: number;
+    incognitoMode: number;
+    unlimitedRematch: number;
   };
   premiumDetails: {
     validityType: string;
@@ -134,11 +175,34 @@ export type AvailableItems = {
     autoRenewEnabled: boolean;
     renewalDate: string;
     skuId: string;
-    items?: { itemLimitType: string; itemLimit: number; name: string }[];
+    validityCount: number;
+    price: number;
+    contentGroupType: string;
+    groupType: PurchasableGroupTypes;
+    itemsExpiryInfo: string;
+    basePlanIdentifier: string;
+    items?: {
+      itemLimitType: string;
+      itemLimit: number;
+      name: string;
+      itemInfo: string;
+    }[];
   };
   hasPremium: boolean;
   itemsExpireAt?: {
     travelPass?: number;
+    unlimitedLikes?: number;
+    advancedFilters?: number;
+    undoSnooze?: number;
+    incognitoMode?: number;
+    aiProfileAssistant?: number;
+    twoXMemes?: number;
+    poke?: number;
+    readReceipt?: number;
+    superlike?: number;
+    compliment?: number;
+    boostProfile?: number;
+    rematch?: number;
   };
   combos?: {
     validityType: string;
@@ -340,6 +404,7 @@ export type TemplateDetailsRaw = {
 
 export type HeaderListRaw = {
   header_text: string;
+  header_bg_url: string;
   group_type: PurchasableGroupTypes;
   header_image_url: string;
   title_text: string;
@@ -396,6 +461,8 @@ export type ProductDetailsRaw = {
   available_on: string;
   ab_experiment?: AbExperimentRaw;
   last_purchased_text?: string;
+  is_upgradable?: boolean;
+  upgrade_text?: string;
 };
 
 export type AbExperimentRaw = {
@@ -412,7 +479,7 @@ export type TemplateProductsDetails =
   CamelCasedPropertiesDeep<TemplateProductsDetailsRaw>;
 export type Boost1DayOfferBubbleMeta =
   CamelCasedPropertiesDeep<Boost1DayOfferBubbleMetaRaw>;
-
+export type TierHeaderList = CamelCasedPropertiesDeep<HeaderListRaw>;
 export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
   FetchFlowProductsRawResponse['data']
 >;

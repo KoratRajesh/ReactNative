@@ -1,30 +1,19 @@
-import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlowName } from '@api/v1/auth/types';
 import {
+  ArrowIcon,
   ProgressBar,
   ScreenFrame,
   Show,
   StyledText,
   VideoContent,
 } from '@components';
-import { View } from 'react-native';
-import styles from './styles';
+import { borderRadii, colors, dimensions, gradients } from '@foundation';
 import {
   useFetchInitData,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
-import {
-  OnLoadData,
-  OnProgressData,
-  ResizeMode,
-  VideoRef,
-} from 'react-native-video';
-import { colors, dimensions, gradients } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
-import { useQueryClient } from '@providers';
-import { useFinishOnboardingHandler } from '../../providers';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -33,21 +22,43 @@ import {
   NotificationManager,
 } from '@managers';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
+import * as Haptics from 'expo-haptics';
 import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  OnLoadData,
+  OnProgressData,
+  ResizeMode,
+  VideoRef,
+} from 'react-native-video';
+import { useFinishOnboardingHandler } from '../../providers';
+import styles from './styles';
+import { Props } from './types';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
+  const { data: welcomeData } = useWelcomeApiQuery();
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
+  const { data: userData } = useUserDetailsQuery();
+  const profileCompletionPercentage = userData?.profileCompletionPercentage;
+  const isAduser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
+  const wrapperStyle = {
+    paddingBottom: isAduser
+      ? bottom + dimensions[3]
+      : Math.max(bottom, dimensions[10]),
+  };
 
   const { mutateAsync: userMutation } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
   });
-  const { data: profileCompletionPercentage } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
+
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
 
@@ -146,7 +157,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
               ref={videoRef}
               progressUpdateInterval={100}
               repeat={false}
-              resizeMode={ResizeMode.CONTAIN}
+              resizeMode={isAduser ? ResizeMode.COVER : ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
               onLoad={onLoadVideo}
@@ -166,6 +177,34 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
             progress={progress * 100}
             variant="sm"
           />
+          {isAduser ? (
+            <TouchableOpacity
+              style={{
+                backgroundColor: colors.primary.yaleBlue,
+                padding: dimensions[4],
+                borderRadius: borderRadii.full,
+                alignSelf: 'flex-end',
+              }}
+              onPress={() => {
+                videoRef.current?.pause();
+                onVideoEnd();
+
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.OnboardingCompleted,
+                  eventName: 'How it works - skip',
+                  properties: {
+                    onboarding_mode: userData?.flowName,
+                    source:
+                      welcomeData?.onboardingFlowInit === 'NEW'
+                        ? 'ad'
+                        : 'organic',
+                  },
+                });
+              }}
+            >
+              <ArrowIcon color={colors.common.white} size={dimensions[5.5]} />
+            </TouchableOpacity>
+          ) : null}
         </View>
       </View>
     </ScreenFrame>

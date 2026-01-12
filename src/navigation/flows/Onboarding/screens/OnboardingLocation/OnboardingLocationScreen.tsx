@@ -1,28 +1,38 @@
-import * as Application from 'expo-application';
-
-import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
-import { Linking, Platform, View } from 'react-native';
-import { Logger, truncateDecimal } from '@utils';
-import { PrimaryButton, ScreenFrame, StyledText } from '@components';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 /* eslint-disable react/jsx-no-leaked-render */
-import { useEffect, useState } from 'react';
-import { useFetchInitData, useLocationDataMutation } from '@hooks';
-
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { DeviceLocationOffInfoView } from './components';
-import FastImage from '@d11/react-native-fast-image';
+import { FlowName } from '@api/v1/auth/types';
 import { LocationData } from '@api/v3/users/types';
-import type { Props } from './types';
-import Toast from 'react-native-toast-message';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { dimensions } from '@foundation';
-import styles from './styles';
+import {
+  useFetchInitData,
+  useLocationDataMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { Logger, truncateDecimal } from '@utils';
+import * as Application from 'expo-application';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Linking, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { DeviceLocationOffInfoView } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const { bottom } = useSafeAreaInsets();
   const { isDeviceGpsOn } = useLocation();
+  const { data: userDetails } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const flowName = userDetails?.flowName;
+  const isAdUser =
+    userDetails?.flowName === FlowName.EXPLORE_MODE ||
+    userDetails?.flowName === FlowName.LOW_EFFORT;
+  const { data } = useFetchInitData();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {
       /**
@@ -55,13 +65,19 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           city: data.userMovesRegion.currentCity,
           case: data.userMovesRegion.case,
           subCase: data.userMovesRegion.subCase,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userDetails?.flowName,
         },
       });
       if (
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
-        navigation.navigate('MemeVibeInit');
+        if (isAdUser) {
+          navigation.navigate('AppIntroVideo');
+        } else {
+          navigation.navigate('MemeVibeInit');
+        }
         // Toast.show({
         //   type: 'successToast',
         //   text1: `We're live in your city!`,
@@ -101,14 +117,13 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     }
   }, [isPaused]);
 
-  const { data } = useFetchInitData();
-
   const [loading, setLoading] = useState(false);
 
-  const onPressAllow = async () => {
+  const onPressAllow = useCallback(async () => {
     if (
       Platform.OS === 'ios' &&
-      data?.bypassLocationVersion === Application.nativeApplicationVersion
+      data?.bypassLocationVersion === Application.nativeApplicationVersion &&
+      !isAdUser
     ) {
       navigation.navigate('MemeVibeInit');
       return;
@@ -116,6 +131,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingLocation,
       eventName: 'Continue button',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userDetails?.flowName,
+      },
     });
     setLoading(true);
 
@@ -153,7 +172,14 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [
+    data?.bypassLocationVersion,
+    isAdUser,
+    mutateAsync,
+    navigation,
+    userDetails?.flowName,
+    welcomeData?.onboardingFlowInit,
+  ]);
 
   const openLocationSettings = async () => {
     AnalyticsManager.logEvent({
@@ -162,7 +188,41 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     });
     await Linking.openURL('App-Prefs:Privacy&path=LOCATION'); // ⚠️ Might work in private API or older iOS versions, but WILL be rejected by App Store
   };
-
+  const { bottom } = useSafeAreaInsets();
+  const defaultButtonView = useMemo(() => {
+    return (
+      <View
+        style={[
+          styles.buttonWrapper,
+          { paddingBottom: bottom + dimensions[4] },
+        ]}
+      >
+        <PrimaryButton
+          isDisabled={loading && !isPaused}
+          isLoading={loading && !isPaused}
+          label="Allow Location"
+          onPress={onPressAllow}
+        />
+      </View>
+    );
+  }, [bottom, isPaused, loading, onPressAllow]);
+  const newButtonView = useMemo(() => {
+    return (
+      <View style={{ marginTop: dimensions[13] }}>
+        <PrimaryButton
+          isDisabled={loading && !isPaused}
+          isLoading={loading && !isPaused}
+          label="Allow Location"
+          onPress={onPressAllow}
+        />
+      </View>
+    );
+  }, [isPaused, loading, onPressAllow]);
+  const buttonMap = {
+    [FlowName.DEFAULT]: defaultButtonView,
+    [FlowName.EXPLORE_MODE]: newButtonView,
+    [FlowName.LOW_EFFORT]: newButtonView,
+  };
   if (Platform.OS === 'ios' && !isDeviceGpsOn) {
     return <DeviceLocationOffInfoView onGPSEnable={openLocationSettings} />;
   }
@@ -180,24 +240,14 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             <StyledText style={styles.title} variant="h2">
               Allow Schmooze to use your location to find you matches
             </StyledText>
-            <StyledText style={styles.subTitle}>
+            <StyledText
+              style={isAdUser ? styles.subTitle : styles.subTitleDefault}
+            >
               You won’t be able to match with people otherwise
             </StyledText>
           </View>
         </View>
-      </View>
-      <View
-        style={[
-          styles.buttonWrapper,
-          { paddingBottom: bottom + dimensions[4] },
-        ]}
-      >
-        <PrimaryButton
-          isDisabled={loading && !isPaused}
-          isLoading={loading && !isPaused}
-          label="Allow Location"
-          onPress={onPressAllow}
-        />
+        {buttonMap[flowName as string] || defaultButtonView}
       </View>
     </ScreenFrame>
   );

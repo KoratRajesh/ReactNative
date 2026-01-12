@@ -63,8 +63,6 @@ const headerGradient = ['#EDF6FF', '#B8E3FF'];
 const TravelPassScreen = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const flowName = ProductFlow.TravelPass;
-  // Reference to the pending animation
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
@@ -109,17 +107,30 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const logPurchaseScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, string | number>) => {
-      const screen = purchaseProducts.templateDetails?.headerText ?? '';
+    (
+      eventName: string,
+      properties?: Record<string, string | number>,
+      eventType?: EventEnum,
+      planDetails?: ProductDetails
+    ) => {
+      const screen = 'Travel pass';
+      const currentPlan = planDetails || selectedBasePlan;
+      const currentGroupType = currentPlan?.groupType;
       const commonProps = {
         screen,
         source: route.params.source,
         screen_ab_exp_variant: abExperiment?.abExpVariant ?? '',
         screen_ab_exp_name: abExperiment?.abExpName ?? '',
         screen_ab_platform: abExperiment?.abPlatform ?? '',
+        base_plan_identifier: currentPlan?.basePlanIdentifier ?? '',
+        product_sku_id: currentPlan?.productSkuId ?? '',
+        validityCount: currentPlan?.validityCount,
+        validityType: currentPlan?.validityType,
+        groupType: currentGroupType,
+        price: currentPlan?.price ?? 0,
       };
       AnalyticsManager.logEvent({
-        eventType: EventEnum.PurchaseOptionsScreen,
+        eventType: eventType || EventEnum.PurchaseOptionsScreen,
         eventName,
         properties: { ...commonProps, ...(properties ?? {}) },
       });
@@ -128,8 +139,8 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       abExperiment?.abExpName,
       abExperiment?.abExpVariant,
       abExperiment?.abPlatform,
-      purchaseProducts,
       route.params.source,
+      selectedBasePlan,
     ]
   );
 
@@ -138,6 +149,13 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
   const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
+  const openPurchaseScreen = useRef(false);
+  useEffect(() => {
+    if (openPurchaseScreen.current) return;
+    logPurchaseScreenEvents('Opened');
+    openPurchaseScreen.current = true;
+    //eslint-disable-next-line
+  }, []);
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
@@ -190,6 +208,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
             )
           : 0;
       const planDetails = selectedBasePlan;
+
       if (planDetails) {
         // const otherUserId = route.params.otherUserId;
         const dropOffPayload: PurchaseDropOffPayload = {
@@ -254,27 +273,30 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
-          logPurchaseScreenEvents('Payment pending', {
-            // groupType: selectedBasePlan?.groupType,
-            reason: error ?? '',
-            errorCode,
-          });
+          logPurchaseScreenEvents(
+            'Payment pending',
+            {
+              reason: error ?? '',
+              errorCode,
+            },
+            EventEnum.PaymentFailedPopup
+          );
           return;
         }
-        // setErrorMessage(error);
-        // setErrorCode(errorCode);
-        logPurchaseScreenEvents('Appeared', {
-          // groupType: selectedBasePlan?.groupType,
-          reason: error ?? '',
-          errorCode,
-        });
+
+        logPurchaseScreenEvents(
+          'Appeared',
+          {
+            reason: error ?? '',
+            errorCode,
+          },
+          EventEnum.PaymentFailedPopup
+        );
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
         } else {
           purchaseTrackerRef.current = false;
           setErrorModalVisivle(false);
-          // setErrorMessage(undefined);
-          // setErrorCode(undefined);
         }
       }
     },
@@ -349,7 +371,23 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       setSelectedBasePlan(purchaseProducts.productDetails[0]);
     }
   }, [purchaseProducts?.productDetails, selectedBasePlan]);
-
+  const errorCallbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const onErrorWithDebounce = useCallback(
+    (error: string, pending: boolean, errorCode: string) => {
+      if (error) {
+        isPaymentInPending.current = pending;
+        if (errorCallbackTimeout.current) {
+          clearTimeout(errorCallbackTimeout.current);
+        }
+        errorCallbackTimeout.current = setTimeout(() => {
+          onError(error, pending, errorCode);
+        }, 1000);
+      }
+    },
+    [onError]
+  );
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.basePlanIdentifier ?? '',
@@ -358,7 +396,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
     },
     selectedBasePlan?.isOffer ? 'offer' : 'normal',
     onSuccess,
-    onError,
+    onErrorWithDebounce,
     route.params.source
   );
 
@@ -367,7 +405,6 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   }, [navigation]);
-
   const isDataTransformed = useRef(false);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
   useEffect(() => {}, [selectedPlans]);
@@ -394,6 +431,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
 
   const onPressBuyButton = async () => {
     // callBuyButtonEvent();
+    logPurchaseScreenEvents('Buy Button');
     const productSkuId = selectedBasePlan?.productSkuId ?? '';
     console.log('====>>>', productSkuId);
     if (selectedBasePlan?.type === 'SUBSCRIPTION') {
@@ -474,7 +512,14 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
           // }
           setButtonLabel={(plan, label) => {
             setSelectedBasePlan(plan);
-            console.log(label);
+            logPurchaseScreenEvents(
+              'Option Selected',
+              {
+                option: label,
+              },
+              undefined,
+              plan
+            );
           }}
         />
         <Show when={item.discountPercentage > 0}>
@@ -591,9 +636,7 @@ const TravelPassScreen = ({ navigation, route }: Props) => {
       }
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logPurchaseScreenEvents('Pending, okay button', {
             groupType: selectedBasePlan?.groupType ?? '',

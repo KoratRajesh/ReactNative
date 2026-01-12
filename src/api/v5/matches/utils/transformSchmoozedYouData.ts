@@ -1,6 +1,5 @@
 import { GetSchmoozedYouAPIResponse, SyMatchesResponse } from '../types';
 
-import { transformSingleMatch } from '../../../v3/matches/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 
 const transformSchmoozedYouData = (

@@ -1,22 +1,25 @@
+import { FlowName } from '@api/v1/auth/types';
 import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { FlatList, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import styles from './styles';
-import { Props } from './types';
-import { useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
-import { DatingGoals, DatingIntentionTile } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FlatList, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { config } from '../../NavigationConfig';
+import { DatingGoals, DatingIntentionTile } from './components';
+import styles from './styles';
+import { Props } from './types';
 
 const DatingIntentionScreen = ({ navigation }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -31,12 +34,19 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       setSuccessStatus('datingIntentions');
     },
   });
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const flowName = userData?.flowName;
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const submitHandler = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingDatingIntention,
       eventName: 'Continue button',
       properties: {
         dating_intention: selectedIntention?.title,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     storeStepStatusLocally('datingIntentions', {
@@ -51,7 +61,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
-    navigation.navigate('OnboardingLocation');
+    navigation.navigate(config.DatingIntention[flowName as string].screen);
   };
 
   const onSelectIntention = (item) => {
@@ -81,6 +91,29 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       />
     );
   };
+  const getTitle = useCallback(() => {
+    if (isAdUser) {
+      return <StyledText variant="h2">What are your dating goals?</StyledText>;
+    }
+    return <StyledText variant="h3">💌 What are your dating goals?</StyledText>;
+  }, [isAdUser]);
+  const getSubTitle = useCallback(() => {
+    if (isAdUser) {
+      return (
+        <StyledText
+          style={{ color: colors.typography.typoSecondary }}
+          variant="b2-m"
+        >
+          Let us know what you’re into to find your kind of people
+        </StyledText>
+      );
+    }
+    return (
+      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+        Let us know what you’re into to find your kind of people
+      </StyledText>
+    );
+  }, [isAdUser]);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -90,13 +123,8 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             <ProfileProgressBar progress={9} />
           </View>
           <View style={{ gap: dimensions[2], marginVertical: 4 }}>
-            <StyledText variant="h3">💌 What are your dating goals?</StyledText>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
-              Let us know what you’re into to find your kind of people
-            </StyledText>
+            {getTitle()}
+            {getSubTitle()}
           </View>
           <FlatList
             ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
@@ -104,7 +132,12 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             data={data}
             renderItem={renderItem}
           />
-          <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+          <View
+            style={[
+              styles.buttonWrapper,
+              { paddingBottom: bottom + dimensions[4] },
+            ]}
+          >
             <PrimaryButton
               isDisabled={!selectedIntention}
               isLoading={isLoading}

@@ -11,13 +11,14 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import {
   useFetchInitData,
+  useFetchReferralCard,
   useMemeSeedsQueryV2,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -115,6 +116,35 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const callOpenEvent = useRef(false);
+  const { data: referralCardData } = useFetchReferralCard();
+  useEffect(() => {
+    if (
+      !callOpenEvent.current &&
+      routes[index].key === PreferenceTypes.MATCH_PREFERENCE
+    ) {
+      callOpenEvent.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchPreferences,
+        eventName: 'Opened',
+        properties: {
+          invited_count:
+            referralCardData?.progressBarDetails?.invitedCount ?? 0,
+          max_count: referralCardData?.progressBarDetails?.maxCount ?? 0,
+          referral_ab_exp_variant: referralCardData?.userVariant ?? '',
+          referral_reward_eligible: referralCardData?.isEligible ?? false,
+        },
+      });
+    }
+  }, [
+    index,
+    referralCardData?.progressBarDetails?.invitedCount,
+    referralCardData?.progressBarDetails?.maxCount,
+    referralCardData?.isEligible,
+    referralCardData?.userVariant,
+    routes,
+  ]);
+
   const showToast = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Toast.show({
@@ -152,9 +182,6 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
-  const onPressMatchLocation = () => {
-    navigation.navigate('MatchLocation');
-  };
   const openPurchaseScreen = () => {
     navigation.navigate('Monetization', {
       screen: 'PremiumTiers',
@@ -164,6 +191,12 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       },
     });
   };
+
+  const onPressMatchLocation = useCallback(() => {
+    navigation.navigate('MatchLocation', {
+      source: 'Preference',
+    });
+  }, [navigation]);
 
   const renderScene = ({ route }) => {
     switch (route.key) {

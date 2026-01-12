@@ -6,4 +6,6 @@ export type Props = {
   duration: string;
   title: string;
   discountPercentage: number;
+  upgradeText?: string;
+  isUpgradable?: boolean;
 };

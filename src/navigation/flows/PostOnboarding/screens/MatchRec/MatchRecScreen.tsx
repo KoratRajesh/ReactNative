@@ -380,7 +380,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       properties: {
         is_snoozed_profile: !!undoProfile,
         undo_balance: totalUndosLeft,
-        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_button_state: undoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
         screen: 'MatchRec Screen',
         undo_ab_exp_variant: undoVariant,
       },
@@ -594,6 +598,23 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
     navigation.dispatch(StackActions.pop(stepsToGoBack));
   }, [navigation, route.params.parent]);
+
+  const openEditProfile = useCallback(() => {
+    navigateBack();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Fill your profile nudge Clicked',
+      properties: {
+        onboarding_mode: userDetails?.flowName,
+      },
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: {
+        addPhoto: true,
+      },
+    });
+  }, [navigateBack, navigation, userDetails?.flowName]);
 
   const onBoostPaymentSuccess = useCallback(
     (
@@ -880,6 +901,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      onSetUndoProfile();
       Keyboard.dismiss();
       reportProfileRef.current?.dismissAll();
       const matchId = localMatchData?.otherUserProfile.userId;
@@ -951,7 +973,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }),
       is_snoozed_profile: !!undoProfile,
       undo_balance: totalUndosLeft,
-      undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+      undo_button_state: undoProfile
+        ? 'NA'
+        : latestUndoProfile
+        ? 'enabled'
+        : 'disabled',
       undo_ab_exp_variant: undoVariant,
     };
   }, [
@@ -2060,11 +2086,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
         properties: {
-          current_location: userDetails?.city,
-          current_match_location: userDetails?.matchCity,
-          used_travel_pass:
-            availableItems?.itemsExpireAt?.travelPass &&
-            availableItems?.itemsExpireAt?.travelPass > 0,
+          current_location: matchProfileData?.matchDetails?.locationText,
+          current_match_location: matchProfileData?.otherUserProfile?.matchCity,
+          used_travel_pass: matchProfileData?.matchDetails?.isUsingTravelPass,
           screen_ab_exp_variant: userType,
           screen_ab_exp_name: 'ai_compliment_variant',
           screen_ab_platform: 'Firebase',
@@ -2076,12 +2100,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
     },
     [
-      initData?.isAiComplimentEnabled,
-      userDetails?.city,
-      userDetails?.gender,
-      userDetails?.matchCity,
+      matchProfileData?.matchDetails?.locationText,
+      matchProfileData?.matchDetails?.isUsingTravelPass,
+      matchProfileData?.otherUserProfile?.matchCity,
       userType,
-      availableItems?.itemsExpireAt?.travelPass,
+      userDetails?.gender,
+      initData?.isAiComplimentEnabled,
     ]
   );
 
@@ -2402,8 +2426,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       properties: {
         is_snoozed_profile: !!undoProfile,
         undo_balance: totalUndosLeft,
-        undo_button_state: latestUndoProfile ? 'enabled' : 'disabled',
+        undo_button_state: undoProfile
+          ? 'NA'
+          : latestUndoProfile
+          ? 'enabled'
+          : 'disabled',
         undo_ab_exp_variant: undoVariant,
+        screen: 'MatchRec Screen',
       },
     });
     if (latestUndoProfile) {
@@ -2451,7 +2480,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             }
             customTitle={
               undoProfile ? (
-                <StyledText variant="h3">Your chance to Undo</StyledText>
+                <StyledText style={{ flex: 1, paddingLeft: 44 }} variant="h3">
+                  Your chance to Undo
+                </StyledText>
               ) : undefined
             }
             onTapClose={onTapHeaderClose}
@@ -2641,6 +2672,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             action={action}
             forShortcut={shortcutProfile !== undefined}
             navigateToShortcutNextProfile={navigateToShortcutNextProfile}
+            openEditProfile={openEditProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined || !!pokeProfile}
             name={

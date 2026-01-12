@@ -1,20 +1,20 @@
-import { useEffect, useState } from 'react';
 import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
+import { useEffect, useState } from 'react';
 
-import { AnalyticsManager } from '@managers';
-import { EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionWrapper } from '@navigation/flows/Common';
-import type { Props } from './types';
-import Toast from 'react-native-toast-message';
-import { useProfileProgress } from '../../hooks';
-import { capitalizeFirstLetter } from '@utils';
 import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import type { UserProfile } from '@types';
+import { QueryKeyGenerator, capitalizeFirstLetter } from '@utils';
+import Toast from 'react-native-toast-message';
+import { config } from '../../NavigationConfig';
+import { useProfileProgress } from '../../hooks';
+import type { Props } from './types';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
@@ -35,7 +35,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
-
   useEffect(() => {
     if (isPaused) {
       Toast.show({
@@ -51,13 +50,15 @@ const ProfessionScreen = ({ navigation }: Props) => {
     }
   }, [isPaused]);
   const isNameEmpty = !name.school && !name.work;
-
+  const { data: welcomeData } = useWelcomeApiQuery();
   const onSubmit = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingOccupation,
       eventName: isNameEmpty ? 'Skip button' : 'Continue button',
       properties: {
         field: isNameEmpty ? '' : name.work.length > 0 ? 'work' : 'college',
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     const basicDetails = {};
@@ -76,27 +77,38 @@ const ProfessionScreen = ({ navigation }: Props) => {
       (oldData: UserProfile) => {
         return {
           ...oldData,
-          occupationalStatus: selectedProfession.toLowerCase(),
+          occupationalStatus: selectedProfession.toLowerCase() || null,
         };
       }
     );
     storeStepStatusLocally('occupationalStatus', {
-      occupationalStatus: selectedProfession.toLowerCase(),
+      occupationalStatus: selectedProfession.toLowerCase() || null,
       school: name.school,
       work: name.work,
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { occupationalStatus: sortedOS, ...storedValues } =
       getFailedKeysWithValues('occupationalStatus');
-    mutateAsync({
-      occupationalStatus: selectedProfession.toLowerCase(),
+    const payload = {
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
       isOnboarding: true,
       ...storedValues,
-    });
+    };
+    if (selectedProfession) {
+      payload['occupationalStatus'] = selectedProfession.toLowerCase();
+    }
+    mutateAsync(payload);
 
-    navigation.navigate('WatchlistPreferences');
+    // navigation.navigate('WatchlistPreferences');
+    const flow = userData?.flowName;
+    const screen = config?.Profession[flow as string]?.screen;
+    const params = config?.Profession[flow as string]?.getParams?.(userData);
+    if (screen && params) {
+      navigation.navigate(screen, params);
+    } else {
+      navigation.navigate(screen);
+    }
   };
 
   useEffect(() => {
@@ -131,7 +143,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
       setName({ ...name, work: value });
     }
   };
-
   return (
     <ProfessionWrapper
       isLoading={isLoading}

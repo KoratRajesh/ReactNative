@@ -48,7 +48,10 @@ export { default as useNotifyOnLimitsRenewal } from './useNotifyOnLimitsRenewal'
 export { default as useOtherUserReplyOnProfileQuery } from './useOtherUserReplyOnProfileQuery';
 export { default as useRekogResultsMutation } from './useRekogResultsMutation';
 export { default as useSendSwiggyValentineRewardsMessage } from './useSendSwiggyValentineRewardsMessage';
-export { default as useSessionDetailMutation } from './useSessionDetailMutation';
+export {
+  default as useSessionDetailMutation,
+  getCachedSessionDetails,
+} from './useSessionDetailMutation';
 export { default as useToggleDatingIntentions } from './useToggleDatingIntentions';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
 export { default as useUnderageSaveEmailPostLogin } from './useUnderageSaveEmailPostLogin';

@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingVertical: dimensions[2.5],
     width: Dimensions.get('window').width - 40,
   },
   carouselWrap: {
@@ -84,9 +83,14 @@ const styles = StyleSheet.create({
     padding: dimensions[1],
     textAlign: 'center',
   },
+  featureRowIcon: {
+    aspectRatio: 1,
+    height: 24,
+  },
   headerIcon: {
-    height: '100%',
-    width: 128,
+    height: '90%',
+    top: 4,
+    width: '100%',
   },
   headerInside: {
     paddingBottom: dimensions[3],
@@ -95,12 +99,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: dimensions[8],
     justifyContent: 'center',
-  },
-  heartDivider: {
-    alignSelf: 'center',
-    height: 4,
-    opacity: 0.5,
-    width: 100,
   },
   includedListWrap: {
     paddingHorizontal: dimensions[5],
@@ -118,6 +116,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1.5],
     paddingVertical: 5,
     transform: [{ rotate: '180deg' }],
+  },
+  inheritanceRow: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white + convertBase100ToHex(12),
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[3],
+    padding: dimensions[3],
   },
   offeringInfoView: {
     alignItems: 'center',
@@ -138,6 +144,17 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
     width: '100%',
   },
+  paginationBWrap: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    marginTop: dimensions[3],
+    position: 'absolute',
+    top: 68,
+    zIndex: 3,
+  },
   paginationWrap: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -146,11 +163,6 @@ const styles = StyleSheet.create({
     marginTop: dimensions[3],
   },
   planCardWrap: { flex: 1, height: 128 },
-  planTitleWrap: {
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'center',
-  },
   plansWrap: {
     flexDirection: 'row',
     gap: dimensions[4],
@@ -203,10 +215,6 @@ const styles = StyleSheet.create({
   },
   termsWrap: {
     padding: dimensions[1],
-  },
-  whatsIncluded: {
-    color: colors.common.white,
-    textAlign: 'center',
   },
   wrapper: {
     flex: 1,

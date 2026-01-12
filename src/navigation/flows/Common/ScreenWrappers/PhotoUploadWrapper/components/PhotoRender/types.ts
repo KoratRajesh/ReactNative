@@ -1,3 +1,4 @@
+import { ButtonSize } from '@components/oasis/Button/IconButton/types';
 import { Positions } from '@components/shared/SortableList/config';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 
@@ -16,6 +17,8 @@ export type CrossButtonProps = {
 
 export type EditButtonProps = {
   onPress: () => void;
+  size?: ButtonSize;
+  iconSize?: number;
 };
 
 export type PlusButtonProps = {

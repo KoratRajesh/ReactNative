@@ -75,6 +75,7 @@ const PromptsField = (props, ref) => {
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
         is_ai_tag_visible: showAiMode,
+        onboarding_mode: userData?.onboardingMode,
       },
     });
     setLocalPrompt({ prompt: '', response: '' });
@@ -107,7 +108,7 @@ const PromptsField = (props, ref) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: "See what's missing",
-      properties: { ...item },
+      properties: { ...item, onboarding_mode: userData?.onboardingMode },
     });
     navigation.navigate('AddPrompts', {
       type: type,
@@ -132,6 +133,7 @@ const PromptsField = (props, ref) => {
     select: (data) => ({
       poseChallengeLog: data.poseChallengeLog,
       verificationState: data.verificationState,
+      onboardingMode: data.flowName,
     }),
   });
   const { isAiProfileLifetime } = useAiProfileFeatureStatus();
@@ -144,6 +146,7 @@ const PromptsField = (props, ref) => {
         option: type,
         is_ai_for_profile_purchased: isAiProfileLifetime,
         is_profile_verified: userData?.verificationState === 'VERIFIED',
+        onboarding_mode: userData?.onboardingMode,
         //"option : Write with AI
       },
     });
@@ -169,6 +172,7 @@ const PromptsField = (props, ref) => {
       eventName: 'Option Selected',
       properties: {
         option: 'Remove this section',
+        onboarding_mode: userData?.onboardingMode,
       },
     });
   };
@@ -188,6 +192,7 @@ const PromptsField = (props, ref) => {
       eventName: 'Option Selected',
       properties: {
         option: 'Change prompt',
+        onboarding_mode: userData?.onboardingMode,
       },
     });
   };
@@ -206,6 +211,7 @@ const PromptsField = (props, ref) => {
       eventName: 'Option Selected',
       properties: {
         option: 'Edit answer',
+        onboarding_mode: userData?.onboardingMode,
       },
     });
     setTimeout(() => {

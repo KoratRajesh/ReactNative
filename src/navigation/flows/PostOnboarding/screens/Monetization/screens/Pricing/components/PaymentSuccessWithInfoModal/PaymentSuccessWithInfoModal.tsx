@@ -133,10 +133,6 @@ const PaymentSuccessWithInfoModal = ({
 
   const lottieRef = useRef<AnimatedLottieView>(null);
 
-  const bottomInfo =
-    infoText ??
-    'Unused Supervibes and compliments expire at the end of every week';
-
   const gradientColors = isPremiumPurchase
     ? (['#0C6267', '#05252C'] as const)
     : ([colors.background.arcticBlue, colors.background.arcticBlue] as const);
@@ -232,10 +228,11 @@ const PaymentSuccessWithInfoModal = ({
                 />
               </View>
             </View>
-
-            <StyledText style={styles.infoText} variant="c1-i">
-              {bottomInfo}
-            </StyledText>
+            {infoText ? (
+              <StyledText style={styles.infoText} variant="c1-i">
+                {infoText}
+              </StyledText>
+            ) : null}
           </Animated.View>
         ) : (
           <Animated.View

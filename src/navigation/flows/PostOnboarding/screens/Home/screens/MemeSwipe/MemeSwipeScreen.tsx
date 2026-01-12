@@ -122,17 +122,23 @@ const MemeSwipeScreen = () => {
    */
   const showenEmailSecurityIntervention = useRef(false);
   const handleInterventions = useCallback(async () => {
+    console.log('handleInterventions');
     if (!config) return;
     const showInterventions = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.ShowMatchRecInterventions
     );
+    console.log('showInterventions', showInterventions);
     if (!showInterventions) return;
     primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, false);
+    console.log('config', config.matchRecCount);
     if (config.matchRecCount === 1) {
       const status = await NotificationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
       if (isPermissionGranted) {
+        console.log('isPermissionGranted', isPermissionGranted);
         if (!config.editProfileInterventionShownAt && percentComplete < 80) {
+          console.log('showing edit profile intervention');
+
           addIntervention({
             type: 'SHOW_EDIT_PROFILE_INTERVENTION',
             is_local: true,
@@ -183,8 +189,9 @@ const MemeSwipeScreen = () => {
   }, [addIntervention, config, hasSignedUpViaEmail, percentComplete]);
 
   useEffect(() => {
+    if (!config) return;
     handleInterventions();
-  }, [handleInterventions]);
+  }, [handleInterventions, config]);
 
   //Behavior Score Logic Start
   const { data: interventionData } = useInterventionDataQuery();

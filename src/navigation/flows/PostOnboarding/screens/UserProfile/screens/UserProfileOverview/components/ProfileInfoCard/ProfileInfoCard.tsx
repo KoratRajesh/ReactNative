@@ -13,8 +13,8 @@ import { Modal, View } from 'react-native';
 import { Props, SubmitProps } from './types';
 import { dimensions, gradients } from '@foundation';
 import {
-  useAiProfileFeatureStatus,
   useAIPromptCache,
+  useAiProfileFeatureStatus,
   useFetchInitData,
   useUserDetailsQuery,
   useUserMediaMutation,
@@ -178,7 +178,11 @@ const ProfileInfoCard = ({ scrollBsSection }: Props) => {
     // removePhoto,
     updatePhoto,
     getSelectedPhotosArray,
-  } = usePhotoQuery({ initialData: userMedia });
+  } = usePhotoQuery({
+    initialData: userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ),
+  });
 
   const selectedPhotos = photoData?.selectedPhotos || new Map();
   const [isLoading, setIsLoading] = useState(false);

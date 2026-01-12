@@ -5,6 +5,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
 import { Props } from './types';
+import AnimatedLottieView from 'lottie-react-native';
 
 const PremiumOfferCard = ({
   dismissModal,
@@ -50,6 +51,19 @@ const PremiumOfferCard = ({
           <CrossIcon color={colors.common.white} size={16} />
         </Pressable>
       </LinearGradient>
+      <AnimatedLottieView
+        autoPlay
+        cacheComposition
+        loop
+        source={require('@lottie/common/red-blinker.json')}
+        style={{
+          height: 12,
+          aspectRatio: 1,
+          position: 'absolute',
+          top: 20,
+          left: 20,
+        }}
+      />
     </View>
   );
 };

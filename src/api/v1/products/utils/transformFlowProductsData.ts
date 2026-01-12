@@ -65,6 +65,7 @@ export const transformFlowDetailItems = (
       headerList: item.template_details?.header_list
         ? item.template_details?.header_list.map((i) => ({
             headerText: i.header_text,
+            headerBgUrl: i.header_bg_url,
             groupType: i.group_type,
             headerImageUrl: i.header_image_url,
             titleText: i.title_text,
@@ -114,6 +115,8 @@ export const transformFlowDetailItems = (
         offerCode: product.offer_code,
         availableOn: product.available_on,
         lastPurchasedText: product.last_purchased_text,
+        isUpgradable: product.is_upgradable,
+        upgradeText: product.upgrade_text,
         abExperiment: product.ab_experiment
           ? {
               abPlatform: product.ab_experiment.ab_platform,

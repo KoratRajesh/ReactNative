@@ -1,13 +1,15 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
-import { colors, dimensions } from '@foundation';
 
+import { FlowName } from '@api/v1/auth/types';
+import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { styles } from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { styles } from './styles';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -27,7 +29,8 @@ const ProfessionWrapper = ({
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const isNameEmpty = !name.school && !name.work;
   const buttonLabel = isNameEmpty ? 'Skip' : 'Continue';
-
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery();
   const renderedProfessions = renderProfessions.map((profession) => {
     const isSelected = selectedProfession === profession.name;
     const selectProfession = () => {
@@ -38,6 +41,8 @@ const ProfessionWrapper = ({
         eventName: 'Selected',
         properties: {
           profession: profession.name,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
         },
       });
     };
@@ -50,13 +55,29 @@ const ProfessionWrapper = ({
       />
     );
   });
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
+  const getTitle = () => {
+    if (isAdUser) {
+      return (
+        <StyledText variant="h3">What are you doing currently?</StyledText>
+      );
+    }
+    return (
+      <StyledText variant="h3">📖 What are you doing currently?</StyledText>
+    );
+  };
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
-          <StyledText variant="h3">📖 What are you doing currently?</StyledText>
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          <StyledText variant="h3">{getTitle()}</StyledText>
+          <StyledText
+            style={{ color: colors.typography.typoSecondary }}
+            variant="b2-m"
+          >
             Help potential matches know more about you
           </StyledText>
         </View>
@@ -66,7 +87,7 @@ const ProfessionWrapper = ({
           selectedProfession={selectedProfession}
           setName={nameSetter}
         />
-        <Show when={!!selectedProfession}>
+        <Show when={!isAdUser ? Boolean(selectedProfession) : true}>
           <View
             style={[
               styles.buttonWrapper,

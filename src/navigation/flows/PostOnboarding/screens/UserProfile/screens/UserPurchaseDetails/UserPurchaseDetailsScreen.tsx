@@ -20,7 +20,6 @@ import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useMemo, useRef } from 'react';
-import { PurchasableGroupTypes } from '@types';
 import { PremiumInfoSheet } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
 
@@ -97,7 +96,7 @@ const metaData: Partial<Record<string, MetaInfoProps>> = {
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const infoSheetRef = useRef<BottomSheetRef>(null);
-  const { data } = useFetchAvailableItems();
+  const { data: availableItems } = useFetchAvailableItems();
   const { data: name } = useUserDetailsQuery({
     select: (state) => state.firstName,
   });
@@ -113,8 +112,16 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   };
 
   const items = useMemo(() => {
-    return data?.premiumDetails.items ?? [];
-  }, [data?.premiumDetails.items]);
+    return availableItems?.premiumDetails.items ?? [];
+  }, [availableItems?.premiumDetails.items]);
+
+  const currentGroupType = useMemo(() => {
+    return availableItems?.premiumDetails.groupType ?? [];
+  }, [availableItems?.premiumDetails.groupType]);
+
+  const itemsExpiryInfo = useMemo(() => {
+    return availableItems?.premiumDetails.itemsExpiryInfo ?? [];
+  }, [availableItems?.premiumDetails.itemsExpiryInfo]);
 
   const navigateToPreviousScreen = () => {
     logEvent('Back button');
@@ -127,31 +134,23 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
     navigation.navigate('UserPurchaseManage');
   };
 
-  const currentSubscription: PurchasableGroupTypes = 'SUBSCRIPTION_VIP'; //SUBSCRIPTION // SUBSCRIPTION_PLUS
   const screenTitle =
-    currentSubscription === 'SUBSCRIPTION_VIP'
+    currentGroupType === 'SUBSCRIPTION_VIP'
       ? 'Premium VIP'
-      : currentSubscription === 'SUBSCRIPTION_PLUS'
+      : currentGroupType === 'SUBSCRIPTION_PLUS'
       ? 'Premium Plus'
-      : 'Premium'; //TODO: change this based on the subscription name
+      : 'Premium';
   const source =
-    currentSubscription === 'SUBSCRIPTION_VIP'
+    currentGroupType === 'SUBSCRIPTION_VIP'
       ? ICON_MAP['SUBSCRIPTION_VIP']
-      : currentSubscription === 'SUBSCRIPTION_PLUS'
+      : currentGroupType === 'SUBSCRIPTION_PLUS'
       ? ICON_MAP['SUBSCRIPTION_PLUS']
       : ICON_MAP['SUBSCRIPTION'];
-  // Active till: 3rd Sep 2025
-
-  const infoTipText =
-    currentSubscription === 'SUBSCRIPTION_VIP'
-      ? 'Unused Supervibes, compliments, boost, 2x memes, pokes, read receipt expire at the end of every week or day'
-      : currentSubscription === 'SUBSCRIPTION_PLUS'
-      ? 'Unused Supervibes, compliments, boost expire at the end of every week'
-      : 'Unused Supervibes and compliments expire at the end of every week';
 
   const onPressInfo = () => {
     infoSheetRef.current?.present();
   };
+  // Active till: 3rd Sep 2025
 
   return (
     <ScreenFrame>
@@ -191,12 +190,13 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 <StyledText variant="h4">Hey {name}</StyledText>
                 <StyledText style={styles.text} variant="b1-m">
                   Here are the details of your{' '}
-                  {data?.premiumDetails?.subscriptionName} Premium subscription
+                  {availableItems?.premiumDetails?.subscriptionName}{' '}
+                  {screenTitle} subscription
                 </StyledText>
               </View>
               <View style={styles.activeTillWrapper}>
                 <StyledText style={styles.activeTill} variant="b2-m">
-                  {`Active till: ${data?.premiumDetails?.subscriptionEndDate}`}
+                  {`Active till: ${availableItems?.premiumDetails?.subscriptionEndDate}`}
                 </StyledText>
               </View>
             </View>
@@ -252,7 +252,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
               <InfoIcon color={colors.typography.onyx} size={16} />
             </View>
             <StyledText style={styles.tooltipText} variant="c1-m">
-              {infoTipText}
+              {itemsExpiryInfo}
             </StyledText>
           </Pressable>
         </ScrollView>

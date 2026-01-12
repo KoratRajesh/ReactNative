@@ -1,11 +1,3 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
-import * as Haptics from 'expo-haptics';
-import { useSharedValue } from 'react-native-reanimated';
-import { borderWidths, colors, dimensions } from '@foundation';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import {
   EditIcon,
   IconButton,
@@ -15,18 +7,41 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import * as Haptics from 'expo-haptics';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  Dimensions,
+  ImageBackground,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { styles } from './styles';
 
+import { FlowName } from '@api/v1/auth/types';
+import { Positions } from '@components/shared/SortableList/config';
+import { areObjectsEqual, getAge } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import MainPhotoTag from '../MainPhotoTag';
 import type {
   EditButtonProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
 } from './types';
-import { Positions } from '@components/shared/SortableList/config';
-import { areObjectsEqual } from '@utils';
-import MainPhotoTag from '../MainPhotoTag';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -36,7 +51,6 @@ const PhotoRender = ({
   onShuffleImages,
   flow,
 }: Props) => {
-  // const sendAddEventRef = useRef(false);
   const sendReorderEventRef = useRef(false);
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
@@ -48,6 +62,9 @@ const PhotoRender = ({
     select: (data) => data.other['user-placeholder'],
   });
   const { data: userData } = useUserDetailsQuery();
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const genderMap = new Map([
     ['Male', photoPlaceholders?.male],
     ['Female', photoPlaceholders?.female],
@@ -148,7 +165,106 @@ const PhotoRender = ({
       );
     }
   }, [finalSetOfImages, isLoading, positions]);
-
+  if (Array.from(selectedPhotos).length === 1 && isAdUser) {
+    const age = getAge(userData?.dob || new Date());
+    const name = userData?.firstName || '';
+    const photoData = Array.from(selectedPhotos.values())[0];
+    return (
+      <View
+        style={{
+          borderRadius: borderRadii.lg,
+          height: Platform.OS === 'ios' ? 400 : dimensions[90],
+          marginHorizontal: dimensions[5],
+          overflow: 'hidden',
+          padding: borderWidths.thick,
+          width: Dimensions.get('screen').width - dimensions[10],
+        }}
+      >
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: colors.common.white,
+            borderRadius: borderRadii.lg,
+            flex: 1,
+            justifyContent: 'center',
+            overflow: 'hidden',
+          }}
+        >
+          <ImageBackground
+            resizeMode="cover"
+            source={{ uri: Array.from(selectedPhotos.values())[0]?.local }}
+            imageStyle={{
+              borderRadius: borderRadii.lg,
+            }}
+            style={{
+              height: '100%',
+              width: '100%',
+            }}
+          >
+            <View
+              style={{
+                top: 16,
+                left: 16,
+                position: 'absolute',
+              }}
+            >
+              <MainPhotoTag />
+            </View>
+            <Show when={photoData.status === 'loading'}>
+              <View
+                style={[
+                  styles.image,
+                  styles.scrim,
+                  { alignItems: 'center', justifyContent: 'center' },
+                ]}
+              >
+                <ActivityIndicator />
+              </View>
+            </Show>
+            <View
+              style={{ position: 'absolute', right: 16, top: 16, zIndex: 1 }}
+            >
+              <Show when={photoData?.status === 'success'}>
+                <EditButton
+                  iconSize={dimensions[3]}
+                  size={'md'}
+                  onPress={() => {
+                    updatePhoto(photoData);
+                  }}
+                />
+              </Show>
+            </View>
+            <LinearGradient
+              end={{ x: 0.5, y: 1 }}
+              locations={[0.8264, 0.9227, 1]}
+              start={{ x: 0.5, y: 0 }}
+              style={{ flex: 1 }}
+              colors={[
+                'rgba(255, 255, 255, 0)',
+                'rgba(51, 35, 35, 0.554492)',
+                '#302F2F',
+              ]}
+            >
+              <View
+                style={{
+                  position: 'absolute',
+                  left: dimensions[4],
+                  bottom: dimensions[4],
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.typography.typoWhite }}
+                  variant="h2"
+                >
+                  {name}, {age}
+                </StyledText>
+              </View>
+            </LinearGradient>
+          </ImageBackground>
+        </View>
+      </View>
+    );
+  }
   return (
     <>
       <View style={{ marginLeft: 7 }}>
@@ -189,12 +305,18 @@ const RenderCard = ({
   isMainTagVisible,
 }: // placeholderText,
 RenderCardProps) => {
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery();
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'Add Photo',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
     onPressPlusBotton();
   };
@@ -220,7 +342,7 @@ RenderCardProps) => {
         <View style={[styles.image, styles.scrim]} />
       </Show>
       <Show when={photoData?.status === 'success'}>
-        <EditButton onPress={editImage} />
+        <EditButton iconSize={dimensions[3]} onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
@@ -243,12 +365,17 @@ RenderCardProps) => {
   );
 };
 
-const EditButton = ({ onPress }: EditButtonProps) => {
+const EditButton = ({ onPress, size, iconSize }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon color={colors.common.white} size={dimensions[2]} />}
-        size="sm"
+        size={size}
+        icon={
+          <EditIcon
+            color={colors.common.white}
+            size={iconSize || dimensions[2]}
+          />
+        }
         onPress={onPress}
       />
     </View>

@@ -13,6 +13,8 @@ const PriceInfoCard = ({
   suffixToRender,
   originalPrice,
   discountPercentage,
+  upgradeText,
+  isUpgradable = false,
 }: Props) => {
   return (
     <View style={styles.wrapper}>
@@ -34,15 +36,17 @@ const PriceInfoCard = ({
           >
             {`₹${offerPrice}`}
           </StyledText>
-          <StyledText
-            variant="b2-m"
-            style={[
-              styles.priceCardOriginalPrice,
-              !suffixToRender && styles.originalPrice,
-            ]}
-          >
-            {suffixToRender ? suffixToRender : `₹${originalPrice}`}
-          </StyledText>
+          <Show when={!isUpgradable}>
+            <StyledText
+              variant="b2-m"
+              style={[
+                styles.priceCardOriginalPrice,
+                !suffixToRender && styles.originalPrice,
+              ]}
+            >
+              {suffixToRender ? suffixToRender : `₹${originalPrice}`}
+            </StyledText>
+          </Show>
         </View>
       </View>
       <Show when={discountPercentage > 0}>
@@ -50,6 +54,7 @@ const PriceInfoCard = ({
           <SaveChip
             percentage={discountPercentage}
             textColor={isSelected ? colors.common.black : colors.common.white}
+            title={isUpgradable ? upgradeText : undefined}
             viewBackgroundColor={
               isSelected ? colors.background.tidalGreen : colors.common.black
             }

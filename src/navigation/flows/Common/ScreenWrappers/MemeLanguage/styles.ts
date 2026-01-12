@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   header: { gap: dimensions[2], marginTop: dimensions[2] },
-  headerDescription: { color: colors.typography.onyx },
+  headerDescription: { color: colors.typography.typoSecondary },
   headerWrapper: {
     gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

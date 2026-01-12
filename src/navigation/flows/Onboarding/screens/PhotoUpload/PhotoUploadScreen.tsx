@@ -1,9 +1,13 @@
 import { Dispatch, SetStateAction } from 'react';
 
+import { useUserDetailsQuery } from '@hooks';
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
+import { config } from '../../NavigationConfig';
 import type { Props } from './types';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
+  const { data: userData } = useUserDetailsQuery();
+  const flowName = userData?.flowName;
   const navigateToMediaPicker = ({
     maxLimit,
     onSelectPhotos,
@@ -36,7 +40,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       navigation.navigate('ArtistPreferences');
     } else {
     }*/
-    navigation.navigate('Prompts');
+    navigation.navigate(config.PhotoUpload[flowName as string].screen);
   };
 
   const navigateToCameraCapture = (callback: (uri: string) => void) => {

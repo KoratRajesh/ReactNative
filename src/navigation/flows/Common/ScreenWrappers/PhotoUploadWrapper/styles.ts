@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  checkOutTipsWrap: {
+  checkOutTipsNonAdUser: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii.sm,
@@ -72,6 +72,16 @@ const styles = StyleSheet.create({
     padding: dimensions[3],
     position: 'absolute',
     right: dimensions[5],
+  },
+  checkOutTipsWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.md,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+    marginHorizontal: dimensions[4],
+    padding: dimensions[5],
   },
   contentWrapper: {
     flex: 1,
