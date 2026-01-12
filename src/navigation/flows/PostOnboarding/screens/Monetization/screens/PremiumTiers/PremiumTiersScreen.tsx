@@ -51,9 +51,11 @@ import {
   usePurchaseDropOffMutation,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
+import {
+  ProductFlow,
+  ProductTemplateId,
+} from '@hooks/products/useFetchAllFlowsProducts';
 import { debounce } from '@utils';
 import { getProducts } from 'react-native-iap';
 import {
@@ -77,6 +79,7 @@ import Animated, {
   SharedValue,
   useAnimatedStyle,
 } from 'react-native-reanimated';
+import { PurchasableGroupTypes } from '@types';
 
 const TICK_COLOR = '#484E36';
 const PremiumTiersScreen = ({ navigation, route }: Props) => {
@@ -89,7 +92,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
 
   const itemsFetchRef = useRef(false);
-  const pendingLottieRef = useRef<AnimatedLottieView>(null);
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [successWithInfoModalVisible, setSuccessWithInfoModalVisible] =
@@ -131,11 +133,6 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return products?.data?.flowDetails?.[flowName] ?? [];
   }, [flowName, products?.data?.flowDetails]);
 
-  const userUIVarient = useMemo(() => {
-    if (Platform.OS === 'android') return 'B';
-    return 'A';
-  }, []);
-
   const flowData = useMemo(() => {
     return purchaseProducts?.[0];
   }, [purchaseProducts]);
@@ -144,13 +141,20 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
     return flowData?.templateDetails;
   }, [flowData]);
 
+  const isGridVarient = useMemo(() => {
+    return (
+      templateDetails.templateId ===
+      ProductTemplateId.SUBSCRIPTION_TIERS_GRID_TEMPLATE
+    );
+  }, [templateDetails.templateId]);
+
   const headerList = useMemo(() => {
     return templateDetails?.headerList ?? [];
   }, [templateDetails?.headerList]);
 
-  const headerTitle = useMemo(() => {
-    return headerList[index]?.headerText ?? '';
-  }, [headerList, index]);
+  // const headerTitle = useMemo(() => {
+  //   return headerList[index]?.headerText ?? '';
+  // }, [headerList, index]);
 
   // const abExperiment = useMemo(() => {
   //   return purchaseProducts?.abExperiment;
@@ -869,14 +873,13 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
   ]);
 
   const renderHeaderTile = useCallback(
-    ({ item }: { item: { headerImageUrl: string } }) => {
+    ({ item }: { item: { headerImageUrl: string; headerBgUrl: string } }) => {
       // const discount = '20% off';
       return (
         <View style={styles.carouselItem}>
-          <LinearGradient
-            colors={['#F5FFD6', '#FAFFEB', '#DBEEFC']}
-            end={{ x: 1, y: 0 }}
-            start={{ x: 0, y: 0 }}
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: item.headerBgUrl }}
             style={styles.bgGradient}
           />
           <FastImage
@@ -982,47 +985,15 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
         />
         <View style={[styles.headerInside, wrapperStyle]}>
           <View style={styles.headerTitle}>
-            <StyledText style={styles.screenTitle} variant="h3">
+            {/* <StyledText style={styles.screenTitle} variant="h3">
               {headerTitle}
-            </StyledText>
+            </StyledText> */}
             <Pressable style={styles.crossIcon} onPress={onPressClose}>
               <CrossIcon color={colors.common.white} size={16} />
             </Pressable>
           </View>
         </View>
-        {userUIVarient === 'B' ? (
-          <View style={styles.bodyWrap}>
-            {headerList.length > 0 ? (
-              <Carousel
-                ref={carouselRef}
-                enabled
-                pagingEnabled
-                data={headerList}
-                defaultIndex={index}
-                mode="parallax"
-                renderItem={renderScreens}
-                style={styles.carousel}
-                vertical={false}
-                width={Dimensions.get('screen').width}
-                modeConfig={{
-                  parallaxScrollingScale: 1,
-                  parallaxScrollingOffset: 32,
-                }}
-                onProgressChange={onProgressBChange}
-              />
-            ) : null}
-            <Show when={headerList?.length > 1}>
-              <View style={styles.paginationBWrap}>
-                {headerList?.map((item, i) => (
-                  <View
-                    key={item.headerText}
-                    style={index === i ? styles.dotActive : styles.dot}
-                  />
-                ))}
-              </View>
-            </Show>
-          </View>
-        ) : (
+        {isGridVarient ? (
           <View style={styles.bodyWrap}>
             <View style={styles.carouselWrap}>
               {headerList.length > 0 ? (
@@ -1065,6 +1036,38 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
                 </GestureDetector>
               </View>
             </ScrollView>
+          </View>
+        ) : (
+          <View style={styles.bodyWrap}>
+            {headerList.length > 0 ? (
+              <Carousel
+                ref={carouselRef}
+                enabled
+                pagingEnabled
+                data={headerList}
+                defaultIndex={index}
+                mode="parallax"
+                renderItem={renderScreens}
+                style={styles.carousel}
+                vertical={false}
+                width={Dimensions.get('screen').width}
+                modeConfig={{
+                  parallaxScrollingScale: 1,
+                  parallaxScrollingOffset: 32,
+                }}
+                onProgressChange={onProgressBChange}
+              />
+            ) : null}
+            <Show when={headerList?.length > 1}>
+              <View style={styles.paginationBWrap}>
+                {headerList?.map((item, i) => (
+                  <View
+                    key={item.headerText}
+                    style={index === i ? styles.dotActive : styles.dot}
+                  />
+                ))}
+              </View>
+            </Show>
           </View>
         )}
         <View style={styles.buttonWrap}>
@@ -1116,9 +1119,7 @@ const PremiumTiersScreen = ({ navigation, route }: Props) => {
       ) : null}
       {/* pending modal */}
       <PaymentPendingModal
-        ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
-        onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           setPendingModalVisivle(false);
         }}
@@ -1166,6 +1167,7 @@ const TIER_LABEL = {
 } as const;
 
 const TIER_UPGRADE_TEXT = {
+  SUBSCRIPTION: undefined,
   SUBSCRIPTION_PLUS: 'Everything from Premium',
   SUBSCRIPTION_VIP: 'Everything from Premium PRO',
 } as const;
@@ -1236,8 +1238,26 @@ const CarouselTierItem = ({
   }, [visibleOfferings, tierIndex, tierRank, tierIndexMap, getShowTick]);
 
   const includedTitle = `${TIER_LABEL[tierType]} included`;
-  const upgradeText = TIER_UPGRADE_TEXT[tierType];
-
+  const upgradeText: string | undefined = TIER_UPGRADE_TEXT[tierType];
+  const unlockMoreInPro: PurchasableGroupTypes[] = [
+    'BOOST_PROFILE',
+    'REMATCH',
+    'UNDO_SNOOZE',
+  ];
+  const unlockMoreInMax: PurchasableGroupTypes[] = [
+    'TWO_X_MEMES',
+    'POKE',
+    'READ_RECEIPT',
+    'AI_PROFILE_ASSISTANT',
+    'TRAVEL_PASS',
+  ];
+  const unlockMoreList =
+    tierType === 'SUBSCRIPTION'
+      ? unlockMoreInPro
+      : tierType === 'SUBSCRIPTION_PLUS'
+      ? unlockMoreInMax
+      : [];
+  const bgColor = '#0E1A1D';
   return (
     <View style={{ flex: 1, gap: 32 }}>
       <View style={{ height: 64 }}>{renderHeaderTile({ item })}</View>
@@ -1254,7 +1274,6 @@ const CarouselTierItem = ({
 
           <View style={styles.includedListWrap}>
             <IncludedTitleWithSeparator includedTitle={includedTitle} />
-
             <View style={{ gap: 16, marginTop: 24 }}>
               {upgradeText ? (
                 <FeatureRow
@@ -1262,7 +1281,6 @@ const CarouselTierItem = ({
                   text={upgradeText}
                 />
               ) : null}
-
               {featuresToDisplay.map(({ itemName, itemInfo }) => (
                 <FeatureRow
                   key={itemName}
@@ -1271,6 +1289,50 @@ const CarouselTierItem = ({
                 />
               ))}
             </View>
+            {unlockMoreList.length > 0 ? (
+              <View
+                style={{ marginTop: 32, borderRadius: 16, overflow: 'hidden' }}
+              >
+                <LinearGradient
+                  colors={['#042730', '#0D596F']}
+                  style={styles.bgGradient}
+                />
+                <View
+                  style={{
+                    margin: 1,
+                    gap: 16,
+                    padding: 12,
+                    backgroundColor: bgColor,
+                    borderRadius: 16,
+                  }}
+                >
+                  <StyledText
+                    style={{
+                      color: colors.background.arcticBlue,
+                      textAlign: 'center',
+                    }}
+                  >
+                    🔓 Unlock 6 more features for best value
+                  </StyledText>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      gap: 8,
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {unlockMoreList.map((item) => (
+                      <FastImage
+                        key={item}
+                        resizeMode="contain"
+                        source={PREMIUM_INCLUDES_ICON_MAP[item]}
+                        style={styles.featureRowIcon}
+                      />
+                    ))}
+                  </View>
+                </View>
+              </View>
+            ) : null}
           </View>
         </ScrollView>
       </Animated.View>

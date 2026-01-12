@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingVertical: dimensions[2.5],
     width: Dimensions.get('window').width - 40,
   },
   carouselWrap: {
@@ -98,8 +97,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   headerIcon: {
-    height: '100%',
-    width: 128,
+    height: '90%',
+    top: 4,
+    width: '100%',
   },
   headerInside: {
     paddingBottom: dimensions[3],

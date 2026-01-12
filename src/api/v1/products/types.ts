@@ -404,6 +404,7 @@ export type TemplateDetailsRaw = {
 
 export type HeaderListRaw = {
   header_text: string;
+  header_bg_url: string;
   group_type: PurchasableGroupTypes;
   header_image_url: string;
   title_text: string;
