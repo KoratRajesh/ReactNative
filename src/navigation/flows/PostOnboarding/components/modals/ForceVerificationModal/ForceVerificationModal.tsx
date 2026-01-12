@@ -1,15 +1,14 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
-import { Dimensions, View } from 'react-native';
-import { Pressable, StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ForceVerificationModal = ({ navigateToProfileEdit }) => {
   const { data } = useUserDetailsQuery();
@@ -123,7 +122,7 @@ const ForceVerificationModal = ({ navigateToProfileEdit }) => {
                   source={{
                     uri:
                       (data && data.userMedia.length > 0
-                        ? data.userMedia[0].photoUrl
+                        ? data.userMedia[0]?.photoUrl
                         : '') ?? '',
                   }}
                 />

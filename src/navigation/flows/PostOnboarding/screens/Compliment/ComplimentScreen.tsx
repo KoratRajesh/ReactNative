@@ -743,7 +743,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     };
     setMatchFeedbackNudge({
       name: localMatch?.otherUserProfile.firstName ?? '',
-      photoUrl: localMatch?.otherUserProfile.userMedia[0].photoUrl ?? '',
+      photoUrl: localMatch?.otherUserProfile.userMedia[0]?.photoUrl ?? '',
       userId: localMatch?.otherUserProfile.userId ?? -1,
       itsSchmooze: true,
     });
@@ -896,7 +896,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               : undefined
           }
           photoUrl={
-            localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
+            localMatch ? localMatch.otherUserProfile.userMedia[0]?.photoUrl : ''
           }
         />
       </BottomSheet>

@@ -496,7 +496,7 @@ const SubscriptionBalanceNudges = ({
 
   const userMedia =
     userDetails && userDetails.userMedia.length > 0
-      ? userDetails.userMedia[0].photoUrl
+      ? userDetails.userMedia[0]?.photoUrl
       : '';
 
   const maleList = getMaleList({

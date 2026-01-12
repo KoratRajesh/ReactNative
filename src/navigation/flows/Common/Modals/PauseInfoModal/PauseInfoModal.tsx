@@ -1,11 +1,11 @@
 import { BaseButton, LoadingModal, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
 import { useEffect } from 'react';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
@@ -95,7 +95,7 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
         >
           <FastImage
             source={{
-              uri: userMedia ? userMedia[0].photoUrl : '',
+              uri: userMedia ? userMedia[0]?.photoUrl : '',
             }}
             style={{
               height: 124,

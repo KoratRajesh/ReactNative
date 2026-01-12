@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import type {
+import {
   EditButtonProps,
   PlusButtonProps,
   Props,
@@ -114,7 +114,7 @@ const UserMediaGrid = ({
         firstImage?.humanFaceReviewState === 'REJECTED'
       ) {
         positions.value = initialPositionRef.current;
-        presentUnclearPhotoSheet(firstImage.photoUrl, 'non-human');
+        presentUnclearPhotoSheet(firstImage?.photoUrl, 'non-human');
         return;
       }
 
@@ -124,7 +124,7 @@ const UserMediaGrid = ({
           firstImage?.verificationState === 'REJECTED__FACE_NOT_MATCH')
       ) {
         positions.value = initialPositionRef.current;
-        presentUnclearPhotoSheet(firstImage.photoUrl, 'verification');
+        presentUnclearPhotoSheet(firstImage?.photoUrl, 'verification');
         return;
       }
 
@@ -220,8 +220,7 @@ const RenderCard = ({
   onPressAddQuickly,
   is_profile_verified,
   is_ai_for_profile_purchased,
-}: // placeholderText,
-RenderCardProps) => {
+}: RenderCardProps) => {
   const { data: userData } = useUserDetailsQuery();
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;

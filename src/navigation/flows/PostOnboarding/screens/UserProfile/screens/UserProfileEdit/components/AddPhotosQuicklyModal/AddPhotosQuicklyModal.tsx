@@ -5,13 +5,13 @@ import {
   Show,
   StyledText,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
 import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useEffect, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { useEffect, useMemo } from 'react';
-import { colors, dimensions } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const totalSlots = 6;
 const AddPhotosQuicklyModal = ({ onPressAddPhotosQuickly, onClose }) => {
@@ -57,8 +57,8 @@ const AddPhotosQuicklyModal = ({ onPressAddPhotosQuickly, onClose }) => {
       if (photo) {
         return (
           <FastImage
-            key={photo.photoUrl}
-            source={{ uri: photo.photoUrl }}
+            key={photo?.photoUrl}
+            source={{ uri: photo?.photoUrl }}
             style={[
               styles.avatar,
               {

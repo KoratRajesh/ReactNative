@@ -1,5 +1,3 @@
-import { Animated, Keyboard, View } from 'react-native';
-import { useEffect, useMemo, useRef } from 'react';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -7,30 +5,32 @@ import {
   ScreenFrame,
 } from '@components';
 import { gradients } from '@foundation';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Keyboard, View } from 'react-native';
 
-import styles from './styles';
-import { Props } from './types';
 import {
+  ChatInterface,
   Header,
   MoreOptionsSheets,
   UserHandleSheets,
-  ChatInterface,
   VerificationSheet,
 } from './components';
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
+import styles from './styles';
+import { Props } from './types';
 
-import { ReactionListBottomSheet } from '../../components';
 import {
   useAvailableCommunitiesQuery,
   useGetCommunityInfo,
   useReactionSheetQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { ReactionListBottomSheet } from '../../components';
 import { CommunityHeaderRef } from './components/Header/types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
@@ -69,7 +69,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const { data } = useUserDetailsQuery({
     select: (data) => ({
       userId: data.userId,
-      profilePhoto: data.userMedia[0].photoUrl,
+      profilePhoto: data.userMedia[0]?.photoUrl,
     }),
   });
 

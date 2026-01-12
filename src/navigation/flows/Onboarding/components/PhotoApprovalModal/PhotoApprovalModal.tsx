@@ -1,11 +1,11 @@
-import { View, Animated } from 'react-native';
-import styles from './styles';
-import FastImage from '@d11/react-native-fast-image';
 import { BaseButton, StyledText } from '@components';
-import { useEffect, useMemo, useRef } from 'react';
+import FastImage from '@d11/react-native-fast-image';
 import { useAppAssets, useUserDetailsQuery } from '@hooks';
-import { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const PhotoApprovalModal = ({ onSubmit }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -34,7 +34,7 @@ const PhotoApprovalModal = ({ onSubmit }: Props) => {
       hasPhoto: userData.userMedia.length > 0,
       uri:
         userData.userMedia.length > 0
-          ? userData.userMedia[0].photoUrl
+          ? userData.userMedia[0]?.photoUrl
           : placeholder,
     };
   }, [placeholder, userData]);

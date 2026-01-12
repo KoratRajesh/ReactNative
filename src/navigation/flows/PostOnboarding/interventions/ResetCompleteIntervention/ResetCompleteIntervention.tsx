@@ -1,10 +1,10 @@
 import { BaseButton, EditIcon, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import React from 'react';
+import { Dimensions, Pressable, View } from 'react-native';
 
 const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -34,7 +34,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
         }}
       >
         <FastImage
-          source={{ uri: userMedia ? userMedia[0].photoUrl : '' }}
+          source={{ uri: userMedia ? userMedia[0]?.photoUrl : '' }}
           style={{
             height: dimensions[31],
             width: dimensions[31],

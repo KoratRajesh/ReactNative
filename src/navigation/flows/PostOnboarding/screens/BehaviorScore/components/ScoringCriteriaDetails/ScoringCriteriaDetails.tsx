@@ -1,6 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, View } from 'react-native';
-import styles from './styles';
+import {
+  BehaviorScoreStatus,
+  MemeSwipeSection,
+  ProfileQualitySection,
+  TrustSafetySection,
+} from '@api/v2/users/behaviourScore/types';
 import {
   BotIcon,
   BottomSheet,
@@ -16,19 +19,16 @@ import {
   useBehaviourScore,
   useUserDetailsQuery,
 } from '@hooks';
-import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { FlatList } from 'react-native-gesture-handler';
-import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  BehaviorScoreStatus,
-  MemeSwipeSection,
-  ProfileQualitySection,
-  TrustSafetySection,
-} from '@api/v2/users/behaviourScore/types';
-import { ScoringCriteriaType } from '../../types';
-import StatusChip from '../StatusChip';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { ScoringCriteriaType } from '../../types';
+import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
+import StatusChip from '../StatusChip';
+import styles from './styles';
 
 const womenPositive = '@images/behaviour-score/men-trust-positive.webp';
 const womenNegative = '@images/behaviour-score/men-trust-negative.webp';
@@ -347,7 +347,7 @@ const Avatar = () => {
         source={{
           uri:
             (data && data.userMedia.length > 0
-              ? data.userMedia[0].photoUrl
+              ? data.userMedia[0]?.photoUrl
               : '') ?? '',
         }}
       />

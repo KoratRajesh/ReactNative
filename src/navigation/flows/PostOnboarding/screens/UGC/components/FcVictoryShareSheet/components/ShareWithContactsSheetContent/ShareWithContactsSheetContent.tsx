@@ -1,5 +1,3 @@
-import { ActivityIndicator, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, SearchBar, Show, StyledText } from '@components';
 import {
   ContactListQueryPageItem,
@@ -7,16 +5,18 @@ import {
   useContactListQuery,
   useShareMemeMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ActivityIndicator, View } from 'react-native';
 
-import { FlatList } from 'react-native-gesture-handler';
-import type { Props } from './types';
-import SelectablePersonTile from '../SelectablePersonTile';
-import { debounce } from '@utils';
 import { dimensions } from '@foundation';
-import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { debounce } from '@utils';
 import { useState } from 'react';
+import { FlatList } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import SelectablePersonTile from '../SelectablePersonTile';
+import styles from './styles';
+import type { Props } from './types';
 
 const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -146,12 +146,14 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
             const isSelected = selectedContacts.data.has(item.id);
             const toggleSelection = () => {
               if (selectedContacts.data.has(item.id)) {
-                setSelectedContacts(({ data }) => {
+                setSelectedContacts((prev) => {
+                  const data = prev?.data ?? new Map();
                   data.delete(item.id);
                   return { data };
                 });
               } else {
-                setSelectedContacts(({ data }) => {
+                setSelectedContacts((prev) => {
+                  const data = prev?.data ?? new Map();
                   data.set(item.id, item);
                   return { data };
                 });

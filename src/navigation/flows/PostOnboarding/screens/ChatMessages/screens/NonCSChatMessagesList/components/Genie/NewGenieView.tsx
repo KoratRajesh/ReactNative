@@ -1,33 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import {
-  AI_THINKING_LOTTIE,
-  LOTTIE_URI,
-  RETRY_SUGESSTION_KEY,
-  SHOW_LANGUAGE_SELECTION_KEY,
-  SUGESSTION_KEY,
-} from './constants';
-import {
-  ActionType,
-  AiListHeaderProps,
-  AskAiBottomSheetProps,
-  AskAiLanguageBottomSheetProps,
-  FooterViewProps,
-  NewGenieViewProps,
-} from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  FlatList,
-  Image,
-  LayoutAnimation,
-  Platform,
-  Pressable,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from 'react-native';
+import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
 import {
   ArrowIcon,
   BaseButton,
@@ -42,28 +15,11 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { BotType, GenieMessageModel } from '@api/v1/chat/send/types';
 import {
   LeftAngleTriangle2,
   RightAngleTriangle,
 } from '@components/shapes/Triangle/Triangle';
-import React, {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { cleanText, getMessageModel } from '@utils/utility';
-import {
-  getDynamicCopyCopilotStyles,
-  getPlatformSpecificStyles,
-  getRetryButtonStyles,
-  styles,
-} from './styles';
 import {
   useChatMessagesQuery,
   useFetchInitData,
@@ -75,22 +31,66 @@ import {
   useSendGenieMessageMutation,
   useSetGenieLanguage,
 } from '@hooks/genie';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { cleanText, getMessageModel } from '@utils/utility';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  Image,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native';
+import {
+  AI_THINKING_LOTTIE,
+  LOTTIE_URI,
+  RETRY_SUGESSTION_KEY,
+  SHOW_LANGUAGE_SELECTION_KEY,
+  SUGESSTION_KEY,
+} from './constants';
+import {
+  getDynamicCopyCopilotStyles,
+  getPlatformSpecificStyles,
+  getRetryButtonStyles,
+  styles,
+} from './styles';
+import {
+  ActionType,
+  AiListHeaderProps,
+  AskAiBottomSheetProps,
+  AskAiLanguageBottomSheetProps,
+  FooterViewProps,
+  NewGenieViewProps,
+} from './types';
 
-import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
-import AnimatedLottieView from 'lottie-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { BlurView } from 'expo-blur';
-import FastImage from '@d11/react-native-fast-image';
 import { GenieMessageModelRaw } from '@api/v1/chat/send/types';
-import { LinearGradient } from 'expo-linear-gradient';
-import MagicWand from '@components/oasis/Icon/MagicWand';
-import { Message } from '@types';
 import { NewBotIcon } from '@components/oasis/Icon/Bot/BotIcon';
-import firestore from '@react-native-firebase/firestore';
-import { flushSync } from 'react-dom';
-import { getSessionId } from '@hooks/genie/createSingleReadQuery';
+import MagicWand from '@components/oasis/Icon/MagicWand';
+import FastImage from '@d11/react-native-fast-image';
 import { transformGenieMessage } from '@hooks/chatData/utils/transformRawMessage';
+import { getSessionId } from '@hooks/genie/createSingleReadQuery';
 import { useGenieChatMessagesQuery } from '@hooks/genie/useGenieMessagesQuery';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import firestore from '@react-native-firebase/firestore';
+import { Message } from '@types';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { flushSync } from 'react-dom';
+import { AIHelperCallbackEnum } from '../../../SelectedChatMessage/components/ReportMenuOption/types';
 const THRESHOLD_MESSAGES = 50;
 // Enable LayoutAnimation on Android
 if (
@@ -459,7 +459,7 @@ const NewGenieView = forwardRef<
             .doc(createdChatRoomId)
             .get();
 
-          if (snapshot.exists()) {
+          if (snapshot && snapshot.exists()) {
             const chatroomData = snapshot.data();
             if (chatroomData?.last_message_details) {
               const lastMessageRaw =
@@ -479,7 +479,7 @@ const NewGenieView = forwardRef<
         .collection('genie-chatrooms')
         .doc(createdChatRoomId);
       const unsubscribe = chatroomRef.onSnapshot((doc) => {
-        if (!doc.exists()) return;
+        if (!doc || !doc.exists()) return;
 
         const chatroomData = doc.data();
         if (!chatroomData) return;

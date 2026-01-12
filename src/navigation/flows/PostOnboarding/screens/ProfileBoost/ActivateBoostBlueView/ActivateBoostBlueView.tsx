@@ -1,14 +1,14 @@
-import { Pressable, View } from 'react-native';
-import { Props } from './types';
 import { ProfileBoostIcon, StyledText } from '@components';
-import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
 import { colors } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const ActivateBoostBlueView = ({ onPressActivate, title }: Props) => {
   const { data: profilePhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0].photoUrl,
+    select: (data) => data.userMedia[0]?.photoUrl,
   });
 
   return (

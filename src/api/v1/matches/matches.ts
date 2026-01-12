@@ -166,10 +166,10 @@ const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
     method: 'GET',
   });
   return {
-    sy_matches: response.data.sy_matches.map((match) =>
+    sy_matches: (response?.data?.sy_matches ?? []).map((match) =>
       transformSyMiniView(match)
     ),
-    search_id: response.data.search_id,
+    search_id: response?.data?.search_id ?? '',
   };
 };
 const postAISearchFeedback = async ({

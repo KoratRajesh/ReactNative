@@ -165,7 +165,7 @@ Props) => {
           <View style={styles.cardWrapper}>
             <FastImage
               source={{
-                uri: user?.userMedia[0].photoUrl ?? '',
+                uri: user?.userMedia[0]?.photoUrl ?? '',
               }}
               style={{
                 borderRadius: borderRadii['full'],
@@ -313,7 +313,7 @@ Props) => {
         <View style={styles.cardWrapper}>
           <FastImage
             source={{
-              uri: user?.userMedia[0].photoUrl ?? '',
+              uri: user?.userMedia[0]?.photoUrl ?? '',
             }}
             style={{
               borderRadius: borderRadii['full'],

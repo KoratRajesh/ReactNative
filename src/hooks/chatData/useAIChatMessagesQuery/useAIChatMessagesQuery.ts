@@ -1,13 +1,13 @@
 import type { DBMessage, Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import type { Args } from './types';
-import Constants from 'expo-constants';
 import { addMessagesToRealm } from '@db';
-import { createSingleReadQuery } from './utils';
-import { transformRawMessage } from '../utils';
-import useAIRoomMessageSubscription from './useAIRoomMessageSubscription';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { transformRawMessage } from '../utils';
+import type { Args } from './types';
+import useAIRoomMessageSubscription from './useAIRoomMessageSubscription';
+import { createSingleReadQuery } from './utils';
 // import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 import { useRealm } from '@realm/react';
 // import * as Crypto from 'expo-crypto';
@@ -49,58 +49,60 @@ const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
        * old messages come last.
        */
       // let nextMessageTime = beforeMessage ? beforeMessage.createdAt : null;
-      for (let index = 0; index < snapshot.docs.length; index++) {
-        const doc = snapshot.docs[index];
-        const messageRaw = doc.data() as MessageRaw;
+      if (snapshot && snapshot.docs) {
+        for (let index = 0; index < snapshot.docs.length; index++) {
+          const doc = snapshot.docs[index];
+          const messageRaw = doc.data() as MessageRaw;
 
-        // const currentMessageTime = messageRaw.created_at;
-        // const isOnSameDay = nextMessageTime
-        //   ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-        //   : false;
+          // const currentMessageTime = messageRaw.created_at;
+          // const isOnSameDay = nextMessageTime
+          //   ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+          //   : false;
 
-        /**
-         * This block appends an extra object representing day breaks in messages if the
-         * current message was the first to be sent on a new day.
-         *
-         * If the current message is "humor match card", it is the first message in the
-         * chatroom. The first exchanged message comes after this message. So, if a
-         * message exists after humor match card, the date of first message also needs to
-         * be displayed.
-         *
-         * The second check ensures that timestamp data is added only if current message
-         * is not last in the chatroom and the current and next message are sent on
-         * different days.
-         */
-        // if (
-        //   nextMessageTime &&
-        //   (messageRaw.type === 'humor_match_card' ||
-        //     (index !== 0 && !isOnSameDay))
-        // ) {
-        //   parsedMessages.push({
-        //     type: 'dateStamp',
-        //     time: nextMessageTime,
-        //     messageId: Crypto.randomUUID(),
-        //   });
-        // }
-        // nextMessageTime = currentMessageTime;
+          /**
+           * This block appends an extra object representing day breaks in messages if the
+           * current message was the first to be sent on a new day.
+           *
+           * If the current message is "humor match card", it is the first message in the
+           * chatroom. The first exchanged message comes after this message. So, if a
+           * message exists after humor match card, the date of first message also needs to
+           * be displayed.
+           *
+           * The second check ensures that timestamp data is added only if current message
+           * is not last in the chatroom and the current and next message are sent on
+           * different days.
+           */
+          // if (
+          //   nextMessageTime &&
+          //   (messageRaw.type === 'humor_match_card' ||
+          //     (index !== 0 && !isOnSameDay))
+          // ) {
+          //   parsedMessages.push({
+          //     type: 'dateStamp',
+          //     time: nextMessageTime,
+          //     messageId: Crypto.randomUUID(),
+          //   });
+          // }
+          // nextMessageTime = currentMessageTime;
 
-        const parsedMessage = transformRawMessage({
-          rawMessage: messageRaw,
-        });
-        if (parsedMessage) {
-          parsedMessages.push(parsedMessage);
-          messagesRef.current.add(parsedMessage.messageId);
+          const parsedMessage = transformRawMessage({
+            rawMessage: messageRaw,
+          });
+          if (parsedMessage) {
+            parsedMessages.push(parsedMessage);
+            messagesRef.current.add(parsedMessage.messageId);
+          }
+          // if (
+          //   messageRaw.type === 'match_compatibility_card' ||
+          //   messageRaw.type == 'bff_match_card'
+          // ) {
+          //   parsedMessages.push({
+          //     type: 'dateStamp',
+          //     time: data?.createdOn ?? 0,
+          //     messageId: Crypto.randomUUID(),
+          //   });
+          // }
         }
-        // if (
-        //   messageRaw.type === 'match_compatibility_card' ||
-        //   messageRaw.type == 'bff_match_card'
-        // ) {
-        //   parsedMessages.push({
-        //     type: 'dateStamp',
-        //     time: data?.createdOn ?? 0,
-        //     messageId: Crypto.randomUUID(),
-        //   });
-        // }
       }
       const dbMessages = parsedMessages.map((m) => {
         return {

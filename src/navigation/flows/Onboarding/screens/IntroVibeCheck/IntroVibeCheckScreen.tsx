@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrimaryButton, ScreenFrame } from '@components';
-import { Props } from './types';
-import { View } from 'react-native';
-import AnimatedLottieView from 'lottie-react-native';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useUserDetailsQuery } from '@hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Gender } from '@types';
+import { useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Gender } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
+import { Props } from './types';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/vibe-check-women.json'),
@@ -26,7 +26,7 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
-      firstImage: data.userMedia[0].photoUrl,
+      firstImage: data.userMedia[0]?.photoUrl,
       matchWithGenders: data.matchWithGenders,
     }),
   });

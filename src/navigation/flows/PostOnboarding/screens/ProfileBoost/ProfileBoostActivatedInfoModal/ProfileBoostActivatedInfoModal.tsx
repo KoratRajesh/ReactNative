@@ -1,7 +1,7 @@
 import { ClockIcon, CrossIcon, Divider, StyledText } from '@components';
-import { Dimensions, Pressable, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { useProfileBoostQuery, useUserDetailsQuery } from '@hooks';
+import { Dimensions, Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
 import { convertBase100ToHex } from '@utils';
@@ -12,7 +12,7 @@ const ProfileBoostActivatedInfoModal = ({
   onDismiss: () => void;
 }) => {
   const { data: profilePhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0].photoUrl,
+    select: (data) => data.userMedia[0]?.photoUrl,
   });
   const { data: profileBoostData } = useProfileBoostQuery({});
 

@@ -1,18 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  ChatInputBox,
-  ChatInputBoxReplyTag,
-} from '../../../../../../components';
-import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Keyboard, View } from 'react-native';
-import { Logger, createTextMessage } from '@utils';
-import type {
-  MatchUserActionMessage,
-  MediaMessage,
-  TextMessage,
-  UserSentMessage,
-} from '@types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { dimensions, gridSystem } from '@foundation';
 import {
   useFetchInitData,
@@ -20,16 +5,31 @@ import {
   useSendCommunityMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type {
+  MatchUserActionMessage,
+  MediaMessage,
+  TextMessage,
+  UserSentMessage,
+} from '@types';
+import { Logger, createTextMessage } from '@utils';
+import { Keyboard, View } from 'react-native';
+import {
+  ChatInputBox,
+  ChatInputBoxReplyTag,
+} from '../../../../../../components';
+import { GifSendButton, ImageSendButton } from '../../../../components';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import { CommunityChatNavProp } from '../../types';
-import type { Props } from './types';
-import { createMediaMessage } from '../../../../utils';
-import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
-import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReply } from '../../../../providers';
+import { createMediaMessage } from '../../../../utils';
+import { CommunityChatNavProp } from '../../types';
+import styles from './styles';
+import type { Props } from './types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
@@ -58,7 +58,7 @@ const InputBox = ({
     select: (data) => ({
       userId: data.userId,
       handleName: data.communityHandleName,
-      profilePhoto: data.userMedia[0].photoUrl,
+      profilePhoto: data.userMedia[0]?.photoUrl,
     }),
     notifyOnChangeProps: ['data'],
   });

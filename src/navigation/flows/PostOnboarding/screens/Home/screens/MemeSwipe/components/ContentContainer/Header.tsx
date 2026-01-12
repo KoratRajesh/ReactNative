@@ -105,7 +105,7 @@ const Header = React.memo(
           return;
         }
         query.get().then((doc) => {
-          if (doc.exists()) {
+          if (doc && doc.exists()) {
             const data = doc.data() as HeaderDataPropsRaw;
             if (!data) {
               return;
@@ -116,7 +116,7 @@ const Header = React.memo(
         });
         const unsubscribe = query.onSnapshot(
           (snapshot) => {
-            if (!snapshot.exists()) {
+            if (!snapshot || !snapshot.exists()) {
               setHeaderData(null);
               return;
             }

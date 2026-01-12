@@ -5,6 +5,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import {
   InterventionQueryData,
@@ -23,15 +24,14 @@ import { useIsFocused } from '@react-navigation/native';
 import { QueryKeyGenerator } from '@utils';
 import { useEffect, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 
+import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Footer } from '../../Components';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
-import { logTimeOnMixpanel } from '@navigation/helpers';
-import { useRealm } from '@realm/react';
-import { Footer } from '../../Components';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -188,7 +188,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             }}
           >
             <FastImage
-              source={{ uri: profile?.userMedia[0].photoUrl }}
+              source={{ uri: profile?.userMedia[0]?.photoUrl }}
               style={{
                 height: 120,
                 width: 120,
