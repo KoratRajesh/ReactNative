@@ -46,14 +46,15 @@ const IncognitoTile = ({
     mutateAsync({ incognitoStatus: isSelected });
   };
   const onPressTurnOn = () => {
-    //TODO: CHECK IF USER IS PREMIUM, PREMIUM PLUS OR PREMIUM VIP THEN ALLOW TO TURN ON INCIGNOTO MODE ELSE SHOW PURCHASE SCREEN
-    // if ()
     incognitoModeInfoSheetRef.current?.dismiss();
+    if (incognitoStatus) return;
+
+    //TODO: CHECK IF USER IS PREMIUM, PREMIUM PLUS OR PREMIUM VIP THEN ALLOW TO TURN ON INCIGNOTO MODE ELSE SHOW PURCHASE SCREEN
     openPurchaseScreen();
-    return;
-    setTimeout(() => {
-      statusUpdate(true);
-    }, 300);
+    // setTimeout(() => {
+    //   statusUpdate(true);
+    // }, 300);
+
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.IncognitoPrompt,
     //   eventName: 'Appeared',
@@ -115,8 +116,9 @@ const IncognitoTile = ({
       </Modal>
       <BottomSheet ref={incognitoModeInfoSheetRef}>
         <IncognitoModeInfoSheet
+          incognitoStatus={incognitoStatus}
           openFrom="settings"
-          onPressTurnOn={onPressTurnOn}
+          onPress={onPressTurnOn}
         />
       </BottomSheet>
     </>

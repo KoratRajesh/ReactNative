@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
   title: { color: colors.background.white },
   undoFullWidth: {
     alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_11,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.sm,
     borderWidth: 0.8,

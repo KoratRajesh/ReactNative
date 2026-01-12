@@ -1040,7 +1040,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                         {user?.incognitoStatus ? (
                           <View style={{ paddingHorizontal: dimensions[5] }}>
                             <IncognitoModeOffNudgeCard
-                              bgColor={colors.common.white}
+                              bgColor={colors.primary.blueShadesBlue_11}
                               onPressOff={() => setIncognitoOffModal(true)}
                             />
                           </View>

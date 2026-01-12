@@ -377,9 +377,14 @@ const NoSchmoozedYouMatchesLayer = () => {
               ]}
             >
               <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
-                <IncognitoModeOffNudgeCard
-                  onPressOff={() => setIncognitoOffModal(true)}
-                />
+                <View
+                  style={{ paddingTop: 20, paddingHorizontal: dimensions[2] }}
+                >
+                  <IncognitoModeOffNudgeCard
+                    bgColor={colors.primary.blueShadesBlue_11}
+                    onPressOff={() => setIncognitoOffModal(true)}
+                  />
+                </View>
               </Show>
             </Animated.View>
             {!!pokeProfilesAvailable && (
@@ -410,7 +415,14 @@ const NoSchmoozedYouMatchesLayer = () => {
         }
       >
         <View style={styles.noMatchesWrapper}>
-          <NoProfileYetHeader />
+          <Show fallback={<NoProfileYetHeader />} when={incognitoStatus}>
+            <View style={{ paddingTop: 20 }}>
+              <IncognitoModeOffNudgeCard
+                bgColor={colors.primary.blueShadesBlue_11}
+                onPressOff={() => setIncognitoOffModal(true)}
+              />
+            </View>
+          </Show>
           <SYEmptyBoostCard onPressBoost={onPressBoost} />
           {/* <Animated.View style={styles.cardWrapper}>
             <Carousel

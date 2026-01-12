@@ -1,4 +1,6 @@
 export type Props = {
-  onPressTurnOn: () => void;
+  onPress: () => void;
   openFrom: 'settings' | 'profile';
+  incognitoStatus?: boolean;
+  showOffWarning?: boolean;
 };

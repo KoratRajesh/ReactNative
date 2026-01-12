@@ -6,7 +6,12 @@ import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
 import { useMemo } from 'react';
 
-const MoreSectionSheet = ({ openFrom, onPressTurnOn }: Props) => {
+const IncognitoModeInfoSheet = ({
+  openFrom,
+  onPress,
+  incognitoStatus = false,
+  showOffWarning = false,
+}: Props) => {
   console.log('===>', openFrom);
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -33,20 +38,30 @@ const MoreSectionSheet = ({ openFrom, onPressTurnOn }: Props) => {
       </View>
       <View style={styles.headerWrapper}>
         <StyledText style={styles.header} variant="h3">
-          Go Incognito, browse without being seen
+          {showOffWarning
+            ? `Incognito Mode On`
+            : 'Go incognito, browse privately'}
         </StyledText>
         <StyledText style={styles.subtitle} variant="b2-m">
-          Keep your profile private - be seen only by people you’ve already sent
-          likes to, and stay hidden from everyone else
+          {showOffWarning
+            ? `Your profile is hidden from everyone except people you already liked. Want more people to see your profile?`
+            : `Your profile is private. Nobody can see your profile unless you like
+          them first`}
         </StyledText>
       </View>
       <PrimaryButton
-        label="Turn on Incognito Mode"
         size="lg"
-        onPress={onPressTurnOn}
+        label={
+          showOffWarning
+            ? `Turn off Incognito Mode`
+            : incognitoStatus
+            ? 'Ok, got it'
+            : 'Turn on Incognito Mode'
+        }
+        onPress={onPress}
       />
     </View>
   );
 };
 
-export default MoreSectionSheet;
+export default IncognitoModeInfoSheet;

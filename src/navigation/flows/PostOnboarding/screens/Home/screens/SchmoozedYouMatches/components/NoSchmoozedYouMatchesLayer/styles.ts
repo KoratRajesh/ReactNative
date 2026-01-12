@@ -73,12 +73,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     gap: dimensions[2],
     paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
     paddingTop: dimensions[1],
   },
   maskIcon: {
     alignSelf: 'center',
     aspectRatio: 1,
-    height: dimensions[10],
+    height: dimensions[8],
   },
   matchesIcon: {
     aspectRatio: 1,

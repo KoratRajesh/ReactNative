@@ -34,7 +34,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flexDirection: 'row',
-    gap: 4,
     paddingHorizontal: 8,
   },
 });
