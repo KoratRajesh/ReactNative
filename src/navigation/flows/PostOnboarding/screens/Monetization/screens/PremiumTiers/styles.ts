@@ -83,18 +83,9 @@ const styles = StyleSheet.create({
     padding: dimensions[1],
     textAlign: 'center',
   },
-  featureRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
-  },
   featureRowIcon: {
     aspectRatio: 1,
     height: 20,
-  },
-  featureRowText: {
-    alignItems: 'center',
-    flexDirection: 'row',
   },
   headerIcon: {
     height: '90%',
@@ -108,12 +99,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: dimensions[8],
     justifyContent: 'center',
-  },
-  heartDivider: {
-    alignSelf: 'center',
-    height: 4,
-    opacity: 0.5,
-    width: 100,
   },
   includedListWrap: {
     paddingHorizontal: dimensions[5],
@@ -178,11 +163,6 @@ const styles = StyleSheet.create({
     marginTop: dimensions[3],
   },
   planCardWrap: { flex: 1, height: 128 },
-  planTitleWrap: {
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'center',
-  },
   plansWrap: {
     flexDirection: 'row',
     gap: dimensions[4],
@@ -235,10 +215,6 @@ const styles = StyleSheet.create({
   },
   termsWrap: {
     padding: dimensions[1],
-  },
-  whatsIncluded: {
-    color: colors.common.white,
-    textAlign: 'center',
   },
   wrapper: {
     flex: 1,

@@ -3,7 +3,6 @@ import { MonetizationFlowStackParamList } from '../../types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { ProductDetails } from '@api/v1/products/types';
-import { FastImageProps } from '@d11/react-native-fast-image';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<MonetizationFlowStackParamList, 'PremiumTiers'>,
@@ -32,10 +31,4 @@ export type IncludeCellProps = {
   itemName: string;
   title: string;
   isLastCell: boolean;
-};
-
-export type FeatureRowProps = {
-  onPressInfo?: () => void;
-  icon: FastImageProps['source'];
-  text: string;
 };

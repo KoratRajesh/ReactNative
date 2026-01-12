@@ -30,12 +30,7 @@ import {
   PaymentSuccessWithInfoModal,
   TermsOfUseModal,
 } from '../Pricing/components';
-import {
-  FeatureRowProps,
-  IncludeCellProps,
-  Props,
-  SelectedPlan,
-} from './types';
+import { IncludeCellProps, Props, SelectedPlan } from './types';
 import { PREMIUM_INCLUDES_ICON_MAP, colors, dimensions } from '@foundation';
 import React, {
   useCallback,
@@ -66,7 +61,12 @@ import {
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IncludedInfoTooltip, PriceInfoCard } from './components';
+import {
+  FeatureRow,
+  IncludedInfoTooltip,
+  IncludedTitleWithSeparator,
+  PriceInfoCard,
+} from './components';
 import FastImage from '@d11/react-native-fast-image';
 import {
   Gesture,
@@ -1340,45 +1340,4 @@ const CarouselTierItem = ({
   );
 };
 
-const FeatureRow = ({ icon, text, onPressInfo }: FeatureRowProps) => (
-  <View style={styles.featureRow}>
-    <FastImage
-      resizeMode="contain"
-      source={icon}
-      style={styles.featureRowIcon}
-    />
-    <View style={styles.featureRowText}>
-      <StyledText style={{ color: colors.typography.tDisabled }} variant="b2-m">
-        {text}
-      </StyledText>
-      <Pressable style={styles.infoIconWrap} onPress={onPressInfo}>
-        <InfoIcon color={colors.typography.onyx} size={12} strokeWidth={0.82} />
-      </Pressable>
-    </View>
-  </View>
-);
-
-const IncludedTitleWithSeparator = ({
-  includedTitle,
-}: {
-  includedTitle: string;
-}) => {
-  return (
-    <View style={styles.planTitleWrap}>
-      <FastImage
-        resizeMode="contain"
-        source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-        style={styles.heartDivider}
-      />
-      <StyledText style={styles.whatsIncluded} variant="b2-m">
-        {includedTitle}
-      </StyledText>
-      <FastImage
-        resizeMode="contain"
-        source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-        style={styles.heartDivider}
-      />
-    </View>
-  );
-};
 export default PremiumTiersScreen;
