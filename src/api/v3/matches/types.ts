@@ -1,7 +1,7 @@
 import { ComplimentRaw, Gender, Prompt } from '@types';
 
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -314,7 +314,32 @@ export interface WatchlistRaw {
   thumbnail_url: string;
   type: 'movies' | 'tv_shows';
 }
-
+export type GlobalSerchMiniProfilesRaw = {
+  profiles: ProfileRaw[];
+};
+export type ProfileRaw = {
+  user_id: number;
+  first_name: string;
+  profile_photo_thumbnail_url: string;
+  profile_photo_url: string;
+  profile_photo_url_mini_view: string;
+  gender: Gender;
+  dob: Date;
+  is_profile_verified: boolean;
+};
+export type GlobalAISerchHistoryResponseRaw = {
+  search_history: SearchHistoryRaw[];
+};
+export type SearchHistoryRaw = {
+  query: string;
+  id: string;
+};
+export type GlobalAISerchHistoryResponse =
+  CamelCasedPropertiesDeep<GlobalAISerchHistoryResponseRaw>;
+export type SearchHistory = CamelCasedPropertiesDeep<SearchHistoryRaw>;
+export type Profile = CamelCasedPropertiesDeep<ProfileRaw>;
+export type GlobalSerchMiniProfiles =
+  CamelCasedPropertiesDeep<GlobalSerchMiniProfilesRaw>;
 export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;

@@ -343,6 +343,7 @@ export type {
   ChatroomInterventionData,
   PostOnboardingFlowRoute,
   PostOnboardingFlowStackParamList,
+  SearchEntrySource,
 };
 
 export interface ChatroomInterventionProps {

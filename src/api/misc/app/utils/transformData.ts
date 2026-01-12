@@ -443,6 +443,8 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     showRatingCard: rawData.show_rating_card ?? false,
     showDistanceSlider: rawData.show_distance_slider,
+    u1AiSearchPlaceholderSuggestions:
+      rawData.u1_ai_search_placeholder_suggestions ?? [],
     bypassLocationVersion: rawData.bypass_location_version,
     showPauseAccount: rawData.show_pause_account ?? false,
     isUnderageFlowActive: rawData.is_underage_flow_active ?? false,

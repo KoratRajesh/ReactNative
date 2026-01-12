@@ -1,3 +1,18 @@
+import {
+  GlobalAISerchHistoryResponse,
+  GlobalAISerchHistoryResponseRaw,
+  GlobalSerchMiniProfiles,
+  GlobalSerchMiniProfilesRaw,
+  MatchProfile,
+  MatchRaw,
+  SyMiniViewRaw,
+  WidgetDetailsRaw,
+} from '@api/v3/matches/types';
+import {
+  transformSingleMatch,
+  transformWidgetState,
+} from '@api/v3/matches/utils';
+import { fetcher, getHeaders } from '../../utils';
 import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
@@ -18,24 +33,14 @@ import type {
   UpdateSyFiltersPayload,
 } from './types';
 import {
-  MatchProfile,
-  MatchRaw,
-  SyMiniViewRaw,
-  WidgetDetailsRaw,
-} from '@api/v3/matches/types';
-import {
   crushDataTransformer,
   transformMatchReactionData,
   transformSyFilters,
 } from './utils';
-import { fetcher, getHeaders } from '../../utils';
-import {
-  transformSingleMatch,
-  transformWidgetState,
-} from '@api/v3/matches/utils';
 
-import { transformAvailableItemsData } from '../products/utils';
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
+import { convertKeysToCamel } from '@utils/utility';
+import { transformAvailableItemsData } from '../products/utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -172,6 +177,53 @@ const getAISearchResults = async ({ searchTerm }: { searchTerm: string }) => {
     search_id: response.data.search_id,
   };
 };
+const getAIGlobalSearchResults = async ({
+  searchTerm,
+}: {
+  searchTerm: string;
+}) => {
+  const response = await fetcher<{
+    data: {
+      profiles: GlobalSerchMiniProfilesRaw;
+    };
+  }>(`/v1/matches/pending-match/nls/search-results?query_text=${searchTerm}`, {
+    method: 'GET',
+  });
+  return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
+};
+
+const getAIGlobalSearchHistory = async ({
+  queryId,
+  limit,
+  offset,
+}: {
+  queryId?: string;
+  limit?: number;
+  offset?: number;
+}) => {
+  // Build query string for GET requests
+  let url = '/v1/matches/pending-match/nls/search-history';
+
+  if (queryId) {
+    // DELETE request - append queryId to path
+    url += `/${queryId}`;
+  } else {
+    // GET request - append limit and offset as query params
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.append('limit', limit.toString());
+    if (offset !== undefined) params.append('search_after', offset.toString());
+    const queryString = params.toString();
+    if (queryString) url += `?${queryString}`;
+  }
+
+  const response = await fetcher<{
+    data: GlobalAISerchHistoryResponseRaw;
+  }>(url, {
+    method: queryId ? 'DELETE' : 'GET',
+  });
+  return convertKeysToCamel(response.data) as GlobalAISerchHistoryResponse;
+};
+
 const postAISearchFeedback = async ({
   authToken,
   payload,
@@ -312,20 +364,22 @@ const callPokeFirstView = async ({
 };
 
 export {
-  getUndoSnoozeProfiles,
   boostProfile,
+  callPokeFirstView,
+  getAIGlobalSearchHistory,
+  getAIGlobalSearchResults,
   getAISearchResults,
+  getFullViewForUserIds,
   getInvitedCrushes,
   getMatchEquation,
   getShouldShowMatchFeedback,
   getSingleSchmoozedYouMatch,
   getSyFilters,
+  getUndoSnoozeProfiles,
+  getWidget,
   inviteCrush,
   postAISearchFeedback,
   reactToMatch,
-  getWidget,
   sendMatchFeedback,
   updateSyFilters,
-  getFullViewForUserIds,
-  callPokeFirstView,
 };
