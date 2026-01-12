@@ -1,12 +1,12 @@
 import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import { HelperBtnProps, Props } from './types';
 import { Pressable, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useCallback, useEffect, useState } from 'react';
 
 const rejectedStates = new Set([
   'REJECTED',
@@ -23,6 +23,7 @@ const disablePressStates = new Set([
 
 const iconMap = {
   NA: require('@images/profile-verification-screen/na-verification.webp'),
+  PLACEHOLDER: require('@images/profile-verification-screen/na-verification.webp'),
   UNDER_REVIEW: require('@images/profile-verification-screen/pending-icon.webp'),
   VERIFIED: require('@images/profile-verification-screen/verified-icon.webp'),
   REJECTED: require('@images/profile-verification-screen/rejected-icon.webp'),
@@ -34,6 +35,7 @@ const iconMap = {
 
 const ctaText = {
   NA: 'Verify your profile',
+  PLACEHOLDER: 'Upload your profile photo before verifying',
   UNDER_REVIEW: 'Verification under review',
   VERIFIED: 'You are verified',
   REJECTED: 'Verification failed',

@@ -1,14 +1,21 @@
 import { useEffect } from 'react';
 
-import type { Props } from './types';
-import { MatchPrefInitWrapper } from '@navigation/flows/Common';
+import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MatchPrefInitWrapper } from '@navigation/flows/Common';
+import type { Props } from './types';
 
 const MatchPreferencesInit = ({ navigation }: Props) => {
+  const { data: userData } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const onProceed = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPreferences,
       eventName: 'Continue button',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
+      },
     });
     navigation.navigate('MatchPreferences');
   };

@@ -1,3 +1,5 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   OutlinedText,
   PrimaryButton,
@@ -5,20 +7,19 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { View } from 'react-native';
+import { ResizeMode, VideoRef } from 'react-native-video';
+import { dimensions, gradients } from '@foundation';
+import { useEffect, useRef } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import { dimensions, gradients } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { Props } from './types';
+import { View } from 'react-native';
+import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ResizeMode, VideoRef } from 'react-native-video';
-import styles from './styles';
-import type { Props } from './types';
+import { useWelcomeApiQuery } from '@hooks';
 
 const OVERLAY = [
   'rgba(0, 0, 0, 0)',
@@ -29,6 +30,8 @@ const OVERLAY = [
 
 const FUEScreen = ({ navigation }: Props) => {
   const videoRef = useRef<VideoRef>(null);
+  const realm = useRealm();
+  useWelcomeApiQuery();
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
@@ -42,7 +45,6 @@ const FUEScreen = ({ navigation }: Props) => {
     navigation.navigate('PhoneNumber');
   };
   const client = useQueryClient();
-  const realm = useRealm();
 
   const resetDatabase = async () => {
     client.removeQueries();

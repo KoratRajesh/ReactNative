@@ -17,7 +17,6 @@ import {
   FloatingButton,
   OutlinedText,
   ScreenFrame,
-  StyledText,
   TopNavIconButton,
 } from '@components';
 import {
@@ -30,8 +29,8 @@ import { colors, dimensions } from '@foundation';
 import { queryClient, useQueryClient } from '@providers';
 import {
   useAiProfileFeatureStatus,
-  useFetchInitData,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -58,6 +57,13 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      poseChallengeLog: data.poseChallengeLog,
+      verificationState: data.verificationState,
+      flowName: data.flowName,
+    }),
+  });
   const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
@@ -67,9 +73,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const [showPauseModal, setShowPauseModal] = useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
-
+  const openedRef = useRef(false);
   const profileRef = useRef<UserProfile | undefined>();
-
+  const { data: welcomeData } = useWelcomeApiQuery();
   useEffect(() => {
     const profileData = queryClient.getQueryData<UserProfile>(
       QueryKeyGenerator.SelfUser()
@@ -80,6 +86,16 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
+    if (!openedRef.current) {
+      openedRef.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Opened',
+        properties: {
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    }
     if (!isFocused) {
       const differingFields: Partial<UserProfile> = {};
       for (const key of Object.keys(profileRef.current ?? {})) {
@@ -102,7 +118,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         },
       });
     }
-  }, [data, isFocused]);
+  }, [data, isFocused, userData?.flowName]);
 
   const getChangeStatus = (oldValue?: string, newValue?: string) => {
     if (!oldValue && newValue) return 1; // Added
@@ -119,12 +135,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({
-      poseChallengeLog: data.poseChallengeLog,
-      verificationState: data.verificationState,
-    }),
-  });
   const getCachedReferencePhoto = async () => {
     const cachedReferencePhoto =
       (await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath)) || '';
@@ -284,7 +294,13 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (route.params?.openFrom !== 'profile_landing') return;
     if (!aiProfileAssistantAvailable) return;
-    if ((data?.userMedia ?? []).length > 3) return;
+    if (
+      (data?.userMedia ?? []).length > 3 ||
+      data?.userMedia.some(
+        (media) => media.humanFaceReviewState === 'PLACEHOLDER'
+      )
+    )
+      return;
     const lastShown = primitiveStorage.getString(
       MetaInfoStorageKeys.AddImageUsingAI
     );
@@ -302,6 +318,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfile,
       eventName: 'Save',
       properties: {
+        onboarding_mode: userData?.flowName,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         new_pc_score: data?.profileCompletionPercentage || 0,
         old_pc_score: profileRef.current?.profileCompletionPercentage || 0,
         new_photo_count: data?.userMedia?.length || 0,
@@ -335,7 +353,24 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         ),
       },
     });
-  }, [data, profileRef]);
+  }, [
+    data?.artists?.length,
+    data?.bioPromptResponses?.length,
+    data?.datingIntentions,
+    data?.drinkingHabit,
+    data?.height,
+    data?.hometown,
+    data?.isNameHidden,
+    data?.profileCompletionPercentage,
+    data?.religiousBelief,
+    data?.school,
+    data?.smokingHabit,
+    data?.userMedia?.length,
+    data?.watchlist?.length,
+    data?.work,
+    userData?.flowName,
+    welcomeData?.onboardingFlowInit,
+  ]);
 
   useEffect(() => {
     const handleBeforeRemove = () => {
@@ -390,6 +425,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'View My Profile',
+      properties: {
+        onboarding_mode: userData?.flowName,
+      },
     });
     viewProfileRef.current?.present();
   };
@@ -399,11 +437,17 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
         eventName: 'Retry Verification Button',
+        properties: {
+          onboarding_mode: userData?.flowName,
+        },
       });
     } else {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
         eventName: 'Verify Profile Button',
+        properties: {
+          onboarding_mode: userData?.flowName,
+        },
       });
     }
     navigation.navigate('ProfileVerification', {
@@ -422,6 +466,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
       properties: {
+        onboarding_mode: userData?.flowName,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
         changedProfile: {
           ...differingFields,
           previousCompletionPercentage:
@@ -433,8 +479,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
-
-  const { data: overallConfig } = useFetchInitData();
 
   const client = useQueryClient();
   useEffect(() => {
@@ -464,7 +508,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       editCardRef.current?.onOpenDatingIntention();
     }
     if (route.params.addPhoto) {
-      editCardRef.current?.onAddPhotos('normal');
+      setTimeout(() => {
+        editCardRef.current?.onAddPhotos('normal');
+      }, 1200);
     }
   }, [
     route.params.addPhoto,
@@ -482,6 +528,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Appeared',
         properties: {
           reason_of_failure: 'pose_not_match',
+          onboarding_mode: userData?.flowName,
         },
       });
       navigation.navigate('ProfileVerification', {
@@ -503,6 +550,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     data?.showVerificationModal,
     data?.verificationState,
     navigation,
+    userData?.flowName,
   ]);
   useEffect(() => {
     if (route.params.incognitoStatus) {
@@ -592,7 +640,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
             </View>
           </View>
-          {(data?.badges?.length ?? 0) >
+          {/* {(data?.badges?.length ?? 0) >
           0 ? null : overallConfig?.isEarlyUserFlowEnabled ? (
             <View style={styles.earlyUserBadgeWrapper}>
               <StyledText variant="b2-b">Get your early user badge</StyledText>
@@ -615,7 +663,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 }}
               />
             </View>
-          ) : null}
+          ) : null} */}
           <View style={styles.innerWrapper}>
             <ProfileProgressBar />
 

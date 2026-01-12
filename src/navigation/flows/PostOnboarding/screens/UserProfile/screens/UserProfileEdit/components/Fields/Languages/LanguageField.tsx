@@ -1,12 +1,15 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
-import Toast from 'react-native-toast-message';
 import { BottomSheet, BottomSheetRef } from '@components';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { saveButtonAnalyticsFn, updateButtonAnalyticsFn } from '../utils';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+
 import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { FieldRef } from '../types';
+import { FlowName } from '@api/v1/auth/types';
 import { LanguageSheet } from './components';
+import Toast from 'react-native-toast-message';
 
 const field = 'Languages I know';
-import { FieldRef } from '../types';
 const LanguageField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const { data } = useUserDetailsQuery();
@@ -21,11 +24,17 @@ const LanguageField = (props, ref) => {
     },
   });
 
+  const { data: flowName } = useUserDetailsQuery({
+    select: (data) => data.flowName ?? FlowName.DEFAULT.toString(),
+  });
+
   const onPressTile = () => {
+    updateButtonAnalyticsFn('Languages', flowName ?? '');
     bottomSheetRef.current?.present();
   };
 
   const onSave = (languages: string[]) => {
+    saveButtonAnalyticsFn('Languages', languages.join(', '), flowName ?? '');
     mutateAsync({ languages });
   };
 

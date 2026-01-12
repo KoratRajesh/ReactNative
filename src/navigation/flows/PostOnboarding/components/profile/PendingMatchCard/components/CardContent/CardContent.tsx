@@ -1,21 +1,4 @@
-import { BottomSheet, BottomSheetRef, Show } from '@components';
-import {
-  useAiProfileFeatureStatus,
-  useFetchAvailableItems,
-  useFetchInitData,
-  usePromptNudge,
-  useUserDetailsQuery,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  createContext,
-  JSX,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
 import {
   BingeListField,
   HumorMatchCard,
@@ -28,26 +11,43 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-
-import { SectionType } from '@api/v1';
-import { dimensions } from '@foundation';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
-  isMatchRecNudgeShown,
+  JSX,
+  createContext,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
+import {
   MatchSuggestionScreenNavigationProp,
+  isMatchRecNudgeShown,
   setMatchRecNudgeShown,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { useNavigation } from '@react-navigation/native';
-import { getAge } from '@utils';
-import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
-import BasicUserDetails from '../../../BasicUserDetails';
-import ProfilePicTile from '../../../ProfilePicTile';
+import {
+  useAiProfileFeatureStatus,
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePromptNudge,
+  useUserDetailsQuery,
+} from '@hooks';
+
 import ActionSection from '../ActionSection';
 import AiComplimentNudgeSheet from '../AiComplimentNudgeSheet';
 import AiIComplimentView from '../AiICompliment';
-import styles from './styles';
+import BasicUserDetails from '../../../BasicUserDetails';
+import ProfilePicTile from '../../../ProfilePicTile';
+import { ProfileSectionReplyMeta } from 'types/Chat/Message/UserSentMessage';
 import type { Props } from './types';
+import { SectionType } from '@api/v1';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
+import { useMatchRecEligibleNudgeTrigger } from '@navigation/flows/PostOnboarding/utils';
+import { useNavigation } from '@react-navigation/native';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -392,17 +392,35 @@ const CardContent = ({
         },
       });
     } else {
-      navigation.navigate('Monetization', {
-        screen: 'AIPlansScreen',
-        params: {
-          groupType: 'AI_PROFILE_ASSISTANT',
-          isSwipeable: false,
-          source: 'Matchrec Success Nudge',
-          onSuccess: onSuccessAIPlans,
-        },
-      });
+      if (
+        userDetails?.userMedia.filter(
+          (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+        ).length === 0
+      ) {
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            addPhoto: true,
+          },
+        });
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'AIPlansScreen',
+          params: {
+            groupType: 'AI_PROFILE_ASSISTANT',
+            isSwipeable: false,
+            source: 'Matchrec Success Nudge',
+            onSuccess: onSuccessAIPlans,
+          },
+        });
+      }
     }
-  }, [isAiProfileLifetime, navigation, onSuccessAIPlans]);
+  }, [
+    isAiProfileLifetime,
+    navigation,
+    onSuccessAIPlans,
+    userDetails?.userMedia,
+  ]);
 
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');

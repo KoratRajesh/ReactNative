@@ -1,4 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { fetcher, getHeaders } from '../../utils';
 import {
   BaseResponse,
   DeleteConnectedAccountsPayload,
@@ -10,11 +12,22 @@ import {
   SignOutPayload,
   SignOutResponse,
 } from './types';
-import { StorageKeys, primitiveStorage } from '@storage';
-import { fetcher, getHeaders } from '../../utils';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { getDeviceKey } from '@utils';
+import { AdjustAttribution } from 'react-native-adjust';
+
+interface AuthorizeUserPayload {
+  idToken: string;
+  deviceKey: string;
+  firebaseId: string;
+  appVersion: string;
+  platform: string;
+  appleIdToken?: string;
+  phoneNumber?: string | null;
+  attribution?: AdjustAttribution;
+  onboardingFlowInit?: string;
+}
 
 const PATH_PREFIX = '/v1/auth';
 
@@ -177,17 +190,25 @@ const authorizeUser = async ({
   platform,
   appleIdToken,
   phoneNumber,
-}) => {
-  const body = JSON.stringify({
+  attribution,
+  onboardingFlowInit,
+}: AuthorizeUserPayload) => {
+  const body: Record<string, string | AdjustAttribution | undefined> = {
     id_token: idToken,
     device_key: deviceKey,
     firebase_id: firebaseId,
     app_version: appVersion,
     platform,
     apple_id_token: appleIdToken,
-  });
+  };
   if (phoneNumber) {
     body['phone_no'] = phoneNumber;
+  }
+  if (attribution) {
+    body['adjust_install_attribution'] = attribution;
+  }
+  if (onboardingFlowInit) {
+    body['onboarding_flow_init'] = onboardingFlowInit;
   }
   const response = await fetcher<{
     data: {
@@ -198,7 +219,7 @@ const authorizeUser = async ({
       is_new_user_created: boolean;
     };
   }>(`/iam-svc${PATH_PREFIX}/authorize`, {
-    body,
+    body: JSON.stringify(body),
     method: 'POST',
   });
   return {
@@ -282,14 +303,14 @@ const saveUnderageEmail = async (payload: SaveUnderageEmailPayload) => {
 };
 
 export {
+  authorizeUser,
   deleteConnectedAccounts,
   deleteUser,
+  getNewAuthToken,
+  rotateRefreshToken,
+  saveUnderageEmail,
   sendOtp,
   signIn,
   signOut,
   verifyOtp,
-  rotateRefreshToken,
-  authorizeUser,
-  getNewAuthToken,
-  saveUnderageEmail,
 };

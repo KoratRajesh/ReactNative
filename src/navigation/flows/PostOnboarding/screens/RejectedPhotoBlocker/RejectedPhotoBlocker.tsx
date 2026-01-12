@@ -1,3 +1,5 @@
+import { Alert, Pressable, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ForwardIcon,
   PrimaryButton,
@@ -8,21 +10,19 @@ import {
   UploadIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   useChallengePhotoMutation,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useEffect, useRef } from 'react';
-import { Alert, Pressable, View } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { useQueryClient } from '@providers';
-import { UserProfile } from '@types';
-import { QueryKeyGenerator } from '@utils';
-import styles from './styles';
 import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
+import styles from './styles';
+import { useQueryClient } from '@providers';
 
 const photoGuideLines = {
   heading: ':no_entry_sign: Avoid photos like these',
@@ -67,17 +67,25 @@ Props) => {
     onClickCustomerSupport();
   };
 
-  const logEvent = (eventName: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.RejectedFaceBlocker,
-      eventName,
-      properties: { flow: 'post-onboarding' },
-    });
-  };
+  const { data: userData } = useUserDetailsQuery();
+
+  const logEvent = useCallback(
+    (eventName: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RejectedFaceBlocker,
+        eventName,
+        properties: {
+          flow: 'post-onboarding',
+          onboarding_mode: userData?.flowName,
+        },
+      });
+    },
+    [userData?.flowName]
+  );
 
   useEffect(() => {
     logEvent('Appeared');
-  }, []);
+  }, [logEvent]);
 
   const { data: user } = useUserDetailsQuery();
 

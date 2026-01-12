@@ -1,9 +1,12 @@
-import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  EditButtonProps,
+  PlusButtonProps,
+  Props,
+  RenderCardProps,
+} from './types';
 import {
   PlusIcon,
   Show,
@@ -11,6 +14,8 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { borderWidths, colors } from '@foundation';
 import {
   useAiProfileFeatureStatus,
@@ -18,24 +23,17 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { UserMedia } from '@types';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback, useEffect, useRef } from 'react';
 
-import { areObjectsEqual } from '@utils';
-
-import { styles } from './styles';
-
-import { Positions } from '@components/shared/SortableList/config';
-import { MainPhotoTag } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import AnimatedLottieView from 'lottie-react-native';
-import Svg, { Path } from 'react-native-svg';
-import type {
-  EditButtonProps,
-  PlusButtonProps,
-  Props,
-  RenderCardProps,
-} from './types';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MainPhotoTag } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { Positions } from '@components/shared/SortableList/config';
+import { UserMedia } from '@types';
+import { areObjectsEqual } from '@utils';
+import { styles } from './styles';
+import { useSharedValue } from 'react-native-reanimated';
 
 const UserMediaGrid = ({
   selectedPhotos,
@@ -222,8 +220,8 @@ const RenderCard = ({
   onPressAddQuickly,
   is_profile_verified,
   is_ai_for_profile_purchased,
-}: // placeholderText,
-RenderCardProps) => {
+}: RenderCardProps) => {
+  const { data: userData } = useUserDetailsQuery();
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
@@ -233,6 +231,7 @@ RenderCardProps) => {
       properties: {
         is_profile_verified,
         is_ai_for_profile_purchased,
+        onboarding_mode: userData?.flowName,
       },
     });
     onPressPlusBotton();

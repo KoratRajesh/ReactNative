@@ -5,6 +5,7 @@ export type HumanFaceReviewState =
   | 'UNDER_REVIEW'
   | 'CHALLENGED'
   | 'NA'
+  | 'PLACEHOLDER'
   | 'PARTIAL_HUMAN_FACE'
   | 'NO_HUMAN_FACE'
   | 'REJECTED';

@@ -23,7 +23,6 @@ import {
   ChVerifyProfileNudgeProps,
   Props,
 } from './types';
-import { ChatRoom } from '@types';
 import { Dimensions, Pressable, View } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
@@ -39,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
+import { ChatRoom } from '@types';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
@@ -60,6 +60,14 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const isProfileComplete = useMemo(() => {
     return (userData?.profileCompletionPercentage ?? 0) == 100;
   }, [userData?.profileCompletionPercentage]);
+
+  const hasPhoto = useMemo(() => {
+    return (
+      (userData?.userMedia.filter(
+        (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+      ).length ?? 0) > 0
+    );
+  }, [userData?.userMedia]);
 
   const isProfileVerified = useMemo(() => {
     return userData?.isProfileVerified ?? false;
@@ -138,6 +146,14 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       from,
       has_schmooze_stories_chatroom: hasOutreach,
     });
+    if (!hasPhoto) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { addPhoto: true },
+      });
+      return;
+    }
+
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? 'NA';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -525,6 +541,11 @@ const EditProfileNudgeView = ({
   imageUrl,
   onPressEditProfile,
 }: ChEditProfileNudgeProps) => {
+  const { data } = useUserDetailsQuery();
+  const hasPhoto =
+    (data?.userMedia.filter(
+      (media) => media.humanFaceReviewState !== 'PLACEHOLDER'
+    ).length ?? 0) > 0;
   return (
     <CommonEmptyCard
       button={
@@ -554,7 +575,9 @@ const EditProfileNudgeView = ({
         </View>
       }
       title={
-        isFemale
+        !hasPhoto
+          ? 'You’re not visible yet. Finish your profile to start showing up'
+          : isFemale
           ? 'Catch the attention of quality matches! Add more than just photos.'
           : 'Complete your profile to boost your match chances'
       }

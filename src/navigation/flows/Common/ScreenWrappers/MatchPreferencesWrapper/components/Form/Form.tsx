@@ -15,6 +15,7 @@ import {
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
@@ -38,6 +39,7 @@ const Form = ({
 }: Props) => {
   const { data } = useUserDetailsQuery();
   const { bottom } = useSafeAreaInsets();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
   const sendAgeEditEventRef = useRef(false);
   const genderMap: { [key: string]: string } = {
@@ -91,6 +93,11 @@ const Form = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPreferences,
         eventName: 'Edited age',
+        properties: {
+          value: ageRange,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: data?.flowName,
+        },
       });
     }
     setAgeRange((range) => {
@@ -127,6 +134,10 @@ const Form = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPreferences,
       eventName: 'Saved match preferences',
+      properties: {
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: data?.flowName,
+      },
     });
     const uploadObj = {
       matchWithGenders: [...selectedGenders],
@@ -149,6 +160,7 @@ const Form = ({
     }
   }, [
     ageRange,
+    data?.flowName,
     flow,
     getFailedKeysWithValues,
     hideLoading,
@@ -156,6 +168,7 @@ const Form = ({
     onSubmit,
     selectedGenders,
     storeStepStatusLocally,
+    welcomeData?.onboardingFlowInit,
   ]);
 
   const gendersString = [...selectedGenders]

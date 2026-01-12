@@ -9,6 +9,8 @@ import {
   useMemeSeedsQueryV2,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
+  useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
 
 import { colors, dimensions } from '@foundation';
@@ -33,7 +35,8 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
   const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
   const flatListRef = useRef<FlatList>(null);
-
+  const { data: userData } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const isDataInitializedRef = useRef(false);
@@ -102,6 +105,9 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
           properties: {
             topics_selected: selectedTopics.length,
             sub_topics_selected: selectedSubTopics.length,
+            source:
+              welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+            onboarding_mode: userData?.flowName,
           },
         });
         mutate(uploadObj);
