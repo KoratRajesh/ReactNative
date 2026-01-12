@@ -1,11 +1,16 @@
 import { View, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { InfoIcon, StyledText } from '@components';
+import { InfoIcon, StyledGradientText, StyledText } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';
 import { FeatureRowProps, IncludedTitleWithSeparatorProps } from './types';
 
-export const FeatureRow = ({ icon, text, onPressInfo }: FeatureRowProps) => (
+export const FeatureRow = ({
+  icon,
+  text,
+  onPressInfo,
+  textGradient,
+}: FeatureRowProps) => (
   <View style={styles.featureRow}>
     <FastImage
       resizeMode="contain"
@@ -13,9 +18,24 @@ export const FeatureRow = ({ icon, text, onPressInfo }: FeatureRowProps) => (
       style={styles.featureRowIcon}
     />
     <View style={styles.featureRowText}>
-      <StyledText style={{ color: colors.typography.tDisabled }} variant="b2-m">
-        {text}
-      </StyledText>
+      {textGradient ? (
+        <StyledGradientText
+          colors={['#EDFAC5', '#FFFFFF']}
+          end={{ x: 1, y: 0 }}
+          start={{ x: 0, y: 0 }}
+          variant="b2-m"
+        >
+          {text}
+        </StyledGradientText>
+      ) : (
+        <StyledText
+          style={{ color: colors.typography.tDisabled }}
+          variant="b2-m"
+        >
+          {text}
+        </StyledText>
+      )}
+
       {onPressInfo ? (
         <Pressable style={styles.infoIconWrap} onPress={onPressInfo}>
           <InfoIcon
