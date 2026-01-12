@@ -4,6 +4,7 @@ import { Dimensions, View } from 'react-native';
 
 import styles from './styles';
 
+import { FlowName } from '@api/v1/auth/types';
 import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
@@ -34,6 +35,9 @@ const AgeRange = ({
   };
 
   const { data: userData } = useUserDetailsQuery();
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
   const [showWarning, setShowWarning] = useState(false);
   const [warningText, setWarningText] = useState('');
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
@@ -60,7 +64,7 @@ const AgeRange = ({
     <View style={styles.wrapper}>
       <StyledText
         style={{ color: colors.typography.vampireBlack }}
-        variant="h2"
+        variant={isAdUser ? 'h2' : 'h4'}
       >
         Age Range
       </StyledText>

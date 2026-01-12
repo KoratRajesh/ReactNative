@@ -24,6 +24,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+import { FlowName } from '@api/v1/auth/types';
 import { BlockerEmailSheet } from './components';
 import styles from './styles';
 import { Props } from './types';
@@ -49,9 +50,10 @@ const AgeBlocker = ({ navigation, route }: Props) => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
-  const { data: userLoginMethod = '' } = useUserDetailsQuery({
-    select: (data) => data.userLoginMethod,
-  });
+  const { data: userData } = useUserDetailsQuery();
+  const { userLoginMethod = '', flowName } = userData || {};
+  const isAdUser =
+    flowName === FlowName.EXPLORE_MODE || flowName === FlowName.LOW_EFFORT;
 
   const realm = useRealm();
   const isUnderageFlowActive = route.params.isUnderageFlowActive;
@@ -105,14 +107,13 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     saveEmailInServer,
     userLoginMethod,
   ]);
-
   const onPressContinue = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UnderageFlow,
       eventName: 'Continue button',
     });
     navigation.navigate('NotificationPermission', {
-      showProgress: true,
+      showProgress: isAdUser ? true : false,
     });
   };
 

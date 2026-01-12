@@ -1,22 +1,8 @@
 import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useAiProfileFeatureStatus,
-  useBoostProfileMutation,
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchReferralCard,
-  useFetchSingleFlowProducts,
-  useFetchUgcProfile,
-  useProfileBoostQuery,
-  useUserDetailsQuery,
-} from '@hooks';
+  ActivateBoostModal,
+  ProfileBoostActivatedInfoModal,
+  ProfileBoostActivationScreen,
+} from '../../../ProfileBoost';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InviteConnectionsBottomSheet,
@@ -47,11 +33,6 @@ import {
   View,
 } from 'react-native';
 import {
-  ActivateBoostModal,
-  ProfileBoostActivatedInfoModal,
-  ProfileBoostActivationScreen,
-} from '../../../ProfileBoost';
-import {
   AppRatingCard,
   BehaviorScore,
   BoostProfileInfoCard,
@@ -65,20 +46,39 @@ import {
   ProfileInfoCard,
   SubscriptionBalanceNudges,
 } from './components';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useAiProfileFeatureStatus,
+  useBoostProfileMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchReferralCard,
+  useFetchSingleFlowProducts,
+  useFetchUgcProfile,
+  useProfileBoostQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
+import { CreateHandleBottomSheet } from './components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { ProductFlow } from '@hooks/products/useFetchAllFlowsProducts';
-import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createSelector } from 'reselect';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { Timer } from '../../../Monetization/screens/OffersScreen/OffersScreen';
-import { CreateHandleBottomSheet } from './components';
+import { createSelector } from 'reselect';
 import styles from './styles';
-import type { Props, SessionLevelInfo } from './types';
 import { deepLinkToSubscriptions } from 'react-native-iap';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Props } from './types';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -646,6 +646,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       ?.offerExpiresAt,
   ]);
 
+  const { data: onboardingMode } = useUserDetailsQuery({
+    select: (data) => ({
+      flowName: data.flowName,
+    }),
+  });
+
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
@@ -685,6 +691,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.MyProfileScreen,
         eventName: 'Opened',
         properties: {
+          onboarding_mode: onboardingMode?.flowName,
           nudge_type: offerType,
           is_discount_visible: isOfferActive,
           is_ai_for_profile_purchased: isAiProfileLifetime,
@@ -710,6 +717,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.aiCallSecond,
     referralCardData?.userVariant,
     referralCardData,
+    onboardingMode?.flowName,
   ]);
 
   const showDiscountOfferCard =

@@ -25,6 +25,7 @@ import {
   DeleteScreen,
   DropoffOffersScreen,
   FAQScreen,
+  HiddenProfileBlocker,
   HomeScreen,
   InviteYourCrush,
   MatchFeedbackScreen,
@@ -552,11 +553,23 @@ const PostOnboardingFlow = () => {
     enabled: true,
   });
 
-  console.log('data', user?.userId);
+  const [showMissingPhotoBlocker, setShowMissingPhotoBlocker] = useState(false);
 
   const { refetch: refetchPokeProfiles } = useToPokeProfiles();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
+
+  const [showHiddenProfileBlocker, setShowHiddenProfileBlocker] =
+    useState(false);
+
+  const hasUploadedPhoto = useMemo(() => {
+    return (
+      (user?.userMedia?.filter(
+        (media) => media?.humanFaceReviewState !== 'PLACEHOLDER'
+      )?.length ?? 0) > 0
+    );
+  }, [user?.userMedia]);
+
   const [showTravelPassIntro, setShowTravelPassIntro] = useState(false);
   const [showCurrentLocationModal, setShowCurrentLocationModal] =
     useState(false);
@@ -1959,10 +1972,16 @@ const PostOnboardingFlow = () => {
     ) {
       setIsBlockerModalVisible(false);
     }
+    console.log('hasUploadedPhoto', hasUploadedPhoto);
+    if (hasUploadedPhoto) {
+      setShowHiddenProfileBlocker(false);
+    }
   }, [
     user?.verificationState,
     user?.humanFaceReviewState,
     user?.shouldForceVerify,
+    hasUploadedPhoto,
+    config,
   ]);
   useEffect(() => {
     getGenieChatroomsCountAndSendAnalytics(user?.userId);
@@ -1971,6 +1990,9 @@ const PostOnboardingFlow = () => {
     if (currentIntervention) handleNextIntervention(currentIntervention);
   }, [currentIntervention, handleNextIntervention]);
   useEffect(() => {
+    if (showMissingPhotoBlocker) {
+      setShowHiddenProfileBlocker(true);
+    }
     if (showForceVerifyModal || isBlockerModalVisible) {
       client.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
@@ -1986,7 +2008,12 @@ const PostOnboardingFlow = () => {
         }
       );
     }
-  }, [showForceVerifyModal, isBlockerModalVisible, client]);
+  }, [
+    showForceVerifyModal,
+    isBlockerModalVisible,
+    client,
+    showMissingPhotoBlocker,
+  ]);
 
   const muteVideoPlay = useCallback(() => {
     client.setQueryData(
@@ -2041,10 +2068,22 @@ const PostOnboardingFlow = () => {
           'ProfileVerification',
           'MediaPicker',
           'CameraCapture',
+          'AiPhotoPickerInstructions',
+          'ScanPhotos',
+          'CsAdminMessages',
+          'AlbumPicker',
+          'FullGalleryAccess',
+          'AIPlansScreen',
         ].includes(currentRoute.name)
       ) {
+        setShowHiddenProfileBlocker(false);
         setShowForceVerifyModal(false);
         setIsBlockerModalVisible(false);
+        return;
+      }
+
+      if (currentRoute.name === 'MatchSuggestion') {
+        setShowHiddenProfileBlocker(false);
         return;
       }
 
@@ -2070,10 +2109,19 @@ const PostOnboardingFlow = () => {
         }
         return;
       }
+      if (showMissingPhotoBlocker) {
+        setShowHiddenProfileBlocker(true);
+        return;
+      }
 
       setIsBlockerModalVisible(false);
     },
-    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+    [
+      isBlockerModalVisible,
+      muteVideoPlay,
+      showForceVerifyModal,
+      showMissingPhotoBlocker,
+    ]
   );
 
   useEffect(() => {
@@ -2144,7 +2192,10 @@ const PostOnboardingFlow = () => {
       for (const keyVal in data) {
         const dataValue = data[keyVal];
         const keyName = camalize(keyVal);
-        if (keyVal === 'communities_joined') {
+
+        if (keyVal === 'show_missing_photo_blocker') {
+          setShowMissingPhotoBlocker(dataValue);
+        } else if (keyVal === 'communities_joined') {
           client.setQueryData(QueryKeyGenerator.JoinedCommunities(), () => {
             return {
               ...dataValue,
@@ -4189,6 +4240,14 @@ const PostOnboardingFlow = () => {
               showCurrentLocationModalRef.current = false;
             }}
           />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showHiddenProfileBlocker}
+        >
+          <HiddenProfileBlocker />
         </Modal>
       </BottomSheetProvider>
     </BehaviorScoreToastProvider>

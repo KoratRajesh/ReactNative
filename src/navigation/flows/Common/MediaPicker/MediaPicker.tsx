@@ -1,14 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as MediaLibrary from 'expo-media-library';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -17,31 +9,40 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
   useAiProfileFeatureStatus,
   useAlbumMediaQuery,
   useUserDetailsQuery,
+  useWelcomeApiQuery,
 } from '@hooks';
-import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   StackActions,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { colors, dimensions, gridSystem } from '@foundation';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
 
-import { CroppedData } from './Components/CropperComponent/types';
-import { CropperComponent } from './Components/CropperComponent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MediaBottomSheet } from './Components';
+import { CropperComponent } from './Components/CropperComponent';
+import { CroppedData } from './Components/CropperComponent/types';
 // import { getMediaPermissionStatus } from '@utils';
 import { POP_PAGES } from '@navigation/aiphotopicker/AiPhotoPickerInstructions';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
 import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type Props = {
   maxLimit: number;
@@ -65,7 +66,8 @@ const MediaPicker = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const { bottom, top } = useSafeAreaInsets();
-
+  const { data: userData } = useUserDetailsQuery();
+  const { data: welcomeData } = useWelcomeApiQuery();
   // Route params
   const maxLimit = route.params!['maxLimit'];
   const onSelectImages = route.params!['onSelectPhotos'];
@@ -416,6 +418,8 @@ const MediaPicker = () => {
         is_ai_for_profile_used: false,
         is_ai_for_profile_purchased: isAiProfileLifetime,
         photos_fetched: 0,
+        source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+        onboarding_mode: userData?.flowName,
       },
     });
     onSelectImages([...convertedUrls]);
@@ -429,6 +433,8 @@ const MediaPicker = () => {
     isOnboarding,
     userInfo?.verificationState,
     isAiProfileLifetime,
+    welcomeData?.onboardingFlowInit,
+    userData?.flowName,
     onSelectImages,
     flow,
     navigation,

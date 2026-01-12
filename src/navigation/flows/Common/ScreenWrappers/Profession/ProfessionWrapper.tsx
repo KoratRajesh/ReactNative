@@ -4,6 +4,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
 
+import { FlowName } from '@api/v1/auth/types';
+import { useUserDetailsQuery, useWelcomeApiQuery } from '@hooks';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,7 +29,8 @@ const ProfessionWrapper = ({
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const isNameEmpty = !name.school && !name.work;
   const buttonLabel = isNameEmpty ? 'Skip' : 'Continue';
-
+  const { data: welcomeData } = useWelcomeApiQuery();
+  const { data: userData } = useUserDetailsQuery();
   const renderedProfessions = renderProfessions.map((profession) => {
     const isSelected = selectedProfession === profession.name;
     const selectProfession = () => {
@@ -38,6 +41,8 @@ const ProfessionWrapper = ({
         eventName: 'Selected',
         properties: {
           profession: profession.name,
+          source: welcomeData?.onboardingFlowInit === 'NEW' ? 'ad' : 'organic',
+          onboarding_mode: userData?.flowName,
         },
       });
     };
@@ -50,12 +55,25 @@ const ProfessionWrapper = ({
       />
     );
   });
+  const isAdUser =
+    userData?.flowName === FlowName.EXPLORE_MODE ||
+    userData?.flowName === FlowName.LOW_EFFORT;
+  const getTitle = () => {
+    if (isAdUser) {
+      return (
+        <StyledText variant="h3">What are you doing currently?</StyledText>
+      );
+    }
+    return (
+      <StyledText variant="h3">📖 What are you doing currently?</StyledText>
+    );
+  };
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
-          <StyledText variant="h3">What are you doing currently?</StyledText>
+          <StyledText variant="h3">{getTitle()}</StyledText>
           <StyledText
             style={{ color: colors.typography.typoSecondary }}
             variant="b2-m"
@@ -69,7 +87,7 @@ const ProfessionWrapper = ({
           selectedProfession={selectedProfession}
           setName={nameSetter}
         />
-        <Show when>
+        <Show when={!isAdUser ? Boolean(selectedProfession) : true}>
           <View
             style={[
               styles.buttonWrapper,
