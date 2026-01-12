@@ -29,6 +29,7 @@ export { default as useProfileBoostQuery } from './useProfileBoostQuery';
 export * from './useReactToMatchMutation';
 export { default as useReactToMatchMutation } from './useReactToMatchMutation';
 export { default as useReactedMatchesCache } from './useReactedMatchesCache';
+export { default as useRevealPendingMatchMutation } from './useRevealPendingMatchMutation';
 export { default as useSchmoozedYouAISearch } from './useSchmoozedYouAISearch';
 export * from './useSchmoozedYouCache';
 export { default as useSchmoozedYouCache } from './useSchmoozedYouCache';

@@ -1102,7 +1102,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }}
             onPress={() => {
               navigation.navigate('AISchmoozedYouSearch', {
-                source: 'SCHMOOZED_YOU',
+                source: 'GLOBAL',
               });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,

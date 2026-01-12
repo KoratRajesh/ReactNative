@@ -3,6 +3,7 @@ import {
   BottomSheetRef,
   CrossIcon,
   EyeIcon,
+  LoadingModal,
   OutlinedText,
   PrimaryButton,
   ScreenFrame,
@@ -21,6 +22,7 @@ import {
 import {
   useFetchInitData,
   useGlobalAISearch,
+  useRevealPendingMatchMutation,
   useSchmoozedYouAISearch,
   useSchmoozedYouMatchesV2,
   useSubmitAiSearchFeedbackMutation,
@@ -75,6 +77,10 @@ const AVAILABLE_WIDTH =
 const ITEM_WIDTH = AVAILABLE_WIDTH / NUM_COLUMNS;
 const ITEM_HEIGHT = ITEM_WIDTH * 1.23;
 const AISearchScreen = ({ navigation, route }) => {
+  const {
+    mutateAsync: revealPendingMatchMutation,
+    isLoading: revealPendingMatchLoading,
+  } = useRevealPendingMatchMutation({});
   const { mutate: feedbackMutation } = useSubmitAiSearchFeedbackMutation({});
   const source = route.params?.source;
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -618,6 +624,7 @@ const AISearchScreen = ({ navigation, route }) => {
   );
   return (
     <ScreenFrame>
+      {!!revealPendingMatchLoading && <LoadingModal />}
       <ImageBackground
         resizeMode="contain"
         style={{ flex: 1 }}
@@ -919,8 +926,18 @@ const AISearchScreen = ({ navigation, route }) => {
               }}
             >
               <Pressable
-                onPress={() => {
-                  //TODO get profile and redirect to matchRec
+                onPress={async () => {
+                  setSelectedProfile(null);
+                  const data = await revealPendingMatchMutation({
+                    userId: selectedProfile.userId,
+                  });
+                  navigation.navigate('MatchSuggestion', {
+                    type: 'pending',
+                    parent: 'meme-swipe',
+                    undoFrom: 'shortcut',
+                    animation: 'slide_from_left',
+                    undoProfile: data,
+                  });
                 }}
               >
                 <ImageBackground

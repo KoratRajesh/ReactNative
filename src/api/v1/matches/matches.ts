@@ -40,6 +40,7 @@ import {
 
 import { transformSyMiniView } from '@api/v3/matches/utils/transformSyMiniView';
 import { convertKeysToCamel } from '@utils/utility';
+import { AvailableItemRaw } from '../products/types';
 import { transformAvailableItemsData } from '../products/utils';
 
 const PATH_PREFIX = '/v1/matches';
@@ -190,6 +191,21 @@ const getAIGlobalSearchResults = async ({
     method: 'GET',
   });
   return convertKeysToCamel(response.data) as GlobalSerchMiniProfiles;
+};
+
+const revealPendingMatch = async ({ userId }: { userId: number }) => {
+  const response = await fetcher<{
+    data: { pending_match: MatchRaw; purchased_item_details: AvailableItemRaw };
+  }>(`/v1/matches/pending-match/nls/reveal/${userId}`, {
+    method: 'GET',
+  });
+
+  return {
+    purchaseItemDetails: transformAvailableItemsData(
+      response.data.purchased_item_details
+    ),
+    pendingMatch: transformSingleMatch(response.data.pending_match),
+  };
 };
 
 const getAIGlobalSearchHistory = async ({
@@ -380,6 +396,7 @@ export {
   inviteCrush,
   postAISearchFeedback,
   reactToMatch,
+  revealPendingMatch,
   sendMatchFeedback,
   updateSyFilters,
 };
