@@ -1,15 +1,28 @@
-import { BaseButton, InfoIcon, ScreenFrame, StyledText } from '@components';
-import { colors } from '@foundation';
-import FastImage from '@d11/react-native-fast-image';
-import { View } from 'react-native';
-import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, InfoIcon, ScreenFrame, StyledText } from '@components';
+
+import FastImage from '@d11/react-native-fast-image';
+import { FlowName } from '@api/v1/auth/types';
+import { Props } from './types';
+import { View } from 'react-native';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useEffect } from 'react';
+import { useUserDetailsQuery } from '@hooks';
 
 const NewCityLocationScreen = ({ navigation, route }: Props) => {
+  const { data: userDetails } = useUserDetailsQuery();
+
+  const isAdUser =
+    userDetails?.flowName === FlowName.EXPLORE_MODE ||
+    userDetails?.flowName === FlowName.LOW_EFFORT;
+
   const navigateToOnboarding = () => {
-    navigation.navigate('MemeVibeInit');
+    if (isAdUser) {
+      navigation.navigate('AppIntroVideo');
+    } else {
+      navigation.navigate('MemeVibeInit');
+    }
   };
 
   const onPressButton = async () => {
