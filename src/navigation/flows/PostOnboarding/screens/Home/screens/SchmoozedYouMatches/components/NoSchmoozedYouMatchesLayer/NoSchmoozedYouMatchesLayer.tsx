@@ -356,7 +356,6 @@ const NoSchmoozedYouMatchesLayer = () => {
               ]}
             >
               <NoProfileYetHeader />
-              <NoProfileYetHeader />
             </Animated.View>
             {!!pokeProfilesAvailable && (
               <Animated.View
