@@ -890,7 +890,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           />
         </Pressable>
       </Show> */}
-      <Show when={!showDiscountOfferCard}>
+      <Show when={showDiscountOfferCard}>
         <Pressable
           style={[
             styles.offerWrapper,

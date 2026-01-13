@@ -48,6 +48,12 @@ const IncognitoTile = ({
     );
     mutateAsync({ incognitoStatus: isSelected }).catch(() => {});
   };
+
+  const incognitoExpireAt = availableItems?.itemsExpireAt?.incognitoMode;
+  const isHaveIncognitoMode = incognitoExpireAt
+    ? incognitoExpireAt > Date.now()
+    : (availableItems?.itemsAvailable.incognitoMode ?? 0) > 0;
+
   const onPressTurnOn = () => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.IncognitoPrompt,
@@ -56,11 +62,6 @@ const IncognitoTile = ({
     // });
     incognitoModeInfoSheetRef.current?.dismiss();
     if (incognitoStatus) return;
-
-    const itemsExpireAt = availableItems?.itemsExpireAt;
-    const isHaveIncognitoMode =
-      (itemsExpireAt?.incognitoMode ?? 0) > Date.now();
-
     if (isHaveIncognitoMode) {
       setTimeout(() => statusUpdate(true), 300);
     } else {
